@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>pofSync – Anleitung</title>
+<style>body{font:16px/1.6 system-ui,-apple-system,sans-serif;max-width:680px;margin:40px auto;padding:0 20px;color:#1b1a18;background:#f5f3ef}h1{font-size:30px;line-height:1.1;margin:0 0 8px}code{background:#fff;padding:1px 6px;border-radius:4px}ol li{margin-bottom:10px}a{color:#2f5fd2}.n{color:#8b8680}</style></head><body>
+<h1>Gemeinsam in Rhino arbeiten</h1><p class="n">pofSync verbindet Rhino 9 mit dem pof Board: neueste Version holen, automatisch hochladen, freigeben.</p>
+<h2>Einmal einrichten (2 Minuten)</h2><ol>
+<li><a href="pofSync.py" download>pofSync.py herunterladen</a> und in einen festen Ordner legen (z. B. Dokumente).</li>
+<li>In Rhino: <code>ScriptEditor</code> öffnen, <code>pofSync.py</code> öffnen und einmal ausführen (▶).</li>
+<li>Passwort eingeben, das du von pof bekommen hast, und deinen Namen.</li>
+<li>Damit du nur noch <code>pofSync</code> tippen musst: Rhino › Einstellungen › Aliase › Neu: Name <code>pofSync</code>, Befehl <code>_-ScriptEditor _Run "PFAD/pofSync.py"</code> (PFAD = wo die Datei liegt).</li></ol>
+<h2>Arbeiten</h2><ol>
+<li><b>Holen:</b> <code>pofSync</code> › Holen › Datei wählen. Sie wird für dich gesperrt und öffnet sich.</li>
+<li><b>Arbeiten und speichern</b> wie immer (Cmd/Strg+S). Jede Speicherung landet automatisch als neue Version im Board.</li>
+<li><b>Fertig:</b> <code>pofSync</code> › Abgeben – letzte Version wird hochgeladen und die Datei ist für die anderen frei. Schließen der Datei gibt sie auch frei.</li></ol>
+<p>Ist eine Datei gerade bei jemand anderem, kannst du sie nur ansehen. Wer woran arbeitet, siehst du jederzeit im Board unter „Rhino“. Nach 15 Minuten ohne Lebenszeichen (z. B. Laptop zugeklappt) wird eine Sperre automatisch frei.</p>
+</body></html>
