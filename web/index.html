@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>pof</title>
+<meta name="description" content="pof – Fotografie und Architektur von Peer Otto Friedrich.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111'/%3E%3Ctext x='16' y='21' font-family='Arial' font-weight='700' font-size='13' fill='%23fff' text-anchor='middle'%3Epof%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Caveat:wght@600;700&family=Kalam:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#17150f;--mute:#9a938a;--line:#eceae4;--gap:clamp(14px,2.2vw,28px);--ui:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',system-ui,sans-serif;--serif:'Newsreader',Georgia,serif;--hand:'Caveat','Kalam',cursive}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 13px/1.45 var(--ui);letter-spacing:-.003em;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+img{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:rgba(250,248,243,.9);border-bottom:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:calc(14px + env(safe-area-inset-top)) var(--gap) 14px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{font-family:var(--hand);font-weight:700;font-size:28px;line-height:.8;display:inline-block;letter-spacing:0}
+.nav{display:flex;gap:clamp(12px,2.4vw,28px);align-items:center;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav button,.nav a{color:var(--mute);white-space:nowrap;padding:6px 0;transition:color .2s}
+.nav button:hover,.nav a:hover,.nav [aria-pressed=true]{color:var(--ink)}
+@media(max-width:560px){.nav .ig{display:none}}
+.nav .sep{width:1px;height:14px;background:var(--line);flex:none}
+</style>
+<header class="bar">
+  <a class="logo" href="./" id="home">pof</a>
+  <nav class="nav" aria-label="Filter">
+    <button data-f="" aria-pressed="true">Alle</button>
+    <button data-f="Digital" aria-pressed="false">Digital</button>
+    <button data-f="Analog" aria-pressed="false">Analog</button>
+    <button data-f="Architektur" aria-pressed="false">Architektur</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button data-v="grid" aria-pressed="true" title="Zufällige Auswahl">Auswahl</button>
+    <button data-v="arch" aria-pressed="false" title="Alle Projekte nach Jahr">Archiv</button>
+    <a class="ig" href="https://www.instagram.com/studio_pof/" target="_blank" rel="noopener">Instagram ↗</a>
+  </nav>
+</header>
+
+<style>
+.grid{columns:4 280px;column-gap:var(--gap);padding:8px var(--gap) 0}
+.card{break-inside:avoid;margin:0 0 calc(var(--gap)*1.6);display:block;width:100%;text-align:left}
+.card .ph{background:#f3f3f3;overflow:hidden}
+.card img{width:100%;height:auto;opacity:0;transition:opacity .6s,transform .8s cubic-bezier(.2,.7,.2,1)}
+.card img.in{opacity:1}
+.card:hover img{transform:scale(1.015)}
+.cap{display:flex;justify-content:space-between;gap:12px;padding-top:9px}
+.cap .t{font-weight:500;font-family:var(--serif);font-size:14px}
+.cap .m{color:var(--mute);text-align:right}
+@media(max-width:600px){.grid{columns:2;column-gap:10px;padding:4px 10px 0}.card{margin-bottom:18px}.cap{flex-direction:column;gap:1px}.cap .m{text-align:left}}
+.foot{display:flex;justify-content:space-between;gap:16px;padding:56px var(--gap) calc(32px + env(safe-area-inset-bottom));margin-top:20px;border-top:1px solid var(--line);background:rgba(250,248,243,.5);color:var(--mute)}
+.foot button:hover,.foot a:hover{color:var(--ink)}
+</style>
+<main class="grid" id="grid" aria-label="Projekte"></main>
+<style>
+.arch{padding:8px var(--gap) 0;display:none}
+body.va .arch{display:block}body.va .grid,body.va #mix{display:none}
+.ay{display:grid;grid-template-columns:clamp(90px,14vw,200px) minmax(0,1fr);gap:var(--gap);border-top:1px solid var(--ink);padding:14px 0 calc(var(--gap)*1.4)}
+.ay h2{margin:0;font-size:clamp(24px,3.2vw,44px);font-weight:500;letter-spacing:-.02em;line-height:1;font-family:var(--serif)}
+.ay h2 small{display:block;font-size:13px;letter-spacing:0;color:var(--mute);font-weight:400;margin-top:8px}
+.ar{display:grid;grid-template-columns:74px minmax(0,2fr) minmax(0,2fr) minmax(0,1fr) auto;gap:16px;align-items:center;width:100%;text-align:left;padding:8px 0;border-bottom:1px solid var(--line)}
+.ar:hover .t{text-decoration:underline;text-underline-offset:3px}
+.ar .th{width:74px;height:50px;background:#f3f3f3;overflow:hidden}
+.ar .th img{width:100%;height:100%;object-fit:cover}
+.ar .t{font-weight:500;font-family:var(--serif);font-size:15px}.ar .m,.ar .k,.ar .n{color:var(--mute)}.ar .n{text-align:right;font-variant-numeric:tabular-nums}
+.ahead{display:flex;justify-content:space-between;gap:16px;color:var(--mute);padding:6px 0 18px}
+@media(max-width:700px){.ay{grid-template-columns:1fr;gap:6px}.ar{grid-template-columns:64px minmax(0,1fr) auto;gap:12px}.ar .th{width:64px;height:44px}.ar .m,.ar .k{display:none}.ar .t small{display:block;color:var(--mute);font-weight:400}}
+@media(min-width:701px){.ar .t small{display:none}}
+</style>
+<section class="arch" id="arch" aria-label="Archiv"></section>
+<footer class="foot"><span>© 2026 Peer Otto Friedrich</span><button id="mix">Neu mischen ↻</button></footer>
+
+<style>
+.pv{position:fixed;inset:0;z-index:10;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.pv.on{opacity:1;visibility:visible}
+.pvh{position:sticky;top:0;z-index:2;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:baseline;padding:calc(14px + env(safe-area-inset-top)) var(--gap) 14px}
+.pvh .t{font-weight:500;font-size:19px;font-family:var(--serif)}
+.pvh .m{color:var(--mute);grid-column:1}
+.pvh .ctl{grid-row:1/3;grid-column:2;display:flex;gap:18px;color:var(--mute)}
+.pvh .ctl button:hover,.pvh .ctl a:hover{color:var(--ink)}
+.pvb{display:flex;flex-direction:column;align-items:center;gap:clamp(28px,5vw,72px);padding:clamp(16px,3vw,40px) var(--gap) 40px}
+.pvb figure{margin:0;width:100%;display:flex;flex-direction:column;align-items:center}
+.pvb img{max-width:100%;height:auto;max-height:calc(100vh - 130px);width:auto;background:#f3f3f3}
+.pvb img.wide{max-height:none;width:min(100%,1600px)}
+.pvb figcaption{color:var(--mute);padding-top:8px;align-self:center}
+.pvn{display:flex;justify-content:space-between;gap:16px;padding:20px var(--gap) calc(40px + env(safe-area-inset-bottom));color:var(--mute)}
+.pvn button{text-align:left;max-width:45%}.pvn button:last-child{text-align:right}
+.pvn button:hover{color:var(--ink)}
+.pvn b{display:block;font-weight:500;color:var(--ink)}
+</style>
+<div class="pv" id="pv" role="dialog" aria-modal="true" aria-labelledby="pvt">
+  <div class="pvh"><span class="t" id="pvt"></span><span class="m" id="pvm"></span>
+    <div class="ctl"><a id="pvig" target="_blank" rel="noopener" hidden>Instagram ↗</a><button id="pvx" aria-label="Schließen">Schließen ✕</button></div></div>
+  <div class="pvb" id="pvb"></div>
+  <div class="pvn"><button id="pvp"></button><button id="pvn"></button></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const big=f=>'img/'+f+'.jpg', small=f=>'t/'+f+'.jpg';
+const meta=p=>[p.p===p.t?'':p.p,p.y].filter(Boolean).join(', ');
+let P=[],order=[],filter='',view='grid';
+try{filter=sessionStorage.getItem('pof_f')||'';view=sessionStorage.getItem('pof_v')||'grid'}catch(e){}
+if(location.hash==='#archiv')view='arch';
+
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function mix(){order=shuffle(P.map((p,i)=>({i,c:Math.floor(Math.random()*p.i.length)})))}
+function draw(){
+  const list=order.filter(o=>!filter||P[o.i].k===filter);
+  $('grid').innerHTML=list.map(o=>{const p=P[o.i],x=p.i[o.c];
+    return `<button class="card" data-i="${o.i}" aria-label="${esc(p.t)} öffnen"><div class="ph"><img src="${small(x[0])}" width="${x[1]}" height="${x[2]}" alt="${esc(p.t)}" loading="lazy" decoding="async"></div><div class="cap"><span class="t">${esc(p.t)}</span><span class="m">${esc(meta(p))}</span></div></button>`}).join('');
+  for(const im of $('grid').querySelectorAll('img')){if(im.complete)im.classList.add('in');else im.onload=()=>im.classList.add('in')}
+  for(const b of document.querySelectorAll('.nav [data-f]'))b.setAttribute('aria-pressed',b.dataset.f===filter);
+  for(const b of document.querySelectorAll('.nav [data-v]'))b.setAttribute('aria-pressed',b.dataset.v===view);
+  document.body.classList.toggle('va',view==='arch');if(view==='arch')drawArch();
+}
+const yKey=y=>{const m=String(y||'').match(/\d{4}/g);return m?Math.max(...m.map(Number))+(String(y).includes('/')?.5:0):-1};
+function drawArch(){
+  const list=P.map((p,i)=>({p,i})).filter(o=>!filter||o.p.k===filter).sort((a,b)=>yKey(b.p.y)-yKey(a.p.y)||a.p.k.localeCompare(b.p.k)||a.p.t.localeCompare(b.p.t,'de'));
+  const groups=new Map();for(const o of list){const k=o.p.y||'Ohne Jahr';(groups.get(k)||groups.set(k,[]).get(k)).push(o)}
+  const n=list.reduce((t,o)=>t+o.p.i.length,0);
+  $('arch').innerHTML=`<div class="ahead"><span>${list.length} Projekte · ${n} Bilder</span><span>${filter||'Alle Bereiche'}</span></div>`+[...groups].map(([y,g])=>`<div class="ay"><h2>${esc(y)}<small>${g.length} ${g.length===1?'Projekt':'Projekte'}</small></h2><div>`+g.map(({p,i})=>
+    `<button class="ar" data-i="${i}"><span class="th"><img src="${small(p.i[0][0])}" alt="" loading="lazy" decoding="async"></span><span class="t">${esc(p.t)}<small>${esc([p.k,p.p===p.t?'':p.p].filter(Boolean).join(' · '))}</small></span><span class="m">${esc(p.p===p.t?'':p.p)}</span><span class="k">${esc(p.k)}</span><span class="n">${p.i.length}</span></button>`).join('')+`</div></div>`).join('');
+}
+$('arch').addEventListener('click',e=>{const c=e.target.closest('.ar');if(c)openP(+c.dataset.i)});
+document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v){view=b.dataset.v;try{sessionStorage.setItem('pof_v',view)}catch(_){}draw();scrollTo({top:0});return}filter=b.dataset.f;try{sessionStorage.setItem('pof_f',filter)}catch(_){}draw();scrollTo({top:0})});
+$('mix').onclick=()=>{mix();draw();scrollTo({top:0,behavior:'smooth'})};
+$('grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openP(+c.dataset.i)});
+
+/* Projektansicht */
+let cur=-1,last=null;
+const seq=()=>view==='arch'?[...document.querySelectorAll('.ar')].map(b=>+b.dataset.i):order.filter(o=>!filter||P[o.i].k===filter).map(o=>o.i);
+function openP(i,push=true){
+  const p=P[i];if(!p)return;cur=i;if(!$('pv').classList.contains('on'))last=document.activeElement;
+  $('pvt').textContent=p.t;$('pvm').textContent=[p.k,meta(p)].filter(Boolean).join(' · ');
+  const ig=$('pvig');ig.hidden=!p.ig.length;if(p.ig.length)ig.href='https://www.instagram.com/p/'+p.ig[0]+'/';
+  $('pvb').innerHTML=p.i.map((x,k)=>`<figure><img class="${x[1]/x[2]>1.25?'wide':''}" src="${big(x[0])}" width="${x[1]}" height="${x[2]}" alt="${esc(p.t)} ${k+1}" ${k>1?'loading="lazy"':''} decoding="async">${p.i.length>1?`<figcaption>${k+1} / ${p.i.length}</figcaption>`:''}</figure>`).join('');
+  const s=seq(),j=s.indexOf(i),pr=P[s[(j-1+s.length)%s.length]],nx=P[s[(j+1)%s.length]];
+  $('pvp').innerHTML=`← Vorheriges<b>${esc(pr.t)}</b>`;$('pvn').innerHTML=`Nächstes →<b>${esc(nx.t)}</b>`;
+  $('pvp').onclick=()=>openP(s[(j-1+s.length)%s.length]);$('pvn').onclick=()=>openP(s[(j+1)%s.length]);
+  $('pv').classList.add('on');$('pv').scrollTop=0;document.body.style.overflow='hidden';
+  if(push&&location.hash!=='#'+p.id)history.pushState(null,'','#'+p.id);
+  $('pvx').focus({preventScroll:true});
+}
+function closeP(push=true){if(!$('pv').classList.contains('on'))return;$('pv').classList.remove('on');document.body.style.overflow='';cur=-1;
+  if(push&&location.hash)history.pushState(null,'',location.pathname);last&&last.focus({preventScroll:true})}
+$('pvx').onclick=()=>closeP();
+addEventListener('keydown',e=>{if(cur<0)return;if(e.key==='Escape')closeP();if(e.key==='ArrowRight')$('pvn').click();if(e.key==='ArrowLeft')$('pvp').click()});
+const route=()=>{const id=location.hash.slice(1);if(id==='archiv'){view='arch';draw();return}const i=P.findIndex(p=>p.id===id);if(i>=0)openP(i,false);else closeP(false)};
+addEventListener('popstate',route);
+
+(function(){const H=[["'Caveat',cursive",700,'-3deg'],["'Caveat',cursive",600,'-6deg'],["'Kalam',cursive",700,'-1deg'],["'Kalam',cursive",700,'-5deg']];const el=document.getElementById('home');if(el){const h=H[Math.floor(Math.random()*H.length)];const paint=()=>{el.style.fontFamily=h[0];el.style.fontWeight=h[1];el.style.transform='rotate('+h[2]+')'};paint();document.fonts&&document.fonts.ready&&document.fonts.ready.then(paint)}})();
+fetch('projects.json').then(r=>r.json()).then(d=>{P=d;mix();draw();route()});
+}
+</script>
+</body>
+</html>
