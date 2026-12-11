@@ -1091,7 +1091,7 @@ let colOf=new Map(),moving=new Set();        // id -> 'tasks' | 'gtasks' (geteil
 let isOwner=true,me=null,userNS=null;
 let cur=null;               // current task id
 let showArchive=false,areaFilter=null,loaded=false;
-let tool='select',selId=null,editing=false;
+let tool='select',selId=null,editing=false,editingId=null;
 let penColor='#1b1a18',penW=3,wheelMode='zoom';
 try{penColor=localStorage.getItem('pof_penc')||penColor;penW=+localStorage.getItem('pof_penw')||penW;wheelMode=localStorage.getItem('pof_wheel2')||'zoom'}catch(e){}
 const PEN_COLORS=['#1b1a18','#d2462f','#2f5fd2','#3f9a5b','#e1a21b','#ffffff'];
@@ -1277,7 +1277,7 @@ function newTask(fid){
 /* ---------- Kopf ---------- */
 function open(id){
   if(cur&&cur!==id){views[cur]={...view};if(document.activeElement&&itemsEl.contains(document.activeElement))document.activeElement.blur();flushAll()}
-  cur=id;selId=null;editing=false;
+  cur=id;selId=null;editing=false;editingId=null;
   const t=tasks.get(id);
   $('nosel').hidden=!!t;$('thead').hidden=!t;$('work').hidden=!t;
   renderList();if(!t)return;
@@ -1350,7 +1350,7 @@ const bbox=i=>i.type==='path'?(()=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const[x,y]
 
 function renderBoard(){
   const its=items();
-  const keep=document.activeElement&&itemsEl.contains(document.activeElement)?document.activeElement.closest('.it')?.dataset.id:null;
+  const keep=editingId||(document.activeElement&&itemsEl.contains(document.activeElement)?document.activeElement.closest('.it')?.dataset.id:null);
   // HTML-Elemente
   const existing=new Map([...itemsEl.children].map(el=>[el.dataset.id,el]));
   const seen=new Set();
@@ -1469,10 +1469,10 @@ $('file').onchange=e=>{const fs=[...e.target.files];let p=center();fs.forEach((f
 function addItem(it){const t=tasks.get(cur);if(!t)return;it.id=uid();it.by=isOwner?'pof':'gast';if(!isOwner&&me)it.uid=me;t.items.push(it);selId=it.id;renderBoard();touch();return it}
 function startEdit(id,sel){
   const el=itemsEl.querySelector(`[data-id="${id}"]`);if(!el)return;const tx=el.querySelector('.tx:not(.atx)');if(!tx)return;
-  editing=true;tx.contentEditable='plaintext-only';tx.focus();
+  editing=true;editingId=id;if(tx.textContent!==(itemById(id)?.text||''))tx.textContent=itemById(id)?.text||'';tx.contentEditable='plaintext-only';tx.focus();
   if(sel!==false){const r=document.createRange();r.selectNodeContents(tx);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}
   const taskId=cur;
-  const fin=()=>{tx.contentEditable='false';editing=false;tx.removeEventListener('blur',fin);const t=tasks.get(taskId);const it=t&&t.items.find(i=>i.id===id);
+  const fin=()=>{tx.contentEditable='false';editing=false;editingId=null;tx.removeEventListener('blur',fin);const t=tasks.get(taskId);const it=t&&t.items.find(i=>i.id===id);
     if(it){if(it.type==='text'&&!tx.textContent.trim()){selId=id;delSel();return}if(it.text!==tx.textContent){it.text=tx.textContent}}
     clearTimeout(pending.get(taskId));save(taskId);renderColors()};
   tx.addEventListener('blur',fin);
@@ -1551,6 +1551,8 @@ board.addEventListener('pointerdown',e=>{
   else drag={k:'mv',id,sx:p.x,sy:p.y,ox:it.x,oy:it.y,wasSel};
   drag.moved=false;board.setPointerCapture(e.pointerId);
 });
+board.addEventListener('selectstart',e=>{if(!editing)e.preventDefault()});
+document.addEventListener('selectstart',e=>{if(drag)e.preventDefault()},true);
 board.addEventListener('pointermove',e=>{
   if(!drag)return;
   if(drag.k==='pan'){view.x=drag.vx+e.clientX-drag.sx;view.y=drag.vy+e.clientY-drag.sy;applyView();return}
