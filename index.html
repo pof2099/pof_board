@@ -69,14 +69,14 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 <script>/* pof Board: eigener Speicher (Supabase) statt Claude */
 (function(){
   const API='https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/board';
-  let KEY='';try{KEY=localStorage.getItem('pof_key')||''}catch(e){}
+  let KEY='',NAME='',ROLE='pof';try{KEY=localStorage.getItem('pof_key')||'';NAME=localStorage.getItem('pof_name')||''}catch(e){}
   const store=new Map();            // path -> {data, v}
   const docL=new Map();             // path -> Set(listener)
   const colL=new Map();             // col  -> Set(listener)
   let since=null,ready=false,readyWait=[],pollT=null,failN=0;const inflight=new Map();
 
   async function call(op,body,extra){
-    const r=await fetch(API+'?op='+op,{method:'POST',headers:Object.assign({'x-board-key':KEY},extra&&extra.headers||{'content-type':'application/json'}),body:extra&&extra.raw!==undefined?extra.raw:JSON.stringify(body||{})});
+    const r=await fetch(API+'?op='+op,{method:'POST',headers:Object.assign({'x-board-key':KEY},NAME?{'x-name':encodeURIComponent(NAME)}:{},extra&&extra.headers||{'content-type':'application/json'}),body:extra&&extra.raw!==undefined?extra.raw:JSON.stringify(body||{})});
     let j=null;try{j=await r.json()}catch(e){}
     if(r.status===401){showLogin('Passwort stimmt nicht.');throw Object.assign(new Error('auth'),{code:'auth'})}
     if(!r.ok)throw Object.assign(new Error(j&&j.message||('Fehler '+r.status)),{code:j&&j.error});
@@ -125,7 +125,8 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
     async set(data){const d=clone(data);const had=store.get(path);store.set(path,{data:d,v:had?had.v:0});
       fireCol(colOf(path),[{type:had?'modified':'added',path,data:d}],true);fireDoc(path,true);
       inflight.set(path,(inflight.get(path)||0)+1);
-      try{const r=await call('set',{path,data:d});const e=store.get(path);if(e&&e.v<r.version)e.v=r.version}
+      try{const r=await call('set',{path,data:d});const e=store.get(path);
+        if(e&&e.v<r.version){e.v=r.version;if(r.data&&JSON.stringify(r.data)!==JSON.stringify(e.data)){e.data=r.data;fireCol(colOf(path),[{type:'modified',path,data:r.data}],false);fireDoc(path,false)}}}
       finally{const n=inflight.get(path)-1;if(n>0)inflight.set(path,n);else inflight.delete(path)}},
     async delete(){const had=store.get(path);store.delete(path);if(had)fireCol(colOf(path),[{type:'removed',path,data:had.data}],true);fireDoc(path,true);await call('delete',{path})},
     onSnapshot(cb,err){(docL.get(path)||docL.set(path,new Set()).get(path)).add(cb);if(ready)setTimeout(()=>cb(snapDoc(path,false)),0);return()=>docL.get(path).delete(cb)}
@@ -140,7 +141,8 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
   const assets={async upload(file){const t=(file.type||'').toLowerCase();
     if(!/^image\/(png|jpeg|gif|webp)$/.test(t))throw Object.assign(new Error('Nur PNG, JPG, GIF oder WebP.'),{code:'unsupported_type'});
     return call('upload',null,{headers:{'content-type':t},raw:file})}};
-  const user={isOwner:async()=>true,id:async()=>'pof'};
+  let roleReady;const roleP=new Promise(r=>roleReady=r);
+  const user={isOwner:async()=>{await roleP;return ROLE==='pof'},id:async()=>{await roleP;return ROLE==='pof'?'pof':(NAME||'gast')}};
 
   /* Bilder: kurzlebige Links holen, gesammelt */
   const urls=new Map(),want=new Map();let signT=null;
@@ -164,10 +166,10 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
     const f=document.getElementById('loginForm');
     f.addEventListener('submit',async e=>{e.preventDefault();const pw=document.getElementById('loginPw').value.trim();if(!pw)return;
       const b=f.querySelector('button');b.disabled=true;document.getElementById('loginMsg').textContent='Prüfe …';
-      KEY=pw;try{await call('ping');try{localStorage.setItem('pof_key',pw)}catch(e){}document.getElementById('login').hidden=true;poll()}
+      KEY=pw;NAME=(document.getElementById('loginName').value||'').trim();try{const j=await call('ping');ROLE=j.role||'pof';try{localStorage.setItem('pof_key',pw);localStorage.setItem('pof_name',NAME)}catch(e){}document.getElementById('login').hidden=true;location.reload()}
       catch(err){if(err.code!=='auth'){document.getElementById('loginMsg').textContent='Keine Verbindung. Internet prüfen.';KEY=''}}
       b.disabled=false});
-    if(!KEY)showLogin('');else poll();
+    if(!KEY)showLogin('');else call('ping').then(j=>{ROLE=j.role||'pof';roleReady();poll()}).catch(()=>{roleReady();poll()});
     if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   });
 })();
@@ -177,6 +179,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 <div class="login" id="login" hidden><form id="loginForm" autocomplete="on">
 <h1>pof Board</h1><p>Gib dein App-Passwort ein. Das ist der Wert, den du in Supabase als BOARD_KEY gespeichert hast.</p>
 <input id="loginPw" type="password" name="password" autocomplete="current-password" placeholder="Passwort" aria-label="Passwort" required>
+<input id="loginName" type="text" name="nickname" autocomplete="nickname" placeholder="Dein Name (nur wenn du nicht pof bist)" aria-label="Dein Name">
 <button type="submit">Öffnen</button><div class="msg" id="loginMsg" role="status"></div></form></div>
 <button class="menub" id="menuB" aria-label="Aufgabenliste öffnen">☰</button>
 <div class="app">
@@ -379,6 +382,9 @@ body.stat .statv{display:block;grid-row:1/-1}
 .note .tx,.ttext .tx{white-space:pre-wrap;word-break:break-word;outline:none;min-height:1.4em;font-size:15px}
 .note .tx:empty::before,.ttext .tx:empty::before{content:attr(data-ph);color:rgba(0,0,0,.35)}
 .note.claude{border-top:4px solid var(--blue)}
+.note .auth{position:absolute;right:10px;bottom:6px;font-size:10px;letter-spacing:.04em;color:rgba(27,26,24,.45);pointer-events:none;white-space:nowrap}
+.note{padding-bottom:22px}
+.note.gast{outline:1.5px dashed rgba(27,26,24,.35);outline-offset:-1.5px}
 .note .who{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:6px;font-weight:600}
 .note .ans{margin-top:10px;border-top:1px dashed rgba(0,0,0,.2);padding-top:8px}
 .note .ans .tx{font-size:14px;background:rgba(255,255,255,.55);padding:4px 6px;border-radius:3px}
@@ -1057,6 +1063,7 @@ function makeEl(it){
   const el=document.createElement('div');el.className='it';el.dataset.id=it.id;el.dataset.type=it.type;
   if(it.type==='note'){el.classList.add('note');
     if(it.by==='claude'){el.classList.add('claude');const w=document.createElement('div');w.className='who';el.append(w)}
+    else{const au=document.createElement('div');au.className='auth';el.append(au);if(it.by==='gast')el.classList.add('gast')}
     const tx=document.createElement('div');tx.className='tx';tx.dataset.ph='Notiz …';el.append(tx);
     if(it.kind==='frage'){const a=document.createElement('div');a.className='ans';const l=document.createElement('div');l.className='lab';l.textContent='Deine Antwort';const at=document.createElement('div');at.className='tx atx';at.dataset.ph='Hier antworten …';at.contentEditable='plaintext-only';
       at.addEventListener('input',()=>{const i=itemById(it.id);i.answer=at.textContent;touch(cur,500)});at.addEventListener('blur',()=>{const i=itemById(it.id);if(i)i.answer=at.textContent;flushAll()});at.addEventListener('pointerdown',e=>e.stopPropagation());a.append(l,at);el.append(a)}
@@ -1074,9 +1081,13 @@ function makeEl(it){
   return el;
 }
 function positionEl(el,it){el.style.left=it.x+'px';el.style.top=it.y+'px';el.style.width=(it.w||220)+'px';if(it.type==='note'){el.style.minHeight=(it.h||160)+'px';el.style.height='auto'}else if(it.type==='todo'){el.style.height='auto'}else if(it.type!=='text')el.style.height=(it.h||160)+'px'}
+const authLabel=it=>{const who=it.by==='claude'?'Claude':it.by==='gast'?(it.name||'Gast'):it.by==='pof'?'pof':'';
+  const ed=it.ed?(it.ed==='claude'?'Claude':it.ed==='gast'?(it.edName||'Gast'):'pof'):'';
+  return who?(who+(ed&&ed!==who?' · bearbeitet von '+ed:'')):''};
 function updateEl(el,it){
   positionEl(el,it);
   if(it.type==='note'){el.style.background=it.color||NOTE_COLORS[0];el.style.minHeight=(it.h||160)+'px';el.style.height='auto';
+    const au=el.querySelector(':scope>.auth');if(au)au.textContent=authLabel(it);
     const w=el.querySelector('.who');if(w)w.textContent=it.kind==='frage'?'Frage von Claude':it.kind==='ergebnis'?'Ergebnis von Claude':'Claude';
     const tx=el.querySelector('.tx:not(.atx)');if(tx.textContent!==(it.text||''))tx.textContent=it.text||'';
     const at=el.querySelector('.atx');if(at&&document.activeElement!==at&&at.textContent!==(it.answer||''))at.textContent=it.answer||''}
