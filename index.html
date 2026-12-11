@@ -329,8 +329,8 @@ body.stat .statv{display:block;grid-row:1/-1}
 @media(max-width:760px){.ovc .cols{grid-template-columns:1fr}}
 </style>
 <aside class="side" aria-label="Aufgaben">
-  <div class="shead"><span class="logo" aria-label="pof Board"><svg class="lmark" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="11" fill="#1b1a18"/><g transform="rotate(-8 20 20)"><rect x="9" y="9" width="17" height="16" rx="1.5" fill="#fff1a8"/><path d="M12 14.5h10M12 18h7" stroke="#1b1a18" stroke-width="1.6" stroke-linecap="round" opacity=".55"/></g><rect x="19.5" y="19" width="12" height="12" rx="1.5" fill="#d7ecff" transform="rotate(6 25.5 25)"/><path d="M8.5 31.5c4-1.5 7-4.5 9-8.5" stroke="#d2462f" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="30.5" cy="9.5" r="3" fill="#d2462f"/></svg><span class="lw">pof</span><small>Board</small></span><button class="newb" id="newTask" title="Neue Aufgabe (N)">+ Neu</button></div>
-  <div class="modesw" role="tablist" aria-label="Bereich"><button role="tab" id="mAuf" aria-selected="true">Aufgaben</button><button role="tab" id="mDesk" aria-selected="false">Schreibtisch</button><button role="tab" id="mVase" aria-selected="false">Vasen</button><button role="tab" id="mFrag" aria-selected="false">Fragen <b class="fbadge" id="fBadge" hidden>0</b></button><button role="tab" id="mStat" aria-selected="false">Übersicht</button><button role="tab" id="mRh" aria-selected="false">Rhino</button><button role="tab" id="mLs" aria-selected="false">Letzter Stand</button><button role="tab" id="mBib" aria-selected="false">Bibliothek</button><a class="webl" id="webL" href="https://claude.ai/artifact/XjpAQ3CySyzJn8Bga6T2LA" target="_blank" rel="noopener" title="Deine Website öffnen (Fotografie, Architektur, Archiv)">Meine Website ↗</a></div>
+  <div class="shead"><span class="logo" aria-label="pof Board"><svg class="lmark" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="11" fill="#1b1a18"/><g transform="rotate(-8 20 20)"><rect x="9" y="9" width="17" height="16" rx="1.5" fill="#fff1a8"/><path d="M12 14.5h10M12 18h7" stroke="#1b1a18" stroke-width="1.6" stroke-linecap="round" opacity=".55"/></g><rect x="19.5" y="19" width="12" height="12" rx="1.5" fill="#d7ecff" transform="rotate(6 25.5 25)"/><path d="M8.5 31.5c4-1.5 7-4.5 9-8.5" stroke="#d2462f" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="30.5" cy="9.5" r="3" fill="#d2462f"/></svg><span class="lw pof-logo" data-logo></span><small>Board</small></span><button class="newb" id="newTask" title="Neue Aufgabe (N)">+ Neu</button></div>
+  <div class="modesw" role="tablist" aria-label="Bereich"><button role="tab" id="mAuf" aria-selected="true">Aufgaben</button><button role="tab" id="mChat" aria-selected="false">Chat</button><button role="tab" id="mDesk" aria-selected="false">Schreibtisch</button><button role="tab" id="mVase" aria-selected="false">Vasen</button><button role="tab" id="mFrag" aria-selected="false">Fragen <b class="fbadge" id="fBadge" hidden>0</b></button><button role="tab" id="mStat" aria-selected="false">Übersicht</button><button role="tab" id="mRh" aria-selected="false">Rhino</button><button role="tab" id="mLs" aria-selected="false">Letzter Stand</button><button role="tab" id="mBib" aria-selected="false">Bibliothek</button><a class="webl" id="webL" href="https://claude.ai/artifact/XjpAQ3CySyzJn8Bga6T2LA" target="_blank" rel="noopener" title="Deine Website öffnen (Fotografie, Architektur, Archiv)">Meine Website ↗</a></div>
   <button class="cpill" id="cPill" title="Was macht Claude gerade?"><i></i><span id="cPillT">Claude: –</span></button>
   <div class="filters" id="filters" role="group" aria-label="Bereich filtern"></div>
   <nav class="dnav" id="dnav" aria-label="Schreibtisch-Sortierer"><a href="#d-status">Status</a><a href="#d-plan">Zeitplan</a><a href="#d-quellen">Ordner</a><a href="#d-regeln">Regeln</a><a href="#d-aus">Ausnahmen</a><a href="#d-log">Protokoll</a></nav>
@@ -1057,6 +1057,19 @@ window.bibInit=init;
 }
 </script>
 
+<section class="chatv" id="chatv" aria-label="Nachrichten an Claude">
+  <div class="chat-top"><span class="chat-brand"><span class="pof-logo" data-logo></span><span class="t">Chat</span></span><span class="chat-sub">Schreib mir hier wie in einem Chat. Ich lese alles beim nächsten Durchgang und antworte hier.</span></div>
+  <div class="chatscroll" id="chatScroll"><div class="chatwrap" id="chatWrap"></div></div>
+  <div class="chatbar">
+    <div class="catt" id="cAtt"><img id="cAttImg" alt=""><span id="cAttName"></span><button type="button" id="cAttX" aria-label="Entfernen">✕</button></div>
+    <div class="in">
+      <button class="cbtn" id="cAttB" type="button" aria-label="Bild anhängen"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-9 8"/></svg></button>
+      <textarea id="cText" rows="1" placeholder="Nachricht an Claude …" aria-label="Nachricht"></textarea>
+      <button class="cbtn send" id="cSend" type="button" aria-label="Senden" disabled><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+    <input type="file" id="cFile" accept="image/*" hidden>
+  </div>
+</section>
 </main>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2592,7 +2605,7 @@ try{if(localStorage.getItem('pof_mode')==='bib')setTimeout(()=>window.setMode('b
  .side .modesw{display:none!important}
  .side{bottom:var(--tb)!important}
  /* Aufgaben: erst die Liste, ganz */
- body.listv:not(.desk):not(.vase):not(.frag):not(.stat):not(.rh):not(.ls):not(.bib) .side{transform:none;width:100%;box-shadow:none;z-index:450;transition:none}
+ body.listv:not(.desk):not(.vase):not(.frag):not(.stat):not(.rh):not(.ls):not(.bib):not(.chat) .side{transform:none;width:100%;box-shadow:none;z-index:450;transition:none}
  body.listv .menub{display:none}
  body.listv::after{display:none}
  .side .tlist li{min-height:48px}
@@ -2625,12 +2638,13 @@ try{if(localStorage.getItem('pof_mode')==='bib')setTimeout(()=>window.setMode('b
 </style>
 <nav class="tabbar" id="tabbar" aria-label="Bereiche">
  <button data-m="mAuf"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Aufgaben</button>
- <button data-m="mFrag"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 9.2a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9M12 13.6v.1"/></svg>Fragen<b class="bd" id="tbBadge" hidden></b></button>
+ <button data-m="mChat"><svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-5 4z"/></svg>Chat</button>
  <button data-m="mBib"><svg viewBox="0 0 24 24"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/></svg>Bibliothek</button>
- <button data-m="mLs"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 21h6M12 17v4"/></svg>Stand</button>
+ <button data-m="mFrag"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 9.2a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9M12 13.6v.1"/></svg>Fragen<b class="bd" id="tbBadge" hidden></b></button>
  <button data-m="more"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>Mehr</button>
 </nav>
 <div class="msheet" id="msheet" aria-hidden="true"><div class="sh" role="dialog" aria-label="Weitere Bereiche"><div class="grab"></div>
+ <button data-m="mLs"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 21h6M12 17v4"/></svg>Letzter Stand</button>
  <button data-m="mRh"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>Rhino-Dateien</button>
  <button data-m="mStat"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Übersicht</button>
  <button data-m="mDesk"><svg viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v10H3z"/></svg>Schreibtisch-Sortierer</button>
@@ -2643,11 +2657,11 @@ try{if(localStorage.getItem('pof_mode')==='bib')setTimeout(()=>window.setMode('b
  $('msWeb').href=$('webL').href;
  const openSheet=o=>{sheet.classList.toggle('on',o);sheet.setAttribute('aria-hidden',!o)};
  const go=id=>{openSheet(false);B.classList.remove('drawer');const b=$(id);if(!b)return;
-   if(id==='mAuf'){if(!B.matches('.desk,.vase,.frag,.stat,.rh,.ls,.bib'))B.classList.toggle('listv',!B.classList.contains('listv')||$('thead').hidden);else B.classList.add('listv')}
+   if(id==='mAuf'){if(!B.matches('.desk,.vase,.frag,.stat,.rh,.ls,.bib,.chat'))B.classList.toggle('listv',!B.classList.contains('listv')||$('thead').hidden);else B.classList.add('listv')}
    b.click();sync()};
  tb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m==='more')openSheet(!sheet.classList.contains('on'));else go(b.dataset.m)});
  sheet.addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b)go(b.dataset.m);else if(!e.target.closest('.sh'))openSheet(false);else if(e.target.closest('a'))openSheet(false)});
- function sync(){const cur=['mAuf','mFrag','mBib','mLs'].find(id=>$(id).getAttribute('aria-selected')==='true');
+ function sync(){const cur=['mAuf','mChat','mBib','mFrag'].find(id=>$(id)&&$(id).getAttribute('aria-selected')==='true');
    tb.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.m===(cur||'more')));
    const fb=$('fBadge'),t=$('tbBadge');t.hidden=fb.hidden;t.textContent=fb.textContent}
  new MutationObserver(sync).observe($('side')||document.querySelector('.side'),{subtree:true,attributes:true,attributeFilter:['aria-selected','hidden'],childList:true,characterData:true});
@@ -2655,7 +2669,7 @@ try{if(localStorage.getItem('pof_mode')==='bib')setTimeout(()=>window.setMode('b
  let armed=false;setTimeout(()=>{armed=true;if(mob())B.classList.add('listv')},1500);
  new MutationObserver(()=>{if(armed&&!$('thead').hidden)B.classList.remove('listv')}).observe($('thead'),{attributes:true,attributeFilter:['hidden']});
  $('tlist').addEventListener('click',e=>{const li=e.target.closest('li');if(li&&!e.target.closest('input,select,.fold,[data-fold]')&&mob())setTimeout(()=>{if(!$('thead').hidden)B.classList.remove('listv')},60)});
- $('menuB').addEventListener('click',e=>{if(mob()&&!B.matches('.desk,.vase,.frag,.stat,.rh,.ls,.bib')){e.stopImmediatePropagation();B.classList.remove('drawer');B.classList.add('listv')}},true);
+ $('menuB').addEventListener('click',e=>{if(mob()&&!B.matches('.desk,.vase,.frag,.stat,.rh,.ls,.bib,.chat')){e.stopImmediatePropagation();B.classList.remove('drawer');B.classList.add('listv')}},true);
  $('newTask').addEventListener('click',()=>{if(mob())setTimeout(()=>B.classList.remove('listv'),80)});
  if(mob())B.classList.add('listv');
  sync();}
@@ -2751,6 +2765,185 @@ const lo=document.createElement('button');lo.id='logoutM';lo.innerHTML='<svg vie
 const sh=document.querySelector('#msheet .sh');sh.insertBefore(mb,$('msWeb'));sh.append(lo);
 const logout=async()=>{if(!confirm('Abmelden?'))return;try{if(window.pofWho().role==='gast')await api('logout')}catch(e){}try{localStorage.removeItem('pof_key');localStorage.removeItem('pof_name')}catch(e){}location.reload()};
 $('logoutB').onclick=logout;lo.onclick=logout;
+}
+</script>
+<style id="apple-book-theme">
+/* Apple + Buch: ruhige Papierfläche, klare iOS-Flächen, editoriale Serifen-Titel, handgeschriebenes pof */
+:root{
+  --bg:#f7f4ee;--ink:#1b1813;--mute:#938c80;--line:#e7e1d6;--card:#fffdfa;--red:#c5452b;--blue:#2f5fd2;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,Roboto,sans-serif;
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --hand:"Caveat","Reenie Beanie",cursive;
+  --r:14px;--r2:18px;
+  --sh1:0 1px 2px rgba(30,25,15,.05),0 1px 1px rgba(30,25,15,.04);
+  --sh2:0 6px 24px -8px rgba(40,33,18,.18),0 2px 8px -4px rgba(40,33,18,.12);
+}
+body{font-family:var(--ui);letter-spacing:-.006em}
+/* editoriale Titel */
+.xwrap h1,.dtop h1,.bnew h2,.ppb h2,.pvh .t,.login h1,#spT,#ppT,.chat-brand .t{font-family:var(--serif)!important;font-weight:500;letter-spacing:-.01em}
+.xwrap h1{font-weight:500}
+/* weichere Flächen */
+.rcard,.lscard,.lsempty,.rnew,.ppb,.bnew form,.ci,.cadd input{border-radius:var(--r)}
+.rcard,.lscard{box-shadow:var(--sh1)}
+.xbtn,.pbtn,.sbtn,.hb,.newb,.login button,.login input,.ppb input[type=text],.bnew input[type=text],.rnew input[type=text]{border-radius:12px}
+.xbtn,.hb{transition:background .15s,border-color .15s,transform .05s}
+.xbtn:active,.hb:active{transform:translateY(.5px)}
+.xbtn.dark,.pbtn,.login button,.newb{background:var(--ink);color:#fff;border-color:var(--ink)}
+.modesw button[aria-selected=true]{background:var(--ink);color:#fff;border-radius:10px}
+.modesw button{border-radius:10px}
+/* iOS-Eingaben */
+input,textarea,select{font-family:var(--ui)}
+/* handgeschriebenes Logo */
+.pof-logo{font-family:var(--hand);line-height:.8;display:inline-block;font-weight:700}
+.lw.pof-logo{font-size:30px;transform-origin:left bottom}
+@media(max-width:760px){.tabbar{background:rgba(250,247,241,.92)}}
+</style>
+<link id="font-extra" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Kalam:wght@700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+
+<style>
+/* Chat: Nachrichten an Claude als Gespräch */
+body.chat .tlist,body.chat .filters,body.chat #archT,body.chat #newTask,body.chat #newFolder,body.chat .dnav,body.chat .vnav,body.chat .modesw{}
+body.chat #nosel,body.chat #thead,body.chat #work,body.chat .deskv,body.chat .vasev,body.chat .fragv,body.chat .statv,body.chat .rhv,body.chat .lsv,body.chat .bibv{display:none!important}
+body.rh .chatv,body.ls .chatv,body.bib .chatv{display:none!important}
+.chatv{display:none;min-height:0;grid-row:1/-1;flex-direction:column;background:var(--bg)}
+body.chat .chatv{display:flex}
+.chat-top{display:flex;align-items:center;gap:12px;padding:calc(16px + env(safe-area-inset-top)) 22px 14px;border-bottom:1px solid var(--line);background:rgba(250,247,241,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.chat-brand{display:flex;align-items:baseline;gap:8px}
+.chat-brand .pof-logo{font-size:30px}
+.chat-brand .t{font-size:18px}
+.chat-brand small{color:var(--mute);font-size:13px}
+.chat-sub{margin-left:auto;color:var(--mute);font-size:12.5px;max-width:40ch;text-align:right}
+.chatscroll{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:22px 0 10px}
+.chatwrap{max-width:720px;margin:0 auto;padding:0 18px;display:flex;flex-direction:column;gap:14px}
+.cday{align-self:center;color:var(--mute);font-size:12px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:3px 12px;margin:8px 0}
+.bub{max-width:82%;padding:11px 15px;border-radius:20px;font-size:15px;line-height:1.45;white-space:pre-wrap;word-break:break-word;box-shadow:var(--sh1);position:relative}
+.bub .tm{display:block;font-size:11px;color:var(--mute);margin-top:5px;opacity:.8}
+.bub.me{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:7px}
+.bub.me .tm{color:rgba(255,255,255,.65)}
+.bub.cl{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:7px}
+.bub.gu{align-self:flex-start;background:#eef1f6;border:1px solid #dde3ef;border-bottom-left-radius:7px}
+.bub.q{border-left:3px solid var(--blue)}
+.bub .who{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);margin-bottom:3px;font-weight:600}
+.bub.gu .who{color:#5b6b8f}
+.bub .ql{margin-top:7px;font-size:13.5px}
+.bub .ql b{color:var(--ink)}
+.bub.img{padding:5px;background:var(--card);border:1px solid var(--line)}
+.bub.img img{display:block;max-width:100%;border-radius:15px}
+.bub.img.me{background:var(--ink)}
+.chat-empty{margin:40px auto;max-width:360px;text-align:center;color:var(--mute)}
+.chat-empty .pof-logo{font-size:52px;color:var(--ink);display:block;margin-bottom:10px}
+.chatbar{border-top:1px solid var(--line);background:var(--card);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.chatbar .in{max-width:720px;margin:0 auto;display:flex;align-items:flex-end;gap:8px}
+.chatbar textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:20px;padding:11px 15px;font-size:16px;max-height:40vh;background:var(--bg);font-family:var(--ui);line-height:1.4}
+.chatbar textarea:focus{outline:none;border-color:#c9c1b4}
+.cbtn{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+.cbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cbtn.send{background:var(--ink);color:#fff;border-color:var(--ink)}
+.cbtn[disabled]{opacity:.4}
+.catt{display:none;max-width:720px;margin:0 auto 8px;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 8px}
+.catt.on{display:flex}
+.catt img{width:46px;height:46px;object-fit:cover;border-radius:8px}
+.catt span{flex:1;font-size:13px;color:var(--mute)}
+.catt button{border:0;background:transparent;color:var(--mute);font-size:18px;padding:4px 8px}
+@media(max-width:760px){.chat-top{padding-left:16px}.chat-sub{display:none}.chatwrap{padding:0 12px}.bub{max-width:88%}}
+</style>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const api=(op,b)=>window.pofApi(op,b||{});
+/* --- handgeschriebenes pof-Logo: jedes Mal ein anderer Schriftzug --- */
+const HANDS=[["'Caveat',cursive",700,'-3deg',1],["'Caveat',cursive",600,'-6deg',1.02],["'Kalam',cursive",700,'-1deg',.92],["'Reenie Beanie',cursive",400,'-4deg',1.28],["'Kalam',cursive",700,'-5deg',.9]];
+function paintLogos(){
+  const imgs=window.POF_LOGOS;  // später: echte Handschrift aus deinen PDFs
+  document.querySelectorAll('.pof-logo,[data-logo]').forEach(el=>{
+    if(imgs&&imgs.length){const u=imgs[Math.floor(Math.random()*imgs.length)];el.innerHTML=`<img src="${u}" alt="pof" style="height:1em;display:block">`;return}
+    const h=HANDS[Math.floor(Math.random()*HANDS.length)];el.textContent='pof';
+    el.style.fontFamily=h[0];el.style.fontWeight=h[1];el.style.transform='rotate('+h[2]+')';el.style.fontSize=(parseFloat(getComputedStyle(el).fontSize)*h[3])+'px'}); }
+window.pofPaintLogos=paintLogos;
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(paintLogos);
+setTimeout(paintLogos,400);
+
+/* --- Chat --- */
+let db=null,chatId=null,chatData=null,role='pof',myName='pof',att=null,drewOnce=false;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tOf=i=>i.at||i.ts||0;
+const fmtT=t=>new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+const fmtD=t=>{const d=new Date(t),n=new Date();if(d.toDateString()===n.toDateString())return'Heute';const y=new Date(n-864e5);if(d.toDateString()===y.toDateString())return'Gestern';return d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})};
+function bubble(it){
+  const mine=it.by===role||(role==='pof'&&it.by==='pof')||(role!=='pof'&&it.by!=='pof'&&it.by!=='claude'&&it.name===myName);
+  const who=it.by==='claude'?'cl':(it.by==='pof'||mine?'me':'gu');
+  if(it.type==='image'&&it.asset){const d=document.createElement('div');d.className='bub img '+(it.by==='pof'?'me':'cl');
+    const im=document.createElement('img');im.alt='Bild';d.append(im);window.pofBlob&&pofBlob(it.asset,im);
+    const tm=document.createElement('span');tm.className='tm';tm.textContent=fmtT(tOf(it));tm.style.color=it.by==='pof'?'rgba(255,255,255,.65)':'';d.append(tm);return d}
+  if(it.type!=='note'||!(it.text||it.wollte))return null;
+  const d=document.createElement('div');d.className='bub '+who+(it.kind==='frage'?' q':'');
+  let h='';
+  if(it.by==='claude')h+=`<div class="who">Claude${it.kind==='frage'?' · Frage':''}</div>`;
+  else if(who==='gu')h+=`<div class="who">${esc(it.name||'Gast')}</div>`;
+  h+=esc(it.text||'');
+  if(it.kind==='frage'&&(it.wollte||it.problem||it.brauche))h+=`<div class="ql">${[['Du wolltest',it.wollte],['Problem',it.problem],['Ich brauche',it.brauche]].filter(x=>x[1]).map(x=>`<b>${x[0]}:</b> ${esc(x[1])}`).join('<br>')}</div>`;
+  h+=`<span class="tm">${fmtT(tOf(it))}</span>`;
+  d.innerHTML=h;return d;
+}
+function draw(){
+  const w=$('chatWrap');if(!chatData){w.innerHTML='';return}
+  const items=(chatData.items||[]).filter(i=>i&&(i.type==='note'||i.type==='image')&&(i.text||i.asset||i.wollte)).slice().sort((a,b)=>tOf(a)-tOf(b));
+  if(!items.length){w.innerHTML='<div class="chat-empty"><span class="pof-logo"></span>Noch keine Nachrichten. Schreib mir unten, was ich machen soll – Text oder Bild. Ich antworte hier.</div>';paintLogos();return}
+  const atBottom=$('chatScroll').scrollHeight-$('chatScroll').scrollTop-$('chatScroll').clientHeight<120;
+  w.innerHTML='';let lastDay='';
+  for(const it of items){const day=fmtD(tOf(it));if(day!==lastDay){lastDay=day;const c=document.createElement('div');c.className='cday';c.textContent=day;w.append(c)}
+    const b=bubble(it);if(b)w.append(b)}
+  if(atBottom||!drewOnce){drewOnce=true;requestAnimationFrame(()=>{$('chatScroll').scrollTop=$('chatScroll').scrollHeight})}
+}
+let started=false;
+async function init(){
+  if(started){draw();requestAnimationFrame(()=>$('chatScroll').scrollTop=$('chatScroll').scrollHeight);return}started=true;
+  db=await window.claude.use('db');const w=window.pofWho?window.pofWho():{role:'pof'};role=w.role;myName=w.name;
+  db.collection('tasks').onSnapshot(s=>{
+    for(const c of s.docChanges()){const d=c.doc.data();if(d&&d.allgemein){chatId=c.doc.id;if(c.type!=='removed')chatData=d}}
+    if(!chatId){ // Fallback: Doc 'allgemein'
+      db.doc('tasks/allgemein').get().then(x=>{if(x.exists){chatId='allgemein';chatData=x.data();draw()}})}
+    draw();
+  });
+}
+window.chatInit=init;
+/* Senden */
+const ta=$('cText');
+function grow(){ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,window.innerHeight*0.4)+'px';$('cSend').disabled=!ta.value.trim()&&!att}
+ta.addEventListener('input',grow);
+ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!matchMedia('(max-width:760px)').matches){e.preventDefault();send()}});
+$('cAttB').onclick=()=>$('cFile').click();
+$('cFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;att=f;$('cAttImg').src=URL.createObjectURL(f);$('cAttName').textContent=f.name;$('cAtt').classList.add('on');$('cSend').disabled=false};
+$('cAttX').onclick=()=>{att=null;$('cFile').value='';$('cAtt').classList.remove('on');grow()};
+async function send(){
+  const text=ta.value.trim();if((!text&&!att)||!chatId||!chatData)return;
+  $('cSend').disabled=true;const items=(chatData.items||[]).slice();const now=Date.now();
+  try{
+    const mine=role==='pof'?{by:'pof'}:{by:'gast',name:myName};
+    if(att){const a=await window.claude.use('assets');const r=await a.upload(att);items.push({id:'m'+now.toString(36)+'i',type:'image',asset:r.id,w:900,h:900,x:0,y:0,at:now,...mine})}
+    if(text)items.push({id:'m'+now.toString(36),type:'note',text,x:0,y:0,w:240,h:160,at:now+1,...mine});
+    const nd={...chatData,items};chatData=nd;draw();
+    ta.value='';att=null;$('cFile').value='';$('cAtt').classList.remove('on');grow();
+    await db.doc('tasks/'+chatId).set(nd);
+    requestAnimationFrame(()=>$('chatScroll').scrollTop=$('chatScroll').scrollHeight);
+  }catch(e){$('cSend').disabled=false;window.pofToast&&pofToast('Konnte nicht senden.');}
+}
+$('cSend').onclick=send;
+
+/* Reiter einbinden */
+const base=window.setMode;
+window.setMode=function(m){
+  document.body.classList.toggle('chat',m==='chat');
+  const cb=$('mChat');if(cb)cb.setAttribute('aria-selected',m==='chat');
+  if(m==='chat'){for(const id of ['mAuf','mDesk','mVase','mFrag','mStat','mRh','mLs','mBib','mPeople'])$(id)&&$(id).setAttribute('aria-selected','false');
+    document.body.classList.remove('desk','vase','frag','stat','rh','ls','bib');
+    try{localStorage.setItem('pof_mode','chat')}catch(e){}init();return}
+  base(m);
+};
+const mc=document.getElementById('mChat');if(mc)mc.onclick=()=>window.setMode('chat');
+document.addEventListener('click',e=>{const mb=e.target.closest('.modesw button,#tabbar button,#msheet button[data-m]');if(mb&&mb.id!=='mChat'&&mb.dataset.m!=='mChat')document.body.classList.remove('chat')},true);
+try{if(localStorage.getItem('pof_mode')==='chat')setTimeout(()=>window.setMode('chat'),350)}catch(e){}
 }
 </script>
 </body>
