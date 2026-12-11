@@ -2225,7 +2225,8 @@ function rhDraw(){
 }
 async function download(fid,vid){const f=RF.find(x=>x.id===fid);$('rhMsg').textContent='Lade …';
   const j=await api('rhino_download',{file_id:fid,version_id:vid});if(!j.ok){$('rhMsg').textContent='Keine Version gefunden.';return}
-  let blob=await (await fetch(j.url)).blob();
+  const parts=[];for(const u of (j.urls||[j.url])){$('rhMsg').textContent=`Lade Teil ${parts.length+1}/${(j.urls||[1]).length} …`;parts.push(await (await fetch(u)).blob())}
+  let blob=new Blob(parts);
   if(j.gz){if(!('DecompressionStream' in window)){$('rhMsg').textContent='Dein Browser kann die Datei nicht entpacken. Bitte Safari/Chrome aktualisieren.';return}
     blob=await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).blob()}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${j.name} V${j.n}.3dm`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
@@ -2233,11 +2234,13 @@ async function download(fid,vid){const f=RF.find(x=>x.id===fid);$('rhMsg').textC
 async function uploadVersion(fid,file,release,comment){
   $('rhMsg').textContent='Packe und lade hoch …';
   let body=file,gz=false;if('CompressionStream' in window){body=await new Response(file.stream().pipeThrough(new CompressionStream('gzip'))).blob();gz=true}
-  if(body.size>50*1048576){$('rhMsg').textContent='Zu groß: auch gepackt über 50 MB (Grenze des kostenlosen Speichers).';return false}
-  const u=await api('rhino_upload_url',{file_id:fid,gz});if(!u.ok){$('rhMsg').textContent='Hochladen geht nur, wenn du die Datei bearbeitest (gesperrt).';return false}
-  const r=await fetch(u.url,{method:'PUT',headers:{'content-type':gz?'application/gzip':'application/octet-stream'},body});
-  if(!r.ok){$('rhMsg').textContent='Hochladen fehlgeschlagen ('+r.status+').';return false}
-  const c=await api('rhino_commit',{file_id:fid,version_id:u.version_id,path:u.path,size_raw:file.size,comment,release});
+  const CH=45*1048576,parts=Math.max(1,Math.ceil(body.size/CH));
+  const u=await api('rhino_upload_url',{file_id:fid,gz,parts});if(!u.ok){$('rhMsg').textContent='Hochladen geht nur, wenn du die Datei bearbeitest (gesperrt).';return false}
+  const urls=u.urls||[u.url];
+  for(let i=0;i<urls.length;i++){$('rhMsg').textContent=`Lade hoch: Teil ${i+1}/${urls.length} …`;
+    const r=await fetch(urls[i],{method:'PUT',headers:{'content-type':gz?'application/gzip':'application/octet-stream'},body:body.slice(i*CH,(i+1)*CH)});
+    if(!r.ok){$('rhMsg').textContent='Hochladen fehlgeschlagen ('+r.status+').';return false}}
+  const c=await api('rhino_commit',{file_id:fid,version_id:u.version_id,path:u.path,parts,size_raw:file.size,comment,release});
   $('rhMsg').textContent=c.ok?`Version ${c.n} gespeichert.`:'Konnte die Version nicht eintragen.';return c.ok}
 function pickFile(){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept='.3dm';i.onchange=()=>res(i.files[0]||null);i.click()})}
 $('rhList').addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const fid=b.closest('.rcard').dataset.f;const a=b.dataset.a;b.disabled=true;

@@ -78,6 +78,10 @@ def call(op, body, cfg=None):
 def get_bytes(url):
     return bytes(http().GetByteArrayAsync(url).Result)
 
+def fetch_version(v):
+    data = b"".join(get_bytes(u) for u in (v.get("urls") or [v["url"]]))
+    return gzip.decompress(data) if v.get("gz") else data
+
 def put_bytes(url, data, ctype):
     arr = System.Array[System.Byte](bytearray(data))
     content = System.Net.Http.ByteArrayContent(arr)
@@ -105,13 +109,16 @@ def upload(path, file_id, comment="", release=False, quiet=False):
     try:
         with open(path, "rb") as f: raw = f.read()
         gz = gzip.compress(raw, 6)
-        if len(gz) > 50 * 1024 * 1024: raise Exception("Datei ist auch gepackt größer als 50 MB")
-        u = call("rhino_upload_url", {"file_id": file_id, "gz": True})
+        CH = 45 * 1024 * 1024
+        parts = max(1, -(-len(gz) // CH))
+        u = call("rhino_upload_url", {"file_id": file_id, "gz": True, "parts": parts})
         if not u.get("ok"):
             lk = u.get("lock") or {}
             raise Exception("Datei ist nicht (mehr) für dich gesperrt" + (" – gerade bei %s" % lk.get("name") if lk else ""))
-        put_bytes(u["url"], gz, "application/gzip")
-        c = call("rhino_commit", {"file_id": file_id, "version_id": u["version_id"], "path": u["path"], "size_raw": len(raw), "comment": comment, "release": release})
+        urls = u.get("urls") or [u["url"]]
+        for i, url in enumerate(urls):
+            put_bytes(url, gz[i * CH:(i + 1) * CH], "application/gzip")
+        c = call("rhino_commit", {"file_id": file_id, "version_id": u["version_id"], "path": u["path"], "parts": parts, "size_raw": len(raw), "comment": comment, "release": release})
         if c.get("ok"):
             if not quiet: print("pofSync: Version %s hochgeladen (%.1f MB)" % (c.get("n"), len(raw) / 1048576.0))
             return c.get("n")
@@ -194,7 +201,7 @@ def cmd_holen(cfg):
         folder = os.path.join(WORK, safe(f["project"]), "nur_ansehen")
         if not os.path.isdir(folder): os.makedirs(folder)
         p = os.path.join(folder, "%s V%s.3dm" % (safe(f["name"]), d["n"]))
-        data = get_bytes(d["url"]); data = gzip.decompress(data) if d.get("gz") else data
+        data = fetch_version(d)
         with open(p, "wb") as fh: fh.write(data)
         Rhino.RhinoDoc.Open(p)
         print("pofSync: nur zum Ansehen geöffnet – Änderungen werden NICHT hochgeladen.")
@@ -204,7 +211,7 @@ def cmd_holen(cfg):
     p = os.path.join(folder, safe(f["name"]) + ".3dm")
     v = r.get("version")
     if v:
-        data = get_bytes(v["url"]); data = gzip.decompress(data) if v.get("gz") else data
+        data = fetch_version(v)
         with open(p, "wb") as fh: fh.write(data)
     state()["tracked"][norm(p)] = {"file_id": f["id"], "name": f["name"], "project": f["project"]}
     ensure_events()
