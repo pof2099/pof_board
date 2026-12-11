@@ -172,11 +172,19 @@ const colX=(c,r)=>c+(mod(r,2)?.5:0);
 function nearest(){const r=Math.round(camY);let best=null,bd2=1e9;
   for(const rr of [r-1,r,r+1])for(const cc of [Math.floor(camX-.5)-1,Math.floor(camX-.5),Math.floor(camX-.5)+1,Math.floor(camX-.5)+2]){
     const dx=colX(cc,rr)-camX,dy=(rr-camY)*RY,d=dx*dx+dy*dy;if(d<bd2){bd2=d;best={c:cc,r:rr}}}return best}
-/* Haptik: Android vibriert, iPhone (iOS 18+) über den System-Schalter-Trick */
-let lastHap=0;
-function haptic(){const t=performance.now();if(t-lastHap<45)return;lastHap=t;
-  try{if(navigator.vibrate&&navigator.vibrate(8))return}catch(_){}
-  try{$('hapI').parentElement.click()}catch(_){}}
+/* Haptik:
+   1. eigene iPhone-App (WebView-Hülle) -> echte Taptic Engine über window.webkit.messageHandlers.haptic
+   2. Android -> navigator.vibrate
+   3. iPhone-Browser -> versteckter System-Schalter (<input switch>); Apple hat das ab iOS 26.5 gesperrt,
+      bis iOS 26.4 klickt es spürbar. Wird direkt im Touch-Ereignis ausgelöst, nicht erst im Animationsbild. */
+let lastHap=0;const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function haptic(){const t=performance.now();if(t-lastHap<60)return;lastHap=t;
+  try{const h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.haptic;if(h){h.postMessage('selection');return}}catch(_){}
+  try{if(!isIOS&&navigator.vibrate&&navigator.vibrate(6))return}catch(_){}
+  try{const l=$('hapI').parentElement;l.click()}catch(_){}}
+/* Mitte prüfen: bei Wechsel Name zeigen und Haptik geben (auch direkt aus dem Touch-Ereignis aufrufbar) */
+function checkCenter(){const nb=nearest(),key=nb.c+','+nb.r;if(key===centerKey)return;const first=!centerKey;centerKey=key;
+  const k=kAt(nb.c,nb.r);if(k>=0){setCap(L[k].p.t);if(!first)haptic()}}
 function render(){
   const W=innerWidth,H=innerHeight,cx=W/2,cy=H/2,g=G(),R=W<700?W*.78:Math.min(W,H)*.5,b0=B0();
   const kc=Math.ceil(W/g*.9)+2,kr=Math.ceil(H/(g*RY)*.9)+2;
@@ -197,20 +205,23 @@ function render(){
         el.innerHTML=`<img src="${tt.lo}" alt="" decoding="async" draggable="false">`;
         const im=el.firstChild;if(im.complete)im.classList.add('in');else im.onload=()=>im.classList.add('in');
         bd.appendChild(el);live.set(key,el)}
-      const isC=key===nbKey,sc=isC?s*1.12:s;
+      /* fließende Hervorhebung: je näher an der Mitte, desto größer und heller (kein Sprung) */
+      const cn=Math.max(0,1-d/(g*.8)),sc=s*(1+.14*cn*cn);
       el.style.transform=`translate3d(${sx-el._w/2}px,${sy-el._h/2}px,0) scale(${sc})`;
-      el.style.opacity=isC?1:Math.max(.25,Math.min(.82,1.05-t*.55));el.style.zIndex=isC?3:1;
+      el.style.opacity=Math.min(1,Math.max(.22,1.02-t*.6)+cn*.35);el.style.zIndex=cn>.5?3:cn>0?2:1;
       if(!el.dataset.hi&&!tt.cut&&el._w*sc*(devicePixelRatio||1)>760){el.dataset.hi=1;const hi=new Image();hi.src=tt.hi;hi.onload=()=>{el.firstChild.src=hi.src}}
     }}
   for(const [key,el] of live)if(!keep.has(key)){el.remove();live.delete(key)}
-  if(nbKey!==centerKey){const first=!centerKey;centerKey=nbKey;const k=kAt(nb.c,nb.r);if(k>=0){setCap(L[k].p.t);if(!first)haptic()}}
+  checkCenter();
 }
 let capTxt='';function setCap(t){if(t===capTxt)return;capTxt=t;capEl.textContent=t;capEl.classList.toggle('off',!t)}
 function frame(){
   if(!ptrs.size&&view!=='arch'){
-    if(Math.abs(vx)>.002||Math.abs(vy)>.002){camX+=vx;camY+=vy;vx*=.92;vy*=.92;need=true;if(Math.abs(vx)<.012&&Math.abs(vy)<.012){vx=vy=0}}
-    else if(performance.now()-lastWheel>160){if(!target){const nb=nearest();target={x:colX(nb.c,nb.r),y:nb.r}}
-      const ex=target.x-camX,ey=target.y-camY;if(Math.abs(ex)>.0005||Math.abs(ey)>.0005){camX+=ex*.16;camY+=ey*.16;need=true}else{camX=target.x;camY=target.y}}
+    /* lange ausrollen, dann nur sanft zur nächsten Mitte gleiten (weiches statt hartes Einrasten) */
+    const sp=Math.hypot(vx,vy);
+    if(sp>.004&&!target){camX+=vx;camY+=vy;vx*=.955;vy*=.955;need=true;if(sp<.006){vx=vy=0}}
+    else if(performance.now()-lastWheel>350){if(!target){const nb=nearest();target={x:colX(nb.c,nb.r),y:nb.r,k:.055}}
+      const ex=target.x-camX,ey=target.y-camY;if(Math.abs(ex)>.0008||Math.abs(ey)>.0008){camX+=ex*target.k;camY+=ey*target.k;need=true}else{camX=target.x;camY=target.y}}
   }
   if(need&&view!=='arch'){need=false;render()}
   requestAnimationFrame(frame);
@@ -226,12 +237,12 @@ addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;
   if(ptrs.size>=2&&pinch){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y)||1;zoomBy(d/pinch);pinch=d;moved+=99;return}
   moved+=Math.abs(dx)+Math.abs(dy);if(moved>6)bd.classList.add('drag');
   const g=G(),now=performance.now(),dt=Math.max(1,now-lastMove);lastMove=now;
-  camX-=dx/g;camY-=dy/(g*RY);vx=-dx/g/dt*16;vy=-dy/(g*RY)/dt*16;need=true});
+  camX-=dx/g;camY-=dy/(g*RY);vx=-dx/g/dt*16;vy=-dy/(g*RY)/dt*16;need=true;checkCenter()});
 const up=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(ptrs.size){vx=vy=0;return}
   bd.classList.remove('drag');target=null;
   if(performance.now()-lastMove>80)vx=vy=0;
   if(moved<=6&&downTile){vx=vy=0;const c=+downTile.dataset.c,r=+downTile.dataset.r;
-    if(c+','+r===centerKey)openP(+downTile.dataset.i);else{target={x:colX(c,r),y:r};need=true}}
+    if(c+','+r===centerKey){haptic();openP(+downTile.dataset.i)}else{haptic();target={x:colX(c,r),y:r,k:.14};need=true}}
   downTile=null};
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
 bd.addEventListener('wheel',e=>{e.preventDefault();target=null;vx=vy=0;
@@ -247,7 +258,7 @@ addEventListener('keydown',e=>{if(cur>=0||view==='arch'||document.body.classList
   if(e.key==='ArrowRight')c++;else if(e.key==='ArrowLeft')c--;else if(e.key==='ArrowDown')r++;else if(e.key==='ArrowUp')r--;
   else if(e.key==='Enter'){const k=kAt(c,r);if(k>=0)openP(L[k].o.i);return}
   else if(e.key==='+'||e.key==='='){zoomBy(1.2);return}else if(e.key==='-'){zoomBy(1/1.2);return}else return;
-  e.preventDefault();vx=vy=0;target={x:colX(c,r),y:r};need=true});
+  e.preventDefault();vx=vy=0;target={x:colX(c,r),y:r,k:.14};need=true});
 addEventListener('resize',()=>{for(const el of live.values())el.remove();live.clear();need=true});
 requestAnimationFrame(frame);
 
