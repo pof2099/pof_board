@@ -285,7 +285,7 @@ addEventListener('popstate',route);
 /* Handschrift-Logo: jedes Mal eine andere Variante */
 (function(){const H=[["'Caveat',cursive",700,'-3deg'],["'Caveat',cursive",600,'-6deg'],["'Kalam',cursive",700,'-1deg'],["'Kalam',cursive",700,'-5deg']];const el=$('home');const h=H[Math.floor(Math.random()*H.length)];const paint=()=>{el.style.fontFamily=h[0];el.style.fontWeight=h[1];el.style.transform='rotate('+h[2]+')'};paint();document.fonts&&document.fonts.ready&&document.fonts.ready.then(paint)})();
 
-fetch('projects.json').then(r=>r.json()).then(d=>{P=d;mix();draw();route()});
+fetch('projects.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{P=d;mix();draw();route()});
 }
 </script>
 </body>

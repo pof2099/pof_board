@@ -263,7 +263,7 @@ document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.clo
 $('home').onclick=e=>{e.preventDefault();show('prints')};
 
 /* Prints laden (aus der Website) */
-fetch('../web/projects.json').then(r=>r.json()).then(d=>{
+fetch('../web/projects.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   PRINTS=d.filter(p=>p.k==='Digital'||p.k==='Analog').map(p=>{const im=p.i[0];return{
     type:'print',id:p.id,name:p.t,ey:[p.p&&p.p!==p.t?p.p:'',p.y].filter(Boolean).join(' · '),
     thumb:'../web/t/'+im[0]+'.jpg',img:'../web/img/'+im[0]+'.jpg',w:im[1],h:im[2],price:SIZES[0][1]}});

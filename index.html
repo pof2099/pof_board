@@ -2960,5 +2960,11 @@ button,.ti,.fo,.card,.print,.chip,.bbook,.lscard{transition:background .14s ease
 /* schnelleres, weicheres Drawer/Sheet */
 @media(max-width:760px){.side{transition:transform .22s cubic-bezier(.3,.8,.3,1)}}
 </style>
+<script>
+/* Website- und Shop-Links immer auf die neueste Version (Cache umgehen) */
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;
+  const u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin||!/\/(web|store)\/?$/.test(u.pathname))return;
+  u.searchParams.set('v',Date.now());a.href=u.href},true);
+</script>
 </body>
 </html>
