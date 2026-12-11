@@ -41,7 +41,7 @@ img{display:block}
     <button data-f="Analog" aria-pressed="false">Analog</button>
     <button data-f="Architektur" aria-pressed="false">Architektur</button>
     <span class="sep" aria-hidden="true"></span>
-    <button data-v="grid" aria-pressed="true" title="Zufällige Auswahl">Auswahl</button>
+    <button data-v="grid" aria-pressed="true" title="Alle Projekte auf einer endlosen Fläche">Board</button>
     <button data-v="arch" aria-pressed="false" title="Alle Projekte nach Jahr">Archiv</button>
     <a href="../store/" title="Vasen-Shop">Shop ↗</a>
     <a class="ig" href="https://www.instagram.com/studio_pof/" target="_blank" rel="noopener">Instagram ↗</a>
@@ -49,23 +49,36 @@ img{display:block}
 </header>
 
 <style>
-.grid{columns:4 280px;column-gap:var(--gap);padding:8px var(--gap) 0}
-.card{break-inside:avoid;margin:0 0 calc(var(--gap)*1.6);display:block;width:100%;text-align:left}
-.card .ph{background:#f3f3f3;overflow:hidden}
-.card img{width:100%;height:auto;opacity:0;transition:opacity .6s,transform .8s cubic-bezier(.2,.7,.2,1)}
-.card img.in{opacity:1}
-.card:hover img{transform:scale(1.015)}
-.cap{display:flex;justify-content:space-between;gap:12px;padding-top:9px}
-.cap .t{font-weight:500;font-family:var(--serif);font-size:14px}
-.cap .m{color:var(--mute);text-align:right}
-@media(max-width:600px){.grid{columns:2;column-gap:10px;padding:4px 10px 0}.card{margin-bottom:18px}.cap{flex-direction:column;gap:1px}.cap .m{text-align:left}}
 .foot{display:flex;justify-content:space-between;gap:16px;padding:56px var(--gap) calc(32px + env(safe-area-inset-bottom));margin-top:20px;border-top:1px solid var(--line);background:rgba(250,248,243,.5);color:var(--mute)}
 .foot button:hover,.foot a:hover{color:var(--ink)}
+/* Endloses Board */
+.bd{position:fixed;inset:0;overflow:hidden;background:var(--bg);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.bd.drag{cursor:grabbing}
+.bd .ly{position:absolute;left:0;top:0;will-change:transform}
+.tl{position:absolute;display:block;text-align:left}
+.tl .ph{background:#f3f3f3;overflow:hidden}
+.tl img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s,transform .8s cubic-bezier(.2,.7,.2,1);-webkit-user-drag:none;pointer-events:none}
+.tl img.in{opacity:1}
+@media(hover:hover){.tl:hover img{transform:scale(1.02)}}
+.tl .cap{display:flex;justify-content:space-between;gap:10px;padding-top:7px}
+.tl .t{font-weight:500;font-family:var(--serif);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl .m{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+@media(max-width:600px){.tl .t{font-size:12.5px}.tl .m{display:none}}
+.bfl{position:fixed;right:var(--gap);bottom:calc(var(--gap) + env(safe-area-inset-bottom));z-index:4;display:flex;gap:8px}
+.bfl button{background:rgba(250,248,243,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;padding:9px 15px;color:var(--ink)}
+.hint{position:fixed;left:50%;bottom:calc(var(--gap) + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;color:var(--mute);background:rgba(250,248,243,.92);border:1px solid var(--line);border-radius:999px;padding:9px 15px;pointer-events:none;transition:opacity .6s}
+.hint.off{opacity:0}
+body.vb{overflow:hidden}
+body:not(.vb) .bd,body:not(.vb) .bfl,body:not(.vb) .hint{display:none}
+body.vb .foot{display:none}
+@media(max-width:600px){.hint{left:var(--gap);transform:none}}
 </style>
-<main class="grid" id="grid" aria-label="Projekte"></main>
+<div class="bd" id="bd" aria-label="Projekte – in alle Richtungen ziehen"><div class="ly" id="ly"></div></div>
+<div class="bfl"><button id="mix2">Neu mischen ↻</button></div>
+<div class="hint" id="hint">In alle Richtungen ziehen</div>
 <style>
 .arch{padding:8px var(--gap) 0;display:none}
-body.va .arch{display:block}body.va .grid,body.va #mix{display:none}
+body.va .arch{display:block}body.va #mix{display:none}
 .ay{display:grid;grid-template-columns:clamp(90px,14vw,200px) minmax(0,1fr);gap:var(--gap);border-top:1px solid var(--ink);padding:14px 0 calc(var(--gap)*1.4)}
 .ay h2{margin:0;font-size:clamp(24px,3.2vw,44px);font-weight:500;letter-spacing:-.02em;line-height:1;font-family:var(--serif)}
 .ay h2 small{display:block;font-size:13px;letter-spacing:0;color:var(--mute);font-weight:400;margin-top:8px}
@@ -119,14 +132,73 @@ if(location.hash==='#archiv')view='arch';
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function mix(){order=shuffle(P.map((p,i)=>({i,c:Math.floor(Math.random()*p.i.length)})))}
 function draw(){
-  const list=order.filter(o=>!filter||P[o.i].k===filter);
-  $('grid').innerHTML=list.map(o=>{const p=P[o.i],x=p.i[o.c];
-    return `<button class="card" data-i="${o.i}" aria-label="${esc(p.t)} öffnen"><div class="ph"><img src="${small(x[0])}" width="${x[1]}" height="${x[2]}" alt="${esc(p.t)}" loading="lazy" decoding="async"></div><div class="cap"><span class="t">${esc(p.t)}</span><span class="m">${esc(meta(p))}</span></div></button>`}).join('');
-  for(const im of $('grid').querySelectorAll('img')){if(im.complete)im.classList.add('in');else im.onload=()=>im.classList.add('in')}
   for(const b of document.querySelectorAll('.nav [data-f]'))b.setAttribute('aria-pressed',b.dataset.f===filter);
   for(const b of document.querySelectorAll('.nav [data-v]'))b.setAttribute('aria-pressed',b.dataset.v===view);
-  document.body.classList.toggle('va',view==='arch');if(view==='arch')drawArch();
+  document.body.classList.toggle('va',view==='arch');document.body.classList.toggle('vb',view!=='arch');
+  if(view==='arch')drawArch();else layout();
 }
+
+/* ---------- Endloses Board ---------- */
+const bd=$('bd'),ly=$('ly');
+let CELL=[],L=[],COLS=1,ROWS=1,S=360,camX=0,camY=0,vx=0,vy=0,live=new Map(),need=true;
+const rnd=k=>{let x=Math.sin(k*12.9898+78.233)*43758.5453;return x-Math.floor(x)};
+function layout(){
+  const list=order.filter(o=>!filter||P[o.i].k===filter);
+  const w=innerWidth;S=w<600?Math.max(180,w*.5):w<1100?330:380;const sm=w<600?.86:1;
+  const n=list.length;COLS=Math.max(3,Math.ceil(Math.sqrt(n*1.4)));ROWS=Math.max(3,Math.ceil(n/COLS));
+  /* Projekte auf Zellen verteilen; jede Kachel bekommt feste Größe und Versatz in ihrer Zelle */
+  L=list.map((o,k)=>{const p=P[o.i],x=p.i[o.c],ar=x[1]/x[2];
+    let tw=S*(ar>1.25?.80:ar<.85?.52:.64)*(.86+rnd(k*7+1)*.22)*sm,th=tw/ar;if(th>S*.7){th=S*.7;tw=th*ar}
+    const pad=S*.08,fx=Math.max(0,S-tw-pad*2),fy=Math.max(0,S-th-34-pad*2);
+    return {o,p,x,tw,th,dx:pad+rnd(k*3+2)*fx,dy:pad+rnd(k*5+3)*fy}});
+  /* leere Zellen verstreuen statt am Rand sammeln */
+  const cells=shuffle([...Array(COLS*ROWS).keys()]);CELL=new Array(COLS*ROWS).fill(-1);L.forEach((_,k)=>CELL[cells[k]]=k);
+  for(const el of live.values())el.remove();live.clear();
+  if(!camX&&!camY){camX=(COLS*S-innerWidth)/2;camY=(ROWS*S-innerHeight)/2}
+  need=true;
+}
+const mod=(a,n)=>((a%n)+n)%n;
+function render(){
+  ly.style.transform=`translate3d(${-camX}px,${-camY}px,0)`;
+  const c0=Math.floor(camX/S)-1,c1=Math.floor((camX+innerWidth)/S)+1,r0=Math.floor(camY/S)-1,r1=Math.floor((camY+innerHeight)/S)+1;
+  const keep=new Set();
+  for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){
+    const k=CELL[mod(r,ROWS)*COLS+mod(c,COLS)];if(k==null||k<0)continue;
+    const key=c+','+r;keep.add(key);if(live.has(key))continue;
+    const t=L[k],el=document.createElement('button');el.className='tl';el.dataset.i=t.o.i;
+    el.setAttribute('aria-label',t.p.t+' öffnen');
+    el.style.cssText=`left:${c*S+t.dx}px;top:${r*S+t.dy}px;width:${t.tw}px`;
+    el.innerHTML=`<div class="ph" style="height:${t.th}px"><img src="${small(t.x[0])}" alt="${esc(t.p.t)}" decoding="async" draggable="false"></div><div class="cap"><span class="t">${esc(t.p.t)}</span><span class="m">${esc(meta(t.p))}</span></div>`;
+    const im=el.querySelector('img');if(im.complete)im.classList.add('in');else im.onload=()=>im.classList.add('in');
+    ly.appendChild(el);live.set(key,el);
+  }
+  for(const [key,el] of live)if(!keep.has(key)){el.remove();live.delete(key)}
+}
+function tick(){
+  if(!drag&&(Math.abs(vx)>.05||Math.abs(vy)>.05)){camX+=vx;camY+=vy;vx*=.94;vy*=.94;need=true}
+  if(need&&view!=='arch'){need=false;render()}
+  requestAnimationFrame(tick);
+}
+let drag=null,moved=0;
+const hideHint=()=>$('hint').classList.add('off');
+bd.addEventListener('pointerdown',e=>{if(e.button>0)return;drag={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId,tile:e.target.closest('.tl')};moved=0;vx=vy=0});
+addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y,now=performance.now(),dt=Math.max(1,now-drag.t);
+  moved+=Math.abs(dx)+Math.abs(dy);if(moved>6){bd.classList.add('drag');hideHint()}
+  camX-=dx;camY-=dy;vx=-dx/dt*16;vy=-dy/dt*16;drag.x=e.clientX;drag.y=e.clientY;drag.t=now;need=true});
+const up=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;bd.classList.remove('drag');
+  if(performance.now()-d.t>80)vx=vy=0;
+  if(moved<=6&&d.tile){vx=vy=0;openP(+d.tile.dataset.i)}};
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+bd.addEventListener('wheel',e=>{e.preventDefault();const f=e.deltaMode===1?16:1;let dx=e.deltaX*f,dy=e.deltaY*f;if(e.shiftKey&&!dx){dx=dy;dy=0}camX+=dx;camY+=dy;vx=vy=0;need=true;hideHint()},{passive:false});
+bd.addEventListener('click',e=>e.preventDefault());
+bd.addEventListener('keydown',e=>{const t=e.target.closest('.tl');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openP(+t.dataset.i)}});
+addEventListener('keydown',e=>{if(cur>=0||view==='arch')return;const st=S*.6;
+  if(e.key==='ArrowRight'){vx=st/8}else if(e.key==='ArrowLeft'){vx=-st/8}else if(e.key==='ArrowDown'){vy=st/8}else if(e.key==='ArrowUp'){vy=-st/8}else return;e.preventDefault();hideHint()});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(view!=='arch')layout()},150)});
+setTimeout(hideHint,4500);
+requestAnimationFrame(tick);
+
 const yKey=y=>{const m=String(y||'').match(/\d{4}/g);return m?Math.max(...m.map(Number))+(String(y).includes('/')?.5:0):-1};
 function drawArch(){
   const list=P.map((p,i)=>({p,i})).filter(o=>!filter||o.p.k===filter).sort((a,b)=>yKey(b.p.y)-yKey(a.p.y)||a.p.k.localeCompare(b.p.k)||a.p.t.localeCompare(b.p.t,'de'));
@@ -136,13 +208,12 @@ function drawArch(){
     `<button class="ar" data-i="${i}"><span class="th"><img src="${small(p.i[0][0])}" alt="" loading="lazy" decoding="async"></span><span class="t">${esc(p.t)}<small>${esc([p.k,p.p===p.t?'':p.p].filter(Boolean).join(' · '))}</small></span><span class="m">${esc(p.p===p.t?'':p.p)}</span><span class="k">${esc(p.k)}</span><span class="n">${p.i.length}</span></button>`).join('')+`</div></div>`).join('');
 }
 $('arch').addEventListener('click',e=>{const c=e.target.closest('.ar');if(c)openP(+c.dataset.i)});
-document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v){view=b.dataset.v;try{sessionStorage.setItem('pof_v',view)}catch(_){}draw();scrollTo({top:0});return}filter=b.dataset.f;try{sessionStorage.setItem('pof_f',filter)}catch(_){}draw();scrollTo({top:0})});
-$('mix').onclick=()=>{mix();draw();scrollTo({top:0,behavior:'smooth'})};
-$('grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openP(+c.dataset.i)});
+document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v){view=b.dataset.v;try{sessionStorage.setItem('pof_v',view)}catch(_){}draw();scrollTo({top:0});return}filter=b.dataset.f;try{sessionStorage.setItem('pof_f',filter)}catch(_){}camX=camY=0;draw();scrollTo({top:0})});
+$('mix').onclick=$('mix2').onclick=()=>{mix();camX=camY=0;draw()};
 
 /* Projektansicht */
 let cur=-1,last=null;
-const seq=()=>view==='arch'?[...document.querySelectorAll('.ar')].map(b=>+b.dataset.i):order.filter(o=>!filter||P[o.i].k===filter).map(o=>o.i);
+const seq=()=>view==='arch'?[...document.querySelectorAll('.ar')].map(b=>+b.dataset.i):L.map(t=>t.o.i);
 function openP(i,push=true){
   const p=P[i];if(!p)return;cur=i;if(!$('pv').classList.contains('on'))last=document.activeElement;
   $('pvt').textContent=p.t;$('pvm').textContent=[p.k,meta(p)].filter(Boolean).join(' · ');
