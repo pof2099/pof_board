@@ -59,7 +59,6 @@ html.offline .side::before{content:"Offline – Änderungen werden gesendet, sob
  .work{grid-template-columns:minmax(0,1fr)!important}
  .checks{position:fixed;top:0;right:0;bottom:0;z-index:300;width:min(86vw,320px);box-shadow:0 0 40px rgba(0,0,0,.2);padding-top:env(safe-area-inset-top)}
 }
-#shareB{display:none!important}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 @media(max-width:760px),(pointer:coarse){input,select,textarea{font-size:16px!important}
  .zoom button{min-width:40px;min-height:40px}}
@@ -73,7 +72,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
   const store=new Map();            // path -> {data, v}
   const docL=new Map();             // path -> Set(listener)
   const colL=new Map();             // col  -> Set(listener)
-  let since=null,ready=false,readyWait=[],pollT=null,failN=0;const inflight=new Map();
+  let INV='';let since=null,ready=false,readyWait=[],pollT=null,failN=0;const inflight=new Map();
 
   async function call(op,body,extra){
     const r=await fetch(API+'?op='+op,{method:'POST',headers:Object.assign({'x-board-key':KEY},NAME?{'x-name':encodeURIComponent(NAME)}:{},extra&&extra.headers||{'content-type':'application/json'}),body:extra&&extra.raw!==undefined?extra.raw:JSON.stringify(body||{})});
@@ -167,9 +166,20 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
     const f=document.getElementById('loginForm');
     f.addEventListener('submit',async e=>{e.preventDefault();const pw=document.getElementById('loginPw').value.trim();if(!pw)return;
       const b=f.querySelector('button');b.disabled=true;document.getElementById('loginMsg').textContent='Prüfe …';
-      KEY=pw;NAME=(document.getElementById('loginName').value||'').trim();try{const j=await call('ping');ROLE=j.role||'pof';try{localStorage.setItem('pof_key',pw);localStorage.setItem('pof_name',NAME)}catch(e){}document.getElementById('login').hidden=true;location.reload()}
+      const nm=(document.getElementById('loginName').value||'').trim();
+      try{let key=pw;
+        if(INV){const j=await call('join',{code:INV,password:pw});if(!j.ok){document.getElementById('loginMsg').textContent=j.message||'Ging nicht.';b.disabled=false;return}key=j.token}
+        else if(nm){const j=await call('login',{name:nm,password:pw});if(!j.ok){document.getElementById('loginMsg').textContent=j.message||'Name oder Passwort falsch.';b.disabled=false;return}key=j.token}
+        KEY=key;NAME='';const j=await call('ping');ROLE=j.role||'pof';try{localStorage.setItem('pof_key',key);localStorage.removeItem('pof_name')}catch(e){}
+        document.getElementById('login').hidden=true;if(INV)history.replaceState(null,'',location.pathname);location.reload()}
       catch(err){if(err.code!=='auth'){document.getElementById('loginMsg').textContent='Keine Verbindung. Internet prüfen.';KEY=''}}
       b.disabled=false});
+    const im=location.hash.match(/einladung=([0-9a-f]{32})/);if(im){INV=im[1];KEY='';
+      call('invite_info',{code:INV}).then(j=>{const h=document.getElementById('loginH'),p=document.getElementById('loginP'),pw=document.getElementById('loginPw');
+        document.getElementById('loginName').hidden=true;pw.autocomplete='new-password';
+        if(j&&j.ok){h.textContent='Hallo '+j.name+'!';p.textContent='Du wurdest zum pof Board eingeladen. Wähl dir ein Passwort (mind. 8 Zeichen). Später meldest du dich mit „'+j.name+'“ und diesem Passwort an.';f.querySelector('button').textContent='Beitreten'}
+        else{h.textContent='Einladung ungültig';p.textContent='Der Link ist abgelaufen oder wurde schon benutzt. Bitte pof um einen neuen.';INV='';pw.hidden=true;f.querySelector('button').hidden=true}}).catch(()=>{});
+      showLogin('');return}
     if(!KEY)showLogin('');else call('ping').then(j=>{ROLE=j.role||'pof';roleReady();poll()}).catch(()=>{roleReady();poll()});
     if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   });
@@ -178,9 +188,9 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 </head>
 <body>
 <div class="login" id="login" hidden><form id="loginForm" autocomplete="on">
-<h1>pof Board</h1><p>Gib dein App-Passwort ein. Das ist der Wert, den du in Supabase als BOARD_KEY gespeichert hast.</p>
+<h1 id="loginH">pof Board</h1><p id="loginP">pof: nur das App-Passwort. Eingeladen? Dann deinen Namen und dein Passwort.</p>
 <input id="loginPw" type="password" name="password" autocomplete="current-password" placeholder="Passwort" aria-label="Passwort" required>
-<input id="loginName" type="text" name="nickname" autocomplete="nickname" placeholder="Dein Name (nur wenn du nicht pof bist)" aria-label="Dein Name">
+<input id="loginName" type="text" name="username" autocomplete="username" placeholder="Name (nur wenn du eingeladen wurdest)" aria-label="Dein Name">
 <button type="submit">Öffnen</button><div class="msg" id="loginMsg" role="status"></div></form></div>
 <button class="menub" id="menuB" aria-label="Aufgabenliste öffnen">☰</button>
 <div class="app">
@@ -242,7 +252,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 .dnav a{color:var(--ink);text-decoration:none;padding:9px 12px;border-radius:8px}
 .dnav a:hover{background:rgba(0,0,0,.04)}
 body.desk .dnav{display:flex}
-body.guest .modesw,body.guest #newFolder,body.guest .fb,body.guest #installB{display:none!important}
+body.guest .modesw>:not(#mAuf):not(#mRh),body.guest #newFolder,body.guest .fb,body.guest #installB{display:none!important}
 body.desk .tlist,body.desk .filters,body.desk #archT,body.desk #newTask,body.desk #newFolder{display:none}
 body.desk #nosel,body.desk #thead,body.desk #work{display:none!important}
 .deskv{display:none;overflow:auto;min-height:0}
@@ -326,7 +336,7 @@ body.stat .statv{display:block;grid-row:1/-1}
   <nav class="dnav" id="dnav" aria-label="Schreibtisch-Sortierer"><a href="#d-status">Status</a><a href="#d-plan">Zeitplan</a><a href="#d-quellen">Ordner</a><a href="#d-regeln">Regeln</a><a href="#d-aus">Ausnahmen</a><a href="#d-log">Protokoll</a></nav>
   <nav class="vnav" id="vnav" aria-label="Vasen-Studio"><a href="#" data-p="vpMap" aria-current="true">Mindmap</a><a href="#" data-p="vpInsp">Inspiration</a><a href="#" data-p="vpFiles">Druckdateien</a></nav>
   <ol class="tlist" id="tlist" aria-label="Aufgaben nach Priorität"></ol>
-  <div class="sfoot"><button class="linkb" id="newFolder">+ Ordner</button><button class="linkb" id="archT" aria-pressed="false">Archiv anzeigen</button><button class="linkb" id="installB" hidden>Als App installieren</button></div>
+  <div class="sfoot"><button class="linkb" id="newFolder">+ Ordner</button><button class="linkb" id="archT" aria-pressed="false">Archiv anzeigen</button><button class="linkb" id="installB" hidden>Als App installieren</button><button class="linkb" id="logoutB">Abmelden</button></div>
 </aside>
 
 <style>
@@ -1267,7 +1277,7 @@ function fillHead(){
   const setIf=(el,v)=>{if(document.activeElement!==el&&el.value!==v)el.value=v};
   $('tnum').textContent='#'+t.num;setIf($('title'),t.title||'');setIf($('brief'),t.brief||'');renderFilters();setIf($('due'),t.due||'');setIf($('status'),t.status||'offen');
   $('archB').textContent=t.archived?'Wiederherstellen':'Archivieren';
-  const sh=colOf.get(cur)==='gtasks';$('shareB').textContent=sh?'👥 Geteilt':'👥 Teilen';$('shareB').classList.toggle('on',sh);$('shareB').hidden=!isOwner;$('delB').hidden=!isOwner&&tasks.get(cur).by!=='gast';
+  if(window.pofShareLabel)window.pofShareLabel(cur,tasks.get(cur));$('shareB').hidden=!isOwner;$('delB').hidden=!isOwner&&tasks.get(cur).by!=='gast';
   $('upd').textContent=t.updated?'zuletzt '+new Date(t.updated).toLocaleString('de-DE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
 }
 const bind=(el,key,ev='input')=>el.addEventListener(ev,()=>{const t=tasks.get(cur);if(!t)return;t[key]=el.value;touch()});
@@ -1279,7 +1289,8 @@ $('delB').onclick=async()=>{const t=tasks.get(cur);if(!t)return;
   const id=cur;clearTimeout(pending.get(id));tasks.delete(id);
   try{await db.doc((colOf.get(id)||'tasks')+'/'+id).delete()}catch(e){toast('Konnte nicht löschen.')}
   const next=sorted().find(x=>!x.archived);open(next?next.id:null);if(!next){$('nosel').hidden=false;$('thead').hidden=true;$('work').hidden=true}};
-$('shareB').onclick=async()=>{if(!cur||!isOwner)return;const id=cur;const from=colOf.get(id)||'tasks',to=from==='tasks'?'gtasks':'tasks';
+window.pofCur=()=>cur;
+$('shareB').onclick=async()=>{if(window.pofShareOpen)return window.pofShareOpen(cur);if(!cur||!isOwner)return;const id=cur;const from=colOf.get(id)||'tasks',to=from==='tasks'?'gtasks':'tasks';
   flushAll();clearTimeout(pending.get(id));pending.delete(id);moving.add(id);const t=tasks.get(id);
   try{await db.doc(to+'/'+id).set(JSON.parse(JSON.stringify(t)));colOf.set(id,to);await db.doc(from+'/'+id).delete();
     toast(to==='gtasks'?'Geteilt: Alle, mit denen du das Board teilst (Bearbeiten-Recht), sehen und bearbeiten diese Aufgabe.':'Wieder privat: nur du siehst diese Aufgabe.')}
@@ -1650,8 +1661,8 @@ const loadTimer=setTimeout(()=>{if(!loaded)toast('Aufgaben können gerade nicht 
     else if(loaded&&!cur){let last=null;try{last=localStorage.getItem('pof_tasks_cur')}catch(e){}
       const first=(last&&tasks.has(last))?last:sorted().find(t=>!t.archived)?.id;if(first)open(first)}
   },err=>{if(COL==='gtasks'&&isOwner)return;clearTimeout(loadTimer);if(COL==='tasks'&&!isOwner)return;toast('Verbindung zum Speicher verloren.')});
-  if(isOwner)sub('tasks');
-  sub('gtasks');
+  sub('tasks');   // eingeladene Leute bekommen vom Server nur ihre freigegebenen Aufgaben
+  if(isOwner)sub('gtasks');
 })();
 
 
@@ -2466,6 +2477,7 @@ const who=v=>v.by==='claude'?'Claude':v.by_name||v.by;
 
 /* ---- Rhino ---- */
 let RF=[],ME={},open=new Set(),rhT=null;
+window.pofRhReload=()=>rhLoad();
 async function rhLoad(){try{const j=await api('rhino_list');RF=j.files||[];ME=j.me||{};rhDraw()}catch(e){$('rhMsg').textContent='Konnte die Liste nicht laden.'}}
 function lockBadge(f){const l=f.lock;if(!l)return'<span class="rlock free"><i></i>frei</span>';
   const mine=l.by===ME.role&&(l.name===ME.name);const n=l.by==='claude'?'Claude':l.name;
@@ -2479,6 +2491,7 @@ function rhDraw(){
       <div class="racts">${v?'<button class="xbtn" data-a="dl">Neueste laden</button>':''}
         ${l&&!mine?'':(mine?'<button class="xbtn" data-a="up">Neue Version hochladen</button><button class="xbtn" data-a="rel">Freigeben</button>':'<button class="xbtn dark" data-a="lock">Bearbeiten</button>')}
         ${l&&!mine&&ME.role==='pof'?'<button class="xbtn" data-a="force">Sperre aufheben</button>':''}
+        ${ME.role==='pof'?`<button class="xbtn" data-a="share">${(f.shared||[]).length?'👥 Geteilt ('+f.shared.length+')':'👥 Teilen'}</button>`:''}
         <button class="xbtn" data-a="hist" aria-expanded="${open.has(f.id)}">Versionen (${f.versions.length})</button></div>
       ${open.has(f.id)?`<div class="rvers"><table>${f.versions.map(x=>`<tr><td>V${x.n}</td><td>${esc(who(x))}</td><td>${esc(when(x.created_at))}</td><td>${esc(x.comment||'')}</td><td><button class="xbtn" data-a="dlv" data-v="${x.id}">Laden</button></td></tr>`).join('')}</table></div>`:''}</div>`}).join('')).join('');
 }
@@ -2505,6 +2518,7 @@ function pickFile(){return new Promise(res=>{const i=document.createElement('inp
 $('rhList').addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const fid=b.closest('.rcard').dataset.f;const a=b.dataset.a;b.disabled=true;
   try{
     if(a==='hist'){open.has(fid)?open.delete(fid):open.add(fid);rhDraw();return}
+    if(a==='share'){const f=RF.find(x=>x.id===fid);window.pofShareRhino&&window.pofShareRhino(fid,f.name,f.shared);b.disabled=false;return}
     if(a==='dl')await download(fid);
     if(a==='dlv')await download(fid,b.dataset.v);
     if(a==='lock'){const j=await api('rhino_lock',{file_id:fid});if(!j.ok)$('rhMsg').textContent='Gerade gesperrt von '+(j.lock&&j.lock.name||'jemandem')+'.';else{$('rhMsg').textContent='Gesperrt für dich. Lade die neueste Version und arbeite los.';if(j.version)await download(fid)}}
@@ -2645,6 +2659,99 @@ try{if(localStorage.getItem('pof_mode')==='bib')setTimeout(()=>window.setMode('b
  $('newTask').addEventListener('click',()=>{if(mob())setTimeout(()=>B.classList.remove('listv'),80)});
  if(mob())B.classList.add('listv');
  sync();}
+</script>
+<style>
+/* Leute (Einladungen) und Teilen */
+.pp{position:fixed;inset:0;z-index:980;background:rgba(20,19,18,.35);display:none;place-items:center;padding:16px}
+.pp.on{display:grid}
+.ppb{background:var(--card);border-radius:16px;width:min(460px,100%);max-height:88vh;overflow:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.ppb h2{margin:0 0 4px;font-size:22px;letter-spacing:-.01em}
+.ppb .sub{color:var(--mute);margin:0 0 16px;font-size:13px}
+.ppb form{display:flex;gap:8px}
+.ppb input[type=text]{flex:1;border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:#fff}
+.pplink{background:#efece6;border-radius:10px;padding:12px;margin-top:12px;font-size:13px;display:none}
+.pplink.on{display:block}
+.pplink code{display:block;word-break:break-all;background:#fff;border-radius:6px;padding:8px;margin:8px 0;font-size:12px}
+.pplink .row{display:flex;gap:8px;flex-wrap:wrap}
+.pph{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:20px 0 6px}
+.ppr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ppr .n{flex:1;min-width:0}.ppr .n b{display:block;font-weight:600}.ppr .n span{font-size:12px;color:var(--mute)}
+.ppr label{display:flex;align-items:center;gap:10px;flex:1;cursor:pointer}
+.ppr input[type=checkbox]{width:20px;height:20px;accent-color:var(--ink)}
+.ppempty{color:var(--mute);font-size:13px;padding:8px 0}
+.ppx{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+#shareB.on{background:#e6eefc;border-color:#9fb6ee;color:#2f5fd2}
+body.guest #newTask,body.guest #cPill,body.guest #archT,body.guest #delB,body.guest #archB,body.guest .fields select,body.guest #tabbar [data-m=mFrag],body.guest #tabbar [data-m=mBib],body.guest #tabbar [data-m=mLs],body.guest #msheet button:not([data-m=mRh]):not(#logoutM),body.guest #msWeb,body.guest .rnew,body.guest .how,body.guest #peopleM,body.guest #mPeople{display:none!important}
+@media(max-width:760px){body.guest .tabbar{grid-template-columns:1fr 1fr}}
+</style>
+<div class="pp" id="pp" role="dialog" aria-modal="true" aria-labelledby="ppT"><div class="ppb">
+  <h2 id="ppT">Leute</h2>
+  <p class="sub">Nur wer von dir eingeladen wird, kommt rein. Eingeladene sehen nur Aufgaben und Rhino-Dateien, die du mit ihnen teilst, und können dort Zettel und To-dos dazuschreiben.</p>
+  <form id="ppF"><input type="text" id="ppN" placeholder="Name der Person" aria-label="Name der Person" maxlength="40"><button class="xbtn dark" type="submit">Einladen</button></form>
+  <div class="pplink" id="ppL" role="status"><span id="ppLt"></span><code id="ppLc"></code><div class="row"><button class="xbtn dark" id="ppShare" type="button">Link senden</button><button class="xbtn" id="ppCopy" type="button">Kopieren</button></div></div>
+  <div class="pph">Dabei</div><div id="ppM"></div>
+  <div class="pph">Offene Einladungen</div><div id="ppI"></div>
+  <div class="ppx"><button class="xbtn" id="ppClose" type="button">Fertig</button></div>
+</div></div>
+<div class="pp" id="sp" role="dialog" aria-modal="true" aria-labelledby="spT"><div class="ppb">
+  <h2 id="spT">Teilen</h2><p class="sub" id="spS"></p>
+  <div id="spM"></div>
+  <div class="ppx"><button class="xbtn" id="spPeople" type="button">Jemanden einladen</button><button class="xbtn dark" id="spOk" type="button">Fertig</button></div>
+</div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const api=(op,b)=>window.pofApi(op,b||{});
+const when=t=>{if(!t)return'noch nie';const d=new Date(t);return d.toLocaleString('de-DE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+let M=[],I=[];
+const isPof=()=>window.pofWho&&window.pofWho().role==='pof';
+async function load(){try{const j=await api('members_list');M=j.members||[];I=j.invites||[]}catch(e){M=[];I=[]}}
+function drawPeople(){
+  $('ppM').innerHTML=M.length?M.map(m=>`<div class="ppr"><div class="n"><b>${esc(m.name)}</b><span>zuletzt da: ${esc(when(m.last_seen))}</span></div><button class="xbtn" data-rm="${esc(m.id)}">Entfernen</button></div>`).join(''):'<div class="ppempty">Noch niemand.</div>';
+  $('ppI').innerHTML=I.length?I.map(i=>`<div class="ppr"><div class="n"><b>${esc(i.name)}</b><span>gültig bis ${esc(when(i.expires_at))}</span></div><button class="xbtn" data-rv="${esc(i.id)}">Zurückziehen</button></div>`).join(''):'<div class="ppempty">Keine.</div>'}
+async function openPeople(){$('ppL').classList.remove('on');$('pp').classList.add('on');await load();drawPeople();setTimeout(()=>$('ppN').focus(),50)}
+window.pofPeople=openPeople;
+let link='';
+$('ppF').onsubmit=async e=>{e.preventDefault();const n=$('ppN').value.trim();if(!n)return;
+  const j=await api('invite_create',{name:n});if(!j.ok){$('ppL').classList.add('on');$('ppLt').textContent=j.message||'Ging nicht.';$('ppLc').textContent='';return}
+  link=location.origin+location.pathname+'#einladung='+j.code;$('ppN').value='';
+  $('ppLt').textContent=`Einladung für ${j.name} – 14 Tage gültig, nur einmal nutzbar. Schick ${j.name} diesen Link:`;$('ppLc').textContent=link;$('ppL').classList.add('on');
+  $('ppShare').hidden=!navigator.share;await load();drawPeople()};
+$('ppShare').onclick=()=>navigator.share&&navigator.share({title:'pof Board',text:'Einladung zum pof Board',url:link}).catch(()=>{});
+$('ppCopy').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('ppCopy').textContent='Kopiert ✓'}catch(e){const r=document.createRange();r.selectNodeContents($('ppLc'));getSelection().removeAllRanges();getSelection().addRange(r)}setTimeout(()=>$('ppCopy').textContent='Kopieren',2000)};
+$('pp').addEventListener('click',async e=>{if(e.target===$('pp'))$('pp').classList.remove('on');
+  const rm=e.target.closest('[data-rm]'),rv=e.target.closest('[data-rv]');
+  if(rm){const m=M.find(x=>x.id===rm.dataset.rm);if(!confirm(`${m?m.name:'Person'} entfernen? Sie kommt dann nicht mehr rein.`))return;await api('member_remove',{id:rm.dataset.rm});await load();drawPeople()}
+  if(rv){await api('invite_revoke',{id:rv.dataset.rv});await load();drawPeople()}});
+$('ppClose').onclick=()=>$('pp').classList.remove('on');
+
+/* Teilen: Aufgabe oder Rhino-Datei */
+let target=null;
+function shareLabel(n){return n?`👥 Geteilt (${n})`:'👥 Teilen'}
+window.pofShareLabel=(id,t)=>{const b=$('shareB');if(!b)return;const n=(t&&Array.isArray(t.shared))?t.shared.length:0;b.textContent=shareLabel(n);b.classList.toggle('on',n>0);b.hidden=!isPof()};
+async function openShare(kind,id,title,shared){target={kind,id,shared:new Set(shared||[])};$('spT').textContent='Teilen: '+(title||'');
+  $('spS').textContent=kind==='task'?'Wer diese Aufgabe sehen und Zettel dazuschreiben darf.':'Wer diese Rhino-Datei sehen, laden und bearbeiten darf.';
+  $('sp').classList.add('on');$('spM').innerHTML='<div class="ppempty">Lade …</div>';await load();
+  $('spM').innerHTML=M.length?M.map(m=>`<div class="ppr"><label><input type="checkbox" data-m="${esc(m.id)}" ${target.shared.has(m.id)?'checked':''}><span class="n"><b>${esc(m.name)}</b></span></label></div>`).join(''):'<div class="ppempty">Du hast noch niemanden eingeladen.</div>'}
+window.pofShareOpen=async id=>{if(!isPof()||!id)return;const db=await window.claude.use('db');const s=await db.doc('tasks/'+id).get();const d=s.exists?s.data():null;
+  if(!d){window.pofToast&&pofToast('Diese Aufgabe kann so nicht geteilt werden.');return}openShare('task',id,d.title||'Aufgabe',d.shared)};
+window.pofShareRhino=(id,name,shared)=>openShare('rhino',id,name+'.3dm',shared);
+$('spM').addEventListener('change',async e=>{const c=e.target.closest('[data-m]');if(!c||!target)return;c.checked?target.shared.add(c.dataset.m):target.shared.delete(c.dataset.m);const shared=[...target.shared];
+  try{if(target.kind==='task'){await api('share',{path:'tasks/'+target.id,shared});window.pofShareLabel(target.id,{shared})}else{await api('rhino_share',{file_id:target.id,shared});window.pofRhReload&&window.pofRhReload()}}
+  catch(err){c.checked=!c.checked;alert('Konnte nicht speichern.')}});
+$('spOk').onclick=()=>$('sp').classList.remove('on');$('sp').addEventListener('click',e=>{if(e.target===$('sp'))$('sp').classList.remove('on')});
+$('spPeople').onclick=()=>{$('sp').classList.remove('on');openPeople()};
+
+/* Knöpfe: Leute (Seitenleiste + Mehr), Abmelden */
+const lb=document.createElement('button');lb.setAttribute('role','tab');lb.id='mPeople';lb.textContent='Leute';lb.onclick=openPeople;
+const ms=document.querySelector('.side .modesw');ms.insertBefore(lb,$('webL'));
+const mb=document.createElement('button');mb.id='peopleM';mb.innerHTML='<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5M16 5.2a3 3 0 0 1 0 5.6M18 14.8c1.6.7 2.7 2.4 3 5.2"/></svg>Leute einladen';mb.onclick=()=>{$('msheet').classList.remove('on');openPeople()};
+const lo=document.createElement('button');lo.id='logoutM';lo.innerHTML='<svg viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></svg>Abmelden';
+const sh=document.querySelector('#msheet .sh');sh.insertBefore(mb,$('msWeb'));sh.append(lo);
+const logout=async()=>{if(!confirm('Abmelden?'))return;try{if(window.pofWho().role==='gast')await api('logout')}catch(e){}try{localStorage.removeItem('pof_key');localStorage.removeItem('pof_name')}catch(e){}location.reload()};
+$('logoutB').onclick=logout;lo.onclick=logout;
+}
 </script>
 </body>
 </html>
