@@ -155,6 +155,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
   async function sign(){const ids=[...want.keys()];if(!ids.length||!KEY)return;const w=new Map(want);want.clear();
     try{const j=await call('sign',{ids});for(const [id,set] of w){const u=j.urls&&j.urls[id];if(!u)continue;urls.set(id,{url:u,t:Date.now()+11*3600e3});for(const im of set)if(im.isConnected||true)im.src=u}}catch(e){}}
 
+  window.pofApi=(op,body)=>call(op,body);window.pofWho=()=>({role:ROLE,name:NAME});
   window.claude={use:async n=>n==='db'?db:n==='assets'?assets:n==='user'?user:null};
 
   /* Anmeldung */
@@ -319,7 +320,7 @@ body.stat .statv{display:block;grid-row:1/-1}
 </style>
 <aside class="side" aria-label="Aufgaben">
   <div class="shead"><span class="logo" aria-label="pof Board"><svg class="lmark" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="11" fill="#1b1a18"/><g transform="rotate(-8 20 20)"><rect x="9" y="9" width="17" height="16" rx="1.5" fill="#fff1a8"/><path d="M12 14.5h10M12 18h7" stroke="#1b1a18" stroke-width="1.6" stroke-linecap="round" opacity=".55"/></g><rect x="19.5" y="19" width="12" height="12" rx="1.5" fill="#d7ecff" transform="rotate(6 25.5 25)"/><path d="M8.5 31.5c4-1.5 7-4.5 9-8.5" stroke="#d2462f" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="30.5" cy="9.5" r="3" fill="#d2462f"/></svg><span class="lw">pof</span><small>Board</small></span><button class="newb" id="newTask" title="Neue Aufgabe (N)">+ Neu</button></div>
-  <div class="modesw" role="tablist" aria-label="Bereich"><button role="tab" id="mAuf" aria-selected="true">Aufgaben</button><button role="tab" id="mDesk" aria-selected="false">Schreibtisch</button><button role="tab" id="mVase" aria-selected="false">Vasen</button><button role="tab" id="mFrag" aria-selected="false">Fragen <b class="fbadge" id="fBadge" hidden>0</b></button><button role="tab" id="mStat" aria-selected="false">Übersicht</button><a class="webl" id="webL" href="https://claude.ai/artifact/XjpAQ3CySyzJn8Bga6T2LA" target="_blank" rel="noopener" title="Deine Website öffnen (Fotografie, Architektur, Archiv)">Meine Website ↗</a></div>
+  <div class="modesw" role="tablist" aria-label="Bereich"><button role="tab" id="mAuf" aria-selected="true">Aufgaben</button><button role="tab" id="mDesk" aria-selected="false">Schreibtisch</button><button role="tab" id="mVase" aria-selected="false">Vasen</button><button role="tab" id="mFrag" aria-selected="false">Fragen <b class="fbadge" id="fBadge" hidden>0</b></button><button role="tab" id="mStat" aria-selected="false">Übersicht</button><button role="tab" id="mRh" aria-selected="false">Rhino</button><button role="tab" id="mLs" aria-selected="false">Letzter Stand</button><a class="webl" id="webL" href="https://claude.ai/artifact/XjpAQ3CySyzJn8Bga6T2LA" target="_blank" rel="noopener" title="Deine Website öffnen (Fotografie, Architektur, Archiv)">Meine Website ↗</a></div>
   <button class="cpill" id="cPill" title="Was macht Claude gerade?"><i></i><span id="cPillT">Claude: –</span></button>
   <div class="filters" id="filters" role="group" aria-label="Bereich filtern"></div>
   <nav class="dnav" id="dnav" aria-label="Schreibtisch-Sortierer"><a href="#d-status">Status</a><a href="#d-plan">Zeitplan</a><a href="#d-quellen">Ordner</a><a href="#d-regeln">Regeln</a><a href="#d-aus">Ausnahmen</a><a href="#d-log">Protokoll</a></nav>
@@ -722,6 +723,71 @@ body.vase .vasev{display:block;grid-row:1/-1}
   </div>
  </div>
 </section>
+
+<style>
+/* Rhino und Letzter Stand */
+body.rh .tlist,body.rh .filters,body.rh #archT,body.rh #newTask,body.rh #newFolder,body.rh .dnav,body.rh .vnav,
+body.ls .tlist,body.ls .filters,body.ls #archT,body.ls #newTask,body.ls #newFolder,body.ls .dnav,body.ls .vnav{display:none}
+body.rh #nosel,body.rh #thead,body.rh #work,body.rh .deskv,body.rh .vasev,body.rh .fragv,body.rh .statv,body.rh .lsv,
+body.ls #nosel,body.ls #thead,body.ls #work,body.ls .deskv,body.ls .vasev,body.ls .fragv,body.ls .statv,body.ls .rhv{display:none!important}
+.rhv,.lsv{display:none;overflow:auto;min-height:0}
+body.rh .rhv,body.ls .lsv{display:block;grid-row:1/-1}
+.xwrap{max-width:1100px;margin:0 auto;padding:28px 28px 60px}
+.xwrap h1{margin:0;font-size:30px;letter-spacing:-.02em;line-height:1.1}
+.xwrap .sub{color:var(--mute);margin:6px 0 22px;max-width:70ch}
+.xbtn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 12px;font-size:13px;min-height:36px}
+.xbtn:hover{border-color:var(--ink)}.xbtn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.xbtn[disabled]{opacity:.45;cursor:not-allowed}
+.rproj{margin:26px 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.rcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;align-items:start}
+.rcard h3{margin:0;font-size:18px}
+.rmeta{color:var(--mute);font-size:13px;margin-top:4px}
+.rlock{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:20px;padding:3px 10px;margin-top:8px}
+.rlock.free{background:#e6f3ea;color:#2f7a48}.rlock.busy{background:#fde8e4;color:#b23a22}.rlock.mine{background:#e6eefc;color:#2f5fd2}
+.rlock i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.rlock.busy i{animation:pulse 1.6s infinite}@keyframes pulse{50%{opacity:.3}}
+.racts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.rvers{grid-column:1/-1;border-top:1px solid var(--line);margin-top:4px;padding-top:8px}
+.rvers table{width:100%;border-collapse:collapse;font-size:13px}
+.rvers td{padding:6px 4px;border-bottom:1px solid var(--line)}
+.rvers td:last-child{text-align:right}
+.rnew{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+.rnew input[type=text]{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff;min-width:160px}
+.rmsg{min-height:1.4em;color:var(--mute);font-size:13px;margin-top:8px}
+.how{background:#efece6;border-radius:12px;padding:14px 18px;margin:18px 0;font-size:13px;color:#5d5953}
+.how b{color:var(--ink)}
+.how code{background:#fff;border-radius:4px;padding:1px 5px}
+@media(max-width:700px){.rcard{grid-template-columns:1fr}.racts{justify-content:flex-start}.xwrap{padding:72px 14px 60px}}
+.lsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.lscard{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.lscard .ph{background:#e9e6e0;aspect-ratio:16/10;display:grid;place-items:center;overflow:hidden;cursor:zoom-in}
+.lscard img{width:100%;height:100%;object-fit:contain}
+.lscard .bd{padding:12px 14px}
+.lscard .ap{font-weight:600}
+.lscard .dc{color:var(--ink);font-size:13px;margin-top:2px;word-break:break-word}
+.lscard .tm{color:var(--mute);font-size:12px;margin-top:4px}
+.lshist{display:flex;gap:6px;overflow-x:auto;padding:0 14px 12px}
+.lshist img{width:64px;height:40px;object-fit:cover;border-radius:4px;cursor:pointer;opacity:.7;flex:none}
+.lshist img:hover{opacity:1}
+.lsbig{position:fixed;inset:0;z-index:900;background:rgba(20,19,18,.92);display:none;place-items:center;padding:20px}
+.lsbig.on{display:grid}.lsbig img{max-width:100%;max-height:88vh;object-fit:contain}
+.lsbig p{color:#ddd;text-align:center;margin:10px 0 0;font-size:13px}
+.lsempty{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;color:var(--mute)}
+</style>
+<section class="rhv" id="rhv" aria-label="Rhino-Dateien"><div class="xwrap">
+  <h1>Rhino</h1>
+  <p class="sub">Gemeinsame Rhino-Dateien mit allen Versionen. Wer gerade bearbeitet, sperrt die Datei – die anderen sehen es hier und arbeiten mit der letzten Version.</p>
+  <div id="rhList"></div>
+  <div class="rnew"><b>Neue Datei</b><input type="text" id="rhProj" placeholder="Projekt, z. B. OHLF" aria-label="Projekt"><input type="file" id="rhFile" accept=".3dm" aria-label="Rhino-Datei wählen"><button class="xbtn dark" id="rhAdd">Hochladen</button></div>
+  <div class="rmsg" id="rhMsg" role="status"></div>
+  <div class="how"><b>Automatisch aus Rhino:</b> Mit dem Skript <code>pofSync</code> geht alles direkt in Rhino – <b>Holen</b> lädt die neueste Version und sperrt sie, beim <b>Speichern</b> wird automatisch eine neue Version hochgeladen, <b>Abgeben</b> gibt die Datei wieder frei. Ohne Skript: hier herunterladen und hochladen.</div>
+</div></section>
+<section class="lsv" id="lsv" aria-label="Letzter Stand"><div class="xwrap">
+  <h1>Letzter Stand</h1>
+  <p class="sub">Automatisch von deinem Mac: woran du zuletzt in jedem Programm gearbeitet hast – Bild des Fensters, Dateiname und Zeit.</p>
+  <div class="lsgrid" id="lsGrid"></div>
+</div></section>
+<div class="lsbig" id="lsBig" role="dialog" aria-modal="true" aria-label="Großansicht"><div><img id="lsBigI" alt=""><p id="lsBigC"></p></div></div>
 
 </main>
 </div>
@@ -2128,5 +2194,103 @@ window.vaseInit = async function(){
 </script>
 <script>{const b=document.body;document.getElementById('menuB').addEventListener('click',()=>b.classList.toggle('drawer'));
 document.addEventListener('click',e=>{if(!b.classList.contains('drawer'))return;if(e.target.closest('#tlist li,.modesw button')&&!e.target.closest('input,select'))setTimeout(()=>b.classList.remove('drawer'),120);else if(!e.target.closest('.side,#menuB'))b.classList.remove('drawer')},true)}</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const api=(op,b)=>window.pofApi(op,b||{});
+const when=t=>{if(!t)return'';const d=new Date(t),now=new Date(),m=Math.round((now-d)/60000);
+  if(m<1)return'gerade eben';if(m<60)return`vor ${m} Min.`;if(m<60*20&&d.getDate()===now.getDate())return`heute ${d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}`;
+  return d.toLocaleString('de-DE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+const mb=n=>n?(n/1048576).toFixed(n<10485760?1:0).replace('.',',')+' MB':'';
+const who=v=>v.by==='claude'?'Claude':v.by_name||v.by;
+
+/* ---- Rhino ---- */
+let RF=[],ME={},open=new Set(),rhT=null;
+async function rhLoad(){try{const j=await api('rhino_list');RF=j.files||[];ME=j.me||{};rhDraw()}catch(e){$('rhMsg').textContent='Konnte die Liste nicht laden.'}}
+function lockBadge(f){const l=f.lock;if(!l)return'<span class="rlock free"><i></i>frei</span>';
+  const mine=l.by===ME.role&&(l.name===ME.name);const n=l.by==='claude'?'Claude':l.name;
+  return `<span class="rlock ${mine?'mine':'busy'}"><i></i>${mine?'du bearbeitest':esc(n)+' arbeitet gerade'} · seit ${esc(when(l.at))}</span>`}
+function rhDraw(){
+  if(!RF.length){$('rhList').innerHTML='<div class="lsempty">Noch keine Rhino-Dateien. Lade unten die erste hoch.</div>';return}
+  const projs=[...new Set(RF.map(f=>f.project))];
+  $('rhList').innerHTML=projs.map(p=>`<div class="rproj">${esc(p)}</div>`+RF.filter(f=>f.project===p).map(f=>{const v=f.versions[0];const l=f.lock;const mine=l&&l.by===ME.role&&l.name===ME.name;
+    return `<div class="rcard" data-f="${f.id}"><div><h3>${esc(f.name)}.3dm</h3>
+      <div class="rmeta">${v?`Version ${v.n} · ${esc(who(v))} · ${esc(when(v.created_at))}${v.size_raw?' · '+mb(v.size_raw):''}${v.comment?' · „'+esc(v.comment)+'“':''}`:'noch keine Version'}</div>${lockBadge(f)}</div>
+      <div class="racts">${v?'<button class="xbtn" data-a="dl">Neueste laden</button>':''}
+        ${l&&!mine?'':(mine?'<button class="xbtn" data-a="up">Neue Version hochladen</button><button class="xbtn" data-a="rel">Freigeben</button>':'<button class="xbtn dark" data-a="lock">Bearbeiten</button>')}
+        ${l&&!mine&&ME.role==='pof'?'<button class="xbtn" data-a="force">Sperre aufheben</button>':''}
+        <button class="xbtn" data-a="hist" aria-expanded="${open.has(f.id)}">Versionen (${f.versions.length})</button></div>
+      ${open.has(f.id)?`<div class="rvers"><table>${f.versions.map(x=>`<tr><td>V${x.n}</td><td>${esc(who(x))}</td><td>${esc(when(x.created_at))}</td><td>${esc(x.comment||'')}</td><td><button class="xbtn" data-a="dlv" data-v="${x.id}">Laden</button></td></tr>`).join('')}</table></div>`:''}</div>`}).join('')).join('');
+}
+async function download(fid,vid){const f=RF.find(x=>x.id===fid);$('rhMsg').textContent='Lade …';
+  const j=await api('rhino_download',{file_id:fid,version_id:vid});if(!j.ok){$('rhMsg').textContent='Keine Version gefunden.';return}
+  let blob=await (await fetch(j.url)).blob();
+  if(j.gz){if(!('DecompressionStream' in window)){$('rhMsg').textContent='Dein Browser kann die Datei nicht entpacken. Bitte Safari/Chrome aktualisieren.';return}
+    blob=await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).blob()}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${j.name} V${j.n}.3dm`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  $('rhMsg').textContent=`${j.name} V${j.n} heruntergeladen.`}
+async function uploadVersion(fid,file,release,comment){
+  $('rhMsg').textContent='Packe und lade hoch …';
+  let body=file,gz=false;if('CompressionStream' in window){body=await new Response(file.stream().pipeThrough(new CompressionStream('gzip'))).blob();gz=true}
+  if(body.size>50*1048576){$('rhMsg').textContent='Zu groß: auch gepackt über 50 MB (Grenze des kostenlosen Speichers).';return false}
+  const u=await api('rhino_upload_url',{file_id:fid,gz});if(!u.ok){$('rhMsg').textContent='Hochladen geht nur, wenn du die Datei bearbeitest (gesperrt).';return false}
+  const r=await fetch(u.url,{method:'PUT',headers:{'content-type':gz?'application/gzip':'application/octet-stream'},body});
+  if(!r.ok){$('rhMsg').textContent='Hochladen fehlgeschlagen ('+r.status+').';return false}
+  const c=await api('rhino_commit',{file_id:fid,version_id:u.version_id,path:u.path,size_raw:file.size,comment,release});
+  $('rhMsg').textContent=c.ok?`Version ${c.n} gespeichert.`:'Konnte die Version nicht eintragen.';return c.ok}
+function pickFile(){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept='.3dm';i.onchange=()=>res(i.files[0]||null);i.click()})}
+$('rhList').addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const fid=b.closest('.rcard').dataset.f;const a=b.dataset.a;b.disabled=true;
+  try{
+    if(a==='hist'){open.has(fid)?open.delete(fid):open.add(fid);rhDraw();return}
+    if(a==='dl')await download(fid);
+    if(a==='dlv')await download(fid,b.dataset.v);
+    if(a==='lock'){const j=await api('rhino_lock',{file_id:fid});if(!j.ok)$('rhMsg').textContent='Gerade gesperrt von '+(j.lock&&j.lock.name||'jemandem')+'.';else{$('rhMsg').textContent='Gesperrt für dich. Lade die neueste Version und arbeite los.';if(j.version)await download(fid)}}
+    if(a==='up'){const f=await pickFile();if(f)await uploadVersion(fid,f,false,'')}
+    if(a==='rel'){await api('rhino_unlock',{file_id:fid});$('rhMsg').textContent='Freigegeben.'}
+    if(a==='force'){if(confirmBox('Sperre wirklich aufheben? Die Person kann dann nicht mehr speichern.')){await api('rhino_unlock',{file_id:fid,force:true});$('rhMsg').textContent='Sperre aufgehoben.'}}
+  }catch(err){$('rhMsg').textContent='Fehler: '+(err.message||err)}
+  b.disabled=false;rhLoad()});
+function confirmBox(t){return window.matchMedia&&true?(()=>{try{return window.confirm(t)}catch(_){return true}})():true}
+$('rhAdd').onclick=async()=>{const proj=$('rhProj').value.trim(),file=$('rhFile').files[0];
+  if(!proj||!file){$('rhMsg').textContent='Projekt eintragen und eine .3dm-Datei wählen.';return}
+  $('rhAdd').disabled=true;try{const j=await api('rhino_lock',{project:proj,name:file.name});
+    if(!j.ok){$('rhMsg').textContent='Diese Datei bearbeitet gerade '+(j.lock&&j.lock.name||'jemand')+'.'}
+    else if(await uploadVersion(j.file_id,file,true,'hochgeladen in der App')){$('rhFile').value=''}
+  }catch(err){$('rhMsg').textContent='Fehler: '+(err.message||err)}$('rhAdd').disabled=false;rhLoad()};
+
+/* ---- Letzter Stand ---- */
+let SN=[],lsT=null;
+async function lsLoad(){try{const j=await api('snap_list');SN=j.snaps||[];lsDraw()}catch(e){}}
+function lsDraw(){
+  if(!SN.length){$('lsGrid').innerHTML='<div class="lsempty">Noch keine Bilder. Sobald der Helfer auf deinem Mac läuft, erscheint hier automatisch, woran du zuletzt gearbeitet hast.</div>';return}
+  const groups=new Map();for(const s of SN){const k=s.app+'|'+s.machine;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(s)}
+  $('lsGrid').innerHTML=[...groups.values()].map(g=>{const s=g[0];
+    return `<div class="lscard"><div class="ph" data-s="${s.id}">${s.url?`<img src="${esc(s.url)}" alt="${esc(s.app)}" loading="lazy">`:''}</div>
+      <div class="bd"><div class="ap">${esc(s.app)}</div><div class="dc">${esc(s.doc||'')}</div><div class="tm">${esc(when(s.at))}${groups.size>1&&s.machine?' · '+esc(s.machine):''}</div></div>
+      ${g.length>1?`<div class="lshist">${g.slice(1,9).map(h=>h.url?`<img src="${esc(h.url)}" data-s="${h.id}" alt="früher: ${esc(h.doc||h.app)}" title="${esc(when(h.at))}" loading="lazy">`:'').join('')}</div>`:''}</div>`}).join('')}
+$('lsGrid').addEventListener('click',e=>{const t=e.target.closest('[data-s]');if(!t)return;const s=SN.find(x=>x.id===t.dataset.s);if(!s||!s.url)return;
+  $('lsBigI').src=s.url;$('lsBigC').textContent=`${s.app}${s.doc?' – '+s.doc:''} · ${when(s.at)}`;$('lsBig').classList.add('on')});
+$('lsBig').onclick=()=>$('lsBig').classList.remove('on');
+addEventListener('keydown',e=>{if(e.key==='Escape')$('lsBig').classList.remove('on')});
+
+/* ---- Reiter ---- */
+const base=window.setMode;
+window.setMode=function(m){
+  document.body.classList.toggle('rh',m==='rh');document.body.classList.toggle('ls',m==='ls');
+  $('mRh').setAttribute('aria-selected',m==='rh');$('mLs').setAttribute('aria-selected',m==='ls');
+  clearInterval(rhT);clearInterval(lsT);
+  if(m==='rh'||m==='ls'){for(const id of ['mAuf','mDesk','mVase','mFrag','mStat'])$(id).setAttribute('aria-selected','false');
+    document.body.classList.remove('desk','vase','frag','stat');try{localStorage.setItem('pof_mode',m)}catch(e){}
+    if(m==='rh'){rhLoad();rhT=setInterval(()=>{if(!document.hidden)rhLoad()},10000)}
+    else{lsLoad();lsT=setInterval(()=>{if(!document.hidden)lsLoad()},30000)}
+    return}
+  base(m)};
+$('mRh').onclick=()=>window.setMode('rh');$('mLs').onclick=()=>window.setMode('ls');
+for(const id of ['mAuf','mDesk','mVase','mFrag','mStat','cPill']){const b=$(id),f=b.onclick;b.onclick=()=>{document.body.classList.remove('rh','ls');$('mRh').setAttribute('aria-selected','false');$('mLs').setAttribute('aria-selected','false');clearInterval(rhT);clearInterval(lsT);f&&f()}}
+try{const m=localStorage.getItem('pof_mode');if(m==='rh'||m==='ls')setTimeout(()=>window.setMode(m),300)}catch(e){}
+}
+</script>
+
 </body>
 </html>
