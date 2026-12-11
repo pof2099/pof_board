@@ -2948,5 +2948,17 @@ document.addEventListener('click',e=>{const mb=e.target.closest('.modesw button,
 try{if(localStorage.getItem('pof_mode')==='chat')setTimeout(()=>window.setMode('chat'),350)}catch(e){}
 }
 </script>
+<style id="smoothness">
+/* flüssigere Bedienung */
+*{-webkit-tap-highlight-color:transparent}
+.side,.citems,.lsv,.rhv,.bibv .bibw,.statv,.fragv,.deskv,.vasev,.chatscroll,.clist,.tlist{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+button,.ti,.fo,.card,.print,.chip,.bbook,.lscard{transition:background .14s ease,border-color .14s ease,color .14s ease,box-shadow .18s ease,transform .08s ease}
+.xbtn:active,.hb:active,.newb:active,.cbtn:active,.tabbar button:active,.modesw button:active,.pbtn:active,.sbtn:active,.tool:active,.chip:active{transform:scale(.97)}
+.tlist li:active{transform:scale(.995)}
+.msheet .sh,.cart .panel,.pp .ppb,.bnew form{will-change:transform}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+/* schnelleres, weicheres Drawer/Sheet */
+@media(max-width:760px){.side{transition:transform .22s cubic-bezier(.3,.8,.3,1)}}
+</style>
 </body>
 </html>
