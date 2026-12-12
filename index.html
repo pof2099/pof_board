@@ -793,6 +793,28 @@ body.rh .rhv,body.ls .lsv{display:block;grid-row:1/-1}
 </style>
 <section class="rhv" id="rhv" aria-label="Rhino-Dateien"><div class="xwrap">
   <h1>Rhino</h1>
+  <div class="rlive" id="rlive">
+    <div class="rlhead"><span class="rltitle">Live-Ansicht</span><span class="rldot" id="rlDot"></span><span class="rlstat" id="rlStat">verbinde…</span></div>
+    <div class="rlframe" id="rlFrame"><img id="rlImg" alt="Rhino-Ansicht" hidden><div class="rlempty" id="rlEmpty">Noch kein Bild. Sobald Rhino auf dem Mac läuft, erscheint hier die Ansicht.</div></div>
+    <div class="rlpad">
+      <button class="rlb" data-c="orbit:-18,0" title="links drehen">◄</button>
+      <button class="rlb" data-c="orbit:0,12" title="hoch">▲</button>
+      <button class="rlb" data-c="orbit:0,-12" title="runter">▼</button>
+      <button class="rlb" data-c="orbit:18,0" title="rechts drehen">►</button>
+      <span class="rlgap"></span>
+      <button class="rlb" data-c="zoom:1.25" title="näher">＋</button>
+      <button class="rlb" data-c="zoom:0.8" title="weiter weg">－</button>
+      <button class="rlb wide" data-c="zoomext" title="alles zeigen">Alles</button>
+    </div>
+    <div class="rlviews">
+      <button class="rlv" data-c="view:perspective">Perspektive</button>
+      <button class="rlv" data-c="view:top">Oben</button>
+      <button class="rlv" data-c="view:front">Vorne</button>
+      <button class="rlv" data-c="view:right">Rechts</button>
+    </div>
+    <form class="rlcmdf" id="rlCmdF"><input id="rlCmd" placeholder="Rhino-Befehl senden, z. B. SelAll" aria-label="Rhino-Befehl"><button class="xbtn dark">Senden</button></form>
+    <div class="rlhint" id="rlHint"></div>
+  </div>
   <p class="sub">Gemeinsame Rhino-Dateien mit allen Versionen. Wer gerade bearbeitet, sperrt die Datei – die anderen sehen es hier und arbeiten mit der letzten Version.</p>
   <div id="rhList"></div>
   <div class="rnew"><b>Neue Datei</b><input type="text" id="rhProj" placeholder="Projekt, z. B. OHLF" aria-label="Projekt"><input type="file" id="rhFile" accept=".3dm" aria-label="Rhino-Datei wählen"><button class="xbtn dark" id="rhAdd">Hochladen</button></div>
@@ -3518,5 +3540,61 @@ B.classList.add('is-home');renderHome();sync();
 }
 </script>
 
+<style id="rlive-css">
+.rlive{border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 22px;background:var(--card2,#121212)}
+.rlhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.rltitle{font-weight:500}
+.rldot{width:8px;height:8px;border-radius:50%;background:#8a857c;transition:background .2s}
+.rldot.on{background:#3f9a5b;box-shadow:0 0 0 3px rgba(63,154,91,.2)}
+.rlstat{color:var(--mute);font-size:13px}
+.rlframe{position:relative;aspect-ratio:16/10;background:#0b0b0b;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:grid;place-items:center}
+.rlframe img{width:100%;height:100%;object-fit:contain;display:block}
+.rlempty{color:var(--faint);font-size:13px;text-align:center;padding:20px}
+.rlpad{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.rlb{min-width:44px;height:40px;border:1px solid var(--line);background:var(--card,#1a1a1a);color:var(--ink);border-radius:10px;font-size:16px;cursor:pointer}
+.rlb.wide{min-width:64px;font-size:14px}
+.rlb:active{background:var(--hover)}
+.rlgap{flex:0 0 14px}
+.rlviews{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rlv{height:36px;padding:0 12px;border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:9px;font-size:13px;cursor:pointer}
+.rlv:active{background:var(--hover)}
+.rlcmdf{display:flex;gap:6px;margin-top:10px}
+.rlcmdf input{flex:1;background:var(--card,#1a1a1a);border:1px solid var(--line);border-radius:9px;padding:9px 11px;color:var(--ink);font:inherit}
+.rlhint{color:var(--mute);font-size:12px;min-height:16px;margin-top:6px}
+</style>
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ let rlT=null;
+ async function getDB(){try{return await window.claude.use('db')}catch(e){return null}}
+ async function rlTick(){
+   if(document.hidden||!document.body.classList.contains('rh'))return;
+   const d=await getDB();if(!d)return;let L=null;try{const s=await d.doc('rhino/live').get();L=s.exists?s.data():null}catch(e){}
+   const dot=$('rlDot'),st=$('rlStat'),img=$('rlImg'),emp=$('rlEmpty');if(!dot)return;
+   if(!L||!L.ts){dot.className='rldot';st.textContent='offline – Rhino nicht verbunden';return}
+   const age=Date.now()-(L.ts||0),online=age<15000;
+   dot.className='rldot'+(online?' on':'');
+   st.textContent=online?('live · '+(L.doc||'Rhino')+(L.objs?(' · '+L.objs+' Objekte'):'')):('zuletzt '+rlAgo(age));
+   if(L.img&&L.img!==img.dataset.cur){img.src=L.img;img.dataset.cur=L.img;img.hidden=false;if(emp)emp.style.display='none'}
+ }
+ function rlAgo(ms){const s=Math.round(ms/1000);if(s<60)return s+'s';const m=Math.round(s/60);if(m<60)return m+' Min';return Math.round(m/60)+' Std'}
+ function parseCmd(c){const i=c.indexOf(':');if(i<0)return[c,null];const op=c.slice(0,i),a=c.slice(i+1);
+   if(op==='orbit'){const p=a.split(',').map(Number);return['orbit',p]}
+   if(op==='zoom')return['zoom',Number(a)];
+   return[op,a]}
+ async function sendCmd(c){const hint=$('rlHint');if(hint)hint.textContent='senden…';
+   const d=await getDB();if(!d){if(hint)hint.textContent='keine Verbindung';return}
+   try{const s=await d.doc('rhino/cmd').get();const cur=s.exists?s.data():{seq:0,q:[]};
+     const seq=(cur.seq||0)+1;const[op,arg]=parseCmd(c);
+     const q=(cur.q||[]).slice(-40);q.push({id:'c'+seq,seq,op,arg,ts:Date.now(),by:'pof'});
+     await d.doc('rhino/cmd').set({seq,q});
+     if(hint){hint.textContent='an Rhino geschickt ✓';setTimeout(()=>{if(hint.textContent.indexOf('✓')>=0)hint.textContent=''},2500)}
+   }catch(e){if(hint)hint.textContent='ging nicht: '+(e.message||e)}}
+ document.addEventListener('click',e=>{const b=e.target.closest('#rlive [data-c]');if(b){e.preventDefault();sendCmd(b.dataset.c)}});
+ document.addEventListener('submit',e=>{if(e.target&&e.target.id==='rlCmdF'){e.preventDefault();const v=$('rlCmd').value.trim();if(v){sendCmd('cmd:'+v);$('rlCmd').value=''}}});
+ const prev=window.setMode;
+ window.setMode=function(m){prev&&prev(m);clearInterval(rlT);if(m==='rh'){rlTick();rlT=setInterval(rlTick,2500)}};
+})();
+</script>
 </body>
 </html>
