@@ -55,6 +55,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 
 /* Handy: 3D oben, Einstellungen darunter (scrollbar), keine leere Fläche */
 @media(max-width:760px){html,body{height:100%}#app{grid-template-columns:1fr!important;grid-template-rows:minmax(0,46%) minmax(0,54%)!important;height:100dvh!important}#stage{order:1;min-height:0}#panel{order:2;max-height:none!important;min-height:0;border-right:0!important;border-top:1px solid var(--line)}}
+@media(max-width:520px){.brand{display:none}}
 </style>
 </head>
 <body>
@@ -167,6 +168,8 @@ const TYPES={
     params:{w:{t:'Breite',min:50,max:260,v:120},d:{t:'Tiefe',min:20,max:90,v:40},h:{t:'Höhe',min:30,max:120,v:60},dl:{t:'Loch-Ø',min:8,max:24,v:13}}, kind:'stifte'},
   schere:{name:'Scheren-Köcher', g:'Werkzeug', icon:'<path d="M14 3v12M20 3v12"/><circle cx="12" cy="20" r="3"/><circle cx="22" cy="20" r="3"/><rect x="9" y="3" width="16" height="12" rx="2"/>',
     params:{w:{t:'Breite',min:30,max:120,v:55},d:{t:'Schlitz',min:6,max:30,v:12},h:{t:'Höhe',min:50,max:160,v:90}}, kind:'box'},
+  klemme:{name:'Klemmen', g:'Werkzeug', icon:'<path d="M8 24h18M11 24V14a6 6 0 0 1 12 0v10"/><path d="M14 9l-2-3M20 9l2-3"/>',
+    params:{d:{t:'Innen-Ø',min:6,max:50,v:20},n:{t:'Anzahl',min:1,max:6,v:2,u:''},h:{t:'Höhe',min:10,max:60,v:22},gap:{t:'Öffnung',min:60,max:140,v:100,u:'°'}}, kind:'klemme'},
   sd:{name:'SD-Karten', g:'Werkzeug', icon:'<rect x="5" y="9" width="24" height="13" rx="2"/><path d="M9 9V4h5v5M17 9V5h3v4M23 9V4h4v5"/>',
     params:{w:{t:'Breite',min:50,max:200,v:110},n:{t:'Reihen SD',min:1,max:4,v:2,u:''},m:{t:'Reihen microSD',min:0,max:3,v:1,u:''},h:{t:'Höhe',min:18,max:40,v:22}}, kind:'sd'},
   haken:{name:'Haken', g:'Aufhängen', icon:'<path d="M14 3v12c0 5 8 5 8 0v-3"/>',
@@ -232,7 +235,7 @@ function buildAddon(it){
   const geos=[], holes=[];
   const P=it.p;
   const K=it.kind;
-  const flW = K==='round' ? Math.max(60,P.d+24) : K==='halbrund' ? Math.max(60,P.d) : Math.max(40,P.w);
+  const flW = K==='round' ? Math.max(60,P.d+24) : K==='halbrund' ? Math.max(60,P.d) : K==='klemme' ? Math.max(40,Math.round(P.n)*(P.d+2*WALL+4)+8) : Math.max(40,P.w);
   const fg=flangeGeo(flW,holes); // XY plane plate, extruded Z 0..FLANGE
   fg.translate(0, flangeCenterY(it), 0);
   geos.push(fg);
@@ -268,6 +271,13 @@ function buildAddon(it){
     const b=rectS(w,d); b.holes.push(...holesP);
     const zc=d/2+FLANGE; geos.push(up(b,h-FLOOR,zc,-h/2+FLOOR)); geos.push(up(rectS(w,d),FLOOR,zc,-h/2));
     it._d=d;
+  } else if(K==='klemme'){ // Clips wie im Klemmen-Werkzeug, Öffnung nach vorn, Achse senkrecht
+    const ri=P.d/2, ro=ri+WALL, n=Math.round(P.n), step=2*ro+4, g=(P.gap||100)*Math.PI/180;
+    for(let k=0;k<n;k++){const cx=-(n-1)*step/2+k*step, cy=ro, a1=Math.PI/2-g/2, a2=Math.PI/2+g/2, rm=(ri+ro)/2, s=new THREE.Shape();
+      s.moveTo(cx-ro,0);s.lineTo(cx+ro,0);s.lineTo(cx+ro,cy);s.absarc(cx,cy,ro,0,a1,false);
+      s.absarc(cx+rm*Math.cos(a1),cy+rm*Math.sin(a1),WALL/2,a1,a1+Math.PI,false);s.absarc(cx,cy,ri,a1,a2-2*Math.PI,true);
+      s.absarc(cx+rm*Math.cos(a2),cy+rm*Math.sin(a2),WALL/2,a2+Math.PI,a2,true);s.absarc(cx,cy,ro,a2,Math.PI,false);s.lineTo(cx-ro,0);
+      const eg=new THREE.ExtrudeGeometry(s,{depth:P.h,bevelEnabled:false,curveSegments:40});eg.rotateX(Math.PI/2);eg.translate(0,P.h/2,FLANGE);geos.push(eg)}
   } else if(K==='haken'){
     const w=P.w, l=P.l, h=P.h, t=7;
     const arm=new THREE.BoxGeometry(w,t,l); arm.translate(0,-h/2+t/2,FLANGE+l/2); geos.push(arm);

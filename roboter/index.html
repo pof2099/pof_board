@@ -18,18 +18,31 @@ input[type=range]{padding:0;accent-color:#fff}.val{float:right;color:var(--ink)}
 .chk label{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15px;margin:9px 0}.chk input{width:20px;height:20px;accent-color:#fff;flex:none;margin:1px 0 0}
 details{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 16px;margin:8px 0}summary{cursor:pointer;font-weight:500}details p{color:var(--mute);margin:8px 0 0;font-size:14px}
 code{background:#1a1a1a;padding:2px 6px;border-radius:6px;font-size:13px}.n{font-size:12px;color:var(--mute);margin-top:26px}
+.vchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.vchips button{border:1px solid #2f2f2f;background:#111;color:#ddd;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}.vchips button.on{background:#fff;color:#000;border-color:#fff}
 </style></head><body><div class="w">
-<h1>Roboter <small class="ver" data-ver="robot"></small></h1><p class="s">Sehen, was der Roboter macht, STL in einen Druckpfad schneiden, Verbindung prüfen, Checkliste. Quelle: dein Skript Robot_Script_reworked (UR, Ton-Extruder).</p>
+<h1>Roboter <small class="ver" data-ver="robot"></small></h1><p class="s">Oben siehst du, was der Roboter macht. Darunter: was gedruckt wird (Vase oder STL), Einstellungen, Verbindung. Quelle: dein Skript Robot_Script_reworked (UR, Ton-Extruder).</p>
 
-<div class="sec">Verbindung</div>
-<div class="card"><div class="st"><span class="dot" id="dot"></span><div><b id="stT">Prüfe …</b><small id="stS"></small></div></div>
-<div class="chips"><span class="chip" id="cPing">Ping</span><span class="chip" id="cUr">Programm-Port 30002</span><span class="chip" id="cDash">Dashboard 29999</span></div>
-<div class="row"><button class="btn g" id="re">Neu prüfen</button><small id="bt" style="color:var(--mute)"></small></div>
-<div class="warn" id="ipw" hidden>Achtung: Die Adresse darf nicht 192.168.1.200 sein (das ist dein Rechner-Anschluss).</div></div>
+<div class="sec">Was der Roboter macht</div>
+<div class="card" style="padding:0;overflow:hidden"><div id="view" style="height:min(62vh,520px);touch-action:none"></div>
+<div style="padding:12px 16px"><div class="st"><span class="dot ok" style="background:#d2462f;box-shadow:none"></span><div><b id="mode">Bereit</b><small id="liveI">Lade eine STL-Datei. Läuft die Bridge und ist der Roboter verbunden, siehst du hier live, wo die Düse gerade ist (grüne Spur).</small></div></div>
+<input type="range" id="prog" min="0" max="100" step="0.1" value="0" style="margin-top:12px">
+<div class="row"><button class="btn" id="playB" disabled>Abspielen</button><label style="margin:0;flex:1">Tempo <span class="val" id="vSpeed">8×</span><input type="range" id="speed" min="1" max="80" value="8"></label></div></div></div>
+
+<div class="sec">Was drucken?</div>
+<div class="card"><label>Vase aus dem Maker Space (ohne STL)</label><div class="vchips" id="vpre"></div>
+<div class="grid" style="margin-top:10px"><div><label>Höhe <span class="val" id="vH">250 mm</span></label><input type="range" id="vh" min="80" max="600" step="10" value="250"></div><div><label>Durchmesser <span class="val" id="vD">180 mm</span></label><input type="range" id="vd" min="60" max="400" step="10" value="180"></div></div>
+<label style="margin-top:14px">Oder eigene STL-Datei</label><input type="file" id="stl" accept=".stl,model/stl"><div class="n" id="dim" style="margin-top:8px"></div>
+<div class="grid" style="margin-top:14px"><div><label>Schichthöhe (mm)</label><input id="lhS" type="number" step="0.5" min="1" max="15" value="5"></div><div><label>Wandbreite (mm, für Tonmenge)</label><input id="bw" type="number" step="0.5" value="8"></div></div>
+<div class="chk" style="margin-top:8px"><label><input type="checkbox" id="spir" checked> Spirale (stetig nach oben, keine Naht, gut für Ton)</label><label><input type="checkbox" id="alle"> Alle Konturen je Schicht (sonst nur die Außenwand)</label></div>
+<div id="slInfo" style="margin-top:8px;color:var(--mute);font-size:14px">Noch keine Datei.</div><div class="warn" id="reachW" hidden></div>
+<div class="row"><button class="btn g" id="exp" disabled>Pfad als CSV (für dein Grasshopper-Skript)</button></div>
+<div class="n" style="margin-top:10px">Geschwindigkeit, Roboter und Drehung kommen aus „Roboter und Druck“. Die CSV enthält x;y;z in mm, Druckmitte bei 0;0. In Grasshopper mit „Read File“ und „Construct Point“ einlesen und statt der Kurve in dein Robot_Script geben. Senden an den Roboter bleibt gesperrt.</div></div>
+
+
 
 <div class="sec">Roboter und Druck</div>
 <div class="card"><div class="grid">
-<div><label>Roboter-System</label><select id="sys"><option>ITE-UR10</option><option>ITE-UR5</option><option>ITE-UR16e</option><option>ITE-Staubli</option><option>ITE-Mill</option><option>Fraese</option></select></div>
+<div><label>Roboter-System</label><select id="sys"><option>ITE-UR5</option><option>ITE-UR10</option><option>ITE-UR16e</option><option>ITE-Staubli</option><option>ITE-Mill</option><option>Fraese</option></select></div>
 <div><label>IP-Adresse des Roboters</label><input id="ip" inputmode="decimal" value="192.168.1.201"></div>
 <div><label>Werkzeug</label><select id="tool"><option>ClayExtruder</option></select></div>
 <div><label>Bewegungsart</label><select id="mot"><option>Linear</option><option>Joint</option></select></div>
@@ -42,19 +55,11 @@ code{background:#1a1a1a;padding:2px 6px;border-radius:6px;font-size:13px}.n{font
 <div class="row"><button class="btn g" id="cp">Werte kopieren</button><button class="btn g" id="rs">Zurücksetzen</button></div>
 <div class="n" style="margin-top:12px">Die Werte bleiben auf diesem Gerät gespeichert. Das Standard-Düsenmaß von 5 mm bitte nur mit Grund ändern.</div></div>
 
-<div class="sec">Was der Roboter macht</div>
-<div class="card" style="padding:0;overflow:hidden"><div id="view" style="height:min(62vh,520px);touch-action:none"></div>
-<div style="padding:12px 16px"><div class="st"><span class="dot ok" style="background:#d2462f;box-shadow:none"></span><div><b id="mode">Bereit</b><small id="liveI">Lade eine STL-Datei. Läuft die Bridge und ist der Roboter verbunden, siehst du hier live, wo die Düse gerade ist (grüne Spur).</small></div></div>
-<input type="range" id="prog" min="0" max="100" step="0.1" value="0" style="margin-top:12px">
-<div class="row"><button class="btn" id="playB" disabled>Abspielen</button><label style="margin:0;flex:1">Tempo <span class="val" id="vSpeed">8×</span><input type="range" id="speed" min="1" max="80" value="8"></label></div></div></div>
-
-<div class="sec">Slicer: STL hochladen</div>
-<div class="card"><input type="file" id="stl" accept=".stl,model/stl"><div class="n" id="dim" style="margin-top:8px"></div>
-<div class="grid" style="margin-top:14px"><div><label>Schichthöhe (mm)</label><input id="lhS" type="number" step="0.5" min="1" max="15" value="5"></div><div><label>Wandbreite (mm, für Tonmenge)</label><input id="bw" type="number" step="0.5" value="8"></div></div>
-<div class="chk" style="margin-top:8px"><label><input type="checkbox" id="spir" checked> Spirale (stetig nach oben, keine Naht, gut für Ton)</label><label><input type="checkbox" id="alle"> Alle Konturen je Schicht (sonst nur die Außenwand)</label></div>
-<div id="slInfo" style="margin-top:8px;color:var(--mute);font-size:14px">Noch keine Datei.</div><div class="warn" id="reachW" hidden></div>
-<div class="row"><button class="btn g" id="exp" disabled>Pfad als CSV (für dein Grasshopper-Skript)</button></div>
-<div class="n" style="margin-top:10px">Geschwindigkeit, Roboter und Drehung kommen aus „Roboter und Druck“. Die CSV enthält x;y;z in mm, Druckmitte bei 0;0. In Grasshopper mit „Read File“ und „Construct Point“ einlesen und statt der Kurve in dein Robot_Script geben. Senden an den Roboter bleibt gesperrt.</div></div>
+<div class="sec">Verbindung</div>
+<div class="card"><div class="st"><span class="dot" id="dot"></span><div><b id="stT">Prüfe …</b><small id="stS"></small></div></div>
+<div class="chips"><span class="chip" id="cPing">Ping</span><span class="chip" id="cUr">Programm-Port 30002</span><span class="chip" id="cDash">Dashboard 29999</span></div>
+<div class="row"><button class="btn g" id="re">Neu prüfen</button><small id="bt" style="color:var(--mute)"></small></div>
+<div class="warn" id="ipw" hidden>Achtung: Die Adresse darf nicht 192.168.1.200 sein (das ist dein Rechner-Anschluss).</div></div>
 
 <div class="sec">Vor dem Druck</div>
 <div class="card chk" id="chk">
@@ -77,7 +82,7 @@ code{background:#1a1a1a;padding:2px 6px;border-radius:6px;font-size:13px}.n{font
 <p class="n">Diese Seite steuert den Roboter nicht. Der Status kommt von <code>robot_bridge.py</code> (nur lesen, sendet nichts) auf deinem Mac: <code>python3 robot_bridge.py</code>. Ohne Bridge siehst du hier „Bridge aus“.</p>
 </div><script>
 const $=i=>document.getElementById(i);
-const K='pofRobot',D={sys:'ITE-UR10',ip:'192.168.1.201',tool:'ClayExtruder',mot:'Linear',lh:5,sp:40,nh:5,bh:0,part:1,rot:0};
+const K='pofRobot',D={sys:'ITE-UR5',ip:'192.168.1.201',tool:'ClayExtruder',mot:'Linear',lh:5,sp:40,nh:5,bh:0,part:1,rot:0};
 let S=Object.assign({},D);try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
 const F=['sys','ip','tool','mot','lh','sp','nh','bh','part','rot'],U={lh:'mm',sp:'mm/s',nh:'mm',bh:'mm'};
 function paint(){for(const k of F){const el=$(k);if(el.value!=S[k])el.value=S[k]}

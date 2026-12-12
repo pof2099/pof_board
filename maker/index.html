@@ -19,7 +19,8 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
 .card{display:flex;flex-direction:column;text-align:left;width:100%;font:inherit;color:inherit;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:0;overflow:hidden;cursor:pointer;transition:border-color .15s,transform .12s}
 .card:hover{border-color:#3a3a3a}.card:active{transform:scale(.985)}
 .pics{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;grid-template-rows:100%;gap:0;background:#eceae6;height:170px;overflow:hidden}
-.pics img,.pics div{width:100%;height:100%;min-height:0;min-width:0;object-fit:cover;display:block;background:#ecebe7}
+.pics img,.pics div{width:100%;height:100%;min-height:0;min-width:0;object-fit:contain;display:block;background:#eceae6}
+.pics img[src*="pinnwand"]{object-fit:cover}
 .pics .ph{display:grid;place-items:center;color:#8a867e;font-size:12px}
 .body{padding:var(--s2);display:flex;flex-direction:column;flex:1}
 .body b{font-size:16px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;gap:6px}
@@ -62,7 +63,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
         <span class="tag new">neu · speichern</span></div>
     </a>
     <a class="card" href="vasen.html">
-      <div class="pics"><img src="img/va-rippe.jpg" alt=""><img src="img/va-kapsel.jpg" alt=""><img src="img/va-schuppe.jpg" alt=""></div>
+      <div class="pics"><img src="img/va-rippe.jpg" alt=""><img src="img/va-kapsel.jpg" alt=""><img src="img/va-schuppe.jpg" alt=""><img src="img/va-stachel.jpg" alt=""></div>
       <div class="body"><b>Vasen <span class="badge" data-ver="vase">v2</span></b>
         <p>Fünf Formen, fünf Muster (neu: Stacheln), zwölf Farben. Realistische Vorschau, STL für den Vasenmodus auf A1 und X2D.</p>
         <span class="tag new">neu · STL</span></div>

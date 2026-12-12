@@ -25,6 +25,9 @@ button.y{background:#fff;color:#000;border:0;border-radius:99px;padding:10px 18p
 .soon b{color:var(--ink);font-weight:500}
 .tg{display:flex;align-items:center;justify-content:space-between;margin-top:12px;color:var(--faint)}
 .sw{width:42px;height:24px;border-radius:99px;background:#222;position:relative}.sw:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#555}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;flex-wrap:wrap}.opt>span{color:var(--mute);font-size:14px}
+.seg{display:flex;gap:4px;background:#0c0c0c;border:1px solid var(--line);border-radius:999px;padding:3px}.seg button{border:0;background:none;color:var(--mute);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}.seg button.on{background:#fff;color:#000}
+.sws{display:flex;gap:6px}.sws button{width:28px;height:28px;border-radius:50%;border:2px solid #333;cursor:pointer;font:600 11px/1 inherit;color:#aaa;background:#111}.sws button.on{border-color:#fff}
 .note{color:var(--faint);font-size:12.5px;margin-top:var(--s1)}
 </style></head><body><div class="w">
 <h1>Profil <span data-ver="prof"></span></h1>
@@ -46,6 +49,12 @@ button.y{background:#fff;color:#000;border:0;border-radius:99px;padding:10px 18p
 <label for="fN">Benutzername</label><input type="text" id="fN" maxlength="30" placeholder="z. B. pof">
 <label for="fB">Kurz über dich</label><textarea id="fB" maxlength="300" placeholder="Architektur, Fotografie, …"></textarea>
 <div class="row"><button class="y" id="save">Speichern</button><span class="msg" id="msg"></span></div>
+
+<h2>Darstellung</h2>
+<div class="opt"><span>Helligkeit</span><div class="seg" id="thm"><button data-v="auto">Automatisch</button><button data-v="hell">Tag</button><button data-v="dunkel">Nacht</button></div></div>
+<p class="note">Automatisch folgt deinem Mac oder Handy (hell am Tag, dunkel in der Nacht, wenn du das dort so eingestellt hast).</p>
+<div class="opt"><span>Board-Hintergrund</span><div class="seg" id="bbg"><button data-v="punkte">Punkte</button><button data-v="kreuze">Kreuze</button><button data-v="raster">Raster</button><button data-v="leer">Schwebend</button></div></div>
+<div class="opt"><span>Board-Farbe</span><div class="sws" id="bcol"><button data-v="" title="Passend zu Tag/Nacht" class="auto">A</button><button data-v="#000000" style="background:#000"></button><button data-v="#141a24" style="background:#141a24"></button><button data-v="#1c1a17" style="background:#1c1a17"></button><button data-v="#f4f3f0" style="background:#f4f3f0"></button><button data-v="#e9eef5" style="background:#e9eef5"></button><button data-v="#f3ece2" style="background:#f3ece2"></button></div></div>
 
 <h2>Bald: Community</h2>
 <div class="soon"><b>Dein Profil ist gerade nur für dich sichtbar.</b><br>Später kannst du es öffentlich machen: andere sehen dann Name, Bild, Bio und Projekte, die du teilst, und können dir folgen.
@@ -90,6 +99,13 @@ $('save').onclick=async function(){var n=$('fN').value.trim();await save({name:n
 $('avF').onchange=async function(e){var f=e.target.files[0];if(!f)return;$('msg').textContent='Bild wird hochgeladen …';
   try{if(!owner){var r=new FileReader();r.onload=function(){prof.bildLokal=r.result;save({});var im=$('av').querySelector('img')||document.createElement('img');im.src=r.result;$('av').insertBefore(im,$('avF'));$('msg').textContent=''};r.readAsDataURL(f);return}
     var as=await P.claude.use('assets');var j=await as.upload(f);await save({bild:j.id});$('msg').textContent=''}catch(x){$('msg').textContent='Bild ging nicht: '+(x.message||x)}};
+/* Darstellung */
+function lsg(k,v){try{return localStorage.getItem(k)||v}catch(e){return v}}
+function paintOpts(){[['thm','pofTheme','auto'],['bbg','pofBoardBg','punkte'],['bcol','pofBoardCol','']].forEach(function(o){var v=lsg(o[1],o[2]);[].forEach.call($(o[0]).children,function(b){b.classList.toggle('on',b.dataset.v===v)})})}
+[['thm','pofTheme'],['bbg','pofBoardBg'],['bcol','pofBoardCol']].forEach(function(o){$(o[0]).onclick=function(e){var b=e.target.closest('button');if(!b)return;
+  if(P.pofTheme)P.pofTheme.set(o[1],b.dataset.v);else{try{localStorage.setItem(o[1],b.dataset.v)}catch(x){}}paintOpts();
+  prof.darstellung={theme:lsg('pofTheme','auto'),board:lsg('pofBoardBg','punkte'),farbe:lsg('pofBoardCol','')};save({})}});
+paintOpts();
 (async function(){prof=local();show();
   try{db=await P.claude.use('db');if(owner)db.doc(DOC).onSnapshot(function(s){if(s.exists){prof=Object.assign({},local(),s.data());show()}});count()}catch(e){}
   if(!owner&&prof.bildLokal){var im=document.createElement('img');im.src=prof.bildLokal;$('av').insertBefore(im,$('avF'))}

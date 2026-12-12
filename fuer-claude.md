@@ -88,3 +88,4 @@ Automatisch: jede Änderung, die Claude direkt in der Datenbank macht, setzt `cl
 - Modellbau: `modell/auftrag` kann `ort {name,lat,lng,radius_m}` haben (aus der Karte). Dann Gelände/Häuser für diesen Ort holen statt OHLF.
 - Maker: `maker/drucke` {list:[{id,titel,art,drucker,notiz,bild,at,shop}]}. `shop:'wunsch'` = in den Shop übernehmen, danach `shop:'ja'`.
 - Mac-App: `Claude/App_pof/mac_app` (Swift, `sh bauen.sh`). Kein Chrome-Starter mehr.
+- Zeitstempel (`at`, `ts`) immer echte Zeit in ms (SQL: `(extract(epoch from now())*1000)::bigint`), nie ausgedachte Zahlen: sonst steht die Nachricht im Chat in der Zukunft und ganz unten.

@@ -3,25 +3,63 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {STLLoader} from 'three/addons/loaders/STLLoader.js';
 const $=i=>document.getElementById(i);
-const S=()=>{try{return Object.assign({lh:5,sp:40,sys:'ITE-UR10',rot:0},JSON.parse(localStorage.getItem('pofRobot')||'{}'))}catch(e){return {lh:5,sp:40,sys:'ITE-UR10',rot:0}}};
+const S=()=>{try{return Object.assign({lh:5,sp:40,sys:'ITE-UR5',rot:0},JSON.parse(localStorage.getItem('pofRobot')||'{}'))}catch(e){return {lh:5,sp:40,sys:'ITE-UR5',rot:0}}};
 const REACH={'ITE-UR10':1300,'ITE-UR5':850,'ITE-UR16e':900,'ITE-Staubli':1000,'ITE-Mill':1000,'Fraese':1000};
 // --- Szene
 const box=$('view');const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));box.appendChild(R.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b0b0b);
 const cam=new THREE.PerspectiveCamera(40,1,1,10000);cam.up.set(0,0,1);cam.position.set(700,-900,700);
 const ctl=new OrbitControls(cam,R.domElement);ctl.target.set(0,0,100);
-scene.add(new THREE.HemisphereLight(0xffffff,0x222222,1.1));const dl=new THREE.DirectionalLight(0xffffff,1.2);dl.position.set(300,-400,800);scene.add(dl);
+scene.add(new THREE.HemisphereLight(0xffffff,0x222222,1.4));const dl=new THREE.DirectionalLight(0xffffff,1.2);dl.position.set(300,-400,800);scene.add(dl);
 const grid=new THREE.GridHelper(1000,20,0x333333,0x1c1c1c);grid.rotation.x=Math.PI/2;scene.add(grid);
 let reach=null;function drawReach(){if(reach)scene.remove(reach);const r=REACH[S().sys]||1000;const g=new THREE.RingGeometry(r-2,r,128);reach=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x3f2a1a,side:2}));scene.add(reach)}
 drawReach();
-// Roboter schematisch: Sockel + Arm zur Düse
-const base=new THREE.Mesh(new THREE.CylinderGeometry(60,70,80,32),new THREE.MeshStandardMaterial({color:0x666666}));base.rotation.x=Math.PI/2;base.position.set(0,-450,40);scene.add(base);
-const armM=new THREE.LineBasicMaterial({color:0xaaaaaa});const arm=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,-450,80),new THREE.Vector3(0,-200,400),new THREE.Vector3(0,0,200)]),armM);scene.add(arm);
-const nozzle=new THREE.Mesh(new THREE.ConeGeometry(12,40,16),new THREE.MeshStandardMaterial({color:0xd2462f}));nozzle.rotation.x=-Math.PI/2;scene.add(nozzle);
+// Roboter: UR-Arm (Maße nach Universal Robots), Gelenke folgen der Düse (einfache Rückrechnung)
+const DIMS={'ITE-UR5':{d1:89.2,a2:425,a3:392,r:42},'ITE-UR10':{d1:127.3,a2:612,a3:572,r:55},'ITE-UR16e':{d1:181,a2:478,a3:360,r:58}};
+const BASE=new THREE.Vector3(0,-450,0),TOOL=170; // Düse → Flansch (Ton-Extruder)
+const mG=new THREE.MeshStandardMaterial({color:0xd9dcde,roughness:.45,metalness:.15}),mB=new THREE.MeshStandardMaterial({color:0x2f5d8a,roughness:.5}),mD=new THREE.MeshStandardMaterial({color:0x3a3a3c,roughness:.6});
+const rob=new THREE.Group();scene.add(rob);
+const cyl=(r,l,m)=>{const g=new THREE.CylinderGeometry(r,r,l,40);return new THREE.Mesh(g,m)};
+const P_base=new THREE.Group(),P_sh=new THREE.Group(),P_up=new THREE.Group(),P_el=new THREE.Group(),P_fo=new THREE.Group(),P_wr=new THREE.Group();
+rob.add(P_base);rob.position.copy(BASE);
+let parts=[];function buildRobot(){parts.forEach(o=>o.parent&&o.parent.remove(o));parts=[];const D=DIMS[S().sys]||DIMS['ITE-UR5'],r=D.r;
+  const add=(par,o)=>{par.add(o);parts.push(o);return o};
+  const ped=add(P_base,cyl(r*1.25,D.d1,mD));ped.rotation.x=Math.PI/2;ped.position.z=D.d1/2;
+  const ring=add(P_base,cyl(r*1.3,10,mB));ring.rotation.x=Math.PI/2;ring.position.z=D.d1-5;
+  P_base.add(P_sh);P_sh.position.z=D.d1;
+  const j1=add(P_sh,cyl(r,r*2.6,mG));j1.position.z=r*0.6; // Schultergelenk (quer)
+  const cap1=add(P_sh,cyl(r*1.02,12,mB));cap1.position.set(0,r*1.3,r*0.6);
+  P_sh.add(P_up);P_up.position.z=r*0.6;
+  const up=add(P_up,cyl(r*0.78,D.a2,mG));up.rotation.z=Math.PI/2;up.position.x=D.a2/2;up.rotation.set(0,0,Math.PI/2);
+  P_up.add(P_el);P_el.position.x=D.a2;
+  const j3=add(P_el,cyl(r*0.85,r*2.2,mG));const cap3=add(P_el,cyl(r*0.87,10,mB));cap3.position.y=r*1.1;
+  P_el.add(P_fo);
+  const fo=add(P_fo,cyl(r*0.62,D.a3,mG));fo.rotation.set(0,0,Math.PI/2);fo.position.x=D.a3/2;
+  P_fo.add(P_wr);P_wr.position.x=D.a3;
+  const w1=add(P_wr,cyl(r*0.62,r*1.8,mG));const cw=add(P_wr,cyl(r*0.64,8,mB));cw.position.y=r*0.9;
+  /* Werkzeug: senkrecht nach unten (Welt), wird in update() ausgerichtet */
+  rob.userData.D=D}
+const toolG=new THREE.Group();scene.add(toolG);
+{const ext=cyl(38,120,new THREE.MeshStandardMaterial({color:0xb8bcc0,metalness:.4,roughness:.35}));ext.rotation.x=Math.PI/2;ext.position.z=95;toolG.add(ext);
+ const tank=cyl(30,60,new THREE.MeshStandardMaterial({color:0x8a6a4a,roughness:.8}));tank.rotation.x=Math.PI/2;tank.position.z=150;toolG.add(tank);
+ const noz=new THREE.Mesh(new THREE.ConeGeometry(14,36,24),new THREE.MeshStandardMaterial({color:0xd2462f}));noz.rotation.x=-Math.PI/2;noz.position.z=18;toolG.add(noz)}
+const nozzle=toolG; // Kompatibilität
+function setNozzle(p){toolG.position.set(p.x,p.y,p.z);const D=rob.userData.D;if(!D)return;
+  const W=new THREE.Vector3(p.x,p.y,p.z+TOOL).sub(BASE); // Handgelenk über der Düse
+  const yaw=Math.atan2(W.y,W.x);P_base.rotation.z=yaw;
+  const rr=Math.hypot(W.x,W.y),hz=W.z-D.d1-D.r*0.6;let L=Math.hypot(rr,hz);const Lm=D.a2+D.a3-1;if(L>Lm)L=Lm;
+  const c3=(L*L-D.a2*D.a2-D.a3*D.a3)/(2*D.a2*D.a3),q3=-Math.acos(Math.max(-1,Math.min(1,c3))); // Ellbogen oben
+  const q2=Math.atan2(hz,rr)-Math.atan2(D.a3*Math.sin(q3),D.a2+D.a3*Math.cos(q3));
+  P_up.rotation.y=-q2;P_el.rotation.y=-q3;
+  /* Unterarm-Ende mit dem Werkzeug verbinden: kurzer Stab vom Handgelenk zum Extruder */
+  if(!rob.userData.link){rob.userData.link=new THREE.Mesh(new THREE.CylinderGeometry(D.r*0.45,D.r*0.45,1,24),mG);scene.add(rob.userData.link)}
+  const a=new THREE.Vector3();P_wr.getWorldPosition(a);const b=new THREE.Vector3(p.x,p.y,p.z+TOOL+10);const lk=rob.userData.link;
+  lk.position.copy(a).add(b).multiplyScalar(.5);lk.scale.y=Math.max(1,a.distanceTo(b));lk.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize())}
+buildRobot();
+window.addEventListener('storage',()=>{buildRobot();if(rob.userData.link){scene.remove(rob.userData.link);rob.userData.link=null}setNozzle(toolG.position)});
 let model=null,pathLine=null,donePath=null,PTS=[],play=false,idx=0,live=false,trail=[];
 function resize(){const w=box.clientWidth,h=box.clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(box);resize();
-function setNozzle(p){nozzle.position.set(p.x,p.y,p.z+20);const a=arm.geometry.attributes.position;a.setXYZ(2,p.x,p.y,p.z+40);const mx=(p.x)/2,my=(-450+p.y)/2;a.setXYZ(1,mx,my,Math.max(350,p.z+250));a.needsUpdate=true}
 setNozzle({x:0,y:0,z:200});
 // --- STL laden
 const loader=new STLLoader();let GEO=null;
@@ -61,3 +99,27 @@ setInterval(poll,500);
 function loop(){requestAnimationFrame(loop);if(play&&PTS.length){idx=Math.min(PTS.length-1,idx+Number($('speed').value));setNozzle(PTS[idx]);donePath.geometry.setDrawRange(0,idx+1);$('prog').value=idx/(PTS.length-1)*100;$('liveI').textContent=`Punkt ${idx+1} von ${PTS.length} · Höhe ${PTS[idx].z.toFixed(1)} mm`;if(idx>=PTS.length-1){play=false;$('playB').textContent='Nochmal';idx=0}}ctl.update();R.render(scene,cam)}
 $('prog').oninput=()=>{if(!PTS.length)return;idx=Math.round($('prog').value/100*(PTS.length-1));setNozzle(PTS[idx]);donePath.geometry.setDrawRange(0,idx+1)};
 loop();window.addEventListener('storage',()=>{drawReach()});
+// --- Vasen aus dem Maker Space direkt als Druckform (ohne STL)
+const VPRE=[['bauch','rippe','Bauch · Rippe'],['zylinder','kapsel','Zylinder · Kapsel'],['tulpe','schuppe','Tulpe · Schuppe'],['flasche','glatt','Flasche'],['kegel','stachel','Kegel · Stacheln']];
+let VSEL=null;
+function vaseGeo(form,muster,H,Dd){const r0=Dd/2,r1=Dd*0.38,cols=18,tiefe=Math.max(2,Dd*0.02);
+  const prof=f=>{if(form==='zylinder')return r0+(r1-r0)*f*0.3;if(form==='kegel')return r0+(r1-r0)*f;if(form==='tulpe')return r0*0.85+(r1-r0*0.85)*f+r0*0.22*Math.sin(Math.PI*Math.min(1,f*1.15));
+    if(form==='flasche'){const n=Math.min(1,Math.max(0,(f-0.55)/0.25)),sm=n*n*(3-2*n);return r0*(1+0.12*Math.sin(Math.PI*Math.min(1,f/0.55)))*(1-sm)+r1*sm}
+    return r0*(1+0.28*Math.sin(Math.PI*Math.min(1,f*1.05)))*(1-f)+r1*f+r0*0.05*f};
+  const pat=(u,f)=>{const ph=2*Math.PI*cols*u;if(muster==='glatt')return 0;if(muster==='rippe')return Math.pow(Math.abs(Math.cos(ph/2)),0.6);
+    if(muster==='kapsel'){const rows=Math.max(4,Math.round(H/30)),row=Math.floor(f*rows);const a=Math.cos(ph/2+(row%2)*Math.PI/2);return Math.pow(Math.max(0,a),0.5)*Math.sin(Math.PI*((f*rows)%1))}
+    if(muster==='stachel'){const rows=Math.max(5,Math.round(H/22)),row=Math.floor(f*rows);const a=Math.max(0,Math.cos(ph+(row%2)*Math.PI));return Math.pow(a,4)*Math.pow(Math.sin(Math.PI*((f*rows)%1)),2)*1.6}
+    const tw=2*Math.PI*f*1.1,a=Math.cos(ph+tw*1.5),b=Math.cos(ph-tw*1.5);return Math.pow(Math.max(0,Math.max(a,b)),2.2)};
+  const NT=160,NZ=Math.max(30,Math.round(H/4)),V=[],F=[];
+  for(let i=0;i<NZ;i++){const f=i/(NZ-1),z=f*H,fade=Math.min(1,z/8)*Math.min(1,(H-z)/8),r=prof(f);for(let j=0;j<NT;j++){const t=j/NT*2*Math.PI,rr=r+tiefe*pat(j/NT,f)*fade;V.push(rr*Math.cos(t),rr*Math.sin(t),z)}}
+  const id=(i,j)=>i*NT+(j%NT);for(let i=0;i<NZ-1;i++)for(let j=0;j<NT;j++)F.push(id(i,j),id(i,j+1),id(i+1,j+1),id(i,j),id(i+1,j+1),id(i+1,j));
+  const cb=V.length/3;V.push(0,0,0);for(let j=0;j<NT;j++)F.push(cb,id(0,j+1),id(0,j));const ct=V.length/3;V.push(0,0,H);for(let j=0;j<NT;j++)F.push(ct,id(NZ-1,j),id(NZ-1,j+1));
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setIndex(F);return g.toNonIndexed()}
+function useVase(k){VSEL=k;const [form,mus,name]=VPRE[k];const H=+$('vh').value,Dd=+$('vd').value;$('vH').textContent=H+' mm';$('vD').textContent=Dd+' mm';
+  GEO=vaseGeo(form,mus,H,Dd);GEO.computeBoundingBox();showModel();slice();$('slInfo').insertAdjacentHTML('afterbegin','<b style="color:#eee">Vase '+name+'</b> · ');
+  [...$('vpre').children].forEach((b,i)=>b.classList.toggle('on',i===k))}
+$('vpre').innerHTML=VPRE.map((v,i)=>`<button data-v="${i}">${v[2]}</button>`).join('')+'<button data-v="last">Meine letzte Vase</button>';
+$('vpre').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;if(b.dataset.v==='last'){try{const v=JSON.parse(localStorage.getItem('pofVase3')||'null');if(!v)throw 0;
+  let k=VPRE.findIndex(x=>x[0]===v.form&&x[1]===v.muster);if(k<0){VPRE.push([v.form,v.muster,'Meine Vase']);k=VPRE.length-1}$('vh').value=Math.max(80,Math.min(600,v.h*1.5));$('vd').value=Math.max(60,Math.min(400,v.d*1.5));useVase(k)}catch(x){$('slInfo').textContent='Noch keine Vase im Maker Space gebaut.'}return}useVase(+b.dataset.v)};
+['vh','vd'].forEach(id=>$(id).addEventListener('input',()=>{$('vH').textContent=$('vh').value+' mm';$('vD').textContent=$('vd').value+' mm';clearTimeout(window.__vt);window.__vt=setTimeout(()=>{if(VSEL!=null)useVase(VSEL)},250)}));
+window.__robSet=setNozzle;

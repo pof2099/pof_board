@@ -32,7 +32,7 @@
     <div class="topbar"><a href="./">‹ Maker Space</a><span class="brand">Stapel-Studio</span></div>
     <div class="size" id="size"></div>
     <canvas id="c"></canvas>
-    <div class="hint">Teil antippen = auswählen · Ziehen = drehen · zwei Finger = zoomen</div>
+    <div class="hint">Teil antippen = auswählen · Teil hoch/runter ziehen = umsortieren · daneben ziehen = drehen</div>
   </main>
 </div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
@@ -192,11 +192,21 @@ $('params').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return
   clearTimeout(window.__rb);window.__rb=setTimeout(rebuild,60)});
 function zufall(){const ks=Object.keys(TYPES).filter(k=>k!=='stachel'),n=3+Math.floor(Math.random()*3),L=FIL.slice(0,12).map(f=>f[0]).sort(()=>Math.random()-.5);
   S.parts=[mk(Math.random()<.5?'sechs':'scheibe',L[0])];for(let i=1;i<n;i++){const t=ks[Math.floor(Math.random()*ks.length)];S.parts.push(mk(t,L[i]))}S.sel=S.parts.length-1;rebuild()}
-/* Auswählen durch Antippen */
-const ray=new THREE.Raycaster();let down=null;
-canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
-canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=canvas.getBoundingClientRect();
-  ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),cam);const hit=ray.intersectObjects(meshes)[0];if(hit){S.sel=hit.object.userData.i;rebuild()}});
+/* Antippen = auswählen, Teil festhalten und hoch/runter ziehen = umsortieren */
+const ray=new THREE.Raycaster();let drag=null;
+const ndc=e=>{const r=canvas.getBoundingClientRect();return new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1)};
+function zAt(e){ray.setFromCamera(ndc(e),cam);const n=cam.position.clone();n.z=0;if(n.lengthSq()<1)n.set(0,-1,0);n.normalize();
+  const pl=new THREE.Plane(n,0),p=new THREE.Vector3();return ray.ray.intersectPlane(pl,p)?p.z:null}
+canvas.addEventListener('pointerdown',e=>{ray.setFromCamera(ndc(e),cam);const hit=ray.intersectObjects(meshes)[0];if(!hit)return;
+  const i=hit.object.userData.i,z=zAt(e);drag={i,moved:false,x:e.clientX,y:e.clientY,off:(z??0)-meshes[i].position.z};ctl.enabled=false;canvas.setPointerCapture(e.pointerId);
+  if(S.sel!==i){S.sel=i;rebuild()}});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;drag.moved=true;
+  const z=zAt(e);if(z==null)return;const i=drag.i,p=S.parts;let base=0;const c=[];p.forEach(q=>{c.push(base+q.h/2);base+=q.h});
+  const myC=z-drag.off+p[i].h/2;meshes[i].position.z=z-drag.off;canvas.style.cursor='grabbing';
+  if(i<p.length-1&&myC>c[i+1]){[p[i],p[i+1]]=[p[i+1],p[i]];drag.i=S.sel=i+1;rebuild();meshes[drag.i].position.z=z-drag.off}
+  else if(i>0&&myC<c[i-1]){[p[i],p[i-1]]=[p[i-1],p[i]];drag.i=S.sel=i-1;rebuild();meshes[drag.i].position.z=z-drag.off}});
+const endDrag=()=>{if(!drag)return;const m=drag.moved;drag=null;ctl.enabled=true;canvas.style.cursor='';if(m)rebuild()};
+canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
 /* ---------- Export ---------- */
 function stlOf(g,name){const nF=g.F.length/3,buf=new ArrayBuffer(84+nF*50),dv=new DataView(buf);const hdr=('pof stapel '+name).slice(0,79);for(let i=0;i<hdr.length;i++)dv.setUint8(i,hdr.charCodeAt(i)&127);dv.setUint32(80,nF,true);let o=84;const V=g.V;
   for(let f=0;f<nF;f++){const a=g.F[f*3]*3,b=g.F[f*3+1]*3,c=g.F[f*3+2]*3;const ux=V[b]-V[a],uy=V[b+1]-V[a+1],uz=V[b+2]-V[a+2],vx=V[c]-V[a],vy=V[c+1]-V[a+1],vz=V[c+2]-V[a+2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;
