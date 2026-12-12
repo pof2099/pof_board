@@ -3246,17 +3246,42 @@ if(host){const sec=document.createElement('section');sec.className='anf';sec.inn
  sec.innerHTML='<h2>Versionen</h2>'+Object.keys(V).map(k=>{const o=V[k];return '<details><summary><b>'+e(o.n)+'</b><span>'+e(o.log[0][2])+'</span><em class="ver">'+e(o.s||('v'+o.v))+'</em></summary><ol>'+o.log.map(l=>'<li><b>'+e(l[0])+'</b><i>'+e(l[1])+'</i><span>'+e(l[2])+'</span></li>').join('')+'</ol></details>'}).join('');
  const anf=host.querySelector('.anf');(anf&&anf.nextSibling)?host.insertBefore(sec,anf.nextSibling):host.appendChild(sec)})();
 </script>
-<div class="wov" id="wov" aria-hidden="true"><button class="back" id="wovBack" aria-label="Zurück zur App"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><iframe id="wovF" title="Website" allow="fullscreen"></iframe></div>
+<div class="wov" id="wov" aria-hidden="true"><button class="back" id="wovBack" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span id="wovBackT">App</span></button><iframe id="wovF" title="Website" allow="fullscreen"></iframe></div>
 <script>
 {
 const $=id=>document.getElementById(id),B=document.body;
 /* ---- Website/Shop in der App öffnen, Zurück per Knopf oder Wisch-Geste ---- */
 const wov=$('wov'),wf=$('wovF');
-function openWeb(path){const u=new URL(path,location.href);u.searchParams.set('v',Date.now());
-  wf.src=u.href;wov.classList.add('on');wov.setAttribute('aria-hidden','false');history.pushState({wov:1},'',location.href)}
-function closeWeb(fromPop){if(!wov.classList.contains('on'))return;wov.classList.remove('on');wov.setAttribute('aria-hidden','true');
+/* Zurück-System: jede Seite im Fenster merkt sich, woher du kommst.
+   Zurück geht eine Ebene hoch (z. B. Vasen → Maker Space → App), nicht gleich ganz raus. */
+let wstack=[],goingBack=false;
+const clean=h=>{try{const u=new URL(h);u.searchParams.delete('v');return u.href}catch(e){return h}};
+const titleOf=()=>{try{return (wf.contentDocument.title||'').replace(/^pof\s*/i,'').trim()||'Zurück'}catch(e){return 'Zurück'}};
+function label(){$('wovBackT').textContent=wstack.length>1?wstack[wstack.length-2].t:'App';$('wovBack').setAttribute('aria-label','Zurück zu '+$('wovBackT').textContent)}
+function openWeb(path){const u=new URL(path,location.href);u.searchParams.set('v',Date.now());wstack=[];goingBack=false;
+  wf.src=u.href;wov.classList.add('on');wov.setAttribute('aria-hidden','false');history.pushState({wov:1},'',location.href);label()}
+function closeWeb(fromPop){if(!wov.classList.contains('on'))return;wov.classList.remove('on');wov.setAttribute('aria-hidden','true');wstack=[];
   setTimeout(()=>{if(!wov.classList.contains('on'))wf.src='about:blank'},420);if(!fromPop&&history.state&&history.state.wov)history.back()}
-$('wovBack').onclick=()=>closeWeb(false);
+function webBack(){if(wstack.length>1){wstack.pop();goingBack=true;try{wf.contentWindow.location.replace(wstack[wstack.length-1].u)}catch(e){wf.src=wstack[wstack.length-1].u}label()}else closeWeb(false)}
+wf.addEventListener('load',()=>{let h='';try{h=clean(wf.contentWindow.location.href)}catch(e){return}if(!h||h==='about:blank')return;
+  if(goingBack){goingBack=false;if(wstack.length)wstack[wstack.length-1].t=titleOf()}
+  else if(!wstack.length||wstack[wstack.length-1].u!==h)wstack.push({u:h,t:titleOf()});
+  label();
+  /* Links in der Seite: ohne neuen Verlaufseintrag, damit Zurück immer genau eine Ebene geht */
+  try{const d=wf.contentDocument;d.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a||a.target==='_blank'||a.hasAttribute('download'))return;
+    const u=new URL(a.getAttribute('href'),wf.contentWindow.location.href);if(u.origin!==location.origin||u.hash&&u.pathname===wf.contentWindow.location.pathname)return;
+    e.preventDefault();wf.contentWindow.location.replace(u.href)});
+    wf.contentWindow.pofBack=webBack;
+    edgeSwipe(d,webBack);
+    if(!d.getElementById('pofInApp')){const st=d.createElement('style');st.id='pofInApp';st.textContent='.topbar a,.top>a[href="../"],.top>a[href="./"]{display:none!important}.topbar{left:auto!important;right:12px!important}#panel{padding-top:60px!important}.wrap>.top{display:none!important}.wrap{padding-top:calc(58px + env(safe-area-inset-top))!important}@media(max-width:760px){#panel{padding-top:16px!important}}';d.head.appendChild(st)}}catch(e){}});
+$('wovBack').onclick=webBack;
+/* Wischen vom linken Rand = eine Ebene zurück (in der App und in allen Unterseiten) */
+function edgeSwipe(doc,fn){let sx=null,sy=0,t0=0;
+  doc.addEventListener('touchstart',e=>{const t=e.touches[0];if(e.touches.length===1&&t.clientX<26){sx=t.clientX;sy=t.clientY;t0=Date.now()}else sx=null},{passive:true});
+  doc.addEventListener('touchend',e=>{if(sx==null)return;const t=e.changedTouches[0];const dx=t.clientX-sx,dy=Math.abs(t.clientY-sy);sx=null;
+    if(dx>70&&dy<60&&Date.now()-t0<700){try{window.pofNative&&window.pofNative.haptic('light')}catch(x){}fn()}},{passive:true})}
+window.pofEdgeSwipe=edgeSwipe;
+edgeSwipe(document,()=>{if(wov.classList.contains('on'))webBack();else{const b=document.getElementById('navBack');if(b&&!document.body.classList.contains('is-home'))b.click()}});
 addEventListener('popstate',()=>closeWeb(true));
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;
   const u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin||!/\/(web|store)\/?$/.test(u.pathname))return;
@@ -3574,7 +3599,7 @@ html.offline .side::before{background:var(--red)}
 .wov{position:fixed;inset:0;z-index:2000;background:#000;transform:translateY(100%);transition:transform .42s var(--ease);visibility:hidden}
 .wov.on{transform:none;visibility:visible}
 .wov iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
-.wov .back{position:absolute;z-index:2;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(30,30,30,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:grid;place-items:center;color:#fff}
+.wov .back{position:absolute;z-index:2;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));transform:none;width:auto;height:36px;padding:0 14px 0 8px;gap:4px;font:500 14px -apple-system,system-ui,sans-serif;color:#fff;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(30,30,30,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:inline-flex;align-items:center;color:#fff;cursor:pointer}
 .wov .back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
 /* ==========================================================================
@@ -3648,7 +3673,7 @@ body.is-home .hpage{display:block}
 .hwrap{max-width:1080px;margin:0 auto}
 .hhead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
 .hlogo{font-size:72px;font-weight:300;letter-spacing:-.05em;line-height:.82;color:var(--ink)}
-@media(min-width:761px){.hlogo{font-size:104px}}
+@media(min-width:761px){#home .hlogo{display:none}#home .hhead{justify-content:flex-start;margin-bottom:18px}#home .hdate{text-align:left;font-size:15px}#home .hdate b{font-size:34px;font-weight:600;letter-spacing:-.02em;margin-bottom:2px}}
 .hdate{color:var(--mute);font-size:13px;text-align:right;line-height:1.35;padding-bottom:4px}
 .hdate b{display:block;color:var(--ink);font-weight:500}
 .hconn{border:1px solid #7a2e2e;background:rgba(200,60,60,.10);border-radius:16px;padding:14px 16px;margin-bottom:14px;display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--ink2)}

@@ -36,6 +36,9 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 
 .sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:30px;height:30px;border-radius:50%;border:2px solid #333;cursor:pointer}.sw button.on{border-color:#fff}
 .tog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}.tog input{accent-color:var(--red);width:18px;height:18px}
+
+/* Handy: 3D oben, Einstellungen darunter (scrollbar), keine leere Fläche */
+@media(max-width:760px){html,body{height:100%}#app{grid-template-columns:1fr!important;grid-template-rows:minmax(0,46%) minmax(0,54%)!important;height:100dvh!important}#stage{order:1;min-height:0}#panel{order:2;max-height:none!important;min-height:0;border-right:0!important;border-top:1px solid var(--line)}}
 </style>
 </head>
 <body>

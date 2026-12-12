@@ -52,6 +52,9 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 .badge{display:inline-block;background:#241a18;color:var(--red);border:1px solid var(--red);border-radius:20px;padding:2px 9px;font-size:11px}
 .topbar a{color:#222!important;background:rgba(255,255,255,.8)!important;border-color:#ccc!important}.topbar .brand{color:#111!important}
 .pg{grid-column:1/-1;font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.08em;margin:8px 0 2px}
+
+/* Handy: 3D oben, Einstellungen darunter (scrollbar), keine leere Fläche */
+@media(max-width:760px){html,body{height:100%}#app{grid-template-columns:1fr!important;grid-template-rows:minmax(0,46%) minmax(0,54%)!important;height:100dvh!important}#stage{order:1;min-height:0}#panel{order:2;max-height:none!important;min-height:0;border-right:0!important;border-top:1px solid var(--line)}}
 </style>
 </head>
 <body>
