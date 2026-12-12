@@ -1,0 +1,90 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Roboter</title><meta name="theme-color" content="#000000">
+<style>
+:root{color-scheme:dark;--line:#222;--line2:#2f2f2f;--ink:#ededed;--mute:#8a8a8a;--card:#101010;--ok:#3fd68a;--bad:#ff5a5f;--warn:#f3b544}
+*{box-sizing:border-box}body{margin:0;background:#000;color:var(--ink);font:15px/1.45 "Geist",-apple-system,system-ui,sans-serif;padding:max(20px,env(safe-area-inset-top)) 18px 70px}
+.w{max-width:760px;margin:0 auto}h1{font-size:30px;font-weight:600;margin:48px 0 4px;letter-spacing:-.02em}p.s{color:var(--mute);margin:0 0 20px}
+.sec{font-size:12px;color:var(--mute);margin:30px 0 10px;text-transform:uppercase;letter-spacing:.08em}
+.card{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:16px}
+.st{display:flex;align-items:center;gap:12px}.dot{width:14px;height:14px;border-radius:50%;background:#555;flex:none}.dot.ok{background:var(--ok);box-shadow:0 0 0 5px rgba(63,214,138,.18)}.dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}
+.st b{font-size:17px;font-weight:600}.st small{display:block;color:var(--mute);font-size:13px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.chip{border:1px solid var(--line2);border-radius:99px;padding:5px 11px;font-size:13px;color:var(--mute)}.chip.ok{color:var(--ok);border-color:#1f5a3d}.chip.bad{color:var(--bad);border-color:#5a2427}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:520px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:12px;color:var(--mute);margin:0 0 5px}
+input,select{width:100%;background:#000;color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px}
+input[type=range]{padding:0;accent-color:#fff}.val{float:right;color:var(--ink)}
+.btn{background:#fff;color:#000;border:0;border-radius:99px;padding:11px 18px;font:inherit;font-weight:500;cursor:pointer}.btn.g{background:none;color:var(--ink);border:1px solid var(--line2)}.btn[disabled]{opacity:.35;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.warn{color:var(--warn);font-size:13px;margin-top:6px}
+.chk label{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15px;margin:9px 0}.chk input{width:20px;height:20px;accent-color:#fff;flex:none;margin:1px 0 0}
+details{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 16px;margin:8px 0}summary{cursor:pointer;font-weight:500}details p{color:var(--mute);margin:8px 0 0;font-size:14px}
+code{background:#1a1a1a;padding:2px 6px;border-radius:6px;font-size:13px}.n{font-size:12px;color:var(--mute);margin-top:26px}
+</style></head><body><div class="w">
+<h1>Roboter</h1><p class="s">Verbindung prüfen, Druckwerte einstellen, Checkliste vor dem Start. Quelle: dein Skript Robot_Script_reworked.</p>
+
+<div class="sec">Verbindung</div>
+<div class="card"><div class="st"><span class="dot" id="dot"></span><div><b id="stT">Prüfe …</b><small id="stS"></small></div></div>
+<div class="chips"><span class="chip" id="cPing">Ping</span><span class="chip" id="cUr">Programm-Port 30002</span><span class="chip" id="cDash">Dashboard 29999</span></div>
+<div class="row"><button class="btn g" id="re">Neu prüfen</button><small id="bt" style="color:var(--mute)"></small></div>
+<div class="warn" id="ipw" hidden>Achtung: Die Adresse darf nicht 192.168.1.200 sein (das ist dein Rechner-Anschluss).</div></div>
+
+<div class="sec">Roboter und Druck</div>
+<div class="card"><div class="grid">
+<div><label>Roboter-System</label><select id="sys"><option>ITE-UR10</option><option>ITE-UR5</option><option>ITE-UR16e</option><option>ITE-Staubli</option><option>ITE-Mill</option><option>Fraese</option></select></div>
+<div><label>IP-Adresse des Roboters</label><input id="ip" inputmode="decimal" value="192.168.1.201"></div>
+<div><label>Werkzeug</label><select id="tool"><option>ClayExtruder</option></select></div>
+<div><label>Bewegungsart</label><select id="mot"><option>Linear</option><option>Joint</option></select></div>
+</div>
+<div style="margin-top:16px"><label>Schichthöhe <span class="val" id="vLh"></span></label><input type="range" id="lh" min="1" max="15" step="0.5" value="5"></div>
+<div style="margin-top:12px"><label>Geschwindigkeit <span class="val" id="vSp"></span></label><input type="range" id="sp" min="5" max="120" step="5" value="40"></div>
+<div style="margin-top:12px"><label>Düsenhöhe über Druckfläche <span class="val" id="vNh"></span></label><input type="range" id="nh" min="0" max="15" step="0.5" value="5"></div>
+<div style="margin-top:12px"><label>Höhe Druckbrett <span class="val" id="vBh"></span></label><input type="range" id="bh" min="0" max="60" step="1" value="0"></div>
+<div class="grid" style="margin-top:12px"><div><label>Teil Nr. (bei Druck ab 1800 Punkten)</label><input id="part" type="number" min="1" value="1"></div><div><label>Druck drehen (Grad)</label><input id="rot" type="number" step="5" value="0"></div></div>
+<div class="row"><button class="btn g" id="cp">Werte kopieren</button><button class="btn g" id="rs">Zurücksetzen</button></div>
+<div class="n" style="margin-top:12px">Die Werte bleiben auf diesem Gerät gespeichert. Das Standard-Düsenmaß von 5 mm bitte nur mit Grund ändern.</div></div>
+
+<div class="sec">Vor dem Druck</div>
+<div class="card chk" id="chk">
+<label><input type="checkbox"> Druckluft an, Kartusche voll</label>
+<label><input type="checkbox"> Extruder und Federkupplung fest, kein Öl</label>
+<label><input type="checkbox"> Druckbrett eingemessen, Höhe eingetragen</label>
+<label><input type="checkbox"> Ping auf 192.168.1.201 klappt</label>
+<label><input type="checkbox"> Arbeitsbereich frei, Hand am Not-Aus</label>
+</div>
+<div class="row"><button class="btn" id="send" disabled>Programm senden</button><small style="color:var(--mute)" id="sendN">Gesperrt: erst Checkliste abhaken. Senden ist noch nicht freigeschaltet.</small></div>
+
+<div class="sec">Wenn es nicht klappt</div>
+<details><summary>Roboter antwortet nicht</summary><p>Prüfen, ob <code>ping 192.168.1.201</code> geht. Sonst Firewall: Rhino und Grasshopper müssen Verbindungen zulassen (Windows Defender, Regeln mit Rhino im Namen). Fehler „socket … 30002“ weist darauf hin.</p></details>
+<details><summary>Roboter zurückgesetzt, kein Netzwerk</summary><p>Programm beenden, „Setup Robot“, „Network“: statische Adresse 192.168.1.201, Subnetzmaske 255.255.255.0, übernehmen. Nie 192.168.1.200.</p></details>
+<details><summary>Klickt, nichts kommt heraus</summary><p>Kupplung zwischen Motor und Schnecke prüfen (Schraube locker oder Öl). Steppermotor darf von Hand nicht komisch klingen.</p></details>
+<details><summary>Extruder stoppt, Geräusch, falsche Drehrichtung</summary><p>Schnecke ist verschlissen, Steinchen klemmen. Endeffektor zerlegen, reinigen, weiterdrucken.</p></details>
+<details><summary>Keine Ausgabe trotz Luft und voller Kartusche</summary><p>Luftblase im Ton. Luft aus, Kartusche aufschrauben, zwei volle Umdrehungen aufschrauben, Luft leicht an, wieder festschrauben. Oder Tonröhre entnehmen und Luftanteile entfernen.</p></details>
+<details><summary>Kartusche steckt im Tonschneider</summary><p>Drehen und ziehen. Geht es nicht, Motor des Extruders zurücklaufen lassen und dabei drehen und ziehen.</p></details>
+
+<p class="n">Diese Seite steuert den Roboter nicht. Der Status kommt von <code>robot_bridge.py</code> (nur lesen, sendet nichts) auf deinem Mac: <code>python3 robot_bridge.py</code>. Ohne Bridge siehst du hier „Bridge aus“.</p>
+</div><script>
+const $=i=>document.getElementById(i);
+const K='pofRobot',D={sys:'ITE-UR10',ip:'192.168.1.201',tool:'ClayExtruder',mot:'Linear',lh:5,sp:40,nh:5,bh:0,part:1,rot:0};
+let S=Object.assign({},D);try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+const F=['sys','ip','tool','mot','lh','sp','nh','bh','part','rot'],U={lh:'mm',sp:'mm/s',nh:'mm',bh:'mm'};
+function paint(){for(const k of F){const el=$(k);if(el.value!=S[k])el.value=S[k]}
+ for(const k in U){$('v'+k[0].toUpperCase()+k.slice(1)).textContent=S[k]+' '+U[k]}
+ $('ipw').hidden=S.ip!=='192.168.1.200'}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}paint()}
+for(const k of F){$(k).addEventListener('input',()=>{S[k]=(['lh','sp','nh','bh','part','rot'].includes(k))?Number($(k).value):$(k).value;save()})}
+$('rs').onclick=()=>{S=Object.assign({},D);save()};
+$('cp').onclick=async()=>{const t=JSON.stringify(S,null,1);try{await navigator.clipboard.writeText(t);$('cp').textContent='Kopiert'}catch(e){$('cp').textContent='Nicht möglich'}setTimeout(()=>$('cp').textContent='Werte kopieren',1500)};
+function chk(){const all=[...document.querySelectorAll('#chk input')].every(c=>c.checked);$('sendN').textContent=all?'Checkliste vollständig. Senden ist noch nicht freigeschaltet.':'Gesperrt: erst Checkliste abhaken. Senden ist noch nicht freigeschaltet.'}
+document.querySelectorAll('#chk input').forEach(c=>c.onchange=chk);
+const chip=(id,ok,t)=>{const e=$(id);e.className='chip '+(ok?'ok':'bad');e.textContent=t+(ok?' ✓':' ✗')};
+let busy=false;
+async function check(){if(busy)return;busy=true;$('stT').textContent='Prüfe …';$('dot').className='dot';
+ try{const c=new AbortController();const to=setTimeout(()=>c.abort(),6000);
+  const r=await fetch('http://127.0.0.1:8787/status?ip='+encodeURIComponent(S.ip),{signal:c.signal});clearTimeout(to);const j=await r.json();
+  chip('cPing',j.ping,'Ping');chip('cUr',j.urscript30002,'Programm-Port 30002');chip('cDash',j.dashboard29999,'Dashboard 29999');
+  const ok=j.ping&&j.urscript30002;$('dot').className='dot '+(ok?'ok':'bad');$('stT').textContent=ok?'Roboter verbunden':'Roboter nicht erreichbar';
+  $('stS').textContent=j.ip+' · geprüft '+new Date(j.ts).toLocaleTimeString('de-DE');$('bt').textContent='Bridge läuft';
+ }catch(e){['cPing','cUr','cDash'].forEach(i=>{$(i).className='chip';$(i).textContent=$(i).textContent.replace(/ [✓✗]$/,'')});
+  $('dot').className='dot warn';$('stT').textContent='Bridge aus';$('stS').textContent='Auf dem Mac starten: python3 robot_bridge.py (Datei liegt im Ordner Roboter)';$('bt').textContent='Keine Verbindung zur Bridge'}
+ busy=false}
+$('re').onclick=check;paint();chk();check();setInterval(()=>{if(!document.hidden)check()},15000);
+</script></body></html>
