@@ -57,6 +57,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 @media(max-width:760px){html,body{height:100%}#app{grid-template-columns:1fr!important;grid-template-rows:minmax(0,46%) minmax(0,54%)!important;height:100dvh!important}#stage{order:1;min-height:0}#panel{order:2;max-height:none!important;min-height:0;border-right:0!important;border-top:1px solid var(--line)}}
 @media(max-width:520px){.brand{display:none}}
 </style>
+<script src="../theme.js"></script>
 </head>
 <body>
 <div id="app">
@@ -128,7 +129,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
   <main id="stage">
     <div class="topbar"><a href="./">‹ Maker Space</a><span class="brand">Pinnwand <span class="badge" data-ver="pinnwand">v3</span></span></div>
     <canvas id="c"></canvas>
-    <div class="hint" id="hint">Leeres Feld ziehen = drehen · Add-on ziehen = verschieben · Rad = zoomen</div>
+    <div class="hint" id="hint">Leeres Feld ziehen = drehen · Add-on ziehen = verschieben · Rad = zoomen<span class="kb"> · ⌘C/⌘V kopieren · ⌘D doppeln · Pfeile schieben (⇧ = 10 mm) · Entf löschen · ⌘Z zurück</span></div>
   </main>
 </div>
 
@@ -463,6 +464,31 @@ function drawSaves(){$('svList').innerHTML=SAVES.slice().sort((a,b)=>b.ts-a.ts).
 $('svBtn').onclick=()=>{const name=$('svName').value.trim()||('Pinnwand '+(SAVES.length+1));const S=snapshot(name);const old=SAVES.findIndex(x=>x.name===name);
   if(old>=0){S.id=SAVES[old].id;SAVES[old]=S}else SAVES.push(S);putSaves();$('svMsg').textContent='Gespeichert: '+name+(old>=0?' (überschrieben)':'')};
 let _st=null;function scheduleSave(){clearTimeout(_st);_st=setTimeout(()=>{try{localStorage.setItem(DKEY,JSON.stringify(snapshot('Entwurf')))}catch(e){}},500)}
+
+/* Tastatur wie in Rhino/Desktop: ⌘C ⌘V ⌘D ⌘X, Entf, Pfeile, ⌘Z / ⇧⌘Z, Esc */
+let pClip=null,UND=[],RED=[],_lastU='';
+function snapU(){const o=snapshot('u');delete o.id;delete o.ts;return JSON.stringify(o)}
+function pushUndo(){const j=snapU();if(j===_lastU)return;UND.push(_lastU||j);_lastU=j;if(UND.length>60)UND.shift();RED=[]}
+let _ut=null;const _ss=scheduleSave;scheduleSave=function(){_ss();clearTimeout(_ut);_ut=setTimeout(()=>{try{pushUndo()}catch(e){}},350)};
+function cloneItem(q,dx,dy){const T=TYPES[q.type];const it={id:++seq,type:q.type,name:T.name,kind:T.kind,p:{...q.p},color:q.color,x:q.x+dx,y:q.y+dy,mesh:null};
+  const {w,h}=boardDims(),f=footprint(it);if(Math.abs(it.x)>w/2-f.w/2||Math.abs(it.y)>h/2-f.h/2){const sp=freeSpot(it);it.x=sp.x;it.y=sp.y}
+  items.push(it);sel=items.length-1;rebuildAddonMesh(it);refreshMats();renderUI();scheduleSave();return it}
+let pasteN=0;
+function pTyping(){const a=document.activeElement;return a&&(a.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.type!=='range'&&a.type!=='checkbox')}
+addEventListener('keydown',e=>{if(pTyping())return;const m=e.metaKey||e.ctrlKey,k=e.key.toLowerCase(),it=items[sel];
+  if(m&&(k==='c'||k==='x')&&it){e.preventDefault();pClip={type:it.type,p:{...it.p},color:it.color,x:it.x,y:it.y};pasteN=0;if(k==='x')delItem(sel);pMsg(k==='x'?'Ausgeschnitten':'Kopiert: '+it.name);return}
+  if(m&&k==='v'&&pClip){e.preventDefault();pasteN++;cloneItem(pClip,20*pasteN,-20*pasteN);pMsg('Eingefügt');return}
+  if(m&&k==='d'&&it){e.preventDefault();cloneItem(it,20,-20);pMsg('Dupliziert');return}
+  if(m&&k==='z'){e.preventDefault();const a=e.shiftKey?RED:UND,b=e.shiftKey?UND:RED;if(!a.length)return;b.push(_lastU);_lastU=a.pop();restore(JSON.parse(_lastU));_ss();return}
+  if(m&&k==='y'){e.preventDefault();if(!RED.length)return;UND.push(_lastU);_lastU=RED.pop();restore(JSON.parse(_lastU));_ss();return}
+  if(m&&k==='a'){e.preventDefault();return}
+  if((e.key==='Delete'||e.key==='Backspace')&&it){e.preventDefault();delItem(sel);return}
+  if(e.key==='Escape'){sel=-1;refreshMats();renderUI();return}
+  if(e.key==='Tab'&&items.length){e.preventDefault();sel=(sel+(e.shiftKey?items.length-1:1))%items.length;refreshMats();renderUI();return}
+  const d=e.shiftKey?10:1,mv={arrowleft:[-d,0],arrowright:[d,0],arrowup:[0,d],arrowdown:[0,-d]}[k];
+  if(mv&&it){e.preventDefault();it.x+=mv[0];it.y+=mv[1];it.mesh&&it.mesh.position.set(it.x,it.y,it.mesh.position.z);renderUI();scheduleSave()}});
+function pMsg(t){let el=document.getElementById('kbMsg');if(!el){el=document.createElement('div');el.id='kbMsg';el.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(20,20,20,.86);color:#fff;font:13px/1.2 system-ui;padding:8px 14px;border-radius:99px;z-index:99;pointer-events:none;transition:opacity .3s';document.body.appendChild(el)}el.textContent=t;el.style.opacity=1;clearTimeout(el._t);el._t=setTimeout(()=>el.style.opacity=0,1300)}
+setTimeout(()=>{try{_lastU=snapU()}catch(e){}},800);
 function resize(){ const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(stage);
 function loop(){ controls.update(); renderer.render(scene,cam); requestAnimationFrame(loop); }

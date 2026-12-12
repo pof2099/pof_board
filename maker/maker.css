@@ -41,3 +41,5 @@ h2{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute)
 .mine{display:flex;gap:6px;flex-wrap:wrap}.mine button{border:1px solid var(--line);background:none;color:var(--mute);border-radius:999px;padding:5px 10px;font-size:12px;cursor:pointer}
 
 @media(max-width:520px){.brand{display:none}}
+
+@media (hover:none),(max-width:760px){.hint .kb{display:none}}

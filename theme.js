@@ -1,0 +1,18 @@
+/* Hell/Dunkel auch in den Unterseiten (Maker Space, Profil, Vorschläge …): gleiche Einstellung wie die App. */
+(function(){
+  var d=document.documentElement;
+  function get(k,v){try{return localStorage.getItem(k)||v}catch(e){return v}}
+  var mq=window.matchMedia&&matchMedia('(prefers-color-scheme: light)');
+  var css='html[data-theme=light]{color-scheme:light;--bg:#f4f3f0;--panel:#ffffff;--line:#e2e0db;--line2:#d3d0c9;--ink:#151515;--ink2:#3b3b3b;--mute:#76736c;--faint:#a6a39c;--card:#ffffff;--card2:#f7f6f3}'
+   +'html[data-theme=light],html[data-theme=light] body{background:var(--bg)!important;color:var(--ink)}'
+   +'html[data-theme=light] .btn.primary,html[data-theme=light] .row button.y,html[data-theme=light] button.y,html[data-theme=light] .send,html[data-theme=light] .sugg button,html[data-theme=light] .fl button.on,html[data-theme=light] .seg button.on,html[data-theme=light] .act button.y,html[data-theme=light] .pre button.on{background:#151515!important;color:#fff!important;border-color:#151515!important}'
+   +'html[data-theme=light] input,html[data-theme=light] textarea,html[data-theme=light] select{background:#fff!important;color:#151515!important;border-color:var(--line2)!important}'
+   +'html[data-theme=light] .card,html[data-theme=light] .st,html[data-theme=light] .v,html[data-theme=light] .u,html[data-theme=light] .more,html[data-theme=light] .soon,html[data-theme=light] .dk,html[data-theme=light] .seg{background:var(--card)}'
+   +'html[data-theme=light] .badge{background:#fbe9e5}html[data-theme=light] #panel{background:var(--panel)}html[data-theme=light] .add button,html[data-theme=light] .pre button,html[data-theme=light] .btn{background:#f5f4f1;color:#151515}'
+   +'html[data-theme=light] .row.on{background:#f1f0ec}html[data-theme=light] .add button svg{stroke:#333}html[data-theme=light] .dk-z b{color:#151515}html[data-theme=light] .sw button.on{border-color:#151515}';
+  var st=document.createElement('style');st.id='pofThemeSub';st.textContent=css;(document.head||d).appendChild(st);
+  function apply(){var t=get('pofTheme','auto');var light=t==='hell'||(t==='auto'&&mq&&mq.matches);d.setAttribute('data-theme',light?'light':'dark')}
+  apply();if(mq&&mq.addEventListener)mq.addEventListener('change',apply);
+  addEventListener('storage',function(e){if(e.key==='pofTheme')apply()});
+  window.pofTheme={apply:apply};
+})();

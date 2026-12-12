@@ -352,6 +352,6 @@ fetch('projects.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{P=d;mix();d
 <script>(function(){try{var a=document.getElementById('home'),P=window.POF_LOGOS||[];if(!a||!P.length)return;var orig=a.innerHTML;function pick(){var i=Math.floor(Math.random()*(P.length+1));a.innerHTML=i===0?orig:window.pofLogoSVG(P[i-1])}pick();document.addEventListener('visibilitychange',function(){if(!document.hidden)pick()})}catch(e){}})()</script>
 <script src="../autoupdate.js" defer></script>
 <script src="../intro.js"></script>
-<script>if(window.top===window)pofIntro(['.logo .pofmark']);</script>
+<script>pofIntro(['.logo .pofmark'],'web');</script>
 </body>
 </html>

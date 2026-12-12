@@ -207,7 +207,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 <script src="versions.js"></script>
 <script src="autoupdate.js" defer></script>
 <script src="intro.js"></script>
-<script>try{if(localStorage.getItem('pof_key')&&!/[?&]nointro/.test(location.search))document.addEventListener('DOMContentLoaded',function(){pofIntro(['#rail .rlogo .pofmark','#home .hlogo .pofmark'])})}catch(e){}</script>
+<script>try{if(localStorage.getItem('pof_key')&&!/[?&]nointro/.test(location.search))document.addEventListener('DOMContentLoaded',function(){if(matchMedia('(max-width:760px)').matches)pofIntro(['#home .hlogo .pofmark','#rail .rlogo .pofmark'],'app')})}catch(e){}</script>
 </head>
 <body>
 <div class="login" id="login" hidden><form id="loginForm" autocomplete="on">
@@ -3267,7 +3267,7 @@ let wstack=[],goingBack=false;
 const clean=h=>{try{const u=new URL(h);u.searchParams.delete('v');return u.href}catch(e){return h}};
 const titleOf=()=>{try{return (wf.contentDocument.title||'').replace(/^pof\s*/i,'').trim()||'Zurück'}catch(e){return 'Zurück'}};
 function label(){$('wovBackT').textContent=wstack.length>1?wstack[wstack.length-2].t:'App';$('wovBack').setAttribute('aria-label','Zurück zu '+$('wovBackT').textContent)}
-function openWeb(path){const u=new URL(path,location.href);u.searchParams.set('v',Date.now());wstack=[];goingBack=false;
+function openWeb(path){setTimeout(()=>placeBack(),30);const u=new URL(path,location.href);u.searchParams.set('v',Date.now());wstack=[];goingBack=false;
   wf.src=u.href;wov.classList.add('on');wov.setAttribute('aria-hidden','false');history.pushState({wov:1},'',location.href);label()}
 function closeWeb(fromPop){if(!wov.classList.contains('on'))return;wov.classList.remove('on');wov.setAttribute('aria-hidden','true');wstack=[];
   setTimeout(()=>{if(!wov.classList.contains('on'))wf.src='about:blank'},420);if(!fromPop&&history.state&&history.state.wov)history.back()}
@@ -3283,7 +3283,23 @@ wf.addEventListener('load',()=>{let h='';try{h=clean(wf.contentWindow.location.h
     wf.contentWindow.pofBack=webBack;
     edgeSwipe(d,webBack);
     if(!d.getElementById('pofInApp')){const st=d.createElement('style');st.id='pofInApp';st.textContent='.topbar,.top>a[href="../"],.top>a[href="./"]{display:none!important}#panel{padding-top:60px!important}.wrap>.top{display:none!important}.wrap{padding-top:calc(58px + env(safe-area-inset-top))!important}@media(max-width:760px){#panel{padding-top:16px!important}}';d.head.appendChild(st)}}catch(e){}});
-$('wovBack').onclick=webBack;
+/* Zurück-Knopf verschiebbar: festhalten und ziehen, er rastet an Ecken und Seiten ein (je für Website/Shop und App-Seiten gemerkt) */
+const SNAPS={tl:[0,0],tc:[.5,0],tr:[1,0],ml:[0,.5],mr:[1,.5],bl:[0,1],bc:[.5,1],br:[1,1]};
+const bkKind=()=>{try{return /\/(web|store)\//.test(wf.contentWindow.location.pathname)?'web':'app'}catch(e){return 'app'}};
+function placeBack(pos){const b=$('wovBack');pos=pos||(()=>{try{return localStorage.getItem('pofBackPos_'+bkKind())}catch(e){return null}})()||(bkKind()==='web'?'bl':'tl');
+  const [fx,fy]=SNAPS[pos]||SNAPS.tl;const m=12,W=innerWidth,H=innerHeight,bw=b.offsetWidth||90,bh=b.offsetHeight||36;
+  b.style.left=Math.round(m+(W-bw-2*m)*fx)+'px';b.style.top=Math.round(Math.max(m,(fy===0?m+((window.visualViewport&&0)||0):0)+(H-bh-2*m)*fy+(fy===0?0:m*0))+(fy===0?0:0))+'px';
+  b.style.top=(fy===0?'calc(10px + env(safe-area-inset-top))':fy===1?'calc(100% - '+(bh+14)+'px - env(safe-area-inset-bottom))':'calc(50% - '+(bh/2)+'px)');b.dataset.pos=pos}
+{const b=$('wovBack');let st=null,moved=false;
+ b.addEventListener('pointerdown',e=>{st={x:e.clientX,y:e.clientY,l:b.offsetLeft,t:b.offsetTop};moved=false;b.setPointerCapture(e.pointerId)});
+ b.addEventListener('pointermove',e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!moved&&Math.hypot(dx,dy)<8)return;moved=true;b.classList.add('drag');b.style.left=(st.l+dx)+'px';b.style.top=(st.t+dy)+'px'});
+ b.addEventListener('pointerup',e=>{if(!st)return;const was=moved;st=null;b.classList.remove('drag');
+   if(was){const cx=(b.offsetLeft+b.offsetWidth/2)/innerWidth,cy=(b.offsetTop+b.offsetHeight/2)/innerHeight;let best='tl',bd=9;for(const [k,[fx,fy]] of Object.entries(SNAPS)){const d=(fx-cx)**2+(fy-cy)**2;if(d<bd){bd=d;best=k}}
+     try{localStorage.setItem('pofBackPos_'+bkKind(),best)}catch(x){}placeBack(best);try{window.pofNative&&pofNative.haptic('light')}catch(x){}}
+   else webBack()});
+ b.addEventListener('pointercancel',()=>{st=null;b.classList.remove('drag');placeBack()});
+ addEventListener('resize',()=>placeBack(b.dataset.pos))}
+wf.addEventListener('load',()=>placeBack());
 /* Wischen vom linken Rand = eine Ebene zurück (in der App und in allen Unterseiten) */
 function edgeSwipe(doc,fn){let sx=null,sy=0,t0=0;
   doc.addEventListener('touchstart',e=>{const t=e.touches[0];if(e.touches.length===1&&t.clientX<26){sx=t.clientX;sy=t.clientY;t0=Date.now()}else sx=null},{passive:true});
@@ -3609,6 +3625,7 @@ html.offline .side::before{background:var(--red)}
 .wov.on{transform:none;visibility:visible}
 .wov iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
 .wov .back{position:absolute;z-index:2;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));transform:none;width:auto;height:36px;padding:0 14px 0 8px;gap:4px;font:500 14px -apple-system,system-ui,sans-serif;color:#fff;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(30,30,30,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:inline-flex;align-items:center;color:#fff;cursor:pointer}
+.wov .back{touch-action:none;transition:left .25s var(--ease),top .25s var(--ease),opacity .2s}.wov .back.drag{transition:none;opacity:.85;cursor:grabbing}
 .wov .back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
 /* ==========================================================================
