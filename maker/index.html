@@ -69,6 +69,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
 .rbtn{border:1px solid var(--line);background:none;color:var(--ink);border-radius:99px;padding:5px 12px;font:inherit;font-size:12.5px;cursor:pointer}
 .obj .et{position:absolute;top:6px;left:50%;transform:translateX(-50%);font-size:10.5px;border-radius:99px;padding:1px 7px;background:var(--bg);border:1px solid var(--line);color:var(--mute);white-space:nowrap;z-index:2}
 .obj .et.etsy{color:#f1641e;border-color:#f1641e}.obj .et.gedruckt{color:#3f9a5b;border-color:#3f9a5b}
+.etsyb{margin-top:10px;border:1px solid #f1641e;color:#f1641e;background:none;border-radius:99px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}.etsyt{margin-top:10px;font-size:12.5px;white-space:pre-wrap;background:rgba(127,127,127,.08);border-radius:10px;padding:10px;max-height:220px;overflow:auto;color:var(--ink)}
 .rst{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.rst button{border:1px solid var(--line);background:none;color:var(--mute);border-radius:99px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer}.rst button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 @media(max-width:520px){.mass{display:none}}.mass{position:absolute;right:-30px;bottom:0;width:22px;font-size:9px;color:var(--faint);pointer-events:none}.mass i{position:absolute;right:0;width:8px;border-top:1px solid var(--faint)}.mass i:nth-child(5n+1){width:14px}.mass b{position:absolute;right:16px;font-weight:400;transform:translateY(-50%)}
 .wandR{border-left-width:3px;border-right-width:3px;padding-top:24px;padding-bottom:40px}
@@ -89,11 +90,12 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
 
   <h2>Werkzeuge</h2>
   <div class="tools" id="tools">
-    <a class="tool" href="vasen.html" data-wz="vasen"><span class="ti"><img src="img/va-rippe.jpg" alt=""></span><span class="tn">Vasen<small data-ver="vase"></small></span></a>
+    <a class="tool" href="vasen.html" data-wz="vasen"><span class="ti"><img src="img/va-rippe.jpg" alt=""></span><span class="tn">Vasen &amp; Lampen<small data-ver="vase"></small></span></a>
     <a class="tool" href="stapel.html" data-wz="stapel"><span class="ti"><img src="img/st-totem.jpg" alt=""></span><span class="tn">Stapel-Studio<small data-ver="stapel"></small></span></a>
     <a class="tool" href="pinnwand.html" data-wz="pinnwand"><span class="ti"><img src="img/pinnwand.jpg" alt=""></span><span class="tn">Pinnwand<small>mit Klemmen</small></span></a>
     <a class="tool" href="feuerzeug.html" data-wz="feuerzeug"><span class="ti"><img src="img/fz-rippe.jpg" alt="" onerror="this.remove()"></span><span class="tn">Feuerzeug-Hüllen<small data-ver="feuerzeug"></small></span></a>
-    <a class="tool" href="desk.html" data-wz="desk"><span class="ti ph">▦</span><span class="tn">Desk Organizer<small>neu</small></span></a>
+    <a class="tool" href="auftraege.html"><span class="ti ph">☰</span><span class="tn">Aufträge & Lager<small>Etsy · Filament</small></span></a>
+    <a class="tool" href="desk.html" data-wz="desk"><span class="ti ph">▦</span><span class="tn">Desk Organizer<small data-ver="dorg"></small></span></a>
   </div>
 
   <h2 class="rh">Regal <span id="rgN"></span></h2>
@@ -101,7 +103,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
   <div class="rfil" id="rfil"></div>
   <div class="regal" id="regal"><div class="rin" id="rin"></div></div>
   <p class="rhint" id="rhint">Im Werkzeug auf „Ins Regal“ tippen – dann steht dein Entwurf hier. Bis dahin siehst du, was du zuletzt gebaut hast.</p>
-  <div class="rsheet" id="rs" hidden><div class="rsp"><img id="rsImg" alt=""><div class="rsb"><b id="rsT"></b><small id="rsS"></small><div class="rst" id="rsSt"></div><div class="rsa"><button id="rsGo" class="y">Weiterbauen</button><button id="rsDel">Aus dem Regal</button><button id="rsX">Schließen</button></div></div></div></div>
+  <div class="rsheet" id="rs" hidden><div class="rsp"><img id="rsImg" alt=""><div class="rsb"><b id="rsT"></b><small id="rsS"></small><div class="rst" id="rsSt"></div><div id="rsEtsy"></div><div class="rsa"><button id="rsGo" class="y">Weiterbauen</button><button id="rsDel">Aus dem Regal</button><button id="rsX">Schließen</button></div></div></div></div>
 
   <div id="pfW" hidden><h2>Von anderen zurückgeschickt</h2><p class="pfh">Leute, denen du einen Link geteilt hast, haben dir ihre Version geschickt.</p><div class="grid" id="pf"></div></div>
   <div id="drW" hidden><h2>Meine Drucke</h2>

@@ -1,0 +1,68 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Aufträge & Lager</title>
+<style>
+:root{color-scheme:dark;--line:#222;--line2:#2f2f2f;--ink:#ededed;--mute:#8a8a8a;--card:#101010;--bg:#000;--ok:#3fd68a;--warn:#f3b544;--bad:#ff5a5f}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,"Geist",system-ui,sans-serif}
+.w{max-width:760px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 90px}
+h1{font-size:30px;font-weight:600;margin:48px 0 4px;letter-spacing:-.02em}p.s{color:var(--mute);margin:0 0 16px}
+.sec{font-size:11.5px;color:var(--mute);margin:26px 0 10px;text-transform:uppercase;letter-spacing:.1em;display:flex;justify-content:space-between;align-items:center}
+.card{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:6px 14px}
+.r{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.r:last-child{border:0}
+.r b{display:block}.r small{color:var(--mute);font-size:13px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;border:1px solid rgba(127,127,127,.4)}
+.bar{height:6px;border-radius:99px;background:var(--line2);margin-top:6px;overflow:hidden;max-width:260px}.bar i{display:block;height:100%;background:var(--ok)}.bar i.w{background:var(--warn)}.bar i.b{background:var(--bad)}
+button,.btn{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:99px;padding:7px 13px;font:inherit;font-size:13.5px;cursor:pointer}
+.btn.y{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.st{font-size:12px;border:1px solid var(--line2);border-radius:99px;padding:2px 9px;color:var(--mute);white-space:nowrap}
+.st.offen{color:var(--warn);border-color:var(--warn)}.st.druckt{color:#8ab4ff;border-color:#8ab4ff}.st.fertig{color:var(--ok);border-color:var(--ok)}
+.form{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:12px 0}.form label{font-size:12px;color:var(--mute)}.form input,.form select{width:100%;background:transparent;color:inherit;border:1px solid var(--line2);border-radius:10px;padding:8px 10px;font:inherit}
+.form .full{grid-column:1/-1}.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.empty{color:var(--mute);padding:14px 0}
+</style><script src="../theme.js"></script></head><body><div class="w">
+<h1>Aufträge & Lager</h1>
+<p class="s">Jede Bestellung wird ein Druckauftrag. Jeder Druck zieht Filament ab. Verschickt = Einnahme in Finanzen.</p>
+<div class="sec">Druck-Warteschlange <button id="aNeu">+ Auftrag</button></div>
+<div class="card" id="aForm" hidden><div class="form">
+  <div class="full"><label>Was</label><input id="fW" placeholder="z. B. Vase Rippe rot 20 cm"></div>
+  <div><label>Etsy-Bestellung / Kund:in</label><input id="fK" placeholder="#3012345678"></div>
+  <div><label>Preis € (bezahlt)</label><input id="fP" type="number" step="0.5"></div>
+  <div><label>Filament</label><select id="fF"></select></div>
+  <div><label>Gramm (Schätzung)</label><input id="fG" type="number" value="45"></div>
+  <div><label>Drucker</label><select id="fD"><option>Bambu A1</option><option>Bambu X2D</option><option>Roboter (Ton)</option><option>Gelato / Labor</option></select></div>
+  <div><label>Versand bis</label><input id="fB" type="date"></div>
+  <div class="full acts"><button id="fX">Abbrechen</button><button class="btn y" id="fOk">Anlegen</button></div></div></div>
+<div class="card" id="aL"></div>
+<div class="sec">Filament-Lager <button id="lNeu">+ Rolle</button></div>
+<div class="card" id="lForm" hidden><div class="form">
+  <div><label>Farbe</label><input id="rF" placeholder="Rot"></div><div><label>Farbcode</label><input id="rC" type="color" value="#d2462f"></div>
+  <div><label>Material</label><select id="rM"><option>PLA</option><option>PLA Silk</option><option>PETG</option><option>Ton (kg)</option></select></div>
+  <div><label>Rest (g)</label><input id="rG" type="number" value="1000"></div><div><label>Preis je Rolle €</label><input id="rP" type="number" step="0.5" value="22"></div>
+  <div class="full acts"><button id="rX">Abbrechen</button><button class="btn y" id="rOk">Rolle anlegen</button></div></div></div>
+<div class="card" id="lL"></div>
+<p class="s" style="font-size:12.5px;margin-top:14px">Unter 150 g wird die Rolle orange, leer rot. „Nachkaufen“ trägt die Ausgabe in Finanzen ein.</p>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var D={auf:[],lager:[]},db=null;try{D=JSON.parse(localStorage.getItem('pofAuftraege')||'null')||D}catch(e){}
+var ST=['offen','druckt','fertig','verschickt'];
+function save(){D.ts=Date.now();try{localStorage.setItem('pofAuftraege',JSON.stringify(D))}catch(e){}if(db)db.doc('maker/auftraege').set(D).catch(function(){})}
+async function buchen(b){try{var F=JSON.parse(localStorage.getItem('pofFinanzen')||'null')||{buch:[],chk:{},prod:[],s:{}};if(db){var d=await db.doc('finanzen/buch').get();if(d.exists)F=d.data()}
+  F.buch=F.buch||[];F.buch.push(Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:new Date().toISOString().slice(0,10)},b));F.ts=Date.now();
+  try{localStorage.setItem('pofFinanzen',JSON.stringify(F))}catch(e){}if(db)await db.doc('finanzen/buch').set(F)}catch(e){}}
+function draw(){var A=D.auf.filter(function(a){return a.st!=='verschickt'}).sort(function(a,b){return (a.bis||'9')<(b.bis||'9')?-1:1}),V=D.auf.filter(function(a){return a.st==='verschickt'}).length;
+  $('aL').innerHTML=(A.length?A.map(function(a){var t=a.bis?Math.ceil((new Date(a.bis)-Date.now())/864e5):null,r=D.lager.find(function(x){return x.id===a.fil});
+    return '<div class="r"><div><b>'+esc(a.w)+'</b><small>'+(a.k?esc(a.k)+' · ':'')+esc(a.dr)+(r?' · <span class="sw" style="background:'+esc(r.c)+'"></span>'+esc(r.f):'')+(t!=null?' · '+(t<0?'<span style="color:var(--bad)">überfällig</span>':'in '+t+' T.'):'')+'</small></div><div class="acts"><span class="st '+a.st+'">'+a.st+'</span><button data-n="'+a.id+'">'+(a.st==='offen'?'Drucken':a.st==='druckt'?'Fertig':'Verschickt')+'</button></div></div>'}).join(''):'<div class="empty">Keine offenen Aufträge.</div>')+(V?'<div class="r"><small>'+V+' verschickt</small><span></span></div>':'');
+  $('lL').innerHTML=D.lager.length?D.lager.map(function(r){var p=Math.min(100,r.g/10),c=r.g<=0?'b':r.g<150?'w':'';return '<div class="r"><div><b><span class="sw" style="background:'+esc(r.c)+'"></span>'+esc(r.f)+' <small>'+esc(r.m)+'</small></b><small>'+Math.max(0,Math.round(r.g))+' g übrig</small><div class="bar"><i class="'+c+'" style="width:'+p+'%"></i></div></div><div class="acts"><button data-r="'+r.id+'">Nachkaufen</button><button data-x="'+r.id+'">×</button></div></div>'}).join(''):'<div class="empty">Noch keine Rollen. „+ Rolle“.</div>';
+  $('fF').innerHTML='<option value="">–</option>'+D.lager.map(function(r){return '<option value="'+r.id+'">'+esc(r.f)+' ('+Math.round(r.g)+' g)</option>'}).join('')}
+$('aNeu').onclick=function(){$('aForm').hidden=false;$('fW').focus()};$('fX').onclick=function(){$('aForm').hidden=true};
+$('fOk').onclick=function(){var w=$('fW').value.trim();if(!w)return;D.auf.push({id:Date.now().toString(36),w:w,k:$('fK').value.trim(),p:+$('fP').value||0,fil:$('fF').value,g:+$('fG').value||0,dr:$('fD').value,bis:$('fB').value,st:'offen',at:Date.now()});$('aForm').hidden=true;$('fW').value='';$('fK').value='';$('fP').value='';save();draw()};
+$('aL').onclick=function(e){var b=e.target.closest('[data-n]');if(!b)return;var a=D.auf.find(function(x){return x.id===b.dataset.n});var i=ST.indexOf(a.st);a.st=ST[Math.min(3,i+1)];
+  if(a.st==='druckt'){var r=D.lager.find(function(x){return x.id===a.fil});if(r)r.g-=a.g}
+  if(a.st==='verschickt'&&a.p)buchen({t:'Verkauf: '+a.w+(a.k?' ('+a.k+')':''),k:'etsy',b:a.p});save();draw()};
+$('lNeu').onclick=function(){$('lForm').hidden=false};$('rX').onclick=function(){$('lForm').hidden=true};
+$('rOk').onclick=function(){D.lager.push({id:Date.now().toString(36),f:$('rF').value.trim()||'Rolle',c:$('rC').value,m:$('rM').value,g:+$('rG').value||1000,p:+$('rP').value||0});$('lForm').hidden=true;save();draw()};
+$('lL').onclick=function(e){var b=e.target.closest('[data-r]'),x=e.target.closest('[data-x]');if(x){D.lager=D.lager.filter(function(r){return r.id!==x.dataset.x});save();draw();return}if(!b)return;var r=D.lager.find(function(q){return q.id===b.dataset.r});r.g+=1000;buchen({t:'Filament '+r.f+' '+r.m,k:'material',b:-(r.p||0)});b.textContent='+1 Rolle ✓';save();setTimeout(draw,900)};
+draw();
+(async function(){try{var P=window.parent;if(!P||P===window||!P.claude)throw 0;db=await P.claude.use('db');db.doc('maker/auftraege').onSnapshot(function(d){if(d.exists&&(d.data().ts||0)>=(D.ts||0)){D=d.data();D.auf=D.auf||[];D.lager=D.lager||[];draw()}})}catch(e){}})();
+})();
+</script></body></html>

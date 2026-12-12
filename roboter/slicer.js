@@ -304,6 +304,18 @@ $('tbAdd').onclick=()=>{const e=$('tbE').value,h=+$('tbH').value||0;if(e==='sack
   TB.push({ts:Date.now(),e,h,n:$('tbN').value.trim(),form:(VSEL!=null&&VPRE[VSEL]?VPRE[VSEL][2]:'STL')+' · '+(Number($('lhS').value)||5)+' mm · '+S().sp+' mm/s · '+$('druck').value+' bar',vor:PH&&PH.fall?Math.round(PH.fall.z):0});
   try{localStorage.setItem('pofTonTagebuch',JSON.stringify(TB))}catch(x){}$('tbN').value='';$('tbH').value='';kalibrieren();tbZeig()};
 tbZeig();
+// Projektseite: eine Portfolio-Seite (1800×1013, wie die Architektur-Seiten) aus Ansicht + Druck-Tagebuch
+$('tbProj').onclick=async()=>{const W=1800,H=1013,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#f4f3f0';g.fillRect(0,0,W,H);
+  const gl=[...document.querySelectorAll('canvas')].find(x=>x.width>300&&x.height>200&&x!==c);
+  if(gl){try{const r=Math.min(1000/gl.width,H/gl.height),w=gl.width*r,h=gl.height*r;g.drawImage(gl,W-w-40,(H-h)/2,w,h)}catch(e){}}
+  const st=TB.length,ok=TB.filter(t=>t.e==='stand').length,fz=f=>{g.font=f};g.fillStyle='#111';fz('600 54px "Helvetica Neue",Arial');g.fillText('Robotic Clay Printing',70,130);
+  fz('400 22px "Helvetica Neue",Arial');g.fillStyle='#666';g.fillText('Self-initiated research · 2026',70,170);
+  const txt=['From the hands-on seminar to my own workflow: a browser slicer for a 6-axis robot,','a clay physics preview that predicts where a wall will slump, and a print diary','that calibrates the model after every real print.','',`${st} prints logged · ${ok} stood to full height · clay factor × ${KAL.toFixed(2)}`];
+  g.fillStyle='#222';fz('400 24px "Helvetica Neue",Arial');txt.forEach((l,i)=>g.fillText(l,70,260+i*38));
+  g.fillStyle='#999';fz('400 18px "Helvetica Neue",Arial');TB.slice(-8).reverse().forEach((t,i)=>g.fillText(new Date(t.ts).toLocaleDateString('en-GB')+'  '+String(t.form).slice(0,46)+'  '+(t.e==='stand'?'stood':t.e==='riss'?'cracks':'slumped at '+t.h+' mm'),70,520+i*30));
+  g.fillStyle='#111';fz('600 18px "Helvetica Neue",Arial');g.fillText('studio pof',70,H-60);
+  c.toBlob(async b=>{const f=new File([b],'pof_roboter_projekt.jpg',{type:'image/jpeg'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){}
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),900)},'image/jpeg',.92)};
 // --- Für Grasshopper: Einstellungen (JSON) + Pfad (CSV) in einem Rutsch
 $('ghExp').onclick=()=>{const st=S(),cfg={erstellt:new Date().toISOString(),quelle:'pof Roboter',roboter:{system:st.sys,ip:st.ip,werkzeug:st.tool,bewegung:st.mot},druck:{schicht_mm:Number($('lhS').value)||st.lh,tempo_mm_s:st.sp,duese_ueber_brett_mm:st.nh,brett_hoehe_mm:st.bh,brett_groesse_mm:st.bg,drehung_grad:st.rot,teil:st.part,spirale:$('spir').checked},ton:{luftdruck_bar:+$('druck').value,duese_mm:+$('dd').value,zustand:$('ton').value,pause_s:+$('pause').value,wulst_mm:PH?+PH.w.toFixed(2):null,kalibrierung:+KAL.toFixed(3)},punkte:PTS.length,
   anleitung:'In Grasshopper: „Read File“ auf pof_roboter_pfad.csv → „Text Split“ mit ; → „Construct Point“. Die Werte aus diesem JSON mit „jSwan“ oder „Read File“ + „Text Split“ in die Regler deines Robot_Script übernehmen.'};

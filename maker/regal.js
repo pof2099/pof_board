@@ -29,21 +29,30 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) merkLetzte(true); });
   setInterval(function () { merkLetzte(false); }, 30000);
   setTimeout(function () { letzterStand = null; merkLetzte(false); }, 6000);
+  // Gemeinsamer Weg ins Regal (auch für Varianten und Werkzeuge)
+  async function insRegal(name, daten, k) {
+    var e = { id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4), wz: K[0], name: String(name).slice(0, 60), ts: Date.now(), daten: daten && daten.length < 20000 ? daten : null };
+    var R = []; try { R = JSON.parse(localStorage.getItem('pofRegal') || '[]'); } catch (x) {}
+    var id = await hoch(k); if (id) e.bild = id; else e.bildUrl = k.toDataURL('image/jpeg', .8);
+    R.unshift(Object.assign({}, e)); try { localStorage.setItem('pofRegal', JSON.stringify(R.slice(0, 40))); } catch (x) { R.forEach(function (r, i) { if (i > 8) delete r.bildUrl; }); try { localStorage.setItem('pofRegal', JSON.stringify(R.slice(0, 40))); } catch (y) {} }
+    if (P) try { var db = await P.claude.use('db'), d = await db.doc('maker/regal').get(), L = (d.exists && d.data().list) || []; delete e.bildUrl; L.unshift(e); await db.doc('maker/regal').set({ list: L.slice(0, 120), ts: Date.now() }); } catch (x) {}
+    return e;
+  }
+  window.pofRegalAdd = function (name, daten) { var k = foto(520); if (!k) return Promise.resolve(null); return insRegal(name, daten, k); };
+  window.pofFoto = foto;
   // Ins Regal
   function knopf() {
     var b = document.createElement('button'); b.type = 'button'; b.id = 'pofRegalB'; b.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h16M4 12h16M4 4h16M7 4v16M17 4v16"/></svg><span>Ins Regal</span>';
     var st = document.createElement('style'); st.textContent = '#pofRegalB{display:inline-flex;align-items:center;gap:5px;vertical-align:middle;margin-left:8px;height:26px;padding:0 10px;font:500 12px -apple-system,system-ui,sans-serif;background:transparent;color:inherit;border:1px solid rgba(128,128,128,.4);border-radius:99px;cursor:pointer}#pofRegalB.ok{background:#3fd68a;color:#022;border-color:#3fd68a}';
     document.head.appendChild(st);
     var h = document.querySelector('#panel h1, aside h1, h1'); if (h) h.appendChild(b); else return;
+    var f = document.createElement('button'); f.type = 'button'; f.id = 'pofFotoB'; f.innerHTML = '<span>📷 Fotos für Etsy</span>'; f.style.cssText = 'display:inline-flex;align-items:center;vertical-align:middle;margin-left:8px;height:26px;padding:0 10px;font:500 12px -apple-system,system-ui,sans-serif;background:transparent;color:inherit;border:1px solid rgba(128,128,128,.4);border-radius:99px;cursor:pointer';
+    h.appendChild(f); f.onclick = async function () { if (!window.pofFotoStudio) { f.firstChild.textContent = 'Geht hier nicht'; return; } f.disabled = true; f.firstChild.textContent = 'Fotografiere …'; try { var n = await window.pofFotoStudio(); f.firstChild.textContent = n + ' Fotos fertig'; } catch (e) { f.firstChild.textContent = 'Ging nicht'; } f.disabled = false; setTimeout(function () { f.firstChild.textContent = '📷 Fotos für Etsy'; }, 2500); };
     b.onclick = async function () {
       var s = stand(), k = foto(520); if (!s || !k) { b.lastChild.textContent = 'Noch nichts gebaut'; return; }
       var name = prompt('Name für dein Regal:', K[2] + ' ' + new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })); if (name === null) return;
       b.disabled = true; b.lastChild.textContent = 'Lege ins Regal …';
-      var e = { id: 'r' + Date.now().toString(36), wz: K[0], name: name.slice(0, 60), ts: Date.now(), daten: s.length < 20000 ? s : null };
-      var R = []; try { R = JSON.parse(localStorage.getItem('pofRegal') || '[]'); } catch (x) {}
-      var id = await hoch(k); if (id) e.bild = id; else e.bildUrl = k.toDataURL('image/jpeg', .8);
-      R.unshift(Object.assign({}, e)); try { localStorage.setItem('pofRegal', JSON.stringify(R.slice(0, 40))); } catch (x) { R.forEach(function (r, i) { if (i > 8) delete r.bildUrl; }); try { localStorage.setItem('pofRegal', JSON.stringify(R.slice(0, 40))); } catch (y) {} }
-      if (P) try { var db = await P.claude.use('db'), d = await db.doc('maker/regal').get(), L = (d.exists && d.data().list) || []; delete e.bildUrl; L.unshift(e); await db.doc('maker/regal').set({ list: L.slice(0, 120), ts: Date.now() }); } catch (x) {}
+      await insRegal(name, s, k);
       b.disabled = false; b.classList.add('ok'); b.lastChild.textContent = 'Im Regal'; setTimeout(function () { b.classList.remove('ok'); b.lastChild.textContent = 'Ins Regal'; }, 2200);
     };
   }

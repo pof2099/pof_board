@@ -47,6 +47,19 @@ html[data-theme=dunkel] .kx-bar{background:rgba(20,20,20,.78);border-color:#333}
     o.ctl.target.copy(t);o.cam.position.copy(t.clone().add(dir.multiplyScalar(dist)));if(o.cam.far<dist*6){o.cam.far=dist*6;o.cam.updateProjectionMatrix()}o.ctl.update()}
   bar.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;cur=b.dataset.k;try{localStorage.setItem(key,cur)}catch(x){}build();frame()};
   build();if(cur!=='cube')setTimeout(frame,50);
+  /* Produktfoto-Studio: 3 Ansichten auf hellem Grund für Etsy (vorne, schräg, von oben), Kamera danach wie vorher */
+  window.pofFotoStudio=async function(){const alt=cur,p0=o.cam.position.clone(),t0=o.ctl.target.clone(),ar0=o.ctl.autoRotate;o.ctl.autoRotate=false;if(cur!=='cube'){cur='cube';build()}
+    const s=o.size?o.size():{w:100,d:100,h:100},big=Math.max(s.w,s.d,s.h),stand=o.mode!=='wand',T=stand?new THREE.Vector3(0,0,s.h*.5):new THREE.Vector3(0,0,0),D=big*2.3,out=[];
+    const V=stand?[[0,.12,1],[.65,.42,1],[.25,.95,.72]]:[[0,0,1],[.5,.15,1],[0,0,.55]];
+    const cv=o.stage.querySelector('canvas');
+    for(const [az,el,f] of V){const d=D*f;if(stand)o.cam.position.set(T.x+Math.sin(az)*Math.cos(el)*d,T.y-Math.cos(az)*Math.cos(el)*d,T.z+Math.sin(el)*d);else o.cam.position.set(T.x+Math.sin(az)*d,T.y+Math.sin(el)*d,T.z+Math.cos(az)*d);
+      o.ctl.target.copy(T);o.ctl.update();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+      const k=document.createElement('canvas'),sz=Math.min(cv.width,cv.height);k.width=k.height=2000;const g=k.getContext('2d');g.fillStyle='#f4f3f0';g.fillRect(0,0,2000,2000);g.drawImage(cv,(cv.width-sz)/2,(cv.height-sz)/2,sz,sz,0,0,2000,2000);
+      out.push(await new Promise(r=>k.toBlob(r,'image/jpeg',.92)))}
+    o.cam.position.copy(p0);o.ctl.target.copy(t0);o.ctl.autoRotate=ar0;o.ctl.update();if(alt!=='cube'){cur=alt;build()}
+    const files=out.map((b,i)=>new File([b],'pof_'+(o.key||'objekt')+'_'+['vorne','schraeg','oben'][i]+'.jpg',{type:'image/jpeg'}));
+    if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,title:'Fotos für Etsy'});return files.length}catch(e){}}
+    files.forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()},i*400));return files.length};
   return {refresh:()=>{if(cur!=='cube')build()},get:()=>cur,set:k=>{if(S[k]){cur=k;build();frame()}},group:grp};
 }
 

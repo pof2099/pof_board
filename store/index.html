@@ -328,7 +328,7 @@ const VASES=[
   {type:'vase',id:'kapsel',name:'Kapsel',ey:'Versetzte Noppen',price:32,img:'img/kapsel.jpg',desc:'Versetzte, kapselförmige Noppen in klaren Reihen. Wirkt kräftig und grafisch.'},
   {type:'vase',id:'schuppe',name:'Schuppe',ey:'Verdrehte Rauten',price:30,img:'img/schuppe.jpg',desc:'Gegenläufig verdrehte Rauten bilden ein Schuppenmuster, das sich nach oben verjüngt.'},
 ];
-let PRINTS=[];
+let PRINTS=[],ETSY={};fetch('etsy.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ETSY=j||{}}).catch(()=>{});
 
 /* Views */
 function show(v){for(const el of document.querySelectorAll('.view'))el.classList.toggle('on',el.id==='view-'+v);
@@ -385,7 +385,7 @@ function openP(kind,id){
     $('pvOpts').innerHTML=optBlock('Farbe','color',VCOLORS,true)+optBlock('Material','mat',VMATS);
     $('pvSpec').innerHTML='<dt>Höhe</dt><dd>20 cm</dd><dt>Verfahren</dt><dd>Spiral-3D-Druck</dd><dt>Material</dt><dd>PLA, auf Wunsch PETG</dd><dt>Pflege</dt><dd>Glas für Schnittblumen</dd>';
   }
-  if(kind!=='print')ROOM='';$('pvRooms').hidden=kind!=='print';$('pvAR').hidden=kind!=='print';$('qVal').textContent='1';updatePrice();applyFrame();$('pv').classList.add('on');$('pv').scrollTop=0;location.hash=kind+'-'+id;
+  $('pvAdd').textContent=ETSY[cur.id]?'Auf Etsy kaufen ↗':'In den Warenkorb';if(kind!=='print')ROOM='';$('pvRooms').hidden=kind!=='print';$('pvAR').hidden=kind!=='print';$('qVal').textContent='1';updatePrice();applyFrame();$('pv').classList.add('on');$('pv').scrollTop=0;location.hash=kind+'-'+id;
 }
 function optBlock(label,key,arr,swatch,start){start=start||0;
   return `<div class="opt"><div class="lab">${label}</div><div class="chips" data-key="${key}">`+
@@ -425,7 +425,7 @@ $('pvAR').onclick=async()=>{const b=$('pvAR');b.textContent='Lade …';
 $('pvRooms').addEventListener('click',e=>{const b=e.target.closest('[data-room]');if(!b)return;ROOM=b.dataset.room;applyFrame()});
 $('qMinus').onclick=()=>{sel.qty=Math.max(1,sel.qty-1);$('qVal').textContent=sel.qty};
 $('qPlus').onclick=()=>{sel.qty=Math.min(20,sel.qty+1);$('qVal').textContent=sel.qty};
-$('pvAdd').onclick=()=>addToCart();
+$('pvAdd').onclick=()=>{const u=cur&&ETSY[cur.id];if(u&&/^https:\/\/(www\.)?etsy\.com\//.test(u)){window.open(u,'_blank','noopener');return}addToCart()};
 function closeP(){$('pv').classList.remove('on');if(location.hash)history.replaceState(null,'',location.pathname)}
 $('pvBack').onclick=closeP;
 addEventListener('keydown',e=>{if(e.key==='Escape'){if($('cart').classList.contains('on'))closeCart();else if($('pv').classList.contains('on'))closeP()}});
@@ -448,7 +448,7 @@ function openCart(){renderCart();$('cart').classList.add('on')}
 function closeCart(){$('cart').classList.remove('on')}
 $('openCart').onclick=openCart;$('openCart').onkeydown=e=>{if(e.key==='Enter')openCart()};
 $('closeCart').onclick=closeCart;$('cart').addEventListener('click',e=>{if(e.target===$('cart'))closeCart()});
-$('checkout').onclick=()=>{if(!cart.length){toast('Noch nichts im Warenkorb');return}toast('Kasse kommt bald — über Etsy')};
+$('checkout').onclick=()=>{if(!cart.length){toast('Noch nichts im Warenkorb');return}const u=ETSY._shop;if(u&&/^https:\/\/(www\.)?etsy\.com\//.test(u)){window.open(u,'_blank','noopener');return}toast('Kasse kommt bald — über Etsy')};
 save();
 /* Logo-Handschrift */
 (function(){const H=[["'Caveat',cursive",700,'-3deg'],["'Caveat',cursive",600,'-6deg'],["'Kalam',cursive",700,'-1deg'],["'Kalam',cursive",700,'-5deg']];const el=$('home');const h=H[Math.floor(Math.random()*H.length)];const paint=()=>{el.style.fontFamily=h[0];el.style.fontWeight=h[1];el.style.transform='rotate('+h[2]+')'};paint();document.fonts&&document.fonts.ready&&document.fonts.ready.then(paint)})();

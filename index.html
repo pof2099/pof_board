@@ -62,6 +62,8 @@ button{cursor:pointer}
 @media(max-width:620px){#zitS .zq{grid-template-columns:1fr}}
 #zitS canvas{width:100%;border-radius:8px;background:#f4f1ea}#zitS .zi small{display:block;color:var(--mute,#888);font-size:12.5px;margin:2px 0 6px}#zitS .zn{font-size:13px;margin-bottom:6px}
 #zitS textarea{width:100%;box-sizing:border-box;border:1px solid rgba(127,127,127,.3);border-radius:10px;padding:8px 10px;font:14px/1.4 inherit;font-family:inherit;background:transparent;color:inherit;resize:vertical}#zitS .zb{display:flex;gap:8px;margin-top:8px}
+
+#hStil .hst::after{content:'klar'}html.hand #hStil .hst::after{content:'handgezeichnet'}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -308,7 +310,7 @@ html[data-theme=light] .achip:has(input:checked){background:#151515;color:#fff;b
 @media(max-width:760px){body::after{content:'';position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 30px);z-index:650;pointer-events:none;background:linear-gradient(to bottom,#000 0,#000 env(safe-area-inset-top),rgba(0,0,0,.7) calc(env(safe-area-inset-top) + 10px),rgba(0,0,0,0) 100%)}
 html[data-theme=light] body::after{background:linear-gradient(to bottom,#f4f3f0 0,#f4f3f0 env(safe-area-inset-top),rgba(244,243,240,.7) calc(env(safe-area-inset-top) + 10px),rgba(244,243,240,0) 100%)}}
 </style>
-</head>
+<script src="hand.js"></script></head>
 <body>
 <div class="login" id="login" hidden><form id="loginForm" autocomplete="on">
 <h1 id="loginH" class="pof-logo">pof</h1><p id="loginP">pof: nur das App-Passwort. Eingeladen? Dann deinen Namen und dein Passwort.</p>
@@ -4081,7 +4083,7 @@ body.guest .hpage [data-g="no"],body.guest .rail [data-g="no"]{display:none!impo
     <div><div class="hsec"><h2>Offen</h2><button id="hAll">Alle Aufgaben</button></div><ol class="hlist" id="hList"></ol></div>
     <div data-g="no"><div class="hsec"><h2>Zuletzt von Claude</h2></div><ol class="hlog" id="hLog"></ol></div>
   </div>
-  <div class="hfoot"><button id="hPeople" data-g="no">Leute einladen</button><button id="hOut">Abmelden</button><a class="hcl" href="fuer-claude.md" target="_blank" rel="noopener" data-g="no">Für dein Claude</a><span class="v">pof · 2026</span></div>
+  <div class="hfoot"><button id="hStil" onclick="var h=document.documentElement.classList.contains('hand');window.pofStil&&pofStil(h?'klar':'hand')">Stil: <span class="hst"></span></button><button id="hPeople" data-g="no">Leute einladen</button><button id="hOut">Abmelden</button><a class="hcl" href="fuer-claude.md" target="_blank" rel="noopener" data-g="no">Für dein Claude</a><span class="v">pof · 2026</span></div>
 </div></section>
 <script id="pof-shell">
 {
@@ -4281,6 +4283,10 @@ window.pofNeu=function(woche){let S=$('neuS');if(!S){S=document.createElement('d
     S.querySelector('.nwk').innerHTML=`<div class="nk"><div><b>${L.length}</b><span>erledigt von Claude</span></div><div><b>${off.length}</b><span>To-dos offen</span></div><div><b>${FR.filter(f=>f.d<=7).length+bald.length}</b><span>Fristen in 7 Tagen</span></div></div>`+
       (bald.length||FR.some(f=>f.d<=7)?'<div class="nf">'+FR.filter(f=>f.d<=7).map(f=>`<span>${f.d<=0?'heute':'in '+f.d+' T.'} · ${esc(f.name)}</span>`).concat(bald.map(x=>`<span>${tag(x.bis)} · ${esc(x.t)}</span>`)).join('')+'</div>':'')}
   else S.querySelector('.nwk').innerHTML='';
+  if(woche)(async()=>{try{const db=await claude.use('db'),f=await db.doc('finanzen/buch').get(),a=await db.doc('maker/auftraege').get();if(!f.exists&&!a.exists)return;
+    const B=(f.exists&&f.data().buch)||[],seit=Date.now()-7*864e5;let u=0,g=0;B.forEach(b=>{if(new Date(b.d).getTime()<seit)return;if(b.b>0)u+=b.b;g+=b.b});
+    const off=((a.exists&&a.data().auf)||[]).filter(x=>x.st!=='verschickt').length;const el=document.createElement('div');el.className='nk';el.style.marginTop='-2px';
+    el.innerHTML=`<div><b>${Math.round(u)} €</b><span>Umsatz Woche</span></div><div><b>${Math.round(g)} €</b><span>nach Ausgaben</span></div><div><b>${off}</b><span>Aufträge offen</span></div>`;S.querySelector('.nwk').appendChild(el)}catch(e){}})();
   S.querySelector('ul').innerHTML=L.length?L.map(l=>`<li data-n="${l.n||''}"><time>${woche?tag(l.t):hhmm(l.t)}</time><span style="flex:1">${esc(l.text)}</span>${l.n?'<em>#'+l.n+'</em>':''}</li>`).join(''):'<li>'+(woche?'Diese Woche nichts.':'Seit gestern nichts Neues.')+'</li>';
   S.classList.add('on')};
 $('hToday').addEventListener('click',e=>{const b=e.target.closest('[data-neu]');if(b){e.stopPropagation();window.pofNeu(b.dataset.neu==='w')}},true);

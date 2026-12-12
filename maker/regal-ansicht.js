@@ -6,7 +6,7 @@
   var P = null; try { if (window.parent !== window && window.parent.claude) P = window.parent; } catch (e) {}
   var LOC = {}, LET = {}, REG = [], DRU = [], fil = '';
   try { LOC = JSON.parse(localStorage.getItem('pofMakerLetzte') || '{}'); } catch (e) {}
-  try { REG = JSON.parse(localStorage.getItem('pofRegal') || '[]'); } catch (e) {}
+  try { REG = JSON.parse(localStorage.getItem('pofRegal') || '[]'); if (!Array.isArray(REG)) REG = []; } catch (e) {}
   function bild(img, x) { if (x.bildUrl) img.src = x.bildUrl; else if (x.bild && P) (P.pofThumb || P.pofBlob)(x.bild, img); }
   function datum(t) { return t ? new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit' }) : ''; }
   // Zuletzt gebaut + Werkzeug-Bilder
@@ -85,7 +85,7 @@
   addEventListener('resize', function () { clearTimeout(window.__rz); window.__rz = setTimeout(zeichne, 200); });
   // Antippen: groß ansehen, weiterbauen, aus dem Regal nehmen
   var akt = null;
-  $('rin').onclick = function (e) { var o = e.target.closest('.obj'); if (!o) return; akt = $('rin')._L[+o.dataset.i]; $('rsImg').removeAttribute('src'); bild($('rsImg'), akt);
+  $('rin').onclick = function (e) { var o = e.target.closest('.obj[data-i]'); if (!o) o = [].find.call($('rin').querySelectorAll('.obj[data-i]'), function (x) { var r = x.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; }); if (!o) return; akt = $('rin')._L[+o.dataset.i]; $('rsImg').removeAttribute('src'); bild($('rsImg'), akt);
     $('rsT').textContent = akt.name; $('rsSt').innerHTML = akt.letzte || akt.wz === 'druck' ? '' : Object.keys(ST).map(function (k) { return '<button data-st="' + k + '" class="' + ((STATUS[akt.id] || 'idee') === k ? 'on' : '') + '">' + ST[k] + '</button>'; }).join(''); $('rsS').textContent = (WZ[akt.wz] ? WZ[akt.wz][0] : '') + ' · ' + datum(akt.ts); $('rsGo').hidden = !(WZ[akt.wz] && WZ[akt.wz][1]); $('rsDel').hidden = !!akt.letzte || akt.wz === 'druck'; $('rs').hidden = false; };
   $('rsX').onclick = function () { $('rs').hidden = true; }; $('rs').onclick = function (e) { if (e.target === $('rs')) $('rs').hidden = true; };
   $('rsGo').onclick = function () { var w = WZ[akt.wz]; if (akt.daten) try { localStorage.setItem(w[2], akt.daten); } catch (e) {} location.href = w[1]; };
@@ -124,4 +124,25 @@
     var b = await new Promise(function (r) { c.toBlob(r, 'image/jpeg', .92); }), f = new File([b], 'pof_regal.jpg', { type: 'image/jpeg' });
     if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) {} }
     var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'pof_regal.jpg'; a.click(); };
+})();
+
+// Etsy-Angebot aus einem Regal-Objekt: Titel, Beschreibung, 13 Tags, Preis aus dem Preisrechner
+(function () {
+  var $ = function (i) { return document.getElementById(i); };
+  var FARBE = { d2462f: 'Rot', f2f0ea: 'Weiß', '1f1f21': 'Schwarz', '8a8d92': 'Grau', d8c2a0: 'Beige', e9a3b5: 'Rosa', '3f9a5c': 'Grün', '2f6fd0': 'Blau', f2c633: 'Gelb', f08a24: 'Orange', c9b8e8: 'Lila', '8a5a3c': 'Braun' };
+  var FORM = { bauch: 'bauchige', zylinder: 'gerade', kegel: 'konische', tulpe: 'Tulpen-', flasche: 'Flaschen-', eigen: 'eigene' }, MUST = { rippe: 'gerippt', kapsel: 'mit Noppen', schuppe: 'mit Schuppenmuster', stachel: 'mit Stacheln', glatt: 'glatt' };
+  function preis(wz) { try { var F = JSON.parse(localStorage.getItem('pofFinanzen') || '{}'); var p = (F.prod || []).find(function (x) { return new RegExp(wz === 'vasen' ? 'vase' : wz, 'i').test(x.n); }); if (p) return p.p; } catch (e) {} return { vasen: 45, stapel: 39, feuerzeug: 14, pinnwand: 59, desk: 35 }[wz] || 30; }
+  function angebot(x) { var v = {}; try { v = x.daten ? JSON.parse(x.daten) : {}; } catch (e) {} var hex = typeof v.fil === 'number' ? v.fil.toString(16).padStart(6, '0') : String(v.fil || '').replace('#', ''), farbe = FARBE[hex] || '';
+    var t, d, tags;
+    if (x.wz === 'vasen') { t = 'Vase ' + (MUST[v.muster] || '') + ' ' + farbe + ' · ' + (v.h || 200) / 10 + ' cm · 3D-gedruckt, minimalistisch, Blumenvase modern';
+      d = 'Eine ' + (FORM[v.form] || '') + ' Vase, ' + (MUST[v.muster] || '') + ', in ' + (farbe || 'deiner Wunschfarbe') + '. Entworfen und gedruckt in meinem Studio (studio pof).\n\n• Höhe ca. ' + ((v.h || 200) / 10) + ' cm, Durchmesser ca. ' + ((v.d || 110) / 10) + ' cm\n• Material: PLA (pflanzenbasiert)\n• Für Trockenblumen; für frische Blumen ein Glas hineinstellen (nicht wasserdicht)\n• Nicht spülmaschinenfest, nicht über 50 °C\n\nJedes Stück wird nach Bestellung gedruckt – kleine Linien der Schichten gehören dazu.';
+      tags = ['vase modern', '3d druck vase', 'minimalistisch', 'blumenvase', 'deko vase', 'vase ' + (farbe || 'farbig').toLowerCase(), 'trockenblumen vase', 'geschenk', 'wohnzimmer deko', 'skandinavisch', 'design vase', v.muster === 'rippe' ? 'gerippte vase' : 'muster vase', 'studio pof']; }
+    else { var n = { stapel: 'Kerzenhalter / Totem', feuerzeug: 'Feuerzeug-Hülle', pinnwand: 'Pinnwand mit Halterungen', desk: 'Desk Organizer' }[x.wz] || 'Objekt';
+      t = n + ' ' + farbe + ' · 3D-gedruckt · studio pof'; d = n + ' aus meinem Studio, 3D-gedruckt aus PLA. Entworfen von mir, gedruckt nach Bestellung.\n\n• Material: PLA\n• Nicht spülmaschinenfest';
+      tags = [n.toLowerCase().split(' ')[0], '3d druck', 'design', 'geschenk', 'schreibtisch', 'minimalistisch', 'deko', 'studio pof', 'handgemacht', 'modern', 'organizer', 'farbig', 'pla']; }
+    tags = tags.map(function (g) { return g.slice(0, 20); }).slice(0, 13);
+    return 'TITEL\n' + t.replace(/\s+/g, ' ').trim() + '\n\nPREIS\n' + preis(x.wz).toLocaleString('de-DE') + ' €\n\nBESCHREIBUNG\n' + d + '\n\nTAGS (13)\n' + tags.join(', '); }
+  new MutationObserver(function () { var sh = $('rs'); if (sh.hidden) return; var t = $('rsT').textContent, L = $('rin')._L || [], x = L.find(function (y) { return y.name === t; }); var S = {}; try { S = JSON.parse(localStorage.getItem('pofRegalStatus') || '{}'); } catch (e) {}
+    $('rsEtsy').innerHTML = x && x.wz !== 'roboter' ? '<button class="etsyb" id="etsyGo">Etsy-Angebot schreiben</button>' : ''; var b = $('etsyGo'); if (!b) return;
+    b.onclick = async function () { var txt = angebot(x); var pre = document.createElement('div'); pre.className = 'etsyt'; pre.textContent = txt; $('rsEtsy').appendChild(pre); try { await navigator.clipboard.writeText(txt); b.textContent = 'Kopiert – in Etsy einfügen'; } catch (e) { b.textContent = 'Text unten markieren und kopieren'; } }; }).observe($('rs'), { attributes: true, attributeFilter: ['hidden'] });
 })();

@@ -20,3 +20,5 @@
   addEventListener('storage',function(e){if(e.key==='pofTheme')apply()});
   window.pofTheme={apply:apply};
 })();
+/* Handgezeichneter Stil (hand.js) für alle App-Unterseiten */
+(function(){try{var s=document.currentScript&&document.currentScript.src;if(!s)return;var h=document.createElement('script');h.src=s.replace(/theme\.js.*$/,'hand.js');document.head.appendChild(h)}catch(e){}})();

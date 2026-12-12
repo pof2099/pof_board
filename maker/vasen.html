@@ -62,9 +62,10 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
     <div class="grp"><h2>Ansicht</h2>
       <label class="tog"><input type="checkbox" id="optik" checked> Optik-Modus (weiches Licht, Schatten, Glanz)</label>
       <label class="tog" style="margin-top:8px"><input type="checkbox" id="dreh"> Langsam drehen</label></div>
+    <div class="grp"><h2>Verwendung</h2><div class="seg" id="nutz"><button data-n="vase" class="on">Vase</button><button data-n="lampe">Lampenschirm</button></div><p class="muted" id="lpInfo" hidden>Unten offen, oben ein Loch für die Fassung (E27-Schirmring, mind. 42 mm). Im Slicer: Spiralvase, <b>Bodenschichten 0</b>. Nur LED-Birnen (max. 8 W) – PLA wird ab ca. 55 °C weich.</p></div>
     <div class="grp"><h2>Drucker</h2><div class="seg" id="printer"><button data-p="a1" class="on">Bambu A1</button><button data-p="x2d">Bambu X2D</button></div><p class="muted" id="prInfo"></p></div>
     <div class="grp"><h2>4 · Export</h2><div class="info" id="stats"></div>
-      <button class="btn primary" id="expStl">STL herunterladen</button><div id="druckInfo"></div><button class="btn" id="gedruckt" style="margin-top:8px">Gedruckt ✓ (in Meine Drucke)</button>
+      <button class="btn primary" id="expStl">STL herunterladen</button><div id="druckInfo"></div><button class="btn" id="gedruckt" style="margin-top:8px">Gedruckt ✓ (in Meine Drucke)</button><button class="btn" id="varianten" style="margin-top:8px">6 Farb-Varianten ins Regal (für Etsy)</button>
       <button class="btn" id="expAsk">G-Code von Claude machen lassen</button>
       <p class="muted" id="askMsg">Im Slicer „Spiralvase“ einschalten. Die STL ist ein geschlossener Körper, der Slicer druckt nur die Außenwand.</p></div>
   </aside>
@@ -111,14 +112,15 @@ function build(NT,NZ,open=false){const V=[],F=[],H=P.h;
     for(let j=0;j<NT;j++){const u=j/NT,t=u*2*Math.PI,st=nodesAt(r,u,f),rr=Math.max(3,st.r+P.tiefe*pat(st.u,f)*fade);V.push(rr*Math.cos(t),rr*Math.sin(t),z)}}
   const id=(i,j)=>i*NT+(j%NT);
   for(let i=0;i<NZ-1;i++)for(let j=0;j<NT;j++){const A=id(i,j),B=id(i,j+1),C=id(i+1,j+1),D=id(i+1,j);F.push(A,B,C,A,C,D)}
-  const cb=V.length/3;V.push(0,0,0);for(let j=0;j<NT;j++)F.push(cb,id(0,j+1),id(0,j));
+  const cb=V.length/3;V.push(0,0,0);if(!(open&&P.lampe))for(let j=0;j<NT;j++)F.push(cb,id(0,j+1),id(0,j));
   if(!open){const ct=V.length/3;V.push(0,0,H);for(let j=0;j<NT;j++)F.push(ct,id(NZ-1,j),id(NZ-1,j+1));}
   else{/* Vorschau: offene Vase mit sichtbarer Wand (so wie gedruckt) */const W=1.2,base=V.length/3;
     for(let i=0;i<NZ;i++){const f=i/(NZ-1),z=Math.max(1.2,f*H),r0=prof(f);for(let j=0;j<NT;j++){const t=j/NT*2*Math.PI,r=Math.max(2,nodesAt(r0,j/NT,f).r-W);V.push(r*Math.cos(t),r*Math.sin(t),z)}}
     const iid=(i,j)=>base+i*NT+(j%NT);
     for(let i=0;i<NZ-1;i++)for(let j=0;j<NT;j++){const A=iid(i,j),B=iid(i,j+1),C=iid(i+1,j+1),D=iid(i+1,j);F.push(A,C,B,A,D,C)}
     for(let j=0;j<NT;j++){const A=id(NZ-1,j),B=id(NZ-1,j+1),C=iid(NZ-1,j+1),D=iid(NZ-1,j);F.push(A,C,B,A,D,C)}
-    const cf=V.length/3;V.push(0,0,1.2);for(let j=0;j<NT;j++)F.push(cf,iid(0,j),iid(0,j+1));}
+    const cf=V.length/3;V.push(0,0,1.2);if(!P.lampe)for(let j=0;j<NT;j++)F.push(cf,iid(0,j),iid(0,j+1));
+    else for(let j=0;j<NT;j++){const A=id(0,j),B=id(0,j+1),C=iid(0,j+1),D=iid(0,j);F.push(A,B,C,A,C,D)}}
   return {V:new Float32Array(V),F:new Uint32Array(F)}}
 function seg(el,items,get,set){el.innerHTML=items.map(([k,l])=>`<button data-k="${k}" class="${get()===k?'on':''}">${l}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.k);[...el.children].forEach(x=>x.classList.toggle('on',x===b))}}
 seg($('form'),Object.entries(FORMS),()=>P.form,k=>{P.form=k;bk();rebuild()});
@@ -152,6 +154,11 @@ const mat=new THREE.MeshPhysicalMaterial({side:THREE.DoubleSide,color:P.fil,roug
 let mesh=null;
 function optik(){const on=$('optik').checked;scene.environment=on?envTex:null;key.castShadow=on;ground.visible=on;mat.roughness=on?0.42:0.7;mat.clearcoat=on?0.25:0;hemi.intensity=on?0.5:1.1;mat.needsUpdate=true}
 $('optik').onchange=()=>{optik();save()};
+$('varianten').onclick=async()=>{const b=$('varianten');if(!window.pofRegalAdd){b.textContent='Geht hier nicht';return}b.disabled=true;const alt=P.fil,F6=FIL.filter(f=>parseInt(f[0],16)!==alt).slice(0,5);F6.unshift(FIL.find(f=>parseInt(f[0],16)===alt)||FIL[0]);
+  let raw=null;try{raw=localStorage.getItem('pofVase3')}catch(e){}const base=raw?JSON.parse(raw):{};let n=0;
+  for(const [c,name] of F6){P.fil=parseInt(c,16);mat.color.setHex(P.fil);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));b.textContent='Variante '+(++n)+' von 6 …';
+    await window.pofRegalAdd(FORMS[P.form]+' · '+name,JSON.stringify(Object.assign({},base,{fil:P.fil})))}
+  P.fil=alt;mat.color.setHex(alt);b.disabled=false;b.textContent='6 Varianten liegen im Regal ✓'};
 function rebuild(){const r=build(220,Math.round(P.h*1.2),true);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(r.V,3));g.setIndex(new THREE.BufferAttribute(r.F,1));g.computeVertexNormals();
   if(mesh){scene.remove(mesh);mesh.geometry.dispose()}mesh=new THREE.Mesh(g,mat);mesh.castShadow=true;scene.add(mesh);ctl.target.set(0,0,P.h*0.45);
@@ -161,8 +168,13 @@ function rebuild(){const r=build(220,Math.round(P.h*1.2),true);
 function stl(){const r=build(480,Math.round(P.h*3));const nF=r.F.length/3,buf=new ArrayBuffer(84+nF*50),dv=new DataView(buf);dv.setUint32(80,nF,true);let o=84;const V=r.V;
   for(let f=0;f<nF;f++){const a=r.F[f*3]*3,b=r.F[f*3+1]*3,c=r.F[f*3+2]*3;const ux=V[b]-V[a],uy=V[b+1]-V[a+1],uz=V[b+2]-V[a+2],vx=V[c]-V[a],vy=V[c+1]-V[a+1],vz=V[c+2]-V[a+2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;
     dv.setFloat32(o,nx/l,true);dv.setFloat32(o+4,ny/l,true);dv.setFloat32(o+8,nz/l,true);o+=12;for(const q of [a,b,c]){dv.setFloat32(o,V[q],true);dv.setFloat32(o+4,V[q+1],true);dv.setFloat32(o+8,V[q+2],true);o+=12}o+=2}
-  const bl=new Blob([buf],{type:'model/stl'}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=`pof_vase_${P.form}_${P.muster}_${P.h}mm.stl`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),800)}
+  const bl=new Blob([buf],{type:'model/stl'}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=`pof_${P.lampe?'lampe':'vase'}_${P.form}_${P.muster}_${P.h}mm.stl`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),800)}
 $('expStl').onclick=stl;
+const lampLicht=new THREE.PointLight(0xffc27a,0,600,1.6);scene.add(lampLicht);
+function nutz(){const L=!!P.lampe;[...$('nutz').children].forEach(x=>x.classList.toggle('on',(x.dataset.n==='lampe')===L));$('lpInfo').hidden=!L;
+  if(L&&P.oben<42){P.oben=42;const i=$('p_oben');if(i){i.value=42;$('v_oben').textContent='42 mm'}}const io=$('p_oben');if(io)io.min=L?42:20;
+  lampLicht.intensity=L?2.2:0;lampLicht.position.set(0,0,P.h*0.62);mat.emissive&&mat.emissive.setHex(L?0x2a1606:0);mat.side=L?THREE.DoubleSide:THREE.FrontSide;mat.needsUpdate=true}
+$('nutz').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.lampe=b.dataset.n==='lampe';nutz();rebuild();save()};
 $('gedruckt').onclick=()=>window.pofGedruckt&&pofGedruckt({snap:()=>{R.render(scene,cam);return canvas.toDataURL('image/jpeg',.88)},titel:'Vase '+P.form+' · '+P.muster+' · '+P.h+' mm',art:'vase',daten:JSON.parse(JSON.stringify(P))});
 {const _rb=rebuild;rebuild=function(){_rb.apply(this,arguments);clearTimeout(window.__dk);window.__dk=setTimeout(()=>{try{const c=build(160,Math.max(20,Math.round(P.h*.8)));window.pofDruck&&pofDruck(document.getElementById('druckInfo'),c.V,c.F,'vase')}catch(e){}},250)};setTimeout(()=>rebuild(),400)}
 $('expAsk').onclick=async()=>{const m=`Vase: Form ${FORMS[P.form]}, Muster ${P.muster}, Höhe ${P.h}, unten ${P.d}, Öffnung ${P.oben}, Tiefe ${P.tiefe}, ${P.cols} rundum, Verdrehung ${P.dreh}°, Farbe #${P.fil.toString(16)}, Drucker ${P.drucker==='a1'?'A1':'X2D'}. Bitte G-Code (Spiralvase) machen.`;
@@ -174,7 +186,7 @@ try{bk()}catch(e){}
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);
 window.__vaView=(x,y,z)=>{cam.position.set(x,y,z);ctl.update()};
-buildParams();info();optik();resize();rebuild();
+buildParams();info();optik();nutz();resize();rebuild();
 if(!P.nodes)P.nodes=[];
 mountKnoten(knotenDock(stage,$('knGrp'),'Knoten'),{defs:FORM_NODES,title:'Knoten (wie Grasshopper)',src:'Form',out:'Vase',nodes:()=>P.nodes,set:n=>{P.nodes=n},onChange:()=>{clearTimeout(window.__kn);window.__kn=setTimeout(()=>{rebuild()},25)},
   empty:'Noch keine Bausteine. Tippe auf + und häng z. B. „Verdrehen“ und „Ecken“ an. Oder 🎲 für etwas Verrücktes.'});

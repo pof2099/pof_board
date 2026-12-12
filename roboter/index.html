@@ -34,7 +34,7 @@ code{background:#1a1a1a;padding:2px 6px;border-radius:6px;font-size:13px}.n{font
 </style><script>/* Geteilte Roboter-Einstellung übernehmen (#s=...) – vor allem anderen */
 (function(){var m=location.hash.match(/[#&]s=([A-Za-z0-9_-]+)/);if(!m)return;try{var t=m[1].replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';var d=JSON.parse(decodeURIComponent(escape(atob(t))));
  if(d.robot)localStorage.setItem('pofRobot',JSON.stringify(d.robot));if(d.z)localStorage.setItem('pofRobotVerlauf',JSON.stringify({l:[{t:'Geteilt',z:d.z,ts:Date.now()}],i:0}));window.__pofGeteilt=1}catch(e){}try{history.replaceState(null,'',location.pathname)}catch(e){}})();</script>
-</head><body><div class="w">
+<script src="../hand.js"></script></head><body><div class="w">
 <h1>Roboter <small class="ver" data-ver="robot"></small> <button type="button" id="rTeilen" class="tb">Teilen</button></h1><p class="s">Oben siehst du, was der Roboter macht. Darunter: was gedruckt wird (Vase oder STL), Einstellungen, Verbindung. Quelle: dein Skript Robot_Script_reworked (UR, Ton-Extruder).</p>
 
 <div class="sec">Was der Roboter macht</div>
@@ -74,7 +74,7 @@ code{background:#1a1a1a;padding:2px 6px;border-radius:6px;font-size:13px}.n{font
 <div class="grid"><div><label>Ergebnis</label><select id="tbE"><option value="stand">Stand bis oben</option><option value="sackte">Sackte zusammen bei …</option><option value="riss">Riss / Lücken</option></select></div><div><label>Höhe beim Einsacken (mm)</label><input id="tbH" type="number" min="0" placeholder="nur bei „Sackte“"></div></div>
 <div style="margin-top:10px"><label>Notiz</label><input id="tbN" placeholder="z. B. Ton frisch aus der Tüte, 22 °C"></div>
 <div class="row"><button class="btn" id="tbAdd">Druck eintragen</button><span id="tbK" style="color:var(--mute);font-size:13px"></span></div>
-<div id="tbL" style="margin-top:10px;font-size:14px"></div></div>
+<div id="tbL" style="margin-top:10px;font-size:14px"></div><div class="row"><button class="btn" id="tbProj">Projektseite fürs Portfolio (Entwurf)</button></div></div>
 <div class="sec" id="secRob">Roboter und Druck</div>
 <div class="card"><div class="grid">
 <div><label>Roboter-System</label><select id="sys"><option>ITE-UR5</option><option>ITE-UR10</option><option>ITE-UR16e</option><option>ITE-Staubli</option><option>ITE-Mill</option><option>Fraese</option></select></div>

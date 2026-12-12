@@ -13,8 +13,9 @@
 .bwr{border-top:1px solid #222;padding:12px 0;margin-top:12px}.bwr h4{margin:0;font-size:16px;display:flex;justify-content:space-between;gap:8px;align-items:center}.bwr h4 small{color:#8a8a8a;font-weight:400;font-size:13px}
 .bwg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}@media(max-width:600px){.bwg{grid-template-columns:1fr 1fr}}.bwg label{font-size:11.5px;color:#8a8a8a}.bwg input,.bwg select{width:100%;background:transparent;color:inherit;border:1px solid #2f2f2f;border-radius:8px;padding:6px 8px;font:inherit;font-size:14px}
 .bwc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.bwc button{border:1px solid #2f2f2f;background:none;color:#8a8a8a;border-radius:99px;padding:4px 10px;font:inherit;font-size:12.5px;cursor:pointer}.bwc button.on{background:#3fd68a;color:#022;border-color:#3fd68a}
+.bwg .chk{font-size:13px;line-height:1.35;padding-top:4px}
 .bwbar{height:4px;border-radius:99px;background:#222;margin-top:8px;overflow:hidden}.bwbar i{display:block;height:100%;background:#3fd68a}
-</style></head><body><div class="w">
+</style><script src="../hand.js"></script></head><body><div class="w">
 <h1>Studium <small class="ver" data-ver="uni"></small></h1><p class="s">Master ab Wintersemester 2027/28. Wähle Fach, Land, Sprache. Darunter findest du Wettbewerbe für Architektur und Fotografie, die Claude für dich sucht.</p>
 <div class="f"><label>Fach</label><span id="fFach"></span><label>Land</label><span id="fLand"></span><label>Sprache</label><span id="fSpr"></span></div>
 <div id="list"></div>
@@ -88,7 +89,7 @@ function icsOne(x){const d8=t=>new Date(t).toISOString().slice(0,10).replace(/-/
 wbDraw();
 /* Bewerbungs-Tracker */
 const DOKS=['Portfolio','Motivationsschreiben','Lebenslauf','Zeugnisse','Sprachnachweis','Empfehlung'],STAT=['geplant','in Arbeit','abgeschickt','Zusage','Absage'];
-let BW={list:[]},SETS=[],bwDb=null;try{BW=JSON.parse(localStorage.getItem('pofBewerb')||'{"list":[]}')}catch(e){}
+let BW={list:[]},SETS=[],SETD={},bwDb=null;try{BW=JSON.parse(localStorage.getItem('pofBewerb')||'{"list":[]}')}catch(e){}
 const bwE=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 document.getElementById('bwU').innerHTML=U.map((u,i)=>`<option value="${i}">${bwE(u.u)} · ${bwE(u.n)}</option>`).join('');
 async function bwSave(todo){BW.ts=Date.now();try{localStorage.setItem('pofBewerb',JSON.stringify(BW))}catch(e){}if(!bwDb)return;try{await bwDb.doc('uni/bewerbungen').set(BW);
@@ -99,6 +100,7 @@ function bwDraw(){document.getElementById('bwL').innerHTML=BW.list.map(b=>{const
   return `<div class="bwr" data-id="${b.id}"><h4>${bwE(b.uni)}<small>${bwE(b.prog)}${t!=null?' · '+(t<0?'Frist vorbei':'noch '+t+' Tage'):''}</small><button class="x" data-del>×</button></h4>
   <div class="bwg"><div><label>Frist</label><input type="date" data-f="frist" value="${b.frist||''}"></div><div><label>Status</label><select data-f="st">${STAT.map(s=>`<option${s===b.st?' selected':''}>${s}</option>`).join('')}</select></div>
   <div><label>Portfolio-Set</label><select data-f="set"><option value="">–</option>${SETS.map(s=>`<option${s===b.set?' selected':''}>${bwE(s)}</option>`).join('')}</select></div></div>
+  <div class="bwg"><div><label>Max. Seiten (Uni-Vorgabe)</label><input type="number" min="1" data-f="maxS" value="${b.maxS||''}"></div><div><label>Sprache</label><select data-f="spr"><option value="">egal</option><option${b.spr==='de'?' selected':''} value="de">Deutsch</option><option${b.spr==='en'?' selected':''} value="en">Englisch</option></select></div><div><label>Prüfung</label><div class="chk">${(()=>{const S=SETD[b.set];if(!b.set||!S)return '<span style="color:#8a8a8a">Set wählen</span>';const n=(S.ids||[]).length+1,ok1=!b.maxS||n<=+b.maxS,ok2=!b.spr||S.lang===b.spr;return (ok1?'✓ ':'⚠ ')+n+' Seiten'+(b.maxS?' / '+b.maxS:'')+'<br>'+(ok2?'✓ ':'⚠ ')+(S.lang==='en'?'Englisch':'Deutsch')})()}</div></div></div>
   <div class="bwc">${DOKS.map(k=>`<button data-d="${k}" class="${(b.d||{})[k]?'on':''}">${k}</button>`).join('')}</div><div class="bwbar"><i style="width:${n/DOKS.length*100}%"></i></div></div>`}).join('')||'<p class="n" style="margin:10px 0 0">Noch keine. Uni wählen und „+ Bewerbung“.</p>'}
 document.getElementById('bwAdd').onclick=()=>{const u=U[+document.getElementById('bwU').value];BW.list.push({id:Date.now().toString(36),uni:u.u,prog:u.n,frist:'',st:'geplant',set:'',d:{}});bwDraw();bwSave(false)};
 document.getElementById('bwL').addEventListener('click',e=>{const r=e.target.closest('.bwr');if(!r)return;const b=BW.list.find(x=>x.id===r.dataset.id);if(!b)return;
@@ -107,7 +109,7 @@ document.getElementById('bwL').addEventListener('change',e=>{const r=e.target.cl
 bwDraw();
 (async()=>{try{const P=window.parent;if(!P||P===window||!P.claude)return;bwDb=await P.claude.use('db');
   bwDb.doc('uni/bewerbungen').onSnapshot(d=>{if(d.exists&&(d.data().ts||0)>=(BW.ts||0)){BW=d.data();bwDraw()}});
-  bwDb.doc('web/portfolio_sets').onSnapshot(d=>{if(d.exists){SETS=Object.keys(d.data().sets||{});bwDraw()}})}catch(e){}})();
+  bwDb.doc('web/portfolio_sets').onSnapshot(d=>{if(d.exists){SETD=d.data().sets||{};SETS=Object.keys(SETD);bwDraw()}})}catch(e){}})();
 (async()=>{try{const P=window.parent;if(!P||P===window||!P.claude)return;const db=await P.claude.use('db');db.doc('uni/wettbewerbe').onSnapshot(d=>{if(d.exists){WB=d.data();wbDraw()}})}catch(x){}})();
 </script><script src="../versions.js"></script><script>document.querySelectorAll("[data-ver]").forEach(function(e){e.textContent=window.pofVer?pofVer(e.dataset.ver):""});</script>
 <style>h1 .ver{font-size:11px;font-weight:400;color:#67635c;border:1px solid #2a2a2e;border-radius:20px;padding:1px 8px;margin-left:8px;vertical-align:middle;letter-spacing:.02em}.kal{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 14px;font-size:12.5px;color:#8a8a8a}.kal button,.ics{border:1px solid #fff;background:#fff;color:#000;border-radius:99px;padding:8px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}.ics{background:none;color:inherit;border-color:#444;font-weight:400;padding:6px 12px;margin-left:8px}

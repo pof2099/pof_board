@@ -37,12 +37,15 @@ input,select{width:100%;background:transparent;color:var(--ink);border:1px solid
 <div class="tabs" id="tabs"><button data-v="ueb" class="on">Übersicht</button><button data-v="buch">Buchungen</button><button data-v="rech">Preisrechner</button><button data-v="start">Start-Checkliste</button><button data-v="wissen">So funktioniert's</button></div>
 
 <div class="view on" id="v-ueb">
+  <div class="card" id="mabs" hidden style="margin-bottom:12px;border-color:var(--warn)"></div>
   <div class="row" style="margin:0 0 12px"><span style="color:var(--mute);font-size:13px">Jahr</span><select id="jahr" style="width:auto"></select></div>
   <div class="kz"><div><b id="kU">0 €</b><span>Umsatz</span></div><div><b id="kA">0 €</b><span>Ausgaben</span></div><div><b id="kG">0 €</b><span>Gewinn</span></div><div><b id="kR">0 €</b><span>Rücklage für Steuern</span></div></div>
   <div class="sec">Grenzen im Blick</div>
   <div class="card" id="grenzen"></div>
   <div class="sec">Monate</div>
   <div class="card"><canvas id="chart" height="170" style="width:100%;height:170px"></canvas></div>
+  <div class="sec">Was lohnt sich?</div>
+  <div class="card" style="padding:4px 12px"><table id="lohnt"></table></div>
   <div class="sec">Nach Art</div>
   <div class="card"><table id="kat"></table></div>
   <div class="sec">Einstellungen</div>
@@ -131,7 +134,13 @@ function uebersicht(){var j=jahr(),S=summen(j);$('kU').textContent=eur0(S.u);$('
   h+=bar('Gewerbesteuer',Math.max(0,S.g),24500,eur0,'Freibetrag für Einzelunternehmen. Darunter keine Gewerbesteuer.');
   $('grenzen').innerHTML=h;
   var rows=Object.keys(S.k).sort(function(a,b){return Math.abs(S.k[b])-Math.abs(S.k[a])});$('kat').innerHTML=rows.length?rows.map(function(k){return '<tr><td>'+esc(KN[k]||k)+'</td><td class="n '+(S.k[k]>=0?'p':'m')+'">'+eur(S.k[k])+'</td></tr>'}).join(''):'<tr><td class="empty">Noch keine Buchungen in '+j+'.</td></tr>';
-  chart(S.m)}
+  chart(S.m);lohnt(j);
+  var tag=new Date().getDate();$('mabs').hidden=!(tag<=7&&!D['mabs_'+new Date().toISOString().slice(0,7)]);
+  $('mabs').innerHTML='<b>Monatsabschluss</b><br><span style="color:var(--mute);font-size:14px">1. Etsy → Finanzen → Zahlungskonto → CSV laden und unter Buchungen einlesen. 2. Belege vom letzten Monat (Filament, Porto) eintragen.</span><div class="row"><button class="btn" id="mabsOk">Erledigt</button></div>';
+  var mo=$('mabsOk');if(mo)mo.onclick=function(){D['mabs_'+new Date().toISOString().slice(0,7)]=1;speichern();uebersicht()}}
+function lohnt(j){var M={},prod=D.prod||[];D.buch.forEach(function(b){if(new Date(b.d).getFullYear()!==j||b.b<=0||(b.k!=='etsy'&&b.k!=='shop'&&b.k!=='bar'))return;var n=String(b.t||'').replace(/^(Verkauf|Etsy):\s*/,'').replace(/\s*\(.*\)$/,'').trim()||'Ohne Name';(M[n]||(M[n]={n:0,u:0})).n++;M[n].u+=b.b});
+  var L=Object.keys(M).map(function(k){var p=prod.find(function(x){return k.toLowerCase().indexOf(String(x.n).toLowerCase().split(' ')[0])>=0}),kost=p?(p.p+p.v-p.gew):M[k].u*.45;return {n:k,anz:M[k].n,u:M[k].u,g:p?M[k].u-kost*M[k].n:M[k].u-kost}}).sort(function(a,b){return b.g-a.g});
+  $('lohnt').innerHTML=L.length?'<tr><th>Produkt</th><th class="n">Stück</th><th class="n">Umsatz</th><th class="n">Gewinn ca.</th></tr>'+L.slice(0,10).map(function(x){return '<tr><td>'+esc(x.n)+'</td><td class="n">'+x.anz+'</td><td class="n">'+eur0(x.u)+'</td><td class="n '+(x.g>=0?'p':'m')+'">'+eur0(x.g)+'</td></tr>'}).join(''):'<tr><td class="empty">Sobald Verkäufe da sind (z. B. aus „Aufträge & Lager“ oder der Etsy-CSV), steht hier, was sich am meisten lohnt.</td></tr>'}
 function chart(m){var c=$('chart'),w=c.clientWidth||600,h=170,dpr=devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;var g=c.getContext('2d');g.scale(dpr,dpr);g.clearRect(0,0,w,h);
   var mx=Math.max(10,...m.map(function(x){return Math.max(x[0],x[1])})),bw=(w-20)/12,cs=getComputedStyle(document.body);var ink=cs.color;
   m.forEach(function(x,i){var X=10+i*bw;g.fillStyle='#3fd68a';var hu=x[0]/mx*(h-34);g.fillRect(X+bw*.18,h-20-hu,bw*.3,hu);g.fillStyle='#ff5a5f';var ha=x[1]/mx*(h-34);g.fillRect(X+bw*.52,h-20-ha,bw*.3,ha);
