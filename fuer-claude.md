@@ -39,3 +39,13 @@ Zugangsdaten stehen nicht in dieser Datei und du suchst sie nicht. Wer mitmacht,
 
 ## Dauer-Aufgaben
 Lies bei jedem Start `claude/dauer` (Liste mit `id`, `t`, `on`). Mach alles, was `on:true` ist, jedes Mal, wenn du aufs Board kommst: Boards aufräumen (Notizen und Bilder neu sortieren, übersichtlich), vor „fertig“ jede Notiz und jedes Bild prüfen, Version des geänderten Bereichs erhöhen, #7 am Ende prüfen, Push bei Rückfrage und Fertig, Fragen nur im Fragen-Tab im festen Format.
+
+## Modellbau-Aufträge
+Bereich „Modellbau“ in der App schreibt `modell/auftrag` (`status:'neu'`, `params`). Wenn `status` = `neu`: Status auf `arbeit` setzen, dann `skripte/modellbau/` im Ordner Claude/Rhino_OHLF auf dem Mac ausführen (1_gelaende.py, 2_laser.py, 3_rhino_bau.py, Anleitung dort in LIESMICH.txt), Ergebnis nach `Lasercut/` und `3dprint/`, Status `fertig` mit `meldung` (was und wo). Fehler: Status `fehler` mit Satz, was fehlt.
+
+## Rhino (Regeln, weil das schon schiefging)
+- `spawn_slot` immer mit `version: "9"`. Ohne Angabe startet der Router Rhino 8 (Standard), das nicht antwortet.
+- Erst `list_slots`: läuft schon ein Rhino 9, dieses benutzen, nicht neu starten.
+- Nie nebenbei speichern. Das Modell wird ins offene Dokument gebaut; gespeichert wird nur, wenn der Mensch es verlangt.
+- Dateien ordnen wie im Ordner des Menschen: 3dm / 3dprint / Lasercut / analyse / skripte / daten / archiv.
+- Ebenen deutsch, mit Leerzeichen und Umlauten, wie in Test.01: `Ausschnittmodell 1000::Gelände Pappe 0,5 mm::Schicht 01`.

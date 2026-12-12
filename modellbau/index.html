@@ -1,0 +1,104 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Modellbau</title><meta name="theme-color" content="#000000">
+<style>
+:root{color-scheme:dark;--line:#222;--line2:#2f2f2f;--ink:#ededed;--mute:#8a8a8a;--card:#101010;--ok:#3fd68a;--bad:#ff5a5f;--warn:#f3b544}
+*{box-sizing:border-box}html,body{margin:0;background:#000;color:var(--ink);font:15px/1.45 "Geist",-apple-system,system-ui,sans-serif}
+.w{max-width:760px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 18px 80px}
+h1{font-size:30px;font-weight:600;margin:48px 0 4px;letter-spacing:-.02em}p.s{color:var(--mute);margin:0 0 18px}
+.sec{font-size:12px;color:var(--mute);margin:26px 0 10px;text-transform:uppercase;letter-spacing:.08em}
+.card{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:6px 16px}
+.row{padding:13px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}
+.row label{display:flex;justify-content:space-between;gap:10px;font-size:15px}.row label b{font-weight:600}.row small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+input[type=range]{width:100%;margin:10px 0 0;accent-color:#fff}
+select{background:#000;color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;font:inherit}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
+.sw i{flex:none;width:38px;height:22px;border-radius:99px;background:#2a2a2a;position:relative;transition:.15s}.sw i::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#888;transition:.15s}
+.sw.on i{background:#fff}.sw.on i::after{left:19px;background:#000}
+.sum{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.sum div{border:1px solid var(--line);border-radius:14px;padding:12px 14px}.sum b{display:block;font-size:20px;font-weight:600}.sum span{color:var(--mute);font-size:12.5px}
+.btn{background:#fff;color:#000;border:0;border-radius:99px;padding:13px 22px;font:inherit;font-weight:600;cursor:pointer}.btn.g{background:none;color:var(--ink);border:1px solid var(--line2);font-weight:500}.btn[disabled]{opacity:.45}
+.act{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.st{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start}.dot{width:12px;height:12px;border-radius:50%;background:#555;margin-top:5px;flex:none}.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+.st small{display:block;color:var(--mute);font-size:13px}.hint{color:var(--mute);font-size:13px;margin-top:16px;line-height:1.5}
+</style></head><body><div class="w">
+<h1>Modellbau <small class="ver" data-ver="modellbau" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
+<p class="s">Stell ein, was du brauchst. Claude baut daraus immer auf dieselbe Weise das Rhino-9-Modell und die Laserdatei.</p>
+
+<div class="sum"><div><b id="oMass">–</b><span>Modellgröße (Ausschnitt)</span></div><div><b id="oSch">–</b><span>Pappschichten</span></div><div><b id="oDick">–</b><span>Gesamthöhe Modell</span></div><div><b id="oStep">–</b><span>Höhenschritt in echt</span></div></div>
+
+<div class="sec">Maßstab und Ausschnitt</div>
+<div class="card">
+<div class="row"><label>Maßstab <b id="vMass"></b></label><input type="range" id="massstab" min="0" max="6" step="1"><small>Je kleiner die Zahl, desto größer das Modell.</small></div>
+<div class="row"><label>Rand um das Grundstück <b id="vPuf"></b></label><input type="range" id="puffer" min="-40" max="0" step="5"><small>0 m = ganzes Oval (60 m Rand). Kleiner = engerer Ausschnitt.</small></div>
+</div>
+
+<div class="sec">Pappe</div>
+<div class="card">
+<div class="row"><label>Pappstärke <b id="vPap"></b></label><input type="range" id="pappe" min="0" max="6" step="1"><small>Bestimmt, wie fein die Höhenlinien werden.</small></div>
+<div class="row"><label>Grundplatte <b id="vGr"></b></label><input type="range" id="grund" min="1" max="6" step="0.5"></div>
+<div class="row"><label>Glättung der Hügel <b id="vGl"></b></label><input type="range" id="glaett" min="1" max="4" step="0.2"><small>Mehr = weichere, ruhigere Kanten. Weniger = mehr Details.</small></div>
+<div class="row"><div class="sw" id="strasse"><span>Straßen aus eigener (schwarzer) Pappe<small>Sonst bleiben die Straßen im Geländekarton.</small></span><i></i></div></div>
+<div class="row"><div class="sw" id="haeuser"><span>Bestandshäuser einbauen<small>Zum 3D-Druck, nach deinem Detailgrad aus Test.01.</small></span><i></i></div></div>
+</div>
+
+<div class="sec">Laser</div>
+<div class="card">
+<div class="row"><label>Pappformat <select id="blatt"><option value="1000x700">1000 × 700 mm (Standard)</option><option value="700x500">700 × 500 mm</option><option value="600x400">600 × 400 mm</option><option value="500x350">500 × 350 mm</option><option value="1200x800">1200 × 800 mm</option></select></label></div>
+<div class="row"><div class="sw" id="pass"><span>Passlöcher zum Stapeln<small>Kleine Löcher, damit sich die Schichten ausrichten lassen.</small></span><i></i></div></div>
+</div>
+
+<div class="act"><button class="btn" id="go">Auftrag an Claude senden</button><button class="btn g" id="rs">Standard</button></div>
+<div class="st" id="st" hidden><span class="dot" id="dot"></span><div><b id="stT"></b><small id="stS"></small></div></div>
+<div class="hint">Claude erstellt: ein Rhino-9-Modell (wird nur geöffnet, nicht ständig gespeichert), die Laser-DXF-Dateien im gewählten Pappformat und die Häuser als STL. Alles landet im Ordner Claude/Rhino_OHLF. Bäume baut Claude noch von Hand dazu.</div>
+</div>
+<script src="../versions.js"></script>
+<script>
+(function(){
+document.querySelectorAll('[data-ver]').forEach(function(e){var t=window.pofVer&&pofVer(e.dataset.ver);if(t)e.textContent=t});
+var $=function(i){return document.getElementById(i)};
+var MASS=[200,250,500,750,1000,1500,2000],PAP=[0.3,0.4,0.5,1,1.5,2,3];
+var DEF={massstab:1000,pappe_mm:0.5,grundplatte_mm:2,ausschnitt_puffer_m:0,glaettung:2.2,strasse_extra:true,haeuser:true,blatt_mm:[1000,700],passloecher:true,rand_mm:5,abstand_mm:3};
+var P=JSON.parse(JSON.stringify(DEF)),db=null;
+var OVAL_M=456,HOEHE_M=14.5,PUF0=60;  // Oval ca. 456 m breit, Geländehöhe ca. 14,5 m über Grund
+function nm(x){return String(x).replace('.',',')}
+function paint(){
+  $('massstab').value=MASS.indexOf(P.massstab)<0?4:MASS.indexOf(P.massstab);$('pappe').value=PAP.indexOf(P.pappe_mm)<0?2:PAP.indexOf(P.pappe_mm);
+  $('puffer').value=P.ausschnitt_puffer_m;$('grund').value=P.grundplatte_mm;$('glaett').value=P.glaettung;
+  $('blatt').value=P.blatt_mm[0]+'x'+P.blatt_mm[1];
+  ['strasse','haeuser','pass'].forEach(function(k){var key={strasse:'strasse_extra',haeuser:'haeuser',pass:'passloecher'}[k];$(k).classList.toggle('on',!!P[key])});
+  $('vMass').textContent='1 : '+P.massstab;$('vPuf').textContent=P.ausschnitt_puffer_m+' m';$('vPap').textContent=nm(P.pappe_mm)+' mm';$('vGr').textContent=nm(P.grundplatte_mm)+' mm';$('vGl').textContent=nm(P.glaettung);
+  var f=1000/P.massstab,w=(OVAL_M+2*P.ausschnitt_puffer_m)*f,step=P.pappe_mm/f,n=Math.ceil(HOEHE_M/step);
+  $('oMass').textContent=Math.round(w)+' mm';$('oSch').textContent=n;$('oDick').textContent=nm((P.grundplatte_mm+n*P.pappe_mm).toFixed(1))+' mm';$('oStep').textContent=nm(step.toFixed(2))+' m';
+}
+function bind(){
+  $('massstab').oninput=function(){P.massstab=MASS[+this.value];paint()};
+  $('pappe').oninput=function(){P.pappe_mm=PAP[+this.value];paint()};
+  $('puffer').oninput=function(){P.ausschnitt_puffer_m=+this.value;paint()};
+  $('grund').oninput=function(){P.grundplatte_mm=+this.value;paint()};
+  $('glaett').oninput=function(){P.glaettung=+(+this.value).toFixed(1);paint()};
+  $('blatt').onchange=function(){var a=this.value.split('x');P.blatt_mm=[+a[0],+a[1]];paint()};
+  [['strasse','strasse_extra'],['haeuser','haeuser'],['pass','passloecher']].forEach(function(p){$(p[0]).onclick=function(){P[p[1]]=!P[p[1]];paint()}});
+  $('rs').onclick=function(){P=JSON.parse(JSON.stringify(DEF));paint()};
+  $('go').onclick=async function(){
+    if(!db){showSt('bad','Nicht verbunden','Bitte über die pof-App öffnen.');return}
+    var ts=Date.now(),id='mb'+ts.toString(36);
+    try{
+      await db.doc('modell/auftrag').set({id:id,ts:ts,status:'neu',params:P,meldung:'Wartet auf Claude'});
+      var d=await db.doc('tasks/allgemein').get();if(d.exists){var nd=d.data(),items=(nd.items||[]).slice();
+        items.push({id:id,type:'note',text:'Modellbau-Auftrag (neu): Maßstab 1:'+P.massstab+', Pappe '+nm(P.pappe_mm)+' mm, Rand '+P.ausschnitt_puffer_m+' m, Blatt '+P.blatt_mm.join('x')+'. Details in modell/auftrag. Bitte bauen: Rhino 9 + Laserdatei + Häuser-STL.',x:0,y:0,w:240,h:160,at:ts,by:'pof'});
+        await db.doc('tasks/allgemein').set(Object.assign({},nd,{items:items}))}
+      try{window.parent.pofNative&&window.parent.pofNative.haptic('medium')}catch(e){}
+    }catch(e){showSt('bad','Senden fehlgeschlagen','Versuch es nochmal.')}
+  };
+}
+function showSt(c,t,s){$('st').hidden=false;$('dot').className='dot '+c;$('stT').textContent=t;$('stS').textContent=s||''}
+function status(d){
+  if(!d){return}
+  var m={neu:['warn','Auftrag gesendet','Wartet auf Claude. Er startet beim nächsten Check.'],arbeit:['warn','Claude baut gerade',d.meldung||''],fertig:['ok','Fertig',d.meldung||'Dateien liegen auf dem Mac im Ordner Claude/Rhino_OHLF.'],fehler:['bad','Hat nicht geklappt',d.meldung||'']}[d.status];
+  if(m)showSt(m[0],m[1],m[2]+(d.ts?' · '+new Date(d.ts).toLocaleString('de-DE',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}):''));
+}
+bind();paint();
+(async function(){
+  try{var Pw=window.parent;if(!Pw||Pw===window||!Pw.claude)throw 0;db=await Pw.claude.use('db')}catch(e){showSt('warn','Nur ansehen','Zum Senden bitte über die pof-App öffnen.');return}
+  db.doc('modell/auftrag').onSnapshot(function(d){if(d.exists){var x=d.data();status(x);if(x.params&&!window.__loaded){window.__loaded=1;P=Object.assign({},DEF,x.params);paint()}}});
+})();
+})();
+</script></body></html>
