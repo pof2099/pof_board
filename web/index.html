@@ -85,6 +85,27 @@ body.po .logo{display:none}
 .pvn button{text-align:left;max-width:45%;font-size:28px;font-weight:300;padding:4px 8px}.pvn button:last-child{text-align:right}
 .pvn button:hover{color:var(--ink)}
 .pvn b{display:block;font-weight:400;color:var(--ink)}
+
+/* Titelseite (wie im Portfolio) */
+.tp{width:100%;max-width:1600px;display:grid;grid-template-columns:1.1fr 1.3fr 1fr;gap:clamp(18px,3vw,48px);align-items:end;min-height:min(78vh,760px);padding:clamp(10px,2vw,24px) 0 10px;border-bottom:1px solid var(--line)}
+.tp .hero{grid-column:1/-1;display:flex;justify-content:center;align-items:center;min-height:0}
+.tp .hero img{max-height:46vh;max-width:100%;width:auto;background:none;cursor:zoom-in}
+.tp .nr{font-size:14px;color:var(--mute);letter-spacing:.06em}
+.tp h1{font-size:clamp(30px,4.2vw,58px);font-weight:600;line-height:1.02;margin:6px 0 6px;letter-spacing:-.02em}
+.tp .sub{font-size:clamp(16px,1.6vw,22px);color:var(--mute);font-weight:300}
+.tp .ds{font-style:italic;font-size:15px;line-height:1.55;color:#cfcfcf;max-width:52ch}
+.tp dl{margin:0;text-align:right;font-size:14px;line-height:1.5;color:#cfcfcf}
+.tp dt{color:var(--mute);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-top:12px}.tp dt:first-child{margin-top:0}
+.tp dd{margin:0}
+@media(max-width:800px){.tp{grid-template-columns:1fr;min-height:0;align-items:start}.tp dl{text-align:left;display:grid;grid-template-columns:auto 1fr;column-gap:14px;row-gap:6px}.tp dt{margin:0;padding-top:2px}.tp .hero img{max-height:38vh}}
+/* Bild groß ansehen und zoomen */
+.pvb figure img{cursor:zoom-in}
+.zb{position:fixed;inset:0;z-index:40;background:#000;display:none;touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none}
+.zb.on{display:block}
+.zb img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;will-change:transform;-webkit-user-drag:none}
+.zb .zx{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;z-index:2;font-size:30px;line-height:1;color:#fff;background:rgba(0,0,0,.5);border-radius:99px;width:44px;height:44px}
+.zb .zn{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);color:#aaa;font-size:13px;z-index:2;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:99px}
+.zb .zp,.zb .zq{position:absolute;top:50%;transform:translateY(-50%);z-index:2;font-size:30px;color:#fff;background:rgba(0,0,0,.35);width:44px;height:64px;border-radius:8px}.zb .zp{left:10px}.zb .zq{right:10px}
 </style>
 </head>
 <body class="vb">
@@ -117,6 +138,7 @@ body.po .logo{display:none}
 
 <section class="arch" id="arch" aria-label="Archiv"></section>
 
+<div class="zb" id="zb" role="dialog" aria-label="Bild ansehen"><img id="zi" alt=""><button class="zx" id="zx" aria-label="Schließen">×</button><button class="zp" id="zp" aria-label="Vorheriges Bild">‹</button><button class="zq" id="zq" aria-label="Nächstes Bild">›</button><span class="zn" id="zn"></span></div>
 <div class="pv" id="pv" role="dialog" aria-modal="true" aria-labelledby="pvt">
   <div class="pvh"><div><span class="t" id="pvt"></span><span class="m" id="pvm"></span></div>
     <div class="ctl"></div></div>
@@ -282,7 +304,10 @@ function openP(i,push=true){
   const p=P[i];if(!p)return;cur=i;if(!$('pv').classList.contains('on'))last=document.activeElement;
   $('pvt').textContent=p.t;$('pvm').textContent=[p.k,meta(p)].filter(Boolean).join(' · ');
   
-  $('pvb').innerHTML=p.i.map((x,k)=>`<figure><img class="${x[1]/x[2]>1.25?'wide':''}" src="${big(x[0])}" width="${x[1]}" height="${x[2]}" alt="${esc(p.t)} ${k+1}" ${k>1?'loading="lazy"':''} decoding="async"></figure>`).join('');
+  const imgs=p.skip1&&p.i.length>1?p.i.slice(1):p.i;
+  const tp=(p.desc!==undefined||p.inst)?`<section class="tp">${p.c?`<div class="hero"><img src="t/${p.c[0]}.${p.c[1]}" alt="${esc(p.t)}" data-z="0"></div>`:''}<div><div class="nr">${esc(p.n||'')}</div><h1>${esc(p.t)}</h1><div class="sub">${esc(p.sub||p.p||'')}</div></div><div class="ds">${esc(p.desc||'')}</div><dl>${[['Institute',[p.inst,p.prof,p.uni].filter(Boolean).join('<br>')],['Project',[p.typ,p.sem].filter(Boolean).map(esc).join('<br>')],['Team',[p.group,p.mit?('with '+esc(p.mit)):''].filter(Boolean).map(esc).join('<br>')],['My part',esc(p.eigen||'')]].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${r[0]==='Institute'?r[1].split('<br>').map(esc).join('<br>'):r[1]}</dd>`).join('')}</dl></section>`:'';
+  $('pvb').innerHTML=tp+imgs.map((x,k)=>`<figure><img class="${x[1]/x[2]>1.25?'wide':''}" src="${big(x[0])}" width="${x[1]}" height="${x[2]}" alt="${esc(p.t)} ${k+1}" ${k>1?'loading="lazy"':''} decoding="async" data-k="${k}"></figure>`).join('');
+  ZL=imgs.map(x=>big(x[0]));
   const s=seq(),j=Math.max(0,s.indexOf(i)),pr=P[s[(j-1+s.length)%s.length]],nx=P[s[(j+1)%s.length]];
   $('pvp').textContent='←';$('pvn').textContent='→';$('pvp').setAttribute('aria-label','Vorheriges: '+pr.t);$('pvn').setAttribute('aria-label','Nächstes: '+nx.t);
   $('pvp').onclick=()=>openP(s[(j-1+s.length)%s.length]);$('pvn').onclick=()=>openP(s[(j+1)%s.length]);
@@ -296,6 +321,28 @@ function closeP(push=true){if(!$('pv').classList.contains('on'))return;$('pv').c
 addEventListener('keydown',e=>{if(cur<0)return;if(e.key==='Escape')closeP();if(e.key==='ArrowRight')$('pvn').click();if(e.key==='ArrowLeft')$('pvp').click()});
 const route=()=>{const id=location.hash.slice(1);if(id==='archiv'){view='arch';draw();return}const i=P.findIndex(p=>p.id===id);if(i>=0)openP(i,false);else closeP(false)};
 addEventListener('popstate',route);
+
+/* ---------- Bild groß ansehen: zwei Finger / Mausrad zoomen, ziehen, Doppeltipp ---------- */
+let ZL=[],zk=0,zs=1,zx=0,zy=0,zmin=1;const zb=$('zb'),zi=$('zi');
+function zfit(){const W=innerWidth,H=innerHeight,w=zi.naturalWidth||1,h=zi.naturalHeight||1;zmin=Math.min(W/w,H/h);zs=zmin;zx=(W-w*zs)/2;zy=(H-h*zs)/2;zap()}
+function zap(){zi.style.transform=`translate(${zx}px,${zy}px) scale(${zs})`}
+function zclamp(){const W=innerWidth,H=innerHeight,w=zi.naturalWidth*zs,h=zi.naturalHeight*zs;zx=w<=W?(W-w)/2:Math.min(0,Math.max(W-w,zx));zy=h<=H?(H-h)/2:Math.min(0,Math.max(H-h,zy))}
+function zto(f,cx,cy){const ns=Math.max(zmin,Math.min(zmin*8,zs*f));zx=cx-(cx-zx)*ns/zs;zy=cy-(cy-zy)*ns/zs;zs=ns;zclamp();zap()}
+function zopen(k){if(!ZL.length)return;zk=(k+ZL.length)%ZL.length;zi.onload=zfit;zi.src=ZL[zk];if(zi.complete)zfit();zb.classList.add('on');$('zn').textContent=(zk+1)+' / '+ZL.length+' · zwei Finger oder Doppeltipp zum Zoomen';$('zp').hidden=$('zq').hidden=ZL.length<2}
+function zclose(){zb.classList.remove('on')}
+$('pvb').addEventListener('click',e=>{const im=e.target.closest('figure img');if(im){zopen(+im.dataset.k);return}if(e.target.closest('.tp .hero img'))zopen(0)});
+$('zx').onclick=zclose;$('zp').onclick=e=>{e.stopPropagation();zopen(zk-1)};$('zq').onclick=e=>{e.stopPropagation();zopen(zk+1)};
+const zp=new Map();let zpin=0,zlast=0,zmoved=0;
+zb.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;zb.setPointerCapture(e.pointerId);zp.set(e.pointerId,{x:e.clientX,y:e.clientY});zmoved=0;if(zp.size===2){const [a,b]=[...zp.values()];zpin=Math.hypot(a.x-b.x,a.y-b.y)}});
+zb.addEventListener('pointermove',e=>{if(!zp.has(e.pointerId))return;const o=zp.get(e.pointerId),n={x:e.clientX,y:e.clientY};zp.set(e.pointerId,n);
+ if(zp.size===2){const [a,b]=[...zp.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(zpin)zto(d/zpin,(a.x+b.x)/2,(a.y+b.y)/2);zpin=d;zmoved=9;return}
+ zx+=n.x-o.x;zy+=n.y-o.y;zmoved+=Math.abs(n.x-o.x)+Math.abs(n.y-o.y);zclamp();zap()});
+const zup=e=>{zp.delete(e.pointerId);if(zp.size<2)zpin=0;if(e.type==='pointerup'&&zmoved<6&&!e.target.closest('button')){const t=Date.now();if(t-zlast<320){zs>zmin*1.05?zfit():zto(2.6,e.clientX,e.clientY);zlast=0}else zlast=t}};
+zb.addEventListener('pointerup',zup);zb.addEventListener('pointercancel',zup);
+zb.addEventListener('wheel',e=>{e.preventDefault();zto(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX,e.clientY)},{passive:false});
+addEventListener('resize',()=>{if(zb.classList.contains('on'))zfit()});
+addEventListener('keydown',e=>{if(!zb.classList.contains('on'))return;if(e.key==='Escape'){zclose();e.stopImmediatePropagation()}if(e.key==='ArrowRight')zopen(zk+1);if(e.key==='ArrowLeft')zopen(zk-1)},true);
+
 
 
 fetch('projects.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{P=d;mix();draw();route()});

@@ -71,3 +71,6 @@ Links "Deine Einträge" (pof), nach Zeit in Reihen. Rechts "Antworten von Claude
 
 ## Ausschneiden (Logos, Zeichnungen, Bilder)
 Nie knapp am Rahmen schneiden: erst prüfen, ob Striche am Rand des Ausschnitts enden. Wenn ja, Ausschnitt erweitern, bis die ganze Zeichnung drin ist, und Rand lassen. (Fehler 12.12.: beim Handschrift-Logo war das p unten abgeschnitten und sah aus wie "Dof".)
+
+## Status für Handy (Claude arbeitet)
+Am Anfang jeder Arbeit `claude/status` setzen: aktiv true, ts jetzt, jetzt = ein kurzer Satz, woran du arbeitest. Bei längerer Arbeit alle paar Minuten ts erneuern. Am Ende aktiv false. Die App und das iPhone zeigen „Claude arbeitet“ nur, wenn ts jünger als 20 Minuten ist.
