@@ -49,3 +49,18 @@ Bereich „Modellbau“ in der App schreibt `modell/auftrag` (`status:'neu'`, `p
 - Nie nebenbei speichern. Das Modell wird ins offene Dokument gebaut; gespeichert wird nur, wenn der Mensch es verlangt.
 - Dateien ordnen wie im Ordner des Menschen: 3dm / 3dprint / Lasercut / analyse / skripte / daten / archiv.
 - Ebenen deutsch, mit Leerzeichen und Umlauten, wie in Test.01: `Ausschnittmodell 1000::Gelände Pappe 0,5 mm::Schicht 01`.
+
+## Neues prüfen (nichts darf verloren gehen)
+Jeder pof-Eintrag (Notiz, Text, Bild, To-do) auf jedem Board muss beantwortet sein. Frage dazu im Eintrag `claude/register` ab: `ids` enthält je Eintrag-ID `erledigt`, `frage`, `offen` oder `arbeit`. Was dort fehlt oder `offen` ist, ist neu. Abfrage: alle `tasks/*`-Dokumente, Einträge mit `by` pof (oder leer) und Typ note, text, image, todo, deren ID nicht mit `erledigt` oder `frage` im Register steht, nach `at` sortiert. Nach dem Antworten die ID auf `erledigt` setzen. Der Nutzer prüft das nicht selbst.
+
+## Bilder vom Board
+Der Bucket `blobs` ist privat. Keine signierten Links und keine Dienst-Schlüssel dafür benutzen. Die Mac-App spiegelt alle Bilder alle 10 Minuten nach `~/Desktop/Claude/Board_Bilder/` (Dateiname `<Board>_<Zeit>_<ID>.jpg`). Dort ansehen, sonst Screenshots auf dem Mac.
+
+## Modellqualität (Ausschnittmodell)
+Straße und Pappe sind eine exakte Aufteilung, keine Lücken, keine Überlappung, keine Spitzen. Straße mindestens 1,6 mm breit. Vor der Übergabe prüfen: alle Körper geschlossen und nach außen orientiert, Ansicht Schattiert, "Könnte das in echt so sein?".
+
+## Newsletter, Wettbewerbe, Karte
+- `news/feed` {ts, items[{t,q,url,fach,prio 1-3,tabs[heute|stunde|woche|wettbewerbe|gewinner],warum,datum,at}], quellen[{n,u,f}], hinweis}
+- `uni/wettbewerbe` {ts, list[{name,fach,wer,frist,bis(ms),passt,url}]}
+- `karte/projekte` {ts, list[{id,t,y,sem,ort,lat,lng,genau,ordner,d}]}
+Nur echte, gefundene Einträge und Links eintragen. Dauer-Aufgabe "Newsletter" jede Stunde aktualisieren, Wettbewerbe wöchentlich.
