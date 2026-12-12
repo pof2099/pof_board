@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>pof Desk Organizer</title>
+<link rel="stylesheet" href="maker.css">
+<style>
+.ed{background:#0b0b0c;border:1px solid var(--line);border-radius:12px;padding:8px;touch-action:none}
+.ed svg{display:block;width:100%;height:auto;user-select:none}
+.ed .it{cursor:grab}.ed .it.sel path,.ed .it.sel rect,.ed .it.sel circle{stroke:#d2462f;stroke-width:1.6}
+.adds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.adds button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:9px;padding:8px 4px;font-size:12px;cursor:pointer;line-height:1.25}
+.adds button small{display:block;color:var(--faint);font-size:10.5px}
+.selbox{border:1px solid #3a2a26;background:#1a1413;border-radius:10px;padding:10px;margin-top:10px}.selbox[hidden]{display:none}
+.selbox .row2{display:flex;gap:6px;margin-top:6px}.selbox .row2 button{flex:1;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:7px;font-size:12px;cursor:pointer}
+#eigen{display:none}
+</style>
+<script src="../theme.js"></script>
+<script src="teilen.js"></script><script src="regal.js"></script>
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <div><h1>Desk Organizer <span class="badge" data-ver="desk">v1</span></h1>
+      <p class="sub">Ein Block für den Schreibtisch. Lege Stifte, SD-Karten, Schalen oder eigene Teile hinein – die Öffnungen entstehen genau passend. Verschieben mit dem Finger, Größe unten.</p></div>
+    <div class="grp"><h2>1 · Block</h2><div id="gpar"></div></div>
+    <div class="grp"><h2>2 · Was soll hinein?</h2>
+      <div class="adds" id="adds"></div>
+      <input type="file" id="eigen" accept=".stl">
+      <div class="ed" id="ed" style="margin-top:10px"></div>
+      <p class="muted" style="margin:6px 0 0">Antippen = auswählen · ziehen = verschieben</p>
+      <div class="selbox" id="selbox" hidden><b id="selT" style="font-size:13px"></b><div id="spar"></div>
+        <div class="row2"><button id="sRot">↻ Drehen</button><button id="sDup">Doppeln</button><button id="sDel">Entfernen</button></div></div></div>
+    <div class="grp"><h2>Farbe (Filament)</h2><div class="sw" id="fil"></div></div>
+    <div class="grp"><h2>3 · Export</h2><div class="info" id="stats"></div>
+      <button class="btn primary" id="expStl">STL herunterladen</button><div id="druckInfo"></div>
+      <p class="muted">Liegt flach auf dem Bett, ohne Stützen. 0,2 mm Schicht, 15 % Füllung reicht.</p></div>
+  </aside>
+  <main id="stage">
+    <div class="topbar"><a href="./">‹ Maker Space</a><span class="brand">Desk Organizer</span></div>
+    <canvas id="c"></canvas>
+    <div class="hint">Ziehen = drehen · zwei Finger = zoomen</div>
+  </main>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
+<script src="../versions.js"></script>
+<script src="druck.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {STLExporter} from 'three/addons/exporters/STLExporter.js';
+import {STLLoader} from 'three/addons/loaders/STLLoader.js';
+import {mountKontext} from './kontext.js';
+const $=i=>document.getElementById(i);
+document.querySelectorAll('[data-ver]').forEach(e=>{const t=window.pofVer&&pofVer(e.dataset.ver);if(t)e.textContent=t});
+if(window.top!==window){const t=document.querySelector('.topbar a');t&&t.remove()}
+// ---- Teile, die hinein können (mm). k = Form der Öffnung
+const TYP={
+  stift:{n:'Stift stehend',s:'Loch',k:'loch',p:{d:[12,6,30,'Ø'],t:[0.8,0.3,0.95,'Tiefe']}},
+  stifte:{n:'Stifte liegend',s:'Mulde',k:'mulde',p:{l:[150,60,200,'Länge'],d:[12,6,30,'Ø']}},
+  sd:{n:'SD-Karten',s:'Schlitze',k:'schlitz',p:{n:[6,1,12,'Anzahl'],a:[26,10,40,'Breite'],b:[2.8,1,6,'Dicke'],t:[18,6,30,'Tiefe']}},
+  micro:{n:'microSD',s:'Schlitze',k:'schlitz',p:{n:[6,1,12,'Anzahl'],a:[12,8,20,'Breite'],b:[1.6,1,4,'Dicke'],t:[9,4,15,'Tiefe']}},
+  fach:{n:'Fach',s:'eckig',k:'fach',p:{a:[60,15,200,'Breite'],b:[40,15,150,'Tiefe'],t:[0.7,0.2,0.95,'Höhe'],r:[5,0,20,'Ecken']}},
+  schale:{n:'Schale',s:'rund',k:'schale',p:{d:[60,20,150,'Ø'],t:[0.6,0.2,0.95,'Tiefe']}},
+  handy:{n:'Handy',s:'Ständer-Schlitz',k:'fach',p:{a:[90,50,180,'Länge'],b:[13,8,25,'Breite'],t:[0.55,0.2,0.9,'Tiefe'],r:[2,0,6,'Ecken']}},
+  usb:{n:'USB-Sticks',s:'Schlitze',k:'schlitz',p:{n:[4,1,10,'Anzahl'],a:[13,8,20,'Breite'],b:[5,3,10,'Dicke'],t:[14,6,25,'Tiefe']}},
+  eigen:{n:'Eigenes Teil',s:'aus STL',k:'eigen',p:{t:[0.6,0.1,0.95,'Einsinken'],sp:[1,0,3,'Spiel']}}
+};
+const GP=[['w','Breite',80,320,1,'mm'],['d','Tiefe',50,220,1,'mm'],['h','Höhe',15,90,1,'mm'],['r','Ecken',0,30,1,'mm'],['boden','Boden',1.5,6,.5,'mm'],['spiel','Spiel',0,2,.1,'mm']];
+const FIL=[['f2f0ea','Weiß'],['1f1f21','Schwarz'],['8a8d92','Grau'],['d8c2a0','Beige'],['d2462f','Rot'],['3f9a5c','Grün'],['2f6fd0','Blau'],['c9b8e8','Lila']];
+const D0={w:220,d:120,h:42,r:8,boden:3,spiel:.6,fil:'f2f0ea',items:[{id:'a',typ:'stift',x:22,y:22,rot:0,p:{d:12,t:.8}},{id:'b',typ:'stift',x:22,y:46,rot:0,p:{d:12,t:.8}},{id:'c',typ:'sd',x:60,y:20,rot:0,p:{n:6,a:26,b:2.8,t:18}},{id:'d',typ:'fach',x:150,y:60,rot:0,p:{a:100,b:80,t:.7,r:6}},{id:'e',typ:'stifte',x:70,y:95,rot:0,p:{l:120,d:12}}]};
+let P;try{P=JSON.parse(localStorage.getItem('pofDesk')||'null')}catch(e){}if(!P||!P.items)P=JSON.parse(JSON.stringify(D0));
+const EIG={};let sel=null;
+function save(){try{const c=JSON.parse(JSON.stringify(P));c.items.forEach(i=>{if(i.typ==='eigen')delete i.hm});localStorage.setItem('pofDesk',JSON.stringify(c))}catch(e){}}
+// ---- Tiefe der Öffnung an Punkt (x,y) für ein Teil (lokale Koordinaten, Rotation um Mittelpunkt)
+function tiefeVon(it,x,y,H){const T=TYP[it.typ],p=it.p,sp=P.spiel,a=-it.rot*Math.PI/180,dx=x-it.x,dy=y-it.y,u=dx*Math.cos(a)-dy*Math.sin(a),v=dx*Math.sin(a)+dy*Math.cos(a),frei=H-P.boden;
+  if(T.k==='loch'){const r=p.d/2+sp;return u*u+v*v<=r*r?frei*p.t:0}
+  if(T.k==='schale'){const r=p.d/2+sp,q=u*u+v*v;if(q>r*r)return 0;const tt=frei*p.t;return tt*Math.sqrt(1-q/(r*r))}
+  if(T.k==='mulde'){const r=p.d/2+sp,hl=p.l/2;if(Math.abs(v)>r||Math.abs(u)>hl+r)return 0;let du=Math.max(0,Math.abs(u)-hl);const q=du*du+v*v;if(q>r*r)return 0;return Math.min(frei,Math.sqrt(r*r-q)+r*.15)}
+  if(T.k==='schlitz'){const pitch=Math.max(p.b+3,p.b*2.6),n=Math.round(p.n),L=(n-1)*pitch,hb=p.b/2+sp*.4,ha=p.a/2+sp;if(Math.abs(u)>ha)return 0;for(let i=0;i<n;i++){const c=-L/2+i*pitch;if(Math.abs(v-c)<=hb)return Math.min(frei,p.t)}return 0}
+  if(T.k==='fach'){const ha=p.a/2+sp,hb=p.b/2+sp,r=Math.min(p.r,ha,hb);const qx=Math.abs(u)-(ha-r),qy=Math.abs(v)-(hb-r);if(qx>r||qy>r)return 0;if(qx>0&&qy>0&&qx*qx+qy*qy>r*r)return 0;return frei*p.t}
+  if(T.k==='eigen'){const hm=EIG[it.id];if(!hm)return 0;const gx=Math.round(u+hm.w/2),gy=Math.round(v+hm.d/2);if(gx<0||gy<0||gx>=hm.w||gy>=hm.d)return 0;const z=hm.z[gy*hm.w+gx];if(z<0)return 0;return Math.min(frei,Math.max(0,frei*p.t-z))}
+  return 0}
+function grenze(it){const T=TYP[it.typ],p=it.p;let a,b;if(T.k==='loch'||T.k==='schale'){a=b=p.d}else if(T.k==='mulde'){a=p.l+p.d;b=p.d}else if(T.k==='schlitz'){a=p.a;b=(Math.round(p.n)-1)*Math.max(p.b+3,p.b*2.6)+p.b}else if(T.k==='eigen'){const hm=EIG[it.id];a=hm?hm.w:40;b=hm?hm.d:40}else{a=p.a;b=p.b}
+  return (it.rot%180)?{a:b,b:a}:{a,b}}
+// ---- Höhenfeld → geschlossener Körper
+const RES=0.5;
+function bauen(){const W=P.w,Dd=P.d,H=P.h,r=Math.min(P.r,W/2-1,Dd/2-1),nx=Math.round(W/RES),ny=Math.round(Dd/RES);
+  const inn=(x,y)=>{const qx=Math.abs(x-W/2)-(W/2-r),qy=Math.abs(y-Dd/2)-(Dd/2-r);if(qx>0&&qy>0)return qx*qx+qy*qy<=r*r+1e-6;return x>=-1e-6&&x<=W+1e-6&&y>=-1e-6&&y<=Dd+1e-6};
+  const idx=new Int32Array((nx+1)*(ny+1)).fill(-1),pos=[],zz=[];
+  // Teile vorsortieren nach Begrenzung
+  const its=P.items.map(it=>{const g=grenze(it),m=Math.hypot(g.a,g.b)/2+P.spiel+1;return{it,x0:it.x-m,x1:it.x+m,y0:it.y-m,y1:it.y+m}});
+  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){let x=i*RES,y=j*RES;if(!inn(x,y))continue;
+    let t=0;for(const o of its)if(x>=o.x0&&x<=o.x1&&y>=o.y0&&y<=o.y1)t=Math.max(t,tiefeVon(o.it,x,y,H));
+    // Ecken glätten: Randpunkte auf den Bogen ziehen
+    const qx=Math.abs(x-W/2)-(W/2-r),qy=Math.abs(y-Dd/2)-(Dd/2-r);if(r>0&&qx>0&&qy>0){const L=Math.hypot(qx,qy);if(L>r-RES*1.5){const cx=x<W/2?r:W-r,cy=y<Dd/2?r:Dd-r;const ux=(x-cx)/Math.hypot(x-cx,y-cy),uy=(y-cy)/Math.hypot(x-cx,y-cy);if(L>r-RES*.75){x=cx+ux*r;y=cy+uy*r}}}
+    idx[j*(nx+1)+i]=pos.length/3;pos.push(x,y,H-t)}
+  const top=[],E=new Map(),ek=(a,b)=>a<b?a+'_'+b:b+'_'+a;
+  const tri=(a,b,c)=>{top.push(a,b,c);[[a,b],[b,c],[c,a]].forEach(([p,q])=>{const k=ek(p,q);const e=E.get(k);if(e)e.n++;else E.set(k,{p,q,n:1})})};
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=idx[j*(nx+1)+i],b=idx[j*(nx+1)+i+1],c=idx[(j+1)*(nx+1)+i+1],d=idx[(j+1)*(nx+1)+i];
+    const ok=[a,b,c,d].filter(v=>v>=0).length;if(ok===4){tri(a,b,c);tri(a,c,d)}else if(ok===3){const q=[a,b,c,d].filter(v=>v>=0);tri(q[0],q[1],q[2])}}
+  // Rand (Kanten, die nur zu einem Dreieck gehören), als geschlossene Schleife
+  const nb=new Map();for(const e of E.values())if(e.n===1){// Richtung wie im Dreieck: suche Orientierung
+    nb.set(e.p,(nb.get(e.p)||[]).concat(e.q));nb.set(e.q,(nb.get(e.q)||[]).concat(e.p))}
+  const start=nb.keys().next().value,loop=[start],seen=new Set([start]);let cur=start,prev=-1;
+  for(let g=0;g<nb.size+2;g++){const nx2=(nb.get(cur)||[]).find(v=>v!==prev&&!seen.has(v));if(nx2===undefined)break;loop.push(nx2);seen.add(nx2);prev=cur;cur=nx2}
+  const V=pos.slice(),F=top.slice(),n0=pos.length/3;
+  // Boden: Randpunkte auf z=0, dreiecksweise gefüllt
+  const bi=loop.map(k=>{V.push(pos[3*k],pos[3*k+1],0);return V.length/3-1});
+  let area=0;for(let k=0;k<loop.length;k++){const a=loop[k],b=loop[(k+1)%loop.length];area+=pos[3*a]*pos[3*b+1]-pos[3*b]*pos[3*a+1]}const ccw=area>0;
+  for(let k=0;k<loop.length;k++){const a=loop[k],b=loop[(k+1)%loop.length],A=bi[k],B=bi[(k+1)%loop.length];if(ccw)F.push(a,A,B,a,B,b);else F.push(a,B,A,a,b,B)}
+  const pts2=bi.map(k=>new THREE.Vector2(V[3*k],V[3*k+1]));const tris=THREE.ShapeUtils.triangulateShape(pts2,[]);tris.forEach(t=>{if(ccw)F.push(bi[t[0]],bi[t[2]],bi[t[1]]);else F.push(bi[t[0]],bi[t[1]],bi[t[2]])});
+  // Oberseite nach oben ausrichten (Gitter läuft gegen den Uhrzeigersinn in x/y → Normalen +z)
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setIndex(F);g.translate(-W/2,-Dd/2,0);g.computeVertexNormals();return {g,V,F}}
+// ---- 3D
+const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.shadowMap.enabled=true;R.toneMapping=THREE.ACESFilmicToneMapping;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xeceae6);{const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture}
+const cam=new THREE.PerspectiveCamera(34,1,1,20000);cam.up.set(0,0,1);cam.position.set(170,-260,230);const ctl=new OrbitControls(cam,cv);ctl.enableDamping=true;ctl.target.set(0,0,15);
+scene.add(new THREE.HemisphereLight(0xffffff,0xbbb4a8,.7));const dl=new THREE.DirectionalLight(0xffffff,1.6);dl.position.set(-200,-300,500);dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);Object.assign(dl.shadow.camera,{left:-300,right:300,top:300,bottom:-300});scene.add(dl);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.ShadowMaterial({opacity:.18}));ground.receiveShadow=true;scene.add(ground);
+const mat=new THREE.MeshPhysicalMaterial({color:0xf2f0ea,roughness:.55,clearcoat:.15,flatShading:true});let mesh=null,last=null;
+function zeigen(){last=bauen();if(mesh){scene.remove(mesh);mesh.geometry.dispose()}mesh=new THREE.Mesh(last.g,mat);mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh);mat.color.set('#'+P.fil);
+  $('stats').textContent=`${P.w} × ${P.d} × ${P.h} mm · ${P.items.length} Öffnungen · ${(last.F.length/3).toLocaleString('de-DE')} Dreiecke`;
+  try{window.pofDruck&&pofDruck($('druckInfo'),last.V,last.F,'normal')}catch(e){}}
+function resize(){const r=$('stage').getBoundingClientRect();R.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe($('stage'));addEventListener('resize',resize);resize();
+(function loop(){requestAnimationFrame(loop);ctl.update();R.render(scene,cam)})();
+mountKontext(THREE,{scene,cam,ctl,stage:$('stage'),hide:[ground],light:dl,mode:'stand',key:'desk',minView:200,size:()=>({w:P.w,d:P.d,h:P.h})});
+// ---- Panel
+function slider(par,id,lab,min,max,st,u,val,on){const d=document.createElement('div');d.className='slider';d.innerHTML=`<label>${lab}</label><input type="range" min="${min}" max="${max}" step="${st}" value="${val}"><span class="v">${val} ${u}</span>`;
+  const i=d.querySelector('input');i.oninput=()=>{d.querySelector('.v').textContent=(+i.value)+' '+u;on(+i.value)};par.appendChild(d)}
+let tB=0;const neu=()=>{clearTimeout(tB);tB=setTimeout(()=>{zeigen();save()},60);zeichne()};
+GP.forEach(([k,l,mi,ma,st,u])=>slider($('gpar'),k,l,mi,ma,st,u,P[k],v=>{P[k]=v;P.items.forEach(it=>{it.x=Math.min(P.w,it.x);it.y=Math.min(P.d,it.y)});neu()}));
+$('adds').innerHTML=Object.entries(TYP).map(([k,t])=>`<button data-t="${k}">${t.n}<small>${t.s}</small></button>`).join('');
+$('adds').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;if(k==='eigen'){$('eigen').click();return}const p={};for(const [q,v] of Object.entries(TYP[k].p))p[q]=v[0];
+  const it={id:Math.random().toString(36).slice(2,7),typ:k,x:P.w/2,y:P.d/2,rot:0,p};P.items.push(it);sel=it.id;zeigeSel();neu()};
+$('eigen').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const g=new STLLoader().parse(await f.arrayBuffer());g.computeBoundingBox();const b=g.boundingBox,w=Math.ceil(b.max.x-b.min.x),d=Math.ceil(b.max.y-b.min.y);
+  if(w>P.w||d>P.d){alert('Das Teil ist '+w+' × '+d+' mm groß – mach den Block größer.');}
+  const z=new Float32Array(w*d).fill(-1),pa=g.attributes.position;for(let t=0;t<pa.count;t+=3){const A=[0,1,2].map(k=>[pa.getX(t+k)-b.min.x,pa.getY(t+k)-b.min.y,pa.getZ(t+k)-b.min.z]);
+    const x0=Math.max(0,Math.floor(Math.min(A[0][0],A[1][0],A[2][0]))),x1=Math.min(w-1,Math.ceil(Math.max(A[0][0],A[1][0],A[2][0]))),y0=Math.max(0,Math.floor(Math.min(A[0][1],A[1][1],A[2][1]))),y1=Math.min(d-1,Math.ceil(Math.max(A[0][1],A[1][1],A[2][1])));
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const [p,q,r]=A,den=(q[1]-r[1])*(p[0]-r[0])+(r[0]-q[0])*(p[1]-r[1]);if(Math.abs(den)<1e-9)continue;const l1=((q[1]-r[1])*(x-r[0])+(r[0]-q[0])*(y-r[1]))/den,l2=((r[1]-p[1])*(x-r[0])+(p[0]-r[0])*(y-r[1]))/den,l3=1-l1-l2;
+      if(l1<-.02||l2<-.02||l3<-.02)continue;const zz=l1*p[2]+l2*q[2]+l3*r[2],k=y*w+x;if(z[k]<0||zz<z[k])z[k]=zz}}
+  const it={id:Math.random().toString(36).slice(2,7),typ:'eigen',x:P.w/2,y:P.d/2,rot:0,p:{t:.6,sp:1},name:f.name};EIG[it.id]={w,d,z};P.items.push(it);sel=it.id;zeigeSel();neu()};
+function zeigeSel(){const it=P.items.find(i=>i.id===sel);$('selbox').hidden=!it;if(!it)return;const T=TYP[it.typ];$('selT').textContent=T.n+(it.name?' · '+it.name:'');const sp=$('spar');sp.innerHTML='';
+  for(const [k,[v0,mi,ma,lab]] of Object.entries(T.p)){const st=ma<=1?.05:ma<=6?.1:1,u=ma<=1?'':'mm';slider(sp,k,lab,mi,ma,st,k==='n'?'':u,it.p[k]??v0,v=>{it.p[k]=v;neu()})}zeichne()}
+$('sRot').onclick=()=>{const it=P.items.find(i=>i.id===sel);if(it){it.rot=(it.rot+90)%360;neu()}};
+$('sDup').onclick=()=>{const it=P.items.find(i=>i.id===sel);if(!it)return;const c=JSON.parse(JSON.stringify(it));c.id=Math.random().toString(36).slice(2,7);c.x=Math.min(P.w-5,c.x+15);c.y=Math.min(P.d-5,c.y+15);if(EIG[it.id])EIG[c.id]=EIG[it.id];P.items.push(c);sel=c.id;zeigeSel();neu()};
+$('sDel').onclick=()=>{P.items=P.items.filter(i=>i.id!==sel);sel=null;zeigeSel();neu()};
+$('fil').innerHTML=FIL.map(([c,n])=>`<button data-c="${c}" title="${n}" style="background:#${c}" class="${c===P.fil?'on':''}"></button>`).join('');
+$('fil').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;P.fil=b.dataset.c;[...$('fil').children].forEach(x=>x.classList.toggle('on',x===b));mat.color.set('#'+P.fil);save()};
+// ---- 2D-Editor (Draufsicht)
+function form(it){const T=TYP[it.typ],p=it.p,sp=P.spiel;let s='';
+  if(T.k==='loch'||T.k==='schale')s=`<circle cx="0" cy="0" r="${p.d/2+sp}"/>`;
+  else if(T.k==='mulde')s=`<rect x="${-(p.l/2+p.d/2)}" y="${-p.d/2}" width="${p.l+p.d}" height="${p.d}" rx="${p.d/2}"/>`;
+  else if(T.k==='schlitz'){const pitch=Math.max(p.b+3,p.b*2.6),n=Math.round(p.n),L=(n-1)*pitch;for(let i=0;i<n;i++)s+=`<rect x="${-p.a/2}" y="${-L/2+i*pitch-p.b/2}" width="${p.a}" height="${p.b}"/>`}
+  else if(T.k==='eigen'){const g=grenze({...it,rot:0});s=`<rect x="${-g.a/2}" y="${-g.b/2}" width="${g.a}" height="${g.b}" rx="3" stroke-dasharray="3 2"/>`}
+  else s=`<rect x="${-p.a/2}" y="${-p.b/2}" width="${p.a}" height="${p.b}" rx="${Math.min(p.r,p.a/2,p.b/2)}"/>`;
+  return `<g class="it${it.id===sel?' sel':''}" data-id="${it.id}" transform="translate(${it.x} ${P.d-it.y}) rotate(${-it.rot})" fill="#2a2a2e" stroke="#777" stroke-width=".8">${s}</g>`}
+function zeichne(){const r=Math.min(P.r,P.w/2,P.d/2);$('ed').innerHTML=`<svg viewBox="-4 -4 ${P.w+8} ${P.d+8}"><rect x="0" y="0" width="${P.w}" height="${P.d}" rx="${r}" fill="#${P.fil}" opacity=".9"/>${P.items.map(form).join('')}</svg>`}
+let drag=null;
+$('ed').addEventListener('pointerdown',e=>{const g=e.target.closest('.it'),sv=$('ed').querySelector('svg');if(!sv)return;const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const m=pt.matrixTransform(sv.getScreenCTM().inverse());
+  if(!g){sel=null;zeigeSel();return}sel=g.dataset.id;const it=P.items.find(i=>i.id===sel);drag={it,dx:m.x-it.x,dy:(P.d-m.y)-it.y};$('ed').setPointerCapture(e.pointerId);zeigeSel()});
+$('ed').addEventListener('pointermove',e=>{if(!drag)return;const sv=$('ed').querySelector('svg');const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const m=pt.matrixTransform(sv.getScreenCTM().inverse());
+  drag.it.x=Math.round(Math.max(0,Math.min(P.w,m.x-drag.dx)));drag.it.y=Math.round(Math.max(0,Math.min(P.d,(P.d-m.y)-drag.dy)));zeichne();clearTimeout(tB);tB=setTimeout(()=>{zeigen();save()},120)});
+$('ed').addEventListener('pointerup',()=>{drag=null});
+// ---- Export
+$('expStl').onclick=()=>{if(!mesh)return;const d=new STLExporter().parse(mesh,{binary:true});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([d],{type:'model/stl'}));a.download=`pof_desk_${P.w}x${P.d}.stl`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+zeichne();zeigen();
+</script>
+<script src="../vollbild.js" data-stage="#stage" data-panel="#panel"></script>
+</body>
+</html>

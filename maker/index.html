@@ -35,6 +35,33 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
 #sMsg{color:var(--faint);font-size:12px;margin-top:var(--s1);min-height:16px}
 @media(max-width:560px){.pics{height:150px}h1{font-size:24px}}
 .pfh{color:var(--mute,#888);font-size:13px;margin:-4px 0 10px}.pfc .body{padding:14px}.pfc button{cursor:pointer;margin-top:8px}
+
+.zuletzt{display:grid;grid-template-columns:1.2fr 1fr;gap:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card);margin-top:var(--s3)}
+@media(max-width:620px){.zuletzt{grid-template-columns:1fr}}
+.zimg{background:#eceae6;min-height:220px}.zimg img{width:100%;height:100%;object-fit:cover;display:block;max-height:340px}
+.zbd{padding:20px;display:flex;flex-direction:column;gap:6px;justify-content:center}.zey{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}.zbd b{font-size:22px;letter-spacing:-.02em}.zbd small{color:var(--mute)}
+.zgo{align-self:flex-start;margin-top:10px;background:var(--ink);color:var(--bg);text-decoration:none;border-radius:99px;padding:10px 18px;font-weight:600;font-size:14px}
+.tools{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.tools::-webkit-scrollbar{display:none}
+.tool{flex:none;display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:99px;padding:5px 16px 5px 5px;color:var(--ink);text-decoration:none;background:transparent;transition:border-color .15s}
+.tool:hover{border-color:#444}.tool .ti{width:38px;height:38px;border-radius:50%;overflow:hidden;background:#eceae6;display:grid;place-items:center;color:#555;font-size:18px;flex:none}.tool .ti img{width:100%;height:100%;object-fit:cover}
+.tool .tn{font-size:14px;font-weight:500;white-space:nowrap}.tool .tn small{display:block;font-size:11px;color:var(--mute);font-weight:400}
+.rh span{color:var(--faint);text-transform:none;letter-spacing:0;margin-left:6px}
+.rfil{display:flex;gap:6px;flex-wrap:wrap;margin:-6px 0 12px}.rfil button{border:1px solid var(--line);background:none;color:var(--mute);border-radius:99px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer}.rfil button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.regal{perspective:1300px;perspective-origin:50% 30%;height:min(78vh,760px);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;border-radius:18px;background:radial-gradient(120% 80% at 50% 0%,#2a2724,#141312 70%);position:relative;-webkit-mask-image:linear-gradient(180deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(180deg,transparent,#000 6%,#000 94%,transparent)}
+.regal::-webkit-scrollbar{display:none}
+.rin{transform-style:preserve-3d;padding:40px 6% 60px;transition:transform .35s ease-out}
+.brett{position:relative;transform-style:preserve-3d;height:220px;margin-bottom:26px;display:flex;align-items:flex-end;justify-content:space-around;gap:10px;padding:0 4%;will-change:transform}
+.brett::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:16px;background:linear-gradient(180deg,#b88c5c,#8a6440);border-radius:2px;box-shadow:0 18px 26px -8px rgba(0,0,0,.7);transform:rotateX(55deg);transform-origin:50% 0}
+.brett::before{content:"";position:absolute;left:0;right:0;bottom:-16px;height:6px;background:#6f4f31}
+.obj{position:relative;flex:0 1 150px;height:96%;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;border:0;background:none;padding:0;transition:transform .25s}
+.obj:hover{transform:translateY(-6px) translateZ(20px)}
+.obj img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;box-shadow:0 14px 18px -10px rgba(0,0,0,.65);background:#eceae6}
+.obj i{position:absolute;left:50%;bottom:-36px;transform:translateX(-50%);font-style:normal;font-size:11.5px;color:#cfc8bc;white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis}
+.obj.wdh{opacity:.55}
+.rhint{color:var(--faint);font-size:13px;margin:10px 2px 0}
+.rsheet{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}.rsheet[hidden]{display:none}
+.rsp{background:#111;border:1px solid var(--line);border-radius:18px;overflow:hidden;width:min(560px,100%)}.rsp img{display:block;width:100%;max-height:60vh;object-fit:contain;background:#eceae6}
+.rsb{padding:16px}.rsb b{font-size:18px}.rsb small{display:block;color:var(--mute);margin-top:2px}.rsa{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.rsa button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:99px;padding:9px 15px;font:inherit;font-size:14px;cursor:pointer}.rsa .y{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 </style>
 <script src="../theme.js"></script>
 </head>
@@ -44,39 +71,22 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
   <h1>Maker Space <span class="badge" data-ver="maker">v3</span></h1>
   <p class="lead">Alles, was du selbst druckst und baust.</p>
 
-  <h2>Projekte</h2>
-  <div class="grid">
-    <a class="card" href="stapel.html">
-      <div class="pics"><img src="img/st-kerze.jpg" alt="Gestapelter Kerzenhalter"><img src="img/st-totem.jpg" alt="Totem"><img src="img/st-twist.jpg" alt="Twist-Säule"><img src="img/st-perlen.jpg" alt="Perlen-Säule"></div>
-      <div class="body"><b>Stapel-Studio <span class="badge" data-ver="stapel">v1</span></b>
-        <p>Bausteine stapeln: Kugel, Sechseck, Diamant, Twist, Perlen … jedes Teil in eigener Farbe, mit Pins gesteckt. Für Kerzen, Vasen, Totems, Lampen.</p>
-        <span class="tag new">neu</span></div>
-    </a>
-    <a class="card" href="klemmen.html" hidden>
-      <div class="pics"><img src="img/kl-stift.jpg" alt="Stift-Klemmen"><img src="img/kl-rohr.jpg" alt="Rohr-Klemme"></div>
-      <div class="body"><b>Klemmen <span class="badge" data-ver="klemmen">v1</span></b>
-        <p>Clips für Stifte, Kabel, Rohre, Besen. Größe einstellen, mehrere nebeneinander, zum Schrauben, Kleben oder für die Lochplatte.</p>
-        <span class="tag new">neu</span></div>
-    </a>
-    <a class="card" href="pinnwand.html">
-      <div class="pics"><img src="img/pinnwand.jpg" alt="Pinnwand mit Add-ons"></div>
-      <div class="body"><b>Pinnwand <span class="badge" data-ver="pinnwand">v2</span></b>
-        <p>12 Add-ons, von Becher bis SD-Karten. Jedes Teil in eigener Farbe, Pinnwände speichern und wieder laden. STLs und Bohrplan 1:1.</p>
-        <span class="tag new">neu · speichern</span></div>
-    </a>
-    <a class="card" href="vasen.html">
-      <div class="pics"><img src="img/va-rippe.jpg" alt=""><img src="img/va-kapsel.jpg" alt=""><img src="img/va-schuppe.jpg" alt=""><img src="img/va-stachel.jpg" alt=""></div>
-      <div class="body"><b>Vasen <span class="badge" data-ver="vase">v2</span></b>
-        <p>Fünf Formen, fünf Muster (neu: Stacheln), zwölf Farben. Realistische Vorschau, STL für den Vasenmodus auf A1 und X2D.</p>
-        <span class="tag new">neu · STL</span></div>
-    </a>
-    <a class="card" href="feuerzeug.html">
-      <div class="pics" id="fzPics"><div class="ph">Feuerzeug-Hüllen</div></div>
-      <div class="body"><b>Feuerzeug-Hüllen <span class="badge" data-ver="feuerzeug">v1</span></b>
-        <p>Hülle für Bic Maxi, Mini oder Clipper in den Mustern der Vasen. Spiel und Wand einstellbar, mit 3D-Vorschau.</p>
-        <span class="tag new">neu · STL</span></div>
-    </a>
+  <div class="zuletzt" id="zl" hidden><div class="zimg"><img id="zlImg" alt=""></div><div class="zbd"><span class="zey">Zuletzt gebaut</span><b id="zlT"></b><small id="zlS"></small><a class="zgo" id="zlGo" href="#">Weiterbauen →</a></div></div>
+
+  <h2>Werkzeuge</h2>
+  <div class="tools" id="tools">
+    <a class="tool" href="vasen.html" data-wz="vasen"><span class="ti"><img src="img/va-rippe.jpg" alt=""></span><span class="tn">Vasen<small data-ver="vase"></small></span></a>
+    <a class="tool" href="stapel.html" data-wz="stapel"><span class="ti"><img src="img/st-totem.jpg" alt=""></span><span class="tn">Stapel-Studio<small data-ver="stapel"></small></span></a>
+    <a class="tool" href="pinnwand.html" data-wz="pinnwand"><span class="ti"><img src="img/pinnwand.jpg" alt=""></span><span class="tn">Pinnwand<small>mit Klemmen</small></span></a>
+    <a class="tool" href="feuerzeug.html" data-wz="feuerzeug"><span class="ti"><img src="img/fz-rippe.jpg" alt="" onerror="this.remove()"></span><span class="tn">Feuerzeug-Hüllen<small data-ver="feuerzeug"></small></span></a>
+    <a class="tool" href="desk.html" data-wz="desk"><span class="ti ph">▦</span><span class="tn">Desk Organizer<small>neu</small></span></a>
   </div>
+
+  <h2 class="rh">Regal <span id="rgN"></span></h2>
+  <div class="rfil" id="rfil"></div>
+  <div class="regal" id="regal"><div class="rin" id="rin"></div></div>
+  <p class="rhint" id="rhint">Im Werkzeug auf „Ins Regal“ tippen – dann steht dein Entwurf hier. Bis dahin siehst du, was du zuletzt gebaut hast.</p>
+  <div class="rsheet" id="rs" hidden><div class="rsp"><img id="rsImg" alt=""><div class="rsb"><b id="rsT"></b><small id="rsS"></small><div class="rsa"><button id="rsGo" class="y">Weiterbauen</button><button id="rsDel">Aus dem Regal</button><button id="rsX">Schließen</button></div></div></div></div>
 
   <div id="pfW" hidden><h2>Von anderen zurückgeschickt</h2><p class="pfh">Leute, denen du einen Link geteilt hast, haben dir ihre Version geschickt.</p><div class="grid" id="pf"></div></div>
   <div id="drW" hidden><h2>Meine Drucke</h2>
@@ -90,12 +100,11 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
   </div>
 </div>
 <script src="../versions.js"></script>
+<script src="regal-ansicht.js"></script>
 <script>
 (function(){
   if(window.top!==window){var tp=document.querySelector('.top');if(tp)tp.style.display='none'}
   document.querySelectorAll('[data-ver]').forEach(function(e){var t=window.pofVer&&pofVer(e.dataset.ver);if(t)e.textContent=t});
-  var fz=document.getElementById('fzPics');var imgs=['fz-rippe','fz-kapsel','fz-schuppe'];
-  var ok=0;fz.innerHTML='';imgs.forEach(function(n){var i=new Image();i.alt='';i.src='img/'+n+'.jpg';i.onload=function(){ok++};i.onerror=function(){i.remove();if(!fz.children.length)fz.innerHTML='<div class="ph">Feuerzeug-Hüllen</div>'};fz.appendChild(i)});
   document.getElementById('sGo').onclick=async function(){var v=document.getElementById('sIn').value.trim(),m=document.getElementById('sMsg');if(!v)return;
     try{var P=window.parent;if(!P||P===window||!P.claude)throw 0;var db=await P.claude.use('db'),d=await db.doc('tasks/allgemein').get();if(!d.exists)throw 0;
       var nd=d.data(),items=(nd.items||[]).slice(),now=Date.now();
@@ -105,7 +114,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
   /* Meine Drucke: gerenderte Bilder deiner gedruckten Teile */
   (async function(){try{var P=window.parent;if(!P||P===window||!P.claude)return;var db=await P.claude.use('db');
     var esc=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
-    var PF={list:[]},SEITE={vasen:'vasen.html',stapel:'stapel.html',feuerzeug:'feuerzeug.html',pinnwand:'pinnwand.html'},KEY={vasen:'pofVase3',stapel:'pofStapel',feuerzeug:'pofFz',pinnwand:'pofPinnwandEntwurf'},NAME={vasen:'Vase',stapel:'Stapel',feuerzeug:'Feuerzeug-Hülle',pinnwand:'Pinnwand'};
+    var PF={list:[]},SEITE={vasen:'vasen.html',stapel:'stapel.html',feuerzeug:'feuerzeug.html',pinnwand:'pinnwand.html',desk:'desk.html',roboter:'../roboter/'},KEY={vasen:'pofVase3',stapel:'pofStapel',feuerzeug:'pofFz',pinnwand:'pofPinnwandEntwurf',desk:'pofDesk',roboter:'pofRobot'},NAME={vasen:'Vase',stapel:'Stapel',feuerzeug:'Feuerzeug-Hülle',pinnwand:'Pinnwand',desk:'Desk Organizer',roboter:'Roboter-Einstellung'};
     db.doc('maker/postfach').onSnapshot(function(d){PF=(d.exists&&d.data())||{list:[]};var L=PF.list||[];document.getElementById('pfW').hidden=!L.length;
       document.getElementById('pf').innerHTML=L.map(function(x){return '<div class="card pfc"><div class="body"><b>'+esc(NAME[x.werkzeug]||x.werkzeug)+' von '+esc(x.name)+(x.neu?' <span class="tag new">neu</span>':'')+'</b><p>'+new Date(x.at).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</p><button class="tag pfo" data-pf="'+esc(x.id)+'">Öffnen</button> <button class="tag pfx" data-pfx="'+esc(x.id)+'">Löschen</button></div></div>'}).join('')});
     document.getElementById('pf').addEventListener('click',async function(e){var o=e.target.closest('[data-pf]'),x=e.target.closest('[data-pfx]');var L=PF.list||[];

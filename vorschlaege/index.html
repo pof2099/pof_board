@@ -20,12 +20,14 @@ textarea{grid-column:1/-1;width:100%;margin-top:8px;background:#000;color:var(--
 .st{grid-column:1/-1;font-size:13px;color:var(--mute)}.st b{color:var(--ok);font-weight:500}.st b.n{color:var(--red)}
 .re{grid-column:1/-1;font-size:13px;color:var(--mute);border-left:2px solid #333;padding-left:10px;margin-top:4px}.re i{font-style:normal;color:var(--ink)}
 .empty{color:var(--mute);text-align:center;padding:40px 0}
+.mehr{margin-top:28px;border:1px dashed var(--line2,#333);border-radius:16px;padding:16px}.mehr p{margin:4px 0 10px;color:var(--mute);font-size:14px}.mr{display:flex;gap:8px}.mr input{flex:1;min-width:0;background:transparent;border:1px solid var(--line2,#333);border-radius:10px;padding:10px 12px;color:inherit;font:inherit;font-size:15px}.mr button{border:0;border-radius:10px;padding:0 16px;background:var(--ink,#eee);color:#111;font:inherit;font-weight:600;cursor:pointer}.mehr small{display:block;margin-top:8px;color:var(--mute)}
 </style><script src="../theme.js"></script>
 </head><body><div class="w">
 <h1>Vorschläge <small class="ver" data-ver="vor" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
 <p class="s">Ideen von Claude. ✓ ja · ✎ anders · ✕ nein. Antippen zeigt mehr.</p>
 <div class="fl" id="fl"><button data-f="neu" class="on">Offen</button><button data-f="ja">In Arbeit</button><button data-f="fertig">Fertig</button><button data-f="nein">Nein</button></div>
 <div id="list"></div>
+<div class="mehr"><b>Mehr Vorschläge</b><p>Claude legt nach jeder Arbeitsrunde neue dazu. Willst du sofort welche – oder zu einem Thema?</p><div class="mr"><input id="mT" placeholder="Thema (optional), z. B. Shop, Roboter …"><button id="mGo">Neue holen</button></div><small id="mS"></small></div>
 </div>
 <script src="../versions.js"></script>
 <script>
@@ -57,6 +59,9 @@ $('list').onclick=async function(e){var b=e.target.closest('[data-a]');if(!b)ret
   else{v.status=a}
   v.at=Date.now();draw();try{db&&await db.doc('claude/vorschlaege').set(D)}catch(err){}};
 draw();
+$('mGo').onclick=async function(){if(!db){$('mS').textContent='Nur in der pof-App.';return}var t=$('mT').value.trim();this.disabled=true;
+  try{var d=await db.doc('tasks/allgemein').get(),nd=d.data(),it=(nd.items||[]).slice();it.push({id:'vq'+Date.now().toString(36),type:'note',by:'pof',text:'[Vorschläge] Bitte jetzt mindestens 6 neue Vorschläge'+(t?' zum Thema: '+t:' quer durch alle Bereiche'),x:2400,y:400,w:280,h:140,ts:Date.now(),via:'vorschlaege'});
+    await db.doc('tasks/allgemein').set(Object.assign({},nd,{items:it}));$('mS').textContent='Angefragt – Claude legt sie hier ab, sobald er dran ist.';$('mT').value=''}catch(e){$('mS').textContent='Ging nicht, nochmal?'}this.disabled=false};
 (async function(){try{var P=window.parent;if(!P||P===window||!P.claude)throw 0;db=await P.claude.use('db');db.doc('claude/vorschlaege').onSnapshot(function(d){if(d.exists){D=d.data();draw()}})}catch(e){}})();
 })();
 </script></body></html>

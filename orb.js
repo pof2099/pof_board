@@ -11,7 +11,7 @@
   var SIZE = 46, M = 10;
 
   /* ---------- Aussehen ---------- */
-  var css = ''
+  var css = '#pofOrb.vbmode .in{animation:none}#pofOrb.vbmode::before{content:"";position:absolute;right:-2px;bottom:2px;width:12px;height:12px;border-radius:50%;background:#d2462f;box-shadow:0 0 0 2px #fff}'
     + '#pofOrb{position:fixed;z-index:2400;left:0;top:0;width:' + SIZE + 'px;height:' + SIZE + 'px;border:0;padding:0;background:none;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;color:#151515;'
     + 'transition:left .32s cubic-bezier(.2,.8,.2,1),top .32s cubic-bezier(.2,.8,.2,1),opacity .2s,transform .2s;will-change:left,top}'
     + '#pofOrb .in{position:absolute;inset:0;display:grid;place-items:center;filter:drop-shadow(0 0 1.2px rgba(255,255,255,.95)) drop-shadow(0 0 1.2px rgba(255,255,255,.95)) drop-shadow(0 5px 7px rgba(0,0,0,.28))}'
@@ -199,7 +199,16 @@
   }
   function closePanel(still) { if (!offen) return; stopRec(); offen = false; P.classList.remove('on'); orb.classList.add('idle'); if (!still) haptic('light'); }
   function gast() { return B.classList.contains('guest'); }
-  function toggle() { if (gast()) { window.pofSuche && window.pofSuche(); return; } offen ? closePanel() : openPanel(); }
+  /* Vollbild in einer Unterseite: das pof-Logo ist dann der Einstellungen-Knopf; lang drücken = sprechen */
+  var vbQuelle = null;
+  addEventListener('message', function (e) { var d = e.data || {}; if (typeof d.pofVollbild !== 'boolean') return; vbQuelle = d.pofVollbild ? e.source : null; orb.classList.toggle('vbmode', !!vbQuelle);
+    if (vbQuelle && !RM) { orb.animate([{ transform: 'scale(.2) rotate(-30deg)', opacity: 0 }, { transform: 'scale(1.25)', opacity: 1, offset: .7 }, { transform: 'scale(1)' }], { duration: 650, easing: 'cubic-bezier(.3,1.3,.4,1)' }); } });
+  var langT = 0, lang = false;
+  orb.addEventListener('pointerdown', function () { lang = false; clearTimeout(langT); if (vbQuelle) langT = setTimeout(function () { lang = true; haptic('medium'); openPanel(); }, 550); });
+  orb.addEventListener('pointerup', function () { clearTimeout(langT); });orb.addEventListener('pointermove', function (e) { if (drag && drag.moved) clearTimeout(langT); });
+  function toggle() { if (gast()) { window.pofSuche && window.pofSuche(); return; }
+    if (vbQuelle && !offen) { if (lang) return; try { vbQuelle.postMessage({ pofEinst: 1 }, '*'); haptic('light'); } catch (e) { vbQuelle = null; } return; }
+    offen ? closePanel() : openPanel(); }
   P.querySelector('.x').onclick = function () { closePanel(); };
   ta.addEventListener('input', function () { sendB.disabled = !ta.value.trim(); grow(); });
   ta.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanel(); if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) sendB.click(); });
@@ -238,6 +247,7 @@
   function sichtbar() {
     var login = D.getElementById('login'), su = D.getElementById('suche'), pp = D.getElementById('pp');
     var weg = (login && !login.hidden) || (su && !su.hidden) || (pp && pp.classList.contains('on')) || B.classList.contains('chat') || B.classList.contains('vorschau') || !window.pofOrbApi;
+    var wv = D.getElementById('wov'); if (vbQuelle && !(wv && wv.classList.contains('on'))) { vbQuelle = null; orb.classList.remove('vbmode'); }
     orb.classList.toggle('hide', !!weg);
     orb.setAttribute('aria-label', gast() ? 'Suchen' : 'Mit Claude sprechen');
     if (weg && offen) closePanel(true);

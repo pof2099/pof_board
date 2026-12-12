@@ -150,3 +150,12 @@ Geteilte Werkzeuge haben für Gäste „An pof senden“ → landet in docs 'mak
 - **Modellbau-Vorschau**: Daten liegen in `modellbau/daten/` (modell1000.json+.bin, blaetter.json, Pappen-SVGs, rhino_ansicht.jpg). Nach jedem neuen Modell aus Rhino neu exportieren (Mac: Desktop/Claude/1_Architektur/Rhino_OHLF/daten/web_vorschau) und ins Repo kopieren. Dateien, die pof hochlädt, stehen in `modell/eingang` (name, typ, b64 ≤ 2 MB oder bild-id) plus Notiz auf #7.
 - **To-dos mit Datum**: Einträge in `todo/liste` mit `bis` (ms) und `push_vorher` (Tage): in der Routine prüfen und `push_vorher` Tage vorher eine Push-Nachricht schicken (einmal, dann `gepusht:true`).
 - **Zitate**: Texte zu Markierungen stehen in `bib/zitate` {t:{key:text}}.
+
+## Arbeitsweise (12-12, Nacht) – gilt für jeden Lauf
+- **Jeder Lauf endet mit mindestens 3 neuen Vorschlägen** in `claude/vorschlaege` (status 'neu'), quer durch die Bereiche, die pof wirklich nutzt (`claude/nutzung` zeigt Klicks je Bereich). Nie weniger als 8 offene.
+- Notiz „[Vorschläge] Bitte jetzt …“ auf #7 = sofort mindestens 6 neue zum genannten Thema.
+- Mindestens 1 Frage pro Lauf, wie sich ein Projekt weiterentwickeln soll (Frage mit `opts`), wenn keine offen ist.
+- Was pof nie benutzt (Nutzung 0 nach 7 Tagen), als Vorschlag „ausblenden?“ anbieten, nicht einfach löschen.
+- **Maker Space**: `maker/regal` {list:[{id,wz,name,bild(asset),daten,ts}]} = gespeicherte Entwürfe; `maker/letzte` {wz:{bild,ts,daten}} = zuletzt gebaut. Neue Werkzeuge in `regal.js`/`teilen.js` KEYS und RPC `maker_senden` eintragen.
+- **Vollbild**: 3D-Seiten binden `../vollbild.js` mit data-stage/data-panel ein; im Vollbild ist das pof-Logo der Einstellungen-Knopf (lang drücken = sprechen).
+- **Darstellung**: `mountDarstellung` aus maker/kontext.js (Farbe, Arctic, Technisch, S/W) für jede neue 3D-Ansicht nutzen.

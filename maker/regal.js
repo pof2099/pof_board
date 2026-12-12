@@ -1,0 +1,54 @@
+/* Regal: jedes Maker-Werkzeug merkt sich, was du zuletzt gebaut hast (Bild + Entwurf), und mit „Ins Regal“
+   legst du einen Entwurf dauerhaft in deine Sammlung. Die Maker-Space-Übersicht zeigt beides.
+   Muss VOR dem Werkzeug-Code geladen werden (damit das 3D-Bild abfotografiert werden kann). */
+(function () {
+  var KEYS = { 'vasen.html': ['vasen', 'pofVase3', 'Vase'], 'stapel.html': ['stapel', 'pofStapel', 'Stapel'], 'feuerzeug.html': ['feuerzeug', 'pofFz', 'Feuerzeug-Hülle'], 'pinnwand.html': ['pinnwand', 'pofPinnwandEntwurf', 'Pinnwand'], 'desk.html': ['desk', 'pofDesk', 'Desk Organizer'] };
+  var page = (location.pathname.split('/').pop() || '').toLowerCase(), K = KEYS[page];
+  if (!K) return;
+  // 3D-Bild behalten, damit es sich abfotografieren lässt
+  var gc = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (t, o) { if (/webgl/.test(t)) { o = Object.assign({}, o || {}, { preserveDrawingBuffer: true }); } return gc.call(this, t, o); };
+  var P = null; try { if (window.parent !== window && window.parent.claude) P = window.parent; } catch (e) {}
+  function foto(w) {
+    var c = document.querySelector('#stage canvas') || document.querySelector('canvas'); if (!c || !c.width) return null;
+    w = w || 480; var h = Math.round(w * c.height / c.width), k = document.createElement('canvas'); k.width = w; k.height = h;
+    try { k.getContext('2d').drawImage(c, 0, 0, w, h); return k; } catch (e) { return null; }
+  }
+  function stand() { try { return localStorage.getItem(K[1]); } catch (e) { return null; } }
+  async function hoch(k) { if (!P) return null; try { var b = await new Promise(function (r) { k.toBlob(r, 'image/jpeg', .84); }); var a = await P.claude.use('assets'); var r = await a.upload(new File([b], 'regal.jpg', { type: 'image/jpeg' })); return r && r.id; } catch (e) { return null; } }
+  // Zuletzt gebaut: beim Verlassen und alle 30 s, wenn sich etwas geändert hat
+  var letzterStand = null, letzteZeit = 0;
+  async function merkLetzte(sofort) {
+    var s = stand(); if (!s || s === letzterStand) return; var k = foto(360); if (!k) return;
+    letzterStand = s; var L = {}; try { L = JSON.parse(localStorage.getItem('pofMakerLetzte') || '{}'); } catch (e) {}
+    L[K[0]] = { bild: k.toDataURL('image/jpeg', .78), ts: Date.now() }; try { localStorage.setItem('pofMakerLetzte', JSON.stringify(L)); } catch (e) {}
+    if (P && (sofort || Date.now() - letzteZeit > 120000)) { letzteZeit = Date.now(); var id = await hoch(k);
+      if (id) try { var db = await P.claude.use('db'), d = await db.doc('maker/letzte').get(), D = d.exists ? d.data() : {}; D[K[0]] = { bild: id, ts: Date.now(), daten: s.length < 20000 ? s : null }; await db.doc('maker/letzte').set(D); } catch (e) {} }
+  }
+  addEventListener('pagehide', function () { merkLetzte(true); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) merkLetzte(true); });
+  setInterval(function () { merkLetzte(false); }, 30000);
+  setTimeout(function () { letzterStand = null; merkLetzte(false); }, 6000);
+  // Ins Regal
+  function knopf() {
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'pofRegalB'; b.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h16M4 12h16M4 4h16M7 4v16M17 4v16"/></svg><span>Ins Regal</span>';
+    var st = document.createElement('style'); st.textContent = '#pofRegalB{display:inline-flex;align-items:center;gap:5px;vertical-align:middle;margin-left:8px;height:26px;padding:0 10px;font:500 12px -apple-system,system-ui,sans-serif;background:transparent;color:inherit;border:1px solid rgba(128,128,128,.4);border-radius:99px;cursor:pointer}#pofRegalB.ok{background:#3fd68a;color:#022;border-color:#3fd68a}';
+    document.head.appendChild(st);
+    var h = document.querySelector('#panel h1, aside h1, h1'); if (h) h.appendChild(b); else return;
+    b.onclick = async function () {
+      var s = stand(), k = foto(520); if (!s || !k) { b.lastChild.textContent = 'Noch nichts gebaut'; return; }
+      var name = prompt('Name für dein Regal:', K[2] + ' ' + new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })); if (name === null) return;
+      b.disabled = true; b.lastChild.textContent = 'Lege ins Regal …';
+      var e = { id: 'r' + Date.now().toString(36), wz: K[0], name: name.slice(0, 60), ts: Date.now(), daten: s.length < 20000 ? s : null };
+      var R = []; try { R = JSON.parse(localStorage.getItem('pofRegal') || '[]'); } catch (x) {}
+      var id = await hoch(k); if (id) e.bild = id; else e.bildUrl = k.toDataURL('image/jpeg', .8);
+      R.unshift(Object.assign({}, e)); try { localStorage.setItem('pofRegal', JSON.stringify(R.slice(0, 40))); } catch (x) { R.forEach(function (r, i) { if (i > 8) delete r.bildUrl; }); try { localStorage.setItem('pofRegal', JSON.stringify(R.slice(0, 40))); } catch (y) {} }
+      if (P) try { var db = await P.claude.use('db'), d = await db.doc('maker/regal').get(), L = (d.exists && d.data().list) || []; delete e.bildUrl; L.unshift(e); await db.doc('maker/regal').set({ list: L.slice(0, 120), ts: Date.now() }); } catch (x) {}
+      b.disabled = false; b.classList.add('ok'); b.lastChild.textContent = 'Im Regal'; setTimeout(function () { b.classList.remove('ok'); b.lastChild.textContent = 'Ins Regal'; }, 2200);
+    };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', knopf); else knopf();
+  // Aus dem Regal öffnen: #r=<id> lädt den Entwurf
+  var m = location.hash.match(/[#&]r=([A-Za-z0-9]+)/);
+  if (m) { try { var R = JSON.parse(localStorage.getItem('pofRegal') || '[]'), x = R.find(function (r) { return r.id === m[1]; }); if (x && x.daten) localStorage.setItem(K[1], x.daten); } catch (e) {} try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+})();

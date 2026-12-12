@@ -22,7 +22,7 @@ code{background:#1a1a1a;padding:2px 6px;border-radius:6px;font-size:13px}.n{font
 #view{height:min(46vh,440px)}
 @media(max-width:700px){#viewC{position:sticky;top:max(6px,env(safe-area-inset-top));z-index:4;box-shadow:0 16px 40px rgba(0,0,0,.7)}#view{height:30vh}#viewC #liveI,#viewC .st .dot{display:none}#viewC>div:last-child{padding:8px 12px!important}#viewC .st b{font-size:14px}#viewC #prog{margin-top:6px!important}#viewC .row{margin-top:6px}#viewC .btn{padding:8px 14px}}
 .umg{display:flex;gap:6px;padding:8px 10px;border-top:1px solid var(--line);overflow-x:auto;scrollbar-width:none}.umg::-webkit-scrollbar{display:none}
-.umg button{flex:none;border:1px solid var(--line2);background:none;color:var(--mute);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}.umg button.on{background:#ededed;color:#000;border-color:#ededed}.umg .sep{width:1px;background:var(--line2);flex:none;margin:2px 4px}
+.umg button{flex:none;border:1px solid var(--line2);background:none;color:var(--mute);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}.umg button.on{background:#ededed;color:#000;border-color:#ededed}.umgd{border-top:0;padding-top:0}.umg .kx-l{color:var(--mute);font-size:12px;align-self:center;flex:none;padding:0 2px}.umg .sep{width:1px;background:var(--line2);flex:none;margin:2px 4px}
 .nodes{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 8px;scrollbar-width:none}.nodes::-webkit-scrollbar{display:none}
 .node{flex:none;scroll-snap-align:start;width:168px;border:1px solid var(--line2);border-radius:14px;background:#0d0d0d;padding:10px 12px;cursor:pointer;position:relative;text-align:left;color:var(--ink);font:inherit}
 .node b{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600}.node b i{width:9px;height:9px;border-radius:3px;flex:none}
@@ -31,12 +31,15 @@ code{background:#1a1a1a;padding:2px 6px;border-radius:6px;font-size:13px}.n{font
 .flash{animation:fl 1.2s}@keyframes fl{0%,40%{box-shadow:0 0 0 2px #ededed}100%{box-shadow:0 0 0 0 transparent}}
 .hist ol{list-style:none;margin:0;padding:0;max-height:220px;overflow:auto}.hist li{display:flex;gap:10px;align-items:baseline;padding:8px 6px;border-radius:9px;cursor:pointer;font-size:14px}.hist li small{color:var(--mute);font-size:12px;flex:none;width:44px}
 .hist li:hover{background:#151515}.hist li.cur{background:#1c1c1c}.hist li.cur::after{content:"jetzt";margin-left:auto;color:var(--mute);font-size:11px}.hist li.fut{opacity:.45}
-</style></head><body><div class="w">
-<h1>Roboter <small class="ver" data-ver="robot"></small></h1><p class="s">Oben siehst du, was der Roboter macht. Darunter: was gedruckt wird (Vase oder STL), Einstellungen, Verbindung. Quelle: dein Skript Robot_Script_reworked (UR, Ton-Extruder).</p>
+</style><script>/* Geteilte Roboter-Einstellung übernehmen (#s=...) – vor allem anderen */
+(function(){var m=location.hash.match(/[#&]s=([A-Za-z0-9_-]+)/);if(!m)return;try{var t=m[1].replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';var d=JSON.parse(decodeURIComponent(escape(atob(t))));
+ if(d.robot)localStorage.setItem('pofRobot',JSON.stringify(d.robot));if(d.z)localStorage.setItem('pofRobotVerlauf',JSON.stringify({l:[{t:'Geteilt',z:d.z,ts:Date.now()}],i:0}));window.__pofGeteilt=1}catch(e){}try{history.replaceState(null,'',location.pathname)}catch(e){}})();</script>
+</head><body><div class="w">
+<h1>Roboter <small class="ver" data-ver="robot"></small> <button type="button" id="rTeilen" class="tb">Teilen</button></h1><p class="s">Oben siehst du, was der Roboter macht. Darunter: was gedruckt wird (Vase oder STL), Einstellungen, Verbindung. Quelle: dein Skript Robot_Script_reworked (UR, Ton-Extruder).</p>
 
 <div class="sec">Was der Roboter macht</div>
 <div class="card" id="viewC" style="padding:0;overflow:hidden"><div id="view" style="touch-action:none"></div>
-<div class="umg" id="umg"></div>
+<div class="umg" id="umg"></div><div class="umg umgd" id="umgD"></div>
 <div style="padding:12px 16px"><div class="st"><span class="dot ok" style="background:#d2462f;box-shadow:none"></span><div><b id="mode">Bereit</b> <span id="estR" style="color:var(--mute);font-size:13px;font-weight:400"></span><small id="liveI">Lade eine STL-Datei. Läuft die Bridge und ist der Roboter verbunden, siehst du hier live, wo die Düse gerade ist (grüne Spur).</small></div></div>
 <input type="range" id="prog" min="0" max="100" step="0.1" value="0" style="margin-top:12px">
 <div class="row"><button class="btn" id="playB" disabled>Abspielen</button><label style="margin:0;flex:1">Tempo <span class="val" id="vSpeed">8×</span><input type="range" id="speed" min="1" max="80" value="8"></label></div></div></div>
@@ -77,6 +80,7 @@ code{background:#1a1a1a;padding:2px 6px;border-radius:6px;font-size:13px}.n{font
 <div style="margin-top:12px"><label>Geschwindigkeit <span class="val" id="vSp"></span></label><input type="range" id="sp" min="5" max="120" step="5" value="40"></div>
 <div style="margin-top:12px"><label>Düsenhöhe über Druckfläche <span class="val" id="vNh"></span></label><input type="range" id="nh" min="0" max="15" step="0.5" value="5"></div>
 <div style="margin-top:12px"><label>Höhe Druckbrett <span class="val" id="vBh"></span></label><input type="range" id="bh" min="0" max="60" step="1" value="0"></div>
+<div style="margin-top:12px"><label>Größe Druckbrett <span class="val" id="vBg"></span></label><input type="range" id="bg" min="200" max="600" step="10" value="300"></div>
 <div class="grid" style="margin-top:12px"><div><label>Teil Nr. (bei Druck ab 1800 Punkten)</label><input id="part" type="number" min="1" value="1"></div><div><label>Druck drehen (Grad)</label><input id="rot" type="number" step="5" value="0"></div></div>
 <div class="row"><button class="btn g" id="cp">Werte kopieren</button><button class="btn g" id="rs">Zurücksetzen</button></div>
 <div class="n" style="margin-top:12px">Die Werte bleiben auf diesem Gerät gespeichert. Das Standard-Düsenmaß von 5 mm bitte nur mit Grund ändern.</div></div>
@@ -105,17 +109,27 @@ code{background:#1a1a1a;padding:2px 6px;border-radius:6px;font-size:13px}.n{font
 <details><summary>Keine Ausgabe trotz Luft und voller Kartusche</summary><p>Luftblase im Ton. Luft aus, Kartusche aufschrauben, zwei volle Umdrehungen aufschrauben, Luft leicht an, wieder festschrauben. Oder Tonröhre entnehmen und Luftanteile entfernen.</p></details>
 <details><summary>Kartusche steckt im Tonschneider</summary><p>Drehen und ziehen. Geht es nicht, Motor des Extruders zurücklaufen lassen und dabei drehen und ziehen.</p></details>
 
+<script>(function(){
+const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function stand(){let r={},z=null;try{r=JSON.parse(localStorage.getItem('pofRobot')||'{}');const H=JSON.parse(localStorage.getItem('pofRobotVerlauf')||'null');if(H&&H.l[H.i])z=H.l[H.i].z}catch(e){}return{robot:r,z}}
+document.getElementById('rTeilen').onclick=async function(){const url=location.origin+location.pathname+'#s='+b64e(JSON.stringify(stand()));let ok=false;
+  if(navigator.share){try{await navigator.share({title:'pof Roboter',text:'Mein Tondruck-Setup (Form, Schicht, Luftdruck, Roboter):',url});ok=true}catch(e){if(e&&e.name==='AbortError')return}}
+  if(!ok){try{await navigator.clipboard.writeText(url);ok=true}catch(e){}}this.textContent=ok?'Link kopiert':'Teilen';setTimeout(()=>this.textContent='Teilen',1800)};
+if(window.parent===window){const s=document.createElement('button');s.id='rSend';s.textContent='An pof senden';document.body.appendChild(s);
+  s.onclick=async()=>{const n=prompt('Dein Name:','');if(n===null)return;s.disabled=true;s.textContent='Sende …';
+    try{const r=await fetch('https://bvsjsqdebwnfdqietxbd.supabase.co/rest/v1/rpc/maker_senden',{method:'POST',headers:{apikey:'sb_publishable_Ni3cuJH-V8UmzQKZoGkfFw_9uvDAm-L','content-type':'application/json'},body:JSON.stringify({werkzeug:'roboter',name:n,daten:stand()})});const j=await r.json();s.textContent=j.ok?'Gesendet ✓':'Ging nicht'}catch(e){s.textContent='Ging nicht'}}}
+})();</script>
 <p class="n">Diese Seite steuert den Roboter nicht. Der Status kommt von <code>robot_bridge.py</code> (nur lesen, sendet nichts) auf deinem Mac: <code>python3 robot_bridge.py</code>. Ohne Bridge siehst du hier „Bridge aus“.</p>
 </div><script>
 const $=i=>document.getElementById(i);
-const K='pofRobot',D={sys:'ITE-UR5',ip:'192.168.1.201',tool:'ClayExtruder',mot:'Linear',lh:5,sp:40,nh:5,bh:0,part:1,rot:0};
+const K='pofRobot',D={sys:'ITE-UR5',ip:'192.168.1.201',tool:'ClayExtruder',mot:'Linear',lh:5,sp:40,nh:5,bh:0,bg:300,part:1,rot:0};
 let S=Object.assign({},D);try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
-const F=['sys','ip','tool','mot','lh','sp','nh','bh','part','rot'],U={lh:'mm',sp:'mm/s',nh:'mm',bh:'mm'};
+const F=['sys','ip','tool','mot','lh','sp','nh','bh','bg','part','rot'],U={lh:'mm',sp:'mm/s',nh:'mm',bh:'mm',bg:'mm'};
 function paint(){for(const k of F){const el=$(k);if(el.value!=S[k])el.value=S[k]}
  for(const k in U){$('v'+k[0].toUpperCase()+k.slice(1)).textContent=S[k]+' '+U[k]}
  $('ipw').hidden=S.ip!=='192.168.1.200'}
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}paint()}
-for(const k of F){$(k).addEventListener('input',()=>{S[k]=(['lh','sp','nh','bh','part','rot'].includes(k))?Number($(k).value):$(k).value;save()})}
+for(const k of F){$(k).addEventListener('input',()=>{S[k]=(['lh','sp','nh','bh','bg','part','rot'].includes(k))?Number($(k).value):$(k).value;save()})}
 $('rs').onclick=()=>{S=Object.assign({},D);save()};
 $('cp').onclick=async()=>{const t=JSON.stringify(S,null,1);try{await navigator.clipboard.writeText(t);$('cp').textContent='Kopiert'}catch(e){$('cp').textContent='Nicht möglich'}setTimeout(()=>$('cp').textContent='Werte kopieren',1500)};
 function chk(){const all=[...document.querySelectorAll('#chk input')].every(c=>c.checked);$('sendN').textContent=all?'Checkliste vollständig. Senden ist noch nicht freigeschaltet.':'Gesperrt: erst Checkliste abhaken. Senden ist noch nicht freigeschaltet.'}
@@ -137,4 +151,5 @@ $('re').onclick=()=>{miss=0;check()};paint();chk();check();setInterval(()=>{if(d
 $('stS').title='Prüft wieder, wenn du auf Neu prüfen tippst';
 </script><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script><script type="module" src="slicer.js"></script><script src="../versions.js"></script><script>document.querySelectorAll("[data-ver]").forEach(function(e){e.textContent=window.pofVer?pofVer(e.dataset.ver):""});</script>
 <style>h1 .ver{font-size:11px;font-weight:400;color:#67635c;border:1px solid #2a2a2e;border-radius:20px;padding:1px 8px;margin-left:8px;vertical-align:middle;letter-spacing:.02em}</style>
+<script src="../vollbild.js" data-stage="#viewC" data-panel=".w" data-pos="oben"></script>
 </body></html>

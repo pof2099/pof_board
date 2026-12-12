@@ -2,7 +2,7 @@
    Wer den Link öffnet, landet direkt in diesem Werkzeug (ohne Anmeldung, ohne Chat oder Board)
    und kann den Entwurf weiterbearbeiten. Muss VOR dem Werkzeug-Code geladen werden. */
 (function () {
-  var KEYS = { 'vasen.html': 'pofVase3', 'stapel.html': 'pofStapel', 'feuerzeug.html': 'pofFz', 'pinnwand.html': 'pofPinnwandEntwurf' };
+  var KEYS = { 'vasen.html': 'pofVase3', 'stapel.html': 'pofStapel', 'feuerzeug.html': 'pofFz', 'pinnwand.html': 'pofPinnwandEntwurf', 'desk.html': 'pofDesk' };
   var page = (location.pathname.split('/').pop() || '').toLowerCase();
   var KEY = KEYS[page];
   if (!KEY) return;
@@ -47,7 +47,7 @@
   // 3) Gäste (Link von außen): eigene Version an pof zurückschicken
   function zurueck() {
     if (!gast) return;
-    var WZ = { 'vasen.html': 'vasen', 'stapel.html': 'stapel', 'feuerzeug.html': 'feuerzeug', 'pinnwand.html': 'pinnwand' }[page];
+    var WZ = { 'vasen.html': 'vasen', 'stapel.html': 'stapel', 'feuerzeug.html': 'feuerzeug', 'pinnwand.html': 'pinnwand', 'desk.html': 'desk' }[page];
     var s = document.createElement('button'); s.type = 'button'; s.id = 'pofSenden'; s.textContent = 'An pof senden';
     var st = document.createElement('style'); st.textContent = '#pofSenden{position:fixed;z-index:60;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));height:38px;padding:0 16px;border-radius:99px;border:0;background:#d2462f;color:#fff;font:600 14px -apple-system,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer}';
     document.head.appendChild(st); document.body.appendChild(s);

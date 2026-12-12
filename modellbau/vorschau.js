@@ -5,6 +5,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {STLLoader} from 'three/addons/loaders/STLLoader.js';
 import {OBJLoader} from 'three/addons/loaders/OBJLoader.js';
+import {mountDarstellung} from '../maker/kontext.js';
 const $=i=>document.getElementById(i);
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const box=$('v3');
@@ -22,6 +23,7 @@ Object.assign(sun.shadow.camera,{left:-900,right:900,top:900,bottom:-900,near:10
 // Tisch
 const tisch=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000),new THREE.MeshStandardMaterial({color:0x1a1a1a,roughness:.9}));tisch.receiveShadow=true;tisch.position.z=-.5;scene.add(tisch);
 const modell=new THREE.Group();scene.add(modell);
+if(R)mountDarstellung(THREE,{scene,stage:box,bar:$('v3d'),key:'modellbau'});
 const ART={grund:{n:'Grundplatte',c:0xd9c09a,r:.85},pappe:{n:'Gelände',c:0xc8a57a,r:.9},strasse:{n:'Straßen',c:0x2a2826,r:.8},haus:{n:'Häuser',c:0xf2f0ea,r:.6},baum:{n:'Bäume',c:0x5d8a4e,r:.9},eigen:{n:'Deine Datei',c:0xd2462f,r:.5}};
 const LAY={};let MID=new THREE.Vector3(),SZ=new THREE.Vector3(456,466,30);
 let sichtbar={};try{sichtbar=JSON.parse(localStorage.getItem('pofMbLay')||'{}')}catch(e){}

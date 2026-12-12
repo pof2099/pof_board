@@ -18,9 +18,12 @@ export function mountKontext(THREE,o){
   const bar=document.createElement('div');bar.className='kx-bar';
   bar.innerHTML='<span class="kx-l">Umgebung</span>'+Object.entries(S).map(([k,v])=>`<button data-k="${k}" title="${v.t}">${v.n}</button>`).join('');
   o.stage.appendChild(bar);
+  const dbar=document.createElement('div');dbar.className='kx-bar kx-d';o.stage.appendChild(dbar);mountDarstellung(THREE,{scene:o.scene,stage:o.stage,bar:dbar,key:o.key||o.mode});
+  const lage=()=>{if(matchMedia('(max-width:760px)').matches){dbar.style.top='';return}dbar.style.top=(bar.offsetTop+bar.offsetHeight+6)+'px'};setTimeout(lage,50);addEventListener('resize',lage);new ResizeObserver(lage).observe(bar);
   if(!document.getElementById('kxCss')){const st=document.createElement('style');st.id='kxCss';st.textContent=`
 .kx-bar{position:absolute;right:12px;top:12px;z-index:6;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:min(560px,70%);background:rgba(255,255,255,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(0,0,0,.08);border-radius:14px;padding:5px;font:12.5px/1 system-ui,-apple-system,sans-serif}
 .kx-bar .kx-l{color:#777;padding:7px 6px 7px 8px}
+.kx-bar.kx-d{top:58px}@media(max-width:760px){.kx-bar.kx-d{top:auto;bottom:92px}}
 .kx-bar button{border:0;background:none;color:#333;border-radius:9px;padding:7px 10px;cursor:pointer;font:inherit}
 .kx-bar button.on{background:#111;color:#fff}
 @media(max-width:760px){.kx-bar{top:auto;bottom:44px;right:8px;left:8px;max-width:none;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.kx-bar::-webkit-scrollbar{display:none}.kx-bar button{flex:none}}
@@ -113,3 +116,30 @@ const WAND={
 };
 function wallY(T,z,c){const w=new T.THREE.Mesh(new T.THREE.PlaneGeometry(8000,6000),T.mat(c,1));w.position.set(0,0,z-.5);w.receiveShadow=true;T.grp.add(w)}
 function floorY(T,y,c){const f=new T.THREE.Mesh(new T.THREE.PlaneGeometry(8000,6000),T.mat(c,.9));f.rotation.x=-Math.PI/2;f.position.set(0,y,2000);f.receiveShadow=true;T.grp.add(f)}
+
+/* ---------- Darstellung: Farbe, Arctic (alles weiß), Technisch (weiß mit schwarzen Kanten, wie Rhino „Technisch“), S/W ---------- */
+export function mountDarstellung(THREE,o){
+  const D={farbe:'Farbe',arctic:'Arctic',technisch:'Technisch',sw:'S/W'};const key='pofDarst_'+(o.key||'x');
+  let cur='farbe';try{cur=localStorage.getItem(key)||'farbe'}catch(e){}if(!D[cur])cur='farbe';
+  const W=new THREE.MeshStandardMaterial({color:0xf6f5f2,roughness:.92,metalness:0});
+  const T=new THREE.MeshBasicMaterial({color:0xffffff,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+  const LM=new THREE.LineBasicMaterial({color:0x111111});
+  const bg0=o.scene.background&&o.scene.background.isColor?o.scene.background.clone():null;let bgSaved=null;
+  o.bar.innerHTML='<span class="kx-l">Darstellung</span>'+Object.entries(D).map(([k,n])=>`<button data-d="${k}">${n}</button>`).join('');
+  const canvas=()=>o.stage.querySelector('canvas');
+  function tick(){const M=cur==='arctic'?W:cur==='technisch'?T:null;
+    o.scene.traverse(m=>{if(m.isLineSegments&&m.userData._kante)return;
+      if(!m.isMesh)return;if(m.userData._dmOrig===undefined&&M){if(m.material===W||m.material===T)return;m.userData._dmOrig=m.material;m.material=M}
+      else if(m.userData._dmOrig!==undefined){if(!M){m.material=m.userData._dmOrig;delete m.userData._dmOrig}else if(m.material!==M){if(m.material!==W&&m.material!==T)m.userData._dmOrig=m.material;m.material=M}}
+      // Kanten
+      if(cur==='technisch'&&m.geometry&&m.visible){const g=m.geometry,n=g.attributes.position?g.attributes.position.count:0;
+        if(n&&n<250000&&m.userData._kGeo!==g.uuid){if(m.userData._k){m.remove(m.userData._k);m.userData._k.geometry.dispose()}
+          const e=new THREE.LineSegments(new THREE.EdgesGeometry(g,28),LM);e.userData._kante=1;e.raycast=()=>{};m.add(e);m.userData._k=e;m.userData._kGeo=g.uuid}}
+      else if(m.userData._k){m.remove(m.userData._k);m.userData._k.geometry.dispose();delete m.userData._k;delete m.userData._kGeo}});
+    const c=canvas();if(c)c.style.filter=cur==='sw'?'grayscale(1) contrast(1.08)':'';
+    if(o.scene.background&&o.scene.background.isColor){if(cur==='arctic'||cur==='technisch'){if(!bgSaved)bgSaved=o.scene.background.clone();o.scene.background.set(0xffffff)}else if(bgSaved){o.scene.background.copy(bgSaved);bgSaved=null}}}
+  function set(k){cur=k;try{localStorage.setItem(key,k)}catch(e){}[...o.bar.querySelectorAll('[data-d]')].forEach(b=>b.classList.toggle('on',b.dataset.d===k));tick()}
+  o.bar.onclick=e=>{const b=e.target.closest('[data-d]');if(b)set(b.dataset.d)};
+  set(cur);setInterval(()=>{if(cur!=='farbe'||bgSaved)tick()},600);
+  return {set,get:()=>cur};
+}

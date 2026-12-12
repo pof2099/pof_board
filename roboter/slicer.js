@@ -2,17 +2,19 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {STLLoader} from 'three/addons/loaders/STLLoader.js';
+import {mountDarstellung} from '../maker/kontext.js';
 const $=i=>document.getElementById(i);
-const S=()=>{try{return Object.assign({lh:5,sp:40,sys:'ITE-UR5',rot:0,nh:5,bh:0},JSON.parse(localStorage.getItem('pofRobot')||'{}'))}catch(e){return {lh:5,sp:40,sys:'ITE-UR5',rot:0}}};
+const S=()=>{try{return Object.assign({lh:5,sp:40,sys:'ITE-UR5',rot:0,nh:5,bh:0,bg:300},JSON.parse(localStorage.getItem('pofRobot')||'{}'))}catch(e){return {lh:5,sp:40,sys:'ITE-UR5',rot:0}}};
 const REACH={'ITE-UR10':1300,'ITE-UR5':850,'ITE-UR16e':900,'ITE-Staubli':1000,'ITE-Mill':1000,'Fraese':1000};
+let videoLauf=false;
 // --- Szene
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-const box=$('view');const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));box.appendChild(R.domElement);
+const box=$('view');const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(2,devicePixelRatio));box.appendChild(R.domElement);
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.localClippingEnabled=true;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b0b0b);
 {const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture}
-const cam=new THREE.PerspectiveCamera(38,1,5,30000);cam.up.set(0,0,1);cam.position.set(1100,-1500,950);
-const ctl=new OrbitControls(cam,R.domElement);ctl.target.set(0,-200,150);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*.495;
+const cam=new THREE.PerspectiveCamera(38,1,5,30000);cam.up.set(0,0,1);cam.position.set(780,-1050,700);
+const ctl=new OrbitControls(cam,R.domElement);ctl.target.set(0,-160,120);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*.495;
 const hemi=new THREE.HemisphereLight(0xffffff,0x2a2622,.55);scene.add(hemi);
 const dl=new THREE.DirectionalLight(0xfff4e6,1.5);dl.position.set(900,-1300,2200);dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);Object.assign(dl.shadow.camera,{left:-1400,right:1400,top:1400,bottom:-1400,near:100,far:6000});dl.shadow.bias=-.0004;scene.add(dl);
 const grid=new THREE.GridHelper(1000,20,0x333333,0x1c1c1c);grid.rotation.x=Math.PI/2;grid.position.z=.3;grid.visible=false;scene.add(grid);
@@ -22,7 +24,7 @@ drawReach();
 const env=new THREE.Group();scene.add(env);
 const M=(c,r=.8,m=0,x)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m},x||{}));
 const bx=(w,d,h,x,y,z,mat,par)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,d,h),mat);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;(par||env).add(o);return o};
-const TISCH={w:1600,d:1500,x:0,y:-200};
+const TISCH={w:1100,d:900,x:0,y:-180};
 function holzTex(c1,c2){const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d');g.fillStyle=c1;g.fillRect(0,0,512,512);
   for(let i=0;i<90;i++){g.strokeStyle=c2;g.globalAlpha=.05+Math.random()*.08;g.lineWidth=1+Math.random()*3;g.beginPath();const y=Math.random()*512;g.moveTo(0,y);for(let x=0;x<=512;x+=32)g.lineTo(x,y+Math.sin(x/60+i)*6);g.stroke()}
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t}
@@ -30,8 +32,8 @@ let brett=null;
 function baueTisch(){const top=M(0x6b6f73,.55,.6);bx(TISCH.w,TISCH.d,40,TISCH.x,TISCH.y,-20,top);
   for(const sx of[-1,1])for(const sy of[-1,1])bx(60,60,760,TISCH.x+sx*(TISCH.w/2-60),TISCH.y+sy*(TISCH.d/2-60),-420,M(0x3a3c3f,.5,.7));
   bx(TISCH.w-120,40,60,TISCH.x,TISCH.y-TISCH.d/2+60,-700,M(0x3a3c3f,.5,.7));bx(TISCH.w-120,40,60,TISCH.x,TISCH.y+TISCH.d/2-60,-700,M(0x3a3c3f,.5,.7));
-  brett=bx(560,560,18,0,0,0,M(0xb08a5a,.75,0,{map:holzTex('#b48d5c','#6e4f2c')}));brettHoehe()}
-function brettHoehe(){if(!brett)return;const bh=Number(S().bh)||0;brett.scale.z=(bh+18)/18;brett.position.z=(bh-18)/2;try{if(model)model.position.z=bh}catch(e){}}
+  brett=bx(300,300,18,0,0,0,M(0xb08a5a,.75,0,{map:holzTex('#b48d5c','#6e4f2c')}));brettHoehe()}
+function brettHoehe(){if(!brett)return;const bh=Number(S().bh)||0,bg=(Number(S().bg)||300)/300;brett.scale.set(bg,bg,(bh+18)/18);brett.position.z=(bh-18)/2;try{if(model)model.position.z=bh}catch(e){}}
 const RAUM={
  studio:{n:'Studio',bau(){scene.background=new THREE.Color(0x0b0b0b);const f=new THREE.Mesh(new THREE.CircleGeometry(5000,64),M(0x141414,.95));f.position.z=-800;f.receiveShadow=true;env.add(f);hemi.intensity=.55}},
  werkstatt:{n:'Werkstatt',bau(){scene.background=new THREE.Color(0x1d1c1a);
@@ -116,8 +118,9 @@ $('umg')&&($('umg').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.t==='bahn'){zeigBahn=!zeigBahn;try{localStorage.setItem('pofRobBahn',zeigBahn?'1':'0')}catch(x){}if(pathLine)pathLine.visible=zeigBahn;if(donePath)donePath.visible=zeigBahn}
   if(b.dataset.t==='reich'&&reach)reach.visible=!reach.visible;
   if(b.dataset.t==='video'){video(b);return}
-  if(b.dataset.t==='fit'){cam.position.set(1100,-1500,950);ctl.target.set(0,-200,150)}umgBar()});
+  if(b.dataset.t==='fit'){cam.position.set(780,-1050,700);ctl.target.set(0,-160,120)}umgBar()});
 setRaum(raum);
+mountDarstellung(THREE,{scene,stage:box,bar:$('umgD'),key:'roboter'});
 buildRobot();
 window.addEventListener('storage',()=>{buildRobot();if(rob.userData.link){scene.remove(rob.userData.link);rob.userData.link=null}setNozzle(toolG.position)});
 let model=null,pathLine=null,donePath=null,PTS=[],play=false,idx=0,live=false,trail=[];
@@ -161,7 +164,7 @@ $('exp').onclick=()=>{const st=S();const lines=['x;y;z  (mm, Druckmitte = 0;0, S
 let lastLive=0;async function poll(){if(document.hidden)return;try{const ip=S().ip||'192.168.1.201';const c=new AbortController();setTimeout(()=>c.abort(),2500);const r=await fetch('http://127.0.0.1:8787/pose?ip='+encodeURIComponent(ip),{signal:c.signal});const j=await r.json();if(j.ok){live=true;play=false;$('playB').textContent='Abspielen';const p={x:j.x,y:j.y-450,z:j.z};setNozzle(p);trail.push(new THREE.Vector3(p.x,p.y,p.z));if(trail.length>4000)trail.shift();drawTrail();$('mode').textContent='Live vom Roboter';$('liveI').textContent=`Düse x ${p.x.toFixed(0)} · y ${p.y.toFixed(0)} · z ${p.z.toFixed(0)} mm · ${j.state||''}`;lastLive=Date.now()}else throw 0}catch(e){if(live&&Date.now()-lastLive>5000){live=false;$('mode').textContent='Bereit';$('liveI').textContent='Kein Live-Signal: Bridge aus oder Roboter nicht verbunden.'}}}
 let trailL=null;function drawTrail(){if(trailL)scene.remove(trailL);trailL=new THREE.Line(new THREE.BufferGeometry().setFromPoints(trail),new THREE.LineBasicMaterial({color:0x3fd68a}));scene.add(trailL)}
 setInterval(poll,500);
-function loop(){requestAnimationFrame(loop);ctl.update();if(PTS.length&&(play||idx>0)&&PTS[idx])CLIP.constant=PTS[idx].z+(Number(S().bh)||0)+.5;else CLIP.constant=1e6;if(play&&PTS.length){idx=Math.min(PTS.length-1,idx+Number($('speed').value));setNozzle(PTS[idx]);donePath.geometry.setDrawRange(0,idx+1);$('prog').value=idx/(PTS.length-1)*100;$('liveI').textContent=`Punkt ${idx+1} von ${PTS.length} · Höhe ${PTS[idx].z.toFixed(1)} mm`;if(idx>=PTS.length-1){play=false;$('playB').textContent='Nochmal';idx=0}}R.render(scene,cam)}
+function loop(){requestAnimationFrame(loop);if(videoLauf){R.render(scene,cam);return}ctl.update();if(PTS.length&&(play||idx>0)&&PTS[idx])CLIP.constant=PTS[idx].z+(Number(S().bh)||0)+.5;else CLIP.constant=1e6;if(play&&PTS.length){idx=Math.min(PTS.length-1,idx+Number($('speed').value));setNozzle(PTS[idx]);donePath.geometry.setDrawRange(0,idx+1);$('prog').value=idx/(PTS.length-1)*100;$('liveI').textContent=`Punkt ${idx+1} von ${PTS.length} · Höhe ${PTS[idx].z.toFixed(1)} mm`;if(idx>=PTS.length-1){play=false;$('playB').textContent='Nochmal';idx=0}}R.render(scene,cam)}
 $('prog').oninput=()=>{if(!PTS.length)return;idx=Math.round($('prog').value/100*(PTS.length-1));setNozzle(PTS[idx]);donePath.geometry.setDrawRange(0,idx+1)};
 loop();window.addEventListener('storage',()=>{drawReach()});
 // --- Vasen aus dem Maker Space direkt als Druckform (ohne STL)
@@ -191,6 +194,7 @@ window.__robSet=setNozzle;
 
 // --- Gleiche Seite: Roboter-Typ und Brett-Höhe sofort zeigen
 $('sys').addEventListener('change',()=>{setTimeout(()=>{buildRobot();if(rob.userData.link){scene.remove(rob.userData.link);rob.userData.link=null}drawReach();setNozzle(PTS[idx]||{x:0,y:0,z:200});umgBar()},0)});
+$('bg').addEventListener('input',()=>setTimeout(brettHoehe,0));
 $('bh').addEventListener('input',()=>setTimeout(()=>{brettHoehe();if(pathLine){const bh=Number(S().bh)||0;pathLine.position.z=donePath.position.z=bh}setNozzle(PTS[idx]||{x:0,y:0,z:200})},0));
 // --- Ablauf als Bausteine (wie Grasshopper): Form → Schneiden → Roboter → Ausgabe
 function nodes(){const st=S();const v=VSEL!=null&&VPRE[VSEL]?VPRE[VSEL][2]:(GEO?'eigene STL':'noch nichts');
@@ -201,8 +205,8 @@ function nodes(){const st=S();const v=VSEL!=null&&VPRE[VSEL]?VPRE[VSEL][2]:(GEO?
   $('nodes').innerHTML=N.map((n,i)=>(i?'<span class="wire"></span>':'')+`<button class="node" data-s="${n[0]}"><b><i style="background:${n[1]}"></i>${n[2]}</b><span>${n[3]}</span></button>`).join('')}
 $('nodes').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const t=$(b.dataset.s);const off=(window.innerWidth<=700?$('viewC').offsetHeight+20:20);window.scrollTo({top:t.getBoundingClientRect().top+scrollY-off,behavior:'smooth'});const c=t.nextElementSibling;if(c){c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')}};
 // --- Verlauf: alles wird automatisch gespeichert, jede Änderung ist ein Schritt (wie Protokoll in Photoshop)
-const HK='pofRobotVerlauf',FELDER=['sys','ip','tool','mot','lh','sp','nh','bh','part','rot'],EXTRA=['lhS','bw','vh','vd','druck','dd','ton','pause'],CHK=['spir','alle'];
-const NAME={sys:'Roboter',ip:'IP',tool:'Werkzeug',mot:'Bewegung',lh:'Schichthöhe',sp:'Geschwindigkeit',nh:'Düsenhöhe',bh:'Brett',part:'Teil',rot:'Drehung',lhS:'Schicht (Schneiden)',bw:'Wandbreite',vh:'Vasen-Höhe',vd:'Vasen-Ø',spir:'Spirale',druck:'Luftdruck',dd:'Düse',ton:'Ton',pause:'Pause',alle:'Alle Konturen',vsel:'Form'};
+const HK='pofRobotVerlauf',FELDER=['sys','ip','tool','mot','lh','sp','nh','bh','bg','part','rot'],EXTRA=['lhS','bw','vh','vd','druck','dd','ton','pause'],CHK=['spir','alle'];
+const NAME={sys:'Roboter',ip:'IP',tool:'Werkzeug',mot:'Bewegung',lh:'Schichthöhe',sp:'Geschwindigkeit',nh:'Düsenhöhe',bh:'Brett',bg:'Brettgröße',part:'Teil',rot:'Drehung',lhS:'Schicht (Schneiden)',bw:'Wandbreite',vh:'Vasen-Höhe',vd:'Vasen-Ø',spir:'Spirale',druck:'Luftdruck',dd:'Düse',ton:'Ton',pause:'Pause',alle:'Alle Konturen',vsel:'Form'};
 function zustand(){const z={};FELDER.forEach(k=>z[k]=$(k).value);EXTRA.forEach(k=>z[k]=$(k).value);CHK.forEach(k=>z[k]=$(k).checked);z.vsel=VSEL;return z}
 let H={l:[],i:-1};try{H=JSON.parse(localStorage.getItem(HK)||'null')||H}catch(e){}
 function hSave(){try{localStorage.setItem(HK,JSON.stringify(H))}catch(e){}}
@@ -264,18 +268,26 @@ setInterval(()=>{if(PTS.length&&(!PH||PH._n!==PTS.length)){physik();if(PH)PH._n=
 physik();
 
 // Zeitraffer-Video der Simulation (10 s, für Instagram): Kamera kreist, Druck wächst, ohne Bedienelemente
-let videoLauf=false;
+
 async function video(btn){if(videoLauf)return;if(!PTS.length){$('liveI').textContent='Erst eine Form wählen, dann Video.';return}
-  if(!R.domElement.captureStream||!window.MediaRecorder){$('liveI').textContent='Video aufnehmen geht in diesem Browser nicht.';return}
-  videoLauf=true;btn.textContent='Nimmt auf …';const typ=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
-  const st=R.domElement.captureStream(30),rec=new MediaRecorder(st,typ?{mimeType:typ,videoBitsPerSecond:6e6}:undefined),teile=[];rec.ondataavailable=e=>e.data.size&&teile.push(e.data);
-  const altPos=cam.position.clone(),altZiel=ctl.target.clone();play=false;idx=0;sackt=0;const N=PTS.length,dauer=10000,t0=performance.now();rec.start();
-  await new Promise(ok=>{(function f(){const u=Math.min(1,(performance.now()-t0)/dauer);idx=Math.min(N-1,Math.floor(u*N*0.995));setNozzle(PTS[idx]);donePath.geometry.setDrawRange(0,idx+1);
-    const a=-0.9+u*1.6,d=1700;ctl.target.set(0,-150,120+u*60);cam.position.set(Math.cos(a)*d,Math.sin(a)*d-150,650+u*250);cam.lookAt(ctl.target);
-    if(u<1)requestAnimationFrame(f);else setTimeout(ok,400)})()});
+  const C2=document.createElement('canvas');C2.width=1080;C2.height=1350;const g2=C2.getContext('2d');
+  if(!C2.captureStream||!window.MediaRecorder){$('liveI').textContent='Video aufnehmen geht in diesem Browser nicht.';return}
+  videoLauf=true;btn.textContent='Nimmt auf … 10 s';const typ=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+  const st=C2.captureStream(30),rec=new MediaRecorder(st,typ?{mimeType:typ,videoBitsPerSecond:8e6}:undefined),teile=[];rec.ondataavailable=e=>e.data.size&&teile.push(e.data);
+  const altPos=cam.position.clone(),altZiel=ctl.target.clone();ctl.enabled=false;play=false;idx=0;sackt=0;
+  // Renderer kurz auf 4:5 bringen, damit nichts verzerrt
+  const w0=box.clientWidth,h0=box.clientHeight;R.setPixelRatio(1);R.setSize(1080,1350,false);cam.aspect=1080/1350;cam.updateProjectionMatrix();
+  const N=PTS.length,dauer=10000,t0=performance.now();rec.start(250);
+  await new Promise(ok=>{(function f(){const u=Math.min(1,(performance.now()-t0)/dauer);idx=Math.min(N-1,Math.floor(u*N*0.999));setNozzle(PTS[idx]);donePath.geometry.setDrawRange(0,idx+1);CLIP.constant=PTS[idx].z+(Number(S().bh)||0)+.5;
+    const a=-1.2+u*1.4,d=1150;ctl.target.set(0,-120,90+u*70);cam.position.set(Math.cos(a)*d,Math.sin(a)*d-120,520+u*200);cam.lookAt(ctl.target);
+    R.render(scene,cam);g2.drawImage(R.domElement,0,0,1080,1350);
+    g2.fillStyle='rgba(255,255,255,.85)';g2.font='600 34px -apple-system,system-ui,sans-serif';g2.fillText('pof',48,1290);
+    if(u<1)requestAnimationFrame(f);else setTimeout(ok,500)})()});
   rec.stop();await new Promise(r=>rec.onstop=r);
+  R.setPixelRatio(Math.min(2,devicePixelRatio));resize();ctl.enabled=true;cam.position.copy(altPos);ctl.target.copy(altZiel);idx=0;
   const ext=(rec.mimeType||typ).includes('mp4')?'mp4':'webm',blob=new Blob(teile,{type:rec.mimeType||typ||'video/webm'}),name='pof_Roboterdruck.'+ext,file=new File([blob],name,{type:blob.type});
-  cam.position.copy(altPos);ctl.target.copy(altZiel);idx=0;btn.textContent='Video';videoLauf=false;
-  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Roboterdruck'})}catch(e){}}
-  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-  $('liveI').textContent='Video fertig ('+ext.toUpperCase()+(ext==='webm'?' – Instagram nimmt am Handy lieber MP4; auf dem iPhone kommt MP4':'')+').'}
+  btn.textContent='Video';videoLauf=false;
+  if(!blob.size){$('liveI').textContent='Video war leer – bitte nochmal versuchen.';return}
+  let ok=false;if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Roboterdruck'});ok=true}catch(e){}}
+  if(!ok){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000)}
+  $('liveI').textContent='Video fertig: 1080 × 1350 ('+ext.toUpperCase()+', '+(blob.size/1048576).toFixed(1)+' MB).'}
