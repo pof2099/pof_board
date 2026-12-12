@@ -3695,7 +3695,7 @@ function renderHome(){
   db.collection('tasks').onSnapshot(s=>{for(const c of s.docChanges()){if(c.type==='removed')T.delete(c.doc.id);else T.set(c.doc.id,c.doc.data())}renderHome()});
   db.doc('claude/status').onSnapshot(s=>{ST=s.exists?s.data():null;STloaded=true;renderHome()});
 }catch(e){}})();
-setInterval(renderHome,60e3);
+setInterval(renderHome,30e3);setInterval(()=>{try{renderPill()}catch(e){}},30e3);
 /* Seitenleiste: Titel statt Logo, passend zum Bereich */
 const sh=document.querySelector('.shead');let stt=null;if(sh&&!sh.querySelector('.stitle')){stt=document.createElement('span');stt.className='stitle';stt.textContent='Aufgaben';sh.prepend(stt)}
 /* ---- Zustand spiegeln: aktiver Bereich, Titel, Knöpfe ---- */

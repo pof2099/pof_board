@@ -4,7 +4,7 @@ window.POF_VERS={
  frag:{n:'Fragen',v:2,log:[['v2','12-12','Antworten sichtbar, Frage-Format einheitlich'],['v1','12-12','Reiter Fragen an dich']]},
  chat:{n:'Chat',v:3,log:[['v3','12-12','Spracheingabe (Mikrofon)'],['v2','12-12','Datum-Sortierung, nur Chat'],['v1','12-11','Nachrichten an Claude (#7)']]},
  bib:{n:'Bibliothek',v:1,log:[['v1','12-11','PDF, Fotos, Video, Blättern']]},
- stat:{n:'Übersicht',v:4,log:[['v4','12-12','Dauer-Aufgaben: Sortierer mit Einstellungen, neue Notizen finden, Bilder ansehen, Rhino 9, Newsletter'],['v3','12-12','Dauer-Aufgaben zum An- und Ausschalten'],['v2','12-12','Anfragenliste, Kann-ich-nicht-Liste, Versionen'],['v1','12-11','Live-Status von Claude']]},
+ stat:{n:'Übersicht',v:5,log:[['v5','12-12','„Claude arbeitet“ kommt jetzt automatisch, sobald Claude etwas ändert, und geht nach 20 Min. ohne Arbeit von selbst aus'],['v4','12-12','Dauer-Aufgaben: Sortierer mit Einstellungen, neue Notizen finden, Bilder ansehen, Rhino 9, Newsletter'],['v3','12-12','Dauer-Aufgaben zum An- und Ausschalten'],['v2','12-12','Anfragenliste, Kann-ich-nicht-Liste, Versionen'],['v1','12-11','Live-Status von Claude']]},
  rh:{n:'Rhino',v:4,log:[['v4','12-12','Finger/Maus-Steuerung auf dem Live-Bild'],['v3','12-12','Live-Ansicht und Befehle'],['v2','12-11','Große Dateien in Teilen'],['v1','12-11','Versionen und Sperren']]},
  ls:{n:'Letzter Stand',v:1,log:[['v1','12-11','Letzter Stand je Projekt']]},
  desk:{n:'Sortierer',v:2,log:[['v2','12-12','Aus der Leiste raus, jetzt bei den Dauer-Aufgaben; Fehlerdialog bei 0 Dateien behoben'],['v1','12-11','Sortierer für Projektordner']]},
