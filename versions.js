@@ -17,6 +17,7 @@ window.POF_VERS={
  uni:{n:'Studium',v:3,log:[['1.2','12-12','Fristen in den Kalender: als Abo oder einzeln'],['v2','12-12','Wettbewerbe für Architektur und Fotografie, Claude sucht automatisch'],['v1','12-12','Master-Übersicht mit Filter, Stipendien']]},
  prof:{n:'Profil',v:2,log:[['1.1','12-12','Darstellung: Helligkeit und Board-Hintergrund einstellen'],['1.0','12-12','Eigenes Profil: Name, Bild, Bio; Zahlen zu Notizen, Zeit in der App, Downloads, Buch-Notizen; für Community vorbereitet']]},
  vor:{n:'Vorschläge',v:2,log:[['1.1','12-12','Kürzer: Titel, eine Zeile, ✓ ✎ ✕; Antippen zeigt mehr; Claude antwortet direkt am Vorschlag'],['v1','12-12','Claude schlägt selbst Verbesserungen vor, du sagst ja, nein oder anders']]},
+ todo:{n:'To-do',v:1,log:[['1.0','12-12','Neue To-do-Liste: Mac-Sachen, deine Sachen, kurze Fragen; Claude trägt Nebenbei-Erwähntes ein']]},
  mail:{n:'Mails',v:1,log:[['1.0','12-12','Neue Kategorie: Claude liest Gmail, fasst zusammen, legt Antwort-Entwürfe an (senden nur mit deinem OK)']]},
  news:{n:'Newsletter',v:2,log:[['1.3','Titelbild pro Artikel, Zusammenfassung, Link direkt zum Artikel'],['v1','12-12','Tabs Heute, Letzte Stunde, Woche, Wettbewerbe, Gewinner, Quellen; nach Wichtigkeit']]},
  karte:{n:'Karte',v:4,log:[['1.3','12-12','Modell bauen: bei jedem Projekt oder „Modell von hier“'],['v3','12-12','Projekte mit Link „Auf der Website ansehen“'],['v2','12-12','Meine Projekte aus deinen Dateien verortet, Übersicht, Ort setzen'],['v1','12-12','Linienkarte, Entwürfe verorten']]},

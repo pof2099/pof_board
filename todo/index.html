@@ -1,0 +1,64 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>To-do</title><meta name="theme-color" content="#000000">
+<style>
+:root{color-scheme:dark;--line:#222;--line2:#2f2f2f;--ink:#ededed;--mute:#8a8a8a;--card:#101010;--ok:#3fd68a;--warn:#f3b544;--bad:#ff5a5f}
+*{box-sizing:border-box}html,body{margin:0;background:#000;color:var(--ink);font:15px/1.45 "Geist",-apple-system,system-ui,sans-serif}
+.w{max-width:760px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 18px 80px}
+h1{font-size:30px;font-weight:600;margin:48px 0 4px;letter-spacing:-.02em}p.s{color:var(--mute);margin:0 0 16px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin:0 -2px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;background:none;border:1px solid var(--line2);color:var(--mute);border-radius:99px;padding:7px 14px;font:inherit;font-size:13.5px;cursor:pointer}.tabs button.on{background:#fff;color:#000;border-color:#fff}
+.fl{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 12px}.fl button{background:none;border:0;color:var(--mute);font:inherit;font-size:12.5px;padding:3px 0;margin-right:12px;cursor:pointer;border-bottom:1px solid transparent}.fl button.on{color:var(--ink);border-bottom-color:var(--ink)}
+.grp{font-size:11px;color:var(--mute);margin:22px 0 8px;text-transform:uppercase;letter-spacing:.1em}
+.it{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:13px 15px;margin:8px 0;display:block;color:inherit;text-decoration:none}
+.it:hover{border-color:#3a3a3a}.it b{font-size:15.5px;font-weight:600;display:block;margin-bottom:3px}.it .m{color:var(--mute);font-size:12.5px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.it p{margin:6px 0 0;color:#cfcfcf;font-size:14px}
+.pr{display:inline-block;width:8px;height:8px;border-radius:50%;background:#555}.pr.p1{background:var(--bad)}.pr.p2{background:var(--warn)}.pr.p3{background:#555}
+.tag{border:1px solid var(--line2);border-radius:99px;padding:1px 8px;font-size:11.5px;color:var(--mute)}
+.empty{color:var(--mute);padding:30px 0;text-align:center;font-size:14px}.hint{color:var(--mute);font-size:12.5px;margin-top:26px;line-height:1.5}
+.stand{font-size:12.5px;color:var(--mute);margin-bottom:14px}
+.it.pic{padding:0;overflow:hidden}.it.pic .im{aspect-ratio:16/9;background:#1a1a1a center/cover no-repeat}.it.pic .tx{padding:12px 15px 14px}
+.it.pic.big .im{aspect-ratio:2/1}.it .z{color:var(--ink);opacity:.86;font-size:14px;margin:8px 0 0;line-height:1.5}
+.it .w2{color:var(--mute);font-size:13px;margin-top:6px}.it .w2:before{content:'Für dich: ';color:var(--ink);opacity:.7}
+.it .go{display:inline-block;margin-top:9px;font-size:12.5px;color:var(--mute);border-bottom:1px solid var(--line2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid2 .it{margin:0}@media(max-width:620px){.grid2{grid-template-columns:1fr}}
+html[data-theme=hell] .it.pic .im{background-color:#e6e3dd}
+.grid2{align-items:start}.fl button.on{background:none!important;color:var(--ink)!important}html[data-theme=hell] .tabs button.on{background:#111!important;color:#fff!important;border-color:#111!important}
+.it .act{display:inline-block;margin-top:9px;margin-right:14px;font-size:12.5px;color:var(--ink);border-bottom:1px solid var(--line2);text-decoration:none}
+.it{cursor:default}.from{font-size:12.5px;color:var(--mute);margin-bottom:2px}
+.row{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px;margin:8px 0}
+.row input[type=checkbox]{appearance:none;width:22px;height:22px;border:1.5px solid #555;border-radius:50%;flex:none;margin-top:1px;cursor:pointer;display:grid;place-items:center}
+.row input[type=checkbox]:checked{background:var(--ok);border-color:var(--ok)}.row input[type=checkbox]:checked:after{content:'';width:6px;height:11px;border:solid #000;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.row .tx{flex:1;min-width:0}.row b{font-weight:550;font-size:15px;display:block}.row.done b{text-decoration:line-through;opacity:.5}.row .sub{color:var(--mute);font-size:13px;margin-top:3px}
+.row .q{font-size:11.5px;color:var(--mute);margin-top:4px}.add{display:flex;gap:8px;margin:14px 0 4px}.add input{flex:1;background:var(--card);border:1px solid var(--line2);border-radius:12px;color:var(--ink);padding:11px 13px;font:inherit}
+.add button{background:none;color:var(--ink);border:1px solid var(--line2);min-width:46px;font-size:20px;border-radius:12px;padding:0 16px;font:inherit;font-weight:600;cursor:pointer}.go{color:var(--mute);font-size:13.5px;line-height:1.5;border:1px dashed var(--line2);border-radius:14px;padding:12px 14px;margin:6px 0 16px}.go b{color:var(--ink)}
+</style></head><body><div class="w">
+<h1>To-do <small class="ver" data-ver="todo" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
+<p class="s">Was noch ansteht. Claude trägt auch Dinge ein, die du nebenbei erwähnst.</p>
+<div class="go">Am Mac: schreib Claude einfach <b>„Go“</b>. Dann arbeitet Claude die Mac-Liste mit dir ab, von oben nach unten.</div>
+<div class="add"><input id="neu" placeholder="Neue Sache …" aria-label="Neue Sache"><button id="neuB">+</button></div>
+<div id="list"></div>
+</div>
+<script src="../versions.js"></script><script src="../theme.js"></script>
+<script>
+(function(){
+document.querySelectorAll('[data-ver]').forEach(function(e){var t=window.pofVer&&pofVer(e.dataset.ver);if(t)e.textContent=t});
+var $=function(i){return document.getElementById(i)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var G=[['mac','Am Mac (sag „Go“)'],['du','Für dich'],['frage','Kurze Fragen von Claude'],['claude','Claude macht das']];
+var F={items:[]},db=null,showDone=false;
+function draw(){
+  var h='';
+  G.forEach(function(g){var L=(F.items||[]).filter(function(i){return(i.g||'du')===g[0]&&(!i.done||showDone)}).sort(function(a,b){return(a.done?1:0)-(b.done?1:0)||(a.prio||3)-(b.prio||3)});
+    if(!L.length)return;h+='<div class="grp">'+g[1]+' · '+L.filter(function(i){return!i.done}).length+'</div>';
+    h+=L.map(function(i){return'<label class="row'+(i.done?' done':'')+'"><input type="checkbox" data-id="'+esc(i.id)+'"'+(i.done?' checked':'')+'><div class="tx"><b>'+esc(i.t)+'</b>'+(i.tun?'<div class="sub">'+esc(i.tun)+'</div>':'')+(i.q?'<div class="q">'+esc(i.q)+'</div>':'')+'</div></label>'}).join('')});
+  var d=(F.items||[]).filter(function(i){return i.done}).length;
+  h+=d?'<div class="grp" style="cursor:pointer" id="sd">'+(showDone?'Erledigte ausblenden':'Erledigt anzeigen ('+d+')')+'</div>':'';
+  $('list').innerHTML=h||'<div class="empty">Alles erledigt.</div>';
+  var sd=$('sd');if(sd)sd.onclick=function(){showDone=!showDone;draw()};
+}
+async function save(){if(!db)return;F.ts=Date.now();try{await db.doc('todo/liste').set(F)}catch(e){}}
+$('list').addEventListener('change',function(e){var c=e.target.closest('[data-id]');if(!c)return;(F.items||[]).forEach(function(i){if(i.id===c.dataset.id){i.done=c.checked;i.doneAt=c.checked?Date.now():null}});draw();save()});
+function add(){var v=$('neu').value.trim();if(!v)return;F.items=(F.items||[]).concat([{id:'u'+Date.now().toString(36),g:'du',t:v,prio:2,done:false,q:'von dir',at:Date.now(),by:'pof'}]);$('neu').value='';draw();save()}
+$('neuB').onclick=add;$('neu').addEventListener('keydown',function(e){if(e.key==='Enter')add()});
+draw();window.__todoSet=function(d){F=d;draw()};
+(async function(){try{var P=window.parent;if(!P||P===window||!P.claude)throw 0;db=await P.claude.use('db');db.doc('todo/liste').onSnapshot(function(d){if(d.exists){F=d.data();draw()}})}catch(e){}})();
+})();
+</script></body></html>
