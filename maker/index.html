@@ -5,55 +5,55 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>pof Maker Space</title>
 <style>
-:root{--bg:#000;--card:#0f0f10;--line:#222;--ink:#f4f2ee;--mute:#9a968e;--faint:#67635c;--red:#d2462f}
+:root{--bg:#000;--card:#0f0f10;--line:#222;--ink:#f4f2ee;--mute:#9a968e;--faint:#67635c;--red:#d2462f;--s1:8px;--s2:16px;--s3:24px;--s4:32px;--r:14px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:980px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 18px 60px}
-.top{display:flex;align-items:center;gap:10px;margin-bottom:22px}
-.top a{color:var(--mute);text-decoration:none;font-size:13px;border:1px solid var(--line);padding:6px 11px;border-radius:9px}
+.wrap{max-width:980px;margin:0 auto;padding:max(var(--s2),env(safe-area-inset-top)) var(--s2) 64px}
+.top{display:flex;align-items:center;gap:var(--s1);margin-bottom:var(--s3)}
+.top a{color:var(--mute);text-decoration:none;font-size:13px;border:1px solid var(--line);padding:6px 12px;border-radius:10px}
 h1{font-size:26px;font-weight:600;letter-spacing:-.03em;margin:0}
-.badge{display:inline-block;background:#1a0f0d;color:var(--red);border:1px solid #5a2418;border-radius:20px;padding:2px 9px;font-size:11px;font-weight:500;vertical-align:middle;margin-left:6px}
-.lead{color:var(--mute);font-size:14px;line-height:1.5;margin:0 0 26px;max-width:560px}
-h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute);margin:30px 0 12px;font-weight:500}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
-.card{display:block;text-align:left;width:100%;font:inherit;color:inherit;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:0;overflow:hidden;cursor:pointer;transition:border-color .15s,transform .12s}
+.badge{display:inline-block;background:#1a0f0d;color:var(--red);border:1px solid #5a2418;border-radius:20px;padding:2px 8px;font-size:11px;font-weight:500;vertical-align:middle;margin-left:6px}
+.lead{color:var(--mute);font-size:14px;line-height:1.5;margin:var(--s1) 0 0;max-width:560px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute);margin:var(--s4) 0 var(--s2);font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--s2)}
+.card{display:flex;flex-direction:column;text-align:left;width:100%;font:inherit;color:inherit;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:0;overflow:hidden;cursor:pointer;transition:border-color .15s,transform .12s}
 .card:hover{border-color:#3a3a3a}.card:active{transform:scale(.985)}
-.pics{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;grid-template-rows:100%;gap:1px;background:var(--line);height:130px;overflow:hidden}
-.pics img,.pics div{width:100%;height:100%;min-height:0;min-width:0;object-fit:contain;display:block;background:#161616}
-.pics .ph{display:grid;place-items:center;color:var(--faint);font-size:12px}
-.body{padding:14px 16px 16px}
+.pics{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;grid-template-rows:100%;gap:0;background:#ecebe7;height:170px;overflow:hidden}
+.pics img,.pics div{width:100%;height:100%;min-height:0;min-width:0;object-fit:cover;display:block;background:#ecebe7}
+.pics .ph{display:grid;place-items:center;color:#8a867e;font-size:12px}
+.body{padding:var(--s2);display:flex;flex-direction:column;flex:1}
 .body b{font-size:16px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;gap:6px}
-.body p{margin:6px 0 0;color:var(--mute);font-size:13px;line-height:1.45}
-.tag{display:inline-block;margin-top:10px;font-size:11px;color:var(--faint);border:1px solid var(--line);border-radius:20px;padding:2px 9px}
+.body p{margin:var(--s1) 0 0;color:var(--mute);font-size:13px;line-height:1.5;flex:1}
+.tag{align-self:flex-start;margin-top:var(--s2);font-size:11px;color:var(--faint);border:1px solid var(--line);border-radius:20px;padding:2px 8px}
 .new{color:#3f9a5b;border-color:#1d3a27}
-.soon{border-style:dashed;background:transparent}
-.soon .body{padding:18px 16px}
-.sugg{display:flex;gap:8px;margin-top:12px}
+.soon{border-style:dashed;background:transparent;cursor:default}
+.sugg{display:flex;gap:var(--s1);margin-top:var(--s2)}
 .sugg input{flex:1;min-width:0;background:#111;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px}
-.sugg button{border:1px solid var(--ink);background:var(--ink);color:#111;border-radius:10px;padding:0 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-#sMsg{color:var(--faint);font-size:12px;margin-top:8px;min-height:16px}
+.sugg button{border:1px solid var(--ink);background:var(--ink);color:#111;border-radius:10px;padding:0 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+#sMsg{color:var(--faint);font-size:12px;margin-top:var(--s1);min-height:16px}
+@media(max-width:560px){.pics{height:150px}h1{font-size:24px}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top"><a href="../">‹ App</a></div>
   <h1>Maker Space <span class="badge" data-ver="maker">v3</span></h1>
-  <p class="lead">Alles, was du selbst druckst und baust, an einem Ort: die Pinnwand zum Selberbauen, die Vasen und die Feuerzeug-Hüllen. Neue Projekte kommen hier dazu.</p>
+  <p class="lead">Alles, was du selbst druckst und baust.</p>
 
   <h2>Projekte</h2>
   <div class="grid">
     <a class="card" href="pinnwand.html">
-      <div class="pics"><div class="ph">Brett + Add-ons</div></div>
+      <div class="pics"><img src="img/pinnwand.jpg" alt="Pinnwand mit Add-ons"></div>
       <div class="body"><b>Pinnwand <span class="badge" data-ver="pinnwand">v2</span></b>
-        <p>Brett-Maße eingeben, Add-ons wählen und anordnen. Du bekommst STLs und einen Bohrplan 1:1 fürs Brett.</p>
-        <span class="tag">STL · Bohrplan-PDF</span></div>
+        <p>12 Add-ons, von Becher bis SD-Karten. Jedes Teil in eigener Farbe, Pinnwände speichern und wieder laden. STLs und Bohrplan 1:1.</p>
+        <span class="tag new">neu · speichern</span></div>
     </a>
-    <button class="card" id="goVase" type="button">
-      <div class="pics"><img src="../store/img/rippe.jpg" alt=""><img src="../store/img/kapsel.jpg" alt=""><img src="../store/img/schuppe.jpg" alt=""></div>
+    <a class="card" href="vasen.html">
+      <div class="pics"><img src="img/va-rippe.jpg" alt=""><img src="img/va-kapsel.jpg" alt=""><img src="img/va-schuppe.jpg" alt=""></div>
       <div class="body"><b>Vasen <span class="badge" data-ver="vase">v2</span></b>
-        <p>Rippe, Kapsel, Schuppe: 20 cm, Vasenmodus ohne Stützen. Fertige G-Codes für Bambu A1 und X2D.</p>
-        <span class="tag">Vasen-Studio öffnen</span></div>
-    </button>
+        <p>Fünf Formen, vier Muster, zwölf Farben. Realistische Vorschau, STL für den Vasenmodus auf A1 und X2D.</p>
+        <span class="tag new">neu · STL</span></div>
+    </a>
     <a class="card" href="feuerzeug.html">
       <div class="pics" id="fzPics"><div class="ph">Feuerzeug-Hüllen</div></div>
       <div class="body"><b>Feuerzeug-Hüllen <span class="badge" data-ver="feuerzeug">v1</span></b>
@@ -73,7 +73,6 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
 <script>
 (function(){
   document.querySelectorAll('[data-ver]').forEach(function(e){var t=window.pofVer&&pofVer(e.dataset.ver);if(t)e.textContent=t});
-  document.getElementById('goVase').onclick=function(){try{parent.postMessage({pofGo:'vase',from:'maker'},'*')}catch(e){}if(parent===window)location.href='../#vase'};
   var fz=document.getElementById('fzPics');var imgs=['fz-rippe','fz-kapsel','fz-schuppe'];
   var ok=0;fz.innerHTML='';imgs.forEach(function(n){var i=new Image();i.alt='';i.src='img/'+n+'.jpg';i.onload=function(){ok++};i.onerror=function(){i.remove();if(!fz.children.length)fz.innerHTML='<div class="ph">Feuerzeug-Hüllen</div>'};fz.appendChild(i)});
   document.getElementById('sGo').onclick=async function(){var v=document.getElementById('sIn').value.trim(),m=document.getElementById('sMsg');if(!v)return;

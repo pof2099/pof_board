@@ -1,0 +1,44 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Vorschläge</title><meta name="theme-color" content="#000000">
+<style>
+:root{color-scheme:dark;--line:#222;--line2:#2f2f2f;--ink:#ededed;--mute:#8a8a8a;--card:#101010;--ok:#3fd68a;--red:#d2462f}
+*{box-sizing:border-box}html,body{margin:0;background:#000;color:var(--ink);font:15px/1.5 "Geist",-apple-system,system-ui,sans-serif}
+.w{max-width:720px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 18px 80px}
+h1{font-size:30px;font-weight:600;margin:48px 0 4px;letter-spacing:-.02em}p.s{color:var(--mute);margin:0 0 20px}
+.fl{display:flex;gap:16px;margin:0 0 14px;font-size:13px}.fl button{background:none;border:0;color:var(--mute);font:inherit;padding:2px 0;border-bottom:1px solid transparent;cursor:pointer}.fl button.on{color:var(--ink);border-bottom-color:var(--ink)}
+.v{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px;margin:10px 0}
+.v .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.v h3{margin:4px 0 8px;font-size:17px;font-weight:600}
+.v dl{margin:0;display:grid;grid-template-columns:90px 1fr;gap:6px 12px;font-size:14px}.v dt{color:var(--mute)}.v dd{margin:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.row button{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:99px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.row button.y{background:#fff;color:#000;border-color:#fff}
+textarea{width:100%;margin-top:10px;background:#000;color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:10px;font:inherit;font-size:14px;min-height:64px}
+.st{font-size:13px;margin-top:10px;color:var(--mute)}.st b{color:var(--ok);font-weight:500}.st b.n{color:var(--red)}
+.empty{color:var(--mute);text-align:center;padding:40px 0}
+</style></head><body><div class="w">
+<h1>Vorschläge <small class="ver" data-ver="vor" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
+<p class="s">Hier hinterfragt Claude die App selbst und schlägt vor, was besser werden kann. Du sagst nur: ja, nein oder wie anders. Neue Vorschläge kommen beim täglichen Check dazu.</p>
+<div class="fl" id="fl"><button data-f="neu" class="on">Offen</button><button data-f="ja">Angenommen</button><button data-f="fertig">Umgesetzt</button><button data-f="nein">Abgelehnt</button></div>
+<div id="list"></div>
+</div>
+<script src="../versions.js"></script>
+<script>
+(function(){
+document.querySelectorAll('[data-ver]').forEach(function(e){var t=window.pofVer&&pofVer(e.dataset.ver);if(t)e.textContent=t});
+var $=function(i){return document.getElementById(i)},esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var D={list:[]},db=null,f='neu',open=null;
+function draw(){
+  var L=(D.list||[]).filter(function(v){var s=v.status||'neu';return f==='neu'?(s==='neu'||s==='anders'):s===f}).sort(function(a,b){return (b.prio||0)-(a.prio||0)||(b.ts||0)-(a.ts||0)});
+  $('list').innerHTML=L.length?L.map(function(v){var s=v.status||'neu';return '<div class="v" data-id="'+esc(v.id)+'"><div class="k">'+esc(v.bereich||'App')+'</div><h3>'+esc(v.titel)+'</h3><dl><dt>Was mir auffällt</dt><dd>'+esc(v.warum)+'</dd><dt>Vorschlag</dt><dd>'+esc(v.vorschlag)+'</dd></dl>'
+    +(s==='neu'||s==='anders'?'<div class="row"><button class="y" data-a="ja">Ja, mach das</button><button data-a="anders">Anders …</button><button data-a="nein">Nein</button></div>'+(open===v.id?'<textarea placeholder="Wie stattdessen? Ein Satz reicht.">'+esc(v.antwort||'')+'</textarea><div class="row"><button class="y" data-a="senden">Senden</button></div>':'')+(s==='anders'?'<div class="st">Deine Antwort: '+esc(v.antwort)+'</div>':''):'<div class="st">'+(s==='nein'?'<b class="n">Abgelehnt</b>':s==='fertig'?'<b>Umgesetzt</b>':'<b>Angenommen</b>, Claude setzt es um')+(v.antwort?' · '+esc(v.antwort):'')+'</div>')+'</div>'}).join(''):'<div class="empty">'+(f==='neu'?'Gerade keine offenen Vorschläge.':'Nichts hier.')+'</div>';
+}
+$('fl').onclick=function(e){var b=e.target.closest('[data-f]');if(!b)return;f=b.dataset.f;[].forEach.call($('fl').children,function(x){x.classList.toggle('on',x===b)});draw()};
+$('list').onclick=async function(e){var b=e.target.closest('[data-a]');if(!b)return;var card=b.closest('[data-id]'),id=card.dataset.id,v=(D.list||[]).find(function(x){return x.id===id});if(!v)return;
+  var a=b.dataset.a;if(a==='anders'){open=open===id?null:id;draw();var t=card.parentNode.querySelector('[data-id="'+id+'"] textarea');t&&t.focus();return}
+  if(a==='senden'){var t=card.querySelector('textarea');v.antwort=(t&&t.value||'').trim();if(!v.antwort)return;v.status='anders';open=null}
+  else{v.status=a}
+  v.at=Date.now();draw();try{db&&await db.doc('claude/vorschlaege').set(D)}catch(err){}};
+draw();
+(async function(){try{var P=window.parent;if(!P||P===window||!P.claude)throw 0;db=await P.claude.use('db');db.doc('claude/vorschlaege').onSnapshot(function(d){if(d.exists){D=d.data();draw()}})}catch(e){}})();
+})();
+</script></body></html>
