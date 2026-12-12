@@ -44,5 +44,25 @@
       t.hidden = false; clearTimeout(t._h); t._h = setTimeout(function () { t.hidden = true; }, ok ? 4000 : 15000);
     };
   }
+  // 3) Gäste (Link von außen): eigene Version an pof zurückschicken
+  function zurueck() {
+    if (!gast) return;
+    var WZ = { 'vasen.html': 'vasen', 'stapel.html': 'stapel', 'feuerzeug.html': 'feuerzeug', 'pinnwand.html': 'pinnwand' }[page];
+    var s = document.createElement('button'); s.type = 'button'; s.id = 'pofSenden'; s.textContent = 'An pof senden';
+    var st = document.createElement('style'); st.textContent = '#pofSenden{position:fixed;z-index:60;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));height:38px;padding:0 16px;border-radius:99px;border:0;background:#d2462f;color:#fff;font:600 14px -apple-system,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer}';
+    document.head.appendChild(st); document.body.appendChild(s);
+    s.onclick = async function () {
+      var raw = null; try { raw = localStorage.getItem(KEY); } catch (e) {}
+      if (!raw) { alert('Noch nichts zum Senden – bau erst etwas.'); return; }
+      var name = prompt('Dein Name (damit pof weiß, von wem es ist):', '') ; if (name === null) return;
+      s.disabled = true; s.textContent = 'Sende …';
+      try {
+        var r = await fetch('https://bvsjsqdebwnfdqietxbd.supabase.co/rest/v1/rpc/maker_senden', { method: 'POST', headers: { 'apikey': 'sb_publishable_Ni3cuJH-V8UmzQKZoGkfFw_9uvDAm-L', 'content-type': 'application/json' }, body: JSON.stringify({ werkzeug: WZ, name: name, daten: JSON.parse(raw) }) });
+        var j = await r.json(); s.textContent = j && j.ok ? 'Gesendet ✓' : (j && j.grund === 'zu_gross' ? 'Zu groß zum Senden' : 'Ging nicht, später nochmal');
+      } catch (e) { s.textContent = 'Ging nicht, später nochmal'; }
+      setTimeout(function () { s.disabled = false; s.textContent = 'An pof senden'; }, 4000);
+    };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', zurueck); else zurueck();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', knopf); else knopf();
 })();

@@ -34,6 +34,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
 .dr .pics{height:200px}.dr .pics img{object-fit:contain}.shopb{background:none;cursor:pointer;font:inherit;font-size:11px;color:var(--ink)}
 #sMsg{color:var(--faint);font-size:12px;margin-top:var(--s1);min-height:16px}
 @media(max-width:560px){.pics{height:150px}h1{font-size:24px}}
+.pfh{color:var(--mute,#888);font-size:13px;margin:-4px 0 10px}.pfc .body{padding:14px}.pfc button{cursor:pointer;margin-top:8px}
 </style>
 <script src="../theme.js"></script>
 </head>
@@ -77,6 +78,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
     </a>
   </div>
 
+  <div id="pfW" hidden><h2>Von anderen zurückgeschickt</h2><p class="pfh">Leute, denen du einen Link geteilt hast, haben dir ihre Version geschickt.</p><div class="grid" id="pf"></div></div>
   <div id="drW" hidden><h2>Meine Drucke</h2>
   <div class="grid dr" id="dr"></div></div>
 
@@ -103,6 +105,12 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
   /* Meine Drucke: gerenderte Bilder deiner gedruckten Teile */
   (async function(){try{var P=window.parent;if(!P||P===window||!P.claude)return;var db=await P.claude.use('db');
     var esc=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+    var PF={list:[]},SEITE={vasen:'vasen.html',stapel:'stapel.html',feuerzeug:'feuerzeug.html',pinnwand:'pinnwand.html'},KEY={vasen:'pofVase3',stapel:'pofStapel',feuerzeug:'pofFz',pinnwand:'pofPinnwandEntwurf'},NAME={vasen:'Vase',stapel:'Stapel',feuerzeug:'Feuerzeug-Hülle',pinnwand:'Pinnwand'};
+    db.doc('maker/postfach').onSnapshot(function(d){PF=(d.exists&&d.data())||{list:[]};var L=PF.list||[];document.getElementById('pfW').hidden=!L.length;
+      document.getElementById('pf').innerHTML=L.map(function(x){return '<div class="card pfc"><div class="body"><b>'+esc(NAME[x.werkzeug]||x.werkzeug)+' von '+esc(x.name)+(x.neu?' <span class="tag new">neu</span>':'')+'</b><p>'+new Date(x.at).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</p><button class="tag pfo" data-pf="'+esc(x.id)+'">Öffnen</button> <button class="tag pfx" data-pfx="'+esc(x.id)+'">Löschen</button></div></div>'}).join('')});
+    document.getElementById('pf').addEventListener('click',async function(e){var o=e.target.closest('[data-pf]'),x=e.target.closest('[data-pfx]');var L=PF.list||[];
+      if(o){var it=L.find(function(y){return y.id===o.dataset.pf});if(!it)return;try{localStorage.setItem(KEY[it.werkzeug],JSON.stringify(it.daten))}catch(err){}it.neu=false;try{await db.doc('maker/postfach').set(PF)}catch(err){}location.href=SEITE[it.werkzeug]}
+      if(x){PF.list=L.filter(function(y){return y.id!==x.dataset.pfx});try{await db.doc('maker/postfach').set(PF)}catch(err){}}});
     db.doc('maker/drucke').onSnapshot(function(d){var L=(d.exists&&d.data().list)||[];document.getElementById('drW').hidden=!L.length;
       var g=document.getElementById('dr');g.innerHTML=L.map(function(x){return '<div class="card" data-d="'+esc(x.id)+'"><div class="pics"><img alt="'+esc(x.titel)+'" data-blob="'+esc(x.bild)+'"></div><div class="body"><b>'+esc(x.titel)+'</b><p>'+esc(x.drucker)+' · '+new Date(x.at).toLocaleDateString('de-DE')+(x.notiz?' · '+esc(x.notiz):'')+'</p>'
         +'</div></div>'}).join('');

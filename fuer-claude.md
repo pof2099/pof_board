@@ -131,3 +131,15 @@ Im Repo: `python3 -m http.server 8769 &` und `python3 tools/selbsttest.py` → J
 
 ## Fragen mit Bild
 Frage-Notizen können `bild` haben (URL unter https://pof2099.github.io/pof_board/claude_bilder/…). Bilder dafür in den Ordner claude_bilder/ im Repo legen (nur Dinge, die ohnehin öffentlich sein dürfen, z. B. Website-Fotos).
+
+## Uni-Fristen aus Mails
+Beim Mail-Lesen: Termine, Abgaben und Anmeldefristen aus Uni-Mails erkennen und als To-do (g=du, mit Datum im Text) in 'todo/liste' eintragen; wichtige als Frage mit opts ["Eintragen","Nein"] bestätigen lassen.
+
+## Rhino: Vorher/Nachher
+Vor und nach jeder Modell-Änderung je ein Bild derselben Ansicht (Rhino-Viewport-Capture) machen, nebeneinander als ein Bild in claude_bilder/ (nur wenn unkritisch) oder im Mac-Ordner analyse/, und auf dem Board eine Notiz mit kurzer Liste der geänderten Layer.
+
+## Fragen mit Antwort-Knöpfen
+Ja/Nein-Fragen immer mit opts (z. B. ["Ja","Nein","Später"]) anlegen, dann tippt der Nutzer nur.
+
+## Maker-Postfach
+Geteilte Werkzeuge haben für Gäste „An pof senden“ → landet in docs 'maker/postfach' (Maker Space zeigt es an). Nicht als Aufgabe behandeln, nur bei Bedarf erwähnen.
