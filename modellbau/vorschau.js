@@ -43,13 +43,20 @@ function anwenden(P){if(!P)return;P0=P;const s=1000/P.massstab;modell.scale.setS
 function fit(anim){const s=modell.scale.x,w=Math.max(SZ.x*s,10),bw=(P0&&P0.blatt_mm?P0.blatt_mm[0]:1000);const span=w+bw+60;
   const cx=MID.x*s+(span-w)/2*.9;ctl&&ctl.target.set(cx,MID.y*s,0);const d=span*1.15;cam.position.set(cx-d*.35,MID.y*s-d*.95,d*.75);cam.near=d/200;cam.far=d*20;cam.updateProjectionMatrix()}
 addEventListener('mbparams',e=>anwenden(e.detail));
+// Gelände in Pappschichten zerlegen (je 0,5 mm), damit beim Kleben jede Schicht einzeln leuchten kann
+const DICKE=0.5;let SCH=[];
+function schichten(pos,idx,A){let zmin=1e9;for(let i=2;i<pos.length;i+=3)zmin=Math.min(zmin,pos[i]);const B={};
+  for(let f=0;f<idx.length;f+=3){const a=idx[f],b=idx[f+1],c=idx[f+2];const zc=Math.max(pos[3*a+2],pos[3*b+2],pos[3*c+2]);const k=Math.max(0,Math.round((zc-zmin)/DICKE)-1);(B[k]||(B[k]=[])).push(a,b,c)}
+  const grp=new THREE.Group();SCH=[];Object.keys(B).map(Number).sort((x,y)=>x-y).forEach((k,n)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(B[k]);g.computeVertexNormals();
+    const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:A.c,roughness:A.r,flatShading:true}));m.castShadow=m.receiveShadow=true;m.userData.n=n+1;grp.add(m);SCH.push(m)});return grp}
 // Laden
 async function laden(){try{const [h,b]=await Promise.all([fetch('daten/modell1000.json').then(r=>r.json()),fetch('daten/modell1000.bin').then(r=>r.arrayBuffer())]);
   const mn=h.min,mx=h.max;
   for(const t of h.teile){const q=new Uint16Array(b,t.o,t.nv*3);const pos=new Float32Array(t.nv*3);for(let i=0;i<t.nv;i++)for(let a=0;a<3;a++)pos[3*i+a]=mn[a]+q[3*i+a]/65535*(mx[a]-mn[a]);
     const idx=t.i32?new Uint32Array(b,t.oi,t.nf*3):new Uint16Array(b,t.oi,t.nf*3);
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(new THREE.BufferAttribute(idx,1));g.computeVertexNormals();
-    const A=ART[t.k];const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:A.c,roughness:A.r,metalness:0,flatShading:t.k==='pappe'}));m.castShadow=t.k!=='grund';m.receiveShadow=true;
+    const A=ART[t.k];let m;
+    if(t.k==='pappe'){m=schichten(pos,idx,A);}else{m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:A.c,roughness:A.r,metalness:0}));m.castShadow=t.k!=='grund';m.receiveShadow=true}
     m.visible=sichtbar[t.k]!==false;LAY[t.k]=m;modell.add(m)}
   const bb=new THREE.Box3().setFromObject(modell);bb.getCenter(MID);bb.getSize(SZ);
   $('v3load').remove();chips();anwenden(window.MB_P||{massstab:1000,blatt_mm:[1000,700],ausschnitt_puffer_m:0})
@@ -113,3 +120,13 @@ $('upF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
     btn.onclick=async()=>{btn.disabled=true;btn.textContent='Sende …';const ok=await anClaude(text,extra);btn.textContent=ok?'Claude hat es':'Ging nicht – nochmal';btn.disabled=ok};
     info.querySelector('div').appendChild(btn)
   }catch(err){zeig('Die Datei <b>'+esc(f.name)+'</b> konnte ich nicht lesen. Ist sie beschädigt oder sehr neu (Rhino 9)? Du kannst sie trotzdem an Claude geben.')}};
+
+// Kleben Schritt für Schritt: Schicht n leuchtet, darüber ausgeblendet, Häkchen bleibt gespeichert
+const KB=$('kleben');let kN=1,kOn=false,GE={};try{GE=JSON.parse(localStorage.getItem('pofMbGeklebt')||'{}')}catch(e){}
+function kZeig(){if(!SCH.length)return;kN=Math.max(1,Math.min(SCH.length,kN));SCH.forEach(m=>{const n=m.userData.n;m.visible=!kOn||n<=kN;m.material.emissive=new THREE.Color(kOn&&n===kN?0xd2462f:0x000000);m.material.emissiveIntensity=kOn&&n===kN?.55:0;m.material.opacity=kOn&&n<kN?.92:1});
+  ['strasse','haus','baum'].forEach(k=>{if(LAY[k])LAY[k].visible=!kOn&&sichtbar[k]!==false});
+  const fertig=Object.keys(GE).filter(k=>GE[k]).length;$('kT').innerHTML=`Schicht <b>${kN}</b> von ${SCH.length}<small>${fertig} geklebt</small>`;$('kOk').textContent=GE[kN]?'✓ Geklebt':'Geklebt';$('kOk').classList.toggle('on',!!GE[kN])}
+$('klebenB').onclick=()=>{kOn=!kOn;KB.hidden=!kOn;$('klebenB').classList.toggle('on',kOn);if(kOn){const offen=SCH.findIndex(m=>!GE[m.userData.n]);kN=offen<0?SCH.length:offen+1;if(ctl)ctl.autoRotate=false}kZeig()};
+$('kP').onclick=()=>{kN--;kZeig()};$('kN').onclick=()=>{kN++;kZeig()};
+$('kOk').onclick=()=>{GE[kN]=!GE[kN];try{localStorage.setItem('pofMbGeklebt',JSON.stringify(GE))}catch(e){}if(GE[kN]&&kN<SCH.length)kN++;kZeig();
+  try{window.MB_DB&&window.MB_DB.doc('modell/kleben').set({ts:Date.now(),geklebt:GE,gesamt:SCH.length})}catch(e){}};

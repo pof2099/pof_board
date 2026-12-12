@@ -110,11 +110,12 @@ function setNozzle(p){toolG.position.set(p.x,p.y,p.z+(Number(S().bh)||0));const 
   lk.position.copy(a).add(b).multiplyScalar(.5);lk.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());
   if(!rob.userData.fl){rob.userData.fl=cyl(D.r*.62,28,mB);rob.userData.fl.rotation.x=Math.PI/2;scene.add(rob.userData.fl)}rob.userData.fl.position.set(p.x,p.y,pz+TOOL+70-60);
   const st=rob.userData.st||(rob.userData.st=(()=>{const o=cyl(14,1,mD);scene.add(o);return o})());st.scale.y=Math.max(1,TOOL+70-60-14-190-60);st.position.set(p.x,p.y,pz+190+60+st.scale.y/2);st.rotation.x=Math.PI/2}
-function umgBar(){const u=$('umg');if(!u)return;u.innerHTML=Object.entries(RAUM).map(([k,v])=>`<button data-r="${k}" class="${k===raum?'on':''}">${v.n}</button>`).join('')+'<span class="sep"></span><button data-t="bahn" class="'+(zeigBahn?'on':'')+'">Bahn</button><button data-t="reich" class="'+(reach&&reach.visible?'on':'')+'">Reichweite</button><button data-t="fit">Ansicht zurück</button>'}
+function umgBar(){const u=$('umg');if(!u)return;u.innerHTML=Object.entries(RAUM).map(([k,v])=>`<button data-r="${k}" class="${k===raum?'on':''}">${v.n}</button>`).join('')+'<span class="sep"></span><button data-t="bahn" class="'+(zeigBahn?'on':'')+'">Bahn</button><button data-t="reich" class="'+(reach&&reach.visible?'on':'')+'">Reichweite</button><button data-t="fit">Ansicht zurück</button><button data-t="video">Video</button>'}
 let zeigBahn=false;try{zeigBahn=localStorage.getItem('pofRobBahn')==='1'}catch(e){}
 $('umg')&&($('umg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r){setRaum(b.dataset.r);return}
   if(b.dataset.t==='bahn'){zeigBahn=!zeigBahn;try{localStorage.setItem('pofRobBahn',zeigBahn?'1':'0')}catch(x){}if(pathLine)pathLine.visible=zeigBahn;if(donePath)donePath.visible=zeigBahn}
   if(b.dataset.t==='reich'&&reach)reach.visible=!reach.visible;
+  if(b.dataset.t==='video'){video(b);return}
   if(b.dataset.t==='fit'){cam.position.set(1100,-1500,950);ctl.target.set(0,-200,150)}umgBar()});
 setRaum(raum);
 buildRobot();
@@ -200,8 +201,8 @@ function nodes(){const st=S();const v=VSEL!=null&&VPRE[VSEL]?VPRE[VSEL][2]:(GEO?
   $('nodes').innerHTML=N.map((n,i)=>(i?'<span class="wire"></span>':'')+`<button class="node" data-s="${n[0]}"><b><i style="background:${n[1]}"></i>${n[2]}</b><span>${n[3]}</span></button>`).join('')}
 $('nodes').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const t=$(b.dataset.s);const off=(window.innerWidth<=700?$('viewC').offsetHeight+20:20);window.scrollTo({top:t.getBoundingClientRect().top+scrollY-off,behavior:'smooth'});const c=t.nextElementSibling;if(c){c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')}};
 // --- Verlauf: alles wird automatisch gespeichert, jede Änderung ist ein Schritt (wie Protokoll in Photoshop)
-const HK='pofRobotVerlauf',FELDER=['sys','ip','tool','mot','lh','sp','nh','bh','part','rot'],EXTRA=['lhS','bw','vh','vd'],CHK=['spir','alle'];
-const NAME={sys:'Roboter',ip:'IP',tool:'Werkzeug',mot:'Bewegung',lh:'Schichthöhe',sp:'Geschwindigkeit',nh:'Düsenhöhe',bh:'Brett',part:'Teil',rot:'Drehung',lhS:'Schicht (Schneiden)',bw:'Wandbreite',vh:'Vasen-Höhe',vd:'Vasen-Ø',spir:'Spirale',alle:'Alle Konturen',vsel:'Form'};
+const HK='pofRobotVerlauf',FELDER=['sys','ip','tool','mot','lh','sp','nh','bh','part','rot'],EXTRA=['lhS','bw','vh','vd','druck','dd','ton','pause'],CHK=['spir','alle'];
+const NAME={sys:'Roboter',ip:'IP',tool:'Werkzeug',mot:'Bewegung',lh:'Schichthöhe',sp:'Geschwindigkeit',nh:'Düsenhöhe',bh:'Brett',part:'Teil',rot:'Drehung',lhS:'Schicht (Schneiden)',bw:'Wandbreite',vh:'Vasen-Höhe',vd:'Vasen-Ø',spir:'Spirale',druck:'Luftdruck',dd:'Düse',ton:'Ton',pause:'Pause',alle:'Alle Konturen',vsel:'Form'};
 function zustand(){const z={};FELDER.forEach(k=>z[k]=$(k).value);EXTRA.forEach(k=>z[k]=$(k).value);CHK.forEach(k=>z[k]=$(k).checked);z.vsel=VSEL;return z}
 let H={l:[],i:-1};try{H=JSON.parse(localStorage.getItem(HK)||'null')||H}catch(e){}
 function hSave(){try{localStorage.setItem(HK,JSON.stringify(H))}catch(e){}}
@@ -226,3 +227,55 @@ $('vpre').addEventListener('click',()=>setTimeout(merk,30));
 (function(){const last=H.l[H.i];if(last){const z=last.z;EXTRA.forEach(k=>{if(z[k]!=null)$(k).value=z[k]});CHK.forEach(k=>{if(z[k]!=null)$(k).checked=!!z[k]});if(z.vsel!=null&&VPRE[z.vsel])useVase(z.vsel)}
   else{H={l:[{t:'Start',z:zustand(),ts:Date.now()}],i:0};hSave()}hZeig()})();
 ['lhS','spir','alle','vh','vd','sp','sys','nh'].forEach(k=>$(k).addEventListener('input',()=>setTimeout(nodes,300)));
+
+// --- Ton-Physik: Wulst aus Druck/Düse/Tempo, Standfestigkeit Schicht für Schicht, Einsturz in der Simulation
+const TON={weich:{t0:900,tb:420},mittel:{t0:1800,tb:360},fest:{t0:3200,tb:300}}; // Fließgrenze Pa, Aufbauzeit s
+let PH=null;
+function physik(){const st=S(),v=Number(st.sp)||40,lh=Number($('lhS').value)||5,p=+$('druck').value,d=+$('dd').value,T=TON[$('ton').value]||TON.mittel,pause=+$('pause').value||0;
+  $('vDruck').textContent=p.toFixed(1)+' bar';$('vDd').textContent=d+' mm';
+  const Q=730*Math.max(0,p-0.8)*Math.pow(d/6,2.6);           // mm³/s
+  const w=Q/(v*lh);                                          // Wulstbreite mm
+  const soll=Number($('bw').value)||8;
+  if(!PTS.length){PH=null;$('phys').innerHTML='Wulst <b>'+w.toFixed(1)+' mm</b> breit (Soll '+soll+' mm). Für die Standfestigkeit zuerst eine Form wählen.';return}
+  // Schichten: Zeitpunkte und Radius-Sprünge
+  const L=[];let t=0,cur=null;for(let i=0;i<PTS.length;i++){const P=PTS[i];if(i)t+=Math.hypot(P.x-PTS[i-1].x,P.y-PTS[i-1].y,P.z-PTS[i-1].z)/v;
+    const k=Math.floor(P.z/lh+1e-6);if(!cur||cur.k!==k){if(cur)t+=pause;cur={k,z:P.z,t,i,r:0,n:0};L.push(cur)}cur.r+=Math.hypot(P.x,P.y);cur.n++}
+  L.forEach(l=>l.r/=l.n);
+  const rho=1850,g=9.81;let fall=null,grund='';
+  for(let j=1;j<L.length&&!fall;j++){const tj=L[j].t;
+    for(let i=0;i<j;i+=Math.max(1,(j/40)|0)){const age=tj-L[i].t,tau=T.t0*(1+age/T.tb),sig=rho*g*(L[j].z-L[i].z)/1000*(soll/Math.max(2,w))*1.15;
+      if(sig>Math.sqrt(3)*tau){fall={j,i,z:L[j].z};grund='Die unteren Schichten sind noch zu weich für das Gewicht darüber.';break}}
+    const dr=Math.abs(L[j].r-L[j-1].r);if(!fall&&dr>0.55*w){fall={j,i:j,z:L[j].z};grund='Der Überhang ist zu groß: die Wulst liegt nicht mehr auf der unteren auf.'}}
+  if(!fall&&w<lh*1.1){fall={j:Math.min(L.length-1,3),i:0,z:L[Math.min(L.length-1,3)].z};grund='Die Wulst ist schmaler als die Schicht hoch – sie trägt nicht.'}
+  PH={w,Q,fall,L};
+  const wTxt=w<soll*0.8?'<span style="color:#f3b544">zu dünn (Lücken, wenig Halt)</span>':w>soll*1.3?'<span style="color:#f3b544">zu dick (quillt, wird ungenau)</span>':'<span style="color:#3fd68a">passt</span>';
+  const tipp=fall?(w<soll*0.8?'Mehr Druck oder größere Düse.':grund.includes('Überhang')?'Form steiler machen oder Wulst breiter.':'Langsamer drucken, Pause pro Schicht, festerer Ton oder niedriger bauen.'):'';
+  $('phys').innerHTML=`Wulst <b>${w.toFixed(1)} mm</b> breit · ${wTxt}<br>Ton-Fluss ${(Q/1000).toFixed(2)} ml/s · ${L.length} Schichten · Druckzeit ${Math.round(L[L.length-1].t/60)} min<br>`+
+    (fall?`<b style="color:#ff5a5f">Fällt bei Schicht ${fall.j+1} zusammen (${fall.z.toFixed(0)} mm hoch).</b> ${grund} <i>${tipp}</i>`:'<b style="color:#3fd68a">Steht.</b> Reserve bis oben ausreichend.')}
+['druck','dd','ton','pause','bw','lhS','sp'].forEach(k=>$(k).addEventListener('input',()=>setTimeout(physik,30)));['ton','spir','alle'].forEach(k=>$(k).addEventListener('change',()=>setTimeout(physik,60)));
+const _slice=slice;
+// Einsturz zeigen: wenn die Simulation die Einsturz-Schicht erreicht, sackt der Druck zusammen
+let sackt=0;
+(function wache(){requestAnimationFrame(wache);if(!model)return;
+  if(PH&&PH.fall&&PTS[idx]&&(play||idx>0)&&PTS[idx].z>=PH.fall.z){sackt=Math.min(1,sackt+0.02)}else if(!play&&idx===0)sackt=Math.max(0,sackt-0.05);
+  const z0=PH&&PH.fall?PH.L[PH.fall.i].z:0;model.scale.set(1+0.12*sackt,1+0.12*sackt,1-0.42*sackt);model.position.z=(Number(S().bh)||0)+z0*0.42*sackt*0.3;
+  if(sackt>0.98&&play){play=false;$('playB').textContent='Nochmal';$('mode').textContent='Eingestürzt';$('liveI').textContent='Bei Schicht '+(PH.fall.j+1)+' zusammengefallen – Hinweise unter „Ton, Luftdruck, Wulst“.'}})();
+setInterval(()=>{if(PTS.length&&(!PH||PH._n!==PTS.length)){physik();if(PH)PH._n=PTS.length}},700);
+physik();
+
+// Zeitraffer-Video der Simulation (10 s, für Instagram): Kamera kreist, Druck wächst, ohne Bedienelemente
+let videoLauf=false;
+async function video(btn){if(videoLauf)return;if(!PTS.length){$('liveI').textContent='Erst eine Form wählen, dann Video.';return}
+  if(!R.domElement.captureStream||!window.MediaRecorder){$('liveI').textContent='Video aufnehmen geht in diesem Browser nicht.';return}
+  videoLauf=true;btn.textContent='Nimmt auf …';const typ=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+  const st=R.domElement.captureStream(30),rec=new MediaRecorder(st,typ?{mimeType:typ,videoBitsPerSecond:6e6}:undefined),teile=[];rec.ondataavailable=e=>e.data.size&&teile.push(e.data);
+  const altPos=cam.position.clone(),altZiel=ctl.target.clone();play=false;idx=0;sackt=0;const N=PTS.length,dauer=10000,t0=performance.now();rec.start();
+  await new Promise(ok=>{(function f(){const u=Math.min(1,(performance.now()-t0)/dauer);idx=Math.min(N-1,Math.floor(u*N*0.995));setNozzle(PTS[idx]);donePath.geometry.setDrawRange(0,idx+1);
+    const a=-0.9+u*1.6,d=1700;ctl.target.set(0,-150,120+u*60);cam.position.set(Math.cos(a)*d,Math.sin(a)*d-150,650+u*250);cam.lookAt(ctl.target);
+    if(u<1)requestAnimationFrame(f);else setTimeout(ok,400)})()});
+  rec.stop();await new Promise(r=>rec.onstop=r);
+  const ext=(rec.mimeType||typ).includes('mp4')?'mp4':'webm',blob=new Blob(teile,{type:rec.mimeType||typ||'video/webm'}),name='pof_Roboterdruck.'+ext,file=new File([blob],name,{type:blob.type});
+  cam.position.copy(altPos);ctl.target.copy(altZiel);idx=0;btn.textContent='Video';videoLauf=false;
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Roboterdruck'})}catch(e){}}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+  $('liveI').textContent='Video fertig ('+ext.toUpperCase()+(ext==='webm'?' – Instagram nimmt am Handy lieber MP4; auf dem iPhone kommt MP4':'')+').'}

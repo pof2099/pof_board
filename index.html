@@ -49,7 +49,9 @@ button{cursor:pointer}
 @media(min-width:761px){#neuS{align-items:center}#neuS .p{border-radius:20px}}
 #neuS h3{margin:0 0 4px;font-size:19px}#neuS p{margin:0 0 12px;color:var(--mute,#888);font-size:13px}
 #neuS li{list-style:none;display:flex;gap:10px;padding:10px 8px;border-radius:10px;cursor:pointer;align-items:baseline}#neuS li:hover{background:rgba(127,127,127,.12)}#neuS ul{margin:0;padding:0}
-#neuS time{flex:none;width:44px;color:var(--mute,#888);font-size:12px}#neuS li em{font-style:normal;flex:none;font-size:11px;border:1px solid rgba(127,127,127,.4);border-radius:99px;padding:1px 7px;color:var(--mute,#888)}
+#neuS .nseg{display:inline-flex;border:1px solid rgba(127,127,127,.35);border-radius:99px;overflow:hidden;margin:4px 0 10px}#neuS .nseg button{border:0;background:none;color:inherit;padding:6px 12px;font:500 13px system-ui;cursor:pointer}#neuS .nseg button.on{background:var(--ink,#111);color:var(--bg,#fff)}
+#neuS .nk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}#neuS .nk div{border:1px solid rgba(127,127,127,.25);border-radius:12px;padding:10px}#neuS .nk b{display:block;font-size:22px}#neuS .nk span{font-size:12px;color:var(--mute,#888)}#neuS .nf{display:flex;flex-direction:column;gap:4px;font-size:13px;margin-bottom:10px}
+#neuS time{flex:none;width:72px;color:var(--mute,#888);font-size:12px}#neuS li em{font-style:normal;flex:none;font-size:11px;border:1px solid rgba(127,127,127,.4);border-radius:99px;padding:1px 7px;color:var(--mute,#888)}
 #neuS .x{float:right;border:1px solid rgba(127,127,127,.4);background:none;color:inherit;border-radius:99px;padding:5px 12px;cursor:pointer}
 
 #zitS{position:fixed;inset:0;z-index:2950;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:12px}#zitS.on{display:flex}
@@ -265,8 +267,8 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 .cq-img{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:10px;margin:8px 0;background:#111}
 </style>
 <style id="pof-suche">
-#suche{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.45);display:flex;justify-content:center;align-items:flex-start;padding:calc(60px + env(safe-area-inset-top)) 12px 12px}#suche[hidden]{display:none}
-.su-b{width:min(640px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+#suche{position:fixed;inset:0;z-index:3000;background:rgba(20,20,20,.18);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);animation:suIn .18s ease-out;display:flex;justify-content:center;align-items:flex-start;padding:calc(60px + env(safe-area-inset-top)) 12px 12px}#suche[hidden]{display:none}
+.su-b{width:min(640px,100%);background:color-mix(in srgb,var(--card) 72%,transparent);-webkit-backdrop-filter:blur(30px) saturate(1.6);backdrop-filter:blur(30px) saturate(1.6);border:1px solid color-mix(in srgb,var(--line) 60%,transparent);border-radius:22px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.35)}@keyframes suIn{from{opacity:0}to{opacity:1}}#suche .su-b input{font-size:17px!important}
 .su-b input{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:17px -apple-system,system-ui;padding:16px 18px;outline:none}
 .su-r{max-height:60vh;overflow:auto}.su-r button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 18px;color:var(--ink);cursor:pointer;font:14px -apple-system,system-ui}.su-r button:hover{background:var(--hover,rgba(255,255,255,.05))}
 .su-k{display:inline-block;font-size:11px;color:var(--mute);border:1px solid var(--line2);border-radius:99px;padding:1px 7px;margin-right:8px}.su-s{display:block;color:var(--mute);font-size:12.5px;margin-top:3px}.su-s mark{background:#f3b544;color:#000;border-radius:3px}
@@ -1452,7 +1454,7 @@ function taskRow(t,depth){
   const li=document.createElement('li');li.className='ti';li.dataset.id=t.id;li.tabIndex=0;li.draggable=!showArchive;li.style.paddingLeft=(10+depth*16)+'px';
   li.setAttribute('aria-current',t.id===cur);
   const g=document.createElement('span');g.className='grip';g.textContent='⋮⋮';g.title='Ziehen zum Sortieren oder in einen Ordner';
-  const tt=document.createElement('span');tt.className='tt';const n=document.createElement('span');n.className='tn';n.textContent='#'+t.num;tt.append(n,document.createTextNode((t.title||'Ohne Titel')+(colOf.get(t.id)==='gtasks'?' · geteilt':'')));
+  const tt=document.createElement('span');tt.className='tt';const n=document.createElement('span');n.className='tn';n.textContent='#'+t.num;tt.append(n,document.createTextNode((t.allgemein?'Allgemein · Chat-Board':(t.title||'Ohne Titel'))+(colOf.get(t.id)==='gtasks'?' · geteilt':'')));
   const dot=document.createElement('span');dot.className='dot st-'+(t.status||'offen');dot.title=STATUS[t.status||'offen'];
   const m=document.createElement('div');m.className='tm';
   const sl=document.createElement('span');sl.textContent=STATUS[t.status||'offen'];m.append(sl);
@@ -1494,7 +1496,7 @@ function countIn(fid,list){let n=list.filter(t=>taskFolder(t)===fid).length;kids
 function renderList(){
   renderFilters();
   const L=$('tlist');L.replaceChildren();
-  const list=sorted().filter(t=>!t.allgemein&&!!t.archived===showArchive);
+  const list=sorted().filter(t=>(!t.allgemein||!document.body.classList.contains('guest'))&&!!t.archived===showArchive).sort((a,b)=>(b.allgemein?1:0)-(a.allgemein?1:0));
   if(!loaded){L.append(Object.assign(document.createElement('li'),{className:'empty',textContent:'Lädt …'}));return}
   if(showArchive){if(!list.length)L.append(Object.assign(document.createElement('li'),{className:'empty',textContent:'Archiv ist leer.'}));list.forEach(t=>L.append(taskRow(t,0)));return}
   const walk=(pid,d)=>kids(pid).forEach(f=>{L.append(folderRow(f,d,countIn(f.id,list)));
@@ -1582,6 +1584,8 @@ window.pofNeueAufgabe=function(o){if(!db||!loaded)return null;const id=uid();con
   const t={num,title:o.title||'',brief:o.brief||'',folder:'',due:o.due||'',status:'offen',archived:false,order:0,created:Date.now(),updated:Date.now(),
     todos:(o.todos||[]).map(x=>({id:uid(),t:x,done:false,by:'pof'})),items:(o.items||[]).map((x,k)=>Object.assign({id:uid(),type:'note',x:0,y:120+k*200,w:260,h:180,by:'pof',at:Date.now(),color:'#fff1a8'},x))};
   tasks.set(id,t);colOf.set(id,'tasks');moveTask(id,'',null);save(id);renderList();return {id,num}};
+window.pofTaskByNum=function(n){for(const [k,t] of tasks)if(t&&t.num===n)return k;return null};
+window.pofTodoNeu=async function(text){try{const d=await claude.use('db');const x=await d.doc('todo/liste').get();const L=(x.exists&&x.data().items)||[];L.push({id:'k'+Date.now().toString(36),g:'du',t:text,prio:2,done:false,at:Date.now(),via:'kugel'});await d.doc('todo/liste').set(Object.assign({},x.exists?x.data():{},{items:L,ts:Date.now()}))}catch(e){}};
 window.pofOeffneAufgabe=function(id){window.pofCloseWeb&&pofCloseWeb();window.pofHome&&pofHome.go('auf');open(id)};
 
 /* ---------- Kopf ---------- */
@@ -1833,7 +1837,7 @@ window.pofOrbApi={
  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=res.querySelector('[data-n]');b&&b.click()}if(e.key==='Escape')close()});
  ov.addEventListener('click',e=>{if(e.target===ov)close()});
  function close(){ov.hidden=true;inp.blur()}
- window.pofSuche=()=>{ov.hidden=false;inp.value='';res.innerHTML='';setTimeout(()=>inp.focus(),30)};
+ window.pofSuche=(q)=>{ov.hidden=false;inp.value=q||'';res.innerHTML='';try{inp.focus({preventScroll:true})}catch(e){inp.focus()}if(q)run()};
  addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();ov.hidden?window.pofSuche():close()}})}
 function startEdit(id,sel){
   const el=itemsEl.querySelector(`[data-id="${id}"]`);if(!el)return;const tx=el.querySelector('.tx:not(.atx)');if(!tx)return;
@@ -4169,7 +4173,13 @@ const MAIN=[['auf','Aufgaben'],['frag','Fragen'],['chat','Chat'],['new','Neue Au
 const GRID=['todo','mail','vor','bib','stat','rh','ls','maker','uni','news','karte','screen','modellbau','robot','web','shop','prof'];
 const GROUPS=[['Arbeit',['todo','mail','vor','stat','rh']],['Studium',['uni','news','bib','karte','modellbau']],['Werkstatt',['maker','robot']]];
 const tileB=k=>`<button class="hg" data-k="${k}" ${k!=='rh'?'data-g="no"':''}><span class="tile">${ico(AREAS[k][1])}</span><span>${AREAS[k][0]}</span></button>`;
-$('hGroups').innerHTML=GROUPS.map(([n,ks])=>`<section class="hgr"><h2>${n}</h2><div class="hgrid">${ks.map(tileB).join('')}</div></section>`).join('');
+/* Nutzung zählen: was du oft öffnest, rückt nach vorn; Claude sieht die Zahlen (claude/nutzung) und räumt selten Genutztes auf */
+const NZ=(()=>{try{return JSON.parse(localStorage.getItem('pofNutzung')||'{}')}catch(e){return {}}})();let nzT=0;
+function zaehl(k){if(!k)return;const n=NZ[k]||(NZ[k]={n:0,t:0});n.n++;n.t=Date.now();try{localStorage.setItem('pofNutzung',JSON.stringify(NZ))}catch(e){}
+  clearTimeout(nzT);nzT=setTimeout(async()=>{if(B.classList.contains('guest'))return;try{const d=await claude.use('db');await d.doc('claude/nutzung').set({ts:Date.now(),geraet:mob()?'handy':'mac',z:NZ})}catch(e){}},8000)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-k],[data-neu],.hsuche,#pofOrb,#bibZit,#raPdf,#pdfB');if(!b)return;zaehl(b.dataset.k||b.id||(b.dataset.neu?'neu':'')||b.className.split(' ')[0])},true);
+const nzSort=ks=>ks.map((k,i)=>[k,i]).sort((a,b)=>((NZ[b[0]]&&NZ[b[0]].n||0)-(NZ[a[0]]&&NZ[a[0]].n||0))||a[1]-b[1]).map(x=>x[0]);
+$('hGroups').innerHTML=GROUPS.map(([n,ks])=>`<section class="hgr"><h2>${n}</h2><div class="hgrid">${nzSort(ks).map(tileB).join('')}</div></section>`).join('');
 $('hLinks').innerHTML=[['web','Website'],['shop','Shop'],['prof','Profil'],['ls','Letzter Stand'],['screen','Bildschirm']].map(([k,l])=>`<button data-k="${k}" data-g="no">${ico(AREAS[k][1])}<span>${l}</span></button>`).join('');
 $('home').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){go(b.dataset.k);return}
   const r=e.target.closest('[data-task]');if(r){tap('light');B.classList.remove('is-home');if(window.pofOpenTask&&window.pofOpenTask(r.dataset.task)){if(mob())B.classList.remove('listv')}sync()}});
@@ -4211,7 +4221,7 @@ function renderHome(){
     const td=TD.filter(x=>!x.done&&x.g!=='claude').sort((a,b)=>(a.prio||3)-(b.prio||3)).slice(0,3);
     if(td.length)rows.push(`<button class="ht-r" data-k="todo"><i class="a">${TD.filter(x=>!x.done&&x.g!=='claude').length}</i><span><b>To-do</b>${td.map(x=>esc(x.t)).join(' · ')}</span></button>`);
     const lg=(ST&&ST.log||[])[0];const n24=(ST&&ST.log||[]).filter(l=>l.t>Date.now()-864e5&&l.art!=='warte').length;
-    rows.push(`<button class="ht-r" data-neu="1"><i class="g">${n24||'✓'}</i><span><b>${n24?'Neu seit gestern':'Neu von Claude'}</b>${esc(lg?lg.text:(ST&&ST.jetzt)||'Noch nichts.')}</span></button>`);
+    const so=new Date().getDay()===0;rows.push(`<button class="ht-r" data-neu="${so?'w':'1'}"><i class="g">${n24||'✓'}</i><span><b>${so?'Wochenrückblick':n24?'Neu seit gestern':'Neu von Claude'}</b>${esc(lg?lg.text:(ST&&ST.jetzt)||'Noch nichts.')}</span></button>`);
     $('hToday').innerHTML='<div class="ht-h">Heute</div>'+rows.join('');$('home').classList.remove('hload')}
 }
 (async()=>{try{const db=await window.claude.use('db');
@@ -4247,13 +4257,21 @@ new MutationObserver(later).observe($('thead'),{attributes:true,attributeFilter:
 /* Start: Übersicht zuerst (wie bei Super-Apps) */
 B.classList.add('is-home');renderHome();sync();
 /* Was ist neu seit gestern: Claudes Log der letzten 24 Stunden, mit Sprung zum Board */
-window.pofNeu=function(){let S=$('neuS');if(!S){S=document.createElement('div');S.id='neuS';S.innerHTML='<div class="p" role="dialog" aria-label="Neu seit gestern"><button class="x">Schließen</button><h3>Neu seit gestern</h3><p>Was Claude in den letzten 24 Stunden gemacht hat. Tippen öffnet das Board.</p><ul></ul></div>';document.body.appendChild(S);
+window.pofNeu=function(woche){let S=$('neuS');if(!S){S=document.createElement('div');S.id='neuS';S.innerHTML='<div class="p" role="dialog" aria-label="Neu seit gestern"><button class="x">Schließen</button><h3></h3><div class="nseg"><button data-w="0">24 Stunden</button><button data-w="1">Diese Woche</button></div><p></p><div class="nwk"></div><ul></ul></div>';document.body.appendChild(S);
+    S.querySelector('.nseg').onclick=e=>{const b=e.target.closest('[data-w]');if(b)window.pofNeu(b.dataset.w==='1')};
     S.onclick=e=>{if(e.target===S||e.target.closest('.x')){S.classList.remove('on');return}const li=e.target.closest('[data-n]');if(!li)return;S.classList.remove('on');const n=+li.dataset.n;let id=null;for(const [k,t] of T)if(t.num===n){id=k;break}
       if(id&&window.pofOeffneAufgabe)window.pofOeffneAufgabe(id);else if(window.pofHome)pofHome.go('stat')}}
-  const L=(ST&&ST.log||[]).filter(l=>l.t>Date.now()-864e5);
-  S.querySelector('ul').innerHTML=L.length?L.map(l=>`<li data-n="${l.n||''}"><time>${hhmm(l.t)}</time><span style="flex:1">${esc(l.text)}</span>${l.n?'<em>#'+l.n+'</em>':''}</li>`).join(''):'<li>Seit gestern nichts Neues.</li>';
+  const spanne=woche?7*864e5:864e5,L=(ST&&ST.log||[]).filter(l=>l.t>Date.now()-spanne&&l.art!=='warte');
+  S.querySelector('h3').textContent=woche?'Wochenrückblick':'Neu seit gestern';S.querySelectorAll('.nseg button').forEach(b=>b.classList.toggle('on',(b.dataset.w==='1')===!!woche));
+  S.querySelector('p').textContent=woche?'Was Claude in den letzten 7 Tagen gebaut hat, was offen ist und welche Fristen kommen.':'Was Claude in den letzten 24 Stunden gemacht hat. Tippen öffnet das Board.';
+  const tag=t=>new Date(t).toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'});
+  if(woche){const off=TD.filter(x=>!x.done&&x.g!=='claude'),bald=TD.filter(x=>!x.done&&x.bis&&x.bis<Date.now()+7*864e5).sort((a,b)=>a.bis-b.bis);
+    S.querySelector('.nwk').innerHTML=`<div class="nk"><div><b>${L.length}</b><span>erledigt von Claude</span></div><div><b>${off.length}</b><span>To-dos offen</span></div><div><b>${FR.filter(f=>f.d<=7).length+bald.length}</b><span>Fristen in 7 Tagen</span></div></div>`+
+      (bald.length||FR.some(f=>f.d<=7)?'<div class="nf">'+FR.filter(f=>f.d<=7).map(f=>`<span>${f.d<=0?'heute':'in '+f.d+' T.'} · ${esc(f.name)}</span>`).concat(bald.map(x=>`<span>${tag(x.bis)} · ${esc(x.t)}</span>`)).join('')+'</div>':'')}
+  else S.querySelector('.nwk').innerHTML='';
+  S.querySelector('ul').innerHTML=L.length?L.map(l=>`<li data-n="${l.n||''}"><time>${woche?tag(l.t):hhmm(l.t)}</time><span style="flex:1">${esc(l.text)}</span>${l.n?'<em>#'+l.n+'</em>':''}</li>`).join(''):'<li>'+(woche?'Diese Woche nichts.':'Seit gestern nichts Neues.')+'</li>';
   S.classList.add('on')};
-$('hToday').addEventListener('click',e=>{if(e.target.closest('[data-neu]')){e.stopPropagation();window.pofNeu()}},true);
+$('hToday').addEventListener('click',e=>{const b=e.target.closest('[data-neu]');if(b){e.stopPropagation();window.pofNeu(b.dataset.neu==='w')}},true);
 }
 </script>
 

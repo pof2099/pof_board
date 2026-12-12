@@ -57,6 +57,15 @@ code{background:#1a1a1a;padding:2px 6px;border-radius:6px;font-size:13px}.n{font
 
 
 
+<div class="sec" id="secTon">Ton, Luftdruck, Wulst</div>
+<div class="card"><div class="grid">
+<div><label>Luftdruck <span class="val" id="vDruck">3 bar</span></label><input type="range" id="druck" min="1" max="6" step="0.1" value="3"></div>
+<div><label>Düse Ø <span class="val" id="vDd">6 mm</span></label><input type="range" id="dd" min="3" max="12" step="0.5" value="6"></div>
+<div><label>Ton</label><select id="ton"><option value="weich">weich (frisch, nass)</option><option value="mittel" selected>mittel</option><option value="fest">fest (lederhart-nah)</option></select></div>
+<div><label>Pause pro Schicht (s)</label><input type="number" id="pause" min="0" max="120" step="5" value="0"></div>
+</div>
+<div id="phys" style="margin-top:14px;font-size:14px;line-height:1.5"></div>
+<div class="n" style="margin-top:8px">Grob nach der Physik von frischem Ton: Der Luftdruck schiebt Ton durch die Düse. Druck, Düse und Tempo zusammen ergeben, wie dick die Wulst wird. Frischer Ton wird mit der Zeit fester; wächst die Last von oben schneller, sackt die Wand ein. ± 30 %, echte Tests bleiben nötig.</div></div>
 <div class="sec" id="secRob">Roboter und Druck</div>
 <div class="card"><div class="grid">
 <div><label>Roboter-System</label><select id="sys"><option>ITE-UR5</option><option>ITE-UR10</option><option>ITE-UR16e</option><option>ITE-Staubli</option><option>ITE-Mill</option><option>Fraese</option></select></div>

@@ -12,20 +12,19 @@
 
   /* ---------- Aussehen ---------- */
   var css = ''
-    + '#pofOrb{position:fixed;z-index:2400;left:0;top:0;width:' + SIZE + 'px;height:' + SIZE + 'px;border-radius:50%;border:0;padding:0;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;'
-    + 'background:radial-gradient(120% 120% at 30% 25%,rgba(255,255,255,.22),rgba(255,255,255,0) 55%),rgba(18,18,18,.86);color:#fff;'
-    + 'box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.14);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);'
+    + '#pofOrb{position:fixed;z-index:2400;left:0;top:0;width:' + SIZE + 'px;height:' + SIZE + 'px;border:0;padding:0;background:none;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;color:#151515;'
     + 'transition:left .32s cubic-bezier(.2,.8,.2,1),top .32s cubic-bezier(.2,.8,.2,1),opacity .2s,transform .2s;will-change:left,top}'
-    + '#pofOrb.drag{transition:none;transform:scale(1.1);box-shadow:0 16px 40px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.2)}'
-    + '#pofOrb .in{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%}'
-    + '#pofOrb .in svg{width:30px;height:30px;margin-top:-2px}'
+    + '#pofOrb .in{position:absolute;inset:0;display:grid;place-items:center;filter:drop-shadow(0 0 1.2px rgba(255,255,255,.95)) drop-shadow(0 0 1.2px rgba(255,255,255,.95)) drop-shadow(0 5px 7px rgba(0,0,0,.28))}'
+    + '#pofOrb .in svg{width:38px;height:38px}'
+    + '#pofOrb.drag{transition:none;transform:scale(1.15)}'
     + '#pofOrb.idle .in{animation:pofFee 7.5s ease-in-out infinite}'
-    + '@keyframes pofFee{0%{transform:translate(0,0) rotate(0)}20%{transform:translate(1px,-3px) rotate(-6deg)}45%{transform:translate(-1px,-1px) rotate(4deg)}70%{transform:translate(1px,-4px) rotate(-3deg)}100%{transform:translate(0,0) rotate(0)}}'
-    + '#pofOrb::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid #d2462f;opacity:0;transform:scale(.85);transition:.2s;pointer-events:none}'
+    + '@keyframes pofFee{0%{transform:translate(0,0) rotate(0)}20%{transform:translate(1px,-3px) rotate(-7deg)}45%{transform:translate(-1px,-1px) rotate(5deg)}70%{transform:translate(1px,-4px) rotate(-3deg)}100%{transform:translate(0,0) rotate(0)}}'
+    + '#pofOrb::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid #d2462f;opacity:0;pointer-events:none}'
     + '#pofOrb.rec::after{opacity:1;animation:pofRing 1.4s ease-out infinite}'
-    + '@keyframes pofRing{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.35);opacity:0}}'
+    + '@keyframes pofRing{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.4);opacity:0}}'
+    + '#pofOrb.pop{transition:left .9s cubic-bezier(.3,1.3,.4,1),top .9s cubic-bezier(.3,1.3,.4,1),transform .9s cubic-bezier(.3,1.3,.4,1)}'
+    + 'html:not([data-theme=light]) #pofOrb{color:#f2f0ea}html:not([data-theme=light]) #pofOrb .in{filter:drop-shadow(0 0 1.2px rgba(0,0,0,.9)) drop-shadow(0 5px 8px rgba(0,0,0,.5))}'
     + '#pofOrb.hide{opacity:0;pointer-events:none;transform:scale(.6)}'
-    + 'html[data-theme=light] #pofOrb{background:radial-gradient(120% 120% at 30% 25%,rgba(255,255,255,.9),rgba(255,255,255,0) 55%),rgba(250,249,246,.9);color:#151515;box-shadow:0 10px 28px rgba(0,0,0,.18),inset 0 0 0 1px rgba(0,0,0,.08)}'
     + (RM ? '#pofOrb.idle .in,#pofOrb.rec::after{animation:none!important}' : '')
     /* Sprech-Karte */
     + '#pofOrbP{position:fixed;z-index:2450;width:min(380px,calc(100vw - 20px));background:rgba(22,22,22,.96);color:#ededed;border:1px solid rgba(255,255,255,.1);border-radius:20px;'
@@ -52,6 +51,7 @@
     + '@media(max-width:760px){#pofOrbP{left:10px!important;right:10px;width:auto;border-radius:20px}}'
     + '#pofOrbT{position:fixed;z-index:2460;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));background:#151515;color:#fff;border-radius:99px;padding:9px 16px;font:500 13px -apple-system,system-ui;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;transition:opacity .2s;pointer-events:none}'
     + '#pofOrbT.on{opacity:1}';
+  css += 'body:not(.guest) .hhead .hlogo{visibility:hidden}';
   var st = D.createElement('style'); st.id = 'pofOrbCss'; st.textContent = css; D.head.appendChild(st);
 
   var orb = D.createElement('button'); orb.id = 'pofOrb'; orb.type = 'button'; orb.className = 'idle';
@@ -83,6 +83,12 @@
     if (!anim) { orb.offsetWidth; orb.style.transition = ''; }
   }
   place(false);
+  (function intro() {
+    if (RM) return; var L = D.querySelector('.hhead .hlogo'); if (!L || !B.classList.contains('is-home')) return;
+    var r = L.getBoundingClientRect(); if (!r.width) return;
+    orb.style.transition = 'none'; orb.style.left = (r.left + r.width / 2 - SIZE / 2) + 'px'; orb.style.top = (r.top + r.height / 2 - SIZE / 2) + 'px'; orb.style.transform = 'scale(1.6)'; orb.offsetWidth;
+    setTimeout(function () { orb.classList.add('pop'); orb.style.transition = ''; orb.style.transform = ''; place(true); setTimeout(function () { orb.classList.remove('pop'); }, 950); }, 700);
+  })();
   addEventListener('resize', function () { place(false); });
   if (window.visualViewport) visualViewport.addEventListener('resize', function () { place(true); });
 
@@ -156,7 +162,7 @@
       try {
         rec = new SR(); rec.lang = 'de-DE'; rec.continuous = true; rec.interimResults = true;
         rec.onresult = function (ev) { var fin = '', zw = ''; for (var i = 0; i < ev.results.length; i++) { var r = ev.results[i]; if (r.isFinal) fin += r[0].transcript; else zw += r[0].transcript; } setText(basis + fin + zw); };
-        rec.onerror = function (ev) { status(ev.error === 'not-allowed' ? 'Mikrofon ist nicht erlaubt – du kannst auch tippen.' : 'Sprechen ging nicht – du kannst tippen.', false); recOn = false; };
+        rec.onerror = function (ev) { recOn = false; status(ev.error === 'not-allowed' || ev.error === 'service-not-allowed' ? 'Sprechen ist hier gesperrt – tippe auf das Mikrofon der Tastatur.' : (ev.error === 'no-speech' ? 'Nichts gehört – nochmal aufs Mikro tippen.' : 'Sprechen ging nicht – nutze das Mikrofon der Tastatur.'), false); try { ta.focus(); } catch (e) {} };
         rec.onend = function () { if (recOn) { try { rec.start(); } catch (e) { stopRec(); } } };
         rec.start(); recOn = true; status('Ich höre zu …', true); haptic('medium');
       } catch (e) { status('Sprechen geht hier nicht – nutze das Mikro deiner Tastatur.', false); ta.focus(); }
@@ -184,10 +190,16 @@
   function openPanel() {
     kontext(); ziel = C.task ? 'board' : 'chat'; zeigeZiel(); setText(''); status('', false);
     offen = true; P.classList.add('on'); placePanel(); orb.classList.remove('idle'); haptic('light');
-    if (NAT() || SR) startRec(); else setTimeout(function () { ta.focus(); }, 60);
+    var touch = matchMedia('(pointer:coarse)').matches, iosApp = navigator.standalone === true;
+    if (NAT()) { startRec(); return; }
+    if (touch) { try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); } }   // im selben Tipp: Tastatur kommt sofort
+    if (SR && !iosApp) startRec();
+    else if (touch) status('Tippe unten auf der Tastatur auf das Mikrofon und sprich.', false);
+    else ta.focus();
   }
   function closePanel(still) { if (!offen) return; stopRec(); offen = false; P.classList.remove('on'); orb.classList.add('idle'); if (!still) haptic('light'); }
-  function toggle() { offen ? closePanel() : openPanel(); }
+  function gast() { return B.classList.contains('guest'); }
+  function toggle() { if (gast()) { window.pofSuche && window.pofSuche(); return; } offen ? closePanel() : openPanel(); }
   P.querySelector('.x').onclick = function () { closePanel(); };
   ta.addEventListener('input', function () { sendB.disabled = !ta.value.trim(); grow(); });
   ta.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanel(); if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) sendB.click(); });
@@ -196,8 +208,22 @@
   if (window.visualViewport) visualViewport.addEventListener('resize', function () { if (offen) placePanel(); });
 
   function toast(t) { T.textContent = t; T.classList.add('on'); clearTimeout(T._h); T._h = setTimeout(function () { T.classList.remove('on'); }, 2200); }
+  /* Kurze Befehle führt die Kugel selbst aus; alles andere geht an Claude */
+  var ZIELE = [[/aufgabe|board/, 'auf'], [/chat/, 'chat'], [/to-?do|zu tun/, 'todo'], [/mail/, 'mail'], [/frage/, 'frag'], [/vorschl/, 'vor'], [/bibliothek|buch|bücher/, 'bib'], [/übersicht|statistik/, 'stat'], [/rhino/, 'rh'], [/maker|werkstatt/, 'maker'], [/studium|uni\b/, 'uni'], [/newsletter|wettbewerb/, 'news'], [/karte/, 'karte'], [/modellbau|modell/, 'modellbau'], [/roboter/, 'robot'], [/website|webseite|portfolio/, 'web'], [/shop/, 'shop'], [/profil/, 'prof'], [/leute/, 'people'], [/start/, 'home']];
+  function befehl(t) {
+    var x = t.toLowerCase().replace(/[.!?]+$/, '').trim(), m;
+    if ((m = x.match(/^(?:öffne|geh(?:e)? zu|zeig(?:e)?(?: mir)?|wechsel(?:e)? zu)\s+(?:den |die |das |meine[nm]? )?(.+)$/))) {
+      if (/neu seit gestern|was ist neu/.test(m[1]) && window.pofNeu) { window.pofHome && pofHome.go('home'); setTimeout(window.pofNeu, 200); return 'Neu seit gestern'; }
+      if ((m = m[1].match(/^(?:board |aufgabe )?#?\s*(\d+)$/))) { var id = window.pofTaskByNum && window.pofTaskByNum(+m[1]); if (id) { window.pofOeffneAufgabe(id); return 'Board #' + m[1]; } }
+      for (var i = 0; i < ZIELE.length; i++) if (ZIELE[i][0].test(x)) { window.pofCloseWeb && pofCloseWeb(); window.pofHome && pofHome.go(ZIELE[i][1]); return 'Geöffnet'; }
+    }
+    if ((m = x.match(/^(?:neues? to-?do|to-?do|merk(?:e)? dir|erinner(?:e)? mich(?: an)?)[:,]?\s+(.{3,})$/))) { if (window.pofTodoNeu) { window.pofTodoNeu(t.replace(/^[^:,]*?(to-?do|merke? dir|erinnere? mich( an)?)[:,]?\s+/i, '')); return 'Als To-do gemerkt'; } }
+    if ((m = x.match(/^(?:such(?:e)?|finde?)\s+(?:nach\s+)?(.{2,})$/))) { window.pofSuche && window.pofSuche(m[1]); return 'Suche'; }
+    return null;
+  }
   sendB.onclick = function () {
     var text = ta.value.trim(); if (!text) return; stopRec();
+    var b = befehl(text); if (b) { closePanel(true); setText(''); toast(b); haptic('success'); return; }
     var api = window.pofOrbApi; if (!api) { toast('Noch nicht bereit, gleich nochmal.'); return; }
     var ctx = { wo: C.wo, mode: C.mode, seite: C.web || '', aufgabe: C.task ? C.task.num : null, markiert: C.sel ? C.sel.id : null, zeit: Date.now() };
     var ok;
@@ -212,8 +238,8 @@
   function sichtbar() {
     var login = D.getElementById('login'), su = D.getElementById('suche'), pp = D.getElementById('pp');
     var weg = (login && !login.hidden) || (su && !su.hidden) || (pp && pp.classList.contains('on')) || B.classList.contains('chat') || B.classList.contains('vorschau') || !window.pofOrbApi;
-    var guest = B.classList.contains('guest');
-    orb.classList.toggle('hide', !!(weg || guest));
+    orb.classList.toggle('hide', !!weg);
+    orb.setAttribute('aria-label', gast() ? 'Suchen' : 'Mit Claude sprechen');
     if (weg && offen) closePanel(true);
   }
   new MutationObserver(sichtbar).observe(B, { attributes: true, attributeFilter: ['class'] });
