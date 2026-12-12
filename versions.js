@@ -17,6 +17,6 @@ window.POF_VERS={
  robot:{n:'Roboter',v:1,log:[['v1','12-12','Status, Druckwerte, Checkliste, Hilfe; Senden gesperrt']]},
  web:{n:'Website',v:4,log:[['v4','12-12','Kugel mit Einrasten, HENN-Praktikum'],['v3','12-12','IKON-Stil, Zoom, Vollbild-Menü'],['v2','12-12','Endloses Board'],['v1','12-11','Website online']]},
  shop:{n:'Shop',v:3,log:[['v3','12-12','Design wie App, zufälliges Motiv'],['v2','12-11','Prints als Hauptfeature'],['v1','12-11','Vasen-Shop mit Warenkorb']]},
- people:{n:'Leute',v:2,log:[['v2','12-12','Einführung für fremde Claudes (fuer-claude.md)'],['v1','12-11','Einladungen, Teilen']]}
+ people:{n:'Leute',v:3,log:[['v3','12-12','Start: roter Hinweis wenn kein Claude verbunden, Starter-Satz kopieren, claude/ping'],['v2','12-12','Einführung für fremde Claudes (fuer-claude.md)'],['v1','12-11','Einladungen, Teilen']]}
 };
 window.pofVer=function(k){var o=window.POF_VERS&&POF_VERS[k];return o?'v'+o.v:''};

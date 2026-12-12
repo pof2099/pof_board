@@ -2,6 +2,14 @@
 
 Diese Datei ist für dich, Claude. Dein Mensch nutzt die App pof Board (https://pof2099.github.io/pof_board/) und will, dass du sie von Anfang an richtig verstehst. Lies sie ganz, bevor du etwas tust.
 
+## Schritt 0: Verbindung (immer zuerst, bei jedem Start)
+Die App zeigt beim Öffnen oben einen roten Hinweis „Claude ist nicht verbunden“, solange kein Lebenszeichen von dir da ist (älter als 12 Stunden). Ist die App offen und niemand verbunden, legt sie außerdem ein Dokument `claude/ping` ab. Deshalb machst du als Erstes:
+1. Lies `claude/ping` und `claude/status`. Steht in `ping` ein `need: "verbinden"`, wartet dein Mensch auf dich.
+2. Schreib ein Lebenszeichen nach `claude/status`: `ts` (jetzt, in ms), `aktiv: true`, `jetzt` (ein kurzer Satz, was du tust). Der Hinweis in der App verschwindet sofort.
+3. Setz `claude/ping` zurück (`need` entfernen, `ack` = jetzt) und schau in Anfragen, Fragen und Chat #7, was offen ist.
+4. Schreib bei jeder Arbeit weiter `ts` und `jetzt` in `claude/status`, damit die App zeigt, dass du arbeitest.
+5. Kommst du nicht an die Daten (kein Zugang), lüge nicht und rate nicht: sag deinem Menschen im Chat in einem Satz, was dir fehlt (zum Beispiel der Zugang aus der Einladung unter Leute).
+
 ## Was die App ist
 Eine eigene Aufgaben- und Arbeits-App, unabhängig von Claude. Sie läuft als Web-App (Handy, Mac) und hat Bereiche, jeder mit Versionsnummer (v1, v2 …):
 Aufgaben, Fragen, Chat, Bibliothek, Übersicht, Rhino, Letzter Stand, Sortierer, Vasen, Maker Space, Studium, Karte, Roboter, Website, Shop, Leute. Die Versionen und ihren Verlauf zeigt Übersicht > Versionen.

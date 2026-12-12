@@ -3433,6 +3433,13 @@ body.is-home .hpage{display:block}
 @media(min-width:761px){.hlogo{font-size:104px}}
 .hdate{color:var(--mute);font-size:13px;text-align:right;line-height:1.35;padding-bottom:4px}
 .hdate b{display:block;color:var(--ink);font-weight:500}
+.hconn{border:1px solid #7a2e2e;background:rgba(200,60,60,.10);border-radius:16px;padding:14px 16px;margin-bottom:14px;display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--ink2)}
+.hconn[hidden]{display:none}
+.hconn b{color:#ff8a80;font-size:15px;font-weight:600}
+.hconn.ok{border-color:#2e6a43;background:rgba(60,200,110,.08)}.hconn.ok b{color:var(--green)}
+.hconnb{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.hconnb button{border:0;border-radius:999px;padding:9px 14px;font-size:13px;background:var(--ink);color:var(--bg);font-weight:600}
+.hconnb button.hcalt{background:transparent;color:var(--ink2);border:1px solid var(--line)}
 .hlive{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:1px solid var(--line);border-radius:999px;padding:10px 16px;color:var(--ink2);font-size:13.5px;margin-bottom:22px}
 .hlive i{width:8px;height:8px;border-radius:50%;background:#4d4d4d;flex:none}
 .hlive.on i{background:var(--green);animation:cpulse 1.6s infinite}
@@ -3504,6 +3511,7 @@ body.guest .hpage [data-g="no"],body.guest .rail [data-g="no"]{display:none!impo
 <header class="navb" id="navb"><button class="nb" id="navBack" aria-label="Zurück"></button><span class="nt" id="navT"></span><button class="nb nr" id="navR" hidden></button></header>
 <section class="hpage" id="home" aria-label="Start"><div class="hwrap">
   <div class="hhead"><span class="hlogo pof-logo">pof</span><span class="hdate" id="hDate"></span></div>
+  <div class="hconn" id="hConn" hidden role="alert"><b id="hConnT">Claude ist nicht verbunden</b><span id="hConnS"></span><div class="hconnb"><button id="hConnC" data-g="no">Starter-Satz für Claude kopieren</button><button id="hConnL" data-g="no" class="hcalt">Anleitung lesen</button></div></div>
   <button class="hlive" id="hLive" data-g="no"><i></i><span id="hLiveT">Claude: –</span><em id="hLiveW"></em></button>
   <div class="hmain" id="hMain"></div>
   <div class="hsec"><h2>Bereiche</h2></div>
@@ -3589,8 +3597,10 @@ const GRID=['bib','stat','rh','ls','desk','vase','maker','uni','karte','robot','
 $('hGrid').innerHTML=GRID.map(k=>`<button class="hg" data-k="${k}" ${k!=='rh'?'data-g="no"':''}><span class="tile">${ico(AREAS[k][1])}</span><span>${AREAS[k][0]}</span><em class="ver">${window.pofVer?pofVer(k):''}</em></button>`).join('');
 $('home').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){go(b.dataset.k);return}
   const r=e.target.closest('[data-task]');if(r){tap('light');B.classList.remove('is-home');if(window.pofOpenTask&&window.pofOpenTask(r.dataset.task)){if(mob())B.classList.remove('listv')}sync()}});
+$('hConnC').onclick=async()=>{const t='Du bist mein Claude für die App pof Board ('+location.origin+location.pathname.replace(/index\.html$/,'')+'). Lies zuerst '+location.origin+location.pathname.replace(/index\.html$/,'')+'fuer-claude.md und befolge Schritt 0: verbinde dich mit dem Board, schreib ein Lebenszeichen in claude/status und sag mir kurz, ob es geklappt hat oder was dir fehlt.';try{await navigator.clipboard.writeText(t);$('hConnC').textContent='Kopiert ✓ – in dein Claude einfügen'}catch(e){prompt('Diesen Satz an dein Claude schicken:',t)}setTimeout(()=>$('hConnC').textContent='Starter-Satz für Claude kopieren',3500)};
+$('hConnL').onclick=()=>window.open('fuer-claude.md','_blank','noopener');
 $('hAll').onclick=()=>go('auf');$('hLive').onclick=()=>go('stat');$('hPeople').onclick=()=>go('people');$('hOut').onclick=()=>go('out');
-const T=new Map();let ST=null;
+const T=new Map();let ST=null,STloaded=false;
 const STL={offen:'Offen',arbeit:'Claude arbeitet dran',frage:'Frage an dich',fertig:'Fertig'};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'gerade':m<60?`vor ${m} Min.`:m<1440?`vor ${Math.round(m/60)} Std.`:`vor ${Math.round(m/1440)} T.`};
@@ -3608,13 +3618,19 @@ function renderHome(){
   $('hList').innerHTML=open.length?open.slice(0,6).map(t=>`<li><button class="hrow" data-task="${esc(t.id)}"><span class="n">#${esc(t.num)}</span><b>${esc(t.title||'Ohne Titel')}</b><span class="chev">${ico('chev')}</span><span class="m"><span class="dot st-${esc(t.status||'offen')}"></span>${esc(STL[t.status||'offen']||'')}${t.due?` · fällig ${esc(new Date(t.due).toLocaleDateString('de-DE',{day:'numeric',month:'short'}))}`:''}</span></button></li>`).join(''):'<li class="hempty">Nichts offen.</li>';
   const live=$('hLive'),on=!!(ST&&ST.aktiv&&Date.now()-(ST.ts||0)<20*60e3);live.classList.toggle('on',on);
   $('hLiveT').textContent=ST?(on?'Claude arbeitet · '+(ST.jetzt||'…'):'Claude pausiert · zuletzt: '+(ST.jetzt||'')):'Claude: noch keine Meldung';$('hLiveW').textContent=ST&&ST.ts?ago(ST.ts):'';
+  /* Claude-Verbindung: ohne Lebenszeichen sofort sichtbar + Hinweis aufs Board */
+  {const fresh=!!(ST&&ST.ts&&Date.now()-ST.ts<12*36e5),cb=$('hConn');
+   if(cb){if(fresh||!STloaded){cb.hidden=true}else{cb.hidden=false;
+    $('hConnT').textContent='Claude ist nicht verbunden';
+    $('hConnS').textContent=(ST&&ST.ts?'Letztes Lebenszeichen '+ago(ST.ts)+' ':'Noch kein Lebenszeichen. ')+'Die App hat einen Hinweis aufs Board gelegt: Sobald ein Claude hineinschaut, meldet er sich hier an.';
+    if(!window.__pingSent){window.__pingSent=1;(async()=>{try{const db=await window.claude.use('db');await db.doc('claude/ping').set({ts:Date.now(),need:'verbinden',text:'App wurde geöffnet, aber kein Claude ist verbunden. Lies fuer-claude.md (Schritt 0) und melde dich in claude/status.'})}catch(e){}})()}}}}
   const log=(ST&&ST.log||[]).slice(0,5);
   $('hLog').innerHTML=log.length?log.map(l=>`<li class="${l.art==='warte'?'w':''}"><time>${hhmm(l.t)}</time><i>${l.art==='warte'?'…':'✓'}</i><span>${esc(l.text)}</span></li>`).join(''):'<li class="hempty">Noch nichts.</li>';
   const bd=rail.querySelector('[data-k=frag] .bdg');if(bd){bd.hidden=!q;bd.textContent=q}
 }
 (async()=>{try{const db=await window.claude.use('db');
   db.collection('tasks').onSnapshot(s=>{for(const c of s.docChanges()){if(c.type==='removed')T.delete(c.doc.id);else T.set(c.doc.id,c.doc.data())}renderHome()});
-  db.doc('claude/status').onSnapshot(s=>{ST=s.exists?s.data():null;renderHome()});
+  db.doc('claude/status').onSnapshot(s=>{ST=s.exists?s.data():null;STloaded=true;renderHome()});
 }catch(e){}})();
 setInterval(renderHome,60e3);
 /* Seitenleiste: Titel statt Logo, passend zum Bereich */
