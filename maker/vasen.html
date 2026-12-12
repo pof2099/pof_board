@@ -54,6 +54,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
       <div id="bk" hidden style="margin-top:12px"><p class="muted" style="margin:0 0 8px">Baukasten wie in Grasshopper: Abschnitte von unten nach oben stapeln. Jeder Abschnitt hat eine Art, einen Anteil an der Höhe und eine Breite am oberen Ende.</p>
         <div id="segs"></div>
         <div class="seg" id="segAdd" style="margin-top:8px"><button data-a="bauch">+ Bauch</button><button data-a="zylinder">+ Gerade</button><button data-a="kegel">+ Schräg</button><button data-a="einzug">+ Einzug</button><button data-a="welle">+ Welle</button><button data-a="kante">+ Kante</button></div></div></div>
+    <div class="grp" id="knGrp"><h2>Knoten · wie Grasshopper</h2><p class="muted" style="margin:0 0 6px">Bausteine an die Form hängen: Verdrehen, Wellen, Ecken, Spirale … Jeder verändert, was links davon kommt. Am Rechner unten über der 3D-Ansicht.</p></div>
     <div class="grp"><h2>2 · Muster</h2><div class="seg" id="mus"><button data-m="rippe" class="on">Rippe</button><button data-m="kapsel">Kapsel</button><button data-m="schuppe">Schuppe</button><button data-m="stachel">Stacheln</button><button data-m="glatt">Glatt</button></div></div>
     <div class="grp"><h2>3 · Anpassen</h2><div id="params"></div></div>
     <div class="grp"><h2>Farbe (Filament)</h2><div class="sw" id="fil"></div></div>
@@ -78,6 +79,8 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {mountKontext} from './kontext.js';
+import {FORM_NODES,runForm,mountKnoten,knotenDock} from './knoten.js';
 const $=id=>document.getElementById(id);
 const FORMS={bauch:'Bauch',zylinder:'Zylinder',kegel:'Kegel',tulpe:'Tulpe',flasche:'Flasche',eigen:'Baukasten'};
 const SEGN={bauch:'Bauch',zylinder:'Gerade',kegel:'Schräg',einzug:'Einzug',welle:'Welle',kante:'Kante'};
@@ -101,15 +104,16 @@ function pat(u,f){const ph=2*Math.PI*P.cols*u+P.dreh*Math.PI/180*f*2;
   if(P.muster==='rippe')return Math.pow(Math.abs(Math.cos(ph/2)),0.6);
   if(P.muster==='kapsel'){const rows=Math.max(4,Math.round(P.h/18)),row=Math.floor(f*rows);const a=Math.cos(ph/2+(row%2)*Math.PI/2);return Math.pow(Math.max(0,a),0.5)*Math.sin(Math.PI*((f*rows)%1));}
   const tw=2*Math.PI*f*1.1,a=Math.cos(ph+tw*1.5),b=Math.cos(ph-tw*1.5);return Math.pow(Math.max(0,Math.max(a,b)),2.2);}
+function nodesAt(r,u,f){if(!P.nodes||!P.nodes.length)return {r,u,f};return runForm(P.nodes,{r,u,f,H:P.h})}
 function build(NT,NZ,open=false){const V=[],F=[],H=P.h;
   for(let i=0;i<NZ;i++){const f=i/(NZ-1),z=f*H,fade=Math.min(1,z/4)*Math.min(1,(H-z)/4),r=prof(f);
-    for(let j=0;j<NT;j++){const u=j/NT,t=u*2*Math.PI,rr=r+P.tiefe*pat(u,f)*fade;V.push(rr*Math.cos(t),rr*Math.sin(t),z)}}
+    for(let j=0;j<NT;j++){const u=j/NT,t=u*2*Math.PI,st=nodesAt(r,u,f),rr=Math.max(3,st.r+P.tiefe*pat(st.u,f)*fade);V.push(rr*Math.cos(t),rr*Math.sin(t),z)}}
   const id=(i,j)=>i*NT+(j%NT);
   for(let i=0;i<NZ-1;i++)for(let j=0;j<NT;j++){const A=id(i,j),B=id(i,j+1),C=id(i+1,j+1),D=id(i+1,j);F.push(A,B,C,A,C,D)}
   const cb=V.length/3;V.push(0,0,0);for(let j=0;j<NT;j++)F.push(cb,id(0,j+1),id(0,j));
   if(!open){const ct=V.length/3;V.push(0,0,H);for(let j=0;j<NT;j++)F.push(ct,id(NZ-1,j),id(NZ-1,j+1));}
   else{/* Vorschau: offene Vase mit sichtbarer Wand (so wie gedruckt) */const W=1.2,base=V.length/3;
-    for(let i=0;i<NZ;i++){const f=i/(NZ-1),z=Math.max(1.2,f*H),r=prof(f)-W;for(let j=0;j<NT;j++){const t=j/NT*2*Math.PI;V.push(r*Math.cos(t),r*Math.sin(t),z)}}
+    for(let i=0;i<NZ;i++){const f=i/(NZ-1),z=Math.max(1.2,f*H),r0=prof(f);for(let j=0;j<NT;j++){const t=j/NT*2*Math.PI,r=Math.max(2,nodesAt(r0,j/NT,f).r-W);V.push(r*Math.cos(t),r*Math.sin(t),z)}}
     const iid=(i,j)=>base+i*NT+(j%NT);
     for(let i=0;i<NZ-1;i++)for(let j=0;j<NT;j++){const A=iid(i,j),B=iid(i,j+1),C=iid(i+1,j+1),D=iid(i+1,j);F.push(A,C,B,A,D,C)}
     for(let j=0;j<NT;j++){const A=id(NZ-1,j),B=id(NZ-1,j+1),C=iid(NZ-1,j+1),D=iid(NZ-1,j);F.push(A,C,B,A,D,C)}
@@ -170,6 +174,11 @@ function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,f
 new ResizeObserver(resize).observe(stage);
 window.__vaView=(x,y,z)=>{cam.position.set(x,y,z);ctl.update()};
 buildParams();info();optik();resize();rebuild();
+if(!P.nodes)P.nodes=[];
+mountKnoten(knotenDock(stage,$('knGrp'),'Knoten'),{defs:FORM_NODES,title:'Knoten (wie Grasshopper)',src:'Form',out:'Vase',nodes:()=>P.nodes,set:n=>{P.nodes=n},onChange:()=>{clearTimeout(window.__kn);window.__kn=setTimeout(()=>{rebuild()},25)},
+  empty:'Noch keine Bausteine. Tippe auf + und häng z. B. „Verdrehen“ und „Ecken“ an. Oder 🎲 für etwas Verrücktes.'});
+let vMax=60;{const _r=rebuild;rebuild=function(){_r.apply(this,arguments);try{let m=0;const a=mesh.geometry.attributes.position.array;for(let i=0;i<a.length;i+=9)m=Math.max(m,Math.hypot(a[i],a[i+1]));const sig=Math.round(m/15)+'_'+Math.round(P.h/15);if(sig!==window.__ksig){window.__ksig=sig;vMax=m;kx&&kx.refresh()}else vMax=m}catch(e){}}}
+const kx=mountKontext(THREE,{scene,cam,ctl,stage,hide:[ground],light:key,mode:'stand',key:'vase',size:()=>({w:2*vMax,d:2*vMax,h:P.h})});
 (function loop(){if($('dreh').checked&&mesh)mesh.rotation.z+=0.004;ctl.update();R.render(scene,cam);requestAnimationFrame(loop)})();
 document.querySelectorAll('[data-ver]').forEach(e=>{const v=window.POF_VERS&&POF_VERS[e.dataset.ver];if(v)e.textContent='v'+v.v});
 </script>

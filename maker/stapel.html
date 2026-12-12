@@ -44,6 +44,8 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {mountKontext} from './kontext.js';
+import {FORM_NODES,runForm,mountKnoten,knotenDock} from './knoten.js';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -68,6 +70,9 @@ const TYPES={
  pilz:{n:'Pilz',d:66,h:40,ic:'<path d="M4 15c0-6 5-10 12-10s12 4 12 10z"/><path d="M12 15v11h8V15"/>'},
  zickzack:{n:'Zickzack',d:44,h:80,ic:'<path d="M10 4l12 4-12 4 12 4-12 4 12 4"/>'},
  rillen:{n:'Rillen',d:52,h:46,ic:'<path d="M6 8h20M6 13h20M6 18h20M6 23h20"/>'},
+ schirm:{n:'Schirm gerippt',d:200,h:150,lamp:1,ic:'<path d="M12 6h8l9 18H3z"/><path d="M10 10l-3 13M16 6v18M22 10l3 13"/>'},
+ schirmw:{n:'Schirm Welle',d:220,h:140,lamp:1,ic:'<path d="M12 6h8c2 6 6 8 9 18H3c3-10 7-12 9-18z"/>'},
+ fassung:{n:'Fassung E27',d:56,h:34,ic:'<rect x="9" y="10" width="14" height="14" rx="3"/><path d="M16 4v6"/>'},
  wuerfel:{n:'Würfel',d:46,h:42,ic:'<rect x="7" y="7" width="18" height="18" rx="4"/>'},
 };
 const poly=(t,n)=>{const a=2*Math.PI/n,m=((t%a)+a)%a;return Math.cos(Math.PI/n)/Math.cos(m-a/2)};
@@ -93,13 +98,16 @@ function rad(p,z,t){const R=p.d/2,h=p.h,f=z/h;
   case 'pilz':{return f<0.45?R*0.42:R*(0.42+0.58*Math.sqrt(Math.max(0,1-Math.pow((f-0.45)/0.55*1.0,2)))*Math.min(1,(f-0.45)*8))}
   case 'zickzack':{const k=Math.max(2,Math.round(h/(p.d*0.55)));const u=(f*k)%1;return R*(0.62+0.38*(1-Math.abs(2*u-1)))}
   case 'rillen':{const k=Math.max(3,Math.round(h/7));return R*(0.9+0.1*Math.abs(Math.cos(Math.PI*f*k)))}
+  case 'schirm':{const u=f;return R*(0.36+0.64*u)*(1+0.05*Math.pow(Math.abs(Math.cos(t*16)),0.6))}
+  case 'schirmw':{const u=f;return R*(0.34+0.66*Math.pow(u,0.8))+R*0.04*Math.sin(t*10+u*6)}
+  case 'fassung':{const e=Math.min(z,h-z);return R-Math.max(0,1.2-e)*0.6}
   case 'wuerfel':{const n=poly(t+Math.PI/4,4);const c=Math.min(n,1.18);return R*0.8*c}
   }return R}
 /* Ein geschlossener Körper mit Löchern unten/oben (Pin, Kerze, Kabel). Einheiten mm. */
 function solid(p,NT,NZ,bot,top){
   const V=[],F=[],h=p.h,minR=Math.max(bot.r,top.r)+2.2;
   const ring=(z,rf)=>{const s=V.length/3;for(let j=0;j<NT;j++){const t=j/NT*2*Math.PI;const r=rf(z,t);V.push(r*Math.cos(t),r*Math.sin(t),z)}return s};
-  const outer=(z,t)=>{let r=rad(p,z,t);const inHole=(bot.r&&z<=bot.d+1)||(top.r&&z>=h-top.d-1);if(inHole)r=Math.max(r,minR);return Math.max(r,0.6)};
+  const outer=(z,t)=>{let r;if(p.nodes&&p.nodes.length){const R0=p.d/2,st=runForm(p.nodes,{r:R0,u:t/(2*Math.PI),f:z/h,H:h});r=rad(p,z,st.u*2*Math.PI)+(st.r-R0)}else r=rad(p,z,t);const inHole=(bot.r&&z<=bot.d+1)||(top.r&&z>=h-top.d-1);if(inHole)r=Math.max(r,minR);return Math.max(r,0.6)};
   const rows=[];for(let i=0;i<=NZ;i++)rows.push(ring(h*i/NZ,outer));
   const q=(a,b,c,d)=>F.push(a,b,c,a,c,d);
   for(let i=0;i<NZ;i++)for(let j=0;j<NT;j++){const j2=(j+1)%NT;q(rows[i]+j,rows[i]+j2,rows[i+1]+j2,rows[i+1]+j)}
@@ -133,10 +141,12 @@ const PRE={
  'Totem':[['trichter','d8432f',62,54],['sanduhr','f5c400',46,44],['quader','232323',46,40],['kegel','f26a21',48,30],['diamant','2443c9',40,30]],
  'Welle':[['scheibe','2443c9',66,8],['welle','b9a7e0',46,110],['trichter','1f7a4d',54,34]],
  'Stachel-Topf':[['stachel','2a8f8a',90,70]],
+ 'Tischlampe':[['scheibe','1f1f21',110,10],['kugel','f5c400',90,80],['sanduhr','1f1f21',56,70],['fassung','efe4d2',56,34],['schirm','f19bb5',220,150]],
+ 'Lampe Welle':[['zylinder','efe4d2',80,20],['perlen','2443c9',50,140],['fassung','efe4d2',56,34],['schirmw','efe4d2',240,140]],
 };
 const mk=(t,c,d,h)=>({t,c,d:d||TYPES[t].d,h:h||TYPES[t].h,rot:0,id:Math.random().toString(36).slice(2,8)});
 function load(name){S.parts=PRE[name].map(a=>mk(...a));S.sel=S.parts.length-1;
-  if(name==='Stachel-Topf'){S.top='keine';S.con='kleben'}else if(name.startsWith('Säule')||name==='Perlen'||name==='Welle')S.top='stab';else if(name==='Totem')S.top='keine';else S.top='stab';rebuild()}
+  if(name==='Stachel-Topf'){S.top='keine';S.con='kleben'}else if(name.includes('ampe')){S.top='kabel';S.con='kleben'}else if(name.startsWith('Säule')||name==='Perlen'||name==='Welle')S.top='stab';else if(name==='Totem')S.top='keine';else S.top='stab';rebuild()}
 
 /* ---------- Löcher je Teil ---------- */
 function holes(i){const n=S.parts.length,PIN=4.2,PD=9;const tp=TOPS[S.top];
@@ -145,7 +155,17 @@ function holes(i){const n=S.parts.length,PIN=4.2,PD=9;const tp=TOPS[S.top];
   if(S.con==='pin'){if(i>0)Object.assign(bot,{r:PIN,d:Math.min(PD,S.parts[i].h*0.45)});if(i<n-1)Object.assign(top,{r:PIN,d:Math.min(PD,S.parts[i].h*0.45)})}
   if(i===n-1&&tp[1]){Object.assign(top,{r:tp[1],d:Math.min(tp[2],S.parts[i].h-3)})}
   return{bot,top}}
-function geoOf(i,NT=96){const p=S.parts[i],H=holes(i);const NZ=Math.max(16,Math.round(p.h*(['stachel','rippe','perlen','welle','twist'].includes(p.t)?1.4:0.7)));return solid(p,NT,NZ,H.bot,H.top)}
+function shade(p,NT,NZ){const V=[],F=[],h=p.h,W=1.6,HR=21;const id=(i,j,o)=>o+i*NT+(j%NT);
+  const ring=(z,f)=>{for(let j=0;j<NT;j++){const t=j/NT*2*Math.PI;let r=rad(p,z,t);if(p.nodes&&p.nodes.length){const R0=p.d/2,st=runForm(p.nodes,{r:R0,u:j/NT,f:z/h,H:h});r=rad(p,z,st.u*2*Math.PI)+(st.r-R0)}V.push(...f(r,t,z))}};
+  for(let i=0;i<=NZ;i++){const z=h*i/NZ;ring(z,(r,t)=>[r*Math.cos(t),r*Math.sin(t),z])}const IN=V.length/3;
+  for(let i=0;i<=NZ;i++){const z=h*i/NZ;ring(z,(r,t)=>{const q=Math.max(HR+2,r-W);return[q*Math.cos(t),q*Math.sin(t),z]})}
+  const O=0;for(let i=0;i<NZ;i++)for(let j=0;j<NT;j++){const a=id(i,j,O),b=id(i,j+1,O),c=id(i+1,j+1,O),d=id(i+1,j,O);F.push(a,b,c,a,c,d);const A=id(i,j,IN),B=id(i,j+1,IN),C=id(i+1,j+1,IN),D=id(i+1,j,IN);F.push(A,C,B,A,D,C)}
+  for(let j=0;j<NT;j++){const a=id(0,j,O),b=id(0,j+1,O),c=id(0,j+1,IN),d=id(0,j,IN);F.push(a,c,b,a,d,c)}
+  // oben: Ring bis zum Loch für die E27-Fassung (Ø 42 mm)
+  const H0=V.length/3;for(let j=0;j<NT;j++){const t=j/NT*2*Math.PI;V.push(HR*Math.cos(t),HR*Math.sin(t),h)}const H1=V.length/3;for(let j=0;j<NT;j++){const t=j/NT*2*Math.PI;V.push(HR*Math.cos(t),HR*Math.sin(t),h-W)}
+  for(let j=0;j<NT;j++){const j2=(j+1)%NT;const a=id(NZ,j,O),b=id(NZ,j2,O);F.push(a,b,H0+j2,a,H0+j2,H0+j);const A=id(NZ,j,IN),B=id(NZ,j2,IN);F.push(A,H1+j2,B,A,H1+j,H1+j2);F.push(H0+j,H0+j2,H1+j2,H0+j,H1+j2,H1+j)}
+  return {V:new Float32Array(V),F:new Uint32Array(F)}}
+function geoOf(i,NT=96){const p=S.parts[i],H=holes(i);if(TYPES[p.t]&&TYPES[p.t].lamp)return shade(p,NT,Math.max(24,Math.round(p.h*.6)));if(p.t==='fassung')return solid(p,NT,16,{r:20.5,d:p.h},{r:20.5,d:p.h});const NZ=Math.max(16,Math.round(p.h*(['stachel','rippe','perlen','welle','twist'].includes(p.t)?1.4:0.7)));return solid(p,NT,NZ,H.bot,H.top)}
 function pinGeo(){const p={t:'pin',d:7.8,h:16};const V=[],F=[];const NT=32;const g=solid({t:'scheibe',d:7.8,h:16},NT,4,{r:0,d:0},{r:0,d:0});return g}
 
 /* ---------- three ---------- */
@@ -190,9 +210,11 @@ function rebuild(){try{if(!_noPush)sPush()}catch(e){}
   S.parts.forEach((p,i)=>{const g=geoOf(i);const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(g.V,3));bg.setIndex(new THREE.BufferAttribute(g.F,1));bg.computeVertexNormals();
     const mt=matFor(p.c,i===S.sel);if(VIEW.xray){mt.transparent=true;mt.opacity=.32;mt.depthWrite=false}
     const m=new THREE.Mesh(bg,mt);m.userData.tz=zv;m.position.z=(p.id in prevZ)?prevZ[p.id]:zv;m.rotation.z=p.rot*Math.PI/180;m.castShadow=!VIEW.xray;m.receiveShadow=true;m.userData.i=i;m.userData.id=p.id;group.add(m);meshes.push(m);
-    if(i===S.sel){const ol=new THREE.Mesh(bg,new THREE.MeshBasicMaterial({color:0xffd84a,side:THREE.BackSide,transparent:true,opacity:.9}));ol.scale.set(1.045,1.045,1.02);ol.position.z=-0.2;ol.userData.outline=1;m.add(ol)}
+    if(i===S.sel&&TYPES[p.t]&&TYPES[p.t].lamp){mt.emissive.setHex(0xffd84a);mt.emissiveIntensity=.35}
+    if(i===S.sel&&!(TYPES[p.t]&&TYPES[p.t].lamp)){const ol=new THREE.Mesh(bg,new THREE.MeshBasicMaterial({color:0xffd84a,side:THREE.BackSide,transparent:true,opacity:.9}));ol.scale.set(1.045,1.045,1.02);ol.position.z=-0.2;ol.userData.outline=1;m.add(ol)}
     if(i>0&&S.con==='pin'&&S.top!=='kabel')pins.push(zv-VIEW.explode/2);
     z+=p.h;zv+=p.h+VIEW.explode});
+  meshes.forEach(m=>{const p=S.parts[m.userData.i];if(!p||!TYPES[p.t]||!TYPES[p.t].lamp)return;const b=new THREE.Mesh(new THREE.SphereGeometry(30,24,16),new THREE.MeshStandardMaterial({color:0xfff4d6,emissive:0xffd27a,emissiveIntensity:1.4}));b.position.z=m.userData.tz+p.h*0.55;extra.add(b);const L=new THREE.PointLight(0xffc977,2.2,900,1.2);L.position.copy(b.position);extra.add(L);m.material.side=THREE.DoubleSide});
   pins.forEach(pz=>{const pm=new THREE.Mesh(new THREE.CylinderGeometry(3.9,3.9,16,24),new THREE.MeshStandardMaterial({color:0xff6a2a,emissive:0x552000,roughness:.4}));pm.rotation.x=Math.PI/2;pm.position.z=pz;pm.visible=VIEW.xray||VIEW.explode>0;extra.add(pm)});
   z=zv-VIEW.explode*S.parts.length; // echte Höhe ohne Abstand
   /* Kerze / Glas / Kabel als Vorschau */
@@ -235,7 +257,7 @@ function ui(){
 }
 $('params').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const p=S.parts[S.sel];p[k]=+e.target.value;e.target.nextElementSibling.textContent=p[k]+' '+(k==='rot'?'°':'mm');
   clearTimeout(window.__rb);window.__rb=setTimeout(rebuild,60)});
-function zufall(){const ks=Object.keys(TYPES).filter(k=>k!=='stachel'),n=3+Math.floor(Math.random()*3),L=FIL.slice(0,12).map(f=>f[0]).sort(()=>Math.random()-.5);
+function zufall(){const ks=Object.keys(TYPES).filter(k=>k!=='stachel'&&!TYPES[k].lamp&&k!=='fassung'),n=3+Math.floor(Math.random()*3),L=FIL.slice(0,12).map(f=>f[0]).sort(()=>Math.random()-.5);
   S.parts=[mk(Math.random()<.5?'sechs':'scheibe',L[0])];for(let i=1;i<n;i++){const t=ks[Math.floor(Math.random()*ks.length)];S.parts.push(mk(t,L[i]))}S.sel=S.parts.length-1;rebuild()}
 /* Antippen = auswählen, Teil festhalten und hoch/runter ziehen = umsortieren */
 const ray=new THREE.Raycaster();let drag=null;
@@ -272,6 +294,10 @@ $('mine').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const L=
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);resize();
 try{const s=JSON.parse(localStorage.getItem('pofStapel')||'null');if(s&&s.parts&&s.parts.length){S=s;rebuild()}else load('Kerzenhalter')}catch(e){load('Kerzenhalter')}
+const kn=mountKnoten(knotenDock(stage,$('selG'),'Knoten'),{defs:FORM_NODES,title:'Knoten für das gewählte Teil',src:'Teil',out:'Form',nodes:()=>{const p=S.parts[S.sel];if(!p)return[];if(!p.nodes)p.nodes=[];return p.nodes},set:n=>{const p=S.parts[S.sel];if(p)p.nodes=n},onChange:()=>{clearTimeout(window.__kn);window.__kn=setTimeout(rebuild,30)},
+  empty:'Wähle ein Teil und häng Bausteine an: Verdrehen, Ecken, Beulen … Jedes Teil hat seine eigene Kette.'});
+let lastSel=S.sel;{const _u=ui;ui=function(){_u.apply(this,arguments);if(S.sel!==lastSel||(S.parts[S.sel]&&S.parts[S.sel].id)!==window.__lsid){lastSel=S.sel;window.__lsid=S.parts[S.sel]&&S.parts[S.sel].id;kn.redraw()}}}
+const kx=mountKontext(THREE,{scene,cam,ctl,stage,hide:[ground],light:key,mode:'stand',key:'stapel',size:()=>{let h=0,w=40;S.parts.forEach(p=>{h+=p.h;w=Math.max(w,p.d)});return {w,d:w,h}}});
 mine();
 window.__stView=(x,y,z)=>{cam.position.set(x,y,z);ctl.update()};
 window.__stLoad=load;window.__stGeo=geoOf;window.__stS=()=>S;

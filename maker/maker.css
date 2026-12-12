@@ -10,7 +10,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 .topbar a{color:#222;text-decoration:none;font-size:13px;border:1px solid #ccc;padding:6px 10px;border-radius:9px;background:rgba(255,255,255,.85)}
 .brand{font-weight:600;color:#111}
 .hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(0,0,0,.45);color:#fff;font-size:11px;padding:5px 12px;border-radius:20px;z-index:5;pointer-events:none;white-space:nowrap}
-.size{position:absolute;right:12px;top:12px;background:rgba(255,255,255,.85);color:#222;font-size:12px;padding:6px 10px;border-radius:9px;font-variant-numeric:tabular-nums}
+.size{position:absolute;left:12px;top:52px;background:rgba(255,255,255,.85);color:#222;font-size:12px;padding:6px 10px;border-radius:9px;font-variant-numeric:tabular-nums}
 #panel{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
 h1{font-size:19px;margin:0;font-weight:600;letter-spacing:-.02em}
 h2{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute);margin:0 0 10px;font-weight:500}

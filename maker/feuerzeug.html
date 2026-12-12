@@ -52,8 +52,10 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
       <p class="muted" id="typInfo"></p>
     </div>
     <div class="grp"><h2>2 · Muster</h2>
-      <div class="seg" id="mus"><button data-m="rippe" class="on">Rippe</button><button data-m="kapsel">Kapsel</button><button data-m="schuppe">Schuppe</button></div>
+      <div class="seg" id="mus"><button data-m="rippe" class="on">Rippe</button><button data-m="kapsel">Kapsel</button><button data-m="schuppe">Schuppe</button><button data-m="stachel">Stacheln</button><button data-m="glatt">Glatt</button></div>
+      <label class="tog" style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin-top:10px"><input type="checkbox" id="zeigen" checked> Feuerzeug in der Vorschau zeigen</label>
     </div>
+    <div class="grp" id="knGrp"><h2>Knoten · wie Grasshopper</h2><p class="muted" style="margin:0">Wie bei den Vasen: Bausteine wie Verdrehen, Beulen, Spirale an die Hülle hängen.</p></div>
     <div class="grp"><h2>3 · Anpassen</h2><div id="params"></div></div>
     <div class="grp"><h2>Farbe in der Vorschau</h2><div class="seg" id="fil"></div></div>
     <div class="grp"><h2>Drucker</h2><div class="seg" id="printer"><button data-p="a1" class="on">Bambu A1</button><button data-p="x2d">Bambu X2D</button></div>
@@ -77,7 +79,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 <script>
 /* Feuerzeug-Huelle: geschlossener, wasserdichter Koerper (aussen Muster, innen Aussparung fuers Feuerzeug) */
 function buildSleeve(p,NT,NZ){
-  const n=3.4, a=p.w/2+p.spiel, b=p.d/2+p.spiel;
+  const n=p.n||3.4, a=p.w/2+p.spiel, b=p.d/2+p.spiel;
   // Innenkontur (abgerundetes Rechteck) und Bogenlaenge
   const rin=new Float64Array(NT), px=new Float64Array(NT), py=new Float64Array(NT), s=new Float64Array(NT+1);
   for(let i=0;i<NT;i++){const t=i/NT*2*Math.PI,c=Math.cos(t),si=Math.sin(t);
@@ -88,11 +90,15 @@ function buildSleeve(p,NT,NZ){
   const nx=new Float64Array(NT), ny=new Float64Array(NT);
   for(let i=0;i<NT;i++){const j=(i+1)%NT,k=(i+NT-1)%NT;let tx=px[j]-px[k],ty=py[j]-py[k];const l=Math.hypot(tx,ty)||1;nx[i]=ty/l;ny[i]=-tx/l;}
   const H=p.h, floor=Math.max(1.2,p.wand*0.8), cols=p.cols|0;
-  const pat=(i,z)=>{const u=s[i]/per, ph=2*Math.PI*cols*u, fz=z/H;
+  const patU=(u,fz)=>{const ph=2*Math.PI*cols*u;
+    if(p.muster==='glatt')return 0;
     if(p.muster==='rippe'){return Math.pow(Math.abs(Math.cos(ph/2)),0.6)*(0.75+0.25*Math.sin(Math.PI*fz));}
-    if(p.muster==='kapsel'){const rows=Math.max(3,Math.round(H/11)),row=Math.floor(fz*rows),off=(row%2)*Math.PI/2;
-      const aa=Math.cos(ph/2+off*0+ (row%2)*Math.PI/2),cap=Math.sin(Math.PI*((fz*rows)%1));return Math.pow(Math.max(0,aa),0.5)*cap;}
+    if(p.muster==='stachel'){const rows=Math.max(4,Math.round(H/8)),row=Math.floor(fz*rows);const aa=Math.max(0,Math.cos(ph+(row%2)*Math.PI));return Math.pow(aa,4)*Math.pow(Math.sin(Math.PI*((fz*rows)%1)),2)*1.5;}
+    if(p.muster==='kapsel'){const rows=Math.max(3,Math.round(H/11)),row=Math.floor(fz*rows);
+      const aa=Math.cos(ph/2+(row%2)*Math.PI/2),cap=Math.sin(Math.PI*((fz*rows)%1));return Math.pow(Math.max(0,aa),0.5)*cap;}
     const tw=2*Math.PI*fz*1.1,aa=Math.cos(ph+tw*1.5),bb=Math.cos(ph-tw*1.5);return Math.pow(Math.max(0,Math.max(aa,bb)),2.2);};
+  const R0=(a+b)/2;
+  const off=(i,z)=>{const fz=z/H;let u=s[i]/per,d=0;if(p.nodes&&p.nodes.length&&window.__runForm){const st=window.__runForm(p.nodes,{r:R0,u,f:fz,H});u=st.u;d=st.r-R0}return p.tiefe*patU(((u%1)+1)%1,fz)+d};
   const V=[],F=[];
   const addV=(x,y,z)=>{V.push(x,y,z);return V.length/3-1};
   // aussen
@@ -100,7 +106,7 @@ function buildSleeve(p,NT,NZ){
   for(let i=0;i<NZ;i++){const z=i/(NZ-1)*H;
     // nahe Boden/Oberkante Muster ausblenden (druckbarer Rand)
     const fade=Math.min(1,z/2.5)*Math.min(1,(H-z)/2.5);
-    for(let j=0;j<NT;j++){const o=p.wand+p.tiefe*pat(j,z)*fade;V.push(px[j]+nx[j]*o,py[j]+ny[j]*o,z);}}
+    for(let j=0;j<NT;j++){const o=Math.max(1.2,p.wand+off(j,z)*fade);V.push(px[j]+nx[j]*o,py[j]+ny[j]*o,z);}}
   for(let i=0;i<NZ-1;i++)for(let j=0;j<NT;j++){const A=oid(i,j),B=oid(i,j+1),C=oid(i+1,j+1),D=oid(i+1,j);F.push(A,B,C,A,C,D);}
   const nOut=V.length/3;
   // Boden aussen (Faecher)
@@ -119,41 +125,61 @@ function buildSleeve(p,NT,NZ){
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {mountKontext} from './kontext.js';
+import {FORM_NODES,runForm,mountKnoten,knotenDock} from './knoten.js';
+window.__runForm=runForm;
 const $=id=>document.getElementById(id);
+/* Maße: BIC laut BIC Graphic (B × T × H), Clipper/Zippo laut Hersteller-/Händlerangaben. body = Höhe des Kunststoff-/Metallkörpers bis zur Kappe. */
 const TYPES={
-  maxi:{n:'Bic Maxi',w:25.3,d:15.0,h:64,i:'Standard-Feuerzeug (J26), ca. 25 × 15 mm, 80 mm hoch. Hülle lässt das Zündrad frei.'},
-  mini:{n:'Bic Mini',w:22.5,d:11.8,h:48,i:'Kleines Bic (J25), ca. 22,5 × 11,8 mm, 62 mm hoch.'},
-  clip:{n:'Clipper',w:25.6,d:14.8,h:62,i:'Clipper groß, ca. 25,6 × 14,8 mm. Maße bitte kurz mit dem Messschieber prüfen.'}
+  maxi:{n:'BIC Maxi J26',w:25,d:15,h:82,body:62,sh:2.4,kopf:'bic',i:'BIC J26: 25 × 15 mm, 82 mm hoch. Hülle bis unter die Metallkappe, Zündrad bleibt frei.'},
+  slim:{n:'BIC Slim J23',w:22,d:11,h:76,body:58,sh:2.4,kopf:'bic',i:'BIC J23 (schmal): 22 × 11 mm, 76 mm hoch.'},
+  mini:{n:'BIC Mini J25',w:22,d:11,h:62,body:45,sh:2.4,kopf:'bic',i:'BIC J25: 22 × 11 mm, 62 mm hoch.'},
+  clip:{n:'Clipper groß',w:24.5,d:16,h:74,body:60,sh:3.2,kopf:'clip',i:'Clipper Classic groß: ca. 24,5 × 16 mm, 74 mm hoch. Bitte einmal mit dem Messschieber prüfen, die Hersteller geben nur Länge und Dicke an.'},
+  clipm:{n:'Clipper Mini',w:22,d:13,h:63,body:50,sh:3.2,kopf:'clip',i:'Clipper Mini: ca. 22 × 13 mm, 63 mm hoch.'},
+  zippo:{n:'Zippo',w:38,d:13,h:57,body:36,sh:9,kopf:'zippo',i:'Zippo Regular: 38 × 13 mm, 57 mm hoch. Die Hülle geht nur bis zum Scharnier, der Deckel bleibt frei.'}
 };
-const P={typ:'maxi',muster:'rippe',spiel:0.25,wand:2.0,tiefe:1.6,h:64,cols:12,drucker:'a1',fil:0xd2462f};
-const PAR=[['spiel','Spiel',0,0.8,0.05,'mm'],['wand','Wand',1.6,3.5,0.1,'mm'],['tiefe','Mustertiefe',0.4,2.6,0.1,'mm'],['h','Höhe',30,80,1,'mm'],['cols','Muster rundum',6,24,1,'']];
+const P={typ:'maxi',muster:'rippe',spiel:0.25,wand:2.0,tiefe:1.6,h:60,cols:12,drucker:'a1',fil:0xd2462f,nodes:[],zeigen:true};
+const PAR=[['spiel','Spiel',0,0.8,0.05,'mm'],['wand','Wand',1.6,3.5,0.1,'mm'],['tiefe','Mustertiefe',0.4,2.6,0.1,'mm'],['h','Höhe der Hülle',20,62,1,'mm'],['cols','Muster rundum',6,24,1,'']];
 function seg(el,items,get,set){el.innerHTML=items.map(([k,l])=>`<button data-k="${k}" class="${get()===k?'on':''}">${l}</button>`).join('');
   el.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.k);[...el.children].forEach(x=>x.classList.toggle('on',x===b))}}
-seg($('typ'),Object.entries(TYPES).map(([k,t])=>[k,t.n]),()=>P.typ,k=>{P.typ=k;P.h=TYPES[k].h;syncUI();rebuild()});
+seg($('typ'),Object.entries(TYPES).map(([k,t])=>[k,t.n]),()=>P.typ,k=>{P.typ=k;P.h=TYPES[k].body-2;syncUI();rebuild()});
 $('mus').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.muster=b.dataset.m;[...$('mus').children].forEach(x=>x.classList.toggle('on',x===b));rebuild()};
-const FILS=[['d2462f','Rot'],['f4f2ee','Weiß'],['2b2b2b','Schwarz'],['3b6fd1','Blau']];
-seg($('fil'),FILS,()=>'d2462f',k=>{P.fil=parseInt(k,16);mat.color.setHex(P.fil)});
+const FILS=[['d2462f','Rot'],['f2f0ea','Weiß'],['1f1f21','Schwarz'],['2f6fd0','Blau'],['f2c633','Gelb'],['e9a3b5','Rosa'],['3f9a5c','Grün'],['f08a24','Orange'],['c9b8e8','Lila'],['d8c2a0','Beige']];
+seg($('fil'),FILS,()=>'d2462f',k=>{P.fil=parseInt(k,16);mat.color.setHex(P.fil);try{localStorage.setItem('pofFz',JSON.stringify(P))}catch(e){}});
 $('printer').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.drucker=b.dataset.p;[...$('printer').children].forEach(x=>x.classList.toggle('on',x===b));info()};
 function buildParams(){$('params').innerHTML=PAR.map(([k,l,mn,mx,st,u])=>`<div class="slider"><label>${l}</label><input type="range" id="p_${k}" min="${mn}" max="${mx}" step="${st}" value="${P[k]}"><span class="v" id="v_${k}">${P[k]}${u?' '+u:''}</span></div>`).join('');
   PAR.forEach(([k,l,mn,mx,st,u])=>{$('p_'+k).oninput=e=>{P[k]=+e.target.value;$('v_'+k).textContent=P[k]+(u?' '+u:'');rebuild()}})}
-function syncUI(){const t=TYPES[P.typ];$('typInfo').textContent=t.i;PAR.forEach(([k,l,mn,mx,st,u])=>{const e=$('p_'+k);if(e){e.value=P[k];$('v_'+k).textContent=P[k]+(u?' '+u:'')}})}
+function syncUI(){const t=TYPES[P.typ];$('typInfo').textContent=t.i;const hs=$('p_h');if(hs){hs.max=t.body;if(P.h>t.body)P.h=t.body}PAR.forEach(([k,l,mn,mx,st,u])=>{const e=$('p_'+k);if(e){e.value=P[k];$('v_'+k).textContent=P[k]+(u?' '+u:'')}})}
 function info(){$('prInfo').textContent=P.drucker==='a1'?'A1: Düse 0,4, PLA, 0,20 mm, 3 Wände, 15 % Füllung. Bauplatte bis 256 mm.':'X2D: gleiche Werte, Hülle passt locker auf die Platte.'}
 // ---- three ----
 const canvas=$('c'),stage=$('stage');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xffffff);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xf4f3f0);{const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture}
 const cam=new THREE.PerspectiveCamera(40,1,1,1000);cam.position.set(75,-170,95);cam.up.set(0,0,1);
 const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.target.set(0,0,32);ctl.update();
 scene.add(new THREE.HemisphereLight(0xffffff,0xdfe1e5,1.2));
-const dl=new THREE.DirectionalLight(0xffffff,1.1);dl.position.set(-120,-90,80);scene.add(dl);const dl2=new THREE.DirectionalLight(0xffffff,.5);dl2.position.set(140,-40,40);scene.add(dl2);
-const mat=new THREE.MeshStandardMaterial({color:P.fil,roughness:.6,metalness:0});
+const dl=new THREE.DirectionalLight(0xffffff,1.3);dl.position.set(-120,-90,160);dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);Object.assign(dl.shadow.camera,{left:-120,right:120,top:120,bottom:-120,near:5,far:900});dl.shadow.bias=-0.0006;dl.shadow.radius=5;scene.add(dl);
+const ground=new THREE.Mesh(new THREE.CircleGeometry(900,64),new THREE.ShadowMaterial({opacity:0.16}));ground.receiveShadow=true;scene.add(ground);
+const light=new THREE.Group();scene.add(light);const dl2=new THREE.DirectionalLight(0xffffff,.5);dl2.position.set(140,-40,40);scene.add(dl2);
+const mat=new THREE.MeshPhysicalMaterial({color:P.fil,roughness:.5,metalness:0,clearcoat:.2,clearcoatRoughness:.5});
 let mesh=null;
-function geo(NT,NZ){const t=TYPES[P.typ];const r=buildSleeve({w:t.w,d:t.d,spiel:P.spiel,wand:P.wand,tiefe:P.tiefe,h:P.h,muster:P.muster,cols:P.cols},NT,NZ);return r}
+function geo(NT,NZ){const t=TYPES[P.typ];const r=buildSleeve({w:t.w,d:t.d,n:t.sh,spiel:P.spiel,wand:P.wand,tiefe:P.tiefe,h:Math.min(P.h,t.body),muster:P.muster,cols:P.cols,nodes:P.nodes},NT,NZ);return r}
 let cur=null;
 $('gedruckt').onclick=()=>window.pofGedruckt&&pofGedruckt({snap:()=>{renderer.render(scene,cam);return canvas.toDataURL('image/jpeg',.88)},titel:'Feuerzeug-Hülle '+P.typ+' · '+P.muster,art:'feuerzeug',daten:JSON.parse(JSON.stringify(P))});
+function sEll(w,d,n,N=64){const sh=new THREE.Shape();for(let i=0;i<=N;i++){const t=i/N*2*Math.PI,c=Math.cos(t),si=Math.sin(t);const r=Math.pow(Math.pow(Math.abs(c)/(w/2),n)+Math.pow(Math.abs(si)/(d/2),n),-1/n);i?sh.lineTo(r*c,r*si):sh.moveTo(r*c,r*si)}return sh}
+const LC={bic:0x2f6fd0,clip:0x1f1f21,zippo:0xb9bcc0};
+function lighter(){light.clear();if(!P.zeigen)return;const t=TYPES[P.typ];const floor=Math.max(1.2,P.wand*0.8);
+  const body=new THREE.Mesh(new THREE.ExtrudeGeometry(sEll(t.w,t.d,t.sh),{depth:t.body-0.5,bevelEnabled:false}),new THREE.MeshPhysicalMaterial({color:LC[t.kopf],roughness:.25,clearcoat:.6,metalness:t.kopf==='zippo'?.9:0}));body.position.z=floor;body.castShadow=true;light.add(body);
+  const met=new THREE.MeshStandardMaterial({color:0xd6d9dc,metalness:.6,roughness:.35});const z0=floor+t.body-0.5,hk=t.h-t.body;
+  if(t.kopf==='zippo'){const lid=new THREE.Mesh(new THREE.ExtrudeGeometry(sEll(t.w,t.d,t.sh),{depth:hk,bevelEnabled:false}),met);lid.position.z=z0+0.6;lid.castShadow=true;light.add(lid)}
+  else{const hood=new THREE.Mesh(new THREE.BoxGeometry(t.w*0.62,t.d*0.86,hk*0.75),met);hood.position.set(-t.w*0.12,0,z0+hk*0.375);light.add(hood);
+    const wh=new THREE.Mesh(new THREE.CylinderGeometry(hk*0.3,hk*0.3,t.d*0.5,24),new THREE.MeshStandardMaterial({color:0x777a7e,metalness:.8,roughness:.5}));wh.position.set(t.w*0.22,0,z0+hk*0.55);light.add(wh);
+    const fork=new THREE.Mesh(new THREE.BoxGeometry(t.w*0.32,t.d*0.7,hk*0.35),new THREE.MeshStandardMaterial({color:t.kopf==='bic'?0x222222:0x111111,roughness:.6}));fork.position.set(t.w*0.3,0,z0+hk*0.18);light.add(fork)}}
+$('zeigen').onchange=e=>{P.zeigen=e.target.checked;lighter()};
 function rebuild(){const r=geo(120,Math.round(P.h*1.6));cur=r;clearTimeout(window.__dk);window.__dk=setTimeout(()=>{try{window.pofDruck&&pofDruck(document.getElementById('druckInfo'),r.V,r.F,'normal')}catch(e){}},250);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(r.V,3));g.setIndex(new THREE.BufferAttribute(r.F,1));g.computeVertexNormals();
-  if(mesh){scene.remove(mesh);mesh.geometry.dispose()}mesh=new THREE.Mesh(g,mat);scene.add(mesh);ctl.target.set(0,0,P.h/2);
+  if(mesh){scene.remove(mesh);mesh.geometry.dispose()}mesh=new THREE.Mesh(g,mat);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);ctl.target.set(0,0,TYPES[P.typ].h/2);lighter();
   let vol=0;const V=r.V,F=r.F;for(let f=0;f<F.length;f+=3){const a=F[f]*3,b=F[f+1]*3,c=F[f+2]*3;vol+=(V[a]*(V[b+1]*V[c+2]-V[b+2]*V[c+1])-V[a+1]*(V[b]*V[c+2]-V[b+2]*V[c])+V[a+2]*(V[b]*V[c+1]-V[b+1]*V[c]))/6}
   const t=TYPES[P.typ];let mx=0;for(let i=0;i<V.length;i+=3){mx=Math.max(mx,Math.abs(V[i]),Math.abs(V[i+1]))}
   $('stats').textContent=`Innen ${(t.w+2*P.spiel).toFixed(1)} × ${(t.d+2*P.spiel).toFixed(1)} mm · Höhe ${P.h} mm · ca. ${(Math.abs(vol)/1000*1.24).toFixed(0)} g PLA`}
@@ -168,8 +194,13 @@ $('expAsk').onclick=async()=>{const m=`Feuerzeug-Hülle: ${TYPES[P.typ].n}, Must
     items.push({id:'fz'+Date.now().toString(36),type:'note',by:'pof',at:Date.now(),x:0,y:0,w:240,h:160,text:m});await d.set({...(s.data()||{}),items});$('askMsg').textContent='An Claude geschickt (Chat #7).'}
   catch(e){navigator.clipboard&&navigator.clipboard.writeText(m);$('askMsg').textContent='Nicht verbunden. Text kopiert, schick ihn Claude im Chat: '+m}};
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
-addEventListener('resize',resize);
+new ResizeObserver(resize).observe(stage);
+try{const sv=JSON.parse(localStorage.getItem('pofFz')||'null');if(sv&&TYPES[sv.typ]){Object.assign(P,sv);mat.color.setHex(P.fil);$('zeigen').checked=P.zeigen!==false;[...$('typ').children].forEach(x=>x.classList.toggle('on',x.dataset.k===P.typ));[...$('mus').children].forEach(x=>x.classList.toggle('on',x.dataset.m===P.muster))}}catch(e){}
+{const _r=rebuild;rebuild=function(){_r.apply(this,arguments);try{localStorage.setItem('pofFz',JSON.stringify(P))}catch(e){}}}
 buildParams();syncUI();info();resize();rebuild();
+mountKnoten(knotenDock(stage,$('knGrp'),'Knoten'),{defs:FORM_NODES,title:'Knoten (wie Grasshopper)',src:'Hülle',out:'Ergebnis',nodes:()=>P.nodes,set:n=>{P.nodes=n},onChange:()=>{clearTimeout(window.__kn);window.__kn=setTimeout(rebuild,30)},randomK:2,
+  empty:'Tippe auf + und häng z. B. „Spirale“ oder „Beulen“ an die Hülle.'});
+mountKontext(THREE,{scene,cam,ctl,stage,hide:[ground],light:dl,mode:'stand',key:'feuerzeug',minView:130,size:()=>({w:70,d:40,h:TYPES[P.typ].h})});
 (function loop(){ctl.update();renderer.render(scene,cam);requestAnimationFrame(loop)})();
 </script>
 <script>

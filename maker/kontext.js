@@ -1,0 +1,115 @@
+/* pof Maker Space: Objekt im Kontext zeigen (Regal, Tisch, Fensterbank ...).
+   mountKontext(THREE,{scene,cam,ctl,stage,hide:[ground...],mode:'stand'|'wand',size:()=>({w,d,h}),onChange})
+   'stand': Z oben, Objekt steht bei z=0 (Vase, Stapel, Feuerzeug).
+   'wand' : Y oben, Wand hinter dem Objekt bei z=wallZ(), Objekt-Mitte bei 0 (Pinnwand). */
+export function mountKontext(THREE,o){
+  const S=o.mode==='wand'?WAND:STAND;
+  const key='pofKontext_'+(o.key||o.mode);
+  let cur='cube';try{cur=localStorage.getItem(key)||'cube'}catch(e){}
+  if(!S[cur])cur='cube';
+  const grp=new THREE.Group();grp.name='kontext';o.scene.add(grp);
+  const bg0=o.scene.background?o.scene.background.clone():null;
+  const M={};const mat=(c,r=.8,m=0,extra)=>{const k=c+'_'+r+'_'+m+(extra?JSON.stringify(extra):'');return M[k]||(M[k]=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m},extra||{})))};
+  const box=(w,d,h,x,y,z,c,r,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,d,h),typeof c==='object'?c:mat(c,r,m));b.position.set(x,y,z);b.castShadow=true;b.receiveShadow=true;grp.add(b);return b};
+  const cyl=(rt,rb,h,x,y,z,c,r,m,seg=40,rotX)=>{const g=new THREE.CylinderGeometry(rt,rb,h,seg);const b=new THREE.Mesh(g,typeof c==='object'?c:mat(c,r,m));if(rotX!==false)b.rotation.x=Math.PI/2;b.position.set(x,y,z);b.castShadow=true;b.receiveShadow=true;grp.add(b);return b};
+  const sph=(rad,x,y,z,c,r)=>{const b=new THREE.Mesh(new THREE.SphereGeometry(rad,28,18),mat(c,r||.7));b.position.set(x,y,z);b.castShadow=true;b.receiveShadow=true;grp.add(b);return b};
+  const T={THREE,box,cyl,sph,mat,grp};
+  // UI
+  const bar=document.createElement('div');bar.className='kx-bar';
+  bar.innerHTML='<span class="kx-l">Umgebung</span>'+Object.entries(S).map(([k,v])=>`<button data-k="${k}" title="${v.t}">${v.n}</button>`).join('');
+  o.stage.appendChild(bar);
+  if(!document.getElementById('kxCss')){const st=document.createElement('style');st.id='kxCss';st.textContent=`
+.kx-bar{position:absolute;right:12px;top:12px;z-index:6;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:min(560px,70%);background:rgba(255,255,255,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(0,0,0,.08);border-radius:14px;padding:5px;font:12.5px/1 system-ui,-apple-system,sans-serif}
+.kx-bar .kx-l{color:#777;padding:7px 6px 7px 8px}
+.kx-bar button{border:0;background:none;color:#333;border-radius:9px;padding:7px 10px;cursor:pointer;font:inherit}
+.kx-bar button.on{background:#111;color:#fff}
+@media(max-width:760px){.kx-bar{top:auto;bottom:44px;right:8px;left:8px;max-width:none;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.kx-bar::-webkit-scrollbar{display:none}.kx-bar button{flex:none}}
+html[data-theme=dunkel] .kx-bar{background:rgba(20,20,20,.78);border-color:#333}html[data-theme=dunkel] .kx-bar button{color:#ddd}html[data-theme=dunkel] .kx-bar button.on{background:#fff;color:#111}html[data-theme=dunkel] .kx-bar .kx-l{color:#999}`;document.head.appendChild(st)}
+  let camSaved=null;
+  function build(){
+    while(grp.children.length){const c=grp.children.pop();c.geometry&&c.geometry.dispose()}
+    const sc=S[cur];(o.hide||[]).forEach(h=>{if(h)h.visible=cur==='cube'});
+    if(o.scene.background&&o.scene.background.isColor){o.scene.background.copy(cur==='cube'&&bg0?bg0:new THREE.Color(sc.bg||0xe9e5de))}
+    if(cur!=='cube')sc.f(T,o.size?o.size():{w:100,d:100,h:100},o);
+    [...bar.querySelectorAll('button')].forEach(b=>b.classList.toggle('on',b.dataset.k===cur));
+    if(o.light&&o.light.shadow){const c=o.light.shadow.camera;if(!o.__sh)o.__sh={l:c.left,r:c.right,t:c.top,b:c.bottom,f:c.far};const big=cur==='cube'?null:1600;
+      if(big){c.left=-big;c.right=big;c.top=big;c.bottom=-big;c.far=Math.max(o.__sh.f,5000)}else{c.left=o.__sh.l;c.right=o.__sh.r;c.top=o.__sh.t;c.bottom=o.__sh.b;c.far=o.__sh.f}c.updateProjectionMatrix()}
+    o.onChange&&o.onChange(cur);
+  }
+  function frame(){const s=o.size?o.size():{w:100,d:100,h:100};const big=Math.max(s.w,s.d,s.h);
+    if(cur==='cube'){if(camSaved){o.cam.position.copy(camSaved.p);o.ctl.target.copy(camSaved.t);camSaved=null}o.ctl.update();return}
+    if(!camSaved)camSaved={p:o.cam.position.clone(),t:o.ctl.target.clone()};
+    const dir=camSaved.p.clone().sub(camSaved.t).normalize();const dist=(S[cur].dist||4)*Math.max(big,o.minView||(o.mode==='wand'?500:260))*(o.mode==='wand'?1:1.5);
+    const t=o.mode==='wand'?new THREE.Vector3(0,-(S[cur].ty||0)*s.h,0):new THREE.Vector3(0,0,s.h*0.45);
+    o.ctl.target.copy(t);o.cam.position.copy(t.clone().add(dir.multiplyScalar(dist)));if(o.cam.far<dist*6){o.cam.far=dist*6;o.cam.updateProjectionMatrix()}o.ctl.update()}
+  bar.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;cur=b.dataset.k;try{localStorage.setItem(key,cur)}catch(x){}build();frame()};
+  build();if(cur!=='cube')setTimeout(frame,50);
+  return {refresh:()=>{if(cur!=='cube')build()},get:()=>cur,set:k=>{if(S[k]){cur=k;build();frame()}},group:grp};
+}
+
+/* ---------- Stehende Objekte (mm, Z oben, Objekt auf z=0) ---------- */
+const WOOD=0xb98a5e,OAK=0xc9a57a,WALNUT=0x6e4a33,PLASTER=0xf1ede6,WHITE=0xf7f6f3;
+function books(T,x0,y,z,n,dir=1,maxH=230){const C=[0x2f4a6d,0xd8c9a8,0x8c3b2e,0x1f1f1f,0xe7e1d4,0x5d7a5a,0xc76b3a,0x3c3c46];let x=x0;
+  for(let i=0;i<n;i++){const w=18+((i*37)%22),h=maxH*(.72+((i*53)%28)/100),d=150+((i*29)%40);T.box(w,d,h,x+dir*w/2,y,z+h/2,C[i%C.length],.85);x+=dir*(w+1)}return x}
+function plant(T,x,y,z,s=1){T.cyl(55*s,42*s,110*s,x,y,z+55*s,0xd9cbb8,.9);for(let i=0;i<9;i++){const a=i*2.4,r=25*s+(i%3)*12*s;T.sph(32*s,x+Math.cos(a)*r,y+Math.sin(a)*r,z+130*s+(i%4)*28*s,0x4f7a46,.9)}}
+const STAND={
+  cube:{n:'White Cube',t:'Nur das Objekt'},
+  regal:{n:'Regal',t:'Auf einem Wandregal mit Büchern',bg:0xebe6dd,dist:3.2,f(T,s){const L=1100,D=240,TH=26;
+    T.box(4000,20,2400,0,D/2+10,600,PLASTER,1);T.box(L,D,TH,0,0,-TH/2,OAK,.7);T.box(L,D,TH,0,0,Math.max(420,s.h+180)-TH/2,OAK,.7);
+    for(const x of[-L/2+120,L/2-120]){T.box(12,D*.7,60,x,D*.15,-TH-30,0x2b2b2b,.5,.4)}
+    books(T,Math.max(s.w/2+70,120),-10,0,9,1,240);T.box(160,120,40,-Math.max(s.w/2+170,230),0,20,0xe9e2d6,.9);T.box(140,110,30,-Math.max(s.w/2+170,230),0,55,0x2f4a6d,.9);
+    books(T,-L/2+30,-10,Math.max(420,s.h+180),7,1,210);plant(T,L/2-150,0,Math.max(420,s.h+180),.8)}},
+  tisch:{n:'Esstisch',t:'In der Mitte vom Esstisch',bg:0xe7e2da,dist:3.6,f(T,s){const TH=32;
+    T.box(6000,6000,10,0,0,-760,0xb9b1a5,.95);T.box(1900,950,TH,0,0,-TH/2,OAK,.6);
+    for(const[x,y]of[[-880,-400],[880,-400],[-880,400],[880,400]])T.box(55,55,730,x,y,-TH-365,OAK,.6);
+    T.box(1700,330,2,0,0,1,0xd8d2c4,1);
+    for(const x of[-560,560])for(const y of[-300,300]){T.cyl(135,120,14,x,y,7,WHITE,.35);T.cyl(36,30,120,x+(x<0?150:-150),y*0.82,60,0xdfe8ea,.1,0,32)}
+    for(const x of[-560,560])for(const y of[-640,640]){T.box(450,440,45,x,y,-300,WALNUT,.7);T.box(450,40,430,x,y+(y<0?-200:200),-120,WALNUT,.7)}
+    T.cyl(110,110,55,-Math.max(s.w/2+170,220),40,28,0xe6dccb,.8);for(let i=0;i<5;i++)T.sph(34,-Math.max(s.w/2+170,220)+((i*37)%50-25),40+((i*23)%40-20),70+(i%2)*20,[0xe0a33a,0xb5452f,0x8fae4f][i%3],.6)}},
+  fenster:{n:'Fensterbank',t:'Auf der Fensterbank vor dem Fenster',bg:0xe8eef2,dist:3.0,f(T,s){const W=1200,TH=30;
+    T.box(W+300,260,TH,0,-40,-TH/2,0xd9d6cf,.45);
+    // Wand mit Fensteröffnung
+    T.box(3000,200,1400,0,220,-700-TH,PLASTER,1);T.box(1000,200,1600,-W/2-500-0,220,800,PLASTER,1);T.box(1000,200,1600,W/2+500,220,800,PLASTER,1);T.box(W,200,800,0,220,1300+300,PLASTER,1);
+    const fr=0xf6f6f4;T.box(W,70,60,0,150,30,fr,.5);T.box(W,70,60,0,150,1170,fr,.5);T.box(60,70,1200,-W/2+30,150,600,fr,.5);T.box(60,70,1200,W/2-30,150,600,fr,.5);T.box(50,60,1140,0,150,600,fr,.5);
+    const sky=new T.THREE.MeshStandardMaterial({color:0xcfe3ef,emissive:0xb7d4e6,emissiveIntensity:.9,roughness:1});T.box(W-60,6,1140,0,190,600,sky);
+    plant(T,-Math.max(s.w/2+200,260),-40,0,.9);T.box(120,90,10,Math.max(s.w/2+160,220),-40,5,0x8a6a4a,.8)}},
+  sideboard:{n:'Sideboard',t:'Auf dem Sideboard, Bild an der Wand',bg:0xe9e4dc,dist:3.4,f(T,s){
+    T.box(5000,20,2600,0,260,600,0xece6dc,1);T.box(1600,420,40,0,40,-20,WALNUT,.55);T.box(1580,400,640,0,40,-360,WALNUT,.6);
+    for(const x of[-395,0,395])T.box(4,6,600,x,-162,-360,0x3a2818,.8);T.box(1000,6,10,0,250,-700,0x222222,.5);
+    T.box(620,30,780,180,240,620,0xf5f3ef,.7);T.box(540,6,700,180,224,620,0x3e5468,.85);
+    T.cyl(70,70,360,-560,60,180,0xd9cdbb,.6);T.cyl(10,10,120,-560,60,420,0x333333,.4,.5);T.cyl(150,40,170,-560,60,540,0xf3e9d6,.9,0,40);
+    books(T,Math.max(s.w/2+120,180),60,0,5,1,220);T.box(260,190,32,Math.max(s.w/2+250,320),60,16,0x2f4a6d,.8);T.box(240,175,26,Math.max(s.w/2+250,320),60,45,0xd8c9a8,.8)}},
+  couch:{n:'Couchtisch',t:'Auf dem runden Couchtisch',bg:0xe6e1d8,dist:3.8,f(T,s){
+    T.box(8000,8000,10,0,0,-410,0xa89f92,.95);T.box(2400,1600,8,0,0,-404,0xd9d2c4,1);
+    T.cyl(450,450,30,0,0,-15,0xf0ece4,.5,0,72);T.cyl(60,90,380,0,0,-215,0xf0ece4,.5);
+    T.box(2200,900,420,0,1200,-200,0x8a8f86,.95);T.box(2200,220,820,0,1560,0,0x8a8f86,.95);
+    T.box(220,160,30,-Math.max(s.w/2+130,190),-90,15,0x1f1f1f,.8);T.box(200,150,22,-Math.max(s.w/2+130,190),-90,41,0xc76b3a,.8);T.cyl(45,40,95,Math.max(s.w/2+120,170),60,48,0xe9e4dc,.4)}},
+};
+/* ---------- Wand (Pinnwand; mm, Y oben, Brett-Mitte 0, Wand hinten) ---------- */
+const WAND={
+  cube:{n:'White Cube',t:'Nur das Brett'},
+  flur:{n:'Flur',t:'Im Flur, Mitte auf 1,45 m',bg:0xebe6de,dist:3.0,ty:.3,f(T,s,o){const z0=(o.wallZ?o.wallZ():-12),fl=-1450;const fx=(T.THREE);
+    wallY(T,z0,0xe9e2d6);floorY(T,fl,0xb08a63);T.box(6000,80,16,0,fl+40,z0+8,0xf4f1ea,.6);
+    T.box(1200,450,420,-s.w/2-760,fl+225,z0+230,0xf0ece4,.7);T.box(1160,30,400,-s.w/2-760,fl+460,z0+230,OAK,.6);
+    T.box(80,80,12,s.w/2+320,-250,z0+6,0xf7f7f5,.4);T.box(30,40,6,s.w/2+320,-250,z0+15,0xe9e9e6,.4);
+    for(let i=0;i<4;i++)T.cyl(10,10,60,-s.w/2-520-i*160,250,z0+30,0x222222,.4,.6,16);
+    T.box(560,980,60,-s.w/2-620,-160,z0+150,0x3c4a5a,.9).rotation.z=0.04}},
+  schreibtisch:{n:'Schreibtisch',t:'Über dem Schreibtisch',bg:0xe9e5de,dist:2.8,ty:.55,f(T,s,o){const z0=(o.wallZ?o.wallZ():-12),top=-s.h/2-230,fl=top-740;
+    wallY(T,z0,0xefebe4);floorY(T,fl,0xa98763);
+    T.box(1600,30,720,0,top-15,z0+380,OAK,.55);for(const x of[-760,760])T.box(40,710,680,x,top-30-355,z0+380,0x2b2b2b,.5,.3);
+    T.box(320,14,220,-180,top+7,z0+420,0xbfc2c6,.35,.6);T.box(320,210,8,-180,top+110,z0+305,0x1d1d1f,.3,.4).rotation.x=-0.25;
+    T.cyl(80,80,14,420,top+7,z0+260,0x222222,.4,.4,32,false);T.cyl(8,8,420,420,top+220,z0+260,0x222222,.4,.4,12,false);T.cyl(30,90,120,420,top+400,z0+300,0x222222,.4,.4,32,false).rotation.x=0.6;
+    T.box(500,460,40,0,top-260,z0+900,0x2f2f2f,.8);T.box(500,520,40,0,top+20,z0+1110,0x2f2f2f,.8)}},
+  werkstatt:{n:'Werkstatt',t:'Werkbank mit 3D-Drucker',bg:0xdcdad6,dist:3.0,ty:.6,f(T,s,o){const z0=(o.wallZ?o.wallZ():-12),top=-s.h/2-260,fl=top-900;
+    wallY(T,z0,0xcfccc6);floorY(T,fl,0x8d8f91);
+    T.box(2000,50,700,0,top-25,z0+360,0xc9a46a,.75);for(const x of[-940,940])T.box(60,880,60,x,top-470,z0+650,0x3a3a3a,.6,.3);T.box(1900,40,640,0,fl+200,z0+360,0xc9a46a,.75);
+    T.box(400,420,400,560,top+210,z0+260,0x2a2a2a,.5,.2);T.box(380,10,380,560,top+50,z0+260,0x111111,.4);T.box(360,360,6,560,top+230,z0+462,0x9fb6c8,.1,.1);
+    for(let i=0;i<5;i++)T.cyl(40,40,70,-700+i*95,top+35,z0+180,[0xd2462f,0xf2f0ea,0x1f1f21,0x2f6fd0,0xf2c633][i],.5,0,28,false)}},
+  kueche:{n:'Küche',t:'Über der Arbeitsplatte, Fliesen',bg:0xe6e4df,dist:3.0,ty:.5,f(T,s,o){const z0=(o.wallZ?o.wallZ():-12),top=-s.h/2-200,fl=top-900;
+    wallY(T,z0,0xf2f0ec);floorY(T,fl,0x9a9a96);
+    const tile=T.mat(0xf6f5f2,.3);for(let y=top;y<s.h/2+300;y+=100)for(let x=-1500;x<1500;x+=100)T.box(98,98,6,x+50,y+50,z0+3,tile);
+    T.box(3000,40,620,0,top-20,z0+310,0x3a3936,.4);T.box(3000,860,600,0,top-470,z0+300,0xe8e5df,.6);
+    T.cyl(110,110,260,-700,top+130,z0+200,0xb7b2a8,.4,.6,32,false);T.box(360,24,240,600,top+12,z0+180,0xb9865a,.7)}},
+};
+function wallY(T,z,c){const w=new T.THREE.Mesh(new T.THREE.PlaneGeometry(8000,6000),T.mat(c,1));w.position.set(0,0,z-.5);w.receiveShadow=true;T.grp.add(w)}
+function floorY(T,y,c){const f=new T.THREE.Mesh(new T.THREE.PlaneGeometry(8000,6000),T.mat(c,.9));f.rotation.x=-Math.PI/2;f.position.set(0,y,2000);f.receiveShadow=true;T.grp.add(f)}
