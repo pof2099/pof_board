@@ -51,9 +51,9 @@ var G=[['mac','Am Mac (sag „Go“)'],['du','Für dich'],['frage','Kurze Fragen
 var F={items:[]},db=null,showDone=false;
 function draw(){
   var h='';
-  G.forEach(function(g){var L=(F.items||[]).filter(function(i){return(i.g||'du')===g[0]&&(!i.done||showDone)}).sort(function(a,b){return(a.done?1:0)-(b.done?1:0)||(a.prio||3)-(b.prio||3)});
+  G.forEach(function(g){var L=(F.items||[]).filter(function(i){return(i.g||'du')===g[0]&&(!i.done||showDone)}).sort(function(a,b){return(a.done?1:0)-(b.done?1:0)||((a.bis||9e15)-(b.bis||9e15))||(a.prio||3)-(b.prio||3)});
     if(!L.length)return;h+='<div class="grp">'+g[1]+' · '+L.filter(function(i){return!i.done}).length+'</div>';
-    h+=L.map(function(i){return'<label class="row'+(i.done?' done':'')+'"><input type="checkbox" data-id="'+esc(i.id)+'"'+(i.done?' checked':'')+'><div class="tx"><b>'+esc(i.t)+'</b>'+(i.tun?'<div class="sub">'+esc(i.tun)+'</div>':'')+(i.q?'<div class="q">'+esc(i.q)+'</div>':'')+'</div></label>'}).join('')});
+    h+=L.map(function(i){return'<label class="row'+(i.done?' done':'')+'"><input type="checkbox" data-id="'+esc(i.id)+'"'+(i.done?' checked':'')+'><div class="tx"><b>'+esc(i.t)+'</b>'+(i.tun?'<div class="sub"'+(i.bis&&!i.done&&i.bis-Date.now()<2.5*864e5?' style="color:#f3b544"':'')+'>'+esc(i.tun)+(i.bis&&!i.done&&i.bis-Date.now()<2.5*864e5?' · bald':'')+'</div>':'')+(i.q?'<div class="q">'+esc(i.q)+'</div>':'')+'</div></label>'}).join('')});
   var d=(F.items||[]).filter(function(i){return i.done}).length;
   h+=d?'<div class="grp" style="cursor:pointer" id="sd">'+(showDone?'Erledigte ausblenden':'Erledigt anzeigen ('+d+')')+'</div>':'';
   $('list').innerHTML=h||'<div class="empty">Alles erledigt.</div>';

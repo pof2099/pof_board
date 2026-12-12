@@ -39,6 +39,27 @@ button{cursor:pointer}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 [hidden]{display:none!important}
 .bibhits{position:absolute;left:12px;right:12px;top:64px;max-height:52%;overflow:auto;z-index:5;background:var(--card,#111);border:1px solid var(--line,#2a2a2a);border-radius:12px;padding:10px 12px;font-size:13px}.bibhits b{display:block;margin-bottom:6px;font-size:12px;color:var(--mute,#888);font-weight:500}.bibhits button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line,#2a2a2a);color:inherit;padding:7px 0;font:inherit;line-height:1.4;cursor:pointer}.bibhits button span{display:block;font-size:11px;color:var(--mute,#888)}.bibhits mark{background:#d2462f;color:#fff;border-radius:2px;padding:0 1px}
+
+.bub .vst{margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.22);display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.35}
+.bub .vst b{font-size:11.5px;font-weight:600;opacity:.75;margin-bottom:2px}.bub .vst span{display:flex;gap:7px;align-items:flex-start;opacity:.9}
+.bub .vst i{flex:none;width:17px;height:17px;border-radius:50%;border:1px solid currentColor;font:600 10px/15px system-ui;text-align:center;font-style:normal;opacity:.7}
+.bub .vst span.ok i{background:#3fd68a;border-color:#3fd68a;color:#062;opacity:1}.bub .vst span.ok{opacity:.6;text-decoration:line-through}
+#neuS{position:fixed;inset:0;z-index:2900;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}#neuS.on{display:flex}
+#neuS .p{width:min(560px,100%);max-height:78vh;overflow:auto;background:var(--bg,#111);color:var(--ink,#eee);border-radius:20px 20px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -20px 60px rgba(0,0,0,.4)}
+@media(min-width:761px){#neuS{align-items:center}#neuS .p{border-radius:20px}}
+#neuS h3{margin:0 0 4px;font-size:19px}#neuS p{margin:0 0 12px;color:var(--mute,#888);font-size:13px}
+#neuS li{list-style:none;display:flex;gap:10px;padding:10px 8px;border-radius:10px;cursor:pointer;align-items:baseline}#neuS li:hover{background:rgba(127,127,127,.12)}#neuS ul{margin:0;padding:0}
+#neuS time{flex:none;width:44px;color:var(--mute,#888);font-size:12px}#neuS li em{font-style:normal;flex:none;font-size:11px;border:1px solid rgba(127,127,127,.4);border-radius:99px;padding:1px 7px;color:var(--mute,#888)}
+#neuS .x{float:right;border:1px solid rgba(127,127,127,.4);background:none;color:inherit;border-radius:99px;padding:5px 12px;cursor:pointer}
+
+#zitS{position:fixed;inset:0;z-index:2950;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:12px}#zitS.on{display:flex}
+#zitS .zp{background:var(--bg,#fff);color:var(--ink,#111);width:min(760px,100%);max-height:92vh;border-radius:18px;display:flex;flex-direction:column;overflow:hidden}
+#zitS .zh{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(127,127,127,.2)}#zitS .zh b{font-size:18px}#zitS .zh span{flex:1;color:var(--mute,#888);font-size:13px}
+#zitS .zl{overflow:auto;padding:12px 16px 20px;display:flex;flex-direction:column;gap:14px}#zitS .zm{color:var(--mute,#888)}
+#zitS .zq{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;border:1px solid rgba(127,127,127,.2);border-radius:14px;padding:12px}
+@media(max-width:620px){#zitS .zq{grid-template-columns:1fr}}
+#zitS canvas{width:100%;border-radius:8px;background:#f4f1ea}#zitS .zi small{display:block;color:var(--mute,#888);font-size:12.5px;margin:2px 0 6px}#zitS .zn{font-size:13px;margin-bottom:6px}
+#zitS textarea{width:100%;box-sizing:border-box;border:1px solid rgba(127,127,127,.3);border-radius:10px;padding:8px 10px;font:14px/1.4 inherit;font-family:inherit;background:transparent;color:inherit;resize:vertical}#zitS .zb{display:flex;gap:8px;margin-top:8px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -232,11 +253,12 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 </style>
 <script src="logos.js"></script>
 <script src="versions.js"></script>
+<script src="orb.js" defer></script>
 <script src="autoupdate.js" defer></script>
 <script src="intro.js"></script>
 <script>try{if(localStorage.getItem('pof_key')&&!/[?&]nointro/.test(location.search))document.addEventListener('DOMContentLoaded',function(){if(matchMedia('(max-width:760px)').matches)pofIntro(['#home .hlogo .pofmark','#rail .rlogo .pofmark'],'app')})}catch(e){}</script>
 <style id="pof-todotipp">
-#todoTipp{position:absolute;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.3);font:13.5px -apple-system,system-ui}#todoTipp[hidden]{display:none}#todoTipp b{flex:1 1 100%;font-weight:450;color:var(--mute);order:3}#todoTipp button{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:99px;padding:5px 12px;font:500 13px -apple-system,system-ui}#todoTipp .ja{background:var(--ink);color:var(--bg)}
+#todoTipp{position:fixed;left:12px;right:12px;max-width:520px;margin:0 auto;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2455;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.3);font:13.5px -apple-system,system-ui}#todoTipp[hidden]{display:none}#todoTipp b{flex:1 1 100%;font-weight:450;color:var(--mute);order:3}#todoTipp button{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:99px;padding:5px 12px;font:500 13px -apple-system,system-ui}#todoTipp .ja{background:var(--ink);color:var(--bg)}
 </style>
 <style id="pof-cqo">
 .cq-o{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.cq-o button{border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 14px;font:500 14px -apple-system,system-ui;cursor:pointer}.cq-o button:active{transform:scale(.97)}
@@ -1017,7 +1039,7 @@ body.bib .bibv{display:block;grid-row:1/-1}
  .bbook{width:140px}.rnav{display:none}.rstage{padding:10px}}
 </style>
 <section class="bibv" id="bibv" aria-label="Bibliothek">
-  <div class="bibbar"><b>Bibliothek</b><input type="search" id="bibQ" placeholder="Suchen" aria-label="Bücher suchen"><button class="xbtn dark" id="bibAdd">+ Buch</button></div>
+  <div class="bibbar"><b>Bibliothek</b><input type="search" id="bibQ" placeholder="Suchen" aria-label="Bücher suchen"><button class="xbtn" id="bibZit">Zitate</button><button class="xbtn dark" id="bibAdd">+ Buch</button></div>
   <div class="bibw" id="bibW"></div>
   <div class="bibcont" id="bibCont" hidden></div>
   <div class="bibempty" id="bibE" hidden><div><b>Noch keine Bücher</b>Mit „+ Buch“ ein PDF, Fotos der Seiten oder ein Video vom Durchblättern hochladen.</div></div>
@@ -1196,6 +1218,32 @@ function annClean(){const k=String(anPage);const pg=anSet&&anSet.pages[k];if(pg&
 function annOpenEdit(){if(!cur)return;$('rAnn').classList.add('on');annShow(curIdx)}
 function annClose(silent){if(!$('rAnn').classList.contains('on'))return;$('rAnn').classList.remove('on');annPaintAll();$('rNoteB').classList.toggle('has',!!(AN&&(AN.sets||[]).length));if(!silent){const i=anPage;try{PF&&PF.turnToPage&&PF.turnToPage(i)}catch(e){}setPg(i)}}
 $('rNoteB').onclick=annOpenEdit;
+/* Zitate: alle Textmarker-Stellen aus allen Büchern, als Ausschnitt mit Buch und Seite; Text einmal eintippen, dann kopieren */
+async function zitateOeffnen(){let Z=$('zitS');if(!Z){Z=document.createElement('div');Z.id='zitS';Z.innerHTML='<div class="zp" role="dialog" aria-label="Zitate"><div class="zh"><b>Zitate</b><span id="zitN"></span><button class="xbtn" id="zitX">Schließen</button></div><div class="zl" id="zitL"></div></div>';document.body.appendChild(Z);
+    $('zitX').onclick=()=>Z.classList.remove('on');Z.onclick=e=>{if(e.target===Z)Z.classList.remove('on')}}
+  Z.classList.add('on');$('zitL').innerHTML='<p class="zm">Lade …</p>';
+  let TX={};try{const d=await db.doc('bib/zitate').get();TX=(d.exists&&d.data().t)||{}}catch(e){}
+  const docs=[];try{for(const b of BOOKS.values()){const d=await annLoad(b);if(d&&d.sets)docs.push([b,d])}}catch(e){}
+  const Q=[];for(const [b,d] of docs)for(const st of d.sets)for(const [pg,P] of Object.entries(st.pages||{})){
+    const ms=(P.s||[]).filter(x=>x.m&&x.p&&x.p.length>=4).map(x=>{let a=1e9,c=1e9,e=-1e9,f=-1e9;for(let i=0;i<x.p.length;i+=2){a=Math.min(a,x.p[i]);e=Math.max(e,x.p[i]);c=Math.min(c,x.p[i+1]);f=Math.max(f,x.p[i+1])}return[a,c,e,f]}).sort((u,v)=>u[1]-v[1]);
+    const gr=[];for(const r of ms){const g=gr[gr.length-1];if(g&&r[1]-g[3]<45){g[0]=Math.min(g[0],r[0]);g[2]=Math.max(g[2],r[2]);g[3]=Math.max(g[3],r[3])}else gr.push(r.slice())}
+    gr.forEach((g,k)=>Q.push({b,pg:+pg,box:g,key:b.id+'|'+st.id+'|'+pg+'|'+k,note:(P.n||[]).map(n=>n.t).filter(Boolean).join(' · ')}))}
+  $('zitN').textContent=Q.length?Q.length+' Stellen':'';
+  if(!Q.length){$('zitL').innerHTML='<p class="zm">Noch keine Markierungen. Im Buch auf „Notizen“ tippen und mit dem gelben Textmarker Stellen anstreichen – sie landen hier.</p>';return}
+  Q.sort((a,b)=>(a.b.title||'').localeCompare(b.b.title||'')||a.pg-b.pg);
+  $('zitL').innerHTML=Q.map((q,i)=>`<div class="zq" data-i="${i}"><canvas></canvas><div class="zi"><b>${esc(q.b.title||'Buch')}</b><small>${esc(q.b.author||'')} · Seite ${q.pg+1}</small>${q.note?`<div class="zn">Notiz: ${esc(q.note)}</div>`:''}<textarea rows="2" placeholder="Text des Zitats (einmal abtippen oder diktieren)">${esc(TX[q.key]||'')}</textarea><div class="zb"><button class="xbtn dark" data-k="copy">Kopieren</button><button class="xbtn" data-k="open">Im Buch</button></div></div></div>`).join('');
+  const urls=await signIds(Q.map(q=>q.b.pages[q.pg]));
+  Q.forEach((q,i)=>{const el=$('zitL').children[i],cv=el.querySelector('canvas'),im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const sx=im.width/1000,h=Math.round(1000*(q.b.ratio||1.414)),sy=im.height/h;
+      const [a,c,e,f]=q.box,pad=30,x0=Math.max(0,(a-pad)*sx),y0=Math.max(0,(c-pad)*sy),w=Math.min(im.width-x0,(e-a+2*pad)*sx),hh=Math.min(im.height-y0,(f-c+2*pad)*sy);
+      cv.width=Math.min(900,w);cv.height=cv.width*hh/w;cv.getContext('2d').drawImage(im,x0,y0,w,hh,0,0,cv.width,cv.height)};im.src=urls[i]||''});
+  let tS=0;$('zitL').oninput=e=>{const t=e.target.closest('textarea');if(!t)return;const q=Q[+t.closest('.zq').dataset.i];TX[q.key]=t.value;clearTimeout(tS);tS=setTimeout(()=>{try{db.doc('bib/zitate').set({t:TX,ts:Date.now()})}catch(x){}},700)};
+  $('zitL').onclick=async e=>{const b=e.target.closest('[data-k]');if(!b)return;const el=b.closest('.zq'),q=Q[+el.dataset.i];
+    if(b.dataset.k==='open'){$('zitS').classList.remove('on');openBook(q.b.id,q.pg);return}
+    const t=el.querySelector('textarea').value.trim(),quelle=`${q.b.title||''}${q.b.author?', '+q.b.author:''}, S. ${q.pg+1}`;
+    try{if(t)await navigator.clipboard.writeText(`„${t}“ (${quelle})`);
+      else{const bl=await new Promise(r=>el.querySelector('canvas').toBlob(r,'image/png'));await navigator.clipboard.write([new ClipboardItem({'image/png':bl})])}
+      b.textContent=t?'Kopiert':'Bild kopiert'}catch(x){b.textContent='Ging nicht'}setTimeout(()=>b.textContent='Kopieren',1500)}}
+$('bibZit').onclick=zitateOeffnen;
 /* Notizen als PDF: nur Seiten mit Zeichnungen/Zetteln, mit deinen Markierungen */
 $('raPdf').onclick=async()=>{if(!cur||!anSet){alert('Noch keine Notizen in diesem Satz.');return}
   const keys=Object.keys(anSet.pages||{}).map(Number).sort((a,b)=>a-b);if(!keys.length){alert('Noch keine Notizen in diesem Satz.');return}
@@ -1730,6 +1778,18 @@ $('imgB').onclick=()=>$('file').click();
 $('file').onchange=e=>{const fs=[...e.target.files];let p=center();fs.forEach((f,k)=>addImage(f,{x:p.x+k*30,y:p.y+k*30}));e.target.value=''};
 
 function addItem(it){const t=tasks.get(cur);if(!t)return;it.id=uid();it.by=isOwner?'pof':'gast';if(!isOwner&&me)it.uid=me;t.items.push(it);selId=it.id;renderBoard();touch();return it}
+/* Schnittstelle für die schwebende pof-Kugel (orb.js): wo bin ich gerade, und Notiz an die richtige Stelle legen */
+window.pofOrbApi={
+  ctx(){const B=document.body,wov=document.getElementById('wov'),wf=document.getElementById('wovF');let web='';try{if(wov&&wov.classList.contains('on'))web=new URL(wf.contentWindow.location.href).pathname.replace(/^.*pof_board\//,'').replace(/^\//,'')}catch(e){}
+    const modes=['chat','rh','ls','bib','desk','vase','frag','stat'];const mode=B.classList.contains('is-home')?'home':(modes.find(m=>B.classList.contains(m))||'auf');
+    const t=(mode==='auf'&&!web&&cur)?tasks.get(cur):null;const it=t&&selId?(t.items||[]).find(i=>i.id===selId):null;
+    return {mode,web,task:t?{id:cur,num:t.num,title:t.title||'Ohne Titel'}:null,sel:it?{id:it.id,text:String(it.text||it.title||'').slice(0,80),type:it.type}:null}},
+  addToBoard(text,ctx){if(!cur||!tasks.get(cur))return false;const r=board.getBoundingClientRect();const c=toWorld(r.left+r.width/2,r.top+r.height/2);
+    const it=addItem({type:'note',x:Math.round(c.x-120),y:Math.round(c.y-80),w:240,h:160,text,color:'#fff1a8',at:Date.now(),via:'kugel',ctx});selId=null;renderBoard();
+    try{window.pofBList&&pofBList()}catch(e){}return !!it},
+  addToChat(text,ctx){let id=null;for(const [k,t] of tasks)if(t&&t.allgemein){id=k;break}if(!id)return false;const t=tasks.get(id);
+    t.items.push({id:uid(),type:'note',text,x:0,y:0,w:240,h:160,at:Date.now(),by:isOwner?'pof':'gast',via:'kugel',ctx});touch(id);return true}
+};
 /* Handy: Board als ruhige Liste (Leinwand auf Knopfdruck). Deine Einträge oben nach Zeit, Claudes Antworten darunter, offene Fragen zuerst. */
 {const isMob=()=>matchMedia('(max-width:760px)').matches;let listOn=(()=>{try{return localStorage.getItem('pofBoardListe')!=='0'}catch(e){return true}})();
  const bw=document.getElementById('board');const L=document.createElement('div');L.id='blist';L.innerHTML='<div class="bl-add"><textarea rows="1" placeholder="Neue Notiz …" aria-label="Neue Notiz"></textarea><button type="button">+</button></div><div class="bl-in"></div>';bw.appendChild(L);
@@ -3213,6 +3273,8 @@ function bubble(it){
   if(it.kind==='frage'&&(it.wollte||it.problem||it.brauche))h+=`<div class="ql">${[['Du wolltest',it.wollte],['Problem',it.problem],['Ich brauche',it.brauche]].filter(x=>x[1]).map(x=>`<b>${x[0]}:</b> ${esc(x[1])}`).join('<br>')}</div>`;
   if(it.kind==='frage'&&it.bild){const u=[].concat(it.bild)[0];if(/^https:\/\/pof2099\.github\.io\//.test(u)||/^claude_bilder\//.test(u))h+=`<a class="qbild" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Bild zur Frage" loading="lazy"></a>`}
   if(it.kind==='frage'&&it.answer)h+=`<div class="ql"><b>Antwort:</b> ${esc(it.answer)}</div>`;
+  if(Array.isArray(it.verstanden)&&it.verstanden.length){const n=it.verstanden.filter(v=>v&&v.ok).length;
+    h+=`<div class="vst"><b>Claude hat verstanden · ${n} von ${it.verstanden.length} erledigt</b>${it.verstanden.map((v,i)=>`<span class="${v&&v.ok?'ok':''}"><i>${v&&v.ok?'✓':i+1}</i>${esc(v&&v.t||'')}</span>`).join('')}</div>`}
   h+=`<span class="tm">${realT(it)?fmtT(realT(it)):''}</span>`;
   d.innerHTML=h;return d;
 }
@@ -3264,11 +3326,12 @@ $('cAttB').onclick=()=>$('cFile').click();
 $('cFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;att=f;$('cAttImg').src=URL.createObjectURL(f);$('cAttName').textContent=f.name;$('cAtt').classList.add('on');$('cSend').disabled=false};
 $('cAttX').onclick=()=>{att=null;$('cFile').value='';$('cAtt').classList.remove('on');grow()};
 /* Nebenbei-To-dos: erkennt „muss ich noch …“ und bietet einen Tipp zum Eintragen an */
-function todoTipp(text){let bar=$('todoTipp');if(!bar){bar=document.createElement('div');bar.id='todoTipp';$('chatv').appendChild(bar)}
+function todoTipp(text){let bar=$('todoTipp');if(!bar){bar=document.createElement('div');bar.id='todoTipp';document.body.appendChild(bar)}
   const kurz=text.replace(/\s+/g,' ').slice(0,90);bar.innerHTML='<span>Als To-do merken?</span><b></b><button type="button" class="ja">Eintragen</button><button type="button" class="nein">Nein</button>';bar.querySelector('b').textContent=kurz+(text.length>90?'…':'');bar.hidden=false;
   bar.querySelector('.nein').onclick=()=>bar.hidden=true;
   bar.querySelector('.ja').onclick=async()=>{try{const d=await db.doc('todo/liste').get();const F=d.exists?d.data():{items:[]};F.items=(F.items||[]).concat([{id:'c'+Date.now().toString(36),g:'du',t:kurz,prio:2,done:false,q:'aus dem Chat',at:Date.now(),by:'pof'}]);F.ts=Date.now();await db.doc('todo/liste').set(F);bar.innerHTML='<span>In deiner To-do-Liste ✓</span>';setTimeout(()=>bar.hidden=true,1800)}catch(e){bar.hidden=true}};
   clearTimeout(bar._t);bar._t=setTimeout(()=>bar.hidden=true,15000)}
+window.pofTodoTipp=todoTipp;
 async function send(){
   const text=ta.value.trim();if((!text&&!att)||!chatId||!chatData)return;
   $('cSend').disabled=true;const items=(chatData.items||[]).slice();const now=Date.now();
@@ -4147,7 +4210,8 @@ function renderHome(){
     const f=FR[0];rows.push(f?`<button class="ht-r" data-k="uni"><i class="${f.d<=21?'a':''}">${f.d<=0?'!':f.d}</i><span><b>Nächste Frist${f.d>0?' in '+f.d+' Tagen':' heute'}</b>${esc(f.name)}</span></button>`:`<div class="ht-r"><i>·</i><span><b>Keine Frist</b>In den nächsten Wochen nichts.</span></div>`);
     const td=TD.filter(x=>!x.done&&x.g!=='claude').sort((a,b)=>(a.prio||3)-(b.prio||3)).slice(0,3);
     if(td.length)rows.push(`<button class="ht-r" data-k="todo"><i class="a">${TD.filter(x=>!x.done&&x.g!=='claude').length}</i><span><b>To-do</b>${td.map(x=>esc(x.t)).join(' · ')}</span></button>`);
-    const lg=(ST&&ST.log||[])[0];rows.push(`<button class="ht-r" data-k="stat"><i class="g">✓</i><span><b>Neu von Claude</b>${esc(lg?lg.text:(ST&&ST.jetzt)||'Noch nichts.')}</span></button>`);
+    const lg=(ST&&ST.log||[])[0];const n24=(ST&&ST.log||[]).filter(l=>l.t>Date.now()-864e5&&l.art!=='warte').length;
+    rows.push(`<button class="ht-r" data-neu="1"><i class="g">${n24||'✓'}</i><span><b>${n24?'Neu seit gestern':'Neu von Claude'}</b>${esc(lg?lg.text:(ST&&ST.jetzt)||'Noch nichts.')}</span></button>`);
     $('hToday').innerHTML='<div class="ht-h">Heute</div>'+rows.join('');$('home').classList.remove('hload')}
 }
 (async()=>{try{const db=await window.claude.use('db');
@@ -4182,6 +4246,14 @@ new MutationObserver(later).observe($('thead'),{attributes:true,attributeFilter:
 ['dnav','vnav'].forEach(id=>{const n=$(id);n&&n.addEventListener('click',()=>{if(mob())setTimeout(()=>B.classList.remove('drawer'),50)})});
 /* Start: Übersicht zuerst (wie bei Super-Apps) */
 B.classList.add('is-home');renderHome();sync();
+/* Was ist neu seit gestern: Claudes Log der letzten 24 Stunden, mit Sprung zum Board */
+window.pofNeu=function(){let S=$('neuS');if(!S){S=document.createElement('div');S.id='neuS';S.innerHTML='<div class="p" role="dialog" aria-label="Neu seit gestern"><button class="x">Schließen</button><h3>Neu seit gestern</h3><p>Was Claude in den letzten 24 Stunden gemacht hat. Tippen öffnet das Board.</p><ul></ul></div>';document.body.appendChild(S);
+    S.onclick=e=>{if(e.target===S||e.target.closest('.x')){S.classList.remove('on');return}const li=e.target.closest('[data-n]');if(!li)return;S.classList.remove('on');const n=+li.dataset.n;let id=null;for(const [k,t] of T)if(t.num===n){id=k;break}
+      if(id&&window.pofOeffneAufgabe)window.pofOeffneAufgabe(id);else if(window.pofHome)pofHome.go('stat')}}
+  const L=(ST&&ST.log||[]).filter(l=>l.t>Date.now()-864e5);
+  S.querySelector('ul').innerHTML=L.length?L.map(l=>`<li data-n="${l.n||''}"><time>${hhmm(l.t)}</time><span style="flex:1">${esc(l.text)}</span>${l.n?'<em>#'+l.n+'</em>':''}</li>`).join(''):'<li>Seit gestern nichts Neues.</li>';
+  S.classList.add('on')};
+$('hToday').addEventListener('click',e=>{if(e.target.closest('[data-neu]')){e.stopPropagation();window.pofNeu()}},true);
 }
 </script>
 

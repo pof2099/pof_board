@@ -18,10 +18,32 @@ select{background:#000;color:var(--ink);border:1px solid var(--line2);border-rad
 .act{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
 .st{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start}.dot{width:12px;height:12px;border-radius:50%;background:#555;margin-top:5px;flex:none}.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
 .st small{display:block;color:var(--mute);font-size:13px}.hint{color:var(--mute);font-size:13px;margin-top:16px;line-height:1.5}
+#upInfo[hidden]{display:none}#galT{font-size:15px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v3w{position:sticky;top:max(8px,env(safe-area-inset-top));z-index:5;margin:0 0 14px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#0b0b0b;box-shadow:0 18px 40px rgba(0,0,0,.55)}
+#v3{position:relative;height:min(40vh,360px);touch-action:none}#v3 canvas{display:block}
+#v3load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:13px}
+#v3rh{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#9aa0a6}
+.v3bar{display:flex;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--line);overflow-x:auto;scrollbar-width:none}.v3bar::-webkit-scrollbar{display:none}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:99px;overflow:hidden;flex:none}.seg button{border:0;background:none;color:var(--mute);font-size:12.5px;font-weight:500;font-family:inherit;padding:6px 11px;cursor:pointer}.seg button.on{background:#ededed;color:#000}
+.lay{display:flex;gap:6px;flex:none}.lay button{border:1px solid var(--line2);background:none;color:var(--mute);border-radius:99px;padding:5px 10px;font-size:12.5px;font-family:inherit;cursor:pointer;display:flex;gap:6px;align-items:center}.lay button i{width:8px;height:8px;border-radius:50%}.lay button.on{color:var(--ink);border-color:#555}
+.tools{display:flex;gap:8px;margin:0 0 14px}.tools .btn{flex:1;text-align:center;padding:11px 14px;font-size:14px}
+#gal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:none;flex-direction:column}#gal.on{display:flex}
+#gal header{display:flex;align-items:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) 16px 10px}#gal header b{flex:1;font-size:17px}#gal header button{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:99px;padding:7px 14px;font:inherit;cursor:pointer}
+.galg{flex:1;overflow:auto;padding:4px 16px 30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-content:start}
+.galg figure{margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#111;cursor:pointer}.galg img{display:block;width:100%;aspect-ratio:10/7;object-fit:contain;background:#c8a57a}.galg figcaption{padding:8px 10px;font-size:13px}.galg figcaption small{display:block;color:var(--mute);font-size:12px}
+#galOne{flex:1;overflow:auto;display:none;touch-action:pan-x pan-y pinch-zoom}#galOne img{display:block;width:calc(100% * var(--z,1));max-width:none;margin:0 auto;background:#c8a57a}
+#gal.one .galg{display:none}#gal.one #galOne{display:block}
+.zb{display:none;gap:6px}#gal.one .zb{display:flex}
+.leg{display:flex;gap:12px;flex-wrap:wrap;padding:0 16px 10px;font-size:12px;color:var(--mute)}.leg i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:5px}
 </style></head><body><div class="w">
 <h1>Modellbau <small class="ver" data-ver="modellbau" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
 <p class="s">Stell ein, was du brauchst. Claude baut daraus immer auf dieselbe Weise das Rhino-9-Modell und die Laserdatei.</p>
 
+<div id="v3w"><div id="v3"><div id="v3load">Modell wird geladen …</div><img id="v3rh" alt="Rhino-Ansicht" hidden></div>
+<div class="v3bar"><div class="seg" id="v3mode"><button data-m="3d" class="on">3D</button><button data-m="rh">Rhino-Ansicht</button></div>
+<div class="lay" id="v3lay"></div></div></div>
+<div class="tools"><button class="btn g" id="galB">Pappen ansehen</button><label class="btn g" id="upL">Datei hinzufügen<input type="file" id="upF" accept=".stl,.obj,.3dm,.dxf,.png,.jpg,.jpeg,.webp" hidden></label></div>
+<div id="upInfo" class="st" hidden></div>
 <div class="sum"><div><b id="oMass">–</b><span>Modellgröße (Ausschnitt)</span></div><div><b id="oSch">–</b><span>Pappschichten</span></div><div><b id="oDick">–</b><span>Gesamthöhe Modell</span></div><div><b id="oStep">–</b><span>Höhenschritt in echt</span></div></div>
 
 <div id="lastW" hidden><div class="sec">Letztes Modell</div>
@@ -52,6 +74,11 @@ select{background:#000;color:var(--ink);border:1px solid var(--line2);border-rad
 <div class="st" id="st" hidden><span class="dot" id="dot"></span><div><b id="stT"></b><small id="stS"></small></div></div>
 <div class="hint">Claude erstellt: ein Rhino-9-Modell (wird nur geöffnet, nicht ständig gespeichert), die Laser-DXF-Dateien im gewählten Pappformat und die Häuser als STL. Alles landet im Ordner Claude/Rhino_OHLF. Bäume baut Claude noch von Hand dazu.</div>
 </div>
+<div id="gal" role="dialog" aria-label="Pappen"><header><button id="galBack" hidden>‹ Alle</button><b id="galT">Pappen</b><span class="zb"><button id="zO">−</button><button id="zI">+</button></span><button id="galX">Schließen</button></header>
+<div class="leg"><span><i style="background:#d2462f"></i>schneiden</span><span><i style="background:#2f6fd0"></i>gravieren (Linie, Nummern)</span><span><i style="background:#222"></i>Straße gravieren</span><span><i style="background:#888"></i>Passlöcher</span></div>
+<div class="galg" id="galG"></div><div id="galOne"><img id="galImg" alt=""></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="vorschau.js"></script>
 <script src="../versions.js"></script>
 <script>
 (function(){
@@ -67,7 +94,7 @@ function paint(){
   $('puffer').value=P.ausschnitt_puffer_m;$('grund').value=P.grundplatte_mm;$('glaett').value=P.glaettung;
   $('blatt').value=P.blatt_mm[0]+'x'+P.blatt_mm[1];
   ['strasse','haeuser','pass'].forEach(function(k){var key={strasse:'strasse_extra',haeuser:'haeuser',pass:'passloecher'}[k];$(k).classList.toggle('on',!!P[key])});
-  $('vMass').textContent='1 : '+P.massstab;$('vPuf').textContent=P.ausschnitt_puffer_m+' m';$('vPap').textContent=nm(P.pappe_mm)+' mm';$('vGr').textContent=nm(P.grundplatte_mm)+' mm';$('vGl').textContent=nm(P.glaettung);
+  $('vMass').textContent='1 : '+P.massstab;window.MB_P=P;try{window.dispatchEvent(new CustomEvent('mbparams',{detail:P}))}catch(e){}$('vPuf').textContent=P.ausschnitt_puffer_m+' m';$('vPap').textContent=nm(P.pappe_mm)+' mm';$('vGr').textContent=nm(P.grundplatte_mm)+' mm';$('vGl').textContent=nm(P.glaettung);
   var f=1000/P.massstab,w=(ORT?2*ORT.radius_m+2*P.ausschnitt_puffer_m:OVAL_M+2*P.ausschnitt_puffer_m)*f,step=P.pappe_mm/f,n=Math.ceil(HOEHE_M/step);
   $('oMass').textContent=Math.round(w)+' mm';$('oSch').textContent=n;$('oDick').textContent=nm((P.grundplatte_mm+n*P.pappe_mm).toFixed(1))+' mm';$('oStep').textContent=nm(step.toFixed(2))+' m';
 }
@@ -100,7 +127,7 @@ function status(d){
 }
 bind();paint();
 (async function(){
-  try{var Pw=window.parent;if(!Pw||Pw===window||!Pw.claude)throw 0;db=await Pw.claude.use('db')}catch(e){showSt('warn','Nur ansehen','Zum Senden bitte über die pof-App öffnen.');return}
+  try{var Pw=window.parent;if(!Pw||Pw===window||!Pw.claude)throw 0;db=await Pw.claude.use('db');window.MB_DB=db;window.MB_ASSETS=await Pw.claude.use('assets')}catch(e){showSt('warn','Nur ansehen','Zum Senden bitte über die pof-App öffnen.');return}
   db.doc('modell/ergebnis').onSnapshot(function(d){if(!d.exists)return;var e=d.data();document.getElementById('lastW').hidden=false;
     var esc=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
     document.getElementById('last').innerHTML='<div class="sum" style="margin:0 0 12px">'+(e.zahlen||[]).map(function(z){return '<div><b>'+esc(z[0])+'</b><span>'+esc(z[1])+'</span></div>'}).join('')+'</div>'

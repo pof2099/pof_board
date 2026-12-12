@@ -75,7 +75,13 @@ document.addEventListener('click',async function(e){var b=e.target.closest('.pre
     todos:['Ausschreibung ganz lesen (Link in der Notiz)','Teilnahme klären: '+(w.wer||'wer darf mitmachen'),'Projekt auswählen: '+(w.projekt||'–'),'Pläne und Bilder im verlangten Format aufbereiten','Erläuterungstext schreiben','Anmelden / Gebühr prüfen','Einreichen bis '+(w.frist||'Frist')],
     items:[{text:w.name+'\n'+(w.aufgabe||'')+'\n\nWarum: '+(w.warum||'')+'\n\nLink: '+(w.url||'')},{text:'Claude: bitte die Ausschreibung lesen und die Checkliste genau ergänzen (Format, Blattgröße, Zeichenzahl, Unterlagen).'}]});
   if(!r){alert('Die Aufgaben laden noch, gleich nochmal tippen.');return}
-  w.aufgabe_id=r.id;try{var db=await P.claude.use('db');await db.doc('uni/wettbewerbe').set(W)}catch(x){}
+  w.aufgabe_id=r.id;try{var db=await P.claude.use('db');await db.doc('uni/wettbewerbe').set(W);
+    /* Rückwärtsplan: Zwischenfristen als To-dos mit Datum, Erinnerung 2 Tage vorher */
+    if(bis){var plan=[[28,'Ausschreibung lesen, Teilnahme klären'],[21,'Projekt auswählen, Unterlagen-Liste fertig'],[12,'Pläne und Bilder im Format fertig'],[6,'Erläuterungstext fertig, gegenlesen'],[2,'Anmelden, Gebühr, alles hochladen'],[0,'Abgabe']];
+      var now=Date.now(),td=await db.doc('todo/liste').get(),L=(td.exists&&td.data().items)||[];
+      plan.forEach(function(pp,i){var at=bis.getTime()-pp[0]*864e5;if(pp[0]&&at<now)return;
+        L.push({id:'wb'+r.id.slice(-4)+i,g:'du',t:w.name+': '+pp[1],tun:'bis '+new Date(at).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}),bis:at,push_vorher:2,prio:pp[0]<=6?1:2,done:false,aufgabe:r.id,at:now})});
+      await db.doc('todo/liste').set({items:L})}}catch(x){}
   b.textContent='Aufgabe #'+r.num+' angelegt →';setTimeout(function(){P.pofOeffneAufgabe(r.id)},700)},true);
 $('tabs').onclick=function(e){var b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;draw()}};
 $('fl').onclick=function(e){var b=e.target.closest('[data-f]');if(b){fach=b.dataset.f;draw()}};

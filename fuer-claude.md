@@ -143,3 +143,10 @@ Ja/Nein-Fragen immer mit opts (z. B. ["Ja","Nein","Später"]) anlegen, dann tipp
 
 ## Maker-Postfach
 Geteilte Werkzeuge haben für Gäste „An pof senden“ → landet in docs 'maker/postfach' (Maker Space zeigt es an). Nicht als Aufgabe behandeln, nur bei Bedarf erwähnen.
+
+## Neu (12-12, Abend)
+- **pof-Kugel** (orb.js): Notizen mit `via:'kugel'` und `ctx` {wo, seite, aufgabe, markiert} kommen von unterwegs. `ctx.wo`/`seite` sagt, wo pof gerade war (z. B. „Maker Space · Vasen“) – genau dort ändern.
+- **Lange Nachrichten**: Bei langen Chat-/Sprachnachrichten von pof ins Item `verstanden:[{t,ok}]` schreiben (kurze Punkte, was du verstanden hast); beim Erledigen `ok:true` setzen. Die App zeigt Häkchen.
+- **Modellbau-Vorschau**: Daten liegen in `modellbau/daten/` (modell1000.json+.bin, blaetter.json, Pappen-SVGs, rhino_ansicht.jpg). Nach jedem neuen Modell aus Rhino neu exportieren (Mac: Desktop/Claude/1_Architektur/Rhino_OHLF/daten/web_vorschau) und ins Repo kopieren. Dateien, die pof hochlädt, stehen in `modell/eingang` (name, typ, b64 ≤ 2 MB oder bild-id) plus Notiz auf #7.
+- **To-dos mit Datum**: Einträge in `todo/liste` mit `bis` (ms) und `push_vorher` (Tage): in der Routine prüfen und `push_vorher` Tage vorher eine Push-Nachricht schicken (einmal, dann `gepusht:true`).
+- **Zitate**: Texte zu Markierungen stehen in `bib/zitate` {t:{key:text}}.

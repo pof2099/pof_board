@@ -1,0 +1,115 @@
+// Modellbau: schwebende 3D-Vorschau des Umgebungsmodells (Daten aus Rhino), Maßstab neben dem Pappformat,
+// Ausschnitt-Linie, Rhino-Ansicht, Pappen-Galerie und Datei-Erkennung (STL, OBJ, 3DM, Bilder).
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {STLLoader} from 'three/addons/loaders/STLLoader.js';
+import {OBJLoader} from 'three/addons/loaders/OBJLoader.js';
+const $=i=>document.getElementById(i);
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const box=$('v3');
+let R;try{R=new THREE.WebGLRenderer({antialias:true,alpha:false})}catch(e){$('v3load').textContent='3D geht auf diesem Gerät nicht. Die Rhino-Ansicht und die Pappen funktionieren trotzdem.';}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0e0e0e);
+const cam=new THREE.PerspectiveCamera(35,1,1,20000);cam.up.set(0,0,1);
+let ctl=null,AUF=true;
+if(R){R.setPixelRatio(Math.min(2,devicePixelRatio));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;
+  box.appendChild(R.domElement);ctl=new OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.autoRotate=true;ctl.autoRotateSpeed=.5;
+  ctl.addEventListener('start',()=>{ctl.autoRotate=false});
+  const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture}
+scene.add(new THREE.HemisphereLight(0xffffff,0x3a3326,.6));
+const sun=new THREE.DirectionalLight(0xfff3e0,1.6);sun.position.set(-500,-700,900);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-900,right:900,top:900,bottom:-900,near:10,far:4000});scene.add(sun);
+// Tisch
+const tisch=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000),new THREE.MeshStandardMaterial({color:0x1a1a1a,roughness:.9}));tisch.receiveShadow=true;tisch.position.z=-.5;scene.add(tisch);
+const modell=new THREE.Group();scene.add(modell);
+const ART={grund:{n:'Grundplatte',c:0xd9c09a,r:.85},pappe:{n:'Gelände',c:0xc8a57a,r:.9},strasse:{n:'Straßen',c:0x2a2826,r:.8},haus:{n:'Häuser',c:0xf2f0ea,r:.6},baum:{n:'Bäume',c:0x5d8a4e,r:.9},eigen:{n:'Deine Datei',c:0xd2462f,r:.5}};
+const LAY={};let MID=new THREE.Vector3(),SZ=new THREE.Vector3(456,466,30);
+let sichtbar={};try{sichtbar=JSON.parse(localStorage.getItem('pofMbLay')||'{}')}catch(e){}
+function chips(){const L=$('v3lay');L.innerHTML=Object.keys(LAY).map(k=>`<button data-k="${k}" class="${LAY[k].visible?'on':''}"><i style="background:#${ART[k].c.toString(16).padStart(6,'0')}"></i>${ART[k].n}</button>`).join('')}
+$('v3lay').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const m=LAY[b.dataset.k];m.visible=!m.visible;sichtbar[b.dataset.k]=m.visible;try{localStorage.setItem('pofMbLay',JSON.stringify(sichtbar))}catch(x){}chips()};
+// Pappformat (Blatt) als Vergleich daneben + Ausschnitt-Linie + 1,75-m-Mensch
+const blatt=new THREE.Group();scene.add(blatt);
+let aus=null;
+function blattZeichnen(P){blatt.clear();const [bw,bh]=P.blatt_mm||[1000,700];
+  const g=new THREE.EdgesGeometry(new THREE.PlaneGeometry(bw,bh));const l=new THREE.LineSegments(g,new THREE.LineDashedMaterial({color:0x777777,dashSize:12,gapSize:8}));l.computeLineDistances();
+  const f=new THREE.Mesh(new THREE.PlaneGeometry(bw,bh),new THREE.MeshBasicMaterial({color:0x2a241c,transparent:true,opacity:.55}));
+  const s=modell.scale.x,w=SZ.x*s;blatt.position.set(MID.x*s+w/2+bw/2+60,MID.y*s,0.2);blatt.add(f,l)}
+function ausschnitt(P){if(aus){scene.remove(aus);aus=null}const s=modell.scale.x,f=1000/P.massstab;
+  const rx=SZ.x/2*s+P.ausschnitt_puffer_m*f,ry=SZ.y/2*s+P.ausschnitt_puffer_m*f;if(rx<10)return;
+  const c=new THREE.EllipseCurve(MID.x*s,MID.y*s,rx,ry,0,2*Math.PI);const pts=c.getPoints(160).map(p=>new THREE.Vector3(p.x,p.y,SZ.z*s+2));
+  aus=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:0xd2462f,dashSize:8,gapSize:6}));aus.computeLineDistances();aus.visible=P.ausschnitt_puffer_m<0;scene.add(aus)}
+let P0=null;
+function anwenden(P){if(!P)return;P0=P;const s=1000/P.massstab;modell.scale.setScalar(s);blattZeichnen(P);ausschnitt(P);fit(false)}
+function fit(anim){const s=modell.scale.x,w=Math.max(SZ.x*s,10),bw=(P0&&P0.blatt_mm?P0.blatt_mm[0]:1000);const span=w+bw+60;
+  const cx=MID.x*s+(span-w)/2*.9;ctl&&ctl.target.set(cx,MID.y*s,0);const d=span*1.15;cam.position.set(cx-d*.35,MID.y*s-d*.95,d*.75);cam.near=d/200;cam.far=d*20;cam.updateProjectionMatrix()}
+addEventListener('mbparams',e=>anwenden(e.detail));
+// Laden
+async function laden(){try{const [h,b]=await Promise.all([fetch('daten/modell1000.json').then(r=>r.json()),fetch('daten/modell1000.bin').then(r=>r.arrayBuffer())]);
+  const mn=h.min,mx=h.max;
+  for(const t of h.teile){const q=new Uint16Array(b,t.o,t.nv*3);const pos=new Float32Array(t.nv*3);for(let i=0;i<t.nv;i++)for(let a=0;a<3;a++)pos[3*i+a]=mn[a]+q[3*i+a]/65535*(mx[a]-mn[a]);
+    const idx=t.i32?new Uint32Array(b,t.oi,t.nf*3):new Uint16Array(b,t.oi,t.nf*3);
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(new THREE.BufferAttribute(idx,1));g.computeVertexNormals();
+    const A=ART[t.k];const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:A.c,roughness:A.r,metalness:0,flatShading:t.k==='pappe'}));m.castShadow=t.k!=='grund';m.receiveShadow=true;
+    m.visible=sichtbar[t.k]!==false;LAY[t.k]=m;modell.add(m)}
+  const bb=new THREE.Box3().setFromObject(modell);bb.getCenter(MID);bb.getSize(SZ);
+  $('v3load').remove();chips();anwenden(window.MB_P||{massstab:1000,blatt_mm:[1000,700],ausschnitt_puffer_m:0})
+ }catch(e){const l=$('v3load');if(l)l.textContent='Das Modell konnte nicht geladen werden.'}}
+if(R)laden();
+function resize(){if(!R)return;const w=box.clientWidth,h=box.clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(box);resize();
+let sichtbarIO=true;new IntersectionObserver(es=>{sichtbarIO=es[0].isIntersecting}).observe(box);
+(function loop(){requestAnimationFrame(loop);if(!R||document.hidden||!sichtbarIO||!$('v3rh').hidden)return;ctl.update();R.render(scene,cam)})();
+// 3D | Rhino-Ansicht
+$('v3mode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;[...$('v3mode').children].forEach(x=>x.classList.toggle('on',x===b));const rh=b.dataset.m==='rh';const img=$('v3rh');
+  if(rh&&!img.src)img.src='daten/rhino_ansicht.jpg?'+Date.now();img.hidden=!rh;$('v3lay').style.visibility=rh?'hidden':''};
+// Pappen-Galerie
+let BL=[];const gal=$('gal');
+async function galOpen(){if(!BL.length){try{BL=await fetch('daten/blaetter.json').then(r=>r.json())}catch(e){BL=[]}}
+  $('galG').innerHTML=BL.length?BL.map((b,i)=>`<figure data-i="${i}"><img loading="lazy" src="daten/${esc(b.datei)}" alt=""><figcaption>${esc(b.name)}<small>${b.w} × ${b.h} mm · ${b.teile} Teil${b.teile===1?'':'e'}</small></figcaption></figure>`).join(''):'<p style="color:var(--mute)">Noch keine Pappen. Sie erscheinen, sobald Claude das Modell gebaut hat.</p>';
+  $('galT').textContent='Pappen ('+BL.length+')';gal.classList.add('on');gal.classList.remove('one');$('galBack').hidden=true;history.pushState({gal:1},'')}
+function galClose(){gal.classList.remove('on','one')}
+$('galB').onclick=galOpen;$('galX').onclick=()=>{galClose();if(history.state&&history.state.gal)history.back()};
+addEventListener('popstate',()=>{if(gal.classList.contains('one')){gal.classList.remove('one');$('galBack').hidden=true;$('galT').textContent='Pappen ('+BL.length+')'}else galClose()});
+$('galG').onclick=e=>{const f=e.target.closest('[data-i]');if(!f)return;const b=BL[+f.dataset.i];$('galImg').src='daten/'+b.datei;$('galT').textContent=b.name;z=1;$('galOne').style.setProperty('--z',1);gal.classList.add('one');$('galBack').hidden=false;history.pushState({gal:2},'')};
+$('galBack').onclick=()=>history.back();
+let z=1;$('zI').onclick=()=>{z=Math.min(6,z*1.5);$('galOne').style.setProperty('--z',z)};$('zO').onclick=()=>{z=Math.max(1,z/1.5);$('galOne').style.setProperty('--z',z)};
+// Datei hinzufügen: erkennen, zeigen, an Claude geben
+const info=$('upInfo');
+function zeig(html){info.hidden=false;info.innerHTML='<span class="dot ok"></span><div style="flex:1">'+html+'</div>'}
+function eigenZeigen(obj,name){if(LAY.eigen){modell.remove(LAY.eigen)}obj.traverse(o=>{if(o.isMesh){o.material=new THREE.MeshStandardMaterial({color:ART.eigen.c,roughness:.5});o.castShadow=true}});
+  const bb=new THREE.Box3().setFromObject(obj),sz=bb.getSize(new THREE.Vector3()),c=bb.getCenter(new THREE.Vector3());
+  obj.position.set(MID.x-c.x,MID.y-c.y,SZ.z-bb.min.z+2);obj.visible=true;LAY.eigen=obj;modell.add(obj);chips();return sz}
+function art(sz,tri){const fl=sz.z<Math.min(sz.x,sz.y)*.12;return fl?'flach und breit – sieht aus wie ein Gelände- oder Grundplattenteil':(sz.z>Math.max(sz.x,sz.y)?'hoch und schlank – eher ein Gebäude oder Turm':'kompakter Körper – eher ein Gebäude oder Objekt')}
+async function anClaude(text,extra){const db=window.MB_DB;if(!db){zeig(esc(text)+'<br><small>Zum Senden an Claude bitte über die pof-App öffnen.</small>');return false}
+  try{if(extra)await db.doc('modell/eingang').set(Object.assign({ts:Date.now(),text:text},extra));
+    const d=await db.doc('tasks/allgemein').get();if(d.exists){const nd=d.data(),items=(nd.items||[]).slice();
+      items.push({id:'mbu'+Date.now().toString(36),type:'note',text:text,x:2400,y:600+Math.round(Math.random()*200),w:300,h:170,author:'pof',via:'modellbau',ts:Date.now()});
+      await db.doc('tasks/allgemein').set(Object.assign({},nd,{items:items}))}return true}catch(e){return false}}
+$('upF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const ext=(f.name.split('.').pop()||'').toLowerCase();const mb=(f.size/1048576).toFixed(1);
+  zeig('Lese <b>'+esc(f.name)+'</b> …');
+  try{let text='',extra=null;
+    if(ext==='stl'||ext==='obj'){const buf=ext==='stl'?await f.arrayBuffer():await f.text();let obj,tri=0;
+      if(ext==='stl'){const g=new STLLoader().parse(buf);tri=g.attributes.position.count/3;obj=new THREE.Mesh(g)}else{obj=new OBJLoader().parse(buf);obj.traverse(o=>{if(o.isMesh)tri+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3})}
+      const sz=eigenZeigen(obj,f.name);text=`Datei für Modellbau: ${f.name} (${ext.toUpperCase()}, ${mb} MB) · ${Math.round(tri).toLocaleString('de-DE')} Dreiecke · ${sz.x.toFixed(0)} × ${sz.y.toFixed(0)} × ${sz.z.toFixed(0)} (Datei-Einheiten) · ${art(sz,tri)}`;
+      zeig('<b>Erkannt:</b> '+esc(text.replace(/^Datei für Modellbau: /,''))+'<br><small>Rot in der 3D-Vorschau, auf das Modell gestellt.</small>')}
+    else if(ext==='3dm'){zeig('Lade den Rhino-Leser (einmalig, etwas größer) …');
+      if(!window.rhino3dm)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/rhino3dm@8.4.0/rhino3dm.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+      const rh=await window.rhino3dm();const doc=rh.File3dm.fromByteArray(new Uint8Array(await f.arrayBuffer()));if(!doc)throw new Error('3dm');
+      const lay=doc.layers(),n=lay.count,names=[];for(let i=0;i<Math.min(n,400);i++)names.push(lay.get(i).fullPath||lay.get(i).name);
+      const objs=doc.objects(),cnt={};const grp=new THREE.Group();let meshes=0;
+      for(let i=0;i<objs.count;i++){const o=objs.get(i),g=o.geometry(),t=g.constructor.name;cnt[t]=(cnt[t]||0)+1;
+        if(t==='Mesh'&&meshes<400){try{const j=g.toThreejsJSON();const bg=new THREE.BufferGeometryLoader().parse(j);grp.add(new THREE.Mesh(bg));meshes++}catch(x){}}}
+      const units=['','Mikrometer','Millimeter','Zentimeter','Meter','Kilometer'][doc.settings().modelUnitSystem?.value]||'';
+      if(meshes)eigenZeigen(grp,f.name);
+      text=`Datei für Modellbau: ${f.name} (Rhino, ${mb} MB${units?', '+units:''}) · ${objs.count} Objekte (${Object.entries(cnt).map(([k,v])=>v+' '+k).join(', ')}) · ${n} Ebenen: ${names.slice(0,12).join(', ')}${n>12?' …':''}`;
+      zeig('<b>Erkannt:</b> '+esc(text.replace(/^Datei für Modellbau: /,''))+(meshes?'<br><small>Netze sind rot in der 3D-Vorschau.</small>':'<br><small>Nur Flächen und Kurven, die zeige ich hier nicht – Claude öffnet sie in Rhino.</small>'))}
+    else if(/png|jpe?g|webp/.test(ext)){const a=window.MB_ASSETS;let id=null;if(a){const r=await a.upload(f);id=r&&r.id}
+      text=`Bild für Modellbau: ${f.name}${id?' (liegt auf dem Board)':''} – bitte ansehen und ins Modell übernehmen.`;extra=id?{bild:id,name:f.name}:null;
+      zeig('<b>Bild</b> '+esc(f.name)+(id?' ist hochgeladen.':' – zum Hochladen über die pof-App öffnen.'))}
+    else{text=`Datei für Modellbau: ${f.name} (${ext.toUpperCase()}, ${mb} MB)`;zeig('<b>'+esc(f.name)+'</b> – diese Art zeige ich nicht an, Claude bekommt sie trotzdem.')}
+    if(!extra&&f.size<=2*1048576&&!/png|jpe?g|webp/.test(ext)){const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]);fr.readAsDataURL(f)});extra={name:f.name,typ:ext,b64:b64}}
+    else if(!extra)text+=' · zu groß zum Mitschicken (über 2 MB): bitte am Mac in den Ordner Rhino_OHLF/eingang legen.';
+    const btn=document.createElement('button');btn.className='btn';btn.style.cssText='margin-top:10px;padding:9px 16px;font-size:14px';btn.textContent='An Claude geben';
+    btn.onclick=async()=>{btn.disabled=true;btn.textContent='Sende …';const ok=await anClaude(text,extra);btn.textContent=ok?'Claude hat es':'Ging nicht – nochmal';btn.disabled=ok};
+    info.querySelector('div').appendChild(btn)
+  }catch(err){zeig('Die Datei <b>'+esc(f.name)+'</b> konnte ich nicht lesen. Ist sie beschädigt oder sehr neu (Rhino 9)? Du kannst sie trotzdem an Claude geben.')}};
