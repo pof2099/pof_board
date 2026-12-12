@@ -27,6 +27,7 @@ select{background:#000;color:var(--ink);border:1px solid var(--line2);border-rad
 <div id="lastW" hidden><div class="sec">Letztes Modell</div>
 <div class="card" id="last"></div></div>
 <div class="sec">Maßstab und Ausschnitt</div>
+<div class="hint" id="ortL" style="margin:0 0 12px">Ort: OHLF Wolfsburg (dein Grundstück). Anderen Ort? In der Karte auf „Modell von hier“ oder bei einem Projekt auf „Modell bauen“.</div>
 <div class="card">
 <div class="row"><label>Maßstab <b id="vMass"></b></label><input type="range" id="massstab" min="0" max="6" step="1"><small>Je kleiner die Zahl, desto größer das Modell.</small></div>
 <div class="row"><label>Rand um das Grundstück <b id="vPuf"></b></label><input type="range" id="puffer" min="-40" max="0" step="5"><small>0 m = ganzes Oval (60 m Rand). Kleiner = engerer Ausschnitt.</small></div>
@@ -58,7 +59,7 @@ document.querySelectorAll('[data-ver]').forEach(function(e){var t=window.pofVer&
 var $=function(i){return document.getElementById(i)};
 var MASS=[200,250,500,750,1000,1500,2000],PAP=[0.3,0.4,0.5,1,1.5,2,3];
 var DEF={massstab:1000,pappe_mm:0.5,grundplatte_mm:2,ausschnitt_puffer_m:0,glaettung:2.2,strasse_extra:true,haeuser:true,blatt_mm:[1000,700],passloecher:true,rand_mm:5,abstand_mm:3};
-var P=JSON.parse(JSON.stringify(DEF)),db=null;
+var P=JSON.parse(JSON.stringify(DEF)),db=null,ORT=null;
 var OVAL_M=456,HOEHE_M=14.5,PUF0=60;  // Oval ca. 456 m breit, Geländehöhe ca. 14,5 m über Grund
 function nm(x){return String(x).replace('.',',')}
 function paint(){
@@ -67,7 +68,7 @@ function paint(){
   $('blatt').value=P.blatt_mm[0]+'x'+P.blatt_mm[1];
   ['strasse','haeuser','pass'].forEach(function(k){var key={strasse:'strasse_extra',haeuser:'haeuser',pass:'passloecher'}[k];$(k).classList.toggle('on',!!P[key])});
   $('vMass').textContent='1 : '+P.massstab;$('vPuf').textContent=P.ausschnitt_puffer_m+' m';$('vPap').textContent=nm(P.pappe_mm)+' mm';$('vGr').textContent=nm(P.grundplatte_mm)+' mm';$('vGl').textContent=nm(P.glaettung);
-  var f=1000/P.massstab,w=(OVAL_M+2*P.ausschnitt_puffer_m)*f,step=P.pappe_mm/f,n=Math.ceil(HOEHE_M/step);
+  var f=1000/P.massstab,w=(ORT?2*ORT.radius_m+2*P.ausschnitt_puffer_m:OVAL_M+2*P.ausschnitt_puffer_m)*f,step=P.pappe_mm/f,n=Math.ceil(HOEHE_M/step);
   $('oMass').textContent=Math.round(w)+' mm';$('oSch').textContent=n;$('oDick').textContent=nm((P.grundplatte_mm+n*P.pappe_mm).toFixed(1))+' mm';$('oStep').textContent=nm(step.toFixed(2))+' m';
 }
 function bind(){
@@ -83,9 +84,9 @@ function bind(){
     if(!db){showSt('bad','Nicht verbunden','Bitte über die pof-App öffnen.');return}
     var ts=Date.now(),id='mb'+ts.toString(36);
     try{
-      await db.doc('modell/auftrag').set({id:id,ts:ts,status:'neu',params:P,meldung:'Wartet auf Claude'});
+      await db.doc('modell/auftrag').set(Object.assign({id:id,ts:ts,status:'neu',params:P,meldung:'Wartet auf Claude'},ORT?{ort:ORT}:{}));
       var d=await db.doc('tasks/allgemein').get();if(d.exists){var nd=d.data(),items=(nd.items||[]).slice();
-        items.push({id:id,type:'note',text:'Modellbau-Auftrag (neu): Maßstab 1:'+P.massstab+', Pappe '+nm(P.pappe_mm)+' mm, Rand '+P.ausschnitt_puffer_m+' m, Blatt '+P.blatt_mm.join('x')+'. Details in modell/auftrag. Bitte bauen: Rhino 9 + Laserdatei + Häuser-STL.',x:0,y:0,w:240,h:160,at:ts,by:'pof'});
+        items.push({id:id,type:'note',text:'Modellbau-Auftrag (neu)'+(ORT?' für '+ORT.name+' ('+ORT.lat+', '+ORT.lng+', Radius '+ORT.radius_m+' m)':' OHLF')+': Maßstab 1:'+P.massstab+', Pappe '+nm(P.pappe_mm)+' mm, Rand '+P.ausschnitt_puffer_m+' m, Blatt '+P.blatt_mm.join('x')+'. Details in modell/auftrag. Bitte bauen: Rhino 9 + Laserdatei + Häuser-STL.',x:0,y:0,w:240,h:160,at:ts,by:'pof'});
         await db.doc('tasks/allgemein').set(Object.assign({},nd,{items:items}))}
       try{window.parent.pofNative&&window.parent.pofNative.haptic('medium')}catch(e){}
     }catch(e){showSt('bad','Senden fehlgeschlagen','Versuch es nochmal.')}
@@ -94,7 +95,7 @@ function bind(){
 function showSt(c,t,s){$('st').hidden=false;$('dot').className='dot '+c;$('stT').textContent=t;$('stS').textContent=s||''}
 function status(d){
   if(!d){return}
-  var m={neu:['warn','Auftrag gesendet','Wartet auf Claude. Er startet beim nächsten Check.'],arbeit:['warn','Claude baut gerade',d.meldung||''],fertig:['ok','Fertig',d.meldung||'Dateien liegen auf dem Mac im Ordner Claude/Rhino_OHLF.'],fehler:['bad','Hat nicht geklappt',d.meldung||'']}[d.status];
+  var m={entwurf:['warn','Ort übernommen',d.meldung||''],neu:['warn','Auftrag gesendet','Wartet auf Claude. Er startet beim nächsten Check.'],arbeit:['warn','Claude baut gerade',d.meldung||''],fertig:['ok','Fertig',d.meldung||'Dateien liegen auf dem Mac im Ordner Claude/Rhino_OHLF.'],fehler:['bad','Hat nicht geklappt',d.meldung||'']}[d.status];
   if(m)showSt(m[0],m[1],m[2]+(d.ts?' · '+new Date(d.ts).toLocaleString('de-DE',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}):''));
 }
 bind();paint();
@@ -107,7 +108,7 @@ bind();paint();
       +'<div class="hint"><b style="color:var(--ink)">Auf dem Mac:</b><br>'+(e.dateien||[]).map(esc).join('<br>')+'</div>'
       +(e.schritte?'<div class="hint"><b style="color:var(--ink)">So baust du es</b><ol style="margin:6px 0 0;padding-left:18px">'+e.schritte.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ol></div>':'');
   });
-  db.doc('modell/auftrag').onSnapshot(function(d){if(d.exists){var x=d.data();status(x);if(x.params&&!window.__loaded){window.__loaded=1;P=Object.assign({},DEF,x.params);paint()}}});
+  db.doc('modell/auftrag').onSnapshot(function(d){if(d.exists){var x=d.data();status(x);ORT=x.ort||null;var ol=document.getElementById('ortL');if(ol&&ORT){ol.innerHTML='Ort: <b style="color:var(--ink)">'+String(ORT.name).replace(/[<>&]/g,'')+'</b> · Radius '+ORT.radius_m+' m <button id="ortX" style="margin-left:8px;border:1px solid #444;background:none;color:inherit;border-radius:99px;padding:2px 10px;cursor:pointer">zurück zu OHLF</button>';document.getElementById('ortX').onclick=function(){ORT=null;db.doc('modell/auftrag').set({id:'mb'+Date.now().toString(36),ts:Date.now(),status:'entwurf',params:P,meldung:'Wieder OHLF.'});location.reload()}}paint();if(x.params&&!window.__loaded){window.__loaded=1;P=Object.assign({},DEF,x.params);paint()}}});
 })();
 })();
 </script></body></html>

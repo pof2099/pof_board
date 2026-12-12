@@ -98,6 +98,14 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;margin:0
 .pvimg img{width:100%;height:auto;max-height:76vh;object-fit:contain}
 .pvimg.frame img{box-shadow:0 2px 0 #fff,0 0 0 12px #fff,0 0 0 13px #d9cdb8,0 18px 40px -12px rgba(0,0,0,.35)}
 .pvimg.vase{aspect-ratio:3/4}
+.pvimg.roomon{padding:0;aspect-ratio:4/3;display:block;position:relative}
+.room{position:absolute;inset:0;overflow:hidden}
+.room .floor{position:absolute;left:0;right:0;bottom:0;height:16%;box-shadow:0 -1px 0 rgba(0,0,0,.08)}
+.room .bench{position:absolute;left:30%;right:30%;bottom:16%;height:8%;background:linear-gradient(180deg,#3a3631,#2b2824);border-radius:3px 3px 0 0;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.room .pp{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:#fff;box-shadow:0 14px 28px -10px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.12);aspect-ratio:calc(1/var(--ar))}
+.room .mat{position:absolute;inset:7%;overflow:hidden}.room .mat img{width:100%;height:100%;object-fit:cover;box-shadow:none!important;max-height:none}
+.room .scale{position:absolute;left:12px;bottom:10px;font-size:11.5px;color:rgba(255,255,255,.9);background:rgba(0,0,0,.35);padding:3px 9px;border-radius:99px}
+.rooms{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.rooms button{border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--card);font-size:13px;cursor:pointer;color:inherit}.rooms button[aria-pressed=true]{background:var(--ink);color:var(--bg,#fff);border-color:var(--ink)}
 .pvimg.vase img{height:100%;object-fit:contain}
 .pvinfo .ey{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 .pvinfo h2{font-size:clamp(26px,4vw,40px);margin:8px 0 0}
@@ -250,7 +258,7 @@ h1,h2,h3{font-family:var(--ui);font-weight:300;letter-spacing:-.03em}
 <div class="pv" id="pv" role="dialog" aria-modal="true" aria-label="Produkt">
   <div class="pvh"><button id="pvBack">← Zurück</button></div>
   <div class="pvbody">
-    <div class="pvimg" id="pvImgWrap"><img id="pvImg" alt=""></div>
+    <div class="pvimg" id="pvImgWrap"><img id="pvImg" alt=""><div class="room" id="pvRoom" hidden></div></div><div class="rooms" id="pvRooms" hidden><button data-room="" aria-pressed="true">Foto</button><button data-room="hell">An der Wand: hell</button><button data-room="holz">Holz</button><button data-room="beton">Beton</button></div>
     <div class="pvinfo">
       <div class="ey" id="pvEy"></div>
       <h2 id="pvName"></h2>
@@ -354,17 +362,32 @@ function openP(kind,id){
     $('pvOpts').innerHTML=optBlock('Farbe','color',VCOLORS,true)+optBlock('Material','mat',VMATS);
     $('pvSpec').innerHTML='<dt>Höhe</dt><dd>20 cm</dd><dt>Verfahren</dt><dd>Spiral-3D-Druck</dd><dt>Material</dt><dd>PLA, auf Wunsch PETG</dd><dt>Pflege</dt><dd>Glas für Schnittblumen</dd>';
   }
-  $('qVal').textContent='1';updatePrice();applyFrame();$('pv').classList.add('on');$('pv').scrollTop=0;location.hash=kind+'-'+id;
+  ROOM='';$('pvRooms').hidden=kind!=='print';$('qVal').textContent='1';updatePrice();applyFrame();$('pv').classList.add('on');$('pv').scrollTop=0;location.hash=kind+'-'+id;
 }
 function optBlock(label,key,arr,swatch){
   return `<div class="opt"><div class="lab">${label}</div><div class="chips" data-key="${key}">`+
     arr.map((o,i)=>`<button class="chip" data-i="${i}" aria-pressed="${i===0}">${swatch?`<span class="sw" style="background:${o[1]}"></span>`:''}${esc(o[0])}${(!swatch&&o[1])?' +'+o[1]+' €':''}</button>`).join('')+`</div></div>`;
 }
 $('pvOpts').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const key=b.closest('.chips').dataset.key;
-  sel[key]=+b.dataset.i;[...b.closest('.chips').children].forEach((x,i)=>x.setAttribute('aria-pressed',i===sel[key]));updatePrice();if(key==='frame')applyFrame()});
+  sel[key]=+b.dataset.i;[...b.closest('.chips').children].forEach((x,i)=>x.setAttribute('aria-pressed',i===sel[key]));updatePrice();applyFrame()});
 function unit(){if(cur.type==='print')return SIZES[sel.size][1]+PAPER[sel.paper][1]+FRAME[sel.frame][1];return cur.price+VMATS[sel.mat][1]}
 function updatePrice(){$('pvPrice').textContent=eur(unit())}
-function applyFrame(){$('pvImgWrap').classList.toggle('frame',cur.type==='print'&&sel.frame===1)}
+function applyFrame(){$('pvImgWrap').classList.toggle('frame',cur.type==='print'&&sel.frame===1&&!ROOM);drawRoom()}
+/* Print an der Wand: Größe im richtigen Verhältnis zu einer 2,6 m breiten Wand */
+let ROOM='';
+const WALLS={hell:'linear-gradient(180deg,#efeae2,#e6e0d6)',holz:'linear-gradient(180deg,#e9e4dc,#dfd8cc)',beton:'radial-gradient(circle at 30% 20%,#b9b6b0,#a29f99 70%)'};
+const FLOOR={hell:'#d9d1c3',holz:'repeating-linear-gradient(90deg,#9a7350 0 70px,#8f6a48 70px 72px)',beton:'#7f7c77'};
+function drawRoom(){const r=$('pvRoom'),im=$('pvImg');[...$('pvRooms').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.room===ROOM));
+  if(!cur||cur.type!=='print'||!ROOM){r.hidden=true;im.hidden=false;$('pvImgWrap').classList.remove('roomon');return}
+  r.hidden=false;im.hidden=true;$('pvImgWrap').classList.add('roomon');
+  const dims=[[21,29.7],[29.7,42],[42,59.4]][sel.size];const land=(cur.w||3)>(cur.h||2);const wcm=land?dims[1]:dims[0],hcm=land?dims[0]:dims[1];
+  const W=260,pw=wcm/W*100,ph=hcm/W*100; // Prozent der Wandbreite
+  const fr=sel.frame===1;
+  r.style.background=WALLS[ROOM];
+  r.innerHTML=`<div class="floor" style="background:${FLOOR[ROOM]}"></div><div class="bench"></div>
+   <div class="pp" style="width:${pw}%;--ar:${hcm/wcm};${fr?'border:clamp(4px,1vw,9px) solid #b58a5a;':'border:1px solid rgba(0,0,0,.08);'}"><div class="mat"><img src="${esc(cur.img)}" alt="${esc(cur.name)} an der Wand"></div></div>
+   <div class="scale">Wand 2,6 m · Print ${String(wcm).replace('.',',')} × ${String(hcm).replace('.',',')} cm</div>`}
+$('pvRooms').addEventListener('click',e=>{const b=e.target.closest('[data-room]');if(!b)return;ROOM=b.dataset.room;applyFrame()});
 $('qMinus').onclick=()=>{sel.qty=Math.max(1,sel.qty-1);$('qVal').textContent=sel.qty};
 $('qPlus').onclick=()=>{sel.qty=Math.min(20,sel.qty+1);$('qVal').textContent=sel.qty};
 $('pvAdd').onclick=()=>addToCart();

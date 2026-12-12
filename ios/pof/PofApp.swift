@@ -189,7 +189,7 @@ struct WebShell: UIViewRepresentable {
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
             guard let url = action.request.url else { return decisionHandler(.allow) }
             let scheme = url.scheme?.lowercased() ?? ""
-            if ["mailto", "tel", "sms", "facetime"].contains(scheme) {
+            if ["mailto", "tel", "sms", "facetime", "webcal"].contains(scheme) {
                 UIApplication.shared.open(url); return decisionHandler(.cancel)
             }
             if scheme == "http" || scheme == "https", let host = url.host?.lowercased(), !ownHosts.contains(host),

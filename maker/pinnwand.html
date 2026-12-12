@@ -114,7 +114,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
     <div class="grp btns">
       <h2>4 · Export</h2>
       <button class="btn primary" id="expStl">STL des Add-ons</button>
-      <button class="btn" id="expAll">Alle STLs (ZIP-los, nacheinander)</button>
+      <button class="btn" id="expAll">Alle STLs (ZIP-los, nacheinander)</button><div id="druckInfo"></div><button class="btn" id="gedruckt" style="margin-top:8px">Gedruckt ✓ (in Meine Drucke)</button>
       <button class="btn" id="expPdf">Bohrplan als PDF</button>
       <p class="muted">G-Code für A1/X2D mache ich aus den STLs im nächsten Schritt (wie bei den Vasen). Spiralvasen-Trick gilt hier nicht — das sind normale Wandteile.</p>
     </div>
@@ -364,6 +364,11 @@ function downloadBlob(name,blob){ const a=document.createElement('a'); a.href=UR
 function exportSTL(it){ const g=addonWorldForExport(it); const scn=new THREE.Scene(); scn.add(g); const stl=exporter.parse(scn,{binary:true});
   downloadBlob(`pof_${it.type}_${it.id}.stl`, new Blob([stl],{type:'model/stl'})); }
 $('expStl').onclick=()=>{ if(items[sel])exportSTL(items[sel]); };
+$('gedruckt').onclick=()=>window.pofGedruckt&&pofGedruckt({snap:()=>{renderer.render(scene,cam);return canvas.toDataURL('image/jpeg',.88)},titel:'Pinnwand · '+items.length+' Add-ons',art:'pinnwand'});
+/* Druckzeit und Kosten für alle Add-ons zusammen */
+let dkSig='';setInterval(()=>{try{const sig=JSON.stringify(items,(k,v)=>v&&(v.isObject3D||v.isMaterial||v.isBufferGeometry)?undefined:v);if(sig===dkSig||!window.pofDruck)return;dkSig=sig;
+  const P=[];items.forEach(it=>{const g=addonWorldForExport(it);g.updateMatrixWorld(true);g.traverse(o=>{if(!o.isMesh)return;const geo=(o.geometry.index?o.geometry.toNonIndexed():o.geometry).clone().applyMatrix4(o.matrixWorld);const a=geo.attributes.position.array;for(let k=0;k<a.length;k++)P.push(a[k])})});
+  const el=document.getElementById('druckInfo');if(!items.length){el.innerHTML='';return}pofDruck(el,P,null,'normal')}catch(e){}},1500);
 $('expAll').onclick=()=>{ items.forEach((it,i)=>setTimeout(()=>exportSTL(it), i*400)); };
 
 // ---------- drilling PDF (1:1 tiled A4) ----------
@@ -454,5 +459,7 @@ buildBoard(); renderPalette(); renderUI(); resize(); loop(); loadSaves();
 {let d=null;try{d=JSON.parse(localStorage.getItem(DKEY)||'null')}catch(e){}if(d&&d.items&&d.items.length)restore(d);else addItem('becher');}
 </script>
 <script src="../versions.js"></script>
+<script src="druck.js"></script>
+<script src="drucke.js"></script>
 </body>
 </html>

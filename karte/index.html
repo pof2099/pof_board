@@ -18,11 +18,13 @@ html,body{height:100%;margin:0;background:#fff;font:14px/1.4 "Geist",-apple-syst
 .ov .p{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #ddd;cursor:pointer}.ov .p b{font-size:14px}.ov .p small{color:#555;display:block;font-size:12px}.ov .p span{flex:1}
 .ov .p button{border:1px solid #000;background:#fff;border-radius:99px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
 .bar #ovb{background:#fff;color:#000}
+@media(max-width:600px){.bar #mbHier{padding:10px 10px;font-size:13px}}
 .hint{font-size:12px;color:#555;margin:2px 0 8px}
 .pin{width:14px;height:14px;background:#000;border:2px solid #fff;border-radius:50%}
 .pop img{max-width:220px;display:block;margin:6px 0}
+.mbb{margin-top:6px;border:0;background:#000;color:#fff;border-radius:99px;padding:6px 12px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 </style></head><body><div id="map"></div>
-<div class="bar"><input id="q" placeholder="Ort suchen, z. B. Braunschweig" enterkeyhint="search"><button id="go">Suchen</button><button id="ovb">Projekte</button></div>
+<div class="bar"><input id="q" placeholder="Ort suchen, z. B. Braunschweig" enterkeyhint="search"><button id="go">Suchen</button><button id="ovb">Projekte</button><button id="mbHier" title="Modell vom Kartenausschnitt in der Mitte">Modell von hier</button></div>
 <div class="ov" id="ov"></div>
 <button class="fab" id="add">+ Entwurf</button>
 <div class="panel" id="p"><h2>Entwurf verorten</h2>
@@ -71,10 +73,21 @@ const DEFP=[
 let PJ=DEFP.map(x=>Object.assign({},x)),pdb=null,pLayer=L.layerGroup().addTo(map),placing=null;
 function esc2(x){return String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function pShow(){pLayer.clearLayers();PJ.forEach(p=>{if(p.lat==null)return;const m=L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:'<div class="pin" style="'+(p.genau?'':'background:#fff;border:3px solid #000')+'"></div>',iconSize:[14,14]})}).addTo(pLayer);
- m.bindPopup('<div class="pop"><b>'+esc2(p.t)+'</b><br>'+esc2(p.y)+' · '+esc2(p.sem)+'<br>'+esc2(p.ort)+(p.genau?'':' <i>(ungefähr)</i>')+'<br>'+esc2(p.d)+'<br><small>Ordner: '+esc2(p.ordner)+'</small>'+(p.web?'<br><a href="../web/#'+esc2(p.web)+'" target="_top" style="color:#000;font-weight:600">Auf der Website ansehen →</a>':'')+'</div>')})}
+ m.bindPopup('<div class="pop"><b>'+esc2(p.t)+'</b><br>'+esc2(p.y)+' · '+esc2(p.sem)+'<br>'+esc2(p.ort)+(p.genau?'':' <i>(ungefähr)</i>')+'<br>'+esc2(p.d)+'<br><small>Ordner: '+esc2(p.ordner)+'</small>'+(p.web?'<br><a href="../web/#'+esc2(p.web)+'" target="_top" style="color:#000;font-weight:600">Auf der Website ansehen →</a>':'')+'<br><button class="mbb" data-mb="'+esc2(p.id)+'">Modell bauen →</button></div>')})}
 function pList(){const mit=PJ.filter(p=>p.lat!=null),ohne=PJ.filter(p=>p.lat==null);
  const row=p=>'<div class="p" data-p="'+esc2(p.id)+'"><span><b>'+esc2(p.t)+'</b><small>'+esc2(p.y)+' · '+esc2(p.sem)+(p.lat!=null?' · '+esc2(p.ort):'')+'</small></span>'+(p.lat==null?'<button data-set="'+esc2(p.id)+'">Ort setzen</button>':'<button data-set="'+esc2(p.id)+'">Verschieben</button>')+'</div>';
  $('ov').innerHTML='<h2>Meine Projekte ('+PJ.length+')</h2><div class="g">Auf der Karte ('+mit.length+')</div>'+mit.map(row).join('')+'<div class="g">Ohne Ort ('+ohne.length+')</div>'+(ohne.map(row).join('')||'<small>Alle verortet.</small>')+'<div class="hint" style="margin-top:10px">Ein leerer Punkt heißt: Lage nur ungefähr. Tippe „Ort setzen“, dann auf die Karte.</div>'}
+/* Modell direkt aus der Karte: Ausschnitt geht als Auftrag an den Modellbau */
+async function modellAuftrag(name,lat,lng,radius){
+  if(!pdb){alert('Bitte über die pof-App öffnen.');return}
+  const ts=Date.now(),id='mb'+ts.toString(36);
+  let old={};try{const d=await pdb.doc('modell/auftrag').get();if(d.exists)old=d.data().params||{}}catch(e){}
+  const params=Object.assign({massstab:1000,pappe_mm:0.5,grundplatte_mm:2,glaettung:2.2,strasse_extra:true,haeuser:true,blatt_mm:[1000,700],passloecher:true,rand_mm:5,abstand_mm:3},old,{ausschnitt_puffer_m:0});
+  await pdb.doc('modell/auftrag').set({id,ts,status:'entwurf',ort:{name,lat:+lat.toFixed(6),lng:+lng.toFixed(6),radius_m:Math.round(radius)},params,meldung:'Ort aus der Karte. Maßstab prüfen und senden.'});
+  try{window.parent.pofOpenWeb('modellbau/')}catch(e){location.href='../modellbau/'}
+}
+$('mbHier').onclick=()=>{const c=map.getCenter(),b=map.getBounds();const r=Math.min(600,Math.max(80,c.distanceTo(b.getNorthEast())*0.5));modellAuftrag('Ausschnitt '+c.lat.toFixed(4)+', '+c.lng.toFixed(4),c.lat,c.lng,r)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mb]');if(!b)return;const p=PJ.find(x=>x.id===b.dataset.mb);if(p)modellAuftrag(p.t,p.lat,p.lng,250)});
 async function pSave(){try{pdb&&await pdb.doc('karte/projekte').set({list:PJ,ts:Date.now()})}catch(x){}}
 $('ovb').onclick=()=>{pList();$('ov').classList.toggle('on')};
 $('ov').addEventListener('click',ev=>{const sb=ev.target.closest('[data-set]');if(sb){placing=sb.dataset.set;$('ov').classList.remove('on');$('ph').textContent='';alert('Tippe jetzt auf die Karte, wo das Projekt liegt.');return}

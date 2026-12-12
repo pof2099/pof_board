@@ -197,6 +197,8 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 <script src="logos.js"></script>
 <script src="versions.js"></script>
 <script src="autoupdate.js" defer></script>
+<script src="intro.js"></script>
+<script>try{if(localStorage.getItem('pof_key')&&!/[?&]nointro/.test(location.search))document.addEventListener('DOMContentLoaded',function(){pofIntro(['#rail .rlogo .pofmark','#home .hlogo .pofmark'])})}catch(e){}</script>
 </head>
 <body>
 <div class="login" id="login" hidden><form id="loginForm" autocomplete="on">
@@ -851,6 +853,11 @@ body.bib .bibv{display:block;grid-row:1/-1}
 .bbook .ba{font-size:12px;color:var(--mute)}
 .bbook:hover{transform:translateY(-3px)}
 .bbook.drag{transform:scale(1.04) rotate(-1deg);z-index:5;transition:none}
+.bibcont{position:absolute;left:50%;transform:translateX(-50%);top:72px;z-index:19;display:flex;gap:6px;align-items:center;max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none;font-size:12px}
+.bibcont>span{color:var(--mute);margin-right:4px;white-space:nowrap}
+.bibcont button{flex:none;border:1px solid var(--line2,#2f2f2f);background:rgba(18,18,18,.86);color:var(--ink2,#ccc);border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.bibcont button b{font-weight:500;color:var(--ink,#eee);margin-right:6px}
+@media(max-width:760px){.bibcont{top:calc(64px + env(safe-area-inset-top));left:10px;right:10px;transform:none;max-width:none}}
 .bibbar{position:absolute;left:50%;top:16px;transform:translateX(-50%);z-index:20;display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 14px;box-shadow:0 6px 20px rgba(0,0,0,.08)}
 .bibbar b{font-size:15px;letter-spacing:-.01em;margin-right:6px}
 .bibbar input[type=search]{border:1px solid var(--line);border-radius:9px;padding:7px 10px;width:150px;background:#fff}
@@ -927,6 +934,7 @@ body.bib .bibv{display:block;grid-row:1/-1}
 <section class="bibv" id="bibv" aria-label="Bibliothek">
   <div class="bibbar"><b>Bibliothek</b><input type="search" id="bibQ" placeholder="Suchen" aria-label="Bücher suchen"><button class="xbtn dark" id="bibAdd">+ Buch</button></div>
   <div class="bibw" id="bibW"></div>
+  <div class="bibcont" id="bibCont" hidden></div>
   <div class="bibempty" id="bibE" hidden><div><b>Noch keine Bücher</b>Mit „+ Buch“ ein PDF, Fotos der Seiten oder ein Video vom Durchblättern hochladen.</div></div>
   <div class="bibzoom"><button id="bibZo" aria-label="Verkleinern">−</button><button id="bibZf" aria-label="Alles zeigen">⤢</button><button id="bibZi" aria-label="Vergrößern">+</button></div>
   <div class="bibmsg" id="bibM" role="status"><span id="bibMt"></span><i><u id="bibMp"></u></i></div>
@@ -995,6 +1003,9 @@ function draw(){
     if(cid&&el.dataset.cid!==cid){el.dataset.cid=cid;signIds([cid]).then(([u])=>{if(!u)return;const cv=el.querySelector('.cv');cv.innerHTML=`<img alt="Cover von ${esc(b.title||'Buch')}" src="${esc(u)}">`})}
   });
   w.querySelectorAll('.bbook').forEach(el=>{if(!have.has(el.dataset.b))el.remove()});
+  /* Weiterlesen: die letzten Bücher mit Seite */
+  {const c=$('bibCont');const L=list.map(b=>{let p=0,t=0;try{p=+localStorage.getItem('pofLese_'+b.id)||0;t=+localStorage.getItem('pofLeseT_'+b.id)||0}catch(e){}return{b,p,t}}).filter(x=>x.t&&x.p>0).sort((a,b)=>b.t-a.t).slice(0,3);
+   c.hidden=!L.length||!!q;c.innerHTML=L.length?'<span>Weiterlesen</span>'+L.map(x=>`<button data-hb="${esc(x.b.id)}" data-hp="${x.p}"><b>${esc(x.b.title||'Buch')}</b>S. ${x.p+1} von ${(x.b.pages||[]).length}</button>`).join(''):''}
   /* Suche im Text der Bücher (Texterkennung) */
   let hb=$('bibHits');if(!hb){hb=document.createElement('div');hb.id='bibHits';hb.className='bibhits';$('bibv').append(hb)}
   const hits=[];if(q.length>2){if(SRCH.q!==q)bibSearch(q);else for(const h of SRCH.hits){const b=BOOKS.get(h.book);if(b)hits.push({b,i:h.page,sn:h.sn})}
@@ -1010,7 +1021,7 @@ const V=$('bibv'),pts=new Map();let g=null;
 V.addEventListener('wheel',e=>{e.preventDefault();const r=V.getBoundingClientRect();
   if(e.ctrlKey||Math.abs(e.deltaY)>Math.abs(e.deltaX)&&!e.shiftKey&&e.deltaMode!==0||(Math.abs(e.deltaX)<1&&Math.abs(e.deltaY)>=40))zoomAt(Math.exp(-e.deltaY*.0018),e.clientX-r.left,e.clientY-r.top);
   else{cam.x-=e.deltaX;cam.y-=e.deltaY;applyCam()}},{passive:false});
-V.addEventListener('pointerdown',e=>{if(e.target.closest('.bibbar,.bibzoom,.bibhits'))return;V.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+V.addEventListener('pointerdown',e=>{if(e.target.closest('.bibbar,.bibzoom,.bibhits,.bibcont'))return;V.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pts.size===2){if(g&&g.el)g.el.classList.remove('drag');const [a,b]=[...pts.values()];g={pinch:true,d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2};return}
   const bk=e.target.closest('.bbook');g={sx:e.clientX,sy:e.clientY,cx:cam.x,cy:cam.y,el:bk,bx:bk?bk.offsetLeft:0,by:bk?bk.offsetTop:0,moved:false,t:Date.now()}});
 V.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||!g)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -1053,10 +1064,10 @@ async function mountFlip(urls,ratio){
 }
 /* nur die Seiten um die aktuelle herum laden (sonst lädt das Handy hunderte Bilder auf einmal) */
 function lazyPages(i){const imgs=document.querySelectorAll('#rBook img[data-src]');for(let k=Math.max(0,i-3);k<=Math.min(imgs.length-1,i+6);k++){const im=imgs[k];if(im&&!im.getAttribute('src'))im.src=im.dataset.src}}
-function setPg(i){curIdx=i;try{cur&&localStorage.setItem('pofLese_'+cur.id,i)}catch(e){}const n=(cur&&cur.pages||[]).length;$('rRange').value=i;$('rPg').textContent=`${i+1} / ${n}`}
+function setPg(i){curIdx=i;try{if(cur){localStorage.setItem('pofLese_'+cur.id,i);localStorage.setItem('pofLeseT_'+cur.id,Date.now())}}catch(e){}const n=(cur&&cur.pages||[]).length;$('rRange').value=i;$('rPg').textContent=`${i+1} / ${n}`}
 $('rPrev').onclick=()=>PF&&PF.flipPrev();$('rNext').onclick=()=>PF&&PF.flipNext();
 $('rRange').oninput=e=>{const i=+e.target.value;lazyPages(i);if(PF){PF.turnToPage?PF.turnToPage(i):0;setPg(i)}};
-const closeR=()=>{annClose(true);$('rSet').classList.remove('on');$('reader').classList.remove('on');if(PF){try{PF.destroy()}catch(e){}PF=null}cur=null};
+const closeR=()=>{annClose(true);$('rSet').classList.remove('on');$('reader').classList.remove('on');setTimeout(draw,50);if(PF){try{PF.destroy()}catch(e){}PF=null}cur=null};
 $('rClose').onclick=closeR;
 addEventListener('keydown',e=>{if(!$('reader').classList.contains('on')||e.target.closest('input'))return;if(e.key==='Escape')closeR();if(e.key==='ArrowRight')PF&&PF.flipNext();if(e.key==='ArrowLeft')PF&&PF.flipPrev()});
 addEventListener('resize',()=>{if(cur&&$('reader').classList.contains('on')){clearTimeout(window._rrz);window._rrz=setTimeout(()=>{const i=curIdx;signIds(cur.pages).then(u=>mountFlip(u,cur.ratio||1.414)).then(()=>PF&&PF.turnToPage&&PF.turnToPage(i))},250)}});
@@ -1195,6 +1206,7 @@ window.bibInit=init;
 
 <section class="chatv" id="chatv" aria-label="Nachrichten an Claude">
   <div class="chat-top"><span class="chat-brand"><span class="pof-logo" data-logo></span><span class="t">Chat</span></span><span class="chat-sub">Schreib mir hier wie in einem Chat. Ich lese alles beim nächsten Durchgang und antworte hier.</span></div>
+  <div class="chatq" id="chatQ" hidden></div>
   <div class="chatscroll" id="chatScroll"><div class="chatwrap" id="chatWrap"></div></div>
   <div class="chatbar">
     <div class="catt" id="cAtt"><img id="cAttImg" alt=""><span id="cAttName"></span><button type="button" id="cAttX" aria-label="Entfernen">✕</button></div>
@@ -2937,6 +2949,14 @@ body.chat #nosel,body.chat #thead,body.chat #work,body.chat .deskv,body.chat .va
 body.rh .chatv,body.ls .chatv,body.bib .chatv{display:none!important}
 .chatv{display:none;min-height:0;grid-row:1/-1;flex-direction:column;background:var(--bg)}
 body.chat .chatv{display:flex}
+.chatq{flex:none;max-height:45%;overflow:auto;padding:10px 22px;border-bottom:1px solid var(--line);background:rgba(243,181,68,.05)}
+.cq-h{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--amber,#f3b544);margin:2px 0 8px}
+.cq{border:1px solid var(--line2,#2f2f2f);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--card,#111)}
+.cq-k{font-size:11.5px;color:var(--mute)}.cq-x{font-size:13.5px;line-height:1.45;margin:4px 0 8px;color:var(--ink2,#ddd)}
+.cq-a{display:flex;gap:6px}.cq-a input{flex:1;min-width:0;background:#000;border:1px solid var(--line2,#2f2f2f);color:var(--ink,#eee);border-radius:999px;padding:8px 12px;font:inherit;font-size:14px}
+.cq-a button,.cq-m{border:0;background:#fff;color:#000;border-radius:999px;padding:0 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.cq-m{background:none;color:var(--mute);padding:4px 0;font-weight:400}
+@media(max-width:760px){.chatq{padding:10px 12px}}
 .chat-top{display:flex;align-items:center;gap:12px;padding:calc(16px + env(safe-area-inset-top)) 22px 14px;border-bottom:1px solid var(--line);background:rgba(250,247,241,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .chat-brand{display:flex;align-items:baseline;gap:8px}
 .chat-brand .pof-logo{font-size:30px}
@@ -3027,11 +3047,27 @@ function draw(){
     const b=bubble(it);if(b)w.append(b)}
   if(atBottom||!drewOnce){drewOnce=true;requestAnimationFrame(()=>{$('chatScroll').scrollTop=$('chatScroll').scrollHeight})}
 }
+/* Offene Fragen von allen Boards oben im Chat, direkt beantworten */
+const QT=new Map();let qOpen=null;
+function drawQ(){const box=$('chatQ');if(!box)return;const L=[];
+  for(const [id,t] of QT){if(!t||t.archived)continue;for(const i of t.items||[])if(i&&i.kind==='frage'&&!(i.answer||'').trim())L.push({id,t,i})}
+  box.hidden=!L.length||role!=='pof';if(box.hidden){box.innerHTML='';return}
+  const act=document.activeElement&&box.contains(document.activeElement);if(act)return;
+  box.innerHTML=`<div class="cq-h">${L.length} ${L.length===1?'Frage wartet':'Fragen warten'} auf dich</div>`+L.slice(0,qOpen?20:2).map(x=>{const txt=String(x.i.text||'').split('\n').map(l=>esc(l).replace(/^(Du wolltest|Problem|Ich brauche):\s*/,'<b>$1:</b> ')).slice(0,4).join('<br>');
+    return `<div class="cq" data-t="${esc(x.id)}" data-i="${esc(x.i.id)}"><div class="cq-k">#${esc(x.t.num||'')} ${esc(x.t.title||'')}</div><div class="cq-x">${txt}</div><div class="cq-a"><input placeholder="Deine Antwort …" aria-label="Antwort"><button>Senden</button></div></div>`}).join('')
+    +(L.length>2?`<button class="cq-m">${qOpen?'Weniger':'Alle '+L.length+' zeigen'}</button>`:'');
+}
+$('chatQ').addEventListener('click',async e=>{if(e.target.closest('.cq-m')){qOpen=!qOpen;drawQ();return}
+  const b=e.target.closest('.cq-a button');if(!b)return;const c=b.closest('.cq'),v=c.querySelector('input').value.trim();if(!v)return;
+  const t=QT.get(c.dataset.t);if(!t)return;const nt=JSON.parse(JSON.stringify(t));const it=(nt.items||[]).find(x=>x.id===c.dataset.i);if(!it)return;it.answer=v;
+  b.disabled=true;b.textContent='…';try{await db.doc('tasks/'+c.dataset.t).set(nt);document.activeElement&&document.activeElement.blur();QT.set(c.dataset.t,nt);drawQ()}catch(x){b.disabled=false;b.textContent='Senden'}});
+$('chatQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();e.target.parentNode.querySelector('button').click()}});
 let started=false;
 async function init(){
   if(started){draw();requestAnimationFrame(()=>$('chatScroll').scrollTop=$('chatScroll').scrollHeight);return}started=true;
   db=await window.claude.use('db');const w=window.pofWho?window.pofWho():{role:'pof'};role=w.role;myName=w.name;
   db.collection('tasks').onSnapshot(s=>{
+    for(const c of s.docChanges()){if(c.type==='removed')QT.delete(c.doc.id);else QT.set(c.doc.id,c.doc.data())}drawQ();
     for(const c of s.docChanges()){const d=c.doc.data();if(d&&d.allgemein){chatId=c.doc.id;if(c.type!=='removed')chatData=d}}
     if(!chatId){ // Fallback: Doc 'allgemein'
       db.doc('tasks/allgemein').get().then(x=>{if(x.exists){chatId='allgemein';chatData=x.data();draw()}})}
@@ -3676,6 +3712,28 @@ body.is-home .hpage{display:block}
 .hrow .chev{grid-row:1/3;grid-column:3;color:var(--faint)}
 .hrow .chev .ico{width:16px;height:16px}
 .hlog{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+/* Heute-Karte */
+.htoday{border:1px solid var(--line);border-radius:var(--r4);background:var(--card);padding:6px 16px;margin-bottom:24px}
+.ht-h{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:10px 0 4px}
+.ht-r{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 0;color:var(--ink2);font:inherit;font-size:14px;min-height:56px}
+.ht-h+.ht-r{border-top:0}
+button.ht-r{cursor:pointer}button.ht-r:hover b{text-decoration:underline;text-underline-offset:3px}
+.ht-r i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;border:1px solid var(--line2);color:var(--mute)}
+.ht-r i.a{border-color:var(--amber);color:var(--amber)}.ht-r i.g{border-color:var(--green);color:var(--green)}
+.ht-r span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ht-r b{display:block;font-weight:500;color:var(--ink);font-size:13px}
+/* Gruppen statt einer langen Kachel-Wand */
+.hgroups{display:grid;gap:28px;margin-bottom:28px}
+@media(min-width:761px){.hgroups{grid-template-columns:3fr 5fr 2fr;gap:24px}.hgroups .hgrid{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))!important;gap:20px 8px!important}}
+.hgr h2{margin:0 2px 14px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;color:var(--mute)}
+.hgroups .hgrid{margin-bottom:0}
+.hlinks{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 36px}
+.hlinks button{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:none;color:var(--ink2);border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer}
+.hlinks button:hover{border-color:var(--line2);color:var(--ink)}.hlinks .ico{width:16px;height:16px}
+/* Lade-Platzhalter */
+@keyframes skel{0%{opacity:.45}50%{opacity:.85}100%{opacity:.45}}
+.ht-r.sk{background:linear-gradient(90deg,var(--line) 0 28px,transparent 28px 40px,var(--line) 40px 60%,transparent 60%);background-size:100% 18px;background-repeat:no-repeat;background-position:0 50%;animation:skel 1.4s ease-in-out infinite;height:56px}
+.hload .hk{animation:skel 1.4s ease-in-out infinite}.hload .hk>*{visibility:hidden}
+.hload #hList,.hload #hLog{min-height:150px;background:repeating-linear-gradient(var(--card) 0 40px,transparent 40px 52px);animation:skel 1.4s ease-in-out infinite;border-radius:10px}
 .hlog li{display:grid;grid-template-columns:46px 14px minmax(0,1fr);gap:8px;padding:11px 2px;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink2)}
 .hlog time{font-family:var(--mono);font-size:11.5px;color:var(--faint);padding-top:1px}
 .hlog i{font-style:normal;color:var(--green)}.hlog li.w i{color:var(--amber)}
@@ -3691,14 +3749,15 @@ body.guest .hpage [data-g="no"],body.guest .rail [data-g="no"]{display:none!impo
 <!-- ===== Navigation: Icon-Leiste, Kopfzeile, Startseite ===== -->
 <nav class="rail" id="rail" aria-label="Bereiche"></nav>
 <header class="navb" id="navb"><button class="nb" id="navBack" aria-label="Zurück"></button><span class="nt" id="navT"></span><button class="nb nr" id="navR" hidden></button></header>
-<section class="hpage" id="home" aria-label="Start"><div class="hwrap">
+<section class="hpage hload" id="home" aria-label="Start"><div class="hwrap">
   <div class="hhead"><span class="hlogo pof-logo">pof</span><span class="hdate" id="hDate"></span></div>
   <div class="hconn" id="hConn" hidden role="alert"><b id="hConnT">Claude ist nicht verbunden</b><span id="hConnS"></span><div class="hconnb"><button id="hConnC" data-g="no">Starter-Satz für Claude kopieren</button><button id="hConnL" data-g="no" class="hcalt">Anleitung lesen</button></div></div>
   <button class="hlive" id="hLive" data-g="no"><i></i><span id="hLiveT">Claude: –</span><em id="hLiveW"></em></button>
+  <div class="htoday" id="hToday" aria-label="Heute"><div class="ht-h">Heute</div><div class="ht-r sk"></div><div class="ht-r sk"></div><div class="ht-r sk"></div></div>
   <div class="hmain" id="hMain"></div>
-  <div id="hFristW" hidden><div class="hsec"><h2>Nächste Fristen</h2><button id="hFristA" data-g="no">Alle Wettbewerbe</button></div><ol class="hlog hfrist" id="hFrist"></ol></div>
-  <div class="hsec"><h2>Bereiche</h2></div>
-  <div class="hgrid" id="hGrid"></div>
+  <div id="hFristW" hidden style="display:none"><button id="hFristA" data-g="no"></button><ol id="hFrist"></ol></div>
+  <div class="hgroups" id="hGroups"></div>
+  <div class="hlinks" id="hLinks"></div>
   <div class="hcols">
     <div><div class="hsec"><h2>Offen</h2><button id="hAll">Alle Aufgaben</button></div><ol class="hlist" id="hList"></ol></div>
     <div data-g="no"><div class="hsec"><h2>Zuletzt von Claude</h2></div><ol class="hlog" id="hLog"></ol></div>
@@ -3789,13 +3848,16 @@ $('navR').onclick=()=>{const m=curMode();
 /* ---- Startseite ---- */
 const MAIN=[['auf','Aufgaben'],['frag','Fragen'],['chat','Chat'],['new','Neue Aufgabe']];
 const GRID=['vor','bib','stat','rh','ls','maker','uni','news','karte','screen','modellbau','robot','web','shop','prof'];
-$('hGrid').innerHTML=GRID.map(k=>`<button class="hg" data-k="${k}" ${k!=='rh'?'data-g="no"':''}><span class="tile">${ico(AREAS[k][1])}</span><span>${AREAS[k][0]}</span></button>`).join('');
+const GROUPS=[['Arbeit',['vor','stat','rh']],['Studium',['uni','news','bib','karte','modellbau']],['Werkstatt',['maker','robot']]];
+const tileB=k=>`<button class="hg" data-k="${k}" ${k!=='rh'?'data-g="no"':''}><span class="tile">${ico(AREAS[k][1])}</span><span>${AREAS[k][0]}</span></button>`;
+$('hGroups').innerHTML=GROUPS.map(([n,ks])=>`<section class="hgr"><h2>${n}</h2><div class="hgrid">${ks.map(tileB).join('')}</div></section>`).join('');
+$('hLinks').innerHTML=[['web','Website'],['shop','Shop'],['prof','Profil'],['ls','Letzter Stand'],['screen','Bildschirm']].map(([k,l])=>`<button data-k="${k}" data-g="no">${ico(AREAS[k][1])}<span>${l}</span></button>`).join('');
 $('home').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){go(b.dataset.k);return}
   const r=e.target.closest('[data-task]');if(r){tap('light');B.classList.remove('is-home');if(window.pofOpenTask&&window.pofOpenTask(r.dataset.task)){if(mob())B.classList.remove('listv')}sync()}});
 $('hConnC').onclick=async()=>{const t='Du bist mein Claude für die App pof Board ('+location.origin+location.pathname.replace(/index\.html$/,'')+'). Lies zuerst '+location.origin+location.pathname.replace(/index\.html$/,'')+'fuer-claude.md und befolge Schritt 0: verbinde dich mit dem Board, schreib ein Lebenszeichen in claude/status und sag mir kurz, ob es geklappt hat oder was dir fehlt.';try{await navigator.clipboard.writeText(t);$('hConnC').textContent='Kopiert ✓ – in dein Claude einfügen'}catch(e){prompt('Diesen Satz an dein Claude schicken:',t)}setTimeout(()=>$('hConnC').textContent='Starter-Satz für Claude kopieren',3500)};
 $('hConnL').onclick=()=>window.open('fuer-claude.md','_blank','noopener');
 $('hFristA')&&($('hFristA').onclick=()=>go('uni'));$('hAll').onclick=()=>go('auf');$('hLive').onclick=()=>go('stat');$('hPeople').onclick=()=>go('people');$('hOut').onclick=()=>go('out');
-const T=new Map();let ST=null,STloaded=false;
+const T=new Map();let ST=null,STloaded=false,TLOADED=false,FR=[];
 const STL={offen:'Offen',arbeit:'Claude arbeitet dran',frage:'Frage an dich',fertig:'Fertig'};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'gerade':m<60?`vor ${m} Min.`:m<1440?`vor ${Math.round(m/60)} Std.`:`vor ${Math.round(m/1440)} T.`};
@@ -3822,13 +3884,20 @@ function renderHome(){
   const log=(ST&&ST.log||[]).slice(0,5);
   $('hLog').innerHTML=log.length?log.map(l=>`<li class="${l.art==='warte'?'w':''}"><time>${hhmm(l.t)}</time><i>${l.art==='warte'?'…':'✓'}</i><span>${esc(l.text)}</span></li>`).join(''):'<li class="hempty">Noch nichts.</li>';
   const bd=rail.querySelector('[data-k=frag] .bdg');if(bd){bd.hidden=!q;bd.textContent=q}
+  /* Heute: eine Frage, eine Frist, das Neueste von Claude */
+  if(TLOADED){const rows=[];
+    let fq=null;for(const t of T.values()){if(t.archived)continue;for(const i of t.items||[])if(i.kind==='frage'&&!(i.answer||'').trim()){fq=i;break}if(fq)break}
+    rows.push(fq?`<button class="ht-r" data-k="frag"><i class="a">?</i><span><b>Frage an dich</b>${esc(String(fq.text||'').replace(/^Du wolltest:\s*/,'').split('\n')[0])}</span></button>`:`<div class="ht-r"><i>✓</i><span><b>Keine offene Frage</b>Alles beantwortet.</span></div>`);
+    const f=FR[0];rows.push(f?`<button class="ht-r" data-k="uni"><i class="${f.d<=21?'a':''}">${f.d<=0?'!':f.d}</i><span><b>Nächste Frist${f.d>0?' in '+f.d+' Tagen':' heute'}</b>${esc(f.name)}</span></button>`:`<div class="ht-r"><i>·</i><span><b>Keine Frist</b>In den nächsten Wochen nichts.</span></div>`);
+    const lg=(ST&&ST.log||[])[0];rows.push(`<button class="ht-r" data-k="stat"><i class="g">✓</i><span><b>Neu von Claude</b>${esc(lg?lg.text:(ST&&ST.jetzt)||'Noch nichts.')}</span></button>`);
+    $('hToday').innerHTML='<div class="ht-h">Heute</div>'+rows.join('');$('home').classList.remove('hload')}
 }
 (async()=>{try{const db=await window.claude.use('db');
-  db.collection('tasks').onSnapshot(s=>{for(const c of s.docChanges()){if(c.type==='removed')T.delete(c.doc.id);else T.set(c.doc.id,c.doc.data())}renderHome()});
+  db.collection('tasks').onSnapshot(s=>{for(const c of s.docChanges()){if(c.type==='removed')T.delete(c.doc.id);else T.set(c.doc.id,c.doc.data())}TLOADED=true;renderHome()});
   db.doc('claude/status').onSnapshot(s=>{ST=s.exists?s.data():null;STloaded=true;renderHome()});
   /* Fristen aus Wettbewerbe und Studium auf der Startseite */
   db.doc('uni/wettbewerbe').onSnapshot(s=>{const L=(s.exists&&s.data().list)||[],now=Date.now();
-    const F=L.filter(x=>x.bis&&x.bis>now-864e5).sort((a,b)=>a.bis-b.bis).slice(0,3);
+    const F=L.filter(x=>x.bis&&x.bis>now-864e5).sort((a,b)=>a.bis-b.bis).slice(0,3);FR=F.map(x=>({name:x.name,d:Math.ceil((x.bis-now)/864e5)}));renderHome();
     $('hFristW').hidden=!F.length;
     $('hFrist').innerHTML=F.map(x=>{const d=Math.ceil((x.bis-now)/864e5);return `<li class="${d<=21?'w':''}"><time>${d<=0?'heute':d+' T.'}</time><i>${d<=21?'!':'·'}</i><span>${esc(x.name)} <small style="color:var(--mute)">· ${esc(x.fach||'')} · ${esc(x.frist||'')}</small></span></li>`}).join('')},()=>{});
 }catch(e){}})();

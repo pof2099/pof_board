@@ -13,7 +13,7 @@
 <h1>Studium <small class="ver" data-ver="uni"></small></h1><p class="s">Master ab Wintersemester 2027/28. Wähle Fach, Land, Sprache. Darunter findest du Wettbewerbe für Architektur und Fotografie, die Claude für dich sucht.</p>
 <div class="f"><label>Fach</label><span id="fFach"></span><label>Land</label><span id="fLand"></span><label>Sprache</label><span id="fSpr"></span></div>
 <div id="list"></div>
-<div class="sec">Wettbewerbe <span id="wbst" style="text-transform:none;letter-spacing:0;color:#67635c"></span></div><div class="f" id="wbf"></div><div id="wb"></div>
+<div class="sec">Wettbewerbe <span id="wbst" style="text-transform:none;letter-spacing:0;color:#67635c"></span></div><div class="f" id="wbf"></div><div class="kal" id="kal" hidden><button id="kalAbo">Alle Fristen in meinen Kalender</button><span>Erinnert 7 Tage und 1 Tag vorher. Neue Fristen kommen von selbst dazu.</span></div><div id="wb"></div>
 <div class="sec">Stipendien</div><div id="stip"></div>
 <p class="n">Fristen ändern sich. „geprüft“ = von der offiziellen Seite abgelesen. Alle anderen: Seite öffnen und Frist selbst bestätigen. Dein Haken „beworben“ bleibt auf diesem Gerät gespeichert.</p>
 </div><script>
@@ -66,10 +66,20 @@ function wbDraw(){
  if(wbF==='Bald fällig')L=L.filter(x=>x.bis&&x.bis-now<45*864e5);
  L.sort((a,b)=>(a.bis||9e15)-(b.bis||9e15));
  el('wb').innerHTML=L.length?L.map(x=>{const d=x.bis?Math.ceil((x.bis-now)/864e5):null;const urg=d!==null&&d<=21?'chk':'ok';
-  return `<div class="u"><h3>${e(x.name)}</h3><div class="m">${e(x.fach)}${x.wer?' · '+e(x.wer):''}</div><div class="fr">Frist: ${e(x.frist||'siehe Seite')} ${d!==null?`<span class="${urg}">${d<=0?'heute':'noch '+d+' Tage'}</span>`:''}</div>${x.passt?`<div class="m" style="margin-top:6px">Passt zu: ${e(x.passt)}</div>`:''}<div class="row"><a href="${e(x.url||'#')}" target="_blank" rel="noopener">Seite öffnen ↗</a></div></div>`}).join(''):'<div class="u"><div class="m">Keine Einträge.</div></div>'}
-document.addEventListener('click',ev=>{const b=ev.target.closest('[data-wb]');if(b){wbF=b.dataset.wb;wbDraw()}});
+  return `<div class="u"><h3>${e(x.name)}</h3><div class="m">${e(x.fach)}${x.wer?' · '+e(x.wer):''}</div><div class="fr">Frist: ${e(x.frist||'siehe Seite')} ${d!==null?`<span class="${urg}">${d<=0?'heute':'noch '+d+' Tage'}</span>`:''}</div>${x.passt?`<div class="m" style="margin-top:6px">Passt zu: ${e(x.passt)}</div>`:''}<div class="row"><a href="${e(x.url||'#')}" target="_blank" rel="noopener">Seite öffnen ↗</a>${x.bis?`<button class="ics" data-ics="${e(x.name)}">In Kalender</button>`:''}</div></div>`}).join(''):'<div class="u"><div class="m">Keine Einträge.</div></div>'}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-wb]');if(b){wbF=b.dataset.wb;wbDraw()}
+  const ic=ev.target.closest('[data-ics]');if(ic){const x=(WB.list||[]).find(y=>y.name===ic.dataset.ics);if(x)icsOne(x)}});
+/* Kalender: ein Eintrag als .ics, oder alle als Abo (aktualisiert sich selbst) */
+function icsOne(x){const d8=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,'');const q=t=>String(t||'').replace(/[\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//pof//Frist//DE','BEGIN:VEVENT','UID:'+d8(x.bis)+'-'+Date.now()+'@pof','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z'),'DTSTART;VALUE=DATE:'+d8(x.bis),'DTEND;VALUE=DATE:'+d8(x.bis+864e5),'SUMMARY:'+q('Frist: '+x.name),'DESCRIPTION:'+q([x.fach,x.frist,x.url].filter(Boolean).join('\n')),
+   'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+q('In 7 Tagen: '+x.name),'TRIGGER:-P7D','END:VALARM','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+q('Morgen: '+x.name),'TRIGGER:-P1D','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download=(x.name||'Frist').replace(/[^\wäöüÄÖÜß -]+/g,'').slice(0,40)+'.ics';document.body.appendChild(a);a.click();a.remove()}
+(async()=>{try{const P=window.parent;if(!P||P===window||!P.pofWho||P.pofWho().role!=='pof')return;const k=P.localStorage.getItem('pof_key');if(!k)return;
+  const h=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(k+':kalender'))),b=>b.toString(16).padStart(2,'0')).join('').slice(0,32);
+  el('kal').hidden=false;el('kalAbo').onclick=()=>{const u='webcal://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kalender?t='+h;try{P.location.href=u}catch(e){location.href=u}}}catch(x){}})();
 wbDraw();
 (async()=>{try{const P=window.parent;if(!P||P===window||!P.claude)return;const db=await P.claude.use('db');db.doc('uni/wettbewerbe').onSnapshot(d=>{if(d.exists){WB=d.data();wbDraw()}})}catch(x){}})();
 </script><script src="../versions.js"></script><script>document.querySelectorAll("[data-ver]").forEach(function(e){e.textContent=window.pofVer?pofVer(e.dataset.ver):""});</script>
-<style>h1 .ver{font-size:11px;font-weight:400;color:#67635c;border:1px solid #2a2a2e;border-radius:20px;padding:1px 8px;margin-left:8px;vertical-align:middle;letter-spacing:.02em}</style>
+<style>h1 .ver{font-size:11px;font-weight:400;color:#67635c;border:1px solid #2a2a2e;border-radius:20px;padding:1px 8px;margin-left:8px;vertical-align:middle;letter-spacing:.02em}.kal{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 14px;font-size:12.5px;color:#8a8a8a}.kal button,.ics{border:1px solid #fff;background:#fff;color:#000;border-radius:99px;padding:8px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}.ics{background:none;color:inherit;border-color:#444;font-weight:400;padding:6px 12px;margin-left:8px}
+</style>
 </body></html>

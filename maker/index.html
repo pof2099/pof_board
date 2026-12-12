@@ -30,6 +30,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
 .sugg{display:flex;gap:var(--s1);margin-top:var(--s2)}
 .sugg input{flex:1;min-width:0;background:#111;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px}
 .sugg button{border:1px solid var(--ink);background:var(--ink);color:#111;border-radius:10px;padding:0 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.dr .pics{height:200px}.dr .pics img{object-fit:contain}.shopb{background:none;cursor:pointer;font:inherit;font-size:11px;color:var(--ink)}
 #sMsg{color:var(--faint);font-size:12px;margin-top:var(--s1);min-height:16px}
 @media(max-width:560px){.pics{height:150px}h1{font-size:24px}}
 </style>
@@ -62,6 +63,9 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
     </a>
   </div>
 
+  <div id="drW" hidden><h2>Meine Drucke</h2>
+  <div class="grid dr" id="dr"></div></div>
+
   <h2>Als Nächstes</h2>
   <div class="grid">
     <div class="card soon"><div class="body"><b>Dein nächstes Projekt</b>
@@ -72,6 +76,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
 <script src="../versions.js"></script>
 <script>
 (function(){
+  if(window.top!==window){var tp=document.querySelector('.top');if(tp)tp.style.display='none'}
   document.querySelectorAll('[data-ver]').forEach(function(e){var t=window.pofVer&&pofVer(e.dataset.ver);if(t)e.textContent=t});
   var fz=document.getElementById('fzPics');var imgs=['fz-rippe','fz-kapsel','fz-schuppe'];
   var ok=0;fz.innerHTML='';imgs.forEach(function(n){var i=new Image();i.alt='';i.src='img/'+n+'.jpg';i.onload=function(){ok++};i.onerror=function(){i.remove();if(!fz.children.length)fz.innerHTML='<div class="ph">Feuerzeug-Hüllen</div>'};fz.appendChild(i)});
@@ -81,6 +86,16 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
       items.push({id:'mk'+now.toString(36),type:'note',text:'Maker Space, neues Projekt: '+v,x:0,y:0,w:240,h:160,at:now,by:'pof'});
       await db.doc('tasks/allgemein').set(Object.assign({},nd,{items:items}));m.textContent='Gesendet. Claude legt es hier an.';document.getElementById('sIn').value=''}
     catch(e){m.textContent='Konnte nicht senden. Schreib es Claude im Chat: Maker Space, '+v}};
+  /* Meine Drucke: gerenderte Bilder deiner gedruckten Teile */
+  (async function(){try{var P=window.parent;if(!P||P===window||!P.claude)return;var db=await P.claude.use('db');
+    var esc=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+    db.doc('maker/drucke').onSnapshot(function(d){var L=(d.exists&&d.data().list)||[];document.getElementById('drW').hidden=!L.length;
+      var g=document.getElementById('dr');g.innerHTML=L.map(function(x){return '<div class="card" data-d="'+esc(x.id)+'"><div class="pics"><img alt="'+esc(x.titel)+'" data-blob="'+esc(x.bild)+'"></div><div class="body"><b>'+esc(x.titel)+'</b><p>'+esc(x.drucker)+' · '+new Date(x.at).toLocaleDateString('de-DE')+(x.notiz?' · '+esc(x.notiz):'')+'</p>'
+        +(x.shop==='wunsch'?'<span class="tag">Für den Shop vorgemerkt</span>':x.shop==='ja'?'<span class="tag new">Im Shop</span>':'<button class="tag shopb" data-shop="'+esc(x.id)+'">In den Shop</button>')+'</div></div>'}).join('');
+      g.querySelectorAll('img[data-blob]').forEach(function(im){P.pofBlob&&P.pofBlob(im.dataset.blob,im)})});
+    document.getElementById('dr').addEventListener('click',async function(e){var b=e.target.closest('[data-shop]');if(!b)return;var d=await db.doc('maker/drucke').get();var D=d.data();
+      D.list.forEach(function(x){if(x.id===b.dataset.shop)x.shop='wunsch'});await db.doc('maker/drucke').set(D)});
+  }catch(e){}})();
 })();
 </script>
 </body>

@@ -81,3 +81,10 @@ Automatisch: jede Änderung, die Claude direkt in der Datenbank macht, setzt `cl
 
 ## Notizen in Büchern
 - `bibnotiz/<buchId>__<user>`: {book,user,sets:[{id,name,at,pages:{"<seite>":{s:[Striche],n:[Zettel]}}}]}. Koordinaten 0..1000 breit, Höhe 1000*ratio.
+
+## Neu (12-12 abends)
+- Bibliothek: Volltext liegt in Tabelle `bib_text` (nicht in docs). Neue Bücher: Texte per POST an `functions/v1/bibsuche` mit `{"op":"put","book":"<id>","texte":[...]}` (Header x-board-key). Suche: `{"q":"…"}`.
+- Kalender: `functions/v1/kalender?t=<token>` liefert alle Fristen aus `uni/wettbewerbe` als Abo. Fristen immer mit `bis` (ms) eintragen.
+- Modellbau: `modell/auftrag` kann `ort {name,lat,lng,radius_m}` haben (aus der Karte). Dann Gelände/Häuser für diesen Ort holen statt OHLF.
+- Maker: `maker/drucke` {list:[{id,titel,art,drucker,notiz,bild,at,shop}]}. `shop:'wunsch'` = in den Shop übernehmen, danach `shop:'ja'`.
+- Mac-App: `Claude/App_pof/mac_app` (Swift, `sh bauen.sh`). Kein Chrome-Starter mehr.
