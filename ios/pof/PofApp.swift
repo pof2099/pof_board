@@ -1,6 +1,7 @@
 import SwiftUI
 import WebKit
 import UIKit
+import ActivityKit
 
 /// pof – native Hülle um die Board-App (pof2099.github.io/pof_board).
 /// Sie gibt der Web-App, was Safari nicht darf: echte Taptic-Engine-Haptik.
@@ -29,11 +30,13 @@ struct WebShell: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let ucc = WKUserContentController()
         ucc.add(context.coordinator, name: "haptic")
+        ucc.add(context.coordinator, name: "status")
         // Auch in eingebetteten Seiten (Website-Ebene in der App) verfügbar
         let bridge = """
         window.pofNative = {
           app: 'ios', version: '1.0',
-          haptic: function(k){ try { window.webkit.messageHandlers.haptic.postMessage(k || 'selection') } catch(e) {} }
+          haptic: function(k){ try { window.webkit.messageHandlers.haptic.postMessage(k || 'selection') } catch(e) {} },
+          status: function(text, active){ try { window.webkit.messageHandlers.status.postMessage({text: String(text||''), active: !!active}) } catch(e) {} }
         };
         document.documentElement && document.documentElement.classList.add('pof-native');
         """
@@ -73,6 +76,7 @@ struct WebShell: UIViewRepresentable {
 
         // MARK: Haptik
         func userContentController(_ ucc: WKUserContentController, didReceive message: WKScriptMessage) {
+            if message.name == "status" { updateLive(message.body); return }
             guard message.name == "haptic" else { return }
             let kind = (message.body as? String) ?? "selection"
             let now = Date()
@@ -92,6 +96,30 @@ struct WebShell: UIViewRepresentable {
             default:
                 selection.selectionChanged()
                 selection.prepare()
+            }
+        }
+
+
+        // MARK: Sperrbildschirm / Dynamic Island (Live Activity)
+        private var activity: Activity<PofAttributes>?
+        private var lastText = ""; private var lastActive: Bool? = nil
+        private func updateLive(_ body: Any) {
+            guard let d = body as? [String: Any], #available(iOS 16.2, *) else { return }
+            let text = String((d["text"] as? String ?? "").prefix(120)), active = d["active"] as? Bool ?? false
+            if text == lastText && active == lastActive { return }
+            let changedActive = active != lastActive
+            lastText = text; lastActive = active
+            let state = PofAttributes.ContentState(text: text.isEmpty ? "…" : text, active: active, since: changedActive || activity == nil ? Date() : (activity?.content.state.since ?? Date()))
+            Task {
+                if !active {
+                    // Pause: Anzeige nach kurzer Zeit beenden
+                    if let a = activity { await a.end(ActivityContent(state: state, staleDate: nil), dismissalPolicy: .after(Date().addingTimeInterval(60))); activity = nil }
+                    return
+                }
+                if let a = activity { await a.update(ActivityContent(state: state, staleDate: nil)) }
+                else if ActivityAuthorizationInfo().areActivitiesEnabled {
+                    activity = try? Activity.request(attributes: PofAttributes(name: "Claude"), content: ActivityContent(state: state, staleDate: nil))
+                }
             }
         }
 

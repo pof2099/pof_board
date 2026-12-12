@@ -11,6 +11,10 @@ targets:
     platform: iOS
     sources:
       - path: pof
+      - path: shared
+    dependencies:
+      - target: pofLive
+        embed: true
     info:
       path: pof/Info.plist
       properties:
@@ -36,6 +40,8 @@ targets:
         NSPhotoLibraryUsageDescription: "Zum Hochladen von Bildern auf dein Board und in die Bibliothek."
         NSMicrophoneUsageDescription: "Für Videos beim Einscannen von Büchern."
         ITSAppUsesNonExemptEncryption: false
+        NSSupportsLiveActivities: true
+        NSSupportsLiveActivitiesFrequentUpdates: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.pof2099.pof
@@ -47,3 +53,26 @@ targets:
         CODE_SIGN_STYLE: Automatic
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ENABLE_PREVIEWS: NO
+  pofLive:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: pofLive
+      - path: shared
+    info:
+      path: pofLive/Info.plist
+      properties:
+        CFBundleDisplayName: pof Live
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.pof2099.pof.live
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_STYLE: Automatic
+        SKIP_INSTALL: YES
