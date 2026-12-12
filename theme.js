@@ -10,6 +10,10 @@
    +'html[data-theme=light] .card,html[data-theme=light] .st,html[data-theme=light] .v,html[data-theme=light] .u,html[data-theme=light] .more,html[data-theme=light] .soon,html[data-theme=light] .dk,html[data-theme=light] .seg{background:var(--card)}'
    +'html[data-theme=light] .badge{background:#fbe9e5}html[data-theme=light] #panel{background:var(--panel)}html[data-theme=light] .add button,html[data-theme=light] .pre button,html[data-theme=light] .btn{background:#f5f4f1;color:#151515}'
    +'html[data-theme=light] .row.on{background:#f1f0ec}html[data-theme=light] .add button svg{stroke:#333}html[data-theme=light] .dk-z b{color:#151515}html[data-theme=light] .sw button.on{border-color:#151515}';
+  /* Weicher Übergang oben beim Scrollen (Handy): Text läuft sanft aus statt hart in die Kante */
+  css+='html::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 34px);z-index:900;pointer-events:none;background:linear-gradient(to bottom,#000 0,#000 env(safe-area-inset-top),rgba(0,0,0,.72) calc(env(safe-area-inset-top) + 12px),rgba(0,0,0,0) 100%)}'
+   +'html[data-theme=light]::before{background:linear-gradient(to bottom,#f4f3f0 0,#f4f3f0 env(safe-area-inset-top),rgba(244,243,240,.72) calc(env(safe-area-inset-top) + 12px),rgba(244,243,240,0) 100%)}'
+   +'@media(min-width:761px){html::before{display:none}}';
   var st=document.createElement('style');st.id='pofThemeSub';st.textContent=css;(document.head||d).appendChild(st);
   function apply(){var t=get('pofTheme','auto');var light=t==='hell'||(t==='auto'&&mq&&mq.matches);d.setAttribute('data-theme',light?'light':'dark')}
   apply();if(mq&&mq.addEventListener)mq.addEventListener('change',apply);
