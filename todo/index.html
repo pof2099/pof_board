@@ -27,7 +27,8 @@ html[data-theme=hell] .it.pic .im{background-color:#e6e3dd}
 .row input[type=checkbox]{appearance:none;width:22px;height:22px;border:1.5px solid #555;border-radius:50%;flex:none;margin-top:1px;cursor:pointer;display:grid;place-items:center}
 .row input[type=checkbox]:checked{background:var(--ok);border-color:var(--ok)}.row input[type=checkbox]:checked:after{content:'';width:6px;height:11px;border:solid #000;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
 .row .tx{flex:1;min-width:0}.row b{font-weight:550;font-size:15px;display:block}.row.done b{text-decoration:line-through;opacity:.5}.row .sub{color:var(--mute);font-size:13px;margin-top:3px}
-.row .q{font-size:11.5px;color:var(--mute);margin-top:4px}.add{display:flex;gap:8px;margin:14px 0 4px}.add input{flex:1;background:var(--card);border:1px solid var(--line2);border-radius:12px;color:var(--ink);padding:11px 13px;font:inherit}
+.row .q{font-size:11.5px;color:var(--mute);margin-top:4px}.sw2{flex:none;width:40px;height:24px;border-radius:99px;background:#444;position:relative;cursor:pointer;border:0;margin-top:1px}.sw2:after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}.sw2.on{background:var(--ok)}.sw2.on:after{left:19px}
+.add{display:flex;gap:8px;margin:14px 0 4px}.add input{flex:1;background:var(--card);border:1px solid var(--line2);border-radius:12px;color:var(--ink);padding:11px 13px;font:inherit}
 .add button{background:none;color:var(--ink);border:1px solid var(--line2);min-width:46px;font-size:20px;border-radius:12px;padding:0 16px;font:inherit;font-weight:600;cursor:pointer}.go{color:var(--mute);font-size:13.5px;line-height:1.5;border:1px dashed var(--line2);border-radius:14px;padding:12px 14px;margin:6px 0 16px}.go b{color:var(--ink)}
 </style></head><body><div class="w">
 <h1>To-do <small class="ver" data-ver="todo" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
@@ -35,6 +36,10 @@ html[data-theme=hell] .it.pic .im{background-color:#e6e3dd}
 <div class="go">Am Mac: schreib Claude einfach <b>„Go“</b>. Dann arbeitet Claude die Mac-Liste mit dir ab, von oben nach unten.</div>
 <div class="add"><input id="neu" placeholder="Neue Sache …" aria-label="Neue Sache"><button id="neuB">+</button></div>
 <div id="list"></div>
+<div class="grp" style="margin-top:34px">Was Claude bei jedem Besuch macht</div>
+<p class="s" style="font-size:13px">Daueraufgaben. Schalte aus, was Claude nicht jedes Mal machen soll, oder füg eigene hinzu.</p>
+<div id="dauer"></div>
+<div class="add"><input id="dneu" placeholder="Neue Daueraufgabe …" aria-label="Neue Daueraufgabe"><button id="dneuB">+</button></div>
 </div>
 <script src="../versions.js"></script><script src="../theme.js"></script>
 <script>
@@ -58,7 +63,16 @@ async function save(){if(!db)return;F.ts=Date.now();try{await db.doc('todo/liste
 $('list').addEventListener('change',function(e){var c=e.target.closest('[data-id]');if(!c)return;(F.items||[]).forEach(function(i){if(i.id===c.dataset.id){i.done=c.checked;i.doneAt=c.checked?Date.now():null}});draw();save()});
 function add(){var v=$('neu').value.trim();if(!v)return;F.items=(F.items||[]).concat([{id:'u'+Date.now().toString(36),g:'du',t:v,prio:2,done:false,q:'von dir',at:Date.now(),by:'pof'}]);$('neu').value='';draw();save()}
 $('neuB').onclick=add;$('neu').addEventListener('keydown',function(e){if(e.key==='Enter')add()});
+
+var DEF=[{id:'d1',t:'Boards aufräumen: deine Einträge links nach Zeit, Claudes Antworten rechts',an:true},{id:'d2',t:'Jede Notiz, jedes Bild und jede Zeichnung prüfen, nicht nur die erste',an:true},{id:'d3',t:'Bilder vom Board über den Mac-Ordner Board_Bilder wirklich ansehen',an:true},{id:'d4',t:'Was du nebenbei erwähnst, in die To-do-Liste eintragen',an:true},{id:'d5',t:'Newsletter und Wettbewerbe (mit Empfehlung) aktualisieren',an:true},{id:'d6',t:'Mails lesen, zusammenfassen, Antwort-Entwürfe anlegen',an:true},{id:'d7',t:'Mindestens 5 offene Vorschläge, 2 davon neu',an:true},{id:'d8',t:'Version des geänderten Bereichs hochzählen',an:true},{id:'d9',t:'Nachricht aufs Handy, wenn fertig oder eine Frage offen ist',an:true}];
+var D={list:DEF};
+function drawD(){$('dauer').innerHTML=(D.list||[]).map(function(i){return'<div class="row"><button class="sw2'+(i.an?' on':'')+'" data-d="'+esc(i.id)+'" aria-label="an/aus"></button><div class="tx"><b style="font-weight:450;font-size:14px">'+esc(i.t)+'</b></div></div>'}).join('')}
+async function saveD(){if(!db)return;D.ts=Date.now();try{await db.doc('einstellungen/dauer').set(D)}catch(e){}}
+$('dauer').addEventListener('click',function(e){var b=e.target.closest('[data-d]');if(!b)return;(D.list||[]).forEach(function(i){if(i.id===b.dataset.d)i.an=!i.an});drawD();saveD()});
+function addD(){var v=$('dneu').value.trim();if(!v)return;D.list=(D.list||[]).concat([{id:'u'+Date.now().toString(36),t:v,an:true,by:'pof'}]);$('dneu').value='';drawD();saveD()}
+$('dneuB').onclick=addD;$('dneu').addEventListener('keydown',function(e){if(e.key==='Enter')addD()});
+drawD();
 draw();window.__todoSet=function(d){F=d;draw()};
-(async function(){try{var P=window.parent;if(!P||P===window||!P.claude)throw 0;db=await P.claude.use('db');db.doc('todo/liste').onSnapshot(function(d){if(d.exists){F=d.data();draw()}})}catch(e){}})();
+(async function(){try{var P=window.parent;if(!P||P===window||!P.claude)throw 0;db=await P.claude.use('db');db.doc('todo/liste').onSnapshot(function(d){if(d.exists){F=d.data();draw()}});db.doc('einstellungen/dauer').onSnapshot(function(d){if(d.exists){D=d.data();drawD()}else saveD()})}catch(e){}})();
 })();
 </script></body></html>

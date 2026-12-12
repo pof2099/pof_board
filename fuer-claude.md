@@ -116,3 +116,9 @@ Nicht teilnahmeberechtigt = empfehlung nein mit Grund. Abgelaufene Fristen entfe
 ## To-do-Liste (Doc `todo/liste`, Tab „To-do“, Mac-Widget „pof To-do“)
 items: {id, g: mac|du|frage|claude, t, tun, prio, done, q (Quelle), at}. Trag alles ein, was der Nutzer nebenbei als „muss ich noch“ / „komm ich noch zu“ erwähnt (Chat, Board, Sprachnachrichten). Erledigtes auf done setzen.
 „Go“ vom Nutzer heißt: die offenen Einträge mit g=mac von oben nach unten mit ihm abarbeiten (wenn der Mac erreichbar ist), sonst die anderen offenen Aufgaben.
+
+## Daueraufgaben (Doc `einstellungen/dauer`, im Tab „To-do“ unten)
+Zu Beginn jedes Durchgangs lesen. Jede Aufgabe mit an=true wird bei jedem Besuch erledigt, an=false wird ausgelassen. Eigene Einträge des Nutzers gelten genauso.
+
+## Bilder vom Board
+Liegen gespiegelt auf dem Mac in Desktop/Claude/5_pof_Apps/Board_Bilder (Name: Aufgabe_Datum_ID.jpg), sobald die Mac-App „pof Board“ läuft. Immer ansehen, samt Zeichnungen (Pfade) darüber – nie „nach Text gearbeitet“, wenn ein Bild dabei ist.
