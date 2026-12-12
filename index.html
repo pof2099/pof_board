@@ -3438,6 +3438,7 @@ const P={
  vase:'<path d="M9 3.5h6M10 3.5c0 2.6-3.6 3.9-3.6 8.6 0 4.7 2.6 8.4 5.6 8.4s5.6-3.7 5.6-8.4c0-4.7-3.6-6-3.6-8.6"/>',
  web:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.7 2.6 2.7 14.4 0 17M12 3.5c-2.7 2.6-2.7 14.4 0 17"/>',
  shop:'<path d="M5.5 8h13l-1 12h-11z"/><path d="M9 8V6.8a3 3 0 0 1 6 0V8"/>',
+ maker:'<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><rect x="6.3" y="6.3" width="4.2" height="4.2" rx="1"/><rect x="13.5" y="6.3" width="4.2" height="4.2" rx="1"/><rect x="6.3" y="13.5" width="4.2" height="4.2" rx="1"/><rect x="13.5" y="13.5" width="4.2" height="4.2" rx="1"/>',
  people:'<circle cx="9" cy="8" r="3"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M16 5.4a3 3 0 0 1 0 5.2M17.6 14.3c1.6.6 2.6 2.2 2.9 4.7"/>',
  out:'<path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14M10 8l-4 4 4 4M6 12h10"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',
@@ -3448,7 +3449,7 @@ const P={
 const ico=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
 /* ---- Bereiche: Name, Icon, wie aktivieren ---- */
 const AREAS={auf:['Aufgaben','auf','mAuf'],chat:['Chat','chat','mChat'],frag:['Fragen','frag','mFrag'],bib:['Bibliothek','bib','mBib'],stat:['Übersicht','stat','mStat'],
- rh:['Rhino','rh','mRh'],ls:['Letzter Stand','ls','mLs'],desk:['Sortierer','desk','mDesk'],vase:['Vasen','vase','mVase'],web:['Website','web'],shop:['Shop','shop'],people:['Leute','people'],out:['Abmelden','out']};
+ rh:['Rhino','rh','mRh'],ls:['Letzter Stand','ls','mLs'],desk:['Sortierer','desk','mDesk'],vase:['Vasen','vase','mVase'],maker:['Maker Space','maker'],web:['Website','web'],shop:['Shop','shop'],people:['Leute','people'],out:['Abmelden','out']};
 const MODES=['chat','bib','rh','ls','frag','stat','desk','vase'];
 function curMode(){if(B.classList.contains('is-home'))return 'home';for(const m of MODES)if(B.classList.contains(m))return m;return 'auf'}
 /* Haptik: in der iPhone-App (pofNative) echte Taptic Engine */
@@ -3458,6 +3459,7 @@ function go(k){
   if(k==='home'){B.classList.add('is-home');B.classList.remove('drawer');sync();$('home').scrollTop=0;return}
   if(k==='web'){window.pofOpenWeb&&window.pofOpenWeb('web/');return}
   if(k==='shop'){window.pofOpenWeb&&window.pofOpenWeb('store/');return}
+  if(k==='maker'){window.pofOpenWeb&&window.pofOpenWeb('maker/');return}
   if(k==='people'){const b=$('mPeople')||$('peopleM');b&&b.click();return}
   if(k==='out'){$('logoutB').click();return}
   B.classList.remove('is-home','drawer');
@@ -3469,7 +3471,7 @@ function go(k){
 window.pofHome={go};
 /* ---- Icon-Leiste (Rechner) ---- */
 const rail=$('rail');
-const RAIL=['auf','chat','frag','bib','stat','rh','ls','desk','vase','|','web','shop','~','people','out'];
+const RAIL=['auf','chat','frag','bib','stat','rh','ls','desk','vase','maker','|','web','shop','~','people','out'];
 rail.innerHTML='<button class="rlogo pof-logo" data-k="home" title="Start">pof</button>'+RAIL.map(k=>k==='|'?'<span class="rsep"></span>':k==='~'?'<span class="rgrow"></span>':
   `<button class="ri" data-k="${k}" title="${AREAS[k][0]}" ${['auf','chat','rh','out'].includes(k)?'':'data-g="no"'}>${ico(AREAS[k][1])}<span>${AREAS[k][0]}</span>${k==='frag'?'<b class="bdg" hidden></b>':''}</button>`).join('');
 rail.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)go(b.dataset.k)});
@@ -3484,7 +3486,7 @@ $('navR').onclick=()=>{const m=curMode();
   if(m==='desk'||m==='vase'){B.classList.toggle('drawer');return}};
 /* ---- Startseite ---- */
 const MAIN=[['auf','Aufgaben'],['frag','Fragen'],['chat','Chat'],['new','Neue Aufgabe']];
-const GRID=['bib','stat','rh','ls','desk','vase','web','shop'];
+const GRID=['bib','stat','rh','ls','desk','vase','maker','web','shop'];
 $('hGrid').innerHTML=GRID.map(k=>`<button class="hg" data-k="${k}" ${k!=='rh'?'data-g="no"':''}><span class="tile">${ico(AREAS[k][1])}</span><span>${AREAS[k][0]}</span></button>`).join('');
 $('home').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){go(b.dataset.k);return}
   const r=e.target.closest('[data-task]');if(r){tap('light');B.classList.remove('is-home');if(window.pofOpenTask&&window.pofOpenTask(r.dataset.task)){if(mob())B.classList.remove('listv')}sync()}});
