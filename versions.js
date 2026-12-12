@@ -19,7 +19,7 @@ window.POF_VERS={
  vor:{n:'Vorschläge',v:2,log:[['1.1','12-12','Kürzer: Titel, eine Zeile, ✓ ✎ ✕; Antippen zeigt mehr; Claude antwortet direkt am Vorschlag'],['v1','12-12','Claude schlägt selbst Verbesserungen vor, du sagst ja, nein oder anders']]},
  todo:{n:'To-do',v:1,log:[['1.0','12-12','Neue To-do-Liste: Mac-Sachen, deine Sachen, kurze Fragen; Claude trägt Nebenbei-Erwähntes ein']]},
  mail:{n:'Mails',v:1,log:[['1.0','12-12','Neue Kategorie: Claude liest Gmail, fasst zusammen, legt Antwort-Entwürfe an (senden nur mit deinem OK)']]},
- news:{n:'Newsletter',v:2,log:[['1.3','Titelbild pro Artikel, Zusammenfassung, Link direkt zum Artikel'],['v1','12-12','Tabs Heute, Letzte Stunde, Woche, Wettbewerbe, Gewinner, Quellen; nach Wichtigkeit']]},
+ news:{n:'Newsletter',v:3,log:[['1.4','12-12','Wettbewerbe: Claude liest die Ausschreibungen, empfiehlt Projekt, Chance und Aufwand, sortiert nach Empfehlung'],['1.3','Titelbild pro Artikel, Zusammenfassung, Link direkt zum Artikel'],['v1','12-12','Tabs Heute, Letzte Stunde, Woche, Wettbewerbe, Gewinner, Quellen; nach Wichtigkeit']]},
  karte:{n:'Karte',v:4,log:[['1.3','12-12','Modell bauen: bei jedem Projekt oder „Modell von hier“'],['v3','12-12','Projekte mit Link „Auf der Website ansehen“'],['v2','12-12','Meine Projekte aus deinen Dateien verortet, Übersicht, Ort setzen'],['v1','12-12','Linienkarte, Entwürfe verorten']]},
  modellbau:{n:'Modellbau',v:3,log:[['1.2','12-12','Ort aus der Karte übernehmen'],['v2','12-12','Letztes Modell: Zahlen, Dateien und Bauanleitung in Schritten'],['v1','12-12','Slider für Maßstab, Ausschnitt, Pappe, Laserformat; Auftrag an Claude']]},
  screen:{n:'Bildschirm',v:1,log:[['v1','12-12','Mac-Bildschirm live aufs Handy (nur ansehen), Pause, Zoom, Vollbild']]},

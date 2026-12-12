@@ -107,3 +107,12 @@ Bei jedem Durchgang Gmail lesen (in:inbox newer_than:14d, ohne Werbung/Social), 
 Eintrag: {id, von, betreff, z (1–2 Sätze, eigene Worte, keine ganzen Mailtexte), tun, art: antworten|info|erledigt, prio 1–3, at, gmail (viewUrl), entwurf (viewUrl des Entwurfs)}.
 Wo eine Antwort nötig ist: Entwurf mit create_draft (replyToMessageId) anlegen. NIE senden ohne ausdrückliches OK im Chat.
 Keine Passwörter, Codes, Kontonummern in den Feed schreiben.
+
+## Wettbewerbe (Doc `uni/wettbewerbe`, Tab „Wettbewerbe“ im Newsletter)
+Weltweit nach offenen Wettbewerben suchen, für die ein Architekturstudent (TU Braunschweig) teilnehmen darf. Ausschreibung selbst lesen.
+Je Eintrag zusätzlich: aufgabe (1 Satz), empfehlung ja|vielleicht|nein, prio 1–3, chance hoch|mittel|niedrig, aufwand, projekt (passendes Projekt aus web/projects.json, k=Architektur/Praktikum), alt, warum (2 Sätze, ehrlich).
+Nicht teilnahmeberechtigt = empfehlung nein mit Grund. Abgelaufene Fristen entfernen.
+
+## To-do-Liste (Doc `todo/liste`, Tab „To-do“, Mac-Widget „pof To-do“)
+items: {id, g: mac|du|frage|claude, t, tun, prio, done, q (Quelle), at}. Trag alles ein, was der Nutzer nebenbei als „muss ich noch“ / „komm ich noch zu“ erwähnt (Chat, Board, Sprachnachrichten). Erledigtes auf done setzen.
+„Go“ vom Nutzer heißt: die offenen Einträge mit g=mac von oben nach unten mit ihm abarbeiten (wenn der Mac erreichbar ist), sonst die anderen offenen Aufgaben.
