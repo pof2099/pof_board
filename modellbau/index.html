@@ -24,6 +24,8 @@ select{background:#000;color:var(--ink);border:1px solid var(--line2);border-rad
 
 <div class="sum"><div><b id="oMass">–</b><span>Modellgröße (Ausschnitt)</span></div><div><b id="oSch">–</b><span>Pappschichten</span></div><div><b id="oDick">–</b><span>Gesamthöhe Modell</span></div><div><b id="oStep">–</b><span>Höhenschritt in echt</span></div></div>
 
+<div id="lastW" hidden><div class="sec">Letztes Modell</div>
+<div class="card" id="last"></div></div>
 <div class="sec">Maßstab und Ausschnitt</div>
 <div class="card">
 <div class="row"><label>Maßstab <b id="vMass"></b></label><input type="range" id="massstab" min="0" max="6" step="1"><small>Je kleiner die Zahl, desto größer das Modell.</small></div>
@@ -98,6 +100,13 @@ function status(d){
 bind();paint();
 (async function(){
   try{var Pw=window.parent;if(!Pw||Pw===window||!Pw.claude)throw 0;db=await Pw.claude.use('db')}catch(e){showSt('warn','Nur ansehen','Zum Senden bitte über die pof-App öffnen.');return}
+  db.doc('modell/ergebnis').onSnapshot(function(d){if(!d.exists)return;var e=d.data();document.getElementById('lastW').hidden=false;
+    var esc=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+    document.getElementById('last').innerHTML='<div class="sum" style="margin:0 0 12px">'+(e.zahlen||[]).map(function(z){return '<div><b>'+esc(z[0])+'</b><span>'+esc(z[1])+'</span></div>'}).join('')+'</div>'
+      +'<div class="hint" style="margin-top:0">'+esc(e.text||'')+'</div>'
+      +'<div class="hint"><b style="color:var(--ink)">Auf dem Mac:</b><br>'+(e.dateien||[]).map(esc).join('<br>')+'</div>'
+      +(e.schritte?'<div class="hint"><b style="color:var(--ink)">So baust du es</b><ol style="margin:6px 0 0;padding-left:18px">'+e.schritte.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ol></div>':'');
+  });
   db.doc('modell/auftrag').onSnapshot(function(d){if(d.exists){var x=d.data();status(x);if(x.params&&!window.__loaded){window.__loaded=1;P=Object.assign({},DEF,x.params);paint()}}});
 })();
 })();

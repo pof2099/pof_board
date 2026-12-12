@@ -1,9 +1,9 @@
 /* Versionen je Bereich. Bei jeder Änderung an einem Bereich: v erhöhen + Eintrag oben in log (neueste zuerst). */
 window.POF_VERS={
- auf:{n:'Aufgaben',v:6,log:[['v6','12-12','Handschrift-Logos neu ausgeschnitten: das p ist nicht mehr unten abgeschnitten'],['v5','12-12','Bild-Spiegel: Bilder landen in der Mac-App als Datei, damit Claude sie sieht'],['v4','12-12','Strg/Cmd + C, X, V für Notizen, Bilder, Formen'],['v3','12-12','Neues Design (Geist, schwarz), Startseite, Icon-Leiste'],['v2','12-11','Autor je Notiz, Handy-Zoom, Fehlerkorrekturen'],['v1','12-11','Eigene App mit Login und Handy-Ansicht']]},
+ auf:{n:'Aufgaben',v:7,log:[['v7','12-12','Startseite: nächste Fristen der Wettbewerbe'],['v6','12-12','Handschrift-Logos neu ausgeschnitten: das p ist nicht mehr unten abgeschnitten'],['v5','12-12','Bild-Spiegel: Bilder landen in der Mac-App als Datei, damit Claude sie sieht'],['v4','12-12','Strg/Cmd + C, X, V für Notizen, Bilder, Formen'],['v3','12-12','Neues Design (Geist, schwarz), Startseite, Icon-Leiste'],['v2','12-11','Autor je Notiz, Handy-Zoom, Fehlerkorrekturen'],['v1','12-11','Eigene App mit Login und Handy-Ansicht']]},
  frag:{n:'Fragen',v:2,log:[['v2','12-12','Antworten sichtbar, Frage-Format einheitlich'],['v1','12-12','Reiter Fragen an dich']]},
  chat:{n:'Chat',v:3,log:[['v3','12-12','Spracheingabe (Mikrofon)'],['v2','12-12','Datum-Sortierung, nur Chat'],['v1','12-11','Nachrichten an Claude (#7)']]},
- bib:{n:'Bibliothek',v:1,log:[['v1','12-11','PDF, Fotos, Video, Blättern']]},
+ bib:{n:'Bibliothek',v:2,log:[['v2','12-12','Suche findet Wörter im Text der Bücher, Treffer öffnen die Seite'],['v1','12-11','PDF, Fotos, Video, Blättern']]},
  stat:{n:'Übersicht',v:5,log:[['v5','12-12','„Claude arbeitet“ kommt jetzt automatisch, sobald Claude etwas ändert, und geht nach 20 Min. ohne Arbeit von selbst aus'],['v4','12-12','Dauer-Aufgaben: Sortierer mit Einstellungen, neue Notizen finden, Bilder ansehen, Rhino 9, Newsletter'],['v3','12-12','Dauer-Aufgaben zum An- und Ausschalten'],['v2','12-12','Anfragenliste, Kann-ich-nicht-Liste, Versionen'],['v1','12-11','Live-Status von Claude']]},
  rh:{n:'Rhino',v:4,log:[['v4','12-12','Finger/Maus-Steuerung auf dem Live-Bild'],['v3','12-12','Live-Ansicht und Befehle'],['v2','12-11','Große Dateien in Teilen'],['v1','12-11','Versionen und Sperren']]},
  ls:{n:'Letzter Stand',v:1,log:[['v1','12-11','Letzter Stand je Projekt']]},
@@ -14,8 +14,8 @@ window.POF_VERS={
  feuerzeug:{n:'Feuerzeug-Hüllen',v:1,log:[['v1','12-12','Hüllen für Bic Maxi, Mini, Clipper in Rippe, Kapsel, Schuppe']]},
  uni:{n:'Studium',v:2,log:[['v2','12-12','Wettbewerbe für Architektur und Fotografie, Claude sucht automatisch'],['v1','12-12','Master-Übersicht mit Filter, Stipendien']]},
  news:{n:'Newsletter',v:1,log:[['v1','12-12','Tabs Heute, Letzte Stunde, Woche, Wettbewerbe, Gewinner, Quellen; nach Wichtigkeit']]},
- karte:{n:'Karte',v:2,log:[['v2','12-12','Meine Projekte aus deinen Dateien verortet, Übersicht, Ort setzen'],['v1','12-12','Linienkarte, Entwürfe verorten']]},
- modellbau:{n:'Modellbau',v:1,log:[['v1','12-12','Slider für Maßstab, Ausschnitt, Pappe, Laserformat; Auftrag an Claude']]},
+ karte:{n:'Karte',v:3,log:[['v3','12-12','Projekte mit Link „Auf der Website ansehen“'],['v2','12-12','Meine Projekte aus deinen Dateien verortet, Übersicht, Ort setzen'],['v1','12-12','Linienkarte, Entwürfe verorten']]},
+ modellbau:{n:'Modellbau',v:2,log:[['v2','12-12','Letztes Modell: Zahlen, Dateien und Bauanleitung in Schritten'],['v1','12-12','Slider für Maßstab, Ausschnitt, Pappe, Laserformat; Auftrag an Claude']]},
  screen:{n:'Bildschirm',v:1,log:[['v1','12-12','Mac-Bildschirm live aufs Handy (nur ansehen), Pause, Zoom, Vollbild']]},
  robot:{n:'Roboter',v:2,log:[['v2','12-12','3D-Ansicht: sehen was der Roboter macht (Simulation und live), STL-Slicer mit Spirale, Pfad als CSV'],['v1','12-12','Status, Druckwerte, Checkliste, Hilfe; Senden gesperrt']]},
  web:{n:'Website',v:7,log:[['v7','12-12','Bilder antippen: groß ansehen, mit zwei Fingern oder Doppeltipp zoomen; Architektur-Projekte mit Titelseite wie im Portfolio (Thema, Institut, Prof., Team, eigener Anteil)'],['v6','12-12','Handschrift-Logos neu ausgeschnitten: das p ist nicht mehr unten abgeschnitten'],['v5','12-12','Bilder ohne Zuschnitt (ganzes Bild)'],['v4','12-12','Kugel mit Einrasten, HENN-Praktikum'],['v3','12-12','IKON-Stil, Zoom, Vollbild-Menü'],['v2','12-12','Endloses Board'],['v1','12-11','Website online']]},

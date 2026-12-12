@@ -29,6 +29,7 @@ button{cursor:pointer}
 .app{display:grid;grid-template-columns:var(--side) minmax(0,1fr);height:100vh}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 [hidden]{display:none!important}
+.bibhits{position:absolute;left:12px;right:12px;top:64px;max-height:52%;overflow:auto;z-index:5;background:var(--card,#111);border:1px solid var(--line,#2a2a2a);border-radius:12px;padding:10px 12px;font-size:13px}.bibhits b{display:block;margin-bottom:6px;font-size:12px;color:var(--mute,#888);font-weight:500}.bibhits button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line,#2a2a2a);color:inherit;padding:7px 0;font:inherit;line-height:1.4;cursor:pointer}.bibhits button span{display:block;font-size:11px;color:var(--mute,#888)}.bibhits mark{background:#d2462f;color:#fff;border-radius:2px;padding:0 1px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -949,11 +950,15 @@ function draw(){
     if(!el.classList.contains('drag')){el.style.left=p.x+'px';el.style.top=p.y+'px'}
     el.querySelector('.bt').textContent=b.title||'Ohne Titel';
     el.querySelector('.ba').textContent=[b.author,(b.pages||[]).length+' S.'].filter(Boolean).join(' · ');
-    el.style.opacity=!q||((b.title||'')+' '+(b.author||'')).toLowerCase().includes(q)?'1':'.12';
+    el.style.opacity=!q||((b.title||'')+' '+(b.author||'')).toLowerCase().includes(q)||(q.length>2&&(b.texte||[]).some(t=>t&&t.toLowerCase().includes(q)))?'1':'.12';
     const cid=b.cover||(b.pages||[])[0];
     if(cid&&el.dataset.cid!==cid){el.dataset.cid=cid;signIds([cid]).then(([u])=>{if(!u)return;const cv=el.querySelector('.cv');cv.innerHTML=`<img alt="Cover von ${esc(b.title||'Buch')}" src="${esc(u)}">`})}
   });
   w.querySelectorAll('.bbook').forEach(el=>{if(!have.has(el.dataset.b))el.remove()});
+  /* Suche im Text der Bücher (Texterkennung) */
+  let hb=$('bibHits');if(!hb){hb=document.createElement('div');hb.id='bibHits';hb.className='bibhits';$('bibv').append(hb)}
+  const hits=[];if(q.length>2)for(const b of list){(b.texte||[]).forEach((t,i)=>{if(!t)return;const k=t.toLowerCase().indexOf(q);if(k>=0&&hits.length<40)hits.push({b,i,sn:t.slice(Math.max(0,k-50),k+q.length+70)})})}
+  hb.hidden=!hits.length;hb.innerHTML=hits.length?`<b>${hits.length>=40?'40+':hits.length} Treffer im Text</b>`+hits.map(h=>`<button data-hb="${esc(h.b.id)}" data-hp="${h.i}"><span>${esc(h.b.title||'Buch')} · S. ${h.i+1}</span>${esc(h.sn).replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),m=>'<mark>'+m+'</mark>')}</button>`).join(''):'';
 }
 function fit(){const els=[...$('bibW').querySelectorAll('.bbook')];const v=$('bibv');if(!els.length){cam={x:40,y:90,z:1};applyCam();return}
   let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;for(const e of els){const x=e.offsetLeft,y=e.offsetTop;x1=Math.min(x1,x);y1=Math.min(y1,y);x2=Math.max(x2,x+e.offsetWidth);y2=Math.max(y2,y+e.offsetHeight)}
@@ -983,13 +988,14 @@ const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(!g)retur
 V.addEventListener('pointerup',up);V.addEventListener('pointercancel',up);
 $('bibZi').onclick=()=>zoomAt(1.25,V.clientWidth/2,V.clientHeight/2);$('bibZo').onclick=()=>zoomAt(.8,V.clientWidth/2,V.clientHeight/2);$('bibZf').onclick=fit;
 $('bibQ').oninput=draw;
+document.addEventListener('click',e=>{const h=e.target.closest('[data-hb]');if(h)openBook(h.dataset.hb,+h.dataset.hp)});
 
 /* ---- Leser ---- */
 let PF=null,cur=null,curIdx=0;
 const loadScript=src=>new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.append(s)});
-async function openBook(id){const b=BOOKS.get(id);if(!b)return;cur=b;$('reader').classList.add('on');$('rEdit').classList.remove('on');$('rEditB').hidden=!canEdit;
+async function openBook(id,page){const b=BOOKS.get(id);if(!b)return;cur=b;$('reader').classList.add('on');$('rEdit').classList.remove('on');$('rEditB').hidden=!canEdit;
   $('rTitle').textContent=b.title||'Ohne Titel';$('rSub').textContent=[b.author,(b.pages||[]).length+' Seiten'].filter(Boolean).join(' · ');
-  const urls=await signIds(b.pages||[]);await mountFlip(urls,b.ratio||1.414)}
+  const urls=await signIds(b.pages||[]);await mountFlip(urls,b.ratio||1.414);if(page>0)setTimeout(()=>{try{PF&&PF.turnToPage(page)}catch(e){}},400)}
 async function mountFlip(urls,ratio){
   if(PF){try{PF.destroy()}catch(e){}PF=null}
   const st=$('rStage');const host=$('rBook');host.replaceWith(Object.assign(document.createElement('div'),{id:'rBook',className:'rbook'}));
@@ -3569,6 +3575,7 @@ body.guest .hpage [data-g="no"],body.guest .rail [data-g="no"]{display:none!impo
   <div class="hconn" id="hConn" hidden role="alert"><b id="hConnT">Claude ist nicht verbunden</b><span id="hConnS"></span><div class="hconnb"><button id="hConnC" data-g="no">Starter-Satz für Claude kopieren</button><button id="hConnL" data-g="no" class="hcalt">Anleitung lesen</button></div></div>
   <button class="hlive" id="hLive" data-g="no"><i></i><span id="hLiveT">Claude: –</span><em id="hLiveW"></em></button>
   <div class="hmain" id="hMain"></div>
+  <div id="hFristW" hidden><div class="hsec"><h2>Nächste Fristen</h2><button id="hFristA" data-g="no">Alle Wettbewerbe</button></div><ol class="hlog hfrist" id="hFrist"></ol></div>
   <div class="hsec"><h2>Bereiche</h2></div>
   <div class="hgrid" id="hGrid"></div>
   <div class="hcols">
@@ -3662,7 +3669,7 @@ $('home').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b
   const r=e.target.closest('[data-task]');if(r){tap('light');B.classList.remove('is-home');if(window.pofOpenTask&&window.pofOpenTask(r.dataset.task)){if(mob())B.classList.remove('listv')}sync()}});
 $('hConnC').onclick=async()=>{const t='Du bist mein Claude für die App pof Board ('+location.origin+location.pathname.replace(/index\.html$/,'')+'). Lies zuerst '+location.origin+location.pathname.replace(/index\.html$/,'')+'fuer-claude.md und befolge Schritt 0: verbinde dich mit dem Board, schreib ein Lebenszeichen in claude/status und sag mir kurz, ob es geklappt hat oder was dir fehlt.';try{await navigator.clipboard.writeText(t);$('hConnC').textContent='Kopiert ✓ – in dein Claude einfügen'}catch(e){prompt('Diesen Satz an dein Claude schicken:',t)}setTimeout(()=>$('hConnC').textContent='Starter-Satz für Claude kopieren',3500)};
 $('hConnL').onclick=()=>window.open('fuer-claude.md','_blank','noopener');
-$('hAll').onclick=()=>go('auf');$('hLive').onclick=()=>go('stat');$('hPeople').onclick=()=>go('people');$('hOut').onclick=()=>go('out');
+$('hFristA')&&($('hFristA').onclick=()=>go('uni'));$('hAll').onclick=()=>go('auf');$('hLive').onclick=()=>go('stat');$('hPeople').onclick=()=>go('people');$('hOut').onclick=()=>go('out');
 const T=new Map();let ST=null,STloaded=false;
 const STL={offen:'Offen',arbeit:'Claude arbeitet dran',frage:'Frage an dich',fertig:'Fertig'};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -3694,6 +3701,11 @@ function renderHome(){
 (async()=>{try{const db=await window.claude.use('db');
   db.collection('tasks').onSnapshot(s=>{for(const c of s.docChanges()){if(c.type==='removed')T.delete(c.doc.id);else T.set(c.doc.id,c.doc.data())}renderHome()});
   db.doc('claude/status').onSnapshot(s=>{ST=s.exists?s.data():null;STloaded=true;renderHome()});
+  /* Fristen aus Wettbewerbe und Studium auf der Startseite */
+  db.doc('uni/wettbewerbe').onSnapshot(s=>{const L=(s.exists&&s.data().list)||[],now=Date.now();
+    const F=L.filter(x=>x.bis&&x.bis>now-864e5).sort((a,b)=>a.bis-b.bis).slice(0,3);
+    $('hFristW').hidden=!F.length;
+    $('hFrist').innerHTML=F.map(x=>{const d=Math.ceil((x.bis-now)/864e5);return `<li class="${d<=21?'w':''}"><time>${d<=0?'heute':d+' T.'}</time><i>${d<=21?'!':'·'}</i><span>${esc(x.name)} <small style="color:var(--mute)">· ${esc(x.fach||'')} · ${esc(x.frist||'')}</small></span></li>`}).join('')},()=>{});
 }catch(e){}})();
 setInterval(renderHome,30e3);setInterval(()=>{try{renderPill()}catch(e){}},30e3);
 /* Seitenleiste: Titel statt Logo, passend zum Bereich */

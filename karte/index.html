@@ -58,20 +58,20 @@ $('save').onclick=()=>{if(pts.length<3){$('ph').textContent='Mindestens 3 Punkte
 /* ---- Meine Projekte (Claude hat sie aus den Dateien auf dem Mac gelesen und verortet) ---- */
 const DEFP=[
 {id:'ohlf',t:'OHLF Wolfsburg',y:'WiSe 26/27',sem:'ITE · KP',ort:'Wolfsburg (Stadt, Lage ungefähr)',lat:52.4227,lng:10.7865,genau:false,ordner:'studys/bachelor/WiSe 26:27/ITE/KP',d:'Ausschnittmodell und Entwurf Ortskern'},
-{id:'heritage',t:'Digital Heritage: 1933 (altes Schlachthaus)',y:'WiSe 25/26',sem:'Digital Heritage',ort:'Shanghai, Hongkou (Lage ungefähr)',lat:31.2606,lng:121.4903,genau:false,ordner:'studys/bachelor/WiSe 25:26/digitel heritage',d:'Scans, Rhino, Karte, Video'},
-{id:'human',t:'Human Centered: Studienpunkte',y:'WiSe 25/26',sem:'Human Centered',ort:'Shanghai (Koordinaten aus deiner Tabelle)',lat:31.2667,lng:121.4979,genau:true,ordner:'studys/bachelor/WiSe 25:26/human centered',d:'Tag- und Nachtfotos je Studienpunkt'},
-{id:'village',t:'Better Village: RE:Trail, Yuanxicun',y:'WiSe 25/26',sem:'Better Village',ort:'Provinz Anhui, China (Dorf noch nicht genau verortet)',lat:30.5,lng:118.2,genau:false,ordner:'studys/bachelor/WiSe 25:26/better village',d:'Dorf in Anhui wiederbeleben'},
+{id:'heritage',web:'archiv-a13',t:'Digital Heritage: 1933 (altes Schlachthaus)',y:'WiSe 25/26',sem:'Digital Heritage',ort:'Shanghai, Hongkou (Lage ungefähr)',lat:31.2606,lng:121.4903,genau:false,ordner:'studys/bachelor/WiSe 25:26/digitel heritage',d:'Scans, Rhino, Karte, Video'},
+{id:'human',web:'archiv-a15',t:'Human Centered: Studienpunkte',y:'WiSe 25/26',sem:'Human Centered',ort:'Shanghai (Koordinaten aus deiner Tabelle)',lat:31.2667,lng:121.4979,genau:true,ordner:'studys/bachelor/WiSe 25:26/human centered',d:'Tag- und Nachtfotos je Studienpunkt'},
+{id:'village',web:'arch-2',t:'Better Village: RE:Trail, Yuanxicun',y:'WiSe 25/26',sem:'Better Village',ort:'Provinz Anhui, China (Dorf noch nicht genau verortet)',lat:30.5,lng:118.2,genau:false,ordner:'studys/bachelor/WiSe 25:26/better village',d:'Dorf in Anhui wiederbeleben'},
 {id:'guate',t:'Studio Guatemala: Mujeres de la luna',y:'WiSe 25/26',sem:'Better Village (Referenz)',ort:'Santa Cruz, Guatemala (Lage ungefähr)',lat:14.7378,lng:-91.6330,genau:false,ordner:'studys/bachelor/WiSe 25:26/better village/pp/pictures',d:'Referenzstudio'},
 {id:'garden',t:'Garden Comparison: Mirabellgarten',y:'WiSe 25/26',sem:'Garden Comparison',ort:'Salzburg, Mirabellgarten',lat:47.8056,lng:13.0427,genau:true,ordner:'studys/bachelor/WiSe 25:26/garden comparison',d:'Barocker Garten, Vergleich'},
 {id:'goslar',t:'Goslar-Woche: Raumbuch Wand C',y:'SoSe 24',sem:'IB',ort:'Goslar',lat:51.9061,lng:10.4294,genau:false,ordner:'studys/bachelor/SoSe 24/IB/Goslar-Woche',d:'Bauaufnahme Wand C'},
-{id:'prince',t:'Little Prince',y:'WiSe 25/26',sem:'Little Prince',ort:'',ordner:'studys/bachelor/WiSe 25:26/little prince',d:'Lageplan, Mauer, Konzept'},
-{id:'cura',t:'Curatorial Studies: Utopia / Dystopia',y:'WiSe 25/26',sem:'Curatorial Studies',ort:'',ordner:'studys/bachelor/WiSe 25:26/curatorial studys',d:'Ausstellung, Grundriss, Budget'},
-{id:'stool',t:'Paper Construction: Hocker und Lampe',y:'WiSe 25/26',sem:'Paper Construction',ort:'',ordner:'studys/bachelor/WiSe 25:26/paper construction',d:'Lasercut Hocker und Lampe'},
+{id:'prince',web:'archiv-a11',t:'Little Prince',y:'WiSe 25/26',sem:'Little Prince',ort:'',ordner:'studys/bachelor/WiSe 25:26/little prince',d:'Lageplan, Mauer, Konzept'},
+{id:'cura',web:'archiv-a14',t:'Curatorial Studies: Utopia / Dystopia',y:'WiSe 25/26',sem:'Curatorial Studies',ort:'',ordner:'studys/bachelor/WiSe 25:26/curatorial studys',d:'Ausstellung, Grundriss, Budget'},
+{id:'stool',web:'archiv-a12',t:'Paper Construction: Hocker und Lampe',y:'WiSe 25/26',sem:'Paper Construction',ort:'',ordner:'studys/bachelor/WiSe 25:26/paper construction',d:'Lasercut Hocker und Lampe'},
 {id:'kartoffel',t:'Kartoffeldoku',y:'SoSe 24',sem:'IAK',ort:'',ordner:'studys/bachelor/SoSe 24/IAK',d:'Dokumentation'}];
 let PJ=DEFP.map(x=>Object.assign({},x)),pdb=null,pLayer=L.layerGroup().addTo(map),placing=null;
 function esc2(x){return String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function pShow(){pLayer.clearLayers();PJ.forEach(p=>{if(p.lat==null)return;const m=L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:'<div class="pin" style="'+(p.genau?'':'background:#fff;border:3px solid #000')+'"></div>',iconSize:[14,14]})}).addTo(pLayer);
- m.bindPopup('<div class="pop"><b>'+esc2(p.t)+'</b><br>'+esc2(p.y)+' · '+esc2(p.sem)+'<br>'+esc2(p.ort)+(p.genau?'':' <i>(ungefähr)</i>')+'<br>'+esc2(p.d)+'<br><small>Ordner: '+esc2(p.ordner)+'</small></div>')})}
+ m.bindPopup('<div class="pop"><b>'+esc2(p.t)+'</b><br>'+esc2(p.y)+' · '+esc2(p.sem)+'<br>'+esc2(p.ort)+(p.genau?'':' <i>(ungefähr)</i>')+'<br>'+esc2(p.d)+'<br><small>Ordner: '+esc2(p.ordner)+'</small>'+(p.web?'<br><a href="../web/#'+esc2(p.web)+'" target="_top" style="color:#000;font-weight:600">Auf der Website ansehen →</a>':'')+'</div>')})}
 function pList(){const mit=PJ.filter(p=>p.lat!=null),ohne=PJ.filter(p=>p.lat==null);
  const row=p=>'<div class="p" data-p="'+esc2(p.id)+'"><span><b>'+esc2(p.t)+'</b><small>'+esc2(p.y)+' · '+esc2(p.sem)+(p.lat!=null?' · '+esc2(p.ort):'')+'</small></span>'+(p.lat==null?'<button data-set="'+esc2(p.id)+'">Ort setzen</button>':'<button data-set="'+esc2(p.id)+'">Verschieben</button>')+'</div>';
  $('ov').innerHTML='<h2>Meine Projekte ('+PJ.length+')</h2><div class="g">Auf der Karte ('+mit.length+')</div>'+mit.map(row).join('')+'<div class="g">Ohne Ort ('+ohne.length+')</div>'+(ohne.map(row).join('')||'<small>Alle verortet.</small>')+'<div class="hint" style="margin-top:10px">Ein leerer Punkt heißt: Lage nur ungefähr. Tippe „Ort setzen“, dann auf die Karte.</div>'}
@@ -83,6 +83,6 @@ map.on('click',e=>{if(placing&&!drawing){const p=PJ.find(x=>x.id===placing);if(p
 pShow();
 (async()=>{try{const P=window.parent;if(!P||P===window||!P.claude)return;pdb=await P.claude.use('db');
  const d=await pdb.doc('karte/projekte').get();
- if(d.exists&&Array.isArray(d.data().list)&&d.data().list.length){PJ=d.data().list}else{await pSave()}
+ if(d.exists&&Array.isArray(d.data().list)&&d.data().list.length){PJ=d.data().list;let ch=false;PJ.forEach(p=>{const q=DEFP.find(x=>x.id===p.id);if(q&&q.web&&p.web!==q.web){p.web=q.web;ch=true}});if(ch)pSave()}else{await pSave()}
  pShow();const pts=PJ.filter(p=>p.lat!=null).map(p=>[p.lat,p.lng]);if(pts.length&&!E.length)map.fitBounds(L.latLngBounds(pts).pad(.3))}catch(x){}})();
 </script></body></html>
