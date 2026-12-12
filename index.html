@@ -4108,7 +4108,7 @@ async function spiegel(){
       if(nat){window.pofNative.spiegel(im.f,b64(buf));done[im.f]=1;localStorage.setItem('pof_spiegel_done',JSON.stringify(done))}
       else await dk.fs.writeFile(base+'/'+im.f,b64(buf),'base64');
       n++;}catch(e){console.warn('spiegel',im.f,e)}
-      await sleep(300)}
+      if(!nat)await sleep(300)}
   }catch(e){}finally{busy=false}
 }
 window.pofSpiegel=spiegel;
