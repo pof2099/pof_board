@@ -7,7 +7,7 @@
 <meta name="description" content="Fine-Art-Prints und handgedruckte Vasen von pof (Peer Otto Friedrich).">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317150f'/%3E%3Ctext x='16' y='22' font-family='Georgia' font-style='italic' font-size='15' fill='%23fff' text-anchor='middle'%3Ep%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Caveat:wght@700&family=Kalam:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f7f4ee;--card:#fffdfa;--ink:#17150f;--mute:#948d82;--line:#e7e1d6;--accent:#c5452b;
@@ -158,6 +158,46 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;margin:0
 .feat .fbuy:hover{opacity:.9}
 .feat .fnote{color:var(--mute);font-size:12.5px;margin-top:12px}
 </style>
+<style id="pof-ds">
+/* pof Design-System: dieselbe Familie wie Website und App */
+:root{--bg:#000;--card:#101010;--ink:#ededed;--mute:#8a8a8a;--line:#222;--accent:#ededed;
+  --ui:"Geist",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--serif:var(--ui);--hand:var(--ui);--sh:none;color-scheme:dark}
+body{background:#000;color:var(--ink);font-family:var(--ui)}
+h1,h2,h3{font-family:var(--ui);font-weight:300;letter-spacing:-.03em}
+.bar{background:rgba(0,0,0,.82);border-bottom:1px solid var(--line)}
+.logo{font-family:var(--ui)!important;font-weight:300!important;font-size:34px;letter-spacing:-.04em;transform:none!important;text-decoration:none}
+.bar .nav .t[aria-current=true]{background:#1a1a1a}
+.cartb{background:transparent;border-color:#2f2f2f;color:var(--ink)}
+.cartb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.cartb b{background:var(--ink);color:#000;font-family:"Geist Mono",monospace}
+.hero .ey,.feat .fe,.pvinfo .ey,.opt .lab{letter-spacing:.12em;font-size:11px;font-weight:500;color:var(--mute)}
+.hero h1{font-weight:300;letter-spacing:-.045em}
+.hero h1 em{font-style:normal;color:var(--mute)}
+.hero p,.about p,.pvinfo .desc{color:var(--mute)}
+.print .ph,.feat .fimg{background:#0d0d0d}
+.print .ph::after{background:rgba(237,237,237,.92);color:#000}
+.print .cap .t,.card .nm,.citem .t,.steps .s b{font-family:var(--ui);font-weight:500}
+.card,.steps .s,.feat{background:var(--card);border-color:var(--line)}
+.card:hover{box-shadow:none;border-color:#3a3a3a}
+.card .ph{background:linear-gradient(170deg,#141414,#0c0c0c)}
+.foot{background:transparent;border-color:var(--line)}
+.pv{background:#000}
+.pvh{background:rgba(0,0,0,.82);border-color:var(--line)}
+.pvh button,.qty,.chip{background:transparent;border-color:#2f2f2f;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:#000;border-color:var(--ink)}
+.pvimg{background:linear-gradient(170deg,#141414,#0a0a0a);border-color:var(--line)}
+.pvimg.frame img{box-shadow:0 0 0 12px #f4f2ee,0 0 0 13px #2a2a2a,0 24px 50px -12px rgba(0,0,0,.8)}
+.sw{border-color:rgba(255,255,255,.18)}
+.buy .addbig,.checkout,.feat .fbuy{background:var(--ink);color:#000}
+.spec{border-color:var(--line)}
+.cart::before{background:rgba(0,0,0,.6)}
+.cart .panel{background:#0b0b0b;border-color:var(--line);box-shadow:none}
+.cart .ch,.cfoot,.citem{border-color:var(--line)}
+.citem img{background:#151515}
+.toast{background:var(--ink);color:#000}
+.banner{background:#0d0d0d;color:var(--mute);border-bottom:1px solid var(--line)}
+.citem .rm:hover{color:#ff5b4a}
+</style>
 </head>
 <body>
 <div class="banner">Vorschau-Shop · Prints aus pof-Fotografien · Vasen als Vorschau-Render, echte Fotos folgen</div>
@@ -167,7 +207,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;margin:0
     <button class="t" data-view="prints" aria-current="true">Prints</button>
     <button class="t" data-view="vasen">Vasen</button>
     <button class="t" data-view="about">Über</button>
-    <span id="openCart" class="cartb" role="button" tabindex="0">🛒 <b id="cartN">0</b></span>
+    <span id="openCart" class="cartb" role="button" tabindex="0" aria-label="Warenkorb"><svg viewBox="0 0 24 24"><path d="M5.5 8h13l-1 12h-11z"/><path d="M9 8V6.8a3 3 0 0 1 6 0V8"/></svg><b id="cartN">0</b></span>
   </nav>
 </header>
 
