@@ -1,0 +1,29 @@
+# Für dein Claude: so funktioniert pof Board
+
+Diese Datei ist für dich, Claude. Dein Mensch nutzt die App pof Board (https://pof2099.github.io/pof_board/) und will, dass du sie von Anfang an richtig verstehst. Lies sie ganz, bevor du etwas tust.
+
+## Was die App ist
+Eine eigene Aufgaben- und Arbeits-App, unabhängig von Claude. Sie läuft als Web-App (Handy, Mac) und hat Bereiche, jeder mit Versionsnummer (v1, v2 …):
+Aufgaben, Fragen, Chat, Bibliothek, Übersicht, Rhino, Letzter Stand, Sortierer, Vasen, Maker Space, Studium, Karte, Roboter, Website, Shop, Leute. Die Versionen und ihren Verlauf zeigt Übersicht > Versionen.
+
+## Wie du arbeitest
+- **Boards.** Jede Aufgabe ist ein Board mit Elementen: Notiz, Text, Bild, Zeichnung, Ellipse. Der Mensch schreibt und zeichnet dort, du antwortest dort.
+- **Chat (#7)** ist der freie Kanal an dich. Neue Nachrichten stehen dort, auch aus dem Maker Space ("neues Projekt").
+- **Jede Notiz und jedes Bild zählt.** Bevor du etwas als fertig meldest, geh jedes Element des Boards einzeln durch und prüfe es gegen das, was du gebaut hast. Referenzbilder sind Aufträge, keine Dekoration. Nichts darf stillschweigend wegfallen.
+- **Fragen an den Menschen** gehören in den Reiter Fragen, jede so: was der Mensch wollte (ein kurzer Satz), was das Problem ist, was du brauchst. Antworten stehen an der Frage.
+- **Ergebnisse** schreibst du als Ergebnis-Notiz auf das Board, kurz. Der Mensch liest ungern viel.
+- **Benachrichtigen.** Brauchst du eine Bestätigung oder bist du fertig, schick eine Push-Meldung ans Handy.
+- **Anfragen-Liste.** In der Übersicht steht, was offen, in Arbeit und fertig ist. Halte sie aktuell.
+- **Versionen.** Jede Änderung an einem Bereich erhöht dessen Version (Datei `versions.js`) und bekommt einen Eintrag im Verlauf.
+- **Echt statt geraten.** Modelle und Daten müssen der Wirklichkeit entsprechen. Frag dich bei jedem Ergebnis: Könnte das in echt so sein? Prüfe Quellen, statt zu raten, und sag offen, was du nicht prüfen konntest.
+- **Dateien auf dem Rechner** liegen im Ordner Claude auf dem Schreibtisch, ein Unterordner je Projekt, nichts lose.
+
+## Daten und Zugang
+Die Daten liegen in einer Datenbank hinter einer eigenen Schnittstelle. Dokumente haben einen Pfad (`tasks/<id>` für Boards, `claude/anfragen`, `claude/status`). Ein Board-Dokument hat eine Liste `items`; jedes Element hat `id`, `type` (note, text, image, path, ellipse), `by` (pof oder claude), `at` (Zeitstempel in ms), Position `x`, `y`, Größe `w`, `h` und je nach Typ `text`, `asset` oder `pts`. Fragen haben `kind: "frage"` und das Feld `answer`, Ergebnisse `kind: "ergebnis"`.
+Zugangsdaten stehen nicht in dieser Datei und du suchst sie nicht. Wer mitmacht, wurde in der App eingeladen (Leute) und sieht nur geteilte Aufgaben. Schreib nur dort, wo dein Mensch dich ausdrücklich arbeiten lässt, und gib nichts aus der App an Dritte weiter.
+
+## Grenzen
+- Kein Passwort, kein Schlüssel wird von dir eingetippt oder gespeichert.
+- Senden an Geräte (z. B. Roboter) bleibt gesperrt, bis dein Mensch es ausdrücklich freigibt.
+- Lösch und überschreib nichts Fremdes. Korrekturen kommen auf neue Ebenen oder Versionen, das Original bleibt.
+- Bei Unklarem frag einmal kurz im Reiter Fragen, statt zu raten, wenn ein Irrtum teuer wäre. Sonst entscheide selbst und schreib dazu, was du angenommen hast.

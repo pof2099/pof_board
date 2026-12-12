@@ -3462,6 +3462,7 @@ body.is-home .hpage{display:block}
 .hsec button:hover{color:var(--ink)}
 .ver{font-style:normal;font-size:10.5px;letter-spacing:.02em;color:var(--faint);border:1px solid var(--line);border-radius:20px;padding:1px 6px;margin-left:5px;font-variant-numeric:tabular-nums;vertical-align:middle}
 .hg .ver{display:block;margin:3px auto 0;width:max-content;border:0;padding:0;margin-left:auto}
+.hfoot .hcl{color:var(--faint);font-size:13px;text-decoration:none;margin-left:14px}
 .hgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 8px;margin-bottom:38px}
 @media(min-width:761px){.hgrid{grid-template-columns:repeat(8,minmax(0,1fr));gap:22px 12px}}
 .hg{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:none;color:var(--ink2);padding:0;text-decoration:none;position:relative}
@@ -3511,7 +3512,7 @@ body.guest .hpage [data-g="no"],body.guest .rail [data-g="no"]{display:none!impo
     <div><div class="hsec"><h2>Offen</h2><button id="hAll">Alle Aufgaben</button></div><ol class="hlist" id="hList"></ol></div>
     <div data-g="no"><div class="hsec"><h2>Zuletzt von Claude</h2></div><ol class="hlog" id="hLog"></ol></div>
   </div>
-  <div class="hfoot"><button id="hPeople" data-g="no">Leute einladen</button><button id="hOut">Abmelden</button><span class="v">pof · 2026</span></div>
+  <div class="hfoot"><button id="hPeople" data-g="no">Leute einladen</button><button id="hOut">Abmelden</button><a class="hcl" href="fuer-claude.md" target="_blank" rel="noopener" data-g="no">Für dein Claude</a><span class="v">pof · 2026</span></div>
 </div></section>
 <script id="pof-shell">
 {
