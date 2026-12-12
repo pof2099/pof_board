@@ -89,3 +89,8 @@ Automatisch: jede Änderung, die Claude direkt in der Datenbank macht, setzt `cl
 - Maker: `maker/drucke` {list:[{id,titel,art,drucker,notiz,bild,at,shop}]}. `shop:'wunsch'` = in den Shop übernehmen, danach `shop:'ja'`.
 - Mac-App: `Claude/App_pof/mac_app` (Swift, `sh bauen.sh`). Kein Chrome-Starter mehr.
 - Zeitstempel (`at`, `ts`) immer echte Zeit in ms (SQL: `(extract(epoch from now())*1000)::bigint`), nie ausgedachte Zahlen: sonst steht die Nachricht im Chat in der Zukunft und ganz unten.
+
+## Newsletter (news/feed), Pflicht für jeden Eintrag
+- `url` = Link direkt zum Artikel, nie zur Startseite.
+- `img` = Titelbild des Artikels (og:image der Seite; über den Mac per curl holen, wenn WebFetch es nicht zeigt). Ohne Bild nur, wenn die Seite keins hat.
+- `z` = 1 bis 2 Sätze, worum es geht (eigene Worte). `warum` = warum das für pof wichtig ist.
