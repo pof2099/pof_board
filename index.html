@@ -4091,14 +4091,19 @@ async function spiegel(){
     for(const im of imgs){
       if(n>=40)break;
       if(nat){if(done[im.f])continue}else{try{if(await dk.fs.exists(base+'/'+im.f))continue}catch(e){continue}}
+      try{
       const sg=await window.pofApi('sign',{ids:[im.asset]});const url=sg.urls&&sg.urls[im.asset];if(!url)continue;
-      const r=await fetch(url);if(!r.ok)continue;const bm=await createImageBitmap(await r.blob());
-      const sc=Math.min(1,1800/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);
-      c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
-      const blob=await new Promise(res=>c.toBlob(res,'image/jpeg',.85));if(!blob)continue;const buf=await blob.arrayBuffer();
+      const r=await fetch(url);if(!r.ok)continue;const blob0=await r.blob();
+      let buf;
+      try{const bm=await createImageBitmap(blob0);
+        const sc=Math.min(1,1800/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);
+        c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+        const blob=await new Promise(res=>c.toBlob(res,'image/jpeg',.85));buf=blob?await blob.arrayBuffer():await blob0.arrayBuffer()}
+      catch(e){buf=await blob0.arrayBuffer()}
       if(nat){window.pofNative.spiegel(im.f,b64(buf));done[im.f]=1;localStorage.setItem('pof_spiegel_done',JSON.stringify(done))}
       else await dk.fs.writeFile(base+'/'+im.f,b64(buf),'base64');
-      n++;await sleep(300)}
+      n++;}catch(e){console.warn('spiegel',im.f,e)}
+      await sleep(300)}
   }catch(e){}finally{busy=false}
 }
 window.pofSpiegel=spiegel;
