@@ -64,3 +64,6 @@ Straße und Pappe sind eine exakte Aufteilung, keine Lücken, keine Überlappung
 - `uni/wettbewerbe` {ts, list[{name,fach,wer,frist,bis(ms),passt,url}]}
 - `karte/projekte` {ts, list[{id,t,y,sem,ort,lat,lng,genau,ordner,d}]}
 Nur echte, gefundene Einträge und Links eintragen. Dauer-Aufgabe "Newsletter" jede Stunde aktualisieren, Wettbewerbe wöchentlich.
+
+## Boards aufräumen (Dauer-Aufgabe "tidy", bei jedem Board-Check)
+Links "Deine Einträge" (pof), nach Zeit in Reihen. Rechts "Antworten von Claude": offene Fragen oben, dann Ergebnisse, neueste zuerst. Zeichnungen, Pfeile und Formen bleiben mit der Notiz oder dem Bild zusammen, das sie berühren (bis 40 px), lose Zeichnungen hängen an der nächsten Gruppe (bis 250 px). Neue Claude-Notizen nie auf 0,0 legen, sondern unten in die Claude-Spalte. Vorher Sicherung in `backup/boards-<Zeit>`. Skript: tools/boards_aufraeumen.py.
