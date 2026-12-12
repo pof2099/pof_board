@@ -25,25 +25,57 @@
     if (!REG.length) { var a = letzte(); Object.keys(a).forEach(function (k) { if (WZ[k]) L.push({ id: 'l' + k, wz: k, name: WZ[k][0] + ' (zuletzt)', bild: a[k].bild, bildUrl: a[k].bildUrl, daten: a[k].daten, ts: a[k].ts, letzte: 1 }); }); }
     return L.filter(function (x) { return !fil || x.wz === fil; }).sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
   }
+  // Freistellen: Hintergrund (vom Rand aus gleichfarbig) und Bodenschatten werden durchsichtig, Objekt wird zugeschnitten
+  var FREI = {};
+  function freistellen(src, fertig) {
+    if (FREI[src] !== undefined) { fertig(FREI[src]); return; }
+    var im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = function () {
+      try {
+        var W = Math.min(640, im.naturalWidth), H = Math.round(W * im.naturalHeight / im.naturalWidth), c = document.createElement('canvas'); c.width = W; c.height = H;
+        var g = c.getContext('2d'); g.drawImage(im, 0, 0, W, H); var d = g.getImageData(0, 0, W, H), px = d.data;
+        var bg = [0, 0, 0], k = 0; [[2, 2], [W - 3, 2], [2, H - 3], [W - 3, H - 3], [W >> 1, 2]].forEach(function (q) { var i = (q[1] * W + q[0]) * 4; bg[0] += px[i]; bg[1] += px[i + 1]; bg[2] += px[i + 2]; k++; }); bg = bg.map(function (v) { return v / k; });
+        var weg = new Uint8Array(W * H), st = [], n = 0;
+        function hell(i) { var r = px[i], gg = px[i + 1], b = px[i + 2], mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), dist = Math.abs(r - bg[0]) + Math.abs(gg - bg[1]) + Math.abs(b - bg[2]);
+          return dist < 46 || (mx - mn < 18 && mx > 85 && dist < 190); }   // Hintergrund oder grauer Schatten
+        for (var x = 0; x < W; x++) { st.push(x, (H - 1) * W + x); } for (var y = 0; y < H; y++) { st.push(y * W, y * W + W - 1); }
+        while (st.length) { var p = st.pop(); if (weg[p]) continue; if (!hell(p * 4)) continue; weg[p] = 1; n++; var px2 = p % W, py = (p / W) | 0;
+          if (px2 > 0) st.push(p - 1); if (px2 < W - 1) st.push(p + 1); if (py > 0) st.push(p - W); if (py < H - 1) st.push(p + W); }
+        if (n < W * H * .35) { FREI[src] = null; fertig(null); return; }   // kein einfarbiger Hintergrund → als Foto zeigen
+        var x0 = W, y0 = H, x1 = 0, y1 = 0;
+        for (var i = 0; i < W * H; i++) { if (weg[i]) { px[i * 4 + 3] = 0; continue; } var xx = i % W, yy = (i / W) | 0; if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
+        // weiche Kante
+        for (var j = W; j < W * H - W; j++) { if (weg[j]) continue; if (weg[j - 1] || weg[j + 1] || weg[j - W] || weg[j + W]) px[j * 4 + 3] = 150; }
+        g.putImageData(d, 0, 0); var o = document.createElement('canvas'), cw = x1 - x0 + 1, ch = y1 - y0 + 1; o.width = cw; o.height = ch; o.getContext('2d').drawImage(c, x0, y0, cw, ch, 0, 0, cw, ch);
+        FREI[src] = { url: o.toDataURL('image/png'), ar: cw / ch }; fertig(FREI[src]);
+      } catch (e) { FREI[src] = null; fertig(null); }
+    };
+    im.onerror = function () { FREI[src] = null; fertig(null); }; im.src = src;
+  }
+  function quelle(x, cb) { if (x.bildUrl) { cb(x.bildUrl); return; } if (!x.bild || !P) return; var t = new Image(); t.onload = function () { cb(t.src); }; (P.pofBlob || P.pofThumb)(x.bild, t); }
+  function hoehe(x) { try { if (x.wz === 'vasen' && x.daten) { var v = JSON.parse(x.daten); return Math.max(.42, Math.min(.95, (v.h || 200) / 260)); } } catch (e) {} return x.wz === 'pinnwand' ? .9 : x.wz === 'feuerzeug' ? .5 : x.wz === 'desk' ? .45 : .78; }
   function zeichne() {
     var L = eintraege(), n = L.length;
     var arten = {}; REG.concat(DRU.map(function () { return { wz: 'druck' }; })).forEach(function (x) { arten[x.wz] = (arten[x.wz] || 0) + 1; });
-    $('rfil').innerHTML = '<button data-f="" class="' + (!fil ? 'on' : '') + '">Alle</button>' + Object.keys(arten).map(function (k) { return '<button data-f="' + k + '" class="' + (fil === k ? 'on' : '') + '">' + esc(WZ[k] ? WZ[k][0] : k) + ' · ' + arten[k] + '</button>'; }).join('');
-    $('rgN').textContent = REG.length ? REG.length + ' Entwürfe' + (DRU.length ? ' · ' + DRU.length + ' gedruckt' : '') : '';
+    $('rfil').innerHTML = Object.keys(arten).length > 1 ? '<button data-f="" class="' + (!fil ? 'on' : '') + '">Alle</button>' + Object.keys(arten).map(function (k) { return '<button data-f="' + k + '" class="' + (fil === k ? 'on' : '') + '">' + esc(WZ[k] ? WZ[k][0] : k) + ' · ' + arten[k] + '</button>'; }).join('') : '';
+    $('rgN').textContent = REG.length ? REG.length + (REG.length === 1 ? ' Entwurf' : ' Entwürfe') + (DRU.length ? ' · ' + DRU.length + ' gedruckt' : '') : '';
     $('rhint').hidden = REG.length > 0;
-    var breit = innerWidth < 620 ? 2 : innerWidth < 900 ? 3 : 4, rows = Math.max(5, Math.ceil(n / breit)), h = '';
-    if (!n) { $('rin').innerHTML = '<div class="brett"></div><div class="brett"></div><div class="brett"></div>'; return; }
-    for (var r = 0; r < rows; r++) { h += '<div class="brett">'; for (var c = 0; c < breit; c++) { var i = r * breit + c, x = L[i % n], wd = i >= n; h += '<button class="obj' + (wd ? ' wdh' : '') + '" data-i="' + (i % n) + '"><img alt="" loading="lazy"><i>' + esc(x.name) + '</i></button>'; } h += '</div>'; }
-    $('rin').innerHTML = h; $('rin').querySelectorAll('.obj').forEach(function (o) { bild(o.querySelector('img'), L[+o.dataset.i]); }); $('rin')._L = L; kippe();
+    var breit = innerWidth < 520 ? 3 : innerWidth < 900 ? 4 : 5, reihen = Math.max(2, Math.ceil((n + 1) / breit)), h = '<div class="wandR">';
+    for (var r = 0; r < reihen; r++) { h += '<div class="brett" style="--n:' + breit + '">';
+      for (var c = 0; c < breit; c++) { var i = r * breit + c;
+        if (i < n) { var x = L[i]; h += '<button class="obj" data-i="' + i + '" style="--h:' + Math.round(hoehe(x) * 100) + '%"><span class="fig"><img alt="' + esc(x.name) + '"><i class="sch"></i></span><span class="cap"><b>' + esc(x.name.replace(/ \(zuletzt\)$/, '')) + '</b>' + (x.letzte ? 'zuletzt gebaut' : datum(x.ts)) + '</span></button>'; }
+        else if (i === n) h += '<div class="obj leer"><a class="fig" href="vasen.html" title="Etwas Neues bauen">+</a><span class="cap">Platz für das Nächste</span></div>';
+        else h += '<div class="obj leer" style="visibility:hidden"></div>'; }
+      h += '<i class="bd"></i></div>'; }
+    $('rin').innerHTML = h + '</div>'; $('rin')._L = L;
+    $('rin').querySelectorAll('.obj[data-i]').forEach(function (o) { var x = L[+o.dataset.i], img = o.querySelector('img');
+      quelle(x, function (src) { freistellen(src, function (f) { if (f) { img.src = f.url; } else { img.src = src; o.classList.add('foto'); o.querySelector('.sch').remove(); } }); }); });
+    tiefe();
   }
-  // leicht gewölbt: Bretter oben/unten kippen weg, wie in einem hohen Regal
-  var dx = 0;
-  function kippe() { var R = $('regal'), mid = R.scrollTop + R.clientHeight / 2; R.querySelectorAll('.brett').forEach(function (b) { var c = b.offsetTop + b.offsetHeight / 2, d = (c - mid) / R.clientHeight; b.style.transform = 'rotateX(' + (-d * 28).toFixed(2) + 'deg) translateZ(' + (-Math.abs(d) * 160).toFixed(0) + 'px) rotateY(' + dx.toFixed(2) + 'deg)'; b.style.opacity = Math.max(.25, 1 - Math.abs(d) * .9).toFixed(2); }); }
-  $('regal').addEventListener('scroll', function () { requestAnimationFrame(kippe); }, { passive: true });
-  // endlos: unten angekommen → nach oben springen (nahtlos, weil sich die Reihen wiederholen)
-  $('regal').addEventListener('scroll', function () { var R = $('regal'); if (R.scrollTop + R.clientHeight >= R.scrollHeight - 4 && R.scrollHeight > R.clientHeight * 1.6) { var L = $('rin')._L || [], br = innerWidth < 620 ? 2 : innerWidth < 900 ? 3 : 4; if (L.length) { var rowsReal = Math.ceil(L.length / br), bh = R.querySelector('.brett'); if (bh) R.scrollTop = Math.max(0, R.scrollTop - rowsReal * (bh.offsetHeight + 26)); } } }, { passive: true });
-  $('regal').addEventListener('pointermove', function (e) { var r = this.getBoundingClientRect(); dx = ((e.clientX - r.left) / r.width - .5) * 10; kippe(); });
-  $('regal').addEventListener('pointerleave', function () { dx = 0; kippe(); });
+  // Tiefe beim Scrollen: Bretter über und unter der Mitte kippen leicht weg, wie in einem hohen Regal
+  function tiefe() { var vh = innerHeight; document.querySelectorAll('#rin .brett').forEach(function (b) { var r = b.getBoundingClientRect(), d = ((r.top + r.height / 2) - vh / 2) / vh; d = Math.max(-1, Math.min(1, d));
+      b.style.transform = 'rotateX(' + (-d * 9).toFixed(2) + 'deg) translateZ(' + (-Math.abs(d) * 60).toFixed(0) + 'px)'; b.style.opacity = (1 - Math.max(0, Math.abs(d) - .55) * .9).toFixed(2); }); }
+  addEventListener('scroll', function () { requestAnimationFrame(tiefe); }, { passive: true });
   $('rfil').onclick = function (e) { var b = e.target.closest('[data-f]'); if (!b) return; fil = b.dataset.f; zeichne(); };
   addEventListener('resize', function () { clearTimeout(window.__rz); window.__rz = setTimeout(zeichne, 200); });
   // Antippen: groß ansehen, weiterbauen, aus dem Regal nehmen
