@@ -649,6 +649,7 @@ body.vase .vasev{display:block;grid-row:1/-1}
   <div class="fmsg"><h2>Nachricht an Claude</h2><p>Für Allgemeines, ohne neue Aufgabe anzulegen.</p><textarea id="fMsg" placeholder="Was soll Claude wissen oder tun?"></textarea><div class="frow"><small id="fMsgS"></small><button id="fMsgB">Senden</button></div></div>
   <div class="fsec">Offen</div><div id="fOpen"></div>
   <div class="fsec">Beantwortet</div><div id="fDone"></div>
+  <div class="fsec">Kann ich nicht – und warum</div><div id="fCant"></div>
 </div></section>
 <section class="vasev" id="vasev" aria-label="Vasen-Studio">
   <div class="vpage on" id="vpMap">
@@ -1220,7 +1221,7 @@ function countIn(fid,list){let n=list.filter(t=>taskFolder(t)===fid).length;kids
 function renderList(){
   renderFilters();
   const L=$('tlist');L.replaceChildren();
-  const list=sorted().filter(t=>!!t.archived===showArchive);
+  const list=sorted().filter(t=>!t.allgemein&&!!t.archived===showArchive);
   if(!loaded){L.append(Object.assign(document.createElement('li'),{className:'empty',textContent:'Lädt …'}));return}
   if(showArchive){if(!list.length)L.append(Object.assign(document.createElement('li'),{className:'empty',textContent:'Archiv ist leer.'}));list.forEach(t=>L.append(taskRow(t,0)));return}
   const walk=(pid,d)=>kids(pid).forEach(f=>{L.append(folderRow(f,d,countIn(f.id,list)));
@@ -2865,7 +2866,8 @@ setTimeout(paintLogos,400);
 /* --- Chat --- */
 let db=null,chatId=null,chatData=null,role='pof',myName='pof',att=null,drewOnce=false;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const tOf=i=>i.at||i.ts||0;
+const tOf=i=>i._t||i.at||i.ts||0;
+const realT=i=>i.at||i.ts||0;
 const fmtT=t=>new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
 const fmtD=t=>{const d=new Date(t),n=new Date();if(d.toDateString()===n.toDateString())return'Heute';const y=new Date(n-864e5);if(d.toDateString()===y.toDateString())return'Gestern';return d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})};
 function bubble(it){
@@ -2873,7 +2875,7 @@ function bubble(it){
   const who=it.by==='claude'?'cl':(it.by==='pof'||mine?'me':'gu');
   if(it.type==='image'&&it.asset){const d=document.createElement('div');d.className='bub img '+(it.by==='pof'?'me':'cl');
     const im=document.createElement('img');im.alt='Bild';d.append(im);window.pofBlob&&pofBlob(it.asset,im);
-    const tm=document.createElement('span');tm.className='tm';tm.textContent=fmtT(tOf(it));tm.style.color=it.by==='pof'?'rgba(255,255,255,.65)':'';d.append(tm);return d}
+    const tm=document.createElement('span');tm.className='tm';tm.textContent=realT(it)?fmtT(realT(it)):'';tm.style.color=it.by==='pof'?'rgba(255,255,255,.65)':'';d.append(tm);return d}
   if(it.type!=='note'||!(it.text||it.wollte))return null;
   const d=document.createElement('div');d.className='bub '+who+(it.kind==='frage'?' q':'');
   let h='';
@@ -2881,12 +2883,13 @@ function bubble(it){
   else if(who==='gu')h+=`<div class="who">${esc(it.name||'Gast')}</div>`;
   h+=esc(it.text||'');
   if(it.kind==='frage'&&(it.wollte||it.problem||it.brauche))h+=`<div class="ql">${[['Du wolltest',it.wollte],['Problem',it.problem],['Ich brauche',it.brauche]].filter(x=>x[1]).map(x=>`<b>${x[0]}:</b> ${esc(x[1])}`).join('<br>')}</div>`;
-  h+=`<span class="tm">${fmtT(tOf(it))}</span>`;
+  if(it.kind==='frage'&&it.answer)h+=`<div class="ql"><b>Antwort:</b> ${esc(it.answer)}</div>`;
+  h+=`<span class="tm">${realT(it)?fmtT(realT(it)):''}</span>`;
   d.innerHTML=h;return d;
 }
 function draw(){
   const w=$('chatWrap');if(!chatData){w.innerHTML='';return}
-  const items=(chatData.items||[]).filter(i=>i&&(i.type==='note'||i.type==='image')&&(i.text||i.asset||i.wollte)).slice().sort((a,b)=>tOf(a)-tOf(b));
+  let _last=0;const items=(chatData.items||[]).filter(i=>i&&(i.type==='note'||i.type==='image')&&(i.text||i.asset||i.wollte)).map((i,n)=>{const r=i.at||i.ts||0;if(r)_last=r;return Object.assign({},i,{_t:r||_last||0,_n:n})}).sort((a,b)=>(a._t-b._t)||(a._n-b._n));
   if(!items.length){w.innerHTML='<div class="chat-empty"><span class="pof-logo"></span>Noch keine Nachrichten. Schreib mir unten, was ich machen soll – Text oder Bild. Ich antworte hier.</div>';paintLogos();return}
   const atBottom=$('chatScroll').scrollHeight-$('chatScroll').scrollTop-$('chatScroll').clientHeight<120;
   w.innerHTML='';let lastDay='';
@@ -2956,6 +2959,51 @@ button,.ti,.fo,.card,.print,.chip,.bbook,.lscard{transition:background .14s ease
 /* schnelleres, weicheres Drawer/Sheet */
 @media(max-width:760px){.side{transition:transform .22s cubic-bezier(.3,.8,.3,1)}}
 </style>
+<script>
+{
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DEF=[
+["Von selbst am Laptop starten","Aus Sicherheit startest immer du eine Sitzung (App öffnen, Ordner freigeben)."],
+["Dauerhafter Fernzugriff ohne dein Zutun","Wäre ein Sicherheitsloch. Bauen wir nicht."],
+["Neue Zugangsschlüssel selbst anlegen","Der Auto-Modus sperrt das. Du musst „OK“ sagen."],
+["Passwörter, Kartendaten, Käufe, Überweisungen","Das mache ich nie selbst. Du gibst sie ein."],
+["Bücher und Scans aus dem Internet ziehen","Urheberrecht. Deine eigenen lizenzierten PDFs (z. B. DETAIL) gehen über deinen Browser."],
+["iCloud als App-Speicher","Apple bietet dafür keine offene Schnittstelle. Dateien auf dem Mac liegen in iCloud, die App nutzt Supabase."],
+["Vibration in der Web-App","Apple sperrt das für Websites. Echt geht es nur mit einer eigenen iPhone-App."],
+["Rhino direkt auf dem Handy","Rhino rechnet nur am Mac. Das Handy zeigt das Bild und steuert."],
+["Rhino oder Bambu steuern, wenn der Mac schläft","Der Mac muss wach sein und die App offen."],
+["Claude redet direkt mit fremdem Claude","Geht nur über gemeinsame Zettel auf geteilten Aufgaben."]];
+async function go(){let L=DEF;try{const db=await window.claude.use('db');const d=await db.doc('claude/cant').get();if(d.exists&&Array.isArray(d.data().list)&&d.data().list.length)L=d.data().list}catch(x){}
+ const w=document.getElementById('fCant');if(w)w.innerHTML=L.map(r=>`<div class="fempty" style="text-align:left;margin:6px 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px"><b style="color:var(--ink)">${e(r[0])}</b><br><span>${e(r[1])}</span></div>`).join('')}
+setTimeout(go,900);
+}
+</script>
+<style id="anf-css">
+.anf{margin:18px 0 26px}.anf h2{font-size:15px;font-weight:600;margin:0 0 10px;color:var(--ink)}
+.anf .fl{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.anf .fl button{background:none;border:1px solid var(--line2);color:var(--mute);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.anf .fl button.on{background:#fff;color:#000;border-color:#fff}
+.anf ul{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.anf li{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;padding:11px 14px;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink2)}
+.anf li:last-child{border-bottom:0}.anf li i{grid-row:span 2;width:9px;height:9px;border-radius:50%;margin-top:6px;background:var(--faint)}
+.anf li.fertig i{background:var(--green)}.anf li.arbeit i{background:var(--amber)}.anf li.offen i{background:var(--red)}
+.anf li small{color:var(--mute);font-size:12px}
+</style>
+<script>
+{
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let list=[],flt='offen';
+const host=document.querySelector('#statv .swrap');
+if(host){const sec=document.createElement('section');sec.className='anf';sec.innerHTML='<h2>Deine Anfragen</h2><div class="fl"></div><ul></ul>';host.insertBefore(sec,document.getElementById('live'));
+ const fl=sec.querySelector('.fl'),ul=sec.querySelector('ul');
+ const draw=()=>{const c={offen:0,arbeit:0,fertig:0};list.forEach(r=>c[r.s]++);
+  fl.innerHTML=[['offen','Offen'],['arbeit','In Arbeit'],['fertig','Erledigt'],['alle','Alle']].map(([k,l])=>`<button data-f="${k}" class="${flt===k?'on':''}">${l}${k==='alle'?' '+list.length:(c[k]!=null?' '+c[k]:'')}</button>`).join('');
+  const L=list.filter(r=>flt==='alle'||r.s===flt).slice().sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+  ul.innerHTML=L.length?L.map(r=>`<li class="${r.s}"><i></i><span>${e(r.was)}</span><small>${e(r.d)}${r.note?' · '+e(r.note):''}</small></li>`).join(''):'<li><span>Nichts in dieser Gruppe.</span></li>'};
+ fl.onclick=ev=>{const b=ev.target.closest('button');if(b){flt=b.dataset.f;draw()}};
+ (async()=>{try{const db=await window.claude.use('db');db.doc('claude/anfragen').onSnapshot(d=>{list=d.exists&&d.data().list||[];draw()})}catch(x){}})();draw()}
+}
+</script>
 <div class="wov" id="wov" aria-hidden="true"><button class="back" id="wovBack" aria-label="Zurück zur App"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><iframe id="wovF" title="Website" allow="fullscreen"></iframe></div>
 <script>
 {
@@ -3499,7 +3547,7 @@ const hhmm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+'
 function openQ(){let n=0;for(const t of T.values()){if(t.archived)continue;for(const i of t.items||[])if(i.kind==='frage'&&!(i.answer||'').trim())n++}return n}
 function renderHome(){
   const d=new Date();$('hDate').innerHTML=`<b>${d.toLocaleDateString('de-DE',{weekday:'long'})}</b>${d.toLocaleDateString('de-DE',{day:'numeric',month:'long'})}`;
-  const all=[...T.entries()].map(([id,t])=>Object.assign({id},t)).filter(t=>!t.archived);
+  const all=[...T.entries()].map(([id,t])=>Object.assign({id},t)).filter(t=>!t.archived&&!t.allgemein);
   const open=all.filter(t=>t.status!=='fertig').sort((a,b)=>(a.order??99)-(b.order??99));
   const q=openQ(),working=open.filter(t=>t.status==='arbeit').length;
   const last=(()=>{const c=T.get('allgemein');const it=(c&&c.items||[]).filter(i=>i.text).slice(-1)[0];return it?it.text.split('\n')[0]:'Schreib Claude'})();
