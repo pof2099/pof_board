@@ -1,24 +1,29 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Vorschläge</title><meta name="theme-color" content="#000000">
 <style>
-:root{color-scheme:dark;--line:#222;--line2:#2f2f2f;--ink:#ededed;--mute:#8a8a8a;--card:#101010;--ok:#3fd68a;--red:#d2462f}
-*{box-sizing:border-box}html,body{margin:0;background:#000;color:var(--ink);font:15px/1.5 "Geist",-apple-system,system-ui,sans-serif}
-.w{max-width:720px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 18px 80px}
-h1{font-size:30px;font-weight:600;margin:48px 0 4px;letter-spacing:-.02em}p.s{color:var(--mute);margin:0 0 20px}
-.fl{display:flex;gap:16px;margin:0 0 14px;font-size:13px}.fl button{background:none;border:0;color:var(--mute);font:inherit;padding:2px 0;border-bottom:1px solid transparent;cursor:pointer}.fl button.on{color:var(--ink);border-bottom-color:var(--ink)}
-.v{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px;margin:10px 0}
-.v .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-.v h3{margin:4px 0 8px;font-size:17px;font-weight:600}
-.v dl{margin:0;display:grid;grid-template-columns:90px 1fr;gap:6px 12px;font-size:14px}.v dt{color:var(--mute)}.v dd{margin:0}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.row button{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:99px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
-.row button.y{background:#fff;color:#000;border-color:#fff}
-textarea{width:100%;margin-top:10px;background:#000;color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:10px;font:inherit;font-size:14px;min-height:64px}
-.st{font-size:13px;margin-top:10px;color:var(--mute)}.st b{color:var(--ok);font-weight:500}.st b.n{color:var(--red)}
+:root{color-scheme:dark;--line:#222;--line2:#2f2f2f;--ink:#ededed;--mute:#8a8a8a;--faint:#5c5c5c;--card:#101010;--ok:#3fd68a;--red:#d2462f}
+*{box-sizing:border-box}html,body{margin:0;background:#000;color:var(--ink);font:15px/1.45 "Geist",-apple-system,system-ui,sans-serif}
+.w{max-width:640px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 80px}
+h1{font-size:30px;font-weight:600;margin:48px 0 4px;letter-spacing:-.02em}p.s{color:var(--mute);margin:0 0 20px;font-size:14px}
+.fl{display:flex;gap:6px;margin:0 0 16px;overflow-x:auto}.fl button{background:none;border:1px solid var(--line2);color:var(--mute);font:inherit;font-size:13px;padding:6px 12px;border-radius:99px;cursor:pointer;white-space:nowrap}.fl button.on{color:#000;background:#fff;border-color:#fff}
+.fl button i{font-style:normal;opacity:.6;margin-left:4px}
+.v{border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:start}
+.v .t{font-size:16px;font-weight:600;letter-spacing:-.01em;cursor:pointer}.v .k{font-size:12px;color:var(--faint);margin-left:6px;font-weight:400}
+.v .q{grid-column:1;color:var(--mute);font-size:14px}
+.v .more{grid-column:1/-1;font-size:14px;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:6px}
+.v .more b{color:var(--ink);font-weight:500;display:block;margin-top:6px}.v .more b:first-child{margin-top:0}
+.act{grid-row:1/3;grid-column:2;display:flex;gap:6px}
+.act button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);background:none;color:var(--ink);font-size:16px;cursor:pointer;display:grid;place-items:center}
+.act button.y{background:#fff;color:#000;border-color:#fff}
+.act button:hover{border-color:#666}
+textarea{grid-column:1/-1;width:100%;margin-top:8px;background:#000;color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:10px;font:inherit;font-size:14px;min-height:60px}
+.send{grid-column:1/-1;justify-self:start;background:#fff;color:#000;border:0;border-radius:99px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer}
+.st{grid-column:1/-1;font-size:13px;color:var(--mute)}.st b{color:var(--ok);font-weight:500}.st b.n{color:var(--red)}
+.re{grid-column:1/-1;font-size:13px;color:var(--mute);border-left:2px solid #333;padding-left:10px;margin-top:4px}.re i{font-style:normal;color:var(--ink)}
 .empty{color:var(--mute);text-align:center;padding:40px 0}
 </style></head><body><div class="w">
 <h1>Vorschläge <small class="ver" data-ver="vor" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
-<p class="s">Hier hinterfragt Claude die App selbst und schlägt vor, was besser werden kann. Du sagst nur: ja, nein oder wie anders. Neue Vorschläge kommen beim täglichen Check dazu.</p>
-<div class="fl" id="fl"><button data-f="neu" class="on">Offen</button><button data-f="ja">Angenommen</button><button data-f="fertig">Umgesetzt</button><button data-f="nein">Abgelehnt</button></div>
+<p class="s">Ideen von Claude. ✓ ja · ✎ anders · ✕ nein. Antippen zeigt mehr.</p>
+<div class="fl" id="fl"><button data-f="neu" class="on">Offen</button><button data-f="ja">In Arbeit</button><button data-f="fertig">Fertig</button><button data-f="nein">Nein</button></div>
 <div id="list"></div>
 </div>
 <script src="../versions.js"></script>
@@ -27,15 +32,27 @@ textarea{width:100%;margin-top:10px;background:#000;color:var(--ink);border:1px 
 document.querySelectorAll('[data-ver]').forEach(function(e){var t=window.pofVer&&pofVer(e.dataset.ver);if(t)e.textContent=t});
 var $=function(i){return document.getElementById(i)},esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var D={list:[]},db=null,f='neu',open=null;
+var more=null;
+function short(t,n){t=String(t||'');return t.length>n?t.slice(0,n-1).replace(/\s+\S*$/,'')+' …':t}
 function draw(){
-  var L=(D.list||[]).filter(function(v){var s=v.status||'neu';return f==='neu'?(s==='neu'||s==='anders'):s===f}).sort(function(a,b){return (b.prio||0)-(a.prio||0)||(b.ts||0)-(a.ts||0)});
-  $('list').innerHTML=L.length?L.map(function(v){var s=v.status||'neu';return '<div class="v" data-id="'+esc(v.id)+'"><div class="k">'+esc(v.bereich||'App')+'</div><h3>'+esc(v.titel)+'</h3><dl><dt>Was mir auffällt</dt><dd>'+esc(v.warum)+'</dd><dt>Vorschlag</dt><dd>'+esc(v.vorschlag)+'</dd></dl>'
-    +(s==='neu'||s==='anders'?'<div class="row"><button class="y" data-a="ja">Ja, mach das</button><button data-a="anders">Anders …</button><button data-a="nein">Nein</button></div>'+(open===v.id?'<textarea placeholder="Wie stattdessen? Ein Satz reicht.">'+esc(v.antwort||'')+'</textarea><div class="row"><button class="y" data-a="senden">Senden</button></div>':'')+(s==='anders'?'<div class="st">Deine Antwort: '+esc(v.antwort)+'</div>':''):'<div class="st">'+(s==='nein'?'<b class="n">Abgelehnt</b>':s==='fertig'?'<b>Umgesetzt</b>':'<b>Angenommen</b>, Claude setzt es um')+(v.antwort?' · '+esc(v.antwort):'')+'</div>')+'</div>'}).join(''):'<div class="empty">'+(f==='neu'?'Gerade keine offenen Vorschläge.':'Nichts hier.')+'</div>';
+  var cnt={neu:0,ja:0,fertig:0,nein:0};(D.list||[]).forEach(function(v){var s=v.status||'neu';if(s==='anders')s=v.claude?'ja':'neu';cnt[s]=(cnt[s]||0)+1});
+  [].forEach.call($('fl').children,function(x){var n=cnt[x.dataset.f]||0;x.innerHTML=x.textContent.replace(/\s*\d+$/,'')+(n?'<i>'+n+'</i>':'')});
+  var L=(D.list||[]).filter(function(v){var s=v.status||'neu';if(s==='anders')s=v.claude?'ja':'neu';return s===f}).sort(function(a,b){return (b.prio||0)-(a.prio||0)||(b.ts||0)-(a.ts||0)});
+  $('list').innerHTML=L.length?L.map(function(v){var s=v.status||'neu',offen=s==='neu'||(s==='anders'&&!v.claude);
+    return '<div class="v" data-id="'+esc(v.id)+'"><div class="t" data-a="mehr">'+esc(v.titel)+'<span class="k">'+esc(v.bereich||'')+'</span></div>'
+    +(offen?'<div class="act"><button class="y" data-a="ja" aria-label="Ja, mach das">✓</button><button data-a="anders" aria-label="Anders">✎</button><button data-a="nein" aria-label="Nein">✕</button></div>':'')
+    +'<div class="q">'+esc(v.kurz||short(v.vorschlag,90))+'</div>'
+    +(more===v.id?'<div class="more"><b>Warum</b>'+esc(v.warum)+'<b>Vorschlag</b>'+esc(v.vorschlag)+'</div>':'')
+    +(open===v.id?'<textarea placeholder="Wie stattdessen? Ein Satz reicht.">'+esc(v.antwort||'')+'</textarea><button class="send" data-a="senden">Senden</button>':'')
+    +(v.antwort?'<div class="re">Du: <i>'+esc(short(v.antwort,160))+'</i></div>':'')
+    +(v.claude?'<div class="re">Claude: <i>'+esc(v.claude)+'</i></div>':'')
+    +(!offen?'<div class="st">'+(s==='nein'?'<b class="n">Abgelehnt</b>':s==='fertig'?'<b>Fertig</b>':'<b>In Arbeit</b>')+'</div>':'')
+    +'</div>'}).join(''):'<div class="empty">'+(f==='neu'?'Gerade nichts offen.':'Nichts hier.')+'</div>';
 }
 $('fl').onclick=function(e){var b=e.target.closest('[data-f]');if(!b)return;f=b.dataset.f;[].forEach.call($('fl').children,function(x){x.classList.toggle('on',x===b)});draw()};
 $('list').onclick=async function(e){var b=e.target.closest('[data-a]');if(!b)return;var card=b.closest('[data-id]'),id=card.dataset.id,v=(D.list||[]).find(function(x){return x.id===id});if(!v)return;
-  var a=b.dataset.a;if(a==='anders'){open=open===id?null:id;draw();var t=card.parentNode.querySelector('[data-id="'+id+'"] textarea');t&&t.focus();return}
-  if(a==='senden'){var t=card.querySelector('textarea');v.antwort=(t&&t.value||'').trim();if(!v.antwort)return;v.status='anders';open=null}
+  var a=b.dataset.a;if(a==='mehr'){more=more===id?null:id;draw();return}if(a==='anders'){open=open===id?null:id;draw();var t=card.parentNode.querySelector('[data-id="'+id+'"] textarea');t&&t.focus();return}
+  if(a==='senden'){var t=card.querySelector('textarea');v.antwort=(t&&t.value||'').trim();if(!v.antwort)return;v.status='anders';delete v.claude;open=null}
   else{v.status=a}
   v.at=Date.now();draw();try{db&&await db.doc('claude/vorschlaege').set(D)}catch(err){}};
 draw();
