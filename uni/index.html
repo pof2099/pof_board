@@ -10,9 +10,10 @@
 .u input[type=checkbox]{accent-color:#fff;width:18px;height:18px}.sec{font-size:13px;color:var(--mute);margin:30px 0 8px;text-transform:uppercase;letter-spacing:.08em}
 .n{font-size:12px;color:var(--mute);margin-top:30px}
 </style></head><body><div class="w">
-<h1>Studium <small class="ver" data-ver="uni"></small></h1><p class="s">Master ab Wintersemester 2027/28. Wähle Fach, Land, Sprache – die Liste passt sich an.</p>
+<h1>Studium <small class="ver" data-ver="uni"></small></h1><p class="s">Master ab Wintersemester 2027/28. Wähle Fach, Land, Sprache. Darunter findest du Wettbewerbe für Architektur und Fotografie, die Claude für dich sucht.</p>
 <div class="f"><label>Fach</label><span id="fFach"></span><label>Land</label><span id="fLand"></span><label>Sprache</label><span id="fSpr"></span></div>
 <div id="list"></div>
+<div class="sec">Wettbewerbe <span id="wbst" style="text-transform:none;letter-spacing:0;color:#67635c"></span></div><div class="f" id="wbf"></div><div id="wb"></div>
 <div class="sec">Stipendien</div><div id="stip"></div>
 <p class="n">Fristen ändern sich. „geprüft“ = von der offiziellen Seite abgelesen. Alle anderen: Seite öffnen und Frist selbst bestätigen. Dein Haken „beworben“ bleibt auf diesem Gerät gespeichert.</p>
 </div><script>
@@ -52,6 +53,23 @@ function draw(){chips('Fach','fFach');chips('Land','fLand');chips('Spr','fSpr');
 document.addEventListener('click',ev=>{const b=ev.target.closest('.c');if(b){F[b.dataset.k]=b.dataset.o;draw()}});
 document.addEventListener('change',ev=>{const c=ev.target.closest('input[data-id]');if(c){done[c.dataset.id]=c.checked;try{localStorage.setItem('uniDone',JSON.stringify(done))}catch(x){}}});
 draw();
+
+/* Wettbewerbe: Claude sucht automatisch (Architektur und Fotografie) und schreibt sie in den Eintrag uni/wettbewerbe */
+let WB={ts:0,list:[]},wbF='Alle';
+function wbDraw(){
+ const fs=['Alle','Architektur','Fotografie','Bald fällig'];
+ el('wbf').innerHTML=fs.map(o=>`<button class="c ${wbF===o?'on':''}" data-wb="${o}">${o}</button>`).join('');
+ el('wbst').textContent=WB.ts?'· Stand '+new Date(WB.ts).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}):'· Claude füllt die Liste beim nächsten Check';
+ const now=Date.now();
+ let L=(WB.list||[]).filter(x=>!x.bis||x.bis>=now-864e5);
+ if(wbF==='Architektur'||wbF==='Fotografie')L=L.filter(x=>x.fach===wbF);
+ if(wbF==='Bald fällig')L=L.filter(x=>x.bis&&x.bis-now<45*864e5);
+ L.sort((a,b)=>(a.bis||9e15)-(b.bis||9e15));
+ el('wb').innerHTML=L.length?L.map(x=>{const d=x.bis?Math.ceil((x.bis-now)/864e5):null;const urg=d!==null&&d<=21?'chk':'ok';
+  return `<div class="u"><h3>${e(x.name)}</h3><div class="m">${e(x.fach)}${x.wer?' · '+e(x.wer):''}</div><div class="fr">Frist: ${e(x.frist||'siehe Seite')} ${d!==null?`<span class="${urg}">${d<=0?'heute':'noch '+d+' Tage'}</span>`:''}</div>${x.passt?`<div class="m" style="margin-top:6px">Passt zu: ${e(x.passt)}</div>`:''}<div class="row"><a href="${e(x.url||'#')}" target="_blank" rel="noopener">Seite öffnen ↗</a></div></div>`}).join(''):'<div class="u"><div class="m">Keine Einträge.</div></div>'}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-wb]');if(b){wbF=b.dataset.wb;wbDraw()}});
+wbDraw();
+(async()=>{try{const P=window.parent;if(!P||P===window||!P.claude)return;const db=await P.claude.use('db');db.doc('uni/wettbewerbe').onSnapshot(d=>{if(d.exists){WB=d.data();wbDraw()}})}catch(x){}})();
 </script><script src="../versions.js"></script><script>document.querySelectorAll("[data-ver]").forEach(function(e){e.textContent=window.pofVer?pofVer(e.dataset.ver):""});</script>
 <style>h1 .ver{font-size:11px;font-weight:400;color:#67635c;border:1px solid #2a2a2e;border-radius:20px;padding:1px 8px;margin-left:8px;vertical-align:middle;letter-spacing:.02em}</style>
 </body></html>

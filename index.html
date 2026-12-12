@@ -2727,6 +2727,7 @@ try{if(localStorage.getItem('pof_mode')==='bib')setTimeout(()=>window.setMode('b
 .pplink.on{display:block}
 .pplink code{display:block;word-break:break-all;background:#fff;border-radius:6px;padding:8px;margin:8px 0;font-size:12px}
 .pplink .row{display:flex;gap:8px;flex-wrap:wrap}
+.acc{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}.acc>b{font-size:15px}.acc .al{color:var(--mute);font-size:12.5px;margin:2px 0 8px}.ach{display:flex;flex-wrap:wrap;gap:6px}.achip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:99px;padding:5px 11px;font-size:12.5px;cursor:pointer;color:var(--mute)}.achip:has(input:checked){background:#fff;color:#000;border-color:#fff}.achip input{display:none}.alock{margin-top:10px;font-size:12px;color:var(--mute);line-height:1.45}
 .pph{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:20px 0 6px}
 .ppr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .ppr .n{flex:1;min-width:0}.ppr .n b{display:block;font-weight:600}.ppr .n span{font-size:12px;color:var(--mute)}
@@ -2745,6 +2746,7 @@ body.guest #newTask,body.guest #cPill,body.guest #archT,body.guest #delB,body.gu
   <div class="pplink" id="ppL" role="status"><span id="ppLt"></span><code id="ppLc"></code><div class="row"><button class="xbtn dark" id="ppShare" type="button">Link senden</button><button class="xbtn" id="ppCopy" type="button">Kopieren</button></div></div>
   <div class="pph">Dabei</div><div id="ppM"></div>
   <div class="pph">Offene Einladungen</div><div id="ppI"></div>
+  <div class="pph">Wer darf was</div><p class="sub" id="ppAs"></p><div id="ppA"></div>
   <div class="ppx"><button class="xbtn" id="ppClose" type="button">Fertig</button></div>
 </div></div>
 <div class="pp" id="sp" role="dialog" aria-modal="true" aria-labelledby="spT"><div class="ppb">
@@ -2764,7 +2766,18 @@ async function load(){try{const j=await api('members_list');M=j.members||[];I=j.
 function drawPeople(){
   $('ppM').innerHTML=M.length?M.map(m=>`<div class="ppr"><div class="n"><b>${esc(m.name)}</b><span>zuletzt da: ${esc(when(m.last_seen))}</span></div><button class="xbtn" data-rm="${esc(m.id)}">Entfernen</button></div>`).join(''):'<div class="ppempty">Noch niemand.</div>';
   $('ppI').innerHTML=I.length?I.map(i=>`<div class="ppr"><div class="n"><b>${esc(i.name)}</b><span>gültig bis ${esc(when(i.expires_at))}</span></div><button class="xbtn" data-rv="${esc(i.id)}">Zurückziehen</button></div>`).join(''):'<div class="ppempty">Keine.</div>'}
-async function openPeople(){$('ppL').classList.remove('on');$('pp').classList.add('on');await load();drawPeople();setTimeout(()=>$('ppN').focus(),50)}
+let AT=[],AF=[];
+const LOCKED=['Chat','Fragen','Bibliothek','Übersicht','Letzter Stand','Bildschirm','Karte','Studium','Newsletter','Maker Space','Modellbau','Roboter','Website und Shop (Verwaltung)'];
+async function loadAccess(){try{const j=await api('list',{});AT=(j.docs||[]).filter(d=>d.col==='tasks'&&!d.deleted&&d.doc_id!=='allgemein'&&d.data&&d.data.title&&!d.data.archived).map(d=>({id:d.doc_id,t:d.data.title,sh:new Set(d.data.shared||[])}))}catch(e){AT=[]}
+  try{const j=await api('rhino_list',{});AF=(j.files||[]).map(f=>({id:f.id,t:f.project+' / '+f.name+'.3dm',sh:new Set(f.shared||[])}))}catch(e){AF=[]}}
+function drawAccess(){
+  $('ppAs').textContent=M.length?'Jede Person sieht nur, was hier angehakt ist. Alles andere ist für sie gesperrt, auch auf dem Server.':'';
+  $('ppA').innerHTML=M.length?M.map(m=>{const ts=AT.filter(x=>x.sh.has(m.id)),fs=AF.filter(x=>x.sh.has(m.id));
+    const chip=(k,x)=>`<label class="achip"><input type="checkbox" data-ak="${k}" data-ai="${esc(x.id)}" data-am="${esc(m.id)}" ${x.sh.has(m.id)?'checked':''}><span>${esc(x.t)}</span></label>`;
+    return `<div class="acc"><b>${esc(m.name)}</b><div class="al">Aufgaben ${ts.length}/${AT.length} · Rhino-Dateien ${fs.length}/${AF.length}</div>
+    <div class="ach">${AT.map(x=>chip('t',x)).join('')||'<span class="ppempty">Keine Aufgaben.</span>'}${AF.map(x=>chip('f',x)).join('')}</div>
+    <div class="alock">Gesperrt für ${esc(m.name)}: ${LOCKED.join(', ')}.</div></div>`}).join(''):'<div class="ppempty">Sobald jemand dabei ist, siehst du hier genau, was die Person sehen darf.</div>'}
+async function openPeople(){$('ppL').classList.remove('on');$('pp').classList.add('on');await load();drawPeople();await loadAccess();drawAccess();setTimeout(()=>$('ppN').focus(),50)}
 window.pofPeople=openPeople;
 let link='';
 $('ppF').onsubmit=async e=>{e.preventDefault();const n=$('ppN').value.trim();if(!n)return;
@@ -2778,6 +2791,9 @@ $('pp').addEventListener('click',async e=>{if(e.target===$('pp'))$('pp').classLi
   const rm=e.target.closest('[data-rm]'),rv=e.target.closest('[data-rv]');
   if(rm){const m=M.find(x=>x.id===rm.dataset.rm);if(!confirm(`${m?m.name:'Person'} entfernen? Sie kommt dann nicht mehr rein.`))return;await api('member_remove',{id:rm.dataset.rm});await load();drawPeople()}
   if(rv){await api('invite_revoke',{id:rv.dataset.rv});await load();drawPeople()}});
+$('ppA').addEventListener('change',async e=>{const c=e.target.closest('[data-ak]');if(!c)return;const k=c.dataset.ak,id=c.dataset.ai,mid=c.dataset.am,list=k==='t'?AT:AF,x=list.find(y=>y.id===id);if(!x)return;
+  c.checked?x.sh.add(mid):x.sh.delete(mid);const shared=[...x.sh];
+  try{if(k==='t')await api('share',{path:'tasks/'+id,shared});else await api('rhino_share',{file_id:id,shared});drawAccess()}catch(err){c.checked=!c.checked;c.checked?x.sh.add(mid):x.sh.delete(mid);alert('Konnte nicht speichern.')}});
 $('ppClose').onclick=()=>$('pp').classList.remove('on');
 
 /* Teilen: Aufgabe oder Rhino-Datei */
@@ -3011,7 +3027,7 @@ setTimeout(go,900);
 .dau li:last-child{border-bottom:0}.dau li span{flex:1}
 .dau .sw{flex:none;width:38px;height:22px;border-radius:99px;background:#2a2a2a;position:relative;transition:background .15s}
 .dau .sw::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#888;transition:.15s}
-.dau li.on .sw{background:#fff}.dau li.on .sw::after{left:19px;background:#000}
+.dau .dlink{flex:none;background:none;border:1px solid var(--line2);color:var(--mute);border-radius:99px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}.dau li.on .sw{background:#fff}.dau li.on .sw::after{left:19px;background:#000}
 </style>
 <script>
 {
@@ -3022,16 +3038,22 @@ const DEF=[
 {id:'ver',t:'Versionsnummer jedes geänderten Bereichs erhöhen',on:true},
 {id:'allg',t:'Am Ende immer #7 allgemein prüfen',on:true},
 {id:'push',t:'Push aufs Handy bei Rückfrage und wenn ich fertig bin',on:true},
-{id:'frage',t:'Fragen nur im Fragen-Tab, im festen Format',on:true}];
+{id:'frage',t:'Fragen nur im Fragen-Tab, im festen Format',on:true},
+{id:'neu',t:'Neue Notizen und Bilder von dir finden (Register), nichts liegen lassen',on:true},
+{id:'bilder',t:'Deine Bilder ansehen: Mac-Ordner Board_Bilder und Screenshots',on:true},
+{id:'rhino9',t:'Rhino immer in Version 9, nie nebenbei speichern',on:true},
+{id:'news',t:'Newsletter und Wettbewerbe aktualisieren',on:true},
+{id:'desk',t:'Schreibtisch sortieren',on:true,link:'desk'}];
 let list=DEF.map(x=>({...x})),db=null;
+const merge=L=>{const have=new Set(L.map(x=>x.id));const out=L.map(x=>{const d=DEF.find(y=>y.id===x.id);return d&&d.link?{...x,link:d.link}:x});DEF.forEach(d=>{if(!have.has(d.id))out.push({...d})});return out};
 const host=document.querySelector('#statv .swrap');
 if(host){const sec=document.createElement('section');sec.className='dau';sec.innerHTML='<h2>Dauer-Aufgaben</h2><p>Das macht Claude jedes Mal, wenn er aufs Board kommt. Schalte aus, was nicht sein soll.</p><ul></ul>';
  const a=host.querySelector('.anf');host.insertBefore(sec,a||document.getElementById('live'));
  const ul=sec.querySelector('ul');
- const draw=()=>{ul.innerHTML=list.map(r=>`<li data-id="${e(r.id)}" class="${r.on?'on':''}" role="switch" aria-checked="${!!r.on}"><span>${e(r.t)}</span><i class="sw"></i></li>`).join('')};
- ul.onclick=async ev=>{const li=ev.target.closest('li');if(!li)return;const r=list.find(x=>x.id===li.dataset.id);if(!r)return;r.on=!r.on;draw();try{window.pofNative&&window.pofNative.haptic('light')}catch(x){}
+ const draw=()=>{ul.innerHTML=list.map(r=>`<li data-id="${e(r.id)}" class="${r.on?'on':''}" role="switch" aria-checked="${!!r.on}"><span>${e(r.t)}</span>${r.link?'<button class="dlink" data-go="'+e(r.link)+'" type="button">Einstellungen</button>':''}<i class="sw"></i></li>`).join('')};
+ ul.onclick=async ev=>{const gb=ev.target.closest('[data-go]');if(gb){ev.stopPropagation();window.pofHome&&window.pofHome.go(gb.dataset.go);return}const li=ev.target.closest('li');if(!li)return;const r=list.find(x=>x.id===li.dataset.id);if(!r)return;r.on=!r.on;draw();try{window.pofNative&&window.pofNative.haptic('light')}catch(x){}
   try{db=db||await window.claude.use('db');await db.doc('claude/dauer').set({list,ts:Date.now()})}catch(x){}};
- (async()=>{try{db=await window.claude.use('db');db.doc('claude/dauer').onSnapshot(d=>{const L=d.exists&&d.data().list;if(Array.isArray(L)&&L.length)list=L;draw()})}catch(x){}})();draw()}
+ (async()=>{try{db=await window.claude.use('db');db.doc('claude/dauer').onSnapshot(d=>{const L=d.exists&&d.data().list;if(Array.isArray(L)&&L.length)list=merge(L);else list=DEF.map(x=>({...x}));draw()})}catch(x){}})();draw()}
 }
 </script>
 <style id="anf-css">
@@ -3573,6 +3595,7 @@ const P={
  web:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.7 2.6 2.7 14.4 0 17M12 3.5c-2.7 2.6-2.7 14.4 0 17"/>',
  shop:'<path d="M5.5 8h13l-1 12h-11z"/><path d="M9 8V6.8a3 3 0 0 1 6 0V8"/>',
  screen:'<rect x="3" y="4.5" width="18" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 17v3.5"/><circle cx="12" cy="10.7" r="2.2"/>',
+ news:'<path d="M5 4.5h11a1.5 1.5 0 0 1 1.5 1.5v13H7a2 2 0 0 1-2-2z"/><path d="M17.5 8.5H20v9a2 2 0 0 1-2 2"/><path d="M8.5 8.5h6M8.5 12h6M8.5 15.5h3.5"/>',
  modellbau:'<path d="M3.5 17.5l8.5-4.2 8.5 4.2-8.5 4.2z"/><path d="M3.5 13.8L12 9.6l8.5 4.2M3.5 10.1L12 5.9l8.5 4.2"/>',
  karte:'<path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0113 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/>',
  robot:'<circle cx="12" cy="5" r="1.6"/><path d="M12 6.6V10M12 10l-5.5 4.5M12 10l5 3 0 6M6.5 14.5L6 20M4 20h4M15 19h4"/>',
@@ -3588,7 +3611,7 @@ const P={
 const ico=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
 /* ---- Bereiche: Name, Icon, wie aktivieren ---- */
 const AREAS={auf:['Aufgaben','auf','mAuf'],chat:['Chat','chat','mChat'],frag:['Fragen','frag','mFrag'],bib:['Bibliothek','bib','mBib'],stat:['Übersicht','stat','mStat'],
- rh:['Rhino','rh','mRh'],ls:['Letzter Stand','ls','mLs'],desk:['Sortierer','desk','mDesk'],vase:['Vasen','vase','mVase'],maker:['Maker Space','maker'],uni:['Studium','uni'],robot:['Roboter','robot'],karte:['Karte','karte'],screen:['Bildschirm','screen'],modellbau:['Modellbau','modellbau'],web:['Website','web'],shop:['Shop','shop'],people:['Leute','people'],out:['Abmelden','out']};
+ rh:['Rhino','rh','mRh'],ls:['Letzter Stand','ls','mLs'],desk:['Sortierer','desk','mDesk'],vase:['Vasen','vase','mVase'],maker:['Maker Space','maker'],uni:['Studium','uni'],robot:['Roboter','robot'],karte:['Karte','karte'],screen:['Bildschirm','screen'],modellbau:['Modellbau','modellbau'],news:['Newsletter','news'],web:['Website','web'],shop:['Shop','shop'],people:['Leute','people'],out:['Abmelden','out']};
 const MODES=['chat','bib','rh','ls','frag','stat','desk','vase'];
 function curMode(){if(B.classList.contains('is-home'))return 'home';for(const m of MODES)if(B.classList.contains(m))return m;return 'auf'}
 /* Haptik: in der iPhone-App (pofNative) echte Taptic Engine */
@@ -3605,6 +3628,7 @@ function go(k){
   if(k==='karte'){window.pofOpenWeb&&window.pofOpenWeb('karte/');return}
   if(k==='screen'){window.pofOpenWeb&&window.pofOpenWeb('desktop/');return}
   if(k==='modellbau'){window.pofOpenWeb&&window.pofOpenWeb('modellbau/');return}
+  if(k==='news'){window.pofOpenWeb&&window.pofOpenWeb('news/');return}
   if(k==='people'){const b=$('mPeople')||$('peopleM');b&&b.click();return}
   if(k==='out'){$('logoutB').click();return}
   B.classList.remove('is-home','drawer');
@@ -3616,7 +3640,7 @@ function go(k){
 window.pofHome={go};
 /* ---- Icon-Leiste (Rechner) ---- */
 const rail=$('rail');
-const RAIL=['auf','chat','frag','bib','stat','rh','ls','desk','vase','maker','uni','karte','screen','modellbau','robot','|','web','shop','~','people','out'];
+const RAIL=['auf','chat','frag','bib','stat','rh','ls','maker','uni','news','karte','screen','modellbau','robot','|','web','shop','~','people','out'];
 rail.innerHTML='<button class="rlogo pof-logo" data-k="home" title="Start">pof</button>'+RAIL.map(k=>k==='|'?'<span class="rsep"></span>':k==='~'?'<span class="rgrow"></span>':
   `<button class="ri" data-k="${k}" title="${AREAS[k][0]}${window.pofVer&&pofVer(k)?' · '+pofVer(k):''}" ${['auf','chat','rh','out'].includes(k)?'':'data-g="no"'}>${ico(AREAS[k][1])}<span>${AREAS[k][0]}</span>${k==='frag'?'<b class="bdg" hidden></b>':''}</button>`).join('');
 rail.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)go(b.dataset.k)});
@@ -3632,7 +3656,7 @@ $('navR').onclick=()=>{const m=curMode();
   if(m==='desk'||m==='vase'){B.classList.toggle('drawer');return}};
 /* ---- Startseite ---- */
 const MAIN=[['auf','Aufgaben'],['frag','Fragen'],['chat','Chat'],['new','Neue Aufgabe']];
-const GRID=['bib','stat','rh','ls','desk','vase','maker','uni','karte','screen','modellbau','robot','web','shop'];
+const GRID=['bib','stat','rh','ls','maker','uni','news','karte','screen','modellbau','robot','web','shop'];
 $('hGrid').innerHTML=GRID.map(k=>`<button class="hg" data-k="${k}" ${k!=='rh'?'data-g="no"':''}><span class="tile">${ico(AREAS[k][1])}</span><span>${AREAS[k][0]}</span><em class="ver">${window.pofVer?pofVer(k):''}</em></button>`).join('');
 $('home').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){go(b.dataset.k);return}
   const r=e.target.closest('[data-task]');if(r){tap('light');B.classList.remove('is-home');if(window.pofOpenTask&&window.pofOpenTask(r.dataset.task)){if(mob())B.classList.remove('listv')}sync()}});
@@ -3766,6 +3790,48 @@ B.classList.add('is-home');renderHome();sync();
  const prev=window.setMode;
  window.setMode=function(m){prev&&prev(m);clearInterval(rlT);if(m==='rh'){rlTick();rlT=setInterval(rlTick,2500)}};
 })();
+</script>
+
+<script>
+/* Bild-Spiegel: in der Mac-App liegen alle Bilder, die du aufs Board legst, auch als Datei im Ordner Claude/Board_Bilder.
+   So kann Claude sie ansehen, ohne dass der private Speicher geöffnet wird. */
+{
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const two=n=>String(n).padStart(2,'0');
+const b64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+let busy=false;
+async function spiegel(){
+  if(busy)return;busy=true;
+  try{
+    if(localStorage.getItem('pof_spiegel_off')==='1')return;
+    if(!window.pofWho||window.pofWho().role!=='pof'||!window.pofApi)return;
+    const dk=await window.claude.use('desktop');if(!dk||!dk.fs)return;
+    let st='';try{st=await dk.permissions.state('full-access')}catch(e){return}
+    if(st!=='granted')return;
+    const home=await dk.os.homedir(),base=home+'/Desktop/Claude/Board_Bilder';
+    if(!(await dk.fs.exists(base)))return;
+    const j=await window.pofApi('list',{});const imgs=[];
+    for(const d of (j.docs||[])){if(d.col!=='tasks'||d.deleted||!d.data)continue;
+      for(const it of (d.data.items||[])){if(it.type!=='image'||!it.asset||(it.by&&it.by!=='pof'))continue;
+        const t=new Date(it.at||0);const stamp=t.getFullYear()%100+''+two(t.getMonth()+1)+two(t.getDate())+'-'+two(t.getHours())+two(t.getMinutes());
+        imgs.push({f:`${d.doc_id==='allgemein'?'7':(d.data.num||d.doc_id)}_${stamp}_${it.id}.jpg`,asset:it.asset})}}
+    let n=0;
+    for(const im of imgs){
+      if(n>=25)break;const path=base+'/'+im.f;
+      try{if(await dk.fs.exists(path))continue}catch(e){continue}
+      const sg=await window.pofApi('sign',{ids:[im.asset]});const url=sg.urls&&sg.urls[im.asset];if(!url)continue;
+      const r=await fetch(url);if(!r.ok)continue;const bm=await createImageBitmap(await r.blob());
+      const sc=Math.min(1,1800/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);
+      c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+      const blob=await new Promise(res=>c.toBlob(res,'image/jpeg',.85));if(!blob)continue;const buf=await blob.arrayBuffer();
+      await dk.fs.writeFile(path,b64(buf),'base64');n++;
+      if(n===1){try{const stt=await dk.fs.stat(path);const sz=stt&&(stt.size??stt.bytes);if(sz&&Math.abs(sz-buf.byteLength)>64){localStorage.setItem('pof_spiegel_off','1');return}}catch(e){}}
+      await sleep(300)}
+  }catch(e){}finally{busy=false}
+}
+window.pofSpiegel=spiegel;
+setTimeout(spiegel,25000);setInterval(spiegel,10*60*1000);
+}
 </script>
 </body>
 </html>
