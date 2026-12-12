@@ -795,7 +795,7 @@ body.rh .rhv,body.ls .lsv{display:block;grid-row:1/-1}
   <h1>Rhino</h1>
   <div class="rlive" id="rlive">
     <div class="rlhead"><span class="rltitle">Live-Ansicht</span><span class="rldot" id="rlDot"></span><span class="rlstat" id="rlStat">verbinde…</span></div>
-    <div class="rlframe" id="rlFrame"><img id="rlImg" alt="Rhino-Ansicht" hidden><div class="rlempty" id="rlEmpty">Noch kein Bild. Sobald Rhino auf dem Mac läuft, erscheint hier die Ansicht.</div></div>
+    <div class="rlframe" id="rlFrame"><img id="rlImg" alt="Rhino-Ansicht" hidden><div class="rlempty" id="rlEmpty">Noch kein Bild. Sobald Rhino auf dem Mac läuft, erscheint hier die Ansicht.</div><div class="rltip" id="rlTip">Mit dem Finger ziehen = drehen · zwei Finger = zoomen</div></div>
     <div class="rlpad">
       <button class="rlb" data-c="orbit:-18,0" title="links drehen">◄</button>
       <button class="rlb" data-c="orbit:0,12" title="hoch">▲</button>
@@ -3547,9 +3547,12 @@ B.classList.add('is-home');renderHome();sync();
 .rldot{width:8px;height:8px;border-radius:50%;background:#8a857c;transition:background .2s}
 .rldot.on{background:#3f9a5b;box-shadow:0 0 0 3px rgba(63,154,91,.2)}
 .rlstat{color:var(--mute);font-size:13px}
-.rlframe{position:relative;aspect-ratio:16/10;background:#0b0b0b;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:grid;place-items:center}
+.rlframe{position:relative;aspect-ratio:16/10;background:#0b0b0b;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:grid;place-items:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.rlframe:active{cursor:grabbing}
+.rlframe img{pointer-events:none}
 .rlframe img{width:100%;height:100%;object-fit:contain;display:block}
 .rlempty{color:var(--faint);font-size:13px;text-align:center;padding:20px}
+.rltip{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:4px 10px;border-radius:20px;pointer-events:none;opacity:.85}
 .rlpad{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
 .rlb{min-width:44px;height:40px;border:1px solid var(--line);background:var(--card,#1a1a1a);color:var(--ink);border-radius:10px;font-size:16px;cursor:pointer}
 .rlb.wide{min-width:64px;font-size:14px}
@@ -3594,6 +3597,16 @@ B.classList.add('is-home');renderHome();sync();
    }catch(e){if(hint)hint.textContent='ging nicht: '+(e.message||e)}}
  document.addEventListener('click',e=>{const b=e.target.closest('#rlive [data-c]');if(b){e.preventDefault();sendCmd(b.dataset.c)}});
  document.addEventListener('submit',e=>{if(e.target&&e.target.id==='rlCmdF'){e.preventDefault();const v=$('rlCmd').value.trim();if(v){sendCmd('cmd:'+v);$('rlCmd').value=''}}});
+ /* Mit dem Finger/Maus auf dem Bild drehen; zwei Finger oder Mausrad = zoomen */
+ const ptrs=new Map(); let lastSend=0, pinchD=0, accX=0, accY=0;
+ const inFrame=t=>{const f=$('rlFrame');return f&&f.contains(t)&&!t.closest('#rlive [data-c]')&&!t.closest('#rlCmdF')};
+ function pDown(e){ if(!inFrame(e.target))return; ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(ptrs.size===2){const p=[...ptrs.values()];pinchD=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)} accX=accY=0; try{$('rlFrame').setPointerCapture(e.pointerId)}catch(_){ } e.preventDefault(); }
+ function pMove(e){ if(!ptrs.has(e.pointerId))return; const prev=ptrs.get(e.pointerId); const dx=e.clientX-prev.x, dy=e.clientY-prev.y; ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY}); const now=Date.now();
+   if(ptrs.size>=2){ const p=[...ptrs.values()]; const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y); if(pinchD&&Math.abs(d-pinchD)>14 && now-lastSend>220){ sendCmd('zoom:'+(d>pinchD?1.18:0.85)); pinchD=d; lastSend=now; } return; }
+   accX+=dx; accY+=dy; if(now-lastSend>200 && (Math.abs(accX)+Math.abs(accY))>5){ sendCmd('orbit:'+Math.round(accX*0.5)+','+Math.round(-accY*0.5)); accX=accY=0; lastSend=now; } }
+ function pUp(e){ if(!ptrs.has(e.pointerId))return; ptrs.delete(e.pointerId); if(ptrs.size<2)pinchD=0; if(ptrs.size===0 && (Math.abs(accX)+Math.abs(accY))>3){ sendCmd('orbit:'+Math.round(accX*0.5)+','+Math.round(-accY*0.5)); } accX=accY=0; }
+ document.addEventListener('pointerdown',pDown,{passive:false}); document.addEventListener('pointermove',pMove,{passive:false}); document.addEventListener('pointerup',pUp); document.addEventListener('pointercancel',pUp);
+ document.addEventListener('wheel',e=>{ if(!inFrame(e.target))return; e.preventDefault(); const now=Date.now(); if(now-lastSend>160){ sendCmd('zoom:'+(e.deltaY<0?1.15:0.87)); lastSend=now; } },{passive:false});
  const prev=window.setMode;
  window.setMode=function(m){prev&&prev(m);clearInterval(rlT);if(m==='rh'){rlTick();rlT=setInterval(rlTick,2500)}};
 })();
