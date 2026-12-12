@@ -68,3 +68,6 @@ Nur echte, gefundene Einträge und Links eintragen. Dauer-Aufgabe "Newsletter" j
 
 ## Boards aufräumen (Dauer-Aufgabe "tidy", bei jedem Board-Check)
 Links "Deine Einträge" (pof), nach Zeit in Reihen. Rechts "Antworten von Claude": offene Fragen oben, dann Ergebnisse, neueste zuerst. Zeichnungen, Pfeile und Formen bleiben mit der Notiz oder dem Bild zusammen, das sie berühren (bis 40 px), lose Zeichnungen hängen an der nächsten Gruppe (bis 250 px). Neue Claude-Notizen nie auf 0,0 legen, sondern unten in die Claude-Spalte. Vorher Sicherung in `backup/boards-<Zeit>`. Skript: tools/boards_aufraeumen.py.
+
+## Ausschneiden (Logos, Zeichnungen, Bilder)
+Nie knapp am Rahmen schneiden: erst prüfen, ob Striche am Rand des Ausschnitts enden. Wenn ja, Ausschnitt erweitern, bis die ganze Zeichnung drin ist, und Rand lassen. (Fehler 12.12.: beim Handschrift-Logo war das p unten abgeschnitten und sah aus wie "Dof".)
