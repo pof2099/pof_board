@@ -43,7 +43,7 @@ body.mn:not(.po) .menu{opacity:1;visibility:visible}
 .bd{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .bd.drag{cursor:grabbing}
 .tl{position:absolute;left:0;top:0;display:block;overflow:hidden;background:#0d0d0d;will-change:transform,opacity;transform-origin:50% 50%}
-.tl img{width:100%;height:100%;object-fit:cover;transform:scale(1.05);opacity:0;transition:opacity .5s;-webkit-user-drag:none;pointer-events:none}
+.tl img{width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .5s;-webkit-user-drag:none;pointer-events:none}
 .tl img.in{opacity:1}
 .tl.cut{background:none;overflow:visible}.tl.cut img{object-fit:contain;transform:none;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))}
 .cap{position:fixed;z-index:15;left:0;right:0;bottom:calc(var(--pad) + env(safe-area-inset-bottom));text-align:center;color:#bbb;font-size:13px;font-weight:300;letter-spacing:.02em;line-height:1.2;pointer-events:none;transition:opacity .25s;padding:0 40px;text-shadow:0 0 10px #000,0 0 3px #000}
@@ -62,7 +62,7 @@ body.va .arch{display:block}
 .ar{display:grid;grid-template-columns:74px minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;width:100%;text-align:left;padding:8px 0;border-bottom:1px solid var(--line)}
 .ar:hover .t{text-decoration:underline;text-underline-offset:3px}
 .ar .th{width:74px;height:50px;background:#111;overflow:hidden}
-.ar .th img{width:100%;height:100%;object-fit:cover}.ar .th.cut{background:none}.ar .th.cut img{object-fit:contain}
+.ar .th img{width:100%;height:100%;object-fit:contain}.ar .th.cut{background:none}.ar .th.cut img{object-fit:contain}
 .ar .m,.ar .k,.ar .n{color:var(--mute)}.ar .n{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:700px){.ay{grid-template-columns:1fr;gap:6px}.ar{grid-template-columns:64px minmax(0,1fr);gap:12px}.ar .th{width:64px;height:44px}.ar .m,.ar .k{display:none}.ar .t small{display:block;color:var(--mute)}}
 @media(min-width:701px){.ar .t small{display:none}}

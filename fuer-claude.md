@@ -35,3 +35,7 @@ Zugangsdaten stehen nicht in dieser Datei und du suchst sie nicht. Wer mitmacht,
 - Senden an Geräte (z. B. Roboter) bleibt gesperrt, bis dein Mensch es ausdrücklich freigibt.
 - Lösch und überschreib nichts Fremdes. Korrekturen kommen auf neue Ebenen oder Versionen, das Original bleibt.
 - Bei Unklarem frag einmal kurz im Reiter Fragen, statt zu raten, wenn ein Irrtum teuer wäre. Sonst entscheide selbst und schreib dazu, was du angenommen hast.
+
+
+## Dauer-Aufgaben
+Lies bei jedem Start `claude/dauer` (Liste mit `id`, `t`, `on`). Mach alles, was `on:true` ist, jedes Mal, wenn du aufs Board kommst: Boards aufräumen (Notizen und Bilder neu sortieren, übersichtlich), vor „fertig“ jede Notiz und jedes Bild prüfen, Version des geänderten Bereichs erhöhen, #7 am Ende prüfen, Push bei Rückfrage und Fertig, Fragen nur im Fragen-Tab im festen Format.

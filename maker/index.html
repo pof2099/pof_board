@@ -73,7 +73,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
 <script>
 (function(){
   document.querySelectorAll('[data-ver]').forEach(function(e){var t=window.pofVer&&pofVer(e.dataset.ver);if(t)e.textContent=t});
-  document.getElementById('goVase').onclick=function(){try{parent.postMessage({pofGo:'vase'},'*')}catch(e){}if(parent===window)location.href='../#vase'};
+  document.getElementById('goVase').onclick=function(){try{parent.postMessage({pofGo:'vase',from:'maker'},'*')}catch(e){}if(parent===window)location.href='../#vase'};
   var fz=document.getElementById('fzPics');var imgs=['fz-rippe','fz-kapsel','fz-schuppe'];
   var ok=0;fz.innerHTML='';imgs.forEach(function(n){var i=new Image();i.alt='';i.src='img/'+n+'.jpg';i.onload=function(){ok++};i.onerror=function(){i.remove();if(!fz.children.length)fz.innerHTML='<div class="ph">Feuerzeug-Hüllen</div>'};fz.appendChild(i)});
   document.getElementById('sGo').onclick=async function(){var v=document.getElementById('sIn').value.trim(),m=document.getElementById('sMsg');if(!v)return;
