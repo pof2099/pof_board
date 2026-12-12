@@ -185,10 +185,17 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
   });
 })();
 </script>
+<style id="pofmark-css">
+.pofmark{height:1em;width:auto;display:inline-block;vertical-align:-.26em;overflow:visible}
+.lw.pof-logo .pofmark{height:1.15em}
+.lmark{display:none!important}
+.chat-empty .pof-logo .pofmark{height:1em}
+.logo .lw.pof-logo{margin-top:0}
+</style>
 </head>
 <body>
 <div class="login" id="login" hidden><form id="loginForm" autocomplete="on">
-<h1 id="loginH">pof</h1><p id="loginP">pof: nur das App-Passwort. Eingeladen? Dann deinen Namen und dein Passwort.</p>
+<h1 id="loginH" class="pof-logo">pof</h1><p id="loginP">pof: nur das App-Passwort. Eingeladen? Dann deinen Namen und dein Passwort.</p>
 <input id="loginPw" type="password" name="password" autocomplete="current-password" placeholder="Passwort" aria-label="Passwort" required>
 <input id="loginName" type="text" name="username" autocomplete="username" placeholder="Name (nur wenn du eingeladen wurdest)" aria-label="Dein Name">
 <button type="submit">Öffnen</button><div class="msg" id="loginMsg" role="status"></div></form></div>
@@ -2827,12 +2834,8 @@ body.chat .chatv{display:flex}
 const $=id=>document.getElementById(id);
 const api=(op,b)=>window.pofApi(op,b||{});
 /* --- handgeschriebenes pof-Logo: jedes Mal ein anderer Schriftzug --- */
-const HANDS=[["'Caveat',cursive",700,'-3deg',1],["'Caveat',cursive",600,'-6deg',1.02],["'Kalam',cursive",700,'-1deg',.92],["'Reenie Beanie',cursive",400,'-4deg',1.28],["'Kalam',cursive",700,'-5deg',.9]];
-function paintLogos(){
-  const imgs=window.POF_LOGOS;  // später: echte Handschrift aus deinen PDFs
-  document.querySelectorAll('.pof-logo,[data-logo]').forEach(el=>{
-    if(imgs&&imgs.length){const u=imgs[Math.floor(Math.random()*imgs.length)];el.innerHTML=`<img src="${u}" alt="pof" style="height:1em;display:block">`;return}
-    el.textContent='pof'}); }
+const POF_SVG=`<svg class="pofmark" viewBox="0 0 325 434" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="pof"><path d="M189,40c.66,.66,1.32,1.32,2,2c-.08,4.09-.25,6.25-3.19,9.19c-1.86,1.2-3.76,2.34-5.68,3.44c-4.5,3.41-7.12,7.64-10.13,12.37c-.61,.93-1.23,1.87-1.86,2.83c-4.03,6.44-6.42,12.57-8.22,19.94C161,93,161,93,159.39,95.79c-3.61,8.34-.75,17.66,1.24,26.15c.23,1.1,.47,2.2,.71,3.34c1.56,6.78,3.81,12.31,7.31,18.31c1.64,2.92,2.62,5.81,3.48,9.04c1.52,5.37,3.43,10.35,5.87,15.37c2.76,.96,4.15,1.34,7,1c3.73-2.19,6.8-5.12,10-8c1.79-1.56,3.6-3.11,5.4-4.66c1.21-1.04,2.41-2.08,3.6-3.13c3.51-3.05,7.12-5.63,11-8.21c2.24-1.79,4.4-3.67,6.56-5.56c1.24-1.07,2.47-2.14,3.7-3.2c.62-.54,1.24-1.08,1.88-1.63c7.44-6.44,14.87-12.86,22.86-18.61c5.49-3.95,10.94-7.91,16.19-12.19c11.02-8.85,11.02-8.85,15.69-8.75C284,96,284,96,286,98c0,4.09-.66,5.64-3.5,8.63c-3.12,2.35-6.48,3.72-10.07,5.21c-6.6,3.15-12.25,7.91-17.69,12.72c-1.82,1.5-3.69,2.74-5.68,4c-6.79,4.41-12.91,9.72-19.14,14.86c-1.71,1.41-3.43,2.81-5.15,4.21c-3.85,3.13-7.68,6.27-11.39,9.56c-4.77,4.11-10.09,7.47-15.52,10.65c-9.3,5.67-9.3,5.67-11.11,10.79c-.47,2.28-.47,2.28-.75,4.37c-.23,1.03-.45,2.06-.69,3.13c.97,4.06,3.46,5.34,6.66,7.88c2.9,2.84,3.88,5.87,5.17,9.66C198,206,198,206,200,208.81c2.59,4.13,3.65,8.35,5,13.01c1.05,3.34,2.41,6.22,4.07,9.29c1.03,2.09,1.69,4.16,2.37,6.39c1.02,3.29,2.32,5.84,4.25,8.69c2.25,3.4,2.99,5.66,2.31,9.81c-.66,.99-1.32,1.98-2,3c-2.63,.44-2.63,.44-6,0c-6.12-4.4-7.49-11.01-9-18c-1.44-6.35-2.82-12.15-5.97-17.87c-1.28-2.64-2.1-5.33-2.97-8.13c-1.45-4.56-3.22-8.09-5.92-12c-1.33-2.33-1.88-4.52-2.51-7.12c-1.46-5.45-4.22-7.66-8.63-10.88c-2.3-1.81-2.93-2.56-3.41-5.49c-.03-.93-.06-1.86-.09-2.82c-.44-6.36-2.02-10.17-6.44-14.75c-3.62-4.02-4.69-8.49-6.01-13.66c-1-3.14-2.41-5.6-4.09-8.41c-1.7-3.3-2.35-6.82-3.08-10.43c-.32-1.46-.63-2.92-.95-4.38c-.15-.7-.3-1.39-.46-2.11c-.47-1.95-.47-1.95-1.56-5.07c-3.29-10.44-.13-20.86,3.09-30.88c.49-1.96,.97-3.91,1.44-5.87c1.16-4.33,2.86-7.62,5.38-11.31C160,68,160,68,161.44,64.56C166.18,53.74,175.76,38.47,189,40Z" fill="currentColor"/><path d="M144,208c3.25,1.94,3.25,1.94,6,4c3.38,1.13,6.06,1.07,9.63,1.13c8.79,.56,12.84,4.15,18.68,10.31c7.63,11.57,9.89,27.1,7.26,40.79c-2.58,7.97-8.45,16.35-15.57,20.77c-4.39,1.71-7.6,1.56-11.96-.2c-8.36-4.52-15.64-10.34-19.1-19.42c-1.14-4.12-.91-7.25,.06-11.38c1.32,0,2.64,0,4,0c1.39,2.23,2.75,4.42,3.81,6.83c2.56,5.78,6.02,10.44,11.19,14.17c4.41,.74,7.25,.35,11-2c1.89-2.28,1.89-2.28,3.69-4.94c.6-.87,1.2-1.75,1.82-2.65c2.96-4.79,2.71-9.15,2.74-14.6c.02-.82,.04-1.65,.06-2.5c.06-8.83-2.1-14.66-8.18-21.18c-.85-.93-1.69-1.86-2.56-2.81c-3.58-3.23-6.33-4.16-11.07-4.76c-4.58,.58-5.61,1.88-8.5,5.44c-.51,.59-1.01,1.19-1.54,1.8c-3.85,4.73-5.91,9.31-7.46,15.2c-1.32,0-2.64,0-4,0c-2.71-5.41-.66-12.24,.76-17.8C135,222,135,222,133,219c-3.33,.33-6.67,.67-10,1c.33-1.32,.66-2.64,1-4c.63-.11,.63-.11,3.81-.69c3.31-.8,3.96-1,6.07-3.87c.37-.81,.74-1.61,1.12-2.44c3.11-1.55,5.56-1.29,9-1Z" fill="currentColor"/><path d="M119,220c.99,.33,1.98,.66,3,1c-2.67,4.7-2.67,4.7-4.55,6.39c-2.66,2.95-2.57,6.77-2.45,10.61c1.22,2.75,2.54,4.51,4.57,6.7c1.95,3.14,1.91,5.69,2.06,9.36c.29,6.7,.29,6.7,1.37,9.94c.15,2.91,.23,5.78,.25,8.69c.02,.78,.04,1.55,.06,2.35c.06,8.56-3.15,15.08-7.18,22.46c-.36,.66-.72,1.31-1.08,1.99c-1.01,1.84-2.03,3.68-3.05,5.51c-.43,.78-.87,1.56-1.32,2.36c-2.99,5.04-6.71,9.45-10.46,13.95c-9.57,11.59-9.57,11.59-9.51,18.28c.46,3.8,1.9,7.16,3.27,10.71c2.7,7.16,3.47,14.64,4.32,22.2c.35,2.99,.75,5.64,1.7,8.5c.07,2.06,.08,4.13,.06,6.19c-.01,1.08-.02,2.17-.02,3.29c-.02,.83-.03,1.66-.04,2.52c-3,2-3,2-5.5,1.88c-3.24-1.14-3.87-1.84-5.5-4.88c-.47-3.28-.51-6.56-.56-9.87c-.07-1.92-.14-3.84-.21-5.75c-.04-.93-.07-1.86-.11-2.82c-.4-8.41-2.07-16.45-4.05-24.61C81.74,337.27,79.68,328,81,318c.33-.49,.33-.49,2-3c.3,.02,.3,.02,1.79,.11c8.5,.29,8.5,.29,12.21-3.11c1.58-2.56,2.78-5.25,4-8c.66-1.34,1.33-2.67,2-4c.33-.66,.66-1.32,1-2c.66-1.33,1.33-2.65,2-3.96c1.02-2.01,2.01-4.02,3-6.04c.33-.68,.66-1.35,1-2.05c3.84-8.21,8.15-17.73,7-26.95c-.64-1.68-1.31-3.34-2-5c-.76-3.32-1.39-6.65-2-10c-4.18-2.42-7.15-1.99-11.62-.81C89.78,247.14,78.16,256.38,72,267c-1.71,4.65-.17,8.07,1.63,12.44c.55,1.42,1.11,2.85,1.67,4.27c.56,1.43,1.13,2.86,1.7,4.29c6.01,15.29,6.01,15.29,5,22c-1.5,2-1.5,2-3,3c-3.43-2.6-4.32-4.83-5.25-8.87c-1.36-5.13-3.42-6.87-7.75-9.71c-4.4-3.12-6.58-6.91-8-12.04c0-3.9,.62-5.34,3-8.38c.72-.66,1.44-1.32,2.19-2c1.81-2,1.81-2,2.25-4.56C65,265,65,265,63.94,263.19c-3.2-1.96-5.25-1.73-8.94-1.19c-2.17,1.42-4.08,2.96-6.01,4.69c-2.52,1.66-4.02,1.7-6.99,1.31c-.66-.66-1.32-1.32-2-2c.06-2.94,.06-2.94,1-6c3.83-2.91,7.37-3.59,12.06-4.31C62.69,254,70.38,250.12,78,244c1.96-1.09,1.96-1.09,3.81-1.94c6.13-2.95,11.62-6.64,17.13-10.62c3.86-2.75,7.64-4.75,12.02-6.53c2.01-.89,3.64-1.94,5.42-3.22c.86-.56,1.73-1.12,2.62-1.69Z" fill="currentColor"/></svg>`;
+function paintLogos(){ document.querySelectorAll('.pof-logo,[data-logo]').forEach(el=>{ if(el.dataset.pofDone)return; el.dataset.pofDone='1'; el.textContent=''; el.innerHTML=POF_SVG; }); }
 window.pofPaintLogos=paintLogos;
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(paintLogos);
 setTimeout(paintLogos,400);
@@ -3253,6 +3256,7 @@ html.offline .side::before{background:var(--red)}
 /* Icon-Leiste links */
 .rail{position:fixed;left:0;top:0;bottom:0;width:var(--rail);z-index:620;background:#000;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:16px 0 14px;gap:2px;overflow-y:auto;scrollbar-width:none}
 .rail::-webkit-scrollbar{display:none}
+.rail .rlogo .pofmark{height:26px;width:auto}
 .rail .rlogo{font-size:24px;font-weight:300;letter-spacing:-.04em;color:var(--ink);background:none;border:0;padding:4px 0 14px;line-height:1}
 .rail button.ri,.rail a.ri{position:relative;width:62px;padding:8px 0 6px;border:0;background:none;border-radius:var(--r2);color:var(--faint);display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;transition:color .15s,background .15s}
 .rail .ri span{font-size:10px;letter-spacing:.01em;line-height:1.1;text-align:center;color:inherit}
@@ -3384,7 +3388,7 @@ body.guest .hpage [data-g="no"],body.guest .rail [data-g="no"]{display:none!impo
 <nav class="rail" id="rail" aria-label="Bereiche"></nav>
 <header class="navb" id="navb"><button class="nb" id="navBack" aria-label="Zurück"></button><span class="nt" id="navT"></span><button class="nb nr" id="navR" hidden></button></header>
 <section class="hpage" id="home" aria-label="Start"><div class="hwrap">
-  <div class="hhead"><span class="hlogo">pof</span><span class="hdate" id="hDate"></span></div>
+  <div class="hhead"><span class="hlogo pof-logo">pof</span><span class="hdate" id="hDate"></span></div>
   <button class="hlive" id="hLive" data-g="no"><i></i><span id="hLiveT">Claude: –</span><em id="hLiveW"></em></button>
   <div class="hmain" id="hMain"></div>
   <div class="hsec"><h2>Bereiche</h2></div>
@@ -3444,9 +3448,10 @@ window.pofHome={go};
 /* ---- Icon-Leiste (Rechner) ---- */
 const rail=$('rail');
 const RAIL=['auf','chat','frag','bib','stat','rh','ls','desk','vase','|','web','shop','~','people','out'];
-rail.innerHTML='<button class="rlogo" data-k="home" title="Start">pof</button>'+RAIL.map(k=>k==='|'?'<span class="rsep"></span>':k==='~'?'<span class="rgrow"></span>':
+rail.innerHTML='<button class="rlogo pof-logo" data-k="home" title="Start">pof</button>'+RAIL.map(k=>k==='|'?'<span class="rsep"></span>':k==='~'?'<span class="rgrow"></span>':
   `<button class="ri" data-k="${k}" title="${AREAS[k][0]}" ${['auf','chat','rh','out'].includes(k)?'':'data-g="no"'}>${ico(AREAS[k][1])}<span>${AREAS[k][0]}</span>${k==='frag'?'<b class="bdg" hidden></b>':''}</button>`).join('');
 rail.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)go(b.dataset.k)});
+window.pofPaintLogos&&window.pofPaintLogos();
 /* ---- Kopfzeile (Handy) ---- */
 $('navBack').innerHTML=ico('back');
 $('navBack').onclick=()=>{tap('light');const m=curMode();
