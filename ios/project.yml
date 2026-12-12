@@ -38,7 +38,8 @@ targets:
           - UIInterfaceOrientationLandscapeRight
         NSCameraUsageDescription: "Für Fotos von Buchseiten, Skizzen und Zetteln auf deinem Board."
         NSPhotoLibraryUsageDescription: "Zum Hochladen von Bildern auf dein Board und in die Bibliothek."
-        NSMicrophoneUsageDescription: "Für Videos beim Einscannen von Büchern."
+        NSMicrophoneUsageDescription: "Für Sprachnachrichten im Chat und Videos beim Einscannen von Büchern."
+        NSSpeechRecognitionUsageDescription: "Damit deine Sprachnachrichten im Chat als Text bei Claude ankommen."
         ITSAppUsesNonExemptEncryption: false
         NSSupportsLiveActivities: true
         NSSupportsLiveActivitiesFrequentUpdates: true

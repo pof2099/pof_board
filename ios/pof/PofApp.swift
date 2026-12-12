@@ -2,6 +2,8 @@ import SwiftUI
 import WebKit
 import UIKit
 import ActivityKit
+import Speech
+import AVFoundation
 
 /// pof – native Hülle um die Board-App (pof2099.github.io/pof_board).
 /// Sie gibt der Web-App, was Safari nicht darf: echte Taptic-Engine-Haptik.
@@ -31,12 +33,14 @@ struct WebShell: UIViewRepresentable {
         let ucc = WKUserContentController()
         ucc.add(context.coordinator, name: "haptic")
         ucc.add(context.coordinator, name: "status")
+        ucc.add(context.coordinator, name: "dictate")
         // Auch in eingebetteten Seiten (Website-Ebene in der App) verfügbar
         let bridge = """
         window.pofNative = {
           app: 'ios', version: '1.0',
           haptic: function(k){ try { window.webkit.messageHandlers.haptic.postMessage(k || 'selection') } catch(e) {} },
-          status: function(text, active){ try { window.webkit.messageHandlers.status.postMessage({text: String(text||''), active: !!active}) } catch(e) {} }
+          status: function(text, active){ try { window.webkit.messageHandlers.status.postMessage({text: String(text||''), active: !!active}) } catch(e) {} },
+          dictate: function(cmd){ try { window.webkit.messageHandlers.dictate.postMessage(String(cmd||'start')) } catch(e) {} }
         };
         document.documentElement && document.documentElement.classList.add('pof-native');
         """
@@ -77,6 +81,7 @@ struct WebShell: UIViewRepresentable {
         // MARK: Haptik
         func userContentController(_ ucc: WKUserContentController, didReceive message: WKScriptMessage) {
             if message.name == "status" { updateLive(message.body); return }
+            if message.name == "dictate" { if (message.body as? String) == "stop" { stopDictation() } else { startDictation() }; return }
             guard message.name == "haptic" else { return }
             let kind = (message.body as? String) ?? "selection"
             let now = Date()
@@ -99,6 +104,63 @@ struct WebShell: UIViewRepresentable {
             }
         }
 
+
+
+        // MARK: Diktat (Sprache zu Text, auf dem iPhone selbst, Deutsch)
+        private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "de-DE"))
+        private let audioEngine = AVAudioEngine()
+        private var speechReq: SFSpeechAudioBufferRecognitionRequest?
+        private var speechTask: SFSpeechRecognitionTask?
+        private func sendDictation(_ text: String, final: Bool, error: String = "") {
+            guard let data = try? JSONSerialization.data(withJSONObject: [text, error]), let arr = String(data: data, encoding: .utf8) else { return }
+            DispatchQueue.main.async { self.webView?.evaluateJavaScript("(function(a){window.pofDictate&&window.pofDictate(a[0],\(final ? "true" : "false"),a[1])})(\(arr))", completionHandler: nil) }
+        }
+        private func startDictation() {
+            SFSpeechRecognizer.requestAuthorization { st in
+                DispatchQueue.main.async {
+                    guard st == .authorized else { self.sendDictation("", final: true, error: "Spracherkennung ist nicht erlaubt (Einstellungen > pof)."); return }
+                    AVAudioSession.sharedInstance().requestRecordPermission { ok in
+                        DispatchQueue.main.async {
+                            guard ok else { self.sendDictation("", final: true, error: "Mikrofon ist nicht erlaubt (Einstellungen > pof)."); return }
+                            self.beginDictation()
+                        }
+                    }
+                }
+            }
+        }
+        private func beginDictation() {
+            stopDictation(silent: true)
+            guard let rec = recognizer, rec.isAvailable else { sendDictation("", final: true, error: "Spracherkennung gerade nicht verfügbar."); return }
+            do {
+                let session = AVAudioSession.sharedInstance()
+                try session.setCategory(.record, mode: .measurement, options: .duckOthers)
+                try session.setActive(true, options: .notifyOthersOnDeactivation)
+                let req = SFSpeechAudioBufferRecognitionRequest()
+                req.shouldReportPartialResults = true
+                speechReq = req
+                let input = audioEngine.inputNode
+                let fmt = input.outputFormat(forBus: 0)
+                input.removeTap(onBus: 0)
+                input.installTap(onBus: 0, bufferSize: 1024, format: fmt) { buf, _ in req.append(buf) }
+                audioEngine.prepare()
+                try audioEngine.start()
+                speechTask = rec.recognitionTask(with: req) { [weak self] res, err in
+                    guard let self = self else { return }
+                    if let r = res { self.sendDictation(r.bestTranscription.formattedString, final: r.isFinal) }
+                    if err != nil || (res?.isFinal ?? false) { DispatchQueue.main.async { self.stopDictation(silent: true) }; if res == nil { self.sendDictation("", final: true) } }
+                }
+            } catch {
+                sendDictation("", final: true, error: "Mikrofon konnte nicht starten.")
+                stopDictation(silent: true)
+            }
+        }
+        private func stopDictation(silent: Bool = false) {
+            if audioEngine.isRunning { audioEngine.stop() }
+            audioEngine.inputNode.removeTap(onBus: 0)
+            speechReq?.endAudio(); speechReq = nil
+            speechTask?.finish(); speechTask = nil
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
 
         // MARK: Sperrbildschirm / Dynamic Island (Live Activity)
         private var activity: Activity<PofAttributes>?

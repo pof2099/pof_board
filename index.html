@@ -2967,14 +2967,21 @@ $('cSend').onclick=send;
 /* Spracheingabe: sprechen, Text erscheint im Feld (Web Speech API) */
 {
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const mic=$('cMic');
-if(!SR){mic.onclick=()=>window.pofToast&&pofToast('Nutze das Mikrofon deiner Tastatur.')}
+const NAT=window.pofNative&&typeof window.pofNative.dictate==='function';
+if(NAT){/* iPhone-App: Diktat direkt auf dem iPhone (Apple-Spracherkennung, Deutsch) */
+  let on=false,base='';const stopN=()=>{if(on){on=false;try{pofNative.dictate('stop')}catch(e){}}mic.classList.remove('rec');mic.setAttribute('aria-pressed','false')};
+  window.pofDictate=(t,fin,err)=>{if(err){stopN();window.pofToast&&pofToast(err);return}if(t)ta.value=base+t;grow();if(fin&&on){/* weiter zuhören bis Stopp */base=ta.value?ta.value.replace(/\s*$/,' '):'';try{pofNative.dictate('start')}catch(e){stopN()}}};
+  mic.onclick=()=>{if(on){stopN();return}base=ta.value?ta.value.replace(/\s*$/,' '):'';on=true;mic.classList.add('rec');mic.setAttribute('aria-pressed','true');try{pofNative.haptic('light')}catch(e){}pofNative.dictate('start')};
+  $('cSend').addEventListener('click',stopN);
+}
+else if(!SR){mic.onclick=()=>window.pofToast&&pofToast(/Mac/.test(navigator.platform)?'Hier geht Diktat über den Mac: zweimal die Fn-Taste (Diktierfunktion), dann sprechen.':'Nutze das Mikrofon deiner Tastatur.')}
 else{let rec=null,on=false,base='';
   const stop=()=>{on=false;mic.classList.remove('rec');mic.setAttribute('aria-pressed','false');try{rec&&rec.stop()}catch(e){}};
   mic.onclick=()=>{
     if(on){stop();return}
     rec=new SR();rec.lang='de-DE';rec.continuous=true;rec.interimResults=true;base=ta.value?ta.value.replace(/\s*$/,' '):'';
     rec.onresult=ev=>{let t='';for(let i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;ta.value=base+t;grow()};
-    rec.onerror=ev=>{stop();window.pofToast&&pofToast(ev.error==='not-allowed'?'Mikrofon nicht erlaubt.':'Sprache nicht erkannt.')};
+    rec.onerror=ev=>{stop();window.pofToast&&pofToast(ev.error==='not-allowed'?'Mikrofon nicht erlaubt.':ev.error==='network'||ev.error==='service-not-allowed'?'Spracherkennung geht hier nicht. Auf dem Mac: zweimal die Fn-Taste (Diktierfunktion). Auf dem iPhone: pof-App benutzen.':ev.error==='no-speech'?'Nichts gehört, nochmal versuchen.':'Sprache nicht erkannt.')};
     rec.onend=()=>{if(on){try{base=ta.value?ta.value.replace(/\s*$/,' '):'';rec.start()}catch(e){stop()}}};
     try{rec.start();on=true;mic.classList.add('rec');mic.setAttribute('aria-pressed','true')}catch(e){stop()}};
   $('cSend').addEventListener('click',stop);
