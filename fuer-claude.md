@@ -41,7 +41,7 @@ Zugangsdaten stehen nicht in dieser Datei und du suchst sie nicht. Wer mitmacht,
 Lies bei jedem Start `claude/dauer` (Liste mit `id`, `t`, `on`). Mach alles, was `on:true` ist, jedes Mal, wenn du aufs Board kommst: Boards aufräumen (Notizen und Bilder neu sortieren, übersichtlich), vor „fertig“ jede Notiz und jedes Bild prüfen, Version des geänderten Bereichs erhöhen, #7 am Ende prüfen, Push bei Rückfrage und Fertig, Fragen nur im Fragen-Tab im festen Format.
 
 ## Modellbau-Aufträge
-Bereich „Modellbau“ in der App schreibt `modell/auftrag` (`status:'neu'`, `params`). Wenn `status` = `neu`: Status auf `arbeit` setzen, dann `skripte/modellbau/` im Ordner Claude/Rhino_OHLF auf dem Mac ausführen (1_gelaende.py, 2_laser.py, 3_rhino_bau.py, Anleitung dort in LIESMICH.txt), Ergebnis nach `Lasercut/` und `3dprint/`, Status `fertig` mit `meldung` (was und wo). Fehler: Status `fehler` mit Satz, was fehlt.
+Bereich „Modellbau“ in der App schreibt `modell/auftrag` (`status:'neu'`, `params`). Wenn `status` = `neu`: Status auf `arbeit` setzen, dann `skripte/modellbau/` im Ordner Claude/1_Architektur/Rhino_OHLF auf dem Mac ausführen (1_gelaende.py, 2_laser.py, 3_rhino_bau.py, Anleitung dort in LIESMICH.txt), Ergebnis nach `Lasercut/` und `3dprint/`, Status `fertig` mit `meldung` (was und wo). Fehler: Status `fehler` mit Satz, was fehlt.
 
 ## Rhino (Regeln, weil das schon schiefging)
 - `spawn_slot` immer mit `version: "9"`. Ohne Angabe startet der Router Rhino 8 (Standard), das nicht antwortet.
@@ -55,7 +55,7 @@ Jeder pof-Eintrag (Notiz, Text, Bild, To-do) auf jedem Board muss beantwortet se
 Auch Antworten auf Claude-Fragen prüfen: jede Frage (`kind` frage) mit `answer`, deren Schlüssel `a:<ID>` nicht `erledigt` ist, ist neue Arbeit. Erledigen, dann `a:<ID>` auf `erledigt`. (So ging "Mein Handy ist jetzt verbunden" einmal verloren.)
 
 ## Bilder vom Board
-Der Bucket `blobs` ist privat. Keine signierten Links und keine Dienst-Schlüssel dafür benutzen. Die Mac-App spiegelt alle Bilder alle 10 Minuten nach `~/Desktop/Claude/Board_Bilder/` (Dateiname `<Board>_<Zeit>_<ID>.jpg`). Dort ansehen, sonst Screenshots auf dem Mac.
+Der Bucket `blobs` ist privat. Keine signierten Links und keine Dienst-Schlüssel dafür benutzen. Die Mac-App spiegelt alle Bilder alle 10 Minuten nach `~/Desktop/Claude/5_pof_Apps/Board_Bilder/` (Dateiname `<Board>_<Zeit>_<ID>.jpg`). Dort ansehen, sonst Screenshots auf dem Mac.
 
 ## Modellqualität (Ausschnittmodell)
 Straße und Pappe sind eine exakte Aufteilung, keine Lücken, keine Überlappung, keine Spitzen. Straße mindestens 1,6 mm breit. Vor der Übergabe prüfen: alle Körper geschlossen und nach außen orientiert, Ansicht Schattiert, "Könnte das in echt so sein?".
@@ -87,7 +87,7 @@ Automatisch: jede Änderung, die Claude direkt in der Datenbank macht, setzt `cl
 - Kalender: `functions/v1/kalender?t=<token>` liefert alle Fristen aus `uni/wettbewerbe` als Abo. Fristen immer mit `bis` (ms) eintragen.
 - Modellbau: `modell/auftrag` kann `ort {name,lat,lng,radius_m}` haben (aus der Karte). Dann Gelände/Häuser für diesen Ort holen statt OHLF.
 - Maker: `maker/drucke` {list:[{id,titel,art,drucker,notiz,bild,at,shop}]}. `shop:'wunsch'` = in den Shop übernehmen, danach `shop:'ja'`.
-- Mac-App: `Claude/App_pof/mac_app` (Swift, `sh bauen.sh`). Kein Chrome-Starter mehr.
+- Mac-App: `Claude/5_pof_Apps/App_pof/mac_app` (Swift, `sh bauen.sh`). Kein Chrome-Starter mehr.
 - Zeitstempel (`at`, `ts`) immer echte Zeit in ms (SQL: `(extract(epoch from now())*1000)::bigint`), nie ausgedachte Zahlen: sonst steht die Nachricht im Chat in der Zukunft und ganz unten.
 
 ## Newsletter (news/feed), Pflicht für jeden Eintrag
@@ -99,5 +99,5 @@ Automatisch: jede Änderung, die Claude direkt in der Datenbank macht, setzt `cl
 - Am Ende jeder Arbeit `claude/status` auf `aktiv:false` setzen und `fertig_ts` (jetzt in ms) mitschreiben. Der Trigger `claude_puls` zählt nur Schreiben außerhalb von `claude/*` und schaltet 60 s nach `fertig_ts` nicht wieder ein.
 
 ## Rhino live
-- In Rhino 9 läuft `Claude/Rhino_Live/rhino_live.py`. Der Hintergrund-Dienst `com.pof.rhinolive` (Kopie in ~/Library/Application Support/pof) startet ihn automatisch über den Rhino-MCP-Dienst auf localhost.
+- In Rhino 9 läuft `Claude/6_Hintergrund_Helfer/Rhino_Live/rhino_live.py`. Der Hintergrund-Dienst `com.pof.rhinolive` (Kopie in ~/Library/Application Support/pof) startet ihn automatisch über den Rhino-MCP-Dienst auf localhost.
 - Lebenszeichen: `rhino/puls` alle 5 s. Bild: `rhino/live`. Befehle: `rhino/cmd`.

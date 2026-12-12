@@ -1217,6 +1217,7 @@ window.bibInit=init;
   <div class="chat-top"><span class="chat-brand"><span class="pof-logo" data-logo></span><span class="t">Chat</span></span><span class="chat-sub">Schreib mir hier wie in einem Chat. Ich lese alles beim nächsten Durchgang und antworte hier.</span></div>
   <div class="chatq" id="chatQ" hidden></div>
   <div class="chatscroll" id="chatScroll"><div class="chatwrap" id="chatWrap"></div></div>
+  <button type="button" class="cdown" id="cDown" aria-label="Nach unten zur neuesten Nachricht" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
   <div class="chatbar">
     <div class="catt" id="cAtt"><img id="cAttImg" alt=""><span id="cAttName"></span><button type="button" id="cAttX" aria-label="Entfernen">✕</button></div>
     <div class="in">
@@ -2034,8 +2035,8 @@ async function deskRetry(){const st=await dk.permissions.state('full-access').ca
 function setDiskButtons(on){['dRun','dProbe','dFinder','logR'].forEach(id=>$(id).disabled=!on)}
 
 async function connectDisk(){
-  try{HOME=await dk.os.homedir();BASE=HOME+'/Desktop/Claude/Schreibtisch_Sortierer';
-    if(!await dk.fs.exists(BASE+'/sortieren.sh')){banner('Der Ordner Desktop/Claude/Schreibtisch_Sortierer fehlt. Bitte Claude Bescheid geben.');return}
+  try{HOME=await dk.os.homedir();BASE=HOME+'/Desktop/Claude/6_Hintergrund_Helfer/Schreibtisch_Sortierer';
+    if(!await dk.fs.exists(BASE+'/sortieren.sh')){banner('Der Ordner Desktop/Claude/6_Hintergrund_Helfer/Schreibtisch_Sortierer fehlt. Bitte Claude Bescheid geben.');return}
     disk=true;banner('');setDiskButtons(true);await syncDisk();refreshStatus();
   }catch(e){banner('Kein Zugriff auf den Schreibtisch: '+e.message+'. Erlaube „Claude“ in den Systemeinstellungen den Zugriff auf den Schreibtisch.')}
 }
@@ -2355,7 +2356,7 @@ function meshTo3MFModel(m, name, cx, cy) {
 (function(){
 const $v = id => document.getElementById(id);
 const PROFIL_URL = '/_blob/771acd48f6b9434f619bdbb5c6732692';
-const BASE = '~/Desktop/Claude/Vasen_3D';
+const BASE = '~/Desktop/Claude/4_Maker_Space/Vasen_3D';
 const BAMBU = ['/Applications/BambuStudio.app/Contents/MacOS/BambuStudio', '~/Applications/BambuStudio.app/Contents/MacOS/BambuStudio'];
 const MATS = [
   { slot: 1, name: 'PLA Basic', col: '#00AE42', note: 'Standard. Matt, stabil, einfach. Für die meisten Vasen die beste Wahl.' },
@@ -2583,7 +2584,7 @@ async function makePrint(){
     await desk.fs.writeFile(BASE + '/1_STL/' + name + '.stl', meshToSTL(m, name)); log('STL gespeichert (1_STL).');
     const pj = BASE + '/_arbeit/' + name + '.3mf'; await desk.fs.writeFile(pj, build3MF(m, name)); log('Projekt mit deinem Profil „pof Vase 0.20mm X2D“ angelegt.');
     const exe = await findBambu(); if (!exe) { log('Bambu Studio nicht gefunden. Öffne die Projektdatei manuell.', 'e'); lastOut = pj; $v('vdOpen').hidden = false; return; }
-    const home = await desk.os.homedir(); const outDir = home + '/Desktop/Claude/Vasen_3D/3_Druckfertig_GCODE'; const pjAbs = home + pj.slice(1);
+    const home = await desk.os.homedir(); const outDir = home + '/Desktop/Claude/4_Maker_Space/Vasen_3D/3_Druckfertig_GCODE'; const pjAbs = home + pj.slice(1);
     log('Bambu Studio slict im Hintergrund (Vasenmodus, ' + MATS.find(x => x.slot === matSlot).name + ') …');
     const cmd = `${q(exe)} --slice 0 --outputdir ${q(outDir)} --export-3mf ${q(name + '.gcode.3mf')} ${q(pjAbs)}`;
     const res = await desk.childProcess.exec(cmd, { timeout: 600000 });
@@ -2972,6 +2973,10 @@ body.chat .chatv{display:flex}
 .chat-brand .t{font-size:18px}
 .chat-brand small{color:var(--mute);font-size:13px}
 .chat-sub{margin-left:auto;color:var(--mute);font-size:12.5px;max-width:40ch;text-align:right}
+.chatv{position:relative}
+.cdown{position:absolute;right:16px;bottom:96px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink,#fff);display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.35);z-index:5;cursor:pointer;transition:opacity .2s}
+.cdown[hidden]{display:none}.cdown svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (pointer:coarse){#cMic{display:none}}
 .chatscroll{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:22px 0 10px}
 .chatwrap{max-width:720px;margin:0 auto;padding:0 18px;display:flex;flex-direction:column;gap:14px}
 .cday{align-self:center;color:var(--mute);font-size:12px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:3px 12px;margin:8px 0}
@@ -3106,6 +3111,8 @@ async function send(){
   }catch(e){$('cSend').disabled=false;window.pofToast&&pofToast('Konnte nicht senden.');}
 }
 $('cSend').onclick=send;
+/* Nach-unten-Knopf: erscheint, sobald man im Chat hochgescrollt hat */
+{const sc=$('chatScroll'),bd=$('cDown');const upd=()=>{bd.hidden=sc.scrollHeight-sc.scrollTop-sc.clientHeight<160};sc.addEventListener('scroll',upd,{passive:true});new ResizeObserver(upd).observe($('chatWrap'));bd.onclick=()=>sc.scrollTo({top:sc.scrollHeight,behavior:'smooth'})}
 
 /* Spracheingabe: sprechen, Text erscheint im Feld (Web Speech API) */
 {
@@ -4066,7 +4073,7 @@ async function spiegel(){
     const dk=await window.claude.use('desktop');if(!dk||!dk.fs)return;
     let st='';try{st=await dk.permissions.state('full-access')}catch(e){return}
     if(st!=='granted')return;
-    const home=await dk.os.homedir(),base=home+'/Desktop/Claude/Board_Bilder';
+    const home=await dk.os.homedir(),base=home+'/Desktop/Claude/5_pof_Apps/Board_Bilder';
     if(!(await dk.fs.exists(base)))return;
     const j=await window.pofApi('list',{});const imgs=[];
     for(const d of (j.docs||[])){if(d.col!=='tasks'||d.deleted||!d.data)continue;
