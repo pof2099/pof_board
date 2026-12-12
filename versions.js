@@ -1,6 +1,6 @@
 /* Versionen je Bereich. Bei jeder Änderung an einem Bereich: v erhöhen + Eintrag oben in log (neueste zuerst). */
 window.POF_VERS={
- auf:{n:'Aufgaben',v:5,log:[['v5','12-12','Bild-Spiegel: Bilder landen in der Mac-App als Datei, damit Claude sie sieht'],['v4','12-12','Strg/Cmd + C, X, V für Notizen, Bilder, Formen'],['v3','12-12','Neues Design (Geist, schwarz), Startseite, Icon-Leiste'],['v2','12-11','Autor je Notiz, Handy-Zoom, Fehlerkorrekturen'],['v1','12-11','Eigene App mit Login und Handy-Ansicht']]},
+ auf:{n:'Aufgaben',v:6,log:[['v6','12-12','Handschrift-Logos neu ausgeschnitten: das p ist nicht mehr unten abgeschnitten'],['v5','12-12','Bild-Spiegel: Bilder landen in der Mac-App als Datei, damit Claude sie sieht'],['v4','12-12','Strg/Cmd + C, X, V für Notizen, Bilder, Formen'],['v3','12-12','Neues Design (Geist, schwarz), Startseite, Icon-Leiste'],['v2','12-11','Autor je Notiz, Handy-Zoom, Fehlerkorrekturen'],['v1','12-11','Eigene App mit Login und Handy-Ansicht']]},
  frag:{n:'Fragen',v:2,log:[['v2','12-12','Antworten sichtbar, Frage-Format einheitlich'],['v1','12-12','Reiter Fragen an dich']]},
  chat:{n:'Chat',v:3,log:[['v3','12-12','Spracheingabe (Mikrofon)'],['v2','12-12','Datum-Sortierung, nur Chat'],['v1','12-11','Nachrichten an Claude (#7)']]},
  bib:{n:'Bibliothek',v:1,log:[['v1','12-11','PDF, Fotos, Video, Blättern']]},
@@ -18,8 +18,8 @@ window.POF_VERS={
  modellbau:{n:'Modellbau',v:1,log:[['v1','12-12','Slider für Maßstab, Ausschnitt, Pappe, Laserformat; Auftrag an Claude']]},
  screen:{n:'Bildschirm',v:1,log:[['v1','12-12','Mac-Bildschirm live aufs Handy (nur ansehen), Pause, Zoom, Vollbild']]},
  robot:{n:'Roboter',v:2,log:[['v2','12-12','3D-Ansicht: sehen was der Roboter macht (Simulation und live), STL-Slicer mit Spirale, Pfad als CSV'],['v1','12-12','Status, Druckwerte, Checkliste, Hilfe; Senden gesperrt']]},
- web:{n:'Website',v:5,log:[['v5','12-12','Bilder ohne Zuschnitt (ganzes Bild)'],['v4','12-12','Kugel mit Einrasten, HENN-Praktikum'],['v3','12-12','IKON-Stil, Zoom, Vollbild-Menü'],['v2','12-12','Endloses Board'],['v1','12-11','Website online']]},
- shop:{n:'Shop',v:5,log:[['v5','12-12','Produktbilder und Vase-Vorschau ohne Zuschnitt'],['v4','12-12','Bilder ohne Zuschnitt'],['v3','12-12','Design wie App, zufälliges Motiv'],['v2','12-11','Prints als Hauptfeature'],['v1','12-11','Vasen-Shop mit Warenkorb']]},
+ web:{n:'Website',v:6,log:[['v6','12-12','Handschrift-Logos neu ausgeschnitten: das p ist nicht mehr unten abgeschnitten'],['v5','12-12','Bilder ohne Zuschnitt (ganzes Bild)'],['v4','12-12','Kugel mit Einrasten, HENN-Praktikum'],['v3','12-12','IKON-Stil, Zoom, Vollbild-Menü'],['v2','12-12','Endloses Board'],['v1','12-11','Website online']]},
+ shop:{n:'Shop',v:6,log:[['v6','12-12','Handschrift-Logos neu ausgeschnitten: das p ist nicht mehr unten abgeschnitten'],['v5','12-12','Produktbilder und Vase-Vorschau ohne Zuschnitt'],['v4','12-12','Bilder ohne Zuschnitt'],['v3','12-12','Design wie App, zufälliges Motiv'],['v2','12-11','Prints als Hauptfeature'],['v1','12-11','Vasen-Shop mit Warenkorb']]},
  people:{n:'Leute',v:4,log:[['v4','12-12','Wer darf was: pro Person Aufgaben und Rhino-Dateien an/aus, gesperrte Bereiche sichtbar'],['v3','12-12','Start: roter Hinweis wenn kein Claude verbunden, Starter-Satz kopieren, claude/ping'],['v2','12-12','Einführung für fremde Claudes (fuer-claude.md)'],['v1','12-11','Einladungen, Teilen']]}
 };
 window.pofVer=function(k){var o=window.POF_VERS&&POF_VERS[k];return o?'v'+o.v:''};
