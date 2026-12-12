@@ -46,9 +46,8 @@ for x in d.get('result',{}).get('devices',[]):
         print(hw.get('udid','')); break
 PY
 )
-# Hardware-Kennung (xcodebuild braucht sie, nicht die CoreDevice-ID)
-HW=$(xcrun xctrace list devices 2>/dev/null | grep -v Simulator | grep -m1 -E "\(([0-9A-F]{8}-[0-9A-F]{16})\)" | sed -E "s/.*\(([0-9A-F]{8}-[0-9A-F]{16})\).*/\1/")
-[ -n "$HW" ] && UDID="$HW"
+# Dein iPhone (Hardware-Kennung). Die automatische Suche hat einmal einen Simulator erwischt.
+UDID="${POF_UDID:-00008120-000A4D682144C01E}"
 [ -n "$UDID" ] || fail "Kein iPhone gefunden. iPhone per Kabel anschließen, entsperren und „Diesem Computer vertrauen“ tippen."
 echo "iPhone: $UDID"
 
