@@ -14,6 +14,7 @@ window.POF_VERS={
  feuerzeug:{n:'Feuerzeug-Hüllen',v:1,log:[['v1','12-12','Hüllen für Bic Maxi, Mini, Clipper in Rippe, Kapsel, Schuppe']]},
  uni:{n:'Studium',v:1,log:[['v1','12-12','Master-Übersicht mit Filter, Stipendien']]},
  karte:{n:'Karte',v:1,log:[['v1','12-12','Linienkarte, Entwürfe verorten']]},
+ screen:{n:'Bildschirm',v:1,log:[['v1','12-12','Mac-Bildschirm live aufs Handy (nur ansehen), Pause, Zoom, Vollbild']]},
  robot:{n:'Roboter',v:1,log:[['v1','12-12','Status, Druckwerte, Checkliste, Hilfe; Senden gesperrt']]},
  web:{n:'Website',v:5,log:[['v5','12-12','Bilder ohne Zuschnitt (ganzes Bild)'],['v4','12-12','Kugel mit Einrasten, HENN-Praktikum'],['v3','12-12','IKON-Stil, Zoom, Vollbild-Menü'],['v2','12-12','Endloses Board'],['v1','12-11','Website online']]},
  shop:{n:'Shop',v:4,log:[['v4','12-12','Bilder ohne Zuschnitt'],['v3','12-12','Design wie App, zufälliges Motiv'],['v2','12-11','Prints als Hauptfeature'],['v1','12-11','Vasen-Shop mit Warenkorb']]},

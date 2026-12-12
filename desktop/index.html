@@ -1,0 +1,54 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Bildschirm</title><meta name="theme-color" content="#000000">
+<style>
+:root{color-scheme:dark;--line:#222;--line2:#2f2f2f;--ink:#ededed;--mute:#8a8a8a;--ok:#3fd68a;--bad:#ff5a5f;--warn:#f3b544}
+*{box-sizing:border-box}html,body{margin:0;background:#000;color:var(--ink);font:15px/1.45 "Geist",-apple-system,system-ui,sans-serif}
+.w{max-width:1100px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 14px 60px}
+h1{font-size:30px;font-weight:600;margin:48px 0 4px;letter-spacing:-.02em}p.s{color:var(--mute);margin:0 0 16px}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.dot{width:12px;height:12px;border-radius:50%;background:#555;flex:none}.dot.ok{background:var(--ok);box-shadow:0 0 0 4px rgba(63,214,138,.18)}.dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}
+.bar b{font-weight:600}.bar small{color:var(--mute)}.sp{flex:1}
+.btn{background:none;color:var(--ink);border:1px solid var(--line2);border-radius:99px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}.btn.on{background:#fff;color:#000;border-color:#fff}
+.scr{position:relative;border:1px solid var(--line);border-radius:14px;background:#0a0a0a;overflow:auto;-webkit-overflow-scrolling:touch;min-height:200px;display:grid;place-items:center}
+.scr img{display:block;width:100%;height:auto}.scr.zoom img{width:220%;max-width:none}
+.empty{padding:50px 20px;color:var(--mute);text-align:center;line-height:1.5}
+.hint{color:var(--mute);font-size:13px;margin-top:14px;line-height:1.5}code{background:#1a1a1a;padding:2px 6px;border-radius:6px;font-size:13px}
+.scr:fullscreen{border:0;border-radius:0;background:#000}.scr:fullscreen img{max-height:100vh;width:auto;max-width:100%}
+</style></head><body><div class="w">
+<h1>Bildschirm <small class="ver" data-ver="screen" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
+<p class="s">Dein Mac-Bildschirm live auf dem Handy. Nur ansehen.</p>
+<div class="bar"><span class="dot" id="dot"></span><div><b id="stT">Prüfe …</b> <small id="stS"></small></div><span class="sp"></span>
+<button class="btn" id="zm">Zoom</button><button class="btn" id="fs">Vollbild</button><button class="btn" id="ps">Pause</button></div>
+<div class="scr" id="scr"><div class="empty" id="emp">Warte auf das erste Bild …</div><img id="im" alt="" hidden></div>
+<div class="hint" id="hint" hidden>Der Mac-Helfer läuft nicht. Auf dem Mac starten: <code>Desktop/Claude/Desktop_live/Desktop_live_starten.command</code> doppelklicken. Beim ersten Mal erlaubt macOS die Bildschirmaufnahme für das Terminal (einmalig), dann nochmal starten.</div>
+<div class="hint">Der Helfer fängt nur Bilder, solange du hier zuschaust, und nur wenn sich etwas ändert. „Pause“ stoppt sofort.</div>
+</div>
+<script src="../versions.js"></script>
+<script>
+(function(){
+document.querySelectorAll('[data-ver]').forEach(function(e){var t=window.pofVer&&pofVer(e.dataset.ver);if(t)e.textContent=t});
+var $=function(i){return document.getElementById(i)},db=null,live=null,hb=null,ctl={pause:false};
+function ago(ms){var s=Math.max(0,Math.round((Date.now()-ms)/1000));return s<60?s+' s':s<3600?Math.round(s/60)+' min':Math.round(s/3600)+' Std'}
+function paint(){
+  var now=Date.now(),beat=Math.max(live&&live.ts||0,hb&&hb.ts||0),alive=now-beat<70000;
+  var dot=$('dot'),T=$('stT'),S=$('stS');
+  if(ctl.pause){dot.className='dot warn';T.textContent='Pausiert';S.textContent='Kein Bild wird gefangen'}
+  else if(live&&live.status==='keine Berechtigung'){dot.className='dot bad';T.textContent='Keine Berechtigung';S.textContent='macOS: Bildschirmaufnahme erlauben'}
+  else if(alive){dot.className='dot ok';T.textContent='Mac verbunden';S.textContent=live&&live.img?('Bild vor '+ago(live.ts)):'wartet auf Bild'}
+  else{dot.className='dot bad';T.textContent='Mac nicht verbunden';S.textContent=beat?('zuletzt vor '+ago(beat)):''}
+  $('hint').hidden=alive||ctl.pause;$('ps').classList.toggle('on',!!ctl.pause);$('ps').textContent=ctl.pause?'Weiter':'Pause';
+  if(live&&live.img){$('im').hidden=false;$('emp').hidden=true;if($('im').dataset.t!=String(live.ts)){$('im').src=live.img;$('im').dataset.t=live.ts}}
+  else{$('emp').hidden=false;$('emp').textContent=ctl.pause?'Pausiert.':alive?'Warte auf das erste Bild …':'Kein Bild. Mac-Helfer starten.'}
+}
+$('zm').onclick=function(){$('scr').classList.toggle('zoom');$('zm').classList.toggle('on')};
+$('fs').onclick=function(){var e=$('scr');if(e.requestFullscreen)e.requestFullscreen().catch(function(){});else if(e.webkitRequestFullscreen)e.webkitRequestFullscreen()};
+$('ps').onclick=function(){ctl.pause=!ctl.pause;paint();try{db.doc('desktop/ctl').set({pause:ctl.pause,ts:Date.now()})}catch(e){}};
+(async function(){
+  try{var P=window.parent;if(!P||P===window||!P.claude)throw 0;db=await P.claude.use('db')}catch(e){$('emp').textContent='Bitte über die pof-App öffnen.';return}
+  db.doc('desktop/live').onSnapshot(function(d){live=d.exists?d.data():null;paint()});
+  db.doc('desktop/hb').onSnapshot(function(d){hb=d.exists?d.data():null;paint()});
+  db.doc('desktop/ctl').onSnapshot(function(d){ctl=d.exists?d.data():{pause:false};paint()});
+  function watch(){if(document.hidden)return;try{db.doc('desktop/watch').set({ts:Date.now()})}catch(e){}}
+  watch();setInterval(watch,5000);setInterval(paint,5000);
+})();
+})();
+</script></body></html>
