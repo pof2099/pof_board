@@ -3425,7 +3425,10 @@ const AREAS={auf:['Aufgaben','auf','mAuf'],chat:['Chat','chat','mChat'],frag:['F
  rh:['Rhino','rh','mRh'],ls:['Letzter Stand','ls','mLs'],desk:['Sortierer','desk','mDesk'],vase:['Vasen','vase','mVase'],web:['Website','web'],shop:['Shop','shop'],people:['Leute','people'],out:['Abmelden','out']};
 const MODES=['chat','bib','rh','ls','frag','stat','desk','vase'];
 function curMode(){if(B.classList.contains('is-home'))return 'home';for(const m of MODES)if(B.classList.contains(m))return m;return 'auf'}
+/* Haptik: in der iPhone-App (pofNative) echte Taptic Engine */
+const tap=k=>{try{window.pofNative&&window.pofNative.haptic(k||'light')}catch(e){}};
 function go(k){
+  tap(k==='new'?'medium':'light');
   if(k==='home'){B.classList.add('is-home');B.classList.remove('drawer');sync();$('home').scrollTop=0;return}
   if(k==='web'){window.pofOpenWeb&&window.pofOpenWeb('web/');return}
   if(k==='shop'){window.pofOpenWeb&&window.pofOpenWeb('store/');return}
@@ -3446,7 +3449,7 @@ rail.innerHTML='<button class="rlogo" data-k="home" title="Start">pof</button>'+
 rail.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)go(b.dataset.k)});
 /* ---- Kopfzeile (Handy) ---- */
 $('navBack').innerHTML=ico('back');
-$('navBack').onclick=()=>{const m=curMode();
+$('navBack').onclick=()=>{tap('light');const m=curMode();
   if(m==='auf'&&!B.classList.contains('listv')&&!$('thead').hidden){B.classList.add('listv');sync();return}
   go('home')};
 $('navR').onclick=()=>{const m=curMode();
@@ -3457,7 +3460,7 @@ const MAIN=[['auf','Aufgaben'],['frag','Fragen'],['chat','Chat'],['new','Neue Au
 const GRID=['bib','stat','rh','ls','desk','vase','web','shop'];
 $('hGrid').innerHTML=GRID.map(k=>`<button class="hg" data-k="${k}" ${k!=='rh'?'data-g="no"':''}><span class="tile">${ico(AREAS[k][1])}</span><span>${AREAS[k][0]}</span></button>`).join('');
 $('home').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){go(b.dataset.k);return}
-  const r=e.target.closest('[data-task]');if(r){B.classList.remove('is-home');if(window.pofOpenTask&&window.pofOpenTask(r.dataset.task)){if(mob())B.classList.remove('listv')}sync()}});
+  const r=e.target.closest('[data-task]');if(r){tap('light');B.classList.remove('is-home');if(window.pofOpenTask&&window.pofOpenTask(r.dataset.task)){if(mob())B.classList.remove('listv')}sync()}});
 $('hAll').onclick=()=>go('auf');$('hLive').onclick=()=>go('stat');$('hPeople').onclick=()=>go('people');$('hOut').onclick=()=>go('out');
 const T=new Map();let ST=null;
 const STL={offen:'Offen',arbeit:'Claude arbeitet dran',frage:'Frage an dich',fertig:'Fertig'};
