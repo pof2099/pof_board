@@ -101,3 +101,9 @@ Automatisch: jede Änderung, die Claude direkt in der Datenbank macht, setzt `cl
 ## Rhino live
 - In Rhino 9 läuft `Claude/6_Hintergrund_Helfer/Rhino_Live/rhino_live.py`. Der Hintergrund-Dienst `com.pof.rhinolive` (Kopie in ~/Library/Application Support/pof) startet ihn automatisch über den Rhino-MCP-Dienst auf localhost.
 - Lebenszeichen: `rhino/puls` alle 5 s. Bild: `rhino/live`. Befehle: `rhino/cmd`.
+
+## Mails (Kategorie „Mails“, Doc `mail/feed`)
+Bei jedem Durchgang Gmail lesen (in:inbox newer_than:14d, ohne Werbung/Social), je Thread get_thread lesen.
+Eintrag: {id, von, betreff, z (1–2 Sätze, eigene Worte, keine ganzen Mailtexte), tun, art: antworten|info|erledigt, prio 1–3, at, gmail (viewUrl), entwurf (viewUrl des Entwurfs)}.
+Wo eine Antwort nötig ist: Entwurf mit create_draft (replyToMessageId) anlegen. NIE senden ohne ausdrückliches OK im Chat.
+Keine Passwörter, Codes, Kontonummern in den Feed schreiben.
