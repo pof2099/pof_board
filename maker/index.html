@@ -50,13 +50,14 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 .muted{color:var(--faint);font-size:11.5px;line-height:1.4}
 #empty{color:var(--faint);font-size:12.5px}
 .badge{display:inline-block;background:#241a18;color:var(--red);border:1px solid var(--red);border-radius:20px;padding:2px 9px;font-size:11px}
+.topbar a{color:#222!important;background:rgba(255,255,255,.8)!important;border-color:#ccc!important}.topbar .brand{color:#111!important}
 </style>
 </head>
 <body>
 <div id="app">
   <aside id="panel">
     <div>
-      <h1>Maker Space <span class="badge">v1</span></h1>
+      <h1>Maker Space <span class="badge">v2</span></h1>
       <p class="sub">Dein eigenes Wand-Board: Add-ons wählen, anpassen, anordnen. Am Ende bekommst du druckfertige STLs und einen Bohrplan, den du 1:1 aufs Brett legst.</p>
     </div>
 
@@ -82,6 +83,19 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
       <h2>Anpassen · <span id="selName"></span></h2>
       <div id="params"></div>
       <p class="muted">Ziehen in der Vorschau verschiebt das ausgewählte Add-on auf dem Brett.</p>
+    </div>
+
+    <div class="grp">
+      <h2>Filament (Farbe in der Vorschau)</h2>
+      <div id="fil" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+    </div>
+
+    <div class="grp">
+      <h2>Eigenes Teil nachbauen lassen</h2>
+      <input type="file" id="refImg" accept="image/*" style="font-size:12px;color:var(--mute)">
+      <img id="refPrev" alt="" style="display:none;width:100%;border-radius:10px;margin-top:8px">
+      <button class="btn" id="refSend" style="margin-top:8px" hidden>Bild an Claude schicken</button>
+      <p class="muted" id="refMsg">Foto oder Skizze hochladen, Claude baut es als parametrisches Add-on nach.</p>
     </div>
 
     <div class="grp">
@@ -139,25 +153,30 @@ let items=[], sel=-1, printer='a1', seq=0;
 const stage=$('stage'), canvas=$('c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0d0d0f);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0xffffff);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const cam=new THREE.PerspectiveCamera(45,1,1,8000);
-cam.position.set(260,180,620);
+cam.position.set(330,230,1050);
 const controls=new OrbitControls(cam,canvas); controls.enableDamping=true; controls.dampingFactor=.12;
-scene.add(new THREE.AmbientLight(0xffffff,.65));
-const dl=new THREE.DirectionalLight(0xffffff,.9); dl.position.set(300,500,400); scene.add(dl);
-const dl2=new THREE.DirectionalLight(0xffffff,.35); dl2.position.set(-300,100,-200); scene.add(dl2);
+scene.add(new THREE.HemisphereLight(0xffffff,0xdfe1e5,1.15));
+const dl=new THREE.DirectionalLight(0xffffff,.95); dl.position.set(-380,520,520); dl.castShadow=true;
+dl.shadow.mapSize.set(2048,2048);const sc=dl.shadow.camera;sc.left=-700;sc.right=700;sc.top=700;sc.bottom=-700;sc.near=10;sc.far=2200;dl.shadow.bias=-.0004;dl.shadow.radius=5;scene.add(dl);
+const dl2=new THREE.DirectionalLight(0xffffff,.25); dl2.position.set(300,100,-200); scene.add(dl2);
+// weiße Wand hinter dem Brett (fängt Schatten wie im Arctic-Modus)
+const wall=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xbfc1c4,roughness:1}));
+wall.position.z=-10.5;wall.receiveShadow=true;scene.add(wall);
 
 let boardMesh=null, boardGrp=new THREE.Group(); scene.add(boardGrp);
-const matBoard=new THREE.MeshStandardMaterial({color:0x4a4038,roughness:.9,metalness:0});
+const matBoard=new THREE.MeshStandardMaterial({color:0xd9c4a3,roughness:.85,metalness:0});
 const matAddon=new THREE.MeshStandardMaterial({color:0xd2462f,roughness:.5,metalness:.05});
-const matSel=new THREE.MeshStandardMaterial({color:0xff6a4d,roughness:.4,emissive:0x3a0f08});
+const matSel=new THREE.MeshStandardMaterial({color:0xd2462f,roughness:.4,emissive:0x333333});
 
 function boardDims(){return {w:+$('bW').value||500, h:+$('bH').value||650, t:+$('bT').value||18};}
 function buildBoard(){
   const {w,h,t}=boardDims();
   if(boardMesh){boardGrp.remove(boardMesh);boardMesh.geometry.dispose();}
   const g=new THREE.BoxGeometry(w,h,t);
-  boardMesh=new THREE.Mesh(g,matBoard); boardMesh.position.set(0,0,0); boardGrp.add(boardMesh);
+  boardMesh=new THREE.Mesh(g,matBoard); boardMesh.castShadow=true;boardMesh.receiveShadow=true; boardMesh.position.set(0,0,0); boardGrp.add(boardMesh);
   // recentre camera target
   controls.target.set(0,0,0);
 }
@@ -174,7 +193,7 @@ function flangeGeo(w,holes){ // flat back plate on z-=, with 2 holes
 }
 function meshFromGeos(geos){
   const grp=new THREE.Group();
-  for(const g of geos){ grp.add(new THREE.Mesh(g,matAddon)); }
+  for(const g of geos){ const m=new THREE.Mesh(g,matAddon); m.castShadow=true; m.receiveShadow=true; grp.add(m); }
   return grp;
 }
 // Build an add-on as a Group of meshes in LOCAL coords, centred at (0,0):
@@ -325,6 +344,25 @@ $('printer').querySelectorAll('button').forEach(b=>b.onclick=()=>{ printer=b.dat
 ['bW','bH','bT'].forEach(id=>$(id).oninput=()=>{ buildBoard(); items.forEach(it=>{it.mesh.position.z=boardDims().t/2;}); });
 
 // ---------- resize + loop ----------
+
+// ---------- Filament-Farben ----------
+const FIL=[['Weiß',0xf2f2f0],['Schwarz',0x1c1c1e],['Grau',0x8a8d92],['Rot',0xd2462f],['Orange',0xf08a24],['Gelb',0xf2c633],['Grün',0x3f9a5c],['Blau',0x2f6fd0],['Beige',0xd8c2a0],['Rosa',0xe9a3b5]];
+function setFil(c){matAddon.color.setHex(c);matSel.color.setHex(c);refreshMats();}
+{const box=$('fil');FIL.forEach(([n,c],i)=>{const b=document.createElement('button');b.title=n;b.style.cssText='width:30px;height:30px;border-radius:50%;border:2px solid '+(i===3?'#fff':'#333')+';background:#'+c.toString(16).padStart(6,'0')+';cursor:pointer';b.onclick=()=>{box.querySelectorAll('button').forEach(x=>x.style.borderColor='#333');b.style.borderColor='#fff';setFil(c)};box.append(b)})}
+// ---------- Referenzbild an Claude ----------
+let refFile=null;
+$('refImg').onchange=e=>{const f=e.target.files[0];if(!f)return;refFile=f;const p=$('refPrev');p.src=URL.createObjectURL(f);p.style.display='block';$('refSend').hidden=false};
+$('refSend').onclick=async()=>{
+  try{
+    const P=window.parent;if(!P||P===window||!P.claude)throw 0;
+    const a=await P.claude.use('assets'),db=await P.claude.use('db');
+    const r=await a.upload(refFile);const d=await db.doc('tasks/allgemein').get();if(!d.exists)throw 0;
+    const nd=d.data(),items=(nd.items||[]).slice(),now=Date.now();
+    items.push({id:'m'+now.toString(36)+'i',type:'image',asset:r.id,w:900,h:900,x:0,y:0,at:now,by:'pof'});
+    items.push({id:'m'+now.toString(36),type:'note',text:'Maker Space: bitte dieses Teil als Add-on nachbauen (parametrisch, wie die Vasen).',x:0,y:0,w:240,h:160,at:now+1,by:'pof'});
+    await db.doc('tasks/allgemein').set({...nd,items});$('refMsg').textContent='Gesendet. Claude baut es nach, du findest es hier im Chat.';$('refSend').hidden=true;
+  }catch(e){$('refMsg').textContent='Konnte nicht senden. Schick das Bild im Chat und schreib „Maker Space“ dazu.';}
+};
 function resize(){ const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(stage);
 function loop(){ controls.update(); renderer.render(scene,cam); requestAnimationFrame(loop); }
