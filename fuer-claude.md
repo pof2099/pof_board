@@ -125,3 +125,9 @@ Liegen gespiegelt auf dem Mac in Desktop/Claude/5_pof_Apps/Board_Bilder (Name: A
 
 ## Shop
 Nur Prints. Vasen und andere 3D-Drucke kommen nicht in den Shop (Wunsch des Nutzers 12.12.). Einträge in maker/drucke mit shop 'wunsch' nicht mehr übernehmen.
+
+## Selbsttest (jede Runde)
+Im Repo: `python3 -m http.server 8769 &` und `python3 tools/selbsttest.py` → JSON in docs 'claude/test' schreiben ({ts, seiten, fehler, funde, behoben}). Erscheint in der Übersicht. Fehler vor dem Ende beheben.
+
+## Fragen mit Bild
+Frage-Notizen können `bild` haben (URL unter https://pof2099.github.io/pof_board/claude_bilder/…). Bilder dafür in den Ordner claude_bilder/ im Repo legen (nur Dinge, die ohnehin öffentlich sein dürfen, z. B. Website-Fotos).

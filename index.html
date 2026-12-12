@@ -235,6 +235,35 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 <script src="autoupdate.js" defer></script>
 <script src="intro.js"></script>
 <script>try{if(localStorage.getItem('pof_key')&&!/[?&]nointro/.test(location.search))document.addEventListener('DOMContentLoaded',function(){if(matchMedia('(max-width:760px)').matches)pofIntro(['#home .hlogo .pofmark','#rail .rlogo .pofmark'],'app')})}catch(e){}</script>
+<style id="pof-suche">
+#suche{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.45);display:flex;justify-content:center;align-items:flex-start;padding:calc(60px + env(safe-area-inset-top)) 12px 12px}#suche[hidden]{display:none}
+.su-b{width:min(640px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.su-b input{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:17px -apple-system,system-ui;padding:16px 18px;outline:none}
+.su-r{max-height:60vh;overflow:auto}.su-r button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 18px;color:var(--ink);cursor:pointer;font:14px -apple-system,system-ui}.su-r button:hover{background:var(--hover,rgba(255,255,255,.05))}
+.su-k{display:inline-block;font-size:11px;color:var(--mute);border:1px solid var(--line2);border-radius:99px;padding:1px 7px;margin-right:8px}.su-s{display:block;color:var(--mute);font-size:12.5px;margin-top:3px}.su-s mark{background:#f3b544;color:#000;border-radius:3px}
+.su-e{padding:16px 18px;color:var(--mute);font-size:14px}
+.hsuche{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 14px;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--mute);font:15px -apple-system,system-ui;cursor:pointer;text-align:left}.hsuche kbd{margin-left:auto;font:11px ui-monospace,monospace;border:1px solid var(--line2);border-radius:5px;padding:1px 5px}
+</style>
+<style id="pof-blist">
+#blist{display:none}#blistT{display:none}
+@media(max-width:760px){#blistT{display:block;position:absolute;z-index:60;right:10px;top:10px;height:32px;padding:0 13px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:500 13px -apple-system,system-ui}
+ .boardw.listmode #blist{display:block;position:absolute;inset:0;z-index:50;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bg);padding:52px 12px 90px}
+ .boardw.listmode .world,.boardw.listmode .tools,.boardw.listmode .colors,.boardw.listmode .zoom,.boardw.listmode .hint{display:none!important}}
+.bl-add{display:flex;gap:8px;margin-bottom:10px}.bl-add textarea{flex:1;resize:none;background:var(--card);border:1px solid var(--line2);border-radius:12px;color:var(--ink);padding:10px 12px;font:15px/1.4 -apple-system,system-ui}
+.bl-add button{width:44px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font-size:20px}
+.bl-h{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:16px 4px 8px}
+.bl-c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin:8px 0;font-size:14.5px;line-height:1.45}
+.bl-c.me{border-left:3px solid #e1c75a}.bl-c.cl{border-left:3px solid #6ea8ff}.bl-c.q{border-left-color:#d2462f}
+.bl-c .tx{white-space:pre-wrap;word-break:break-word}.bl-c img{display:block;width:100%;border-radius:10px;margin-top:4px;background:#111;min-height:60px}
+.bl-m{font-size:11.5px;color:var(--mute);margin-bottom:4px}.bl-c ul{margin:6px 0 0;padding-left:18px}.bl-c li.d{text-decoration:line-through;opacity:.6}
+.bl-c .ans{margin-top:6px;font-size:13px;color:var(--mute)}.bl-e{color:var(--mute);text-align:center;padding:30px 0}
+</style>
+<style id="pof-tbericht">
+.tbericht .tbx{font-size:13.5px}.tbericht .tbl li{display:block;font-size:12.5px;color:var(--mute);padding:6px 0;border-top:1px solid var(--line)}
+</style>
+<style id="pof-fragebild">
+.fbild{display:grid;gap:8px;margin:10px 0}.fbild img,.qbild img{display:block;width:100%;max-height:420px;object-fit:contain;border-radius:12px;background:#111;border:1px solid var(--line)}.qbild{display:block;margin-top:8px}
+</style>
 <style id="pof-vorschau">
 #vorschauBn{position:fixed;z-index:2000;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));background:#d2462f;color:#fff;border-radius:99px;padding:8px 8px 8px 16px;font:500 13px -apple-system,system-ui,sans-serif;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}#vorschauBn button{background:#fff;color:#000;border:0;border-radius:99px;padding:6px 12px;font:600 12px -apple-system,system-ui;cursor:pointer}
 body.guest .rail [data-k="chat"],body.guest .hpage [data-k="chat"],body.guest #hConn{display:none!important}
@@ -1549,6 +1578,7 @@ function fit(){const its=items();const r=board.getBoundingClientRect();if(!its.l
 const bbox=i=>i.type==='path'?(()=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const[x,y]of i.pts){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}return{x:a,y:b,w:c-a,h:d-b}})():i.type==='arrow'?{x:Math.min(i.x1,i.x2),y:Math.min(i.y1,i.y2),w:Math.abs(i.x2-i.x1),h:Math.abs(i.y2-i.y1)}:{x:i.x,y:i.y,w:i.w||200,h:i.h||60};
 
 function renderBoard(){
+  try{if(window.pofBList)pofBList()}catch(e){}
   const its=items();
   const keep=editingId||(document.activeElement&&itemsEl.contains(document.activeElement)?document.activeElement.closest('.it')?.dataset.id:null);
   // HTML-Elemente
@@ -1667,6 +1697,51 @@ $('imgB').onclick=()=>$('file').click();
 $('file').onchange=e=>{const fs=[...e.target.files];let p=center();fs.forEach((f,k)=>addImage(f,{x:p.x+k*30,y:p.y+k*30}));e.target.value=''};
 
 function addItem(it){const t=tasks.get(cur);if(!t)return;it.id=uid();it.by=isOwner?'pof':'gast';if(!isOwner&&me)it.uid=me;t.items.push(it);selId=it.id;renderBoard();touch();return it}
+/* Handy: Board als ruhige Liste (Leinwand auf Knopfdruck). Deine Einträge oben nach Zeit, Claudes Antworten darunter, offene Fragen zuerst. */
+{const isMob=()=>matchMedia('(max-width:760px)').matches;let listOn=(()=>{try{return localStorage.getItem('pofBoardListe')!=='0'}catch(e){return true}})();
+ const bw=document.getElementById('board');const L=document.createElement('div');L.id='blist';L.innerHTML='<div class="bl-add"><textarea rows="1" placeholder="Neue Notiz …" aria-label="Neue Notiz"></textarea><button type="button">+</button></div><div class="bl-in"></div>';bw.appendChild(L);
+ const T=document.createElement('button');T.id='blistT';T.type='button';bw.appendChild(T);
+ const esc2=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const fmt=ms=>ms?new Date(ms).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+ function apply(){const on=isMob()&&listOn;bw.classList.toggle('listmode',on);T.hidden=!isMob();T.textContent=on?'Leinwand':'Liste'}
+ window.pofBList=function(){apply();if(!bw.classList.contains('listmode'))return;const t=tasks.get(cur);if(!t)return;
+   const its=(t.items||[]).filter(i=>i&&(i.type==='note'||i.type==='text'||i.type==='image'||i.type==='todo'));
+   const mine=its.filter(i=>i.by!=='claude').sort((a,b)=>(a.at||a.ts||0)-(b.at||b.ts||0));
+   const cl=its.filter(i=>i.by==='claude').sort((a,b)=>((b.kind==='frage'&&!(b.answer||'').trim())-(a.kind==='frage'&&!(a.answer||'').trim()))||((b.ts||b.at||0)-(a.ts||a.at||0)));
+   const card=i=>{let h='';if(i.type==='image')h=`<img data-a="${esc2(i.asset||'')}" alt="Bild">`;
+     else if(i.type==='todo')h=`<b>${esc2(i.title||'To-do')}</b><ul>${(i.list||[]).map(r=>`<li class="${r.done?'d':''}">${esc2(r.t)}</li>`).join('')}</ul>`;
+     else{const tx=i.wollte?[['Du wolltest',i.wollte],['Problem',i.problem],['Ich brauche',i.brauche]].filter(x=>x[1]).map(x=>`<b>${x[0]}:</b> ${esc2(x[1])}`).join('<br>'):esc2(i.text||'');h=`<div class="tx">${tx}</div>`+(i.answer?`<div class="ans">Deine Antwort: ${esc2(i.answer)}</div>`:'')}
+     return `<article class="bl-c ${i.by==='claude'?'cl':'me'}${i.kind==='frage'?' q':''}" data-id="${esc2(i.id)}"><div class="bl-m">${[i.by==='claude'?'Claude':'Du',i.kind==='frage'?'Frage':'',fmt(i.ts||i.at)].filter(Boolean).join(' · ')}</div>${h}</article>`};
+   const box=L.querySelector('.bl-in');box.innerHTML=(mine.length?'<div class="bl-h">Deine Einträge</div>'+mine.map(card).join(''):'')+(cl.length?'<div class="bl-h">Von Claude</div>'+cl.map(card).join(''):'')||'<div class="bl-e">Noch leer. Schreib oben die erste Notiz.</div>';
+   box.querySelectorAll('img[data-a]').forEach(im=>{const a=im.dataset.a;if(a)(window.pofThumb||window.pofBlob)(a,im)})};
+ T.onclick=()=>{listOn=!listOn;try{localStorage.setItem('pofBoardListe',listOn?'1':'0')}catch(e){}apply();window.pofBList();if(!listOn)renderBoard()};
+ const ta=L.querySelector('textarea');ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,160)+'px'});
+ L.querySelector('.bl-add button').onclick=()=>{const v=ta.value.trim();if(!v)return;const t=tasks.get(cur);if(!t)return;
+   const mx=Math.max(0,...(t.items||[]).filter(i=>i.by!=='claude'&&typeof i.y==='number').map(i=>i.y+(i.h||160)));
+   addItem({type:'note',x:0,y:mx+40,w:220,h:160,text:v,color:'#fff1a8',at:Date.now()});ta.value='';ta.style.height='auto';selId=null;window.pofBList()};
+ addEventListener('resize',()=>{apply()});apply()}
+/* Suche über alles: Aufgaben, Notizen, Bücher, Projekte, To-dos. ⌘K / Strg+K oder Suchfeld auf der Startseite */
+{const ov=document.createElement('div');ov.id='suche';ov.hidden=true;ov.innerHTML='<div class="su-b"><input type="search" placeholder="Suchen: Aufgaben, Notizen, Bücher, Projekte …" aria-label="Suchen"><div class="su-r"></div></div>';document.body.appendChild(ov);
+ const inp=ov.querySelector('input'),res=ov.querySelector('.su-r');let books=[],projs=null,todo=[];const esc3=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ (async()=>{try{const d=await claude.use('db');d.collection('bib').onSnapshot(sn=>{for(const c of sn.docChanges()){const x=c.doc.data()||{};books=books.filter(b=>b.id!==c.doc.id);if(c.type!=='removed')books.push({id:c.doc.id,t:x.title||x.titel||x.name||''})}});
+   d.doc('todo/liste').onSnapshot(x=>{todo=(x.exists&&x.data().items)||[]})}catch(e){}})();
+ const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ function snip(t,q){t=String(t||'');const i=norm(t).indexOf(q);if(i<0)return esc3(t.slice(0,80));const a=Math.max(0,i-30);return (a?'…':'')+esc3(t.slice(a,i))+'<mark>'+esc3(t.slice(i,i+q.length))+'</mark>'+esc3(t.slice(i+q.length,i+q.length+60))+'…'}
+ async function run(){const q=norm(inp.value.trim());if(q.length<2){res.innerHTML='<div class="su-e">Mindestens 2 Buchstaben.</div>';return}
+   if(projs===null){projs=[];try{projs=await (await fetch('web/projects.json')).json()}catch(e){}}
+   const R=[];for(const [id,t] of tasks){if(!t||id==='zugriff')continue;if(norm(t.title).includes(q)||norm(t.brief).includes(q))R.push({k:'Aufgabe',t:'#'+t.num+' '+(t.title||'Ohne Titel'),s:snip(t.brief,q),go:()=>{(window.pofHome?pofHome.go('auf'):setMode('auf'));open(id)}});
+     for(const i of t.items||[]){const tx=[i.text,i.title,i.wollte,i.problem,i.brauche,i.answer].filter(Boolean).join(' ');if(tx&&norm(tx).includes(q))R.push({k:i.by==='claude'?'Antwort von Claude':'Notiz',t:'#'+t.num+' '+(t.title||''),s:snip(tx,q),go:()=>{(window.pofHome?pofHome.go('auf'):setMode('auf'));open(id);setTimeout(()=>{try{selId=i.id;renderBoard();const el=itemsEl.querySelector('[data-id="'+i.id+'"]');el&&el.scrollIntoView({block:'center'})}catch(e){}},300)}})}}
+   books.filter(b=>norm(b.t).includes(q)).forEach(b=>R.push({k:'Buch',t:b.t,s:'',go:()=>window.pofHome&&pofHome.go('bib')}));
+   (projs||[]).filter(p=>norm([p.t,p.p,p.sub,p.desc,p.inst].join(' ')).includes(q)).slice(0,8).forEach(p=>R.push({k:p.k==='Architektur'||p.k==='Praktikum'?'Projekt':'Foto',t:p.t,s:esc3([p.p,p.y].filter(Boolean).join(' · ')),go:()=>window.pofOpenWeb&&pofOpenWeb('web/#'+encodeURIComponent(p.id))}));
+   todo.filter(x=>!x.done&&norm(x.t+' '+(x.tun||'')).includes(q)).forEach(x=>R.push({k:'To-do',t:x.t,s:esc3(x.tun||''),go:()=>window.pofHome&&pofHome.go('todo')}));
+   res.innerHTML=R.slice(0,40).map((r,n)=>`<button type="button" data-n="${n}"><span class="su-k">${r.k}</span><b>${esc3(r.t)}</b>${r.s?`<span class="su-s">${r.s}</span>`:''}</button>`).join('')||'<div class="su-e">Nichts gefunden.</div>';res._R=R}
+ let tm=null;inp.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(run,120)});
+ res.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;const r=res._R[+b.dataset.n];close();r&&r.go()});
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=res.querySelector('[data-n]');b&&b.click()}if(e.key==='Escape')close()});
+ ov.addEventListener('click',e=>{if(e.target===ov)close()});
+ function close(){ov.hidden=true;inp.blur()}
+ window.pofSuche=()=>{ov.hidden=false;inp.value='';res.innerHTML='';setTimeout(()=>inp.focus(),30)};
+ addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();ov.hidden?window.pofSuche():close()}})}
 function startEdit(id,sel){
   const el=itemsEl.querySelector(`[data-id="${id}"]`);if(!el)return;const tx=el.querySelector('.tx:not(.atx)');if(!tx)return;
   editing=true;editingId=id;if(tx.textContent!==(itemById(id)?.text||''))tx.textContent=itemById(id)?.text||'';tx.contentEditable='plaintext-only';tx.focus();
@@ -1899,6 +1974,9 @@ function fragCard({id,t,it}){
   const row=(k,v,c)=>{if(!v)return;const dt=document.createElement('dt');dt.textContent=k;const dd=document.createElement('dd');dd.textContent=v;if(c)dd.className=c;dl.append(dt,dd)};
   if(it.wollte||it.problem||it.brauche){row('Du wolltest',it.wollte);row('Mein Problem',it.problem);row('Ich brauche',it.brauche,'need')}else row('Frage',it.text,'need');
   el.append(dl);
+  /* Bild zur Frage (z. B. Kontaktbogen mit Nummern) */
+  const bl=[].concat(it.bild||[]).filter(u=>/^https:\/\/pof2099\.github\.io\//.test(u)||/^claude_bilder\//.test(u));
+  if(bl.length){const g=document.createElement('div');g.className='fbild';bl.forEach(u=>{const a2=document.createElement('a');a2.href=u;a2.target='_blank';a2.rel='noopener';const im=document.createElement('img');im.src=u;im.alt='Bild zur Frage';im.loading='lazy';a2.append(im);g.append(a2)});el.append(g)}
   const key=id+'/'+it.id;const ta=document.createElement('textarea');ta.placeholder='Deine Antwort …';ta.value=fragDraft.has(key)?fragDraft.get(key):(it.answer||'');
   ta.oninput=()=>fragDraft.set(key,ta.value);
   if(Array.isArray(it.opts)&&it.opts.length){const o=document.createElement('div');o.className='fopts';
@@ -3100,6 +3178,7 @@ function bubble(it){
   else if(who==='gu')h+=`<div class="who">${esc(it.name||'Gast')}</div>`;
   h+=esc(it.text||'');
   if(it.kind==='frage'&&(it.wollte||it.problem||it.brauche))h+=`<div class="ql">${[['Du wolltest',it.wollte],['Problem',it.problem],['Ich brauche',it.brauche]].filter(x=>x[1]).map(x=>`<b>${x[0]}:</b> ${esc(x[1])}`).join('<br>')}</div>`;
+  if(it.kind==='frage'&&it.bild){const u=[].concat(it.bild)[0];if(/^https:\/\/pof2099\.github\.io\//.test(u)||/^claude_bilder\//.test(u))h+=`<a class="qbild" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Bild zur Frage" loading="lazy"></a>`}
   if(it.kind==='frage'&&it.answer)h+=`<div class="ql"><b>Antwort:</b> ${esc(it.answer)}</div>`;
   h+=`<span class="tm">${realT(it)?fmtT(realT(it)):''}</span>`;
   d.innerHTML=h;return d;
@@ -3274,6 +3353,11 @@ if(host){const sec=document.createElement('section');sec.className='dau';sec.inn
  const draw=()=>{ul.innerHTML=list.map(r=>`<li data-id="${e(r.id)}" class="${r.on?'on':''}" role="switch" aria-checked="${!!r.on}"><span>${e(r.t)}</span>${r.link?'<button class="dlink" data-go="'+e(r.link)+'" type="button">Einstellungen</button>':''}<i class="sw"></i></li>`).join('')};
  ul.onclick=async ev=>{const gb=ev.target.closest('[data-go]');if(gb){ev.stopPropagation();window.pofHome&&window.pofHome.go(gb.dataset.go);return}const li=ev.target.closest('li');if(!li)return;const r=list.find(x=>x.id===li.dataset.id);if(!r)return;r.on=!r.on;draw();try{window.pofNative&&window.pofNative.haptic('light')}catch(x){}
   try{db=db||await window.claude.use('db');await db.doc('claude/dauer').set({list,ts:Date.now()})}catch(x){}};
+ /* Testbericht: Claude klickt nach jeder Runde alles durch */
+ const tb=document.createElement('section');tb.className='dau tbericht';tb.innerHTML='<h2>Letzter Selbsttest</h2><p class="tbx">Noch kein Bericht.</p><ul class="tbl"></ul>';host.insertBefore(tb,sec);
+ (async()=>{try{const d0=await window.claude.use('db');d0.doc('claude/test').onSnapshot(d=>{if(!d.exists)return;const T=d.data();const when=new Date(T.ts).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+   tb.querySelector('.tbx').textContent=`${when}: ${T.seiten} Seiten am Handy und Rechner durchgeklickt, ${T.fehler?T.fehler+' Fehler gefunden':'keine Fehler'}${T.behoben?' · behoben: '+T.behoben:''}.`;
+   tb.querySelector('.tbl').innerHTML=(T.funde||[]).slice(0,8).map(f=>`<li><span>${e(f.wo)} · ${e(f.geraet)}: ${e(f.text)}</span></li>`).join('')})}catch(x){}})();
  (async()=>{try{db=await window.claude.use('db');db.doc('claude/dauer').onSnapshot(d=>{const L=d.exists&&d.data().list;if(Array.isArray(L)&&L.length)list=merge(L);else list=DEF.map(x=>({...x}));draw()})}catch(x){}})();draw()}
 }
 </script>
@@ -3869,6 +3953,7 @@ body.guest .hpage [data-g="no"],body.guest .rail [data-g="no"]{display:none!impo
 <header class="navb" id="navb"><button class="nb" id="navBack" aria-label="Zurück"></button><span class="nt" id="navT"></span><button class="nb nr" id="navR" hidden></button></header>
 <section class="hpage hload" id="home" aria-label="Start"><div class="hwrap">
   <div class="hhead"><span class="hlogo pof-logo">pof</span><span class="hdate" id="hDate"></span></div>
+  <button class="hsuche" type="button" data-g="no" onclick="window.pofSuche&&pofSuche()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Suchen: Aufgaben, Notizen, Bücher, Projekte</span><kbd>⌘K</kbd></button>
   <div class="hconn" id="hConn" hidden role="alert"><b id="hConnT">Claude ist nicht verbunden</b><span id="hConnS"></span><div class="hconnb"><button id="hConnC" data-g="no">Starter-Satz für Claude kopieren</button><button id="hConnL" data-g="no" class="hcalt">Anleitung lesen</button></div></div>
   <button class="hlive" id="hLive" data-g="no"><i></i><span id="hLiveT">Claude: –</span><em id="hLiveW"></em></button>
   <div class="htoday" id="hToday" aria-label="Heute"><div class="ht-h">Heute</div><div class="ht-r sk"></div><div class="ht-r sk"></div><div class="ht-r sk"></div></div>

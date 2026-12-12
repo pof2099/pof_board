@@ -96,7 +96,7 @@ function chk(){const all=[...document.querySelectorAll('#chk input')].every(c=>c
 document.querySelectorAll('#chk input').forEach(c=>c.onchange=chk);
 const chip=(id,ok,t)=>{const e=$(id);e.className='chip '+(ok?'ok':'bad');e.textContent=t+(ok?' ✓':' ✗')};
 let busy=false;
-async function check(){if(busy)return;busy=true;$('stT').textContent='Prüfe …';$('dot').className='dot';
+var check;check=async function(){if(busy)return;busy=true;$('stT').textContent='Prüfe …';$('dot').className='dot';
  try{const c=new AbortController();const to=setTimeout(()=>c.abort(),6000);
   const r=await fetch('http://127.0.0.1:8787/status?ip='+encodeURIComponent(S.ip),{signal:c.signal});clearTimeout(to);const j=await r.json();
   chip('cPing',j.ping,'Ping');chip('cUr',j.urscript30002,'Programm-Port 30002');chip('cDash',j.dashboard29999,'Dashboard 29999');
@@ -105,7 +105,10 @@ async function check(){if(busy)return;busy=true;$('stT').textContent='Prüfe …
  }catch(e){['cPing','cUr','cDash'].forEach(i=>{$(i).className='chip';$(i).textContent=$(i).textContent.replace(/ [✓✗]$/,'')});
   $('dot').className='dot warn';$('stT').textContent='Bridge aus';$('stS').textContent='Auf dem Mac starten: python3 robot_bridge.py (Datei liegt im Ordner Roboter)';$('bt').textContent='Keine Verbindung zur Bridge'}
  busy=false}
-$('re').onclick=check;paint();chk();check();setInterval(()=>{if(!document.hidden)check()},15000);
+/* Ohne Bridge nicht dauernd anklopfen: nach dem ersten Fehlversuch erst wieder auf Knopfdruck oder alle 60 s still */
+let miss=0;const _check=check;check=async function(){await _check();miss=$('stT').textContent==='Bridge aus'?miss+1:0};
+$('re').onclick=()=>{miss=0;check()};paint();chk();check();setInterval(()=>{if(document.hidden)return;if(miss&&(Date.now()/1000|0)%60>=15)return;check()},15000);
+$('stS').title='Prüft wieder, wenn du auf Neu prüfen tippst';
 </script><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script><script type="module" src="slicer.js"></script><script src="../versions.js"></script><script>document.querySelectorAll("[data-ver]").forEach(function(e){e.textContent=window.pofVer?pofVer(e.dataset.ver):""});</script>
 <style>h1 .ver{font-size:11px;font-weight:400;color:#67635c;border:1px solid #2a2a2e;border-radius:20px;padding:1px 8px;margin-left:8px;vertical-align:middle;letter-spacing:.02em}</style>
 </body></html>
