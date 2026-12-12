@@ -193,6 +193,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 .logo .lw.pof-logo{margin-top:0}
 </style>
 <script src="logos.js"></script>
+<script src="versions.js"></script>
 </head>
 <body>
 <div class="login" id="login" hidden><form id="loginForm" autocomplete="on">
@@ -3026,6 +3027,23 @@ if(host){const sec=document.createElement('section');sec.className='anf';sec.inn
  (async()=>{try{const db=await window.claude.use('db');db.doc('claude/anfragen').onSnapshot(d=>{list=d.exists&&d.data().list||[];draw()})}catch(x){}})();draw()}
 }
 </script>
+<style>
+.vers{margin:0 0 26px}.vers h2{margin:0 0 10px}
+.vers details{border-bottom:1px solid var(--line)}.vers details:last-child{border-bottom:0}
+.vers summary{list-style:none;display:flex;align-items:center;gap:10px;padding:11px 2px;cursor:pointer;font-size:14px}
+.vers summary::-webkit-details-marker{display:none}
+.vers summary b{flex:1;font-weight:500}.vers summary span{color:var(--faint);font-size:12px}
+.vers summary .ver{margin:0}
+.vers ol{margin:0 0 10px;padding:0 0 0 2px;list-style:none;font-size:13px;color:var(--mute)}
+.vers ol li{display:grid;grid-template-columns:34px 46px 1fr;gap:6px;padding:3px 0}.vers ol li i{font-style:normal;color:var(--faint)}
+</style>
+<script>
+(function(){const V=window.POF_VERS;const host=document.querySelector('#statv .swrap');if(!V||!host)return;
+ const e=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const sec=document.createElement('section');sec.className='vers';
+ sec.innerHTML='<h2>Versionen</h2>'+Object.keys(V).map(k=>{const o=V[k];return '<details><summary><b>'+e(o.n)+'</b><span>'+e(o.log[0][2])+'</span><em class="ver">v'+o.v+'</em></summary><ol>'+o.log.map(l=>'<li><b>'+e(l[0])+'</b><i>'+e(l[1])+'</i><span>'+e(l[2])+'</span></li>').join('')+'</ol></details>'}).join('');
+ const anf=host.querySelector('.anf');(anf&&anf.nextSibling)?host.insertBefore(sec,anf.nextSibling):host.appendChild(sec)})();
+</script>
 <div class="wov" id="wov" aria-hidden="true"><button class="back" id="wovBack" aria-label="Zurück zur App"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><iframe id="wovF" title="Website" allow="fullscreen"></iframe></div>
 <script>
 {
@@ -3041,7 +3059,9 @@ addEventListener('popstate',()=>closeWeb(true));
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;
   const u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin||!/\/(web|store)\/?$/.test(u.pathname))return;
   e.preventDefault();e.stopPropagation();openWeb(u.pathname)},true);
-window.pofOpenWeb=openWeb;
+window.pofOpenWeb=openWeb;window.pofCloseWeb=closeWeb;
+addEventListener('message',e=>{const d=e.data;if(!d||typeof d!=='object'||!d.pofGo||e.origin!==location.origin)return;
+  if(!/^(vase|desk|rh|ls|bib|stat|chat|frag|auf)$/.test(d.pofGo))return;closeWeb(false);setTimeout(()=>window.pofHome&&window.pofHome.go(d.pofGo),480)});
 
 }
 </script>
@@ -3440,6 +3460,8 @@ body.is-home .hpage{display:block}
 .hsec h2{margin:0;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;color:var(--mute)}
 .hsec button{border:0;background:none;color:var(--mute);font-size:13px;padding:4px 0}
 .hsec button:hover{color:var(--ink)}
+.ver{font-style:normal;font-size:10.5px;letter-spacing:.02em;color:var(--faint);border:1px solid var(--line);border-radius:20px;padding:1px 6px;margin-left:5px;font-variant-numeric:tabular-nums;vertical-align:middle}
+.hg .ver{display:block;margin:3px auto 0;width:max-content;border:0;padding:0;margin-left:auto}
 .hgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 8px;margin-bottom:38px}
 @media(min-width:761px){.hgrid{grid-template-columns:repeat(8,minmax(0,1fr));gap:22px 12px}}
 .hg{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:none;color:var(--ink2);padding:0;text-decoration:none;position:relative}
@@ -3549,7 +3571,7 @@ window.pofHome={go};
 const rail=$('rail');
 const RAIL=['auf','chat','frag','bib','stat','rh','ls','desk','vase','maker','uni','karte','robot','|','web','shop','~','people','out'];
 rail.innerHTML='<button class="rlogo pof-logo" data-k="home" title="Start">pof</button>'+RAIL.map(k=>k==='|'?'<span class="rsep"></span>':k==='~'?'<span class="rgrow"></span>':
-  `<button class="ri" data-k="${k}" title="${AREAS[k][0]}" ${['auf','chat','rh','out'].includes(k)?'':'data-g="no"'}>${ico(AREAS[k][1])}<span>${AREAS[k][0]}</span>${k==='frag'?'<b class="bdg" hidden></b>':''}</button>`).join('');
+  `<button class="ri" data-k="${k}" title="${AREAS[k][0]}${window.pofVer&&pofVer(k)?' · '+pofVer(k):''}" ${['auf','chat','rh','out'].includes(k)?'':'data-g="no"'}>${ico(AREAS[k][1])}<span>${AREAS[k][0]}</span>${k==='frag'?'<b class="bdg" hidden></b>':''}</button>`).join('');
 rail.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)go(b.dataset.k)});
 window.pofPaintLogos&&window.pofPaintLogos();
 /* ---- Kopfzeile (Handy) ---- */
@@ -3563,7 +3585,7 @@ $('navR').onclick=()=>{const m=curMode();
 /* ---- Startseite ---- */
 const MAIN=[['auf','Aufgaben'],['frag','Fragen'],['chat','Chat'],['new','Neue Aufgabe']];
 const GRID=['bib','stat','rh','ls','desk','vase','maker','uni','karte','robot','web','shop'];
-$('hGrid').innerHTML=GRID.map(k=>`<button class="hg" data-k="${k}" ${k!=='rh'?'data-g="no"':''}><span class="tile">${ico(AREAS[k][1])}</span><span>${AREAS[k][0]}</span></button>`).join('');
+$('hGrid').innerHTML=GRID.map(k=>`<button class="hg" data-k="${k}" ${k!=='rh'?'data-g="no"':''}><span class="tile">${ico(AREAS[k][1])}</span><span>${AREAS[k][0]}</span><em class="ver">${window.pofVer?pofVer(k):''}</em></button>`).join('');
 $('home').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){go(b.dataset.k);return}
   const r=e.target.closest('[data-task]');if(r){tap('light');B.classList.remove('is-home');if(window.pofOpenTask&&window.pofOpenTask(r.dataset.task)){if(mob())B.classList.remove('listv')}sync()}});
 $('hAll').onclick=()=>go('auf');$('hLive').onclick=()=>go('stat');$('hPeople').onclick=()=>go('people');$('hOut').onclick=()=>go('out');
@@ -3601,7 +3623,7 @@ function sync(){
   const m=curMode();
   rail.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-current',b.dataset.k===m));
   const taskOpen=m==='auf'&&!B.classList.contains('listv')&&!$('thead').hidden;
-  $('navT').textContent=m==='home'?'':m==='auf'?(taskOpen?'Aufgabe':'Aufgaben'):(AREAS[m]?AREAS[m][0]:'');
+  {const tt=m==='home'?'':m==='auf'?(taskOpen?'Aufgabe':'Aufgaben'):(AREAS[m]?AREAS[m][0]:'');const vv=(!taskOpen&&window.pofVer&&m!=='home')?pofVer(m):'';$('navT').innerHTML=esc(tt)+(vv?' <em class="ver">'+vv+'</em>':'')}
   const r=$('navR');
   if(m==='auf'&&B.classList.contains('listv')&&!B.classList.contains('guest')){r.hidden=false;r.innerHTML=ico('plus');r.setAttribute('aria-label','Neue Aufgabe')}
   else if(m==='desk'||m==='vase'){r.hidden=false;r.innerHTML=ico('menu');r.setAttribute('aria-label','Abschnitte')}

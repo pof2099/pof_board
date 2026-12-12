@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>pof Maker Space</title>
+<style>
+:root{--bg:#0d0d0f;--panel:#161618;--line:#2a2a2e;--ink:#f4f2ee;--mute:#9a968e;--faint:#67635c;--red:#d2462f;--card:#1b1b1e;--r:12px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#app{display:grid;grid-template-columns:320px 1fr;height:100%}
+@media(max-width:760px){#app{grid-template-columns:1fr;grid-template-rows:1fr auto}}
+#stage{position:relative;min-width:0;min-height:0}
+#c{display:block;width:100%;height:100%;touch-action:none}
+.topbar{position:absolute;left:12px;top:12px;display:flex;gap:8px;align-items:center;z-index:5}
+.topbar a{color:var(--mute);text-decoration:none;font-size:13px;border:1px solid var(--line);padding:6px 10px;border-radius:9px;background:rgba(0,0,0,.4)}
+.brand{font-weight:600;letter-spacing:-.01em}
+.hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(0,0,0,.5);color:#fff;font-size:11px;padding:5px 12px;border-radius:20px;z-index:5;pointer-events:none}
+#panel{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:18px}
+@media(max-width:760px){#panel{border-right:0;border-top:1px solid var(--line);max-height:46vh}}
+h1{font-size:19px;margin:0;font-weight:600;letter-spacing:-.02em}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 8px}
+.sub{color:var(--mute);font-size:12.5px;line-height:1.45;margin:4px 0 0}
+.grp{border-top:1px solid var(--line);padding-top:14px}
+.row{display:flex;align-items:center;gap:8px;margin:8px 0}
+.row label{flex:0 0 96px;font-size:13px;color:var(--mute)}
+.row input[type=number]{width:72px;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 8px;font:inherit}
+.row .unit{color:var(--faint);font-size:12px}
+.slider{display:flex;align-items:center;gap:8px;margin:7px 0}
+.slider label{flex:0 0 96px;font-size:13px;color:var(--mute)}
+.slider input[type=range]{flex:1;accent-color:var(--red)}
+.slider .v{flex:0 0 46px;text-align:right;font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums}
+.palette{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pbtn{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:10px 8px;font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:border-color .15s,background .15s}
+.pbtn:hover{border-color:var(--red)}
+.pbtn svg{width:34px;height:28px}
+.list{display:flex;flex-direction:column;gap:6px}
+.litem{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:13px;cursor:pointer}
+.litem.sel{border-color:var(--red);background:#241a18}
+.litem .nm{flex:1}
+.litem .del{color:var(--faint);border:0;background:none;font-size:16px;cursor:pointer;padding:0 4px}
+.litem .del:hover{color:var(--red)}
+.btns{display:flex;flex-direction:column;gap:8px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:11px;font-size:14px;cursor:pointer;text-align:center}
+.btn.primary{background:var(--ink);color:#111;border-color:var(--ink);font-weight:600}
+.btn:active{transform:translateY(1px)}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:8px;padding:7px;font-size:12.5px;cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);border-color:var(--red)}
+.muted{color:var(--faint);font-size:11.5px;line-height:1.4}
+#empty{color:var(--faint);font-size:12.5px}
+.badge{display:inline-block;background:#241a18;color:var(--red);border:1px solid var(--red);border-radius:20px;padding:2px 9px;font-size:11px}
+.topbar a{color:#222!important;background:rgba(255,255,255,.8)!important;border-color:#ccc!important}.topbar .brand{color:#111!important}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <div>
+      <h1>Pinnwand <span class="badge" data-ver="pinnwand">v2</span></h1>
+      <p class="sub">Dein eigenes Wand-Board: Add-ons wählen, anpassen, anordnen. Am Ende bekommst du druckfertige STLs und einen Bohrplan, den du 1:1 aufs Brett legst.</p>
+    </div>
+
+    <div class="grp">
+      <h2>1 · Dein Brett</h2>
+      <div class="row"><label>Breite</label><input type="number" id="bW" value="500" min="100" max="2000" step="10"><span class="unit">mm</span></div>
+      <div class="row"><label>Höhe</label><input type="number" id="bH" value="650" min="100" max="2000" step="10"><span class="unit">mm</span></div>
+      <div class="row"><label>Dicke</label><input type="number" id="bT" value="18" min="6" max="40" step="1"><span class="unit">mm</span></div>
+      <p class="muted">Das Brett besorgst du selbst. Diese Maße bestimmen die Vorschau und die Größe des Bohrplans.</p>
+    </div>
+
+    <div class="grp">
+      <h2>2 · Add-on hinzufügen</h2>
+      <div class="palette" id="palette"></div>
+    </div>
+
+    <div class="grp" id="itemsBox" hidden>
+      <h2>Deine Add-ons</h2>
+      <div class="list" id="list"></div>
+    </div>
+
+    <div class="grp" id="paramBox" hidden>
+      <h2>Anpassen · <span id="selName"></span></h2>
+      <div id="params"></div>
+      <p class="muted">Ziehen in der Vorschau verschiebt das ausgewählte Add-on auf dem Brett.</p>
+    </div>
+
+    <div class="grp">
+      <h2>Filament (Farbe in der Vorschau)</h2>
+      <div id="fil" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+    </div>
+
+    <div class="grp">
+      <h2>Eigenes Teil nachbauen lassen</h2>
+      <input type="file" id="refImg" accept="image/*" style="font-size:12px;color:var(--mute)">
+      <img id="refPrev" alt="" style="display:none;width:100%;border-radius:10px;margin-top:8px">
+      <button class="btn" id="refSend" style="margin-top:8px" hidden>Bild an Claude schicken</button>
+      <p class="muted" id="refMsg">Foto oder Skizze hochladen, Claude baut es als parametrisches Add-on nach.</p>
+    </div>
+
+    <div class="grp">
+      <h2>3 · Drucker</h2>
+      <div class="seg" id="printer"><button data-p="a1" class="on">Bambu A1</button><button data-p="x2d">Bambu X2D</button></div>
+    </div>
+
+    <div class="grp btns">
+      <h2>4 · Export</h2>
+      <button class="btn primary" id="expStl">STL des Add-ons</button>
+      <button class="btn" id="expAll">Alle STLs (ZIP-los, nacheinander)</button>
+      <button class="btn" id="expPdf">Bohrplan als PDF</button>
+      <p class="muted">G-Code für A1/X2D mache ich aus den STLs im nächsten Schritt (wie bei den Vasen). Spiralvasen-Trick gilt hier nicht — das sind normale Wandteile.</p>
+    </div>
+    <p class="muted">pof Maker Space · parametrisch wie die Vasen</p>
+  </aside>
+
+  <main id="stage">
+    <div class="topbar"><a href="./">‹ Maker Space</a><span class="brand">Pinnwand <span class="badge" data-ver="pinnwand">v2</span></span></div>
+    <canvas id="c"></canvas>
+    <div class="hint" id="hint">Leeres Feld ziehen = drehen · Add-on ziehen = verschieben · Rad = zoomen</div>
+  </main>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"
+}}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {STLExporter} from 'three/addons/exporters/STLExporter.js';
+
+const $=id=>document.getElementById(id);
+const WALL=2.4, FLOOR=2.4, FLANGE=3, HOLE=4.2; // mm defaults
+
+// ---------- add-on definitions (parametric) ----------
+const TYPES={
+  becher:{name:'Becher', icon:'<rect x="11" y="4" width="12" height="20" rx="2"/><ellipse cx="17" cy="4" rx="6" ry="2"/>',
+    params:{d:{t:'Durchmesser',min:40,max:120,v:70},h:{t:'Höhe',min:40,max:200,v:110}}, kind:'round'},
+  tasche:{name:'Flache Tasche', icon:'<rect x="4" y="8" width="26" height="14" rx="2"/>',
+    params:{w:{t:'Breite',min:60,max:300,v:140},h:{t:'Höhe',min:40,max:160,v:90},d:{t:'Tiefe',min:25,max:90,v:45}}, kind:'box'},
+  box:{name:'Box', icon:'<rect x="6" y="6" width="22" height="18" rx="2"/><path d="M6 11h22"/>',
+    params:{w:{t:'Breite',min:60,max:300,v:150},h:{t:'Höhe',min:50,max:200,v:110},d:{t:'Tiefe',min:40,max:140,v:80}}, kind:'box'},
+  tablett:{name:'Tablett', icon:'<rect x="3" y="12" width="28" height="9" rx="2"/>',
+    params:{w:{t:'Breite',min:80,max:340,v:220},h:{t:'Höhe',min:30,max:90,v:45},d:{t:'Tiefe',min:40,max:160,v:90}}, kind:'box'},
+};
+
+let items=[], sel=-1, printer='a1', seq=0;
+
+// ---------- three.js scene ----------
+const stage=$('stage'), canvas=$('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0xffffff);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const cam=new THREE.PerspectiveCamera(45,1,1,8000);
+cam.position.set(330,230,1050);
+const controls=new OrbitControls(cam,canvas); controls.enableDamping=true; controls.dampingFactor=.12;
+scene.add(new THREE.HemisphereLight(0xffffff,0xdfe1e5,1.15));
+const dl=new THREE.DirectionalLight(0xffffff,.95); dl.position.set(-380,520,520); dl.castShadow=true;
+dl.shadow.mapSize.set(2048,2048);const sc=dl.shadow.camera;sc.left=-700;sc.right=700;sc.top=700;sc.bottom=-700;sc.near=10;sc.far=2200;dl.shadow.bias=-.0004;dl.shadow.radius=5;scene.add(dl);
+const dl2=new THREE.DirectionalLight(0xffffff,.25); dl2.position.set(300,100,-200); scene.add(dl2);
+// weiße Wand hinter dem Brett (fängt Schatten wie im Arctic-Modus)
+const wall=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xbfc1c4,roughness:1}));
+wall.position.z=-10.5;wall.receiveShadow=true;scene.add(wall);
+
+let boardMesh=null, boardGrp=new THREE.Group(); scene.add(boardGrp);
+const matBoard=new THREE.MeshStandardMaterial({color:0xd9c4a3,roughness:.85,metalness:0});
+const matAddon=new THREE.MeshStandardMaterial({color:0xd2462f,roughness:.5,metalness:.05});
+const matSel=new THREE.MeshStandardMaterial({color:0xd2462f,roughness:.4,emissive:0x333333});
+
+function boardDims(){return {w:+$('bW').value||500, h:+$('bH').value||650, t:+$('bT').value||18};}
+function buildBoard(){
+  const {w,h,t}=boardDims();
+  if(boardMesh){boardGrp.remove(boardMesh);boardMesh.geometry.dispose();}
+  const g=new THREE.BoxGeometry(w,h,t);
+  boardMesh=new THREE.Mesh(g,matBoard); boardMesh.castShadow=true;boardMesh.receiveShadow=true; boardMesh.position.set(0,0,0); boardGrp.add(boardMesh);
+  // recentre camera target
+  controls.target.set(0,0,0);
+}
+
+// ---------- geometry builders (pure three, printable overlapping solids) ----------
+function flangeGeo(w,holes){ // flat back plate on z-=, with 2 holes
+  const fw=Math.min(w*0.8, Math.max(40,w-20)), fh=24;
+  const shape=new THREE.Shape();
+  shape.moveTo(-fw/2,-fh/2); shape.lineTo(fw/2,-fh/2); shape.lineTo(fw/2,fh/2); shape.lineTo(-fw/2,fh/2); shape.lineTo(-fw/2,-fh/2);
+  const hx=fw/2-10;
+  for(const sx of [-hx,hx]){ const hole=new THREE.Path(); hole.absarc(sx,0,HOLE/2,0,Math.PI*2,true); shape.holes.push(hole); holes.push({x:sx,y:0}); }
+  const g=new THREE.ExtrudeGeometry(shape,{depth:FLANGE,bevelEnabled:false});
+  return g; // in XY, extruded +Z
+}
+function meshFromGeos(geos){
+  const grp=new THREE.Group();
+  for(const g of geos){ const m=new THREE.Mesh(g,matAddon); m.castShadow=true; m.receiveShadow=true; grp.add(m); }
+  return grp;
+}
+// Build an add-on as a Group of meshes in LOCAL coords, centred at (0,0):
+// flange is flat against the board (z 0..FLANGE), the container sits in front (+Z) and is vertically centred.
+function flangeCenterY(it){ return it.p.h/2 - 15; }
+function buildAddon(it){
+  const geos=[], holes=[];
+  const P=it.p;
+  const flW = it.kind==='round' ? Math.max(60,P.d+24) : Math.max(60,P.w);
+  const fg=flangeGeo(flW,holes); // XY plane plate, extruded Z 0..FLANGE
+  fg.translate(0, flangeCenterY(it), 0);
+  geos.push(fg);
+  if(it.kind==='round'){
+    const r=P.d/2, h=P.h, ro=r+WALL, zc=ro+FLANGE;
+    const ring=new THREE.Shape(); ring.absarc(0,0,ro,0,Math.PI*2,false);
+    const ih=new THREE.Path(); ih.absarc(0,0,r,0,Math.PI*2,true); ring.holes.push(ih);
+    let tube=new THREE.ExtrudeGeometry(ring,{depth:h,bevelEnabled:false});
+    tube.rotateX(-Math.PI/2); tube.translate(0,-h/2, zc);      // vertical tube, centred -h/2..h/2
+    const floor=new THREE.CylinderGeometry(ro,ro,FLOOR,48); floor.translate(0,-h/2+FLOOR/2, zc);
+    geos.push(tube, floor);
+  } else {
+    const w=P.w,h=P.h,d=P.d, wi=w-2*WALL, di=d-2*WALL, zc=d/2+FLANGE;
+    const rect=new THREE.Shape(); rect.moveTo(-w/2,-d/2); rect.lineTo(w/2,-d/2); rect.lineTo(w/2,d/2); rect.lineTo(-w/2,d/2); rect.closePath();
+    const hole=new THREE.Path(); hole.moveTo(-wi/2,-di/2); hole.lineTo(wi/2,-di/2); hole.lineTo(wi/2,di/2); hole.lineTo(-wi/2,di/2); hole.closePath(); rect.holes.push(hole);
+    let walls=new THREE.ExtrudeGeometry(rect,{depth:h,bevelEnabled:false});
+    walls.rotateX(-Math.PI/2); walls.translate(0,-h/2, zc);    // walls, centred -h/2..h/2
+    const floor=new THREE.BoxGeometry(w,FLOOR,d); floor.translate(0,-h/2+FLOOR/2, zc);
+    geos.push(walls,floor);
+  }
+  const grp=meshFromGeos(geos);
+  grp.userData.holes=holes;
+  return grp;
+}
+
+function rebuildAddonMesh(it){
+  if(it.mesh){boardGrp.remove(it.mesh);}
+  const g=buildAddon(it);
+  g.position.set(it.x, it.y, boardDims().t/2); // on front face
+  g.traverse(o=>{if(o.isMesh)o.material = (items[sel]===it)?matSel:matAddon;});
+  it.mesh=g; boardGrp.add(g);
+}
+
+function addItem(typeKey){
+  const T=TYPES[typeKey]; const p={}; for(const k in T.params)p[k]=T.params[k].v;
+  const {w,h}=boardDims(); const n=items.length;
+  const it={id:++seq, type:typeKey, name:T.name, kind:T.kind, p,
+    x:Math.max(-w/2+70,Math.min(w/2-70,-w/2+90+(n%3)*((w-180)/2))),
+    y:Math.max(-h/2+70,Math.min(h/2-70, h/2-90-Math.floor(n/3)*130)), mesh:null};
+  items.push(it); sel=items.length-1; rebuildAddonMesh(it); renderUI();
+}
+function delItem(i){ const it=items[i]; if(it.mesh)boardGrp.remove(it.mesh); items.splice(i,1); if(sel>=items.length)sel=items.length-1; refreshMats(); renderUI(); }
+function refreshMats(){ items.forEach((it,i)=>{ if(it.mesh)it.mesh.traverse(o=>{if(o.isMesh)o.material=(i===sel)?matSel:matAddon;}); }); }
+
+// ---------- UI ----------
+function renderPalette(){
+  $('palette').innerHTML=Object.entries(TYPES).map(([k,T])=>
+    `<button class="pbtn" data-t="${k}"><svg viewBox="0 0 34 28" fill="none" stroke="#d2462f" stroke-width="1.6">${T.icon}</svg>${T.name}</button>`).join('');
+  $('palette').querySelectorAll('.pbtn').forEach(b=>b.onclick=()=>addItem(b.dataset.t));
+}
+function renderUI(){
+  $('itemsBox').hidden=!items.length;
+  $('list').innerHTML=items.map((it,i)=>`<div class="litem ${i===sel?'sel':''}" data-i="${i}"><span class="nm">${it.name} ${i+1}</span><button class="del" data-d="${i}">×</button></div>`).join('');
+  $('list').querySelectorAll('.litem').forEach(el=>el.onclick=e=>{if(e.target.dataset.d!=null)return; sel=+el.dataset.i; refreshMats(); renderUI();});
+  $('list').querySelectorAll('.del').forEach(b=>b.onclick=e=>{e.stopPropagation(); delItem(+b.dataset.d);});
+  const it=items[sel];
+  $('paramBox').hidden=!it;
+  if(it){
+    $('selName').textContent=it.name+' '+(sel+1);
+    const T=TYPES[it.type];
+    $('params').innerHTML=Object.entries(T.params).map(([k,pp])=>
+      `<div class="slider"><label>${pp.t}</label><input type="range" data-k="${k}" min="${pp.min}" max="${pp.max}" value="${it.p[k]}" step="1"><span class="v" id="v_${k}">${it.p[k]} mm</span></div>`).join('');
+    $('params').querySelectorAll('input').forEach(inp=>inp.oninput=()=>{ it.p[inp.dataset.k]=+inp.value; $('v_'+inp.dataset.k).textContent=inp.value+' mm'; rebuildAddonMesh(it); });
+  }
+}
+
+// ---------- drag placement ----------
+const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
+let dragging=null, dragOff=new THREE.Vector3();
+function pointerNDC(e){const r=canvas.getBoundingClientRect(); ndc.x=((e.clientX-r.left)/r.width)*2-1; ndc.y=-((e.clientY-r.top)/r.height)*2+1;}
+canvas.addEventListener('pointerdown',e=>{
+  pointerNDC(e); ray.setFromCamera(ndc,cam);
+  const hits=ray.intersectObjects(items.map(it=>it.mesh).filter(Boolean),true);
+  if(hits.length){ let o=hits[0].object; while(o.parent&&!items.some(it=>it.mesh===o))o=o.parent;
+    const i=items.findIndex(it=>it.mesh===o); if(i>=0){ sel=i; refreshMats(); renderUI(); dragging=items[i]; controls.enabled=false;
+      // offset on board plane (z=t/2)
+      const pt=planeHit(e); if(pt){dragOff.set(dragging.x-pt.x, dragging.y-pt.y,0);} e.target.setPointerCapture(e.pointerId); }
+  }
+});
+function planeHit(e){ pointerNDC(e); ray.setFromCamera(ndc,cam); const t=boardDims().t/2;
+  const plane=new THREE.Plane(new THREE.Vector3(0,0,1), -t); const p=new THREE.Vector3();
+  return ray.ray.intersectPlane(plane,p)?p:null; }
+canvas.addEventListener('pointermove',e=>{ if(!dragging)return; const pt=planeHit(e); if(!pt)return;
+  const {w,h}=boardDims(); dragging.x=Math.max(-w/2+10,Math.min(w/2-10,pt.x+dragOff.x)); dragging.y=Math.max(-h/2+10,Math.min(h/2-10,pt.y+dragOff.y));
+  dragging.mesh.position.x=dragging.x; dragging.mesh.position.y=dragging.y; });
+canvas.addEventListener('pointerup',e=>{ dragging=null; controls.enabled=true; });
+
+// ---------- export ----------
+const exporter=new STLExporter();
+function addonWorldForExport(it){
+  // export add-on alone, flange flat on bed (rotate so printing orientation is sensible): keep as modeled
+  const g=buildAddon(it); return g;
+}
+function downloadBlob(name,blob){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),8000); }
+function exportSTL(it){ const g=addonWorldForExport(it); const scn=new THREE.Scene(); scn.add(g); const stl=exporter.parse(scn,{binary:true});
+  downloadBlob(`pof_${it.type}_${it.id}.stl`, new Blob([stl],{type:'model/stl'})); }
+$('expStl').onclick=()=>{ if(items[sel])exportSTL(items[sel]); };
+$('expAll').onclick=()=>{ items.forEach((it,i)=>setTimeout(()=>exportSTL(it), i*400)); };
+
+// ---------- drilling PDF (1:1 tiled A4) ----------
+function allHoles(){ // world positions on board (mm), origin = board centre; convert to top-left origin
+  const {w,h,t}=boardDims(); const out=[];
+  for(const it of items){ const hs=it.mesh?.userData.holes||[]; const fy=flangeCenterY(it);
+    for(const hh2 of hs){ const X=w/2+(it.x+hh2.x); const Y=h/2-(it.y+fy+hh2.y); out.push({x:X,y:Y}); } }
+  return out;
+}
+$('expPdf').onclick=()=>{
+  const {w,h}=boardDims(); const holes=allHoles();
+  const {jsPDF}=window.jspdf; const M=10, PW=210,PH=297, uw=PW-2*M, uh=PH-2*M;
+  const cols=Math.max(1,Math.ceil(w/uw)), rows=Math.max(1,Math.ceil(h/uh));
+  const doc=new jsPDF({unit:'mm',format:'a4'}); let first=true;
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    if(!first)doc.addPage(); first=false;
+    const ox=c*uw, oy=r*uh; // offset of this tile in board coords (top-left)
+    // registration frame
+    doc.setDrawColor(180); doc.setLineWidth(0.2); doc.rect(M,M,uw,uh);
+    doc.setFontSize(8); doc.setTextColor(120);
+    doc.text(`pof Maker Space · Bohrplan · Brett ${w}×${h} mm · Kachel Spalte ${c+1}/${cols}, Reihe ${r+1}/${rows} · 100% drucken (kein Skalieren)`, M, M-3);
+    // 50mm scale check on first page
+    if(r===0&&c===0){ doc.setDrawColor(0); doc.setLineWidth(0.4); doc.line(M,PH-6,M+50,PH-6); doc.line(M,PH-8,M,PH-4); doc.line(M+50,PH-8,M+50,PH-4); doc.text('50 mm Kontrolle',M+54,PH-5); }
+    // holes in this tile
+    doc.setDrawColor(210,40,20); doc.setLineWidth(0.4);
+    for(const hpt of holes){ const px=hpt.x-ox, py=hpt.y-oy; if(px<0||px>uw||py<0||py>uh)continue;
+      const X=M+px, Y=M+py; doc.line(X-4,Y,X+4,Y); doc.line(X,Y-4,X,Y+4); doc.circle(X,Y,2.1); }
+    // edges of board that fall in tile
+    doc.setDrawColor(80); doc.setLineWidth(0.3);
+    if(oy<=0) doc.line(M+Math.max(0,-ox),M, M+Math.min(uw,w-ox),M); // top edge
+    if(ox<=0) doc.line(M,M+Math.max(0,-oy), M,M+Math.min(uh,h-oy)); // left edge
+    if(ox+uw>=w) doc.line(M+(w-ox),M+Math.max(0,-oy), M+(w-ox),M+Math.min(uh,h-oy)); // right edge
+    if(oy+uh>=h) doc.line(M+Math.max(0,-ox),M+(h-oy), M+Math.min(uw,w-ox),M+(h-oy)); // bottom edge
+  }
+  doc.save(`pof_bohrplan_${w}x${h}.pdf`);
+};
+
+// printer toggle
+$('printer').querySelectorAll('button').forEach(b=>b.onclick=()=>{ printer=b.dataset.p; $('printer').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); });
+
+// board inputs
+['bW','bH','bT'].forEach(id=>$(id).oninput=()=>{ buildBoard(); items.forEach(it=>{it.mesh.position.z=boardDims().t/2;}); });
+
+// ---------- resize + loop ----------
+
+// ---------- Filament-Farben ----------
+const FIL=[['Weiß',0xf2f2f0],['Schwarz',0x1c1c1e],['Grau',0x8a8d92],['Rot',0xd2462f],['Orange',0xf08a24],['Gelb',0xf2c633],['Grün',0x3f9a5c],['Blau',0x2f6fd0],['Beige',0xd8c2a0],['Rosa',0xe9a3b5]];
+function setFil(c){matAddon.color.setHex(c);matSel.color.setHex(c);refreshMats();}
+{const box=$('fil');FIL.forEach(([n,c],i)=>{const b=document.createElement('button');b.title=n;b.style.cssText='width:30px;height:30px;border-radius:50%;border:2px solid '+(i===3?'#fff':'#333')+';background:#'+c.toString(16).padStart(6,'0')+';cursor:pointer';b.onclick=()=>{box.querySelectorAll('button').forEach(x=>x.style.borderColor='#333');b.style.borderColor='#fff';setFil(c)};box.append(b)})}
+// ---------- Referenzbild an Claude ----------
+let refFile=null;
+$('refImg').onchange=e=>{const f=e.target.files[0];if(!f)return;refFile=f;const p=$('refPrev');p.src=URL.createObjectURL(f);p.style.display='block';$('refSend').hidden=false};
+$('refSend').onclick=async()=>{
+  try{
+    const P=window.parent;if(!P||P===window||!P.claude)throw 0;
+    const a=await P.claude.use('assets'),db=await P.claude.use('db');
+    const r=await a.upload(refFile);const d=await db.doc('tasks/allgemein').get();if(!d.exists)throw 0;
+    const nd=d.data(),items=(nd.items||[]).slice(),now=Date.now();
+    items.push({id:'m'+now.toString(36)+'i',type:'image',asset:r.id,w:900,h:900,x:0,y:0,at:now,by:'pof'});
+    items.push({id:'m'+now.toString(36),type:'note',text:'Maker Space: bitte dieses Teil als Add-on nachbauen (parametrisch, wie die Vasen).',x:0,y:0,w:240,h:160,at:now+1,by:'pof'});
+    await db.doc('tasks/allgemein').set({...nd,items});$('refMsg').textContent='Gesendet. Claude baut es nach, du findest es hier im Chat.';$('refSend').hidden=true;
+  }catch(e){$('refMsg').textContent='Konnte nicht senden. Schick das Bild im Chat und schreib „Maker Space“ dazu.';}
+};
+function resize(){ const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(stage);
+function loop(){ controls.update(); renderer.render(scene,cam); requestAnimationFrame(loop); }
+
+buildBoard(); renderPalette(); renderUI(); resize(); loop();
+// start with one example
+addItem('becher');
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+/* Versionen je Bereich. Bei jeder Änderung an einem Bereich: v erhöhen + Eintrag oben in log (neueste zuerst). */
+window.POF_VERS={
+ auf:{n:'Aufgaben',v:3,log:[['v3','12-12','Neues Design (Geist, schwarz), Startseite, Icon-Leiste'],['v2','12-11','Autor je Notiz, Handy-Zoom, Fehlerkorrekturen'],['v1','12-11','Eigene App mit Login und Handy-Ansicht']]},
+ frag:{n:'Fragen',v:2,log:[['v2','12-12','Antworten sichtbar, Frage-Format einheitlich'],['v1','12-12','Reiter Fragen an dich']]},
+ chat:{n:'Chat',v:3,log:[['v3','12-12','Spracheingabe (Mikrofon)'],['v2','12-12','Datum-Sortierung, nur Chat'],['v1','12-11','Nachrichten an Claude (#7)']]},
+ bib:{n:'Bibliothek',v:1,log:[['v1','12-11','PDF, Fotos, Video, Blättern']]},
+ stat:{n:'Übersicht',v:2,log:[['v2','12-12','Anfragenliste, Kann-ich-nicht-Liste, Versionen'],['v1','12-11','Live-Status von Claude']]},
+ rh:{n:'Rhino',v:4,log:[['v4','12-12','Finger/Maus-Steuerung auf dem Live-Bild'],['v3','12-12','Live-Ansicht und Befehle'],['v2','12-11','Große Dateien in Teilen'],['v1','12-11','Versionen und Sperren']]},
+ ls:{n:'Letzter Stand',v:1,log:[['v1','12-11','Letzter Stand je Projekt']]},
+ desk:{n:'Sortierer',v:1,log:[['v1','12-11','Sortierer für Projektordner']]},
+ vase:{n:'Vasen',v:2,log:[['v2','12-12','Rippe, Kapsel, Schuppe: STL, G-Code für A1 und X2D'],['v1','12-11','Vasen-Studio']]},
+ maker:{n:'Maker Space',v:3,log:[['v3','12-12','Hub: Pinnwand, Vasen, Feuerzeug-Hüllen, weitere Projekte'],['v2','12-12','Helle Vorschau, Filamentfarben'],['v1','12-12','Add-ons, 3D-Vorschau, STL und Bohrplan']]},
+ pinnwand:{n:'Pinnwand',v:2,log:[['v2','12-12','Helle Vorschau, Filamentfarben, Referenzbild'],['v1','12-12','Add-ons, 3D-Vorschau, STL und Bohrplan']]},
+ feuerzeug:{n:'Feuerzeug-Hüllen',v:1,log:[['v1','12-12','Hüllen für Bic Maxi, Mini, Clipper in Rippe, Kapsel, Schuppe']]},
+ uni:{n:'Studium',v:1,log:[['v1','12-12','Master-Übersicht mit Filter, Stipendien']]},
+ karte:{n:'Karte',v:1,log:[['v1','12-12','Linienkarte, Entwürfe verorten']]},
+ robot:{n:'Roboter',v:1,log:[['v1','12-12','Status, Druckwerte, Checkliste, Hilfe; Senden gesperrt']]},
+ web:{n:'Website',v:4,log:[['v4','12-12','Kugel mit Einrasten, HENN-Praktikum'],['v3','12-12','IKON-Stil, Zoom, Vollbild-Menü'],['v2','12-12','Endloses Board'],['v1','12-11','Website online']]},
+ shop:{n:'Shop',v:3,log:[['v3','12-12','Design wie App, zufälliges Motiv'],['v2','12-11','Prints als Hauptfeature'],['v1','12-11','Vasen-Shop mit Warenkorb']]},
+ people:{n:'Leute',v:1,log:[['v1','12-11','Einladungen, Teilen']]}
+};
+window.pofVer=function(k){var o=window.POF_VERS&&POF_VERS[k];return o?'v'+o.v:''};

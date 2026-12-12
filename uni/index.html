@@ -10,7 +10,7 @@
 .u input[type=checkbox]{accent-color:#fff;width:18px;height:18px}.sec{font-size:13px;color:var(--mute);margin:30px 0 8px;text-transform:uppercase;letter-spacing:.08em}
 .n{font-size:12px;color:var(--mute);margin-top:30px}
 </style></head><body><div class="w">
-<h1>Studium</h1><p class="s">Master ab Wintersemester 2027/28. Wähle Fach, Land, Sprache – die Liste passt sich an.</p>
+<h1>Studium <small class="ver" data-ver="uni"></small></h1><p class="s">Master ab Wintersemester 2027/28. Wähle Fach, Land, Sprache – die Liste passt sich an.</p>
 <div class="f"><label>Fach</label><span id="fFach"></span><label>Land</label><span id="fLand"></span><label>Sprache</label><span id="fSpr"></span></div>
 <div id="list"></div>
 <div class="sec">Stipendien</div><div id="stip"></div>
@@ -52,4 +52,6 @@ function draw(){chips('Fach','fFach');chips('Land','fLand');chips('Spr','fSpr');
 document.addEventListener('click',ev=>{const b=ev.target.closest('.c');if(b){F[b.dataset.k]=b.dataset.o;draw()}});
 document.addEventListener('change',ev=>{const c=ev.target.closest('input[data-id]');if(c){done[c.dataset.id]=c.checked;try{localStorage.setItem('uniDone',JSON.stringify(done))}catch(x){}}});
 draw();
-</script></body></html>
+</script><script src="../versions.js"></script><script>document.querySelectorAll("[data-ver]").forEach(function(e){e.textContent=window.pofVer?pofVer(e.dataset.ver):""});</script>
+<style>h1 .ver{font-size:11px;font-weight:400;color:#67635c;border:1px solid #2a2a2e;border-radius:20px;padding:1px 8px;margin-left:8px;vertical-align:middle;letter-spacing:.02em}</style>
+</body></html>
