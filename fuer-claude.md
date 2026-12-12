@@ -52,6 +52,7 @@ Bereich „Modellbau“ in der App schreibt `modell/auftrag` (`status:'neu'`, `p
 
 ## Neues prüfen (nichts darf verloren gehen)
 Jeder pof-Eintrag (Notiz, Text, Bild, To-do) auf jedem Board muss beantwortet sein. Frage dazu im Eintrag `claude/register` ab: `ids` enthält je Eintrag-ID `erledigt`, `frage`, `offen` oder `arbeit`. Was dort fehlt oder `offen` ist, ist neu. Abfrage: alle `tasks/*`-Dokumente, Einträge mit `by` pof (oder leer) und Typ note, text, image, todo, deren ID nicht mit `erledigt` oder `frage` im Register steht, nach `at` sortiert. Nach dem Antworten die ID auf `erledigt` setzen. Der Nutzer prüft das nicht selbst.
+Auch Antworten auf Claude-Fragen prüfen: jede Frage (`kind` frage) mit `answer`, deren Schlüssel `a:<ID>` nicht `erledigt` ist, ist neue Arbeit. Erledigen, dann `a:<ID>` auf `erledigt`. (So ging "Mein Handy ist jetzt verbunden" einmal verloren.)
 
 ## Bilder vom Board
 Der Bucket `blobs` ist privat. Keine signierten Links und keine Dienst-Schlüssel dafür benutzen. Die Mac-App spiegelt alle Bilder alle 10 Minuten nach `~/Desktop/Claude/Board_Bilder/` (Dateiname `<Board>_<Zeit>_<ID>.jpg`). Dort ansehen, sonst Screenshots auf dem Mac.
