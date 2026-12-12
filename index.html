@@ -4092,6 +4092,13 @@ async function spiegel(){
       for(const it of (d.data.items||[])){if(it.type!=='image'||!it.asset||(it.by&&it.by!=='pof'))continue;
         const t=new Date(it.at||0);const stamp=t.getFullYear()%100+''+two(t.getMonth()+1)+two(t.getDate())+'-'+two(t.getHours())+two(t.getMinutes());
         imgs.push({f:`${d.doc_id==='allgemein'?'7':(d.data.num||d.doc_id)}_${stamp}_${it.id}.jpg`,asset:it.asset})}}
+    if(window.pofNative&&typeof window.pofNative.spiegelUrl==='function'){
+      const todo=imgs.filter(im=>!done[im.f]);
+      for(let i=0;i<todo.length;i+=50){const part=todo.slice(i,i+50);
+        try{const sg=await window.pofApi('sign',{ids:part.map(x=>x.asset)});
+          for(const im of part){const u=sg.urls&&sg.urls[im.asset];if(!u)continue;window.pofNative.spiegelUrl(im.f,u);done[im.f]=1}
+          localStorage.setItem('pof_spiegel_done',JSON.stringify(done))}catch(e){}}
+      return}
     let n=0;
     for(const im of imgs){
       if(n>=40)break;
