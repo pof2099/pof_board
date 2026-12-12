@@ -395,5 +395,8 @@ save();
 /* Logo-Handschrift */
 (function(){const H=[["'Caveat',cursive",700,'-3deg'],["'Caveat',cursive",600,'-6deg'],["'Kalam',cursive",700,'-1deg'],["'Kalam',cursive",700,'-5deg']];const el=$('home');const h=H[Math.floor(Math.random()*H.length)];const paint=()=>{el.style.fontFamily=h[0];el.style.fontWeight=h[1];el.style.transform='rotate('+h[2]+')'};paint();document.fonts&&document.fonts.ready&&document.fonts.ready.then(paint)})();
 </script>
+<style>#home .pofmark{height:34px;width:auto;display:block}</style>
+<script src="../logos.js"></script>
+<script>(function(){try{var a=document.getElementById('home'),P=window.POF_LOGOS||[];if(!a||!P.length)return;function pick(){a.innerHTML=window.pofLogoSVG(P[Math.floor(Math.random()*P.length)])}pick()}catch(e){}})()</script>
 </body>
 </html>
