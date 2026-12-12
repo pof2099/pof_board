@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>pof Klemmen</title>
+<link rel="stylesheet" href="maker.css">
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <div>
+      <h1>Klemmen <span data-ver="klemmen"></span></h1>
+      <p class="sub">Clips für Rohre, Stifte, Kabel, Besen, Werkzeug. Größe einstellen, mehrere nebeneinander, mit Laschen zum Anschrauben.</p>
+    </div>
+    <div class="grp"><h2>Wofür?</h2><div class="pre" id="pre"></div></div>
+    <div class="grp"><h2>Maße</h2><div id="params"></div></div>
+    <div class="grp"><h2>Befestigung</h2><div class="seg" id="fix"><button data-k="schraube" class="on">Schrauben</button><button data-k="kleben">Kleben</button><button data-k="skadis">Lochplatte</button></div><p class="muted" id="fixInfo"></p></div>
+    <div class="grp"><h2>Farbe</h2><div class="sw" id="fil"></div></div>
+    <div class="grp"><h2>Export</h2>
+      <button class="btn primary" id="expStl">STL herunterladen</button>
+      <div id="druckInfo"></div>
+      <button class="btn" id="gedruckt">Gedruckt ✓ (in Meine Drucke)</button>
+      <p class="muted">Flach drucken (Profil auf dem Bett), dann ist der Clip am stabilsten. PETG federt besser als PLA.</p></div>
+  </aside>
+  <main id="stage">
+    <div class="topbar"><a href="./">‹ Maker Space</a><span class="brand">Klemmen</span></div>
+    <div class="size" id="size"></div>
+    <canvas id="c"></canvas>
+    <div class="hint">Ziehen = drehen · zwei Finger = zoomen</div>
+  </main>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
+<script src="../versions.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {STLExporter} from 'three/addons/exporters/STLExporter.js';
+const $=id=>document.getElementById(id);
+const FIL=[['2443c9','Blau'],['f26a21','Orange'],['d8432f','Rot'],['f5c400','Gelb'],['1f7a4d','Grün'],['2a8f8a','Petrol'],['f19bb5','Rosa'],['b9a7e0','Lila'],['efe4d2','Creme'],['8f9093','Grau'],['232323','Schwarz'],['f4f2ee','Weiß']];
+const PRE={'Stift':{d:9,b:12,n:4},'Kabel':{d:6,b:10,n:3},'Rohr 20':{d:20,b:16,n:1},'Rohr 32':{d:32,b:20,n:1},'Besen':{d:25,b:24,n:1},'Taschenlampe':{d:28,b:22,n:1},'Pinsel':{d:12,b:12,n:5}};
+let P={d:20,b:16,w:2.6,gap:100,n:1,fix:'schraube',c:'2443c9'};
+try{Object.assign(P,JSON.parse(localStorage.getItem('pofKlemme')||'{}'))}catch(e){}
+const PAR=[['d','Innen-Ø',4,70,0.5,'mm'],['b','Breite',6,50,1,'mm'],['w','Wand',1.6,5,0.2,'mm'],['gap','Öffnung',50,150,5,'°'],['n','Anzahl',1,8,1,'']];
+/* Profil: Ring mit Öffnung nach vorn (+y), unten eckig gefüllt = flacher Rücken */
+function clipShape(cx){const ri=P.d/2,ro=ri+P.w,g=P.gap*Math.PI/180,a1=Math.PI/2-g/2,a2=Math.PI/2+g/2,cy=ro,s=new THREE.Shape(),tip=P.w/2,rm=(ri+ro)/2;
+  s.moveTo(cx-ro,0);s.lineTo(cx+ro,0);s.lineTo(cx+ro,cy);
+  s.absarc(cx,cy,ro,0,a1,false);
+  s.absarc(cx+rm*Math.cos(a1),cy+rm*Math.sin(a1),tip,a1,a1+Math.PI,false);
+  s.absarc(cx,cy,ri,a1,a2-2*Math.PI,true);
+  s.absarc(cx+rm*Math.cos(a2),cy+rm*Math.sin(a2),tip,a2+Math.PI,a2,true);
+  s.absarc(cx,cy,ro,a2,Math.PI,false);s.lineTo(cx-ro,0);return s}
+function build(){const g=new THREE.Group(),ri=P.d/2,ro=ri+P.w,step=2*ro+3,W=(P.n-1)*step;
+  const mat=new THREE.MeshPhysicalMaterial({color:parseInt(P.c,16),roughness:.5,clearcoat:.2,sheen:.3});
+  for(let i=0;i<P.n;i++){const cx=-W/2+i*step;const geo=new THREE.ExtrudeGeometry(clipShape(cx),{depth:P.b,bevelEnabled:false,curveSegments:40});const m=new THREE.Mesh(geo,mat);m.castShadow=true;g.add(m)}
+  /* Verbindungsleiste hinten, wenn mehrere */
+  const t=Math.max(2.4,P.w);let x0=-W/2-ro,x1=W/2+ro;
+  if(P.fix==='schraube'){x0-=16;x1+=16}
+  const pl=new THREE.Shape();pl.moveTo(x0,0);pl.lineTo(x1,0);pl.lineTo(x1,P.b);pl.lineTo(x0,P.b);pl.lineTo(x0,0);
+  if(P.fix==='schraube'){for(const hx of [x0+8,x1-8]){const h=new THREE.Path();h.absarc(hx,P.b/2,2.2,0,Math.PI*2,true);pl.holes.push(h)}}
+  const pg=new THREE.ExtrudeGeometry(pl,{depth:t,bevelEnabled:false,curveSegments:32});pg.rotateX(Math.PI/2); // lokal y -> Welt z, Tiefe -> Welt -y
+  const pm=new THREE.Mesh(pg,mat);pm.castShadow=true;g.add(pm);
+  if(P.fix==='skadis'){ // zwei Haken für IKEA-Skådis-Löcher (5 × 15 mm, 40 mm Raster)
+    const n=Math.max(1,Math.floor((x1-x0)/40));for(let k=0;k<Math.max(2,n);k++){const hx=(x0+x1)/2+(k-(Math.max(2,n)-1)/2)*40;
+      const hs=new THREE.Shape();hs.moveTo(-2.2,0);hs.lineTo(2.2,0);hs.lineTo(2.2,-t-5.5);hs.lineTo(2.2,-t-5.5);hs.lineTo(-2.2,-t-5.5);hs.lineTo(-2.2,0);
+      const hg=new THREE.ExtrudeGeometry(hs,{depth:Math.min(12,P.b),bevelEnabled:false});hg.translate(hx,0,0);g.add(new THREE.Mesh(hg,mat));
+      const dn=new THREE.BoxGeometry(4.4,4,Math.min(12,P.b));dn.translate(hx,-t-7,Math.min(12,P.b)/2-2);g.add(new THREE.Mesh(dn,mat))}}
+  return g}
+/* three */
+const canvas=$('c'),stage=$('stage');
+const R=new THREE.WebGLRenderer({canvas,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xe9e7e3);
+scene.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),0.04).texture;
+const cam=new THREE.PerspectiveCamera(32,1,1,4000);cam.position.set(90,160,140);
+const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;
+const key=new THREE.DirectionalLight(0xffffff,1.6);key.position.set(80,260,200);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-200,right:200,top:200,bottom:-200});scene.add(key);
+scene.add(new THREE.HemisphereLight(0xffffff,0xcfcac2,.5));
+const root=new THREE.Group();scene.add(root);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.ShadowMaterial({opacity:.16}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+let cur=null;
+function rebuild(){if(cur){root.remove(cur)}cur=build();root.add(cur);floor.position.y=-Math.max(2.4,P.w)-(P.fix==='skadis'?9:0)-0.05;
+  const ri=P.d/2,ro=ri+P.w;$('size').textContent=`${P.n} × Ø ${String(P.d).replace('.',',')} mm · ${P.b} mm breit`;
+  ctl.target.set(0,P.d/2,P.b/2);ui();try{localStorage.setItem('pofKlemme',JSON.stringify(P))}catch(e){}
+  clearTimeout(window.__dk);window.__dk=setTimeout(()=>{if(!window.pofDruck)return;const pos=[];cur.updateMatrixWorld(true);cur.traverse(o=>{if(!o.isMesh)return;const g=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone());g.applyMatrix4(o.matrix);const a=g.attributes.position.array;for(let k=0;k<a.length;k++)pos.push(a[k])});pofDruck($('druckInfo'),pos,null,'normal')},250)}
+function ui(){$('params').innerHTML=PAR.map(([k,l,mn,mx,st,u])=>`<div class="slider"><label>${l}</label><input type="range" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${P[k]}"><span class="v">${String(P[k]).replace('.',',')} ${u}</span></div>`).join('');
+  [...$('fix').children].forEach(b=>b.classList.toggle('on',b.dataset.k===P.fix));[...$('fil').children].forEach(b=>b.classList.toggle('on',b.dataset.c===P.c));
+  $('fixInfo').textContent={schraube:'Laschen mit Loch Ø 4,4 mm für Schrauben 4 mm.',kleben:'Flacher Rücken für doppelseitiges Klebeband.',skadis:'Haken für IKEA Skådis (Löcher 5 × 15 mm, 40 mm Abstand).'}[P.fix]}
+$('params').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;P[k]=+e.target.value;e.target.nextElementSibling.textContent=String(P[k]).replace('.',',')+' '+(PAR.find(x=>x[0]===k)[5]);clearTimeout(window.__rb);window.__rb=setTimeout(rebuild,50)});
+$('pre').innerHTML=Object.keys(PRE).map(k=>`<button data-p="${k}">${k}</button>`).join('');
+$('pre').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;Object.assign(P,PRE[b.dataset.p]);rebuild()};
+$('fix').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;P.fix=b.dataset.k;rebuild()};
+$('fil').innerHTML=FIL.map(([c,n])=>`<button title="${n}" data-c="${c}" style="background:#${c}"></button>`).join('');
+$('fil').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;P.c=b.dataset.c;rebuild()};
+$('expStl').onclick=()=>{const g=build();const sc=new THREE.Scene();sc.add(g);const stl=new STLExporter().parse(sc,{binary:true});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([stl],{type:'model/stl'}));a.download=`pof_klemme_${P.n}x_d${P.d}_${P.fix}.stl`;document.body.append(a);a.click();a.remove()};
+$('gedruckt').onclick=()=>window.pofGedruckt&&pofGedruckt({snap:()=>{R.render(scene,cam);return canvas.toDataURL('image/jpeg',.88)},titel:`Klemme ${P.n} × Ø ${P.d} mm`,art:'klemme',daten:{...P}});
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);resize();rebuild();
+window.__klP=P;window.__klRe=rebuild;
+(function loop(){ctl.update();R.render(scene,cam);requestAnimationFrame(loop)})();
+</script>
+<script src="druck.js"></script>
+<script src="drucke.js"></script>
+</body>
+</html>

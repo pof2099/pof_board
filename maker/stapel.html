@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>pof Stapel-Studio</title>
+<link rel="stylesheet" href="maker.css">
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <div>
+      <h1>Stapel-Studio <span data-ver="stapel"></span></h1>
+      <p class="sub">Bausteine stapeln wie Bauklötze, jedes Teil in eigener Farbe. Die Teile werden einzeln gedruckt und mit Pins zusammengesteckt.</p>
+    </div>
+    <div class="grp"><h2>Vorlagen</h2><div class="pre" id="pre"></div></div>
+    <div class="grp"><h2>Dein Stapel <small style="text-transform:none;letter-spacing:0;color:var(--faint)">(oben = oben)</small></h2><div class="stack" id="stack"></div></div>
+    <div class="grp"><h2>Baustein dazu</h2><div class="add" id="add"></div></div>
+    <div class="grp" id="selG"><h2 id="selT">Teil</h2><div id="params"></div><h2 style="margin-top:12px">Farbe</h2><div class="sw" id="fil"></div>
+      <div class="seg" style="margin-top:10px"><button id="allCol">Farbe für alle</button><button id="randCol">Bunt mischen</button></div></div>
+    <div class="grp"><h2>Oben drauf</h2><div class="seg" id="top"></div><p class="muted" id="topInfo"></p></div>
+    <div class="grp"><h2>Verbindung</h2><div class="seg" id="con"><button data-k="pin" class="on">Pins (8 mm)</button><button data-k="kleben">Kleben</button></div><p class="muted" id="conInfo"></p></div>
+    <div class="grp"><h2>Export</h2>
+      <button class="btn primary" id="expAll">Alle Teile als STL</button>
+      <div id="druckInfo"></div>
+      <button class="btn" id="gedruckt">Gedruckt ✓ (in Meine Drucke)</button>
+      <button class="btn" id="saveB">Stapel speichern</button>
+      <div class="mine" id="mine" style="margin-top:8px"></div>
+      <p class="muted">Jedes Teil steht flach auf dem Druckbett, ohne Stützen. Kugeln und Diamanten haben dafür flache Seiten.</p></div>
+  </aside>
+  <main id="stage">
+    <div class="topbar"><a href="./">‹ Maker Space</a><span class="brand">Stapel-Studio</span></div>
+    <div class="size" id="size"></div>
+    <canvas id="c"></canvas>
+    <div class="hint">Teil antippen = auswählen · Ziehen = drehen · zwei Finger = zoomen</div>
+  </main>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
+<script src="../versions.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- Bausteine: Profil r(z,θ) ---------- */
+const TYPES={
+ kugel:{n:'Kugel',d:56,h:48,ic:'<circle cx="16" cy="16" r="11"/>'},
+ halb:{n:'Halbkugel',d:56,h:26,ic:'<path d="M5 12h22a11 11 0 0 1-22 0z"/>'},
+ sechs:{n:'Sechseck',d:56,h:30,ic:'<path d="M9 9h14l5 7-5 7H9l-5-7z"/>'},
+ diamant:{n:'Diamant',d:56,h:36,ic:'<path d="M5 13l5-6h12l5 6-11 12z"/>'},
+ kegel:{n:'Kegel',d:56,h:44,ic:'<path d="M7 26h18l-4-20h-10z"/>'},
+ trichter:{n:'Trichter',d:56,h:36,ic:'<path d="M5 6h22l-7 20h-8z"/>'},
+ rippe:{n:'Rippen',d:44,h:70,ic:'<path d="M9 5v22M13 5v22M17 5v22M21 5v22"/>'},
+ welle:{n:'Welle',d:44,h:80,ic:'<path d="M11 4c-4 4 4 6 0 10s4 6 0 10M21 4c4 4-4 6 0 10s-4 6 0 10"/>'},
+ twist:{n:'Twist',d:40,h:90,ic:'<path d="M10 5l12 6M10 11l12 6M10 17l12 6M10 23l12 4"/>'},
+ perlen:{n:'Perlen',d:40,h:84,ic:'<circle cx="16" cy="8" r="4"/><circle cx="16" cy="16" r="4"/><circle cx="16" cy="24" r="4"/>'},
+ sanduhr:{n:'Sanduhr',d:50,h:60,ic:'<path d="M8 5h16c0 8-6 9-6 11s6 3 6 11H8c0-8 6-9 6-11s-6-3-6-11z"/>'},
+ stachel:{n:'Stacheln',d:60,h:50,ic:'<path d="M6 10l3 3 3-3 3 3 3-3 3 3 3-3 3 3v10H6z"/>'},
+ quader:{n:'Quader',d:44,h:60,ic:'<rect x="9" y="5" width="14" height="22"/>'},
+ scheibe:{n:'Scheibe',d:70,h:8,ic:'<rect x="4" y="13" width="24" height="6" rx="2"/>'},
+};
+const poly=(t,n)=>{const a=2*Math.PI/n,m=((t%a)+a)%a;return Math.cos(Math.PI/n)/Math.cos(m-a/2)};
+function rad(p,z,t){const R=p.d/2,h=p.h,f=z/h;
+  switch(p.t){
+  case 'kugel':{const c=h/2,rr=Math.max(0,R*R-(z-c)*(z-c));return Math.sqrt(rr)}
+  case 'halb':{const u=(h-z)/h;return R*Math.sqrt(Math.max(0,1-u*u*0.84))}
+  case 'sechs':return R*poly(t,6);
+  case 'quader':return R*poly(t+Math.PI/4,4)*0.75;
+  case 'diamant':{const k=0.42,r=f<k?0.6+0.4*f/k:1-0.38*(f-k)/(1-k);return R*r*poly(t,8)}
+  case 'kegel':return R*(1-0.45*f);
+  case 'trichter':return R*(0.55+0.45*f);
+  case 'rippe':return R*(1+0.055*Math.pow(Math.abs(Math.cos(t*12)),0.7)-0.03);
+  case 'welle':return R*(0.8+0.2*Math.cos(2*Math.PI*f*3));
+  case 'twist':{const tw=p.h/45;return R*(0.78+0.22*Math.pow(Math.abs(Math.cos(2*t+Math.PI*f*tw*2)),0.8))}
+  case 'perlen':{const k=Math.max(2,Math.round(h/(p.d*0.62)));const s=Math.abs(Math.sin(Math.PI*f*k));return R*(0.6+0.4*Math.sqrt(s))}
+  case 'sanduhr':{const u=2*f-1;return R*(0.52+0.48*u*u)}
+  case 'stachel':{const rows=Math.max(3,Math.round(h/9)),row=Math.floor(f*rows),ph=(row%2)*Math.PI/12;
+    const a=Math.max(0,Math.cos(12*(t+ph))),b=Math.sin(Math.PI*((f*rows)%1));return R*(0.86+0.16*Math.pow(a,3)*b)}
+  case 'scheibe':{const e=Math.min(z,h-z);return R-Math.max(0,1.6-e)*0.8}
+  }return R}
+/* Ein geschlossener Körper mit Löchern unten/oben (Pin, Kerze, Kabel). Einheiten mm. */
+function solid(p,NT,NZ,bot,top){
+  const V=[],F=[],h=p.h,minR=Math.max(bot.r,top.r)+2.2;
+  const ring=(z,rf)=>{const s=V.length/3;for(let j=0;j<NT;j++){const t=j/NT*2*Math.PI;const r=rf(z,t);V.push(r*Math.cos(t),r*Math.sin(t),z)}return s};
+  const outer=(z,t)=>{let r=rad(p,z,t);const inHole=(bot.r&&z<=bot.d+1)||(top.r&&z>=h-top.d-1);if(inHole)r=Math.max(r,minR);return Math.max(r,0.6)};
+  const rows=[];for(let i=0;i<=NZ;i++)rows.push(ring(h*i/NZ,outer));
+  const q=(a,b,c,d)=>F.push(a,b,c,a,c,d);
+  for(let i=0;i<NZ;i++)for(let j=0;j<NT;j++){const j2=(j+1)%NT;q(rows[i]+j,rows[i]+j2,rows[i+1]+j2,rows[i+1]+j)}
+  const circ=(z,r)=>ring(z,()=>r),cen=(z)=>{V.push(0,0,z);return V.length/3-1};
+  const through=bot.r&&top.r&&bot.r===top.r&&bot.d+top.d>=h;
+  function cap(O,zc,hole,s,noBottom,Jfixed){const tri=[];const T=(a,b,c)=>tri.push(a,b,c);
+    if(!hole.r){const C=cen(zc);for(let j=0;j<NT;j++){const j2=(j+1)%NT;T(O+j,O+j2,C)}}
+    else{const I=circ(zc,hole.r);for(let j=0;j<NT;j++){const j2=(j+1)%NT;T(O+j,O+j2,I+j2);T(O+j,I+j2,I+j)}
+      if(!noBottom){const J=Jfixed!=null?Jfixed:circ(zc-s*hole.d,hole.r);for(let j=0;j<NT;j++){const j2=(j+1)%NT;T(I+j,I+j2,J+j2);T(I+j,J+j2,J+j)}
+        if(Jfixed==null){const C=cen(zc-s*hole.d);for(let j=0;j<NT;j++){const j2=(j+1)%NT;T(J+j,J+j2,C)}}}
+      if(Jfixed!=null)return {tri,I}}
+    if(s<0)for(let k=0;k<tri.length;k+=3){const a=tri[k];tri[k]=tri[k+1];tri[k+1]=a}
+    F.push(...tri);return {I:null}}
+  if(through){ // Kabel-/Stabloch ganz durch
+    const tri=[];const T=(a,b,c)=>tri.push(a,b,c);const O=rows[NZ],I=circ(h,top.r),J=circ(0,top.r),Ob=rows[0];
+    for(let j=0;j<NT;j++){const j2=(j+1)%NT;T(O+j,O+j2,I+j2);T(O+j,I+j2,I+j);T(I+j,I+j2,J+j2);T(I+j,J+j2,J+j);T(Ob+j2,Ob+j,J+j);T(Ob+j2,J+j,J+j2)}
+    F.push(...tri)}
+  else{cap(rows[NZ],h,top,1);cap(rows[0],0,bot,-1)}
+  return {V:new Float32Array(V),F:new Uint32Array(F)}}
+
+/* ---------- Zustand ---------- */
+const FIL=[['f19bb5','Rosa'],['d8432f','Rot'],['f26a21','Orange'],['f5c400','Gelb'],['c6d33c','Limette'],['1f7a4d','Grün'],['2a8f8a','Petrol'],['9cc3e6','Hellblau'],['2443c9','Blau'],['b9a7e0','Lila'],['6b2a5c','Pflaume'],['efe4d2','Creme'],['8f9093','Grau'],['232323','Schwarz'],['f4f2ee','Weiß']];
+const TOPS={keine:['Nichts',0,0],teelicht:['Teelicht',19.8,16],stab:['Stabkerze',11.3,18],glas:['Reagenzglas',8.3,60],kabel:['Lampe (Kabel)',5,0]};
+let S={parts:[],top:'stab',con:'pin',sel:0};
+const PRE={
+ 'Kerzenhalter':[['sechs','f19bb5',56,30],['diamant','d8432f',54,34],['kugel','1f7a4d',58,50],['halb','f5c400',56,24],['kugel','efe4d2',52,46]],
+ 'Kerzenhalter 2':[['sechs','c6d33c',56,30],['halb','9cc3e6',54,24],['kugel','f19bb5',58,50],['diamant','f19bb5',54,34],['sechs','f5c400',52,26]],
+ 'Säule Twist':[['scheibe','2443c9',64,8],['twist','f26a21',40,110]],
+ 'Säule Rippen':[['scheibe','f5c400',64,8],['rippe','6b2a5c',40,120]],
+ 'Perlen':[['scheibe','efe4d2',60,8],['perlen','f19bb5',42,100],['kugel','d8432f',44,38]],
+ 'Totem':[['trichter','d8432f',62,54],['sanduhr','f5c400',46,44],['quader','232323',46,40],['kegel','f26a21',48,30],['diamant','2443c9',40,30]],
+ 'Welle':[['scheibe','2443c9',66,8],['welle','b9a7e0',46,110],['trichter','1f7a4d',54,34]],
+ 'Stachel-Topf':[['stachel','2a8f8a',90,70]],
+};
+const mk=(t,c,d,h)=>({t,c,d:d||TYPES[t].d,h:h||TYPES[t].h,rot:0,id:Math.random().toString(36).slice(2,8)});
+function load(name){S.parts=PRE[name].map(a=>mk(...a));S.sel=S.parts.length-1;
+  if(name==='Stachel-Topf'){S.top='keine';S.con='kleben'}else if(name.startsWith('Säule')||name==='Perlen'||name==='Welle')S.top='stab';else if(name==='Totem')S.top='keine';else S.top='stab';rebuild()}
+
+/* ---------- Löcher je Teil ---------- */
+function holes(i){const n=S.parts.length,PIN=4.2,PD=9;const tp=TOPS[S.top];
+  const bot={r:0,d:0},top={r:0,d:0};
+  if(S.top==='kabel'){return{bot:{r:5,d:S.parts[i].h},top:{r:5,d:S.parts[i].h}}}
+  if(S.con==='pin'){if(i>0)Object.assign(bot,{r:PIN,d:Math.min(PD,S.parts[i].h*0.45)});if(i<n-1)Object.assign(top,{r:PIN,d:Math.min(PD,S.parts[i].h*0.45)})}
+  if(i===n-1&&tp[1]){Object.assign(top,{r:tp[1],d:Math.min(tp[2],S.parts[i].h-3)})}
+  return{bot,top}}
+function geoOf(i,NT=96){const p=S.parts[i],H=holes(i);const NZ=Math.max(16,Math.round(p.h*(['stachel','rippe','perlen','welle','twist'].includes(p.t)?1.4:0.7)));return solid(p,NT,NZ,H.bot,H.top)}
+function pinGeo(){const p={t:'pin',d:7.8,h:16};const V=[],F=[];const NT=32;const g=solid({t:'scheibe',d:7.8,h:16},NT,4,{r:0,d:0},{r:0,d:0});return g}
+
+/* ---------- three ---------- */
+const canvas=$('c'),stage=$('stage');
+const R=new THREE.WebGLRenderer({canvas,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xeceae6);
+const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;
+const cam=new THREE.PerspectiveCamera(30,1,1,5000);cam.up.set(0,0,1);cam.position.set(380,-640,330);
+const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0xd8d6d0,0.45));
+const key=new THREE.DirectionalLight(0xffffff,1.7);key.position.set(-180,-200,760);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-300,right:300,top:300,bottom:-300,near:10,far:1600});key.shadow.radius=7;key.shadow.bias=-0.0006;scene.add(key);
+const fill=new THREE.DirectionalLight(0xffffff,0.4);fill.position.set(320,-80,160);scene.add(fill);
+const ground=new THREE.Mesh(new THREE.CircleGeometry(1600,64),new THREE.ShadowMaterial({opacity:0.16}));ground.receiveShadow=true;scene.add(ground);
+const group=new THREE.Group();scene.add(group);
+const extra=new THREE.Group();scene.add(extra);
+let meshes=[];
+function matFor(c,sel){return new THREE.MeshPhysicalMaterial({color:parseInt(c,16),roughness:0.55,clearcoat:0.15,clearcoatRoughness:0.6,sheen:0.4,sheenRoughness:0.8,emissive:sel?0x222222:0x000000,emissiveIntensity:sel?0.25:0})}
+function rebuild(){
+  group.clear();extra.clear();meshes=[];let z=0;
+  S.parts.forEach((p,i)=>{const g=geoOf(i);const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(g.V,3));bg.setIndex(new THREE.BufferAttribute(g.F,1));bg.computeVertexNormals();
+    const m=new THREE.Mesh(bg,matFor(p.c,i===S.sel));m.position.z=z;m.rotation.z=p.rot*Math.PI/180;m.castShadow=true;m.receiveShadow=true;m.userData.i=i;group.add(m);meshes.push(m);z+=p.h});
+  /* Kerze / Glas / Kabel als Vorschau */
+  const tp=S.top,last=S.parts[S.parts.length-1];
+  if(last&&tp==='stab'){const c=new THREE.Mesh(new THREE.CylinderGeometry(11,11,120,32),new THREE.MeshStandardMaterial({color:0xf4efe6,roughness:.7}));c.rotation.x=Math.PI/2;c.position.z=z-TOPS.stab[2]+60;c.castShadow=true;extra.add(c)}
+  if(last&&tp==='teelicht'){const c=new THREE.Mesh(new THREE.CylinderGeometry(19,19,16,40),new THREE.MeshStandardMaterial({color:0xcfd3d6,metalness:.8,roughness:.3}));c.rotation.x=Math.PI/2;c.position.z=z-TOPS.teelicht[2]+8.5;extra.add(c)}
+  if(last&&tp==='glas'){const c=new THREE.Mesh(new THREE.CylinderGeometry(8,8,150,32,1,true),new THREE.MeshPhysicalMaterial({color:0xffffff,transmission:.9,roughness:.05,thickness:1,transparent:true,opacity:.35}));c.rotation.x=Math.PI/2;c.position.z=z-60+75;extra.add(c)}
+  $('size').textContent=`Höhe ${Math.round(z)} mm · ${S.parts.length} Teile`;
+  {const zz=z+(S.top==='stab'?70:S.top==='glas'?80:0),tz=Math.max(40,zz*0.5),dist=Math.max(320,zz*2.9+120);if(!window.__camSet||Math.abs(window.__camSet-z)>40){const dir=cam.position.clone().sub(ctl.target).normalize();ctl.target.set(0,0,tz);cam.position.copy(ctl.target.clone().add(dir.multiplyScalar(dist)));window.__camSet=z}else ctl.target.set(0,0,tz)}
+  ui();save();clearTimeout(window.__dk);window.__dk=setTimeout(druck,300);
+}
+function druck(){if(!window.pofDruck)return;const P=[];S.parts.forEach((p,i)=>{const g=geoOf(i,48);for(let k=0;k<g.F.length;k++){const a=g.F[k]*3;P.push(g.V[a],g.V[a+1],g.V[a+2])}});pofDruck($('druckInfo'),P,null,'normal')}
+/* ---------- UI ---------- */
+$('pre').innerHTML=Object.keys(PRE).map(k=>`<button data-p="${esc(k)}">${esc(k)}</button>`).join('')+'<button data-p="zufall">Würfeln</button>';
+$('pre').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;if(b.dataset.p==='zufall')zufall();else load(b.dataset.p)};
+$('add').innerHTML=Object.entries(TYPES).map(([k,v])=>`<button data-t="${k}" title="${v.n}"><svg viewBox="0 0 32 32">${v.ic}</svg>${v.n}</button>`).join('');
+$('add').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const used=new Set(S.parts.map(p=>p.c));const c=FIL.map(f=>f[0]).find(x=>!used.has(x))||FIL[0][0];S.parts.push(mk(b.dataset.t,c));S.sel=S.parts.length-1;rebuild()};
+$('fil').innerHTML=FIL.map(([c,n])=>`<button title="${n}" data-c="${c}" style="background:#${c}"></button>`).join('');
+$('fil').onclick=e=>{const b=e.target.closest('[data-c]');if(!b||!S.parts[S.sel])return;S.parts[S.sel].c=b.dataset.c;rebuild()};
+$('allCol').onclick=()=>{const p=S.parts[S.sel];if(!p)return;S.parts.forEach(x=>x.c=p.c);rebuild()};
+$('randCol').onclick=()=>{const L=FIL.slice(0,12).map(f=>f[0]).sort(()=>Math.random()-.5);S.parts.forEach((x,i)=>x.c=L[i%L.length]);rebuild()};
+$('top').innerHTML=Object.entries(TOPS).map(([k,v])=>`<button data-k="${k}">${v[0]}</button>`).join('');
+$('top').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;S.top=b.dataset.k;rebuild()};
+$('con').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;S.con=b.dataset.k;rebuild()};
+$('stack').onclick=e=>{const r=e.target.closest('[data-i]');if(!r)return;const i=+r.dataset.i,a=e.target.closest('[data-a]');
+  if(a){const k=a.dataset.a;if(k==='del'){S.parts.splice(i,1);S.sel=Math.min(S.sel,S.parts.length-1)}if(k==='up'&&i<S.parts.length-1){[S.parts[i],S.parts[i+1]]=[S.parts[i+1],S.parts[i]];S.sel=i+1}if(k==='down'&&i>0){[S.parts[i],S.parts[i-1]]=[S.parts[i-1],S.parts[i]];S.sel=i-1}if(k==='dup'){S.parts.splice(i+1,0,{...S.parts[i],id:Math.random().toString(36).slice(2,8)});S.sel=i+1}}
+  else S.sel=i;rebuild()};
+function ui(){
+  $('stack').innerHTML=S.parts.map((p,i)=>`<div class="row ${i===S.sel?'on':''}" data-i="${i}"><i style="background:#${p.c}"></i><span>${TYPES[p.t].n}</span><small>${p.d}×${p.h}</small><button data-a="up" aria-label="nach oben">↑</button><button data-a="down" aria-label="nach unten">↓</button><button data-a="dup" aria-label="doppeln">⧉</button><button data-a="del" aria-label="entfernen">✕</button></div>`).join('')||'<p class="muted">Noch leer: unten einen Baustein wählen.</p>';
+  [...$('top').children].forEach(b=>b.classList.toggle('on',b.dataset.k===S.top));
+  [...$('con').children].forEach(b=>b.classList.toggle('on',b.dataset.k===S.con));
+  $('topInfo').textContent={keine:'',teelicht:'Mulde Ø 39,6 mm für ein normales Teelicht (Alu-Hülle).',stab:'Loch Ø 22,6 mm, 18 mm tief: passt für normale Stabkerzen.',glas:'Loch Ø 16,6 mm, 60 mm tief für ein Reagenzglas 16 mm: so wird der Stapel zur Vase.',kabel:'Loch Ø 10 mm durch alle Teile für ein Lampenkabel.'}[S.top];
+  $('conInfo').textContent=S.con==='pin'?`Zwischen den Teilen je ein Loch Ø 8,4 mm. Dazu ${Math.max(0,S.parts.length-1)} Pins Ø 7,8 × 16 mm (kommen mit in den Export) oder Holzdübel 8 mm.`:'Flache Flächen, die du mit Sekundenkleber oder Heißkleber verbindest.';
+  const p=S.parts[S.sel];$('selG').hidden=!p;if(!p)return;$('selT').textContent=TYPES[p.t].n+' (Teil '+(S.sel+1)+')';
+  const PAR=[['d','Durchmesser',16,120,1,'mm'],['h','Höhe',6,160,1,'mm'],['rot','Drehung',0,90,5,'°']];
+  $('params').innerHTML=PAR.map(([k,l,mn,mx,st,u])=>`<div class="slider"><label>${l}</label><input type="range" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${p[k]}"><span class="v">${p[k]} ${u}</span></div>`).join('');
+  [...$('fil').children].forEach(b=>b.classList.toggle('on',b.dataset.c===p.c));
+}
+$('params').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const p=S.parts[S.sel];p[k]=+e.target.value;e.target.nextElementSibling.textContent=p[k]+' '+(k==='rot'?'°':'mm');
+  clearTimeout(window.__rb);window.__rb=setTimeout(rebuild,60)});
+function zufall(){const ks=Object.keys(TYPES).filter(k=>k!=='stachel'),n=3+Math.floor(Math.random()*3),L=FIL.slice(0,12).map(f=>f[0]).sort(()=>Math.random()-.5);
+  S.parts=[mk(Math.random()<.5?'sechs':'scheibe',L[0])];for(let i=1;i<n;i++){const t=ks[Math.floor(Math.random()*ks.length)];S.parts.push(mk(t,L[i]))}S.sel=S.parts.length-1;rebuild()}
+/* Auswählen durch Antippen */
+const ray=new THREE.Raycaster();let down=null;
+canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=canvas.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),cam);const hit=ray.intersectObjects(meshes)[0];if(hit){S.sel=hit.object.userData.i;rebuild()}});
+/* ---------- Export ---------- */
+function stlOf(g,name){const nF=g.F.length/3,buf=new ArrayBuffer(84+nF*50),dv=new DataView(buf);const hdr=('pof stapel '+name).slice(0,79);for(let i=0;i<hdr.length;i++)dv.setUint8(i,hdr.charCodeAt(i)&127);dv.setUint32(80,nF,true);let o=84;const V=g.V;
+  for(let f=0;f<nF;f++){const a=g.F[f*3]*3,b=g.F[f*3+1]*3,c=g.F[f*3+2]*3;const ux=V[b]-V[a],uy=V[b+1]-V[a+1],uz=V[b+2]-V[a+2],vx=V[c]-V[a],vy=V[c+1]-V[a+1],vz=V[c+2]-V[a+2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;
+    dv.setFloat32(o,nx/l,true);dv.setFloat32(o+4,ny/l,true);dv.setFloat32(o+8,nz/l,true);o+=12;for(const q of [a,b,c]){dv.setFloat32(o,V[q],true);dv.setFloat32(o+4,V[q+1],true);dv.setFloat32(o+8,V[q+2],true);o+=12}o+=2}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'model/stl'}));a.download=name+'.stl';document.body.append(a);a.click();a.remove()}
+$('expAll').onclick=()=>{S.parts.forEach((p,i)=>setTimeout(()=>{const fn=FIL.find(f=>f[0]===p.c);stlOf(geoOf(i,160),`stapel_${String(i+1).padStart(2,'0')}_${p.t}_${fn?fn[1]:p.c}`)},i*450));
+  if(S.con==='pin'&&S.parts.length>1)setTimeout(()=>stlOf(solid({t:'scheibe',d:7.8,h:16},32,6,{r:0,d:0},{r:0,d:0}),`stapel_pin_7.8x16_${S.parts.length-1}x_drucken`),S.parts.length*450)};
+$('gedruckt').onclick=()=>window.pofGedruckt&&pofGedruckt({snap:()=>{R.render(scene,cam);return canvas.toDataURL('image/jpeg',.88)},titel:'Stapel · '+S.parts.map(p=>TYPES[p.t].n).join(' / '),art:'stapel',daten:JSON.parse(JSON.stringify(S))});
+/* ---------- Speichern ---------- */
+function save(){try{localStorage.setItem('pofStapel',JSON.stringify(S))}catch(e){}}
+function mine(){let L=[];try{L=JSON.parse(localStorage.getItem('pofStapelMeine')||'[]')}catch(e){}
+  $('mine').innerHTML=L.map((m,i)=>`<button data-m="${i}">${esc(m.name)}</button>`).join('');return L}
+$('saveB').onclick=async()=>{const name=prompt('Name für diesen Stapel:','Stapel '+new Date().toLocaleDateString('de-DE'));if(!name)return;const L=mine();L.unshift({name,S:JSON.parse(JSON.stringify(S)),at:Date.now()});localStorage.setItem('pofStapelMeine',JSON.stringify(L.slice(0,30)));mine();
+  try{const P=window.parent;if(P&&P!==window&&P.claude){const db=await P.claude.use('db');await db.doc('maker/stapel').set({list:L.slice(0,30),ts:Date.now()})}}catch(e){}};
+$('mine').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const L=mine();S=JSON.parse(JSON.stringify(L[+b.dataset.m].S));rebuild()};
+(async()=>{try{const P=window.parent;if(P&&P!==window&&P.claude){const db=await P.claude.use('db');const d=await db.doc('maker/stapel').get();if(d.exists&&d.data().list){localStorage.setItem('pofStapelMeine',JSON.stringify(d.data().list));mine()}}}catch(e){}})();
+/* ---------- Start ---------- */
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);resize();
+try{const s=JSON.parse(localStorage.getItem('pofStapel')||'null');if(s&&s.parts&&s.parts.length){S=s;rebuild()}else load('Kerzenhalter')}catch(e){load('Kerzenhalter')}
+mine();
+window.__stView=(x,y,z)=>{cam.position.set(x,y,z);ctl.update()};
+window.__stLoad=load;window.__stGeo=geoOf;window.__stS=()=>S;
+(function loop(){ctl.update();R.render(scene,cam);requestAnimationFrame(loop)})();
+</script>
+<script src="druck.js"></script>
+<script src="drucke.js"></script>
+</body>
+</html>
