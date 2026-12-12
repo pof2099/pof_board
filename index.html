@@ -4070,13 +4070,18 @@ let busy=false;
 async function spiegel(){
   if(busy)return;busy=true;
   try{
-    if(localStorage.getItem('pof_spiegel_off')==='1')return;
     if(!window.pofWho||window.pofWho().role!=='pof'||!window.pofApi)return;
-    const dk=await window.claude.use('desktop');if(!dk||!dk.fs)return;
-    let st='';try{st=await dk.permissions.state('full-access')}catch(e){return}
-    if(st!=='granted')return;
-    const home=await dk.os.homedir(),base=home+'/Desktop/Claude/5_pof_Apps/Board_Bilder';
-    if(!(await dk.fs.exists(base)))return;
+    const nat=window.pofNative&&typeof window.pofNative.spiegel==='function';
+    let dk=null,base='';
+    if(!nat){
+      if(localStorage.getItem('pof_spiegel_off')==='1')return;
+      dk=await window.claude.use('desktop');if(!dk||!dk.fs)return;
+      let st='';try{st=await dk.permissions.state('full-access')}catch(e){return}
+      if(st!=='granted')return;
+      const home=await dk.os.homedir();base=home+'/Desktop/Claude/5_pof_Apps/Board_Bilder';
+      if(!(await dk.fs.exists(base)))return;
+    }
+    let done={};try{done=JSON.parse(localStorage.getItem('pof_spiegel_done')||'{}')}catch(e){}
     const j=await window.pofApi('list',{});const imgs=[];
     for(const d of (j.docs||[])){if(d.col!=='tasks'||d.deleted||!d.data)continue;
       for(const it of (d.data.items||[])){if(it.type!=='image'||!it.asset||(it.by&&it.by!=='pof'))continue;
@@ -4084,20 +4089,20 @@ async function spiegel(){
         imgs.push({f:`${d.doc_id==='allgemein'?'7':(d.data.num||d.doc_id)}_${stamp}_${it.id}.jpg`,asset:it.asset})}}
     let n=0;
     for(const im of imgs){
-      if(n>=25)break;const path=base+'/'+im.f;
-      try{if(await dk.fs.exists(path))continue}catch(e){continue}
+      if(n>=40)break;
+      if(nat){if(done[im.f])continue}else{try{if(await dk.fs.exists(base+'/'+im.f))continue}catch(e){continue}}
       const sg=await window.pofApi('sign',{ids:[im.asset]});const url=sg.urls&&sg.urls[im.asset];if(!url)continue;
       const r=await fetch(url);if(!r.ok)continue;const bm=await createImageBitmap(await r.blob());
       const sc=Math.min(1,1800/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);
       c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
       const blob=await new Promise(res=>c.toBlob(res,'image/jpeg',.85));if(!blob)continue;const buf=await blob.arrayBuffer();
-      await dk.fs.writeFile(path,b64(buf),'base64');n++;
-      if(n===1){try{const stt=await dk.fs.stat(path);const sz=stt&&(stt.size??stt.bytes);if(sz&&Math.abs(sz-buf.byteLength)>64){localStorage.setItem('pof_spiegel_off','1');return}}catch(e){}}
-      await sleep(300)}
+      if(nat){window.pofNative.spiegel(im.f,b64(buf));done[im.f]=1;localStorage.setItem('pof_spiegel_done',JSON.stringify(done))}
+      else await dk.fs.writeFile(base+'/'+im.f,b64(buf),'base64');
+      n++;await sleep(300)}
   }catch(e){}finally{busy=false}
 }
 window.pofSpiegel=spiegel;
-setTimeout(spiegel,25000);setInterval(spiegel,10*60*1000);
+setTimeout(spiegel,window.pofNative&&window.pofNative.spiegel?6000:25000);setInterval(spiegel,10*60*1000);
 }
 </script>
 <style id="pof-theme">
