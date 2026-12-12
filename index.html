@@ -1096,6 +1096,7 @@ window.bibInit=init;
     <div class="in">
       <button class="cbtn" id="cAttB" type="button" aria-label="Bild anhängen"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-9 8"/></svg></button>
       <textarea id="cText" rows="1" placeholder="Nachricht an Claude …" aria-label="Nachricht"></textarea>
+      <button class="cbtn" id="cMic" type="button" aria-label="Sprechen" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       <button class="cbtn send" id="cSend" type="button" aria-label="Senden" disabled><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </div>
     <input type="file" id="cFile" accept="image/*" hidden>
@@ -2845,6 +2846,7 @@ body.chat .chatv{display:flex}
 .cbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .cbtn.send{background:var(--ink);color:#fff;border-color:var(--ink)}
 .cbtn[disabled]{opacity:.4}
+.cbtn.rec{background:#e5484d!important;border-color:#e5484d!important;color:#fff!important;animation:micp 1.1s ease-in-out infinite}@keyframes micp{50%{box-shadow:0 0 0 7px rgba(229,72,77,.25)}}
 .catt{display:none;max-width:720px;margin:0 auto 8px;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 8px}
 .catt.on{display:flex}
 .catt img{width:46px;height:46px;object-fit:cover;border-radius:8px}
@@ -2935,6 +2937,22 @@ async function send(){
   }catch(e){$('cSend').disabled=false;window.pofToast&&pofToast('Konnte nicht senden.');}
 }
 $('cSend').onclick=send;
+
+/* Spracheingabe: sprechen, Text erscheint im Feld (Web Speech API) */
+{
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const mic=$('cMic');
+if(!SR){mic.onclick=()=>window.pofToast&&pofToast('Nutze das Mikrofon deiner Tastatur.')}
+else{let rec=null,on=false,base='';
+  const stop=()=>{on=false;mic.classList.remove('rec');mic.setAttribute('aria-pressed','false');try{rec&&rec.stop()}catch(e){}};
+  mic.onclick=()=>{
+    if(on){stop();return}
+    rec=new SR();rec.lang='de-DE';rec.continuous=true;rec.interimResults=true;base=ta.value?ta.value.replace(/\s*$/,' '):'';
+    rec.onresult=ev=>{let t='';for(let i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;ta.value=base+t;grow()};
+    rec.onerror=ev=>{stop();window.pofToast&&pofToast(ev.error==='not-allowed'?'Mikrofon nicht erlaubt.':'Sprache nicht erkannt.')};
+    rec.onend=()=>{if(on){try{base=ta.value?ta.value.replace(/\s*$/,' '):'';rec.start()}catch(e){stop()}}};
+    try{rec.start();on=true;mic.classList.add('rec');mic.setAttribute('aria-pressed','true')}catch(e){stop()}};
+  $('cSend').addEventListener('click',stop);
+}}
 
 /* Reiter einbinden */
 const base=window.setMode;
