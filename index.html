@@ -3569,7 +3569,9 @@ B.classList.add('is-home');renderHome();sync();
  async function getDB(){try{return await window.claude.use('db')}catch(e){return null}}
  async function rlTick(){
    if(document.hidden||!document.body.classList.contains('rh'))return;
-   const d=await getDB();if(!d)return;let L=null;try{const s=await d.doc('rhino/live').get();L=s.exists?s.data():null}catch(e){}
+   const d=await getDB();if(!d)return;
+   try{d.doc('rhino/watch').set({ts:Date.now()})}catch(e){} // dem Mac-Helfer sagen: wird gerade angeschaut
+   let L=null;try{const s=await d.doc('rhino/live').get();L=s.exists?s.data():null}catch(e){}
    const dot=$('rlDot'),st=$('rlStat'),img=$('rlImg'),emp=$('rlEmpty');if(!dot)return;
    if(!L||!L.ts){dot.className='rldot';st.textContent='offline – Rhino nicht verbunden';return}
    const age=Date.now()-(L.ts||0),online=age<15000;
