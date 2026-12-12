@@ -19,7 +19,7 @@ input[type=range]{padding:0;accent-color:#fff}.val{float:right;color:var(--ink)}
 details{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 16px;margin:8px 0}summary{cursor:pointer;font-weight:500}details p{color:var(--mute);margin:8px 0 0;font-size:14px}
 code{background:#1a1a1a;padding:2px 6px;border-radius:6px;font-size:13px}.n{font-size:12px;color:var(--mute);margin-top:26px}
 </style></head><body><div class="w">
-<h1>Roboter <small class="ver" data-ver="robot"></small></h1><p class="s">Verbindung prüfen, Druckwerte einstellen, Checkliste vor dem Start. Quelle: dein Skript Robot_Script_reworked.</p>
+<h1>Roboter <small class="ver" data-ver="robot"></small></h1><p class="s">Sehen, was der Roboter macht, STL in einen Druckpfad schneiden, Verbindung prüfen, Checkliste. Quelle: dein Skript Robot_Script_reworked (UR, Ton-Extruder).</p>
 
 <div class="sec">Verbindung</div>
 <div class="card"><div class="st"><span class="dot" id="dot"></span><div><b id="stT">Prüfe …</b><small id="stS"></small></div></div>
@@ -41,6 +41,20 @@ code{background:#1a1a1a;padding:2px 6px;border-radius:6px;font-size:13px}.n{font
 <div class="grid" style="margin-top:12px"><div><label>Teil Nr. (bei Druck ab 1800 Punkten)</label><input id="part" type="number" min="1" value="1"></div><div><label>Druck drehen (Grad)</label><input id="rot" type="number" step="5" value="0"></div></div>
 <div class="row"><button class="btn g" id="cp">Werte kopieren</button><button class="btn g" id="rs">Zurücksetzen</button></div>
 <div class="n" style="margin-top:12px">Die Werte bleiben auf diesem Gerät gespeichert. Das Standard-Düsenmaß von 5 mm bitte nur mit Grund ändern.</div></div>
+
+<div class="sec">Was der Roboter macht</div>
+<div class="card" style="padding:0;overflow:hidden"><div id="view" style="height:min(62vh,520px);touch-action:none"></div>
+<div style="padding:12px 16px"><div class="st"><span class="dot ok" style="background:#d2462f;box-shadow:none"></span><div><b id="mode">Bereit</b><small id="liveI">Lade eine STL-Datei. Läuft die Bridge und ist der Roboter verbunden, siehst du hier live, wo die Düse gerade ist (grüne Spur).</small></div></div>
+<input type="range" id="prog" min="0" max="100" step="0.1" value="0" style="margin-top:12px">
+<div class="row"><button class="btn" id="playB" disabled>Abspielen</button><label style="margin:0;flex:1">Tempo <span class="val" id="vSpeed">8×</span><input type="range" id="speed" min="1" max="80" value="8"></label></div></div></div>
+
+<div class="sec">Slicer: STL hochladen</div>
+<div class="card"><input type="file" id="stl" accept=".stl,model/stl"><div class="n" id="dim" style="margin-top:8px"></div>
+<div class="grid" style="margin-top:14px"><div><label>Schichthöhe (mm)</label><input id="lhS" type="number" step="0.5" min="1" max="15" value="5"></div><div><label>Wandbreite (mm, für Tonmenge)</label><input id="bw" type="number" step="0.5" value="8"></div></div>
+<div class="chk" style="margin-top:8px"><label><input type="checkbox" id="spir" checked> Spirale (stetig nach oben, keine Naht, gut für Ton)</label><label><input type="checkbox" id="alle"> Alle Konturen je Schicht (sonst nur die Außenwand)</label></div>
+<div id="slInfo" style="margin-top:8px;color:var(--mute);font-size:14px">Noch keine Datei.</div><div class="warn" id="reachW" hidden></div>
+<div class="row"><button class="btn g" id="exp" disabled>Pfad als CSV (für dein Grasshopper-Skript)</button></div>
+<div class="n" style="margin-top:10px">Geschwindigkeit, Roboter und Drehung kommen aus „Roboter und Druck“. Die CSV enthält x;y;z in mm, Druckmitte bei 0;0. In Grasshopper mit „Read File“ und „Construct Point“ einlesen und statt der Kurve in dein Robot_Script geben. Senden an den Roboter bleibt gesperrt.</div></div>
 
 <div class="sec">Vor dem Druck</div>
 <div class="card chk" id="chk">
@@ -87,6 +101,6 @@ async function check(){if(busy)return;busy=true;$('stT').textContent='Prüfe …
   $('dot').className='dot warn';$('stT').textContent='Bridge aus';$('stS').textContent='Auf dem Mac starten: python3 robot_bridge.py (Datei liegt im Ordner Roboter)';$('bt').textContent='Keine Verbindung zur Bridge'}
  busy=false}
 $('re').onclick=check;paint();chk();check();setInterval(()=>{if(!document.hidden)check()},15000);
-</script><script src="../versions.js"></script><script>document.querySelectorAll("[data-ver]").forEach(function(e){e.textContent=window.pofVer?pofVer(e.dataset.ver):""});</script>
+</script><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script><script type="module" src="slicer.js"></script><script src="../versions.js"></script><script>document.querySelectorAll("[data-ver]").forEach(function(e){e.textContent=window.pofVer?pofVer(e.dataset.ver):""});</script>
 <style>h1 .ver{font-size:11px;font-weight:400;color:#67635c;border:1px solid #2a2a2e;border-radius:20px;padding:1px 8px;margin-left:8px;vertical-align:middle;letter-spacing:.02em}</style>
 </body></html>
