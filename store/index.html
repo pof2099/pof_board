@@ -194,6 +194,11 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;margin:0
 .room .pp.gross .mat{inset:0}
 .room .pp .clip{position:absolute;top:-1.5%;width:4%;height:3%;background:#1d1d1d;border-radius:1px}.room .pp .clip.l{left:6%}.room .pp .clip.r{right:6%}
 .room .person{position:absolute;bottom:10%;left:4%;width:5%;height:65.6%;opacity:.82;background:linear-gradient(#2b2926,#2b2926) 50% 0/52% 14% no-repeat,linear-gradient(#3d3a36,#3d3a36) 50% 16%/100% 46% no-repeat,linear-gradient(#2b2926,#2b2926) 30% 100%/30% 42% no-repeat,linear-gradient(#2b2926,#2b2926) 70% 100%/30% 42% no-repeat;border-radius:40% 40% 0 0/12% 12% 0 0}
+
+.arb{display:block;margin:10px 0 0;border:1px solid var(--line);background:none;color:inherit;border-radius:99px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer}
+#arO{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;padding:20px}
+#arO model-viewer{width:min(92vw,560px);height:min(62vh,560px);background:#222;border-radius:14px}
+#arO p{max-width:420px;text-align:center;font-size:14px;opacity:.85;margin:0}#arO button{border:1px solid #666;background:none;color:#fff;border-radius:99px;padding:9px 16px;font:inherit;cursor:pointer}#arO .go{background:#fff;color:#111;border-color:#fff;font-weight:600}
 </style>
 <style id="pof-ds">
 /* pof Design-System: dieselbe Familie wie Website und App */
@@ -255,7 +260,7 @@ h1,h2,h3{font-family:var(--ui);font-weight:300;letter-spacing:-.03em}
 
 <div class="view on" id="view-prints">
   <section class="sec">
-    <div class="sechead"><h2>Aktuelle Auswahl</h2><span class="sub" id="printCount"></span></div>
+    <div class="sechead"><h2>Diesen Monat</h2><span class="sub" id="printCount"></span></div>
     <div class="rou" id="prints"><div class="loading">Lade Prints …</div></div>
     <div class="rouc"><button id="rouL" aria-label="Vorheriges">‹</button><span id="rouDots"></span><button id="rouR" aria-label="Nächstes">›</button><button id="rouSpin">Drehen</button></div>
   </section>
@@ -278,7 +283,7 @@ h1,h2,h3{font-family:var(--ui);font-weight:300;letter-spacing:-.03em}
 <div class="pv" id="pv" role="dialog" aria-modal="true" aria-label="Produkt">
   <div class="pvh"><button id="pvBack">← Zurück</button></div>
   <div class="pvbody">
-    <div class="pvimg" id="pvImgWrap"><img id="pvImg" alt=""><div class="room" id="pvRoom" hidden></div></div><div class="rooms" id="pvRooms" hidden><button data-room="" aria-pressed="true">Foto</button><button data-room="hell">An der Wand: hell</button><button data-room="holz">Holz</button><button data-room="beton">Beton</button></div>
+    <div class="pvimg" id="pvImgWrap"><img id="pvImg" alt=""><div class="room" id="pvRoom" hidden></div></div><button class="arb" id="pvAR" hidden>An deine Wand (AR)</button><div class="rooms" id="pvRooms" hidden><button data-room="" aria-pressed="true">Foto</button><button data-room="hell">An der Wand: hell</button><button data-room="holz">Holz</button><button data-room="beton">Beton</button></div>
     <div class="pvinfo">
       <div class="ey" id="pvEy"></div>
       <h2 id="pvName"></h2>
@@ -312,7 +317,7 @@ const $=id=>document.getElementById(id);
 const eur=n=>n.toLocaleString('de-DE')+' €';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-const SIZES=[['A3 · 30 × 42 cm',45],['A2 · 42 × 60 cm',75],['70 × 100 cm',160],['80 × 110 cm',220]];
+const SIZES=[['A3 · 30 × 42 cm',45],['A2 · 42 × 60 cm',75],['70 × 100 cm',190],['80 × 110 cm',290]];
 const DIMS=[[29.7,42],[42,59.4],[70,100],[80,110]];
 const PAPER=[['Matt (Hahnemühle)',0],['Seidenglanz',0]];
 const FRAME=[['Ohne Rahmen',0],['Eiche-Rahmen',35]];
@@ -333,13 +338,13 @@ $('home').onclick=e=>{e.preventDefault();show('prints')};
 
 /* Prints laden (aus der Website) */
 fetch('../web/projects.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
-  PRINTS=d.map((p,i)=>Object.assign({_i:i},p)).filter(p=>p.k==='Digital'&&p.i&&p.i[0]).sort((a,b)=>(+b.y||0)-(+a.y||0)||a._i-b._i).slice(0,5).map(p=>{const im=p.i[0];return{
+  PRINTS=d.map((p,i)=>Object.assign({_i:i},p)).filter(p=>p.k==='Digital'&&p.i&&p.i[0]).sort((a,b)=>(+b.y||0)-(+a.y||0)||a._i-b._i).slice(0,15).filter((p,i,arr)=>{const now=new Date(),m=now.getFullYear()*12+now.getMonth(),grp=Math.ceil(arr.length/5);return Math.floor(i/5)===m%grp}).slice(0,5).map(p=>{const im=p.i[0];return{
     type:'print',id:p.id,name:p.t,ey:[p.p&&p.p!==p.t?p.p:'',p.y].filter(Boolean).join(' · '),
     thumb:'../web/t/'+im[0]+'.jpg',img:'../web/img/'+im[0]+'.jpg',w:im[1],h:im[2],price:SIZES[0][1]}});
   renderPrints();
 }).catch(()=>{$('prints').innerHTML='<div class="loading">Prints konnten nicht geladen werden.</div>'});
 function renderPrints(){
-  $('printCount').textContent=PRINTS.length+' Motive · bis 1,10 m';
+  {const now=new Date(),end=new Date(now.getFullYear(),now.getMonth()+1,1),t=Math.ceil((end-now)/864e5);$('printCount').textContent=now.toLocaleDateString('de-DE',{month:'long'})+'-Auswahl · noch '+t+(t===1?' Tag':' Tage')+' · bis 1,10 m'}
   $('prints').innerHTML=PRINTS.map(p=>`<button class="print" data-id="${p.id}">
     <div class="ph"><img src="${p.thumb}" data-full="${p.img}" alt="${esc(p.name)}"></div>
     <div class="cap"><span class="t">${esc(p.name)}</span><span class="m">${esc(p.ey||'')}</span></div></button>`).join('');
@@ -380,7 +385,7 @@ function openP(kind,id){
     $('pvOpts').innerHTML=optBlock('Farbe','color',VCOLORS,true)+optBlock('Material','mat',VMATS);
     $('pvSpec').innerHTML='<dt>Höhe</dt><dd>20 cm</dd><dt>Verfahren</dt><dd>Spiral-3D-Druck</dd><dt>Material</dt><dd>PLA, auf Wunsch PETG</dd><dt>Pflege</dt><dd>Glas für Schnittblumen</dd>';
   }
-  if(kind!=='print')ROOM='';$('pvRooms').hidden=kind!=='print';$('qVal').textContent='1';updatePrice();applyFrame();$('pv').classList.add('on');$('pv').scrollTop=0;location.hash=kind+'-'+id;
+  if(kind!=='print')ROOM='';$('pvRooms').hidden=kind!=='print';$('pvAR').hidden=kind!=='print';$('qVal').textContent='1';updatePrice();applyFrame();$('pv').classList.add('on');$('pv').scrollTop=0;location.hash=kind+'-'+id;
 }
 function optBlock(label,key,arr,swatch,start){start=start||0;
   return `<div class="opt"><div class="lab">${label}</div><div class="chips" data-key="${key}">`+
@@ -406,6 +411,17 @@ function drawRoom(){const r=$('pvRoom'),im=$('pvImg');[...$('pvRooms').children]
    <div class="pp${gross?' gross':''}" style="width:${pw}%;top:${top}%;--ar:${hcm/wcm};${fr?'border:clamp(4px,1vw,9px) solid #b58a5a;':gross?'':'border:1px solid rgba(0,0,0,.08);'}"><div class="mat"><img src="${esc(cur.img)}" alt="${esc(cur.name)} an der Wand"></div>${gross?'<i class="clip l"></i><i class="clip r"></i>':''}</div>
    <div class="sofa"><div class="s2"></div><div class="s1"></div><i class="s3"></i><i class="s3 r"></i></div><div class="plant"><b></b><i></i></div><div class="person" title="1,75 m"></div><div class="lightv"></div>
    <div class="scale">Wand 3,2 m · Sofa 2,2 m · Mensch 1,75 m · Print ${String(wcm).replace('.',',')} × ${String(hcm).replace('.',',')} cm</div>`}
+/* AR: Print in echter Größe an die eigene Wand (iPhone: Quick Look, Android: Scene Viewer) */
+$('pvAR').onclick=async()=>{const b=$('pvAR');b.textContent='Lade …';
+  try{const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/+esm');const {GLTFExporter}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/exporters/GLTFExporter.js/+esm');
+    if(!customElements.get('model-viewer'))await import('https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js');
+    const dims=DIMS[sel.size],land=(cur.w||3)>(cur.h||2),w=(land?dims[1]:dims[0])/100,h=(land?dims[0]:dims[1])/100;
+    const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=cur.img});const c=document.createElement('canvas'),sc=Math.min(1,2048/Math.max(img.width,img.height));c.width=img.width*sc;c.height=img.height*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const grp=new THREE.Scene();const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,.004),[0,0,0,0,new THREE.MeshStandardMaterial({map:tex,roughness:.9}),new THREE.MeshStandardMaterial({color:0xf4f2ee})].map(x=>x||new THREE.MeshStandardMaterial({color:0xf4f2ee})));m.position.y=h/2;grp.add(m);
+    const glb=await new Promise((ok,no)=>new GLTFExporter().parse(grp,ok,no,{binary:true}));const url=URL.createObjectURL(new Blob([glb],{type:'model/gltf-binary'}));
+    let o=document.getElementById('arO');if(o)o.remove();o=document.createElement('div');o.id='arO';
+    o.innerHTML='<model-viewer src="'+url+'" ar ar-placement="wall" ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" camera-controls shadow-intensity="1" alt="Print"><button slot="ar-button" class="go" style="position:absolute;bottom:14px;left:50%;transform:translateX(-50%)">An meine Wand</button></model-viewer><p>'+String(sel&&SIZES[sel.size][0]).replace(/</g,'')+' in echter Größe. Auf dem Handy „An meine Wand“ tippen und die Kamera auf eine Wand richten.</p><button id="arX">Schließen</button>';
+    document.body.appendChild(o);o.querySelector('#arX').onclick=()=>{o.remove();URL.revokeObjectURL(url)}}catch(e){toast('AR geht in diesem Browser nicht')}b.textContent='An deine Wand (AR)'};
 $('pvRooms').addEventListener('click',e=>{const b=e.target.closest('[data-room]');if(!b)return;ROOM=b.dataset.room;applyFrame()});
 $('qMinus').onclick=()=>{sel.qty=Math.max(1,sel.qty-1);$('qVal').textContent=sel.qty};
 $('qPlus').onclick=()=>{sel.qty=Math.min(20,sel.qty+1);$('qVal').textContent=sel.qty};

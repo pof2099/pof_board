@@ -53,7 +53,12 @@
     im.onerror = function () { FREI[src] = null; fertig(null); }; im.src = src;
   }
   function quelle(x, cb) { if (x.bildUrl) { cb(x.bildUrl); return; } if (!x.bild || !P) return; var t = new Image(); t.onload = function () { cb(t.src); }; (P.pofBlob || P.pofThumb)(x.bild, t); }
-  function hoehe(x) { try { if (x.wz === 'vasen' && x.daten) { var v = JSON.parse(x.daten); return Math.max(.42, Math.min(.95, (v.h || 200) / 260)); } } catch (e) {} return x.wz === 'pinnwand' ? .9 : x.wz === 'feuerzeug' ? .5 : x.wz === 'desk' ? .45 : .78; }
+  var ST = { idee: 'Idee', gedruckt: 'gedruckt', verschenkt: 'verschenkt', etsy: 'für Etsy' }, STATUS = {};
+  try { STATUS = JSON.parse(localStorage.getItem('pofRegalStatus') || '{}'); } catch (e) {}
+  // echte Größe: 1 Brett = 30 cm Höhe
+  function hoehe(x) { var mm = groesse(x); return Math.max(.18, Math.min(.98, mm / 300)); }
+  function groesse(x) { try { var v = x.daten ? JSON.parse(x.daten) : null; if (x.wz === 'vasen' && v) return v.h || 200; if (x.wz === 'stapel' && v && v.parts) return v.parts.reduce(function (t, p) { return t + (p.h || 0); }, 0) || 160; if (x.wz === 'desk' && v) return v.h || 45; if (x.wz === 'pinnwand' && v) return v.h || 280; } catch (e) {} return x.wz === 'feuerzeug' ? 85 : x.wz === 'druck' ? 180 : 200; }
+  function hoeheAlt(x) { try { if (x.wz === 'vasen' && x.daten) { var v = JSON.parse(x.daten); return Math.max(.42, Math.min(.95, (v.h || 200) / 260)); } } catch (e) {} return x.wz === 'pinnwand' ? .9 : x.wz === 'feuerzeug' ? .5 : x.wz === 'desk' ? .45 : .78; }
   function zeichne() {
     var L = eintraege(), n = L.length;
     var arten = {}; REG.concat(DRU.map(function () { return { wz: 'druck' }; })).forEach(function (x) { arten[x.wz] = (arten[x.wz] || 0) + 1; });
@@ -63,10 +68,10 @@
     var breit = innerWidth < 520 ? 3 : innerWidth < 900 ? 4 : 5, reihen = Math.max(2, Math.ceil((n + 1) / breit)), h = '<div class="wandR">';
     for (var r = 0; r < reihen; r++) { h += '<div class="brett" style="--n:' + breit + '">';
       for (var c = 0; c < breit; c++) { var i = r * breit + c;
-        if (i < n) { var x = L[i]; h += '<button class="obj" data-i="' + i + '" style="--h:' + Math.round(hoehe(x) * 100) + '%"><span class="fig"><img alt="' + esc(x.name) + '"><i class="sch"></i></span><span class="cap"><b>' + esc(x.name.replace(/ \(zuletzt\)$/, '')) + '</b>' + (x.letzte ? 'zuletzt gebaut' : datum(x.ts)) + '</span></button>'; }
+        if (i < n) { var x = L[i], stt = STATUS[x.id]; h += '<button class="obj" data-i="' + i + '" style="--h:' + Math.round(hoehe(x) * 100) + '%">' + (stt && stt !== 'idee' ? '<span class="et ' + stt + '">' + ST[stt] + '</span>' : '') + '<span class="fig"><img alt="' + esc(x.name) + '"><i class="sch"></i></span><span class="cap"><b>' + esc(x.name.replace(/ \(zuletzt\)$/, '')) + '</b>' + (x.letzte ? 'zuletzt gebaut' : datum(x.ts)) + '</span></button>'; }
         else if (i === n) h += '<div class="obj leer"><a class="fig" href="vasen.html" title="Etwas Neues bauen">+</a><span class="cap">Platz für das Nächste</span></div>';
         else h += '<div class="obj leer" style="visibility:hidden"></div>'; }
-      h += '<i class="bd"></i></div>'; }
+      h += '<i class="bd"></i>' + (r === 0 ? '<span class="mass" style="height:100%">' + [0,5,10,15,20,25,30].map(function (c) { return '<i style="bottom:' + (c / 30 * 100) + '%"></i>' + (c % 10 === 0 && c ? '<b style="bottom:' + (c / 30 * 100) + '%;position:absolute">' + c + ' cm</b>' : ''); }).join('') + '</span>' : '') + '</div>'; }
     $('rin').innerHTML = h + '</div>'; $('rin')._L = L;
     $('rin').querySelectorAll('.obj[data-i]').forEach(function (o) { var x = L[+o.dataset.i], img = o.querySelector('img');
       quelle(x, function (src) { freistellen(src, function (f) { if (f) { img.src = f.url; } else { img.src = src; o.classList.add('foto'); o.querySelector('.sch').remove(); } }); }); });
@@ -81,7 +86,7 @@
   // Antippen: groß ansehen, weiterbauen, aus dem Regal nehmen
   var akt = null;
   $('rin').onclick = function (e) { var o = e.target.closest('.obj'); if (!o) return; akt = $('rin')._L[+o.dataset.i]; $('rsImg').removeAttribute('src'); bild($('rsImg'), akt);
-    $('rsT').textContent = akt.name; $('rsS').textContent = (WZ[akt.wz] ? WZ[akt.wz][0] : '') + ' · ' + datum(akt.ts); $('rsGo').hidden = !(WZ[akt.wz] && WZ[akt.wz][1]); $('rsDel').hidden = !!akt.letzte || akt.wz === 'druck'; $('rs').hidden = false; };
+    $('rsT').textContent = akt.name; $('rsSt').innerHTML = akt.letzte || akt.wz === 'druck' ? '' : Object.keys(ST).map(function (k) { return '<button data-st="' + k + '" class="' + ((STATUS[akt.id] || 'idee') === k ? 'on' : '') + '">' + ST[k] + '</button>'; }).join(''); $('rsS').textContent = (WZ[akt.wz] ? WZ[akt.wz][0] : '') + ' · ' + datum(akt.ts); $('rsGo').hidden = !(WZ[akt.wz] && WZ[akt.wz][1]); $('rsDel').hidden = !!akt.letzte || akt.wz === 'druck'; $('rs').hidden = false; };
   $('rsX').onclick = function () { $('rs').hidden = true; }; $('rs').onclick = function (e) { if (e.target === $('rs')) $('rs').hidden = true; };
   $('rsGo').onclick = function () { var w = WZ[akt.wz]; if (akt.daten) try { localStorage.setItem(w[2], akt.daten); } catch (e) {} location.href = w[1]; };
   $('rsDel').onclick = async function () { REG = REG.filter(function (r) { return r.id !== akt.id; }); try { localStorage.setItem('pofRegal', JSON.stringify(REG)); } catch (e) {} $('rs').hidden = true; zeichne();
@@ -92,4 +97,31 @@
     db.doc('maker/letzte').onSnapshot(function (d) { if (d.exists) { LET = d.data() || {}; letzte(); zeichne(); } });
     db.doc('maker/drucke').onSnapshot(function (d) { DRU = (d.exists && d.data().list) || []; zeichne(); });
   } catch (e) {} })();
+})();
+
+(function () {
+  var $ = function (i) { return document.getElementById(i); };
+  // Status setzen
+  $('rsSt').addEventListener('click', function (e) { var b = e.target.closest('[data-st]'); if (!b) return; var t = $('rsT').textContent, L = $('rin')._L || [], x = L.find(function (y) { return y.name === t; }); if (!x) return;
+    var S = {}; try { S = JSON.parse(localStorage.getItem('pofRegalStatus') || '{}'); } catch (er) {} S[x.id] = b.dataset.st; try { localStorage.setItem('pofRegalStatus', JSON.stringify(S)); } catch (er) {}
+    [].forEach.call(this.children, function (c) { c.classList.toggle('on', c === b); });
+    try { var P = window.parent; P.claude.use('db').then(function (db) { db.doc('maker/regal_status').set({ s: S, ts: Date.now() }); }); } catch (er) {}
+    setTimeout(function () { location.reload(); }, 250); });
+  // Material
+  var m = 'eiche'; try { m = localStorage.getItem('pofRegalMat') || 'eiche'; } catch (e) {}
+  function mat(k) { m = k; $('regal').dataset.m = k; [].forEach.call($('rMat').children, function (b) { b.classList.toggle('on', b.dataset.m === k); }); try { localStorage.setItem('pofRegalMat', k); } catch (e) {} }
+  $('rMat').onclick = function (e) { var b = e.target.closest('[data-m]'); if (b) mat(b.dataset.m); }; mat(m);
+  // Brett als Bild (4:5, für Instagram)
+  $('rBild').onclick = async function () {
+    var objs = [].slice.call(document.querySelectorAll('#rin .brett')[0] ? document.querySelectorAll('#rin .brett')[0].querySelectorAll('.obj[data-i] img') : []).filter(function (i) { return i.complete && i.naturalWidth; });
+    if (!objs.length) { this.textContent = 'Noch nichts im Regal'; return; }
+    var W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d'), cs = getComputedStyle($('regal'));
+    g.fillStyle = '#f4f3f0'; g.fillRect(0, 0, W, H); var boardY = H * .68, n = objs.length, slot = (W - 160) / n;
+    objs.forEach(function (im, i) { var hh = Math.min(H * .5, (slot - 30) * im.naturalHeight / im.naturalWidth), ww = hh * im.naturalWidth / im.naturalHeight; var x = 80 + slot * i + (slot - ww) / 2;
+      g.save(); g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(x + ww / 2, boardY - 2, ww * .38, 8, 0, 0, Math.PI * 2); g.fill(); g.restore(); g.drawImage(im, x, boardY - hh, ww, hh); });
+    g.fillStyle = cs.getPropertyValue('--pb1') || '#ecdcc2'; g.fillRect(40, boardY, W - 80, 6); g.fillStyle = cs.getPropertyValue('--pb2') || '#cdb28b'; g.fillRect(40, boardY + 6, W - 80, 16);
+    g.fillStyle = '#151515'; g.font = '300 44px -apple-system,system-ui,sans-serif'; g.fillText('pof', 60, H - 70);
+    var b = await new Promise(function (r) { c.toBlob(r, 'image/jpeg', .92); }), f = new File([b], 'pof_regal.jpg', { type: 'image/jpeg' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) {} }
+    var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'pof_regal.jpg'; a.click(); };
 })();

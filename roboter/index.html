@@ -55,7 +55,7 @@ code{background:#1a1a1a;padding:2px 6px;border-radius:6px;font-size:13px}.n{font
 <div class="grid" style="margin-top:14px"><div><label>Schichthöhe (mm)</label><input id="lhS" type="number" step="0.5" min="1" max="15" value="5"></div><div><label>Wandbreite (mm, für Tonmenge)</label><input id="bw" type="number" step="0.5" value="8"></div></div>
 <div class="chk" style="margin-top:8px"><label><input type="checkbox" id="spir" checked> Spirale (stetig nach oben, keine Naht, gut für Ton)</label><label><input type="checkbox" id="alle"> Alle Konturen je Schicht (sonst nur die Außenwand)</label></div>
 <div id="slInfo" style="margin-top:8px;color:var(--mute);font-size:14px">Noch keine Datei.</div><div class="warn" id="reachW" hidden></div>
-<div class="row"><button class="btn g" id="exp" disabled>Pfad als CSV (für dein Grasshopper-Skript)</button></div>
+<div class="row"><button class="btn g" id="exp" disabled>Pfad als CSV (für dein Grasshopper-Skript)</button><button class="btn" id="ghExp" disabled>Für Grasshopper (Einstellungen + Pfad)</button></div>
 <div class="n" style="margin-top:10px">Geschwindigkeit, Roboter und Drehung kommen aus „Roboter und Druck“. Die CSV enthält x;y;z in mm, Druckmitte bei 0;0. In Grasshopper mit „Read File“ und „Construct Point“ einlesen und statt der Kurve in dein Robot_Script geben. Senden an den Roboter bleibt gesperrt.</div></div>
 
 
@@ -69,6 +69,12 @@ code{background:#1a1a1a;padding:2px 6px;border-radius:6px;font-size:13px}.n{font
 </div>
 <div id="phys" style="margin-top:14px;font-size:14px;line-height:1.5"></div>
 <div class="n" style="margin-top:8px">Grob nach der Physik von frischem Ton: Der Luftdruck schiebt Ton durch die Düse. Druck, Düse und Tempo zusammen ergeben, wie dick die Wulst wird. Frischer Ton wird mit der Zeit fester; wächst die Last von oben schneller, sackt die Wand ein. ± 30 %, echte Tests bleiben nötig.</div></div>
+<div class="sec" id="secTb">Druck-Tagebuch · Kalibrieren</div>
+<div class="card"><p style="margin:0 0 10px;color:var(--mute);font-size:14px">Nach jedem echten Druck eintragen, wie er ausging. Die Ton-Physik oben passt sich deinem Ton an.</p>
+<div class="grid"><div><label>Ergebnis</label><select id="tbE"><option value="stand">Stand bis oben</option><option value="sackte">Sackte zusammen bei …</option><option value="riss">Riss / Lücken</option></select></div><div><label>Höhe beim Einsacken (mm)</label><input id="tbH" type="number" min="0" placeholder="nur bei „Sackte“"></div></div>
+<div style="margin-top:10px"><label>Notiz</label><input id="tbN" placeholder="z. B. Ton frisch aus der Tüte, 22 °C"></div>
+<div class="row"><button class="btn" id="tbAdd">Druck eintragen</button><span id="tbK" style="color:var(--mute);font-size:13px"></span></div>
+<div id="tbL" style="margin-top:10px;font-size:14px"></div></div>
 <div class="sec" id="secRob">Roboter und Druck</div>
 <div class="card"><div class="grid">
 <div><label>Roboter-System</label><select id="sys"><option>ITE-UR5</option><option>ITE-UR10</option><option>ITE-UR16e</option><option>ITE-Staubli</option><option>ITE-Mill</option><option>Fraese</option></select></div>

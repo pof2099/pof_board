@@ -27,6 +27,8 @@ select{background:#000;color:var(--ink);border:1px solid var(--line2);border-rad
 .seg{display:inline-flex;border:1px solid var(--line2);border-radius:99px;overflow:hidden;flex:none}.seg button{border:0;background:none;color:var(--mute);font-size:12.5px;font-weight:500;font-family:inherit;padding:6px 11px;cursor:pointer}.seg button.on{background:#ededed;color:#000}
 .lay{display:flex;gap:6px;flex:none}.lay button{border:1px solid var(--line2);background:none;color:var(--mute);border-radius:99px;padding:5px 10px;font-size:12.5px;font-family:inherit;cursor:pointer;display:flex;gap:6px;align-items:center}.lay button i{width:8px;height:8px;border-radius:50%}.lay button.on{color:var(--ink);border-color:#555}
 .v3d{border-top:0;padding-top:0}.v3d button{border:1px solid var(--line2);background:none;color:var(--mute);border-radius:99px;padding:5px 10px;font-size:12.5px;font-family:inherit;cursor:pointer;flex:none}.v3d button.on{background:#ededed;color:#000}.v3d .kx-l{color:var(--mute);font-size:12px;flex:none}
+.laser{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:14px}.laser b{font-weight:600}.laser small{display:block;color:var(--mute);font-size:12.5px;margin-top:3px}.laser input{width:64px;background:transparent;color:inherit;border:1px solid var(--line2);border-radius:8px;padding:3px 6px;font:inherit}
+.kf{border:1px solid var(--line2);border-radius:10px;height:38px;min-width:38px;display:grid;place-items:center;cursor:pointer}.kb{display:flex;gap:6px;overflow-x:auto;margin:-6px 0 14px}.kb figure{margin:0;flex:none;width:84px}.kb img{width:84px;height:64px;object-fit:cover;border-radius:8px;display:block}.kb figcaption{font-size:11px;color:var(--mute);text-align:center}
 .tools{display:flex;gap:8px;margin:0 0 14px}.tools .btn{flex:1;text-align:center;padding:11px 14px;font-size:14px}
 #gal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:none;flex-direction:column}#gal.on{display:flex}
 #gal header{display:flex;align-items:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) 16px 10px}#gal header b{flex:1;font-size:17px}#gal header button{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:99px;padding:7px 14px;font:inherit;cursor:pointer}
@@ -43,9 +45,10 @@ select{background:#000;color:var(--ink);border:1px solid var(--line2);border-rad
 <div id="v3w"><div id="v3"><div id="v3load">Modell wird geladen …</div><img id="v3rh" alt="Rhino-Ansicht" hidden></div>
 <div class="v3bar"><div class="seg" id="v3mode"><button data-m="3d" class="on">3D</button><button data-m="rh">Rhino-Ansicht</button></div>
 <div class="lay" id="v3lay"></div></div><div class="v3bar v3d" id="v3d"></div></div>
-<div id="kleben" class="kl" hidden><button id="kP" aria-label="Schicht zurück">‹</button><span id="kT"></span><button id="kN" aria-label="Schicht vor">›</button><button id="kOk" class="ok">Geklebt</button></div>
+<div id="kleben" class="kl" hidden><button id="kP" aria-label="Schicht zurück">‹</button><span id="kT"></span><button id="kN" aria-label="Schicht vor">›</button><button id="kOk" class="ok">Geklebt</button><label class="kf" title="Foto dieser Schicht">📷<input type="file" id="kFoto" accept="image/*" capture="environment" hidden></label></div><div id="kBilder" class="kb"></div>
 <div class="tools"><button class="btn g" id="galB">Pappen ansehen</button><button class="btn g" id="klebenB">Kleben</button><label class="btn g" id="upL">Datei hinzufügen<input type="file" id="upF" accept=".stl,.obj,.3dm,.dxf,.png,.jpg,.jpeg,.webp" hidden></label></div>
 <div id="upInfo" class="st" hidden></div>
+<div class="laser" id="laser"></div>
 <div class="sum"><div><b id="oMass">–</b><span>Modellgröße (Ausschnitt)</span></div><div><b id="oSch">–</b><span>Pappschichten</span></div><div><b id="oDick">–</b><span>Gesamthöhe Modell</span></div><div><b id="oStep">–</b><span>Höhenschritt in echt</span></div></div>
 
 <div id="lastW" hidden><div class="sec">Letztes Modell</div>

@@ -1,0 +1,192 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Finanzen</title><meta name="theme-color" content="#000">
+<style>
+:root{color-scheme:dark;--line:#222;--line2:#2f2f2f;--ink:#ededed;--mute:#8a8a8a;--card:#101010;--ok:#3fd68a;--warn:#f3b544;--bad:#ff5a5f;--bg:#000}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Geist",-apple-system,system-ui,sans-serif}
+.w{max-width:820px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 18px 90px}
+h1{font-size:30px;font-weight:600;margin:48px 0 4px;letter-spacing:-.02em}p.s{color:var(--mute);margin:0 0 16px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:none;position:sticky;top:0;z-index:5;background:var(--bg)}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;background:none;border:1px solid var(--line2);color:var(--mute);border-radius:99px;padding:7px 14px;font:inherit;font-size:13.5px;cursor:pointer}.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sec{font-size:11.5px;color:var(--mute);margin:26px 0 10px;text-transform:uppercase;letter-spacing:.1em}
+.card{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:16px}
+.kz{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:640px){.kz{grid-template-columns:1fr 1fr}}
+.kz div{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}.kz b{display:block;font-size:22px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}.kz span{font-size:12px;color:var(--mute)}
+.bar{margin:12px 0 4px}.bar .t{display:flex;justify-content:space-between;font-size:13px}.bar .t span{color:var(--mute)}.bar i{display:block;height:8px;border-radius:99px;background:var(--line2);margin-top:6px;overflow:hidden}.bar i u{display:block;height:100%;background:var(--ok);border-radius:99px}.bar i u.w{background:var(--warn)}.bar i u.b{background:var(--bad)}
+.bar small{display:block;color:var(--mute);font-size:12px;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}th{font-size:11.5px;color:var(--mute);font-weight:500;text-transform:uppercase;letter-spacing:.06em}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.p{color:var(--ok)}td.m{color:var(--ink)}td .x{border:0;background:none;color:var(--mute);cursor:pointer;font-size:15px}
+.form{display:grid;grid-template-columns:110px 1fr 1fr 120px auto;gap:8px;align-items:end}@media(max-width:640px){.form{grid-template-columns:1fr 1fr}}
+label{display:block;font-size:12px;color:var(--mute);margin-bottom:4px}
+input,select{width:100%;background:transparent;color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:9px 10px;font:inherit;font-size:15px}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}.btn.g{background:none;color:var(--ink);border:1px solid var(--line2);font-weight:500}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:99px;overflow:hidden}.seg button{border:0;background:none;color:var(--mute);padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}.seg button.on{background:var(--ink);color:var(--bg)}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:640px){.calc{grid-template-columns:1fr}}
+.calc .in{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.res td{padding:6px 4px}.res tr.sum td{border-top:1px solid var(--line2);font-weight:600;font-size:15px}.res tr.gew td{font-size:18px;font-weight:700}
+.pre{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.pre button{border:1px solid var(--line2);background:none;color:var(--mute);border-radius:99px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer}
+.chk label{display:flex;gap:12px;align-items:flex-start;color:var(--ink);font-size:15px;margin:0;padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer}.chk label:last-child{border:0}
+.chk input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--ok)}.chk small{display:block;color:var(--mute);font-size:13px;margin-top:3px;line-height:1.45}.chk b{font-weight:600}
+.chk label.done b{text-decoration:line-through;opacity:.6}
+.hint{color:var(--mute);font-size:12.5px;margin-top:14px;line-height:1.55}.hint a{color:var(--ink)}
+.empty{color:var(--mute);padding:20px 0;text-align:center}
+.tag{display:inline-block;border:1px solid var(--line2);border-radius:99px;padding:1px 8px;font-size:11.5px;color:var(--mute)}
+.view{display:none}.view.on{display:block}
+</style><script src="../theme.js"></script></head><body><div class="w">
+<h1>Finanzen <small class="ver" data-ver="geld" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
+<p class="s">Etsy, Shop und Maker Space: was reinkommt, was rausgeht, was übrig bleibt – und was du für Steuern zurücklegst. Keine Steuerberatung, aber eine ehrliche Übersicht.</p>
+<div class="tabs" id="tabs"><button data-v="ueb" class="on">Übersicht</button><button data-v="buch">Buchungen</button><button data-v="rech">Preisrechner</button><button data-v="start">Start-Checkliste</button><button data-v="wissen">So funktioniert's</button></div>
+
+<div class="view on" id="v-ueb">
+  <div class="row" style="margin:0 0 12px"><span style="color:var(--mute);font-size:13px">Jahr</span><select id="jahr" style="width:auto"></select></div>
+  <div class="kz"><div><b id="kU">0 €</b><span>Umsatz</span></div><div><b id="kA">0 €</b><span>Ausgaben</span></div><div><b id="kG">0 €</b><span>Gewinn</span></div><div><b id="kR">0 €</b><span>Rücklage für Steuern</span></div></div>
+  <div class="sec">Grenzen im Blick</div>
+  <div class="card" id="grenzen"></div>
+  <div class="sec">Monate</div>
+  <div class="card"><canvas id="chart" height="170" style="width:100%;height:170px"></canvas></div>
+  <div class="sec">Nach Art</div>
+  <div class="card"><table id="kat"></table></div>
+  <div class="sec">Einstellungen</div>
+  <div class="card"><div class="calc"><div><label>Erstes Jahr mit Verkäufen</label><input id="sGr" type="number" min="2024" max="2035"></div><div><label>Anderes Einkommen im Jahr (Job, Werkstudent …)</label><input id="sEk" type="number" min="0" step="100"></div></div>
+    <div class="row"><label style="display:flex;gap:8px;align-items:center;margin:0;color:var(--ink);font-size:14px"><input id="sFam" type="checkbox" style="width:18px;height:18px"> Ich bin familienversichert (unter 25)</label></div>
+    <div class="row"><label style="display:flex;gap:8px;align-items:center;margin:0;color:var(--ink);font-size:14px"><input id="sKu" type="checkbox" style="width:18px;height:18px" checked> Kleinunternehmer (keine Umsatzsteuer auf Verkäufe)</label></div></div>
+</div>
+
+<div class="view" id="v-buch">
+  <div class="card"><div class="form">
+    <div><label>Datum</label><input id="bD" type="date"></div>
+    <div><label>Was</label><input id="bT" placeholder="z. B. Vase Rippe rot, Filament PLA"></div>
+    <div><label>Art</label><select id="bK"></select></div>
+    <div><label>Betrag €</label><input id="bB" type="number" step="0.01" inputmode="decimal" placeholder="+ Einnahme / − Ausgabe"></div>
+    <div><button class="btn" id="bAdd">Eintragen</button></div></div>
+    <div class="row"><span class="seg" id="bSeg"><button data-s="1" class="on">Einnahme</button><button data-s="-1">Ausgabe</button></span><button class="btn g" id="csv">Als CSV für die EÜR</button><label class="btn g" style="margin:0">Etsy-CSV einlesen<input type="file" id="etsyCsv" accept=".csv" hidden></label></div>
+    <p class="hint" id="csvInfo">Etsy-CSV: Shop-Manager → Einstellungen → Optionen → Daten herunterladen → „Bestellte Artikel“ oder Zahlungskonto-CSV. Ich lese Datum, Betrag und Gebühren.</p></div>
+  <div class="sec">Buchungen <span id="bN"></span></div>
+  <div class="card" style="padding:4px 12px"><table id="bL"></table></div>
+</div>
+
+<div class="view" id="v-rech">
+  <div class="card">
+    <div class="pre" id="pre"></div>
+    <div class="calc"><div class="in">
+      <div><label>Preis für Kund:in €</label><input id="cP" type="number" step="0.5" value="45"></div>
+      <div><label>Versand berechnet €</label><input id="cV" type="number" step="0.5" value="5.9"></div>
+      <div><label>Herstellung € (Druck, Filament, Gelato)</label><input id="cH" type="number" step="0.1" value="3"></div>
+      <div><label>Versand echt € (Porto)</label><input id="cVe" type="number" step="0.1" value="5.49"></div>
+      <div><label>Verpackung €</label><input id="cVp" type="number" step="0.1" value="0.8"></div>
+      <div><label>Stück</label><input id="cN" type="number" min="1" value="1"></div>
+      <div style="grid-column:1/-1"><label style="display:flex;gap:8px;align-items:center;margin:0;color:var(--ink);font-size:14px"><input id="cAds" type="checkbox" style="width:18px;height:18px"> Verkauf kam über Etsy-Werbung (Offsite Ads, 15 %)</label></div>
+      <div style="grid-column:1/-1"><label style="display:flex;gap:8px;align-items:center;margin:0;color:var(--ink);font-size:14px"><input id="cUst" type="checkbox" checked style="width:18px;height:18px"> 19 % Umsatzsteuer auf Etsy-Gebühren mitrechnen (als Kleinunternehmer mit USt-IdNr.)</label></div>
+    </div>
+    <table class="res" id="cRes"></table></div>
+    <div class="row"><button class="btn g" id="cSave">Als Produkt merken</button><span id="cMsg" style="color:var(--mute);font-size:13px"></span></div>
+  </div>
+  <div class="sec">Deine Produkte</div>
+  <div class="card" style="padding:4px 12px"><table id="prod"></table></div>
+  <p class="hint"><b>Wichtig:</b> Herstellkosten bei den Print-Vorlagen sind Platzhalter – trag die echten Gelato- oder Laborpreise ein. Porto: deine echten DHL/Hermes-Preise.</p><p class="hint">Gebühren für Shops in Deutschland: 0,20 USD je Einstellen (≈ 0,18 €, alle 4 Monate oder bei Verkauf neu), 6,5 % Transaktion auf Preis + Versand, Zahlungsabwicklung 4 % + 0,30 €. Etsy kann das ändern – oben rechts in „So funktioniert's“ stehen die Quellen.</p>
+</div>
+
+<div class="view" id="v-start">
+  <div class="card chk" id="chk"></div>
+  <p class="hint">Reihenfolge so, wie es am wenigsten Ärger macht. Abhaken speichert sich.</p>
+</div>
+
+<div class="view" id="v-wissen">
+  <div class="card" id="wissen"></div>
+</div>
+</div>
+<script src="../versions.js"></script>
+<script>
+(function(){
+document.querySelectorAll('[data-ver]').forEach(function(e){var t=window.pofVer&&pofVer(e.dataset.ver);if(t)e.textContent=t});
+var $=function(i){return document.getElementById(i)},esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var eur=function(n){return (Math.round(n*100)/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'},eur0=function(n){return Math.round(n).toLocaleString('de-DE')+' €'};
+var KAT={ein:[['etsy','Verkauf Etsy'],['shop','Verkauf eigener Shop'],['bar','Verkauf bar / Markt'],['sonst','Sonstige Einnahme']],aus:[['gebuehr','Etsy-Gebühren'],['material','Material / Filament / Ton'],['druck','Druck (Gelato, Labor)'],['versand','Porto / Versand'],['verpackung','Verpackung'],['werkzeug','Werkzeug / Geräte'],['software','Software / Abos'],['werbung','Werbung'],['amt','Ämter / Gebühren'],['sonstA','Sonstige Ausgabe']]};
+var KN={};KAT.ein.concat(KAT.aus).forEach(function(k){KN[k[0]]=k[1]});
+var D={buch:[],chk:{},prod:[],s:{gr:new Date().getFullYear()+1,ek:0,fam:true,ku:true}},db=null,sign=1;
+var CHK=[
+ ['gewerbe','Gewerbe anmelden','Beim Gewerbeamt deiner Stadt, meist online, ca. 15–60 €. Tätigkeit z. B. „Herstellung und Online-Handel mit 3D-gedruckten Wohnaccessoires und Fotodrucken“. Das Finanzamt bekommt automatisch Bescheid.'],
+ ['elster','Fragebogen zur steuerlichen Erfassung (ELSTER)','Kommt nach der Anmeldung. Kleinunternehmer ankreuzen. Gleich die Umsatzsteuer-ID beantragen – Etsy sitzt in Irland und rechnet die Gebühren dann ohne Steuer ab.'],
+ ['kasse','Krankenkasse fragen','Wenn du familienversichert bist: Gewinn aus Etsy zählt zum Einkommen. Grenze 2026: 565 € im Monat (alle Einkünfte). Vorher kurz anrufen, damit es keine Nachforderung gibt.'],
+ ['konto','Eigenes Konto für den Shop','Nicht Pflicht, aber Belege und Steuer werden viel einfacher. Kostenloses Zweitkonto reicht.'],
+ ['lucid','Verpackungsregister LUCID + Lizenz','Pflicht, bevor du Pakete in Deutschland verschickst: kostenlos registrieren (nur du selbst darfst das), dann Versandverpackung bei einem dualen System lizenzieren (bei kleinen Mengen ca. 20–50 € im Jahr).'],
+ ['etsy','Etsy-Shop eröffnen','Shop-Name, Bankkonto für Etsy Payments, Steuer-ID. Die LUCID-Nummer unter Finanzen → Rechtliche und steuerliche Angaben eintragen, sonst sperrt Etsy Verkäufe nach Deutschland.'],
+ ['recht','Impressum, Widerruf, Datenschutz im Shop','Im Etsy-Shop unter „Rechtliche Angaben“. Als Hersteller: deine Adresse auf Produkt oder Verpackung (Produktsicherheit, GPSR) und kurze Sicherheitshinweise (z. B. Vase: nicht spülmaschinenfest, PLA bis ca. 55 °C).'],
+ ['gelato','Prints über Gelato (oder Labor) verbinden','Für große Fine-Art-Prints: Gelato lässt sich direkt mit Etsy verbinden und druckt und verschickt selbst. 80 × 110 cm vorher prüfen – sonst lokales Fotolabor und selbst verschicken.'],
+ ['preise','Preise mit dem Rechner prüfen','Jedes Produkt einmal durch den Preisrechner: nach Gebühren, Porto und Material sollten mindestens 40 % übrig bleiben.'],
+ ['fotos','Produktfotos und Listings','Vasen im Maker Space im Regal oder vor neutralem Hintergrund, Prints im Raum. Titel mit Suchwörtern (z. B. „Vase gerippt rot 3D-Druck“).'],
+ ['belege','Belege sammeln','Jede Rechnung (Filament, Porto, Etsy-Abrechnung monatlich) hier unter Buchungen eintragen oder als Foto ins Board.'],
+ ['steuer','Steuererklärung mit EÜR','Einmal im Jahr: Einnahmen-Überschuss-Rechnung, Einkommensteuer, Umsatzsteuererklärung (wegen der Etsy-Gebühren). Bei Gewinn unter 24.500 € fällt keine Gewerbesteuer an.']];
+function jahr(){return +$('jahr').value||new Date().getFullYear()}
+function speichern(){D.ts=Date.now();try{localStorage.setItem('pofFinanzen',JSON.stringify(D))}catch(e){}if(db)db.doc('finanzen/buch').set(D).catch(function(){})}
+try{var L=JSON.parse(localStorage.getItem('pofFinanzen')||'null');if(L)D=Object.assign(D,L)}catch(e){}
+// --- Übersicht
+function summen(j){var u=0,a=0,m=Array.from({length:12},function(){return[0,0]}),k={};D.buch.forEach(function(b){var d=new Date(b.d);if(d.getFullYear()!==j)return;var x=+b.b||0;if(x>=0){u+=x;m[d.getMonth()][0]+=x}else{a+=-x;m[d.getMonth()][1]+=-x}k[b.k]=(k[b.k]||0)+x});return{u:u,a:a,g:u-a,m:m,k:k}}
+function ruecklage(g){var ek=+D.s.ek||0,zve=ek+g,grund=12348;if(g<=0)return 0;if(zve<=grund)return 0;var anteil=Math.min(g,zve-grund);var satz=zve<20000?.16:zve<40000?.24:zve<70000?.32:.40;return anteil*satz}
+function bar(t,wert,max,unit,txt){var p=Math.min(100,wert/max*100),c=p>90?'b':p>70?'w':'';return '<div class="bar"><div class="t"><b>'+t+'</b><span>'+unit(wert)+' von '+unit(max)+'</span></div><i><u class="'+c+'" style="width:'+p.toFixed(1)+'%"></u></i><small>'+txt+'</small></div>'}
+function uebersicht(){var j=jahr(),S=summen(j);$('kU').textContent=eur0(S.u);$('kA').textContent=eur0(S.a);$('kG').textContent=eur0(S.g);$('kR').textContent=eur0(ruecklage(S.g));
+  var gr=j<=(+D.s.gr||j),mon=new Date().getFullYear()===j?(new Date().getMonth()+1):12,h='';
+  h+=bar('Kleinunternehmer',S.u,gr?25000:100000,eur0,gr?'Im ersten Jahr harte Grenze 25.000 € Umsatz – der Umsatz, der darüber geht, ist schon umsatzsteuerpflichtig.':'Vorjahr höchstens 25.000 €, dieses Jahr höchstens 100.000 €.');
+  if(D.s.fam)h+=bar('Familienversicherung (pro Monat)',Math.max(0,S.g/mon),565,eur0,'Gewinn pro Monat im Schnitt. Alle Einkünfte zusammen dürfen 565 € im Monat nicht übersteigen (2026). Bei 70 % lieber mit der Kasse sprechen.');
+  h+=bar('Steuerfrei (Grundfreibetrag)',(+D.s.ek||0)+Math.max(0,S.g),12348,eur0,'Anderes Einkommen + Etsy-Gewinn. Darüber wird Einkommensteuer fällig; die Rücklage oben rechnet grob mit.');
+  h+=bar('Gewerbesteuer',Math.max(0,S.g),24500,eur0,'Freibetrag für Einzelunternehmen. Darunter keine Gewerbesteuer.');
+  $('grenzen').innerHTML=h;
+  var rows=Object.keys(S.k).sort(function(a,b){return Math.abs(S.k[b])-Math.abs(S.k[a])});$('kat').innerHTML=rows.length?rows.map(function(k){return '<tr><td>'+esc(KN[k]||k)+'</td><td class="n '+(S.k[k]>=0?'p':'m')+'">'+eur(S.k[k])+'</td></tr>'}).join(''):'<tr><td class="empty">Noch keine Buchungen in '+j+'.</td></tr>';
+  chart(S.m)}
+function chart(m){var c=$('chart'),w=c.clientWidth||600,h=170,dpr=devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;var g=c.getContext('2d');g.scale(dpr,dpr);g.clearRect(0,0,w,h);
+  var mx=Math.max(10,...m.map(function(x){return Math.max(x[0],x[1])})),bw=(w-20)/12,cs=getComputedStyle(document.body);var ink=cs.color;
+  m.forEach(function(x,i){var X=10+i*bw;g.fillStyle='#3fd68a';var hu=x[0]/mx*(h-34);g.fillRect(X+bw*.18,h-20-hu,bw*.3,hu);g.fillStyle='#ff5a5f';var ha=x[1]/mx*(h-34);g.fillRect(X+bw*.52,h-20-ha,bw*.3,ha);
+    g.fillStyle=ink;g.globalAlpha=.55;g.font='11px system-ui';g.textAlign='center';g.fillText('JFMAMJJASOND'[i],X+bw/2,h-5);g.globalAlpha=1})}
+// --- Buchungen
+function kats(){var k=sign>0?KAT.ein:KAT.aus;$('bK').innerHTML=k.map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>'}).join('')}
+$('bSeg').onclick=function(e){var b=e.target.closest('[data-s]');if(!b)return;sign=+b.dataset.s;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});kats()};
+$('bAdd').onclick=function(){var t=$('bT').value.trim(),v=Math.abs(parseFloat(String($('bB').value).replace(',','.')));if(!v){$('bB').focus();return}
+  var neg=String($('bB').value).trim().startsWith('-');D.buch.push({id:Date.now().toString(36),d:$('bD').value||new Date().toISOString().slice(0,10),t:t,k:$('bK').value,b:(neg||sign<0?-1:1)*v});
+  $('bT').value='';$('bB').value='';speichern();buchungen();uebersicht()};
+function buchungen(){var L=D.buch.slice().sort(function(a,b){return b.d<a.d?-1:1});$('bN').textContent=L.length?'· '+L.length:'';
+  $('bL').innerHTML=L.length?'<tr><th>Datum</th><th>Was</th><th>Art</th><th class="n">Betrag</th><th></th></tr>'+L.map(function(b){return '<tr><td>'+new Date(b.d).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'})+'</td><td>'+esc(b.t)+'</td><td><span class="tag">'+esc(KN[b.k]||b.k)+'</span></td><td class="n '+(b.b>=0?'p':'m')+'">'+eur(b.b)+'</td><td><button class="x" data-del="'+b.id+'" aria-label="Löschen">×</button></td></tr>'}).join(''):'<tr><td class="empty">Noch nichts eingetragen.</td></tr>'}
+$('bL').onclick=function(e){var b=e.target.closest('[data-del]');if(!b)return;D.buch=D.buch.filter(function(x){return x.id!==b.dataset.del});speichern();buchungen();uebersicht()};
+$('csv').onclick=function(){var j=jahr(),r=[['Datum','Beschreibung','Art','Einnahme','Ausgabe']];D.buch.filter(function(b){return new Date(b.d).getFullYear()===j}).sort(function(a,b){return a.d<b.d?-1:1}).forEach(function(b){r.push([b.d,b.t,KN[b.k]||b.k,b.b>0?b.b.toFixed(2).replace('.',','):'',b.b<0?(-b.b).toFixed(2).replace('.',','):''])});
+  var s=r.map(function(x){return x.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(';')}).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+s],{type:'text/csv'}));a.download='pof_EUER_'+j+'.csv';a.click()};
+// Etsy-CSV: Zahlungskonto (Date, Type, Title, Info, Currency, Amount, Fees & Taxes, Net) oder Bestellungen (Sale Date, Order Value / Order Total)
+$('etsyCsv').onchange=function(e){var f=e.target.files[0];e.target.value='';if(!f)return;var r=new FileReader();r.onload=function(){var T=String(r.result),rows=[],q=false,cell='',row=[];for(var i=0;i<T.length;i++){var ch=T[i];if(q){if(ch==='"'&&T[i+1]==='"'){cell+='"';i++}else if(ch==='"')q=false;else cell+=ch}else if(ch==='"')q=true;else if(ch===','||ch===';'){row.push(cell);cell=''}else if(ch==='\n'){row.push(cell);rows.push(row);row=[];cell=''}else if(ch!=='\r')cell+=ch}if(cell||row.length){row.push(cell);rows.push(row)}
+  var H=(rows.shift()||[]).map(function(x){return x.trim().toLowerCase()}),ix=function(){for(var a=0;a<arguments.length;a++){var k=H.indexOf(arguments[a]);if(k>=0)return k}return -1};
+  var iD=ix('date','sale date','datum','verkaufsdatum'),iT=ix('title','type','order id','titel','bestellnummer'),iA=ix('amount','order total','order value','betrag','bestellsumme'),iF=ix('fees & taxes','fees','gebühren & steuern','gebühren');
+  var num=function(s){s=String(s||'').replace(/[^0-9,.\-]/g,'');if(s.indexOf(',')>s.indexOf('.'))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');return parseFloat(s)||0};
+  var n=0;rows.forEach(function(x){if(iD<0||iA<0||!x[iD])return;var d=new Date(x[iD]);if(isNaN(d))return;var ds=d.toISOString().slice(0,10),a=num(x[iA]),fe=iF>=0?Math.abs(num(x[iF])):0;
+    if(a)D.buch.push({id:Math.random().toString(36).slice(2,9),d:ds,t:'Etsy: '+(x[iT]||''),k:a>0?'etsy':'gebuehr',b:a});if(fe)D.buch.push({id:Math.random().toString(36).slice(2,9),d:ds,t:'Etsy-Gebühren: '+(x[iT]||''),k:'gebuehr',b:-fe});n++});
+  $('csvInfo').textContent=n?n+' Zeilen übernommen. Bitte kurz durchsehen.':'Spalten nicht erkannt – schick mir die Datei aufs Board, ich passe das an.';speichern();buchungen();uebersicht()};r.readAsText(f)};
+// --- Preisrechner (Etsy-Shop in Deutschland)
+var PRE=[['Vase 20 cm',45,5.9,2.5,5.49,.8],['Print A3',45,4.9,9,4.95,1.5],['Print A2',75,6.9,14,6.99,2.5],['Print 70 × 100',190,0,38,16.99,6],['Print 80 × 110',290,0,48,16.99,7],['Feuerzeug-Hülle',14,2.9,.4,2.7,.3]];
+$('pre').innerHTML=PRE.map(function(p,i){return '<button data-p="'+i+'">'+p[0]+'</button>'}).join('');
+$('pre').onclick=function(e){var b=e.target.closest('[data-p]');if(!b)return;var p=PRE[+b.dataset.p];$('cP').value=p[1];$('cV').value=p[2];$('cH').value=p[3];$('cVe').value=p[4];$('cVp').value=p[5];rech()};
+function gebuehren(P,V,ads,ust){var tot=P+V,f={ein:.18,trans:.065*tot,zahl:.04*tot+.30,ads:ads?.15*tot:0};f.summe=f.ein+f.trans+f.zahl+f.ads;f.ust=ust?.19*(f.ein+f.trans+f.ads):0;f.summe+=f.ust;return f}
+function rech(){var P=+$('cP').value||0,V=+$('cV').value||0,H=+$('cH').value||0,Ve=+$('cVe').value||0,Vp=+$('cVp').value||0,n=Math.max(1,+$('cN').value||1),f=gebuehren(P,V,$('cAds').checked,$('cUst').checked);
+  var gew=P+V-f.summe-H-Ve-Vp,mar=gew/(P+V)*100;
+  $('cRes').innerHTML='<tr><td>Kund:in zahlt</td><td class="n">'+eur(P+V)+'</td></tr><tr><td>Einstellgebühr</td><td class="n m">−'+eur(f.ein)+'</td></tr><tr><td>Transaktion 6,5 %</td><td class="n m">−'+eur(f.trans)+'</td></tr><tr><td>Zahlung 4 % + 0,30 €</td><td class="n m">−'+eur(f.zahl)+'</td></tr>'+(f.ads?'<tr><td>Offsite Ads 15 %</td><td class="n m">−'+eur(f.ads)+'</td></tr>':'')+(f.ust?'<tr><td>19 % USt auf Gebühren</td><td class="n m">−'+eur(f.ust)+'</td></tr>':'')+
+   '<tr><td>Herstellung + Porto + Verpackung</td><td class="n m">−'+eur(H+Ve+Vp)+'</td></tr><tr class="sum gew"><td>Bleibt pro Stück</td><td class="n '+(gew>=0?'p':'m')+'">'+eur(gew)+'</td></tr><tr><td>Marge</td><td class="n">'+(isFinite(mar)?mar.toFixed(0):'0')+' %'+(mar<40?' <span class="tag" style="color:var(--warn)">knapp</span>':'')+'</td></tr>'+(n>1?'<tr><td>Bei '+n+' Stück</td><td class="n">'+eur(gew*n)+'</td></tr>':'');return{gew:gew,mar:mar}}
+['cP','cV','cH','cVe','cVp','cN','cAds','cUst'].forEach(function(k){$(k).addEventListener('input',rech);$(k).addEventListener('change',rech)});
+$('cSave').onclick=function(){var n=prompt('Name des Produkts:','');if(!n)return;var r=rech();D.prod.push({n:n,p:+$('cP').value,v:+$('cV').value,h:+$('cH').value,ve:+$('cVe').value,vp:+$('cVp').value,gew:r.gew,mar:r.mar});speichern();produkte();$('cMsg').textContent='Gemerkt.'};
+function produkte(){$('prod').innerHTML=D.prod.length?'<tr><th>Produkt</th><th class="n">Preis</th><th class="n">Bleibt</th><th class="n">Marge</th><th></th></tr>'+D.prod.map(function(p,i){return '<tr><td>'+esc(p.n)+'</td><td class="n">'+eur(p.p)+'</td><td class="n '+(p.gew>=0?'p':'m')+'">'+eur(p.gew)+'</td><td class="n">'+Math.round(p.mar)+' %</td><td><button class="x" data-pd="'+i+'">×</button></td></tr>'}).join(''):'<tr><td class="empty">Rechne oben ein Produkt durch und tippe „Als Produkt merken“.</td></tr>'}
+$('prod').onclick=function(e){var b=e.target.closest('[data-pd]');if(!b)return;D.prod.splice(+b.dataset.pd,1);speichern();produkte()};
+// --- Checkliste
+function checkliste(){$('chk').innerHTML=CHK.map(function(c,i){var on=!!D.chk[c[0]];return '<label class="'+(on?'done':'')+'"><input type="checkbox" data-c="'+c[0]+'"'+(on?' checked':'')+'><span><b>'+(i+1)+'. '+esc(c[1])+'</b><small>'+esc(c[2])+'</small></span></label>'}).join('')}
+$('chk').onchange=function(e){var c=e.target.dataset.c;if(!c)return;D.chk[c]=e.target.checked;speichern();checkliste()};
+// --- Wissen
+$('wissen').innerHTML='<p style="margin-top:0"><b>Kurz gesagt:</b> Wer regelmäßig selbst Gemachtes mit Gewinnabsicht verkauft, braucht ein Gewerbe. Als Kleinunternehmer zahlst du keine Umsatzsteuer auf deine Verkäufe, solange der Umsatz im Gründungsjahr unter 25.000 € bleibt (danach: Vorjahr ≤ 25.000 €, laufendes Jahr ≤ 100.000 €). Auf den <i>Gewinn</i> fällt Einkommensteuer an, aber erst wenn alle Einkünfte zusammen über dem Grundfreibetrag von 12.348 € (2026) liegen. Gewerbesteuer erst ab 24.500 € Gewinn.</p>'+
+ '<p><b>Die Etsy-Falle:</b> Etsy sitzt in Irland. Mit USt-IdNr. stellt Etsy die Gebühren ohne Steuer in Rechnung, und du führst 19 % davon selbst ans Finanzamt ab (Umsatzsteuer-Voranmeldung) – auch als Kleinunternehmer. Der Preisrechner rechnet das mit ein.</p>'+
+ '<p><b>Familienversicherung:</b> Unter 25 und familienversichert? Dann dürfen alle Einkünfte zusammen 565 € im Monat (2026) nicht übersteigen, und die Selbstständigkeit nicht mehr als 20 Stunden pro Woche dauern. Sonst rechnet die Kasse rückwirkend ab.</p>'+
+ '<p><b>Versand:</b> Vor dem ersten Paket: LUCID-Registrierung und Lizenz für die Verpackung. Etsy fragt die LUCID-Nummer ab.</p>'+
+ '<p><b>Prints:</b> Fotos verkaufen kann künstlerisch (freiberuflich) sein; zusammen mit 3D-Druck-Produkten ist es in der Regel ein Gewerbe – frag das Finanzamt beim Fragebogen. Große Prints kann Gelato direkt aus Etsy heraus drucken und verschicken.</p>'+
+ '<p class="hint">Keine Steuer- oder Rechtsberatung. Stand Dezember 2026, aus: Etsy-Hilfe (Gebühren), IHK München (Kleinunternehmer), IHK Karlsruhe (Studierende, Familienversicherung), norman.finance (Etsy in Deutschland 2026), Händlerbund (LUCID, Produktsicherheit), Gelato (Etsy-Anbindung). Für die erste Steuererklärung lohnt sich ein einmaliges Gespräch mit einer Steuerberatung oder einem Lohnsteuerhilfeverein.</p>';
+// --- Tabs
+$('tabs').onclick=function(e){var b=e.target.closest('[data-v]');if(!b)return;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('on',v.id==='v-'+b.dataset.v)});if(b.dataset.v==='ueb')uebersicht()};
+// --- Einstellungen
+function einst(){$('sGr').value=D.s.gr;$('sEk').value=D.s.ek||'';$('sFam').checked=!!D.s.fam;$('sKu').checked=D.s.ku!==false;$('cUst').checked=D.s.ku!==false}
+['sGr','sEk','sFam','sKu'].forEach(function(k){$(k).addEventListener('change',function(){D.s.gr=+$('sGr').value||D.s.gr;D.s.ek=+$('sEk').value||0;D.s.fam=$('sFam').checked;D.s.ku=$('sKu').checked;speichern();uebersicht();einst();rech()})});
+var y0=new Date().getFullYear();$('jahr').innerHTML=[y0+1,y0,y0-1].map(function(y){return '<option'+(y===y0?' selected':'')+'>'+y+'</option>'}).join('');$('jahr').onchange=uebersicht;
+$('bD').value=new Date().toISOString().slice(0,10);kats();
+function alles(){einst();uebersicht();buchungen();produkte();checkliste();rech()}
+alles();addEventListener('resize',function(){clearTimeout(window.__c);window.__c=setTimeout(uebersicht,200)});
+(async function(){try{var P=window.parent;if(!P||P===window||!P.claude)throw 0;db=await P.claude.use('db');db.doc('finanzen/buch').onSnapshot(function(d){if(d.exists){var x=d.data();if(!D.ts||(x.ts||0)>=(D.ts||0)){D=Object.assign(D,x);alles()}}})}catch(e){}})();
+})();
+</script></body></html>

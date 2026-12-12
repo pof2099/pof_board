@@ -64,6 +64,13 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
 .obj.leer{cursor:default}.obj.leer .fig{width:58%;height:48%;border:1.5px dashed var(--line);border-radius:10px;color:var(--faint);font-size:22px;display:grid;place-items:center}
 .obj.leer a{color:var(--faint);text-decoration:none}
 :root{--pb1:#ecdcc2;--pb2:#cdb28b;--pfo:#d9c3a0}
+.regal[data-m=weiss]{--pb1:#ffffff;--pb2:#e6e4df;--pfo:#e3e1dc}.regal[data-m=stahl]{--pb1:#4a4a4c;--pb2:#1f1f21;--pfo:#2a2a2c}.regal[data-m=beton]{--pb1:#b9b6b0;--pb2:#8f8c86;--pfo:#a29f99}
+.rtools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-4px 0 12px}.seg2{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}.seg2 button{border:0;background:none;color:var(--mute);padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer}.seg2 button.on{background:var(--ink);color:var(--bg)}
+.rbtn{border:1px solid var(--line);background:none;color:var(--ink);border-radius:99px;padding:5px 12px;font:inherit;font-size:12.5px;cursor:pointer}
+.obj .et{position:absolute;top:6px;left:50%;transform:translateX(-50%);font-size:10.5px;border-radius:99px;padding:1px 7px;background:var(--bg);border:1px solid var(--line);color:var(--mute);white-space:nowrap;z-index:2}
+.obj .et.etsy{color:#f1641e;border-color:#f1641e}.obj .et.gedruckt{color:#3f9a5b;border-color:#3f9a5b}
+.rst{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.rst button{border:1px solid var(--line);background:none;color:var(--mute);border-radius:99px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer}.rst button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:520px){.mass{display:none}}.mass{position:absolute;right:-30px;bottom:0;width:22px;font-size:9px;color:var(--faint);pointer-events:none}.mass i{position:absolute;right:0;width:8px;border-top:1px solid var(--faint)}.mass i:nth-child(5n+1){width:14px}.mass b{position:absolute;right:16px;font-weight:400;transform:translateY(-50%)}
 .wandR{border-left-width:3px;border-right-width:3px;padding-top:24px;padding-bottom:40px}
 .rhint{color:var(--faint);font-size:13px;margin:10px 2px 0}
 .rsheet{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}.rsheet[hidden]{display:none}
@@ -90,10 +97,11 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
   </div>
 
   <h2 class="rh">Regal <span id="rgN"></span></h2>
+  <div class="rtools"><span class="seg2" id="rMat"><button data-m="eiche">Eiche</button><button data-m="weiss">Weiß</button><button data-m="stahl">Stahl</button><button data-m="beton">Beton</button></span><button class="rbtn" id="rBild">Brett als Bild</button></div>
   <div class="rfil" id="rfil"></div>
   <div class="regal" id="regal"><div class="rin" id="rin"></div></div>
   <p class="rhint" id="rhint">Im Werkzeug auf „Ins Regal“ tippen – dann steht dein Entwurf hier. Bis dahin siehst du, was du zuletzt gebaut hast.</p>
-  <div class="rsheet" id="rs" hidden><div class="rsp"><img id="rsImg" alt=""><div class="rsb"><b id="rsT"></b><small id="rsS"></small><div class="rsa"><button id="rsGo" class="y">Weiterbauen</button><button id="rsDel">Aus dem Regal</button><button id="rsX">Schließen</button></div></div></div></div>
+  <div class="rsheet" id="rs" hidden><div class="rsp"><img id="rsImg" alt=""><div class="rsb"><b id="rsT"></b><small id="rsS"></small><div class="rst" id="rsSt"></div><div class="rsa"><button id="rsGo" class="y">Weiterbauen</button><button id="rsDel">Aus dem Regal</button><button id="rsX">Schließen</button></div></div></div></div>
 
   <div id="pfW" hidden><h2>Von anderen zurückgeschickt</h2><p class="pfh">Leute, denen du einen Link geteilt hast, haben dir ihre Version geschickt.</p><div class="grid" id="pf"></div></div>
   <div id="drW" hidden><h2>Meine Drucke</h2>

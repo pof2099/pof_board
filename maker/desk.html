@@ -26,7 +26,7 @@
     <div class="grp"><h2>1 · Block</h2><div id="gpar"></div></div>
     <div class="grp"><h2>2 · Was soll hinein?</h2>
       <div class="adds" id="adds"></div>
-      <input type="file" id="eigen" accept=".stl">
+      <input type="file" id="eigen" accept=".stl"><label class="btn" style="display:block;margin:8px 0 0;font-size:13px;padding:9px">📷 Foto deiner Sachen – Claude misst und legt sie an<input type="file" id="deskFoto" accept="image/*" hidden></label><p class="muted" id="dfMsg" style="margin:4px 0 0">Am besten auf Karopapier oder neben einem Lineal fotografieren.</p>
       <div class="ed" id="ed" style="margin-top:10px"></div>
       <p class="muted" style="margin:6px 0 0">Antippen = auswählen · ziehen = verschieben</p>
       <div class="selbox" id="selbox" hidden><b id="selT" style="font-size:13px"></b><div id="spar"></div>
@@ -167,6 +167,15 @@ $('ed').addEventListener('pointerup',()=>{drag=null});
 // ---- Export
 $('expStl').onclick=()=>{if(!mesh)return;const d=new STLExporter().parse(mesh,{binary:true});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([d],{type:'model/stl'}));a.download=`pof_desk_${P.w}x${P.d}.stl`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 zeichne();zeigen();
+$('deskFoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let P0=null;try{if(window.parent!==window&&window.parent.claude)P0=window.parent}catch(x){}
+  if(!P0){$('dfMsg').textContent='Geht nur in der pof-App.';return}$('dfMsg').textContent='Lade hoch …';
+  try{const a=await P0.claude.use('assets'),r=await a.upload(f),db=await P0.claude.use('db'),d=await db.doc('tasks/allgemein').get(),nd=d.data(),it=(nd.items||[]).slice();
+    it.push({id:'dk'+Date.now().toString(36),type:'image',asset:r.id,x:2400,y:500,w:260,h:200,by:'pof',ts:Date.now()});
+    it.push({id:'dn'+Date.now().toString(36),type:'note',by:'pof',text:'[Desk Organizer] Bitte die Sachen auf dem Foto ausmessen und als Öffnungen in den Desk Organizer legen (maker/desk, localStorage pofDesk / doc maker/desk_vorschlag).',x:2400,y:720,w:280,h:150,ts:Date.now(),via:'desk'});
+    await db.doc('tasks/allgemein').set(Object.assign({},nd,{items:it}));$('dfMsg').textContent='Liegt bei Claude. Die Teile erscheinen hier, sobald er sie eingetragen hat.'}catch(x){$('dfMsg').textContent='Ging nicht – nochmal?'}};
+/* Vorschlag von Claude übernehmen (maker/desk_vorschlag) */
+(async()=>{try{const P0=window.parent;if(!P0||P0===window||!P0.claude)return;const db=await P0.claude.use('db');db.doc('maker/desk_vorschlag').onSnapshot(d=>{if(!d.exists)return;const v=d.data();if(!v.items||v.uebernommen)return;
+  if(confirm('Claude hat '+v.items.length+' Teile aus deinem Foto vermessen. Übernehmen?')){P.items=P.items.concat(v.items);v.uebernommen=true;db.doc('maker/desk_vorschlag').set(v);zeichne();zeigen();save()}})}catch(x){}})();
 </script>
 <script src="../vollbild.js" data-stage="#stage" data-panel="#panel"></script>
 </body>

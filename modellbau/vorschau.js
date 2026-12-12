@@ -132,3 +132,20 @@ $('klebenB').onclick=()=>{kOn=!kOn;KB.hidden=!kOn;$('klebenB').classList.toggle(
 $('kP').onclick=()=>{kN--;kZeig()};$('kN').onclick=()=>{kN++;kZeig()};
 $('kOk').onclick=()=>{GE[kN]=!GE[kN];try{localStorage.setItem('pofMbGeklebt',JSON.stringify(GE))}catch(e){}if(GE[kN]&&kN<SCH.length)kN++;kZeig();
   try{window.MB_DB&&window.MB_DB.doc('modell/kleben').set({ts:Date.now(),geklebt:GE,gesamt:SCH.length})}catch(e){}};
+
+// Laserzeit und Pappkosten aus den echten Schnittlinien der Pappen (rot = schneiden, sonst gravieren)
+(async function(){let BL=[];try{BL=await fetch('daten/blaetter.json').then(r=>r.json())}catch(e){return}
+  let schnitt=0,grav=0;const TX=await Promise.all(BL.map(b=>fetch('daten/'+b.datei).then(r=>r.text()).catch(()=>'')));for(const t of TX){try{const d=new DOMParser().parseFromString(t,'image/svg+xml');
+    d.querySelectorAll('path').forEach(p=>{const pts=(p.getAttribute('d')||'').match(/-?\d+(\.\d+)?/g)||[];let L=0;for(let i=2;i<pts.length;i+=2)L+=Math.hypot(pts[i]-pts[i-2],pts[i+1]-pts[i-1]);const c=p.getAttribute('stroke');if(c==='#d2462f')schnitt+=L;else if(c!=='#999')grav+=L})}catch(e){}}
+  let preis=3.5,vs=20,vg=120;try{preis=+(localStorage.getItem('pofPappPreis')||3.5)}catch(e){}
+  function zeig(){const min=(schnitt/vs+grav/vg)/60*1.25+BL.length*2;   // + 25 % Fahrwege, + 2 min je Blatt einlegen
+    $('laser').innerHTML=`<b>Laser ca. ${Math.round(min)} min</b> · ${BL.length} Blätter · ${(schnitt/1000).toFixed(1)} m schneiden, ${(grav/1000).toFixed(1)} m gravieren<small>Pappe: ${BL.length} × <input id="lPr" type="number" step="0.5" value="${preis}"> € = <b>${(BL.length*preis).toFixed(2).replace('.',',')} €</b> · Laser-Tempo grob für 0,5-mm-Graupappe, an der Uni-Maschine kann es abweichen.</small>`;
+    $('lPr').onchange=e=>{preis=+e.target.value||0;try{localStorage.setItem('pofPappPreis',preis)}catch(x){}zeig()}}
+  zeig()})();
+// Foto je Schicht beim Kleben (für Fortschritt, Portfolio und Website)
+let FOT={};try{FOT=JSON.parse(localStorage.getItem('pofKlebeFotos')||'{}')}catch(e){}
+function fotosZeig(){const k=Object.keys(FOT).map(Number).sort((a,b)=>a-b);$('kBilder').innerHTML=k.map(n=>`<figure><img src="${FOT[n].u}" alt=""><figcaption>Schicht ${n}</figcaption></figure>`).join('');$('kBilder').hidden=!k.length}
+$('kFoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const bm=await createImageBitmap(f),c=document.createElement('canvas'),sc=Math.min(1,480/Math.max(bm.width,bm.height));c.width=bm.width*sc;c.height=bm.height*sc;c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+  FOT[kN]={u:c.toDataURL('image/jpeg',.75),ts:Date.now()};try{localStorage.setItem('pofKlebeFotos',JSON.stringify(FOT))}catch(x){}fotosZeig();
+  try{if(window.MB_ASSETS){const r=await window.MB_ASSETS.upload(f);if(r&&r.id&&window.MB_DB){const d=await window.MB_DB.doc('modell/fotos').get(),D=d.exists?d.data():{list:[]};D.list.push({schicht:kN,bild:r.id,ts:Date.now()});await window.MB_DB.doc('modell/fotos').set(D)}}}catch(x){}};
+fotosZeig();

@@ -4,8 +4,8 @@ Ausgabe: JSON {ts, seiten, fehler, funde:[{wo,geraet,text}]} – Claude schreibt
 import json, re, sys, time
 from playwright.sync_api import sync_playwright
 BASE = 'http://localhost:8769/'
-MODES = ['auf','chat','todo','mail','frag','vor','bib','stat','rh','ls','maker','uni','news','karte','screen','modellbau','robot','web','shop','prof','people']
-PAGES = ['web/','store/','roboter/','karte/','uni/','modellbau/','desktop/','profil/','vorschlaege/','news/','mail/','todo/','maker/','maker/vasen.html','maker/stapel.html','maker/feuerzeug.html','maker/pinnwand.html']
+MODES = ['auf','chat','todo','mail','frag','vor','bib','stat','rh','ls','maker','uni','news','karte','screen','modellbau','robot','web','shop','prof','people','geld','insta']
+PAGES = ['web/','store/','roboter/','karte/','uni/','modellbau/','desktop/','profil/','vorschlaege/','news/','mail/','todo/','maker/','maker/vasen.html','maker/stapel.html','maker/feuerzeug.html','maker/pinnwand.html','maker/desk.html','finanzen/','instagram/']
 DOCS = [{'path':'tasks/demo','col':'tasks','doc_id':'demo','data':{'num':1,'title':'Test','items':[{'id':'n1','type':'note','text':'Hallo','x':0,'y':0,'by':'pof'}],'todos':[]},'version':1,'deleted':False,'updated_at':'2026-01-01T00:00:00Z'}]
 IGNORE = re.compile(r'ERR_CONNECTION_REFUSED|Failed to load resource|ERR_NAME_NOT_RESOLVED|net::')
 def api(route):

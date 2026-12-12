@@ -1,0 +1,66 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Post-Planer</title>
+<style>
+:root{color-scheme:dark;--line:#222;--line2:#2f2f2f;--ink:#ededed;--mute:#8a8a8a;--card:#101010;--bg:#000}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,"Geist",system-ui,sans-serif}
+.w{max-width:620px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 90px}
+h1{font-size:30px;font-weight:600;margin:48px 0 4px;letter-spacing:-.02em}p.s{color:var(--mute);margin:0 0 16px}
+.prof{display:flex;align-items:center;gap:14px;margin:0 0 14px}.prof .av{width:62px;height:62px;border-radius:50%;background:var(--card);border:1px solid var(--line2);display:grid;place-items:center;font-weight:300;font-size:22px}.prof b{display:block}.prof span{color:var(--mute);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;user-select:none;-webkit-user-select:none}
+.sl{position:relative;aspect-ratio:4/5;background:var(--card);overflow:hidden;cursor:grab;touch-action:none}
+.sl img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.sl.leer{display:grid;place-items:center;color:var(--mute);font-size:22px;border:1px dashed var(--line2);cursor:pointer}
+.sl.drag{opacity:.35}.sl.ziel{outline:2px solid var(--ink);outline-offset:-2px}
+.sl .n{position:absolute;left:6px;top:6px;font-size:11px;background:rgba(0,0,0,.55);color:#fff;border-radius:99px;padding:1px 7px}
+.sl .t{position:absolute;right:6px;top:6px;font-size:11px;background:rgba(0,0,0,.55);color:#fff;border-radius:99px;padding:1px 7px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.row button{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:99px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}.sheet.on{display:flex}
+.sp{background:var(--card);border-radius:18px 18px 0 0;width:min(620px,100%);max-height:86vh;overflow:auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:10px}.pick img{width:100%;aspect-ratio:1;object-fit:cover;display:block;cursor:pointer;border-radius:4px}
+textarea{width:100%;min-height:90px;background:transparent;color:inherit;border:1px solid var(--line2);border-radius:10px;padding:10px;font:inherit;resize:vertical}
+input[type=date]{background:transparent;color:inherit;border:1px solid var(--line2);border-radius:10px;padding:8px;font:inherit}
+.prev{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;display:block}
+small.m{color:var(--mute)}
+</style><script src="../theme.js"></script></head><body><div class="w">
+<h1>Post-Planer <small class="ver" data-ver="insta" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
+<p class="s">Dein @studio_pof-Raster vorher sehen: Bilder aus Website, Shop und Regal setzen, ziehen zum Umsortieren, Text und Datum dazu. Oben links = nächster Post.</p>
+<div class="prof"><div class="av">pof</div><div><b>studio_pof</b><span id="cnt">0 geplant</span></div></div>
+<div class="grid" id="grid"></div>
+<div class="row"><button id="mehr">+ 3 Felder</button><button id="texte">Texte von Claude</button></div>
+<small class="m">4:5 wie im Profil-Raster. Fertig gepostete tippst du an und markierst sie, dann rutschen alle nach.</small>
+</div>
+<div class="sheet" id="sh"><div class="sp" id="sp"></div></div>
+<script src="../versions.js"></script>
+<script>
+(function(){
+document.querySelectorAll('[data-ver]').forEach(function(e){var t=window.pofVer&&pofVer(e.dataset.ver);if(t)e.textContent=t});
+var $=function(i){return document.getElementById(i)},esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var D={slots:[]},db=null,BILD=[];try{D=JSON.parse(localStorage.getItem('pofInsta')||'null')||D}catch(e){}
+while(D.slots.length<9)D.slots.push(null);
+function save(){D.ts=Date.now();try{localStorage.setItem('pofInsta',JSON.stringify(D))}catch(e){}if(db)db.doc('insta/plan').set(D).catch(function(){})}
+fetch('../web/projects.json').then(function(r){return r.json()}).then(function(P){P.forEach(function(p){(p.i||[]).slice(0,4).forEach(function(x){BILD.push({u:'../web/t/'+x[0]+'.jpg',hi:'../web/img/'+x[0]+'.jpg',t:p.t,k:p.k})})})});
+function draw(){var n=D.slots.filter(Boolean).length;$('cnt').textContent=n+' geplant';
+  $('grid').innerHTML=D.slots.map(function(s,i){return s?'<div class="sl" data-i="'+i+'"><img src="'+esc(s.u)+'" alt=""><span class="n">'+(i+1)+'</span>'+(s.d?'<span class="t">'+new Date(s.d).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+'</span>':'')+'</div>':'<div class="sl leer" data-i="'+i+'">+</div>'}).join('')}
+// Ziehen zum Tauschen
+var dr=null;
+$('grid').addEventListener('pointerdown',function(e){var el=e.target.closest('.sl');if(!el)return;dr={i:+el.dataset.i,x:e.clientX,y:e.clientY,el:el,mv:false};el.setPointerCapture(e.pointerId)});
+$('grid').addEventListener('pointermove',function(e){if(!dr)return;if(!dr.mv&&Math.hypot(e.clientX-dr.x,e.clientY-dr.y)<8)return;dr.mv=true;dr.el.classList.add('drag');
+  document.querySelectorAll('.sl.ziel').forEach(function(x){x.classList.remove('ziel')});var t=document.elementFromPoint(e.clientX,e.clientY),z=t&&t.closest('.sl');if(z&&z!==dr.el)z.classList.add('ziel')});
+$('grid').addEventListener('pointerup',function(e){if(!dr)return;var d=dr;dr=null;d.el.classList.remove('drag');var z=document.querySelector('.sl.ziel');document.querySelectorAll('.sl.ziel').forEach(function(x){x.classList.remove('ziel')});
+  if(d.mv&&z){var j=+z.dataset.i,a=D.slots[d.i];D.slots[d.i]=D.slots[j];D.slots[j]=a;save();draw();return}if(!d.mv)oeffne(d.i)});
+function oeffne(i){var s=D.slots[i];var h='<b>Post '+(i+1)+'</b>';
+  if(s)h+='<img class="prev" src="'+esc(s.hi||s.u)+'" alt=""><p style="margin:10px 0 4px"><small class="m">'+esc(s.t||'')+'</small></p><label><small class="m">Text</small></label><textarea id="tx">'+esc(s.text||'')+'</textarea><div class="row"><input type="date" id="dt" value="'+(s.d||'')+'"><button id="ok">Fertig</button><button id="gepostet">Gepostet ✓</button><button id="weg">Entfernen</button></div><small class="m">Anderes Bild:</small>';
+  h+='<div class="pick" id="pick">'+BILD.map(function(b,k){return '<img loading="lazy" data-k="'+k+'" src="'+esc(b.u)+'" alt="">'}).join('')+'</div>';
+  $('sp').innerHTML=h;$('sh').classList.add('on');
+  $('pick').onclick=function(e){var im=e.target.closest('[data-k]');if(!im)return;var b=BILD[+im.dataset.k];D.slots[i]=Object.assign({},D.slots[i]||{},{u:b.u,hi:b.hi,t:b.t});save();draw();oeffne(i)};
+  if(s){$('ok').onclick=function(){s.text=$('tx').value;s.d=$('dt').value;save();draw();zu()};$('weg').onclick=function(){D.slots[i]=null;save();draw();zu()};
+    $('gepostet').onclick=function(){D.slots.splice(i,1);D.slots.push(null);D.gepostet=(D.gepostet||0)+1;save();draw();zu()}}}
+function zu(){$('sh').classList.remove('on')}
+$('sh').onclick=function(e){if(e.target===$('sh'))zu()};
+$('mehr').onclick=function(){D.slots.push(null,null,null);save();draw()};
+$('texte').onclick=async function(){if(!db){this.textContent='Nur in der App';return}var b=this;b.disabled=true;try{var d=await db.doc('tasks/allgemein').get(),nd=d.data(),it=(nd.items||[]).slice();
+  it.push({id:'ig'+Date.now().toString(36),type:'note',by:'pof',text:'[Post-Planer] Bitte für die geplanten Posts (insta/plan) kurze Texte im Stil von @studio_pof schreiben (Deutsch/Englisch, wenige Hashtags) und in slots[].text eintragen.',x:2400,y:640,w:280,h:150,ts:Date.now(),via:'insta'});
+  await db.doc('tasks/allgemein').set(Object.assign({},nd,{items:it}));b.textContent='Bei Claude angefragt'}catch(e){b.textContent='Ging nicht'}b.disabled=false};
+draw();
+(async function(){try{var P=window.parent;if(!P||P===window||!P.claude)throw 0;db=await P.claude.use('db');db.doc('insta/plan').onSnapshot(function(d){if(d.exists&&(d.data().ts||0)>=(D.ts||0)){D=d.data();while(D.slots.length<9)D.slots.push(null);draw()}})}catch(e){}})();
+})();
+</script></body></html>

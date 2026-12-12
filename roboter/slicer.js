@@ -151,7 +151,7 @@ function slice(){if(!GEO)return;const st=S();const lh=Number($('lhS').value)||st
  $('slInfo').innerHTML=`${layers} Schichten · ${PTS.length.toLocaleString('de-DE')} Punkte · Weg ${(len/1000).toFixed(1)} m · Druckzeit ca. ${Math.floor(min/60)} h ${Math.round(min%60)} min bei ${sp} mm/s · Ton ca. ${(vol/1000).toFixed(2)} l${PTS.length>1800?' · <b style="color:#f3b544">über 1800 Punkte: in Teilen senden (Teil Nr.)</b>':''} <small style="color:#666">(${Math.round(performance.now()-t0)} ms)</small>`;
  {const e=$('estR');if(e)e.textContent=`· ca. ${Math.floor(min/60)} h ${Math.round(min%60)} min · Ton ${(vol/1000).toFixed(2)} l`}
  const r=REACH[st.sys]||1000;const far=Math.max(...PTS.map(p=>Math.hypot(p.x,p.y+450)));$('reachW').hidden=!(far>r);$('reachW').textContent=`Achtung: Teile des Drucks liegen ${Math.round(far)} mm vom Roboter-Sockel entfernt, Reichweite ${st.sys} ca. ${r} mm.`;
- idx=0;$('exp').disabled=!PTS.length;$('playB').disabled=!PTS.length}
+ idx=0;$('exp').disabled=!PTS.length;$('ghExp')&&($('ghExp').disabled=!PTS.length);$('playB').disabled=!PTS.length}
 function drawPath(){if(pathLine)scene.remove(pathLine);if(donePath)scene.remove(donePath);const g=new THREE.BufferGeometry().setFromPoints(PTS.map(p=>new THREE.Vector3(p.x,p.y,p.z)));const c=new Float32Array(PTS.length*3);const H=Math.max(1,...PTS.map(p=>p.z));PTS.forEach((p,i)=>{const t=p.z/H;c[3*i]=.35+.5*t;c[3*i+1]=.3+.25*t;c[3*i+2]=.25});g.setAttribute('color',new THREE.BufferAttribute(c,3));pathLine=new THREE.Line(g,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.35}));scene.add(pathLine);
  donePath=new THREE.Line(new THREE.BufferGeometry().setFromPoints(PTS.map(p=>new THREE.Vector3(p.x,p.y,p.z))),new THREE.LineBasicMaterial({color:0xffb27a}));donePath.geometry.setDrawRange(0,0);scene.add(donePath);pathLine.visible=donePath.visible=zeigBahn;const bh=Number(S().bh)||0;pathLine.position.z=donePath.position.z=bh}
 ['lhS','alle','spir','bw'].forEach(id=>$(id).addEventListener('change',slice));
@@ -233,7 +233,8 @@ $('vpre').addEventListener('click',()=>setTimeout(merk,30));
 ['lhS','spir','alle','vh','vd','sp','sys','nh'].forEach(k=>$(k).addEventListener('input',()=>setTimeout(nodes,300)));
 
 // --- Ton-Physik: Wulst aus Druck/Düse/Tempo, Standfestigkeit Schicht für Schicht, Einsturz in der Simulation
-const TON={weich:{t0:900,tb:420},mittel:{t0:1800,tb:360},fest:{t0:3200,tb:300}}; // Fließgrenze Pa, Aufbauzeit s
+const TON={weich:{t0:900,tb:420},mittel:{t0:1800,tb:360},fest:{t0:3200,tb:300}};
+let KAL=1;try{KAL=+(localStorage.getItem('pofTonKal')||1)||1}catch(e){} // Fließgrenze Pa, Aufbauzeit s
 let PH=null;
 function physik(){const st=S(),v=Number(st.sp)||40,lh=Number($('lhS').value)||5,p=+$('druck').value,d=+$('dd').value,T=TON[$('ton').value]||TON.mittel,pause=+$('pause').value||0;
   $('vDruck').textContent=p.toFixed(1)+' bar';$('vDd').textContent=d+' mm';
@@ -247,7 +248,7 @@ function physik(){const st=S(),v=Number(st.sp)||40,lh=Number($('lhS').value)||5,
   L.forEach(l=>l.r/=l.n);
   const rho=1850,g=9.81;let fall=null,grund='';
   for(let j=1;j<L.length&&!fall;j++){const tj=L[j].t;
-    for(let i=0;i<j;i+=Math.max(1,(j/40)|0)){const age=tj-L[i].t,tau=T.t0*(1+age/T.tb),sig=rho*g*(L[j].z-L[i].z)/1000*(soll/Math.max(2,w))*1.15;
+    for(let i=0;i<j;i+=Math.max(1,(j/40)|0)){const age=tj-L[i].t,tau=T.t0*KAL*(1+age/T.tb),sig=rho*g*(L[j].z-L[i].z)/1000*(soll/Math.max(2,w))*1.15;
       if(sig>Math.sqrt(3)*tau){fall={j,i,z:L[j].z};grund='Die unteren Schichten sind noch zu weich für das Gewicht darüber.';break}}
     const dr=Math.abs(L[j].r-L[j-1].r);if(!fall&&dr>0.55*w){fall={j,i:j,z:L[j].z};grund='Der Überhang ist zu groß: die Wulst liegt nicht mehr auf der unteren auf.'}}
   if(!fall&&w<lh*1.1){fall={j:Math.min(L.length-1,3),i:0,z:L[Math.min(L.length-1,3)].z};grund='Die Wulst ist schmaler als die Schicht hoch – sie trägt nicht.'}
@@ -291,3 +292,21 @@ async function video(btn){if(videoLauf)return;if(!PTS.length){$('liveI').textCon
   let ok=false;if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Roboterdruck'});ok=true}catch(e){}}
   if(!ok){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000)}
   $('liveI').textContent='Video fertig: 1080 × 1350 ('+ext.toUpperCase()+', '+(blob.size/1048576).toFixed(1)+' MB).'}
+
+// --- Druck-Tagebuch: echte Ergebnisse kalibrieren die Fließgrenze des Tons
+let TB=[];try{TB=JSON.parse(localStorage.getItem('pofTonTagebuch')||'[]')}catch(e){}
+function tbZeig(){$('tbK').textContent=TB.length?`Kalibrierung: Ton ${KAL<1?'weicher':'fester'} als gedacht (× ${KAL.toFixed(2)}) · ${TB.length} Drucke`:'Noch keine Drucke eingetragen.';
+  $('tbL').innerHTML=TB.slice(-6).reverse().map(t=>`<div style="padding:7px 0;border-top:1px solid var(--line)"><b>${new Date(t.ts).toLocaleDateString('de-DE')}</b> · ${t.form} · ${t.e==='stand'?'stand':t.e==='riss'?'Riss/Lücken':'sackte bei '+t.h+' mm'} <span style="color:var(--mute)">(vorhergesagt: ${t.vor?'Einsturz bei '+t.vor+' mm':'steht'})</span>${t.n?'<br><span style="color:var(--mute)">'+t.n.replace(/[<>]/g,'')+'</span>':''}</div>`).join('')}
+function kalibrieren(){const f=TB.filter(t=>t.e==='sackte'&&t.h>0||t.e==='stand');if(!f.length)return;let k=1;
+  f.forEach(t=>{if(t.e==='sackte'&&t.vor)k*=Math.pow(t.h/t.vor,.6);else if(t.e==='sackte'&&!t.vor)k*=.8;else if(t.e==='stand'&&t.vor)k*=1.15});
+  KAL=Math.max(.3,Math.min(3,Math.pow(k,1/Math.max(1,f.length)) ));try{localStorage.setItem('pofTonKal',KAL)}catch(e){}physik()}
+$('tbAdd').onclick=()=>{const e=$('tbE').value,h=+$('tbH').value||0;if(e==='sackte'&&!h){$('tbH').focus();return}
+  TB.push({ts:Date.now(),e,h,n:$('tbN').value.trim(),form:(VSEL!=null&&VPRE[VSEL]?VPRE[VSEL][2]:'STL')+' · '+(Number($('lhS').value)||5)+' mm · '+S().sp+' mm/s · '+$('druck').value+' bar',vor:PH&&PH.fall?Math.round(PH.fall.z):0});
+  try{localStorage.setItem('pofTonTagebuch',JSON.stringify(TB))}catch(x){}$('tbN').value='';$('tbH').value='';kalibrieren();tbZeig()};
+tbZeig();
+// --- Für Grasshopper: Einstellungen (JSON) + Pfad (CSV) in einem Rutsch
+$('ghExp').onclick=()=>{const st=S(),cfg={erstellt:new Date().toISOString(),quelle:'pof Roboter',roboter:{system:st.sys,ip:st.ip,werkzeug:st.tool,bewegung:st.mot},druck:{schicht_mm:Number($('lhS').value)||st.lh,tempo_mm_s:st.sp,duese_ueber_brett_mm:st.nh,brett_hoehe_mm:st.bh,brett_groesse_mm:st.bg,drehung_grad:st.rot,teil:st.part,spirale:$('spir').checked},ton:{luftdruck_bar:+$('druck').value,duese_mm:+$('dd').value,zustand:$('ton').value,pause_s:+$('pause').value,wulst_mm:PH?+PH.w.toFixed(2):null,kalibrierung:+KAL.toFixed(3)},punkte:PTS.length,
+  anleitung:'In Grasshopper: „Read File“ auf pof_roboter_pfad.csv → „Text Split“ mit ; → „Construct Point“. Die Werte aus diesem JSON mit „jSwan“ oder „Read File“ + „Text Split“ in die Regler deines Robot_Script übernehmen.'};
+  const dl=(name,txt,typ)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:typ}));a.download=name;document.body.appendChild(a);a.click();a.remove()};
+  dl('pof_roboter_einstellungen.json',JSON.stringify(cfg,null,2),'application/json');
+  setTimeout(()=>dl('pof_roboter_pfad.csv','x;y;z\n'+PTS.map(p=>p.x.toFixed(2)+';'+p.y.toFixed(2)+';'+p.z.toFixed(2)).join('\n'),'text/csv'),400)};

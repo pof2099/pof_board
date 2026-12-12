@@ -120,7 +120,7 @@
 
   /* ---------- Wo bin ich? ---------- */
   var NAMEN = { home: 'Startseite', auf: 'Aufgaben', chat: 'Chat', rh: 'Rhino', ls: 'Letzter Stand', bib: 'Bibliothek', desk: 'Sortierer', vase: 'Vasen', frag: 'Fragen', stat: 'Übersicht' };
-  var SEITEN = { 'maker/': 'Maker Space', 'maker/vasen.html': 'Maker Space · Vasen', 'maker/stapel.html': 'Maker Space · Stapel', 'maker/feuerzeug.html': 'Maker Space · Feuerzeug', 'maker/pinnwand.html': 'Maker Space · Pinnwand', 'roboter/': 'Roboter', 'modellbau/': 'Modellbau', 'web/': 'Website', 'store/': 'Shop', 'news/': 'Newsletter', 'uni/': 'Studium', 'karte/': 'Karte', 'todo/': 'To-do', 'mail/': 'Mails', 'vorschlaege/': 'Vorschläge', 'profil/': 'Profil', 'desktop/': 'Bildschirm' };
+  var SEITEN = { 'finanzen/': 'Finanzen', 'instagram/': 'Post-Planer', 'maker/desk.html': 'Maker Space · Desk Organizer', 'maker/': 'Maker Space', 'maker/vasen.html': 'Maker Space · Vasen', 'maker/stapel.html': 'Maker Space · Stapel', 'maker/feuerzeug.html': 'Maker Space · Feuerzeug', 'maker/pinnwand.html': 'Maker Space · Pinnwand', 'roboter/': 'Roboter', 'modellbau/': 'Modellbau', 'web/': 'Website', 'store/': 'Shop', 'news/': 'Newsletter', 'uni/': 'Studium', 'karte/': 'Karte', 'todo/': 'To-do', 'mail/': 'Mails', 'vorschlaege/': 'Vorschläge', 'profil/': 'Profil', 'desktop/': 'Bildschirm' };
   var ziel = 'board', C = null;
   function kontext() {
     var api = window.pofOrbApi; C = api ? api.ctx() : { mode: 'home', web: '' };
@@ -218,7 +218,7 @@
 
   function toast(t) { T.textContent = t; T.classList.add('on'); clearTimeout(T._h); T._h = setTimeout(function () { T.classList.remove('on'); }, 2200); }
   /* Kurze Befehle führt die Kugel selbst aus; alles andere geht an Claude */
-  var ZIELE = [[/aufgabe|board/, 'auf'], [/chat/, 'chat'], [/to-?do|zu tun/, 'todo'], [/mail/, 'mail'], [/frage/, 'frag'], [/vorschl/, 'vor'], [/bibliothek|buch|bücher/, 'bib'], [/übersicht|statistik/, 'stat'], [/rhino/, 'rh'], [/maker|werkstatt/, 'maker'], [/studium|uni\b/, 'uni'], [/newsletter|wettbewerb/, 'news'], [/karte/, 'karte'], [/modellbau|modell/, 'modellbau'], [/roboter/, 'robot'], [/website|webseite|portfolio/, 'web'], [/shop/, 'shop'], [/profil/, 'prof'], [/leute/, 'people'], [/start/, 'home']];
+  var ZIELE = [[/aufgabe|board/, 'auf'], [/chat/, 'chat'], [/to-?do|zu tun/, 'todo'], [/mail/, 'mail'], [/frage/, 'frag'], [/vorschl/, 'vor'], [/bibliothek|buch|bücher/, 'bib'], [/übersicht|statistik/, 'stat'], [/rhino/, 'rh'], [/maker|werkstatt/, 'maker'], [/studium|uni\b/, 'uni'], [/newsletter|wettbewerb/, 'news'], [/karte/, 'karte'], [/modellbau|modell/, 'modellbau'], [/roboter/, 'robot'], [/finanz|geld|etsy|buchhaltung/, 'geld'], [/website|webseite|portfolio/, 'web'], [/shop/, 'shop'], [/profil/, 'prof'], [/leute/, 'people'], [/start/, 'home']];
   function befehl(t) {
     var x = t.toLowerCase().replace(/[.!?]+$/, '').trim(), m;
     if ((m = x.match(/^(?:öffne|geh(?:e)? zu|zeig(?:e)?(?: mir)?|wechsel(?:e)? zu)\s+(?:den |die |das |meine[nm]? )?(.+)$/))) {
@@ -236,6 +236,8 @@
     var api = window.pofOrbApi; if (!api) { toast('Noch nicht bereit, gleich nochmal.'); return; }
     var ctx = { wo: C.wo, mode: C.mode, seite: C.web || '', aufgabe: C.task ? C.task.num : null, markiert: C.sel ? C.sel.id : null, zeit: Date.now() };
     var ok;
+    if (!navigator.onLine) { var Q = []; try { Q = JSON.parse(localStorage.getItem('pofOrbQ') || '[]'); } catch (e) {} Q.push({ text: text, ctx: ctx, ziel: ziel, task: C.task ? C.task.id : null }); try { localStorage.setItem('pofOrbQ', JSON.stringify(Q)); } catch (e) {}
+      closePanel(true); setText(''); toast(Q.length + ' warten auf Netz – geht automatisch raus'); return; }
     if (ziel === 'board' && C.task) ok = api.addToBoard(text, ctx);
     else ok = api.addToChat((C.web || C.mode !== 'chat') ? '[' + C.wo + '] ' + text : text, ctx);
     if (ok) { closePanel(true); setText(''); toast(ziel === 'board' && C.task ? 'Liegt auf dem Board · Claude sieht es' : 'Im Chat · Claude sieht, wo du warst'); haptic('success');
@@ -243,6 +245,11 @@
     else toast('Ging nicht – bist du angemeldet?');
   };
 
+  /* ---------- Ohne Netz gesammelte Notizen nachschicken ---------- */
+  function nachschicken() { var Q = []; try { Q = JSON.parse(localStorage.getItem('pofOrbQ') || '[]'); } catch (e) {} if (!Q.length || !navigator.onLine || !window.pofOrbApi) return;
+    var rest = Q.filter(function (q) { try { return !(q.ziel === 'board' && q.task && window.pofOrbApi.addToBoardId ? window.pofOrbApi.addToBoardId(q.task, q.text, q.ctx) : window.pofOrbApi.addToChat((q.ctx && q.ctx.wo ? '[' + q.ctx.wo + '] ' : '') + q.text, q.ctx)); } catch (e) { return true; } });
+    try { localStorage.setItem('pofOrbQ', JSON.stringify(rest)); } catch (e) {} if (Q.length > rest.length) toast((Q.length - rest.length) + ' Notizen nachgeschickt'); }
+  addEventListener('online', function () { setTimeout(nachschicken, 1500); }); setTimeout(nachschicken, 4000);
   /* ---------- Wann die Kugel sich versteckt ---------- */
   function sichtbar() {
     var login = D.getElementById('login'), su = D.getElementById('suche'), pp = D.getElementById('pp');
