@@ -1,0 +1,51 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Karte – Entwürfe</title><meta name="theme-color" content="#fff">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+html,body{height:100%;margin:0;background:#fff;font:14px/1.4 "Geist",-apple-system,system-ui,sans-serif;color:#000}
+#map{position:absolute;inset:0;background:#fff}
+.leaflet-tile-pane{filter:grayscale(1) contrast(1.9) brightness(1.18)}
+.leaflet-control-attribution{font-size:9px;background:rgba(255,255,255,.7)}
+.bar{position:absolute;z-index:1000;top:max(12px,env(safe-area-inset-top));left:56px;right:12px;display:flex;gap:8px}
+.bar input{flex:1;min-width:0;border:1px solid #000;border-radius:99px;padding:10px 14px;font:inherit;background:#fff;color:#000}
+.bar button,.fab{border:1px solid #000;background:#000;color:#fff;border-radius:99px;padding:10px 16px;font:inherit;cursor:pointer}
+.fab{position:absolute;z-index:1000;right:14px;bottom:max(18px,env(safe-area-inset-bottom))}
+.panel{position:absolute;z-index:1100;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #000;padding:16px 16px max(18px,env(safe-area-inset-bottom));max-height:80%;overflow:auto;display:none}
+.panel.on{display:block}.panel h2{margin:0 0 10px;font-size:18px;font-weight:600}
+.panel input,.panel textarea{width:100%;border:1px solid #000;border-radius:10px;padding:10px;font:inherit;margin:4px 0 8px;background:#fff;color:#000}
+.panel .r{display:flex;gap:8px}.panel .r button{flex:1;border:1px solid #000;background:#fff;color:#000;border-radius:99px;padding:10px;font:inherit;cursor:pointer}.panel .r button.p{background:#000;color:#fff}
+.hint{font-size:12px;color:#555;margin:2px 0 8px}
+.pin{width:14px;height:14px;background:#000;border:2px solid #fff;border-radius:50%}
+.pop img{max-width:220px;display:block;margin:6px 0}
+</style></head><body><div id="map"></div>
+<div class="bar"><input id="q" placeholder="Ort suchen, z. B. Braunschweig" enterkeyhint="search"><button id="go">Suchen</button></div>
+<button class="fab" id="add">+ Entwurf</button>
+<div class="panel" id="p"><h2>Entwurf verorten</h2>
+<input id="t" placeholder="Titel"><input id="y" placeholder="Jahr / Semester"><textarea id="d" rows="2" placeholder="Kurzbeschreibung"></textarea>
+<input id="im" type="file" accept="image/*"><div class="hint" id="ph">1. Bild wählen. 2. Auf die Karte tippen: Eckpunkte des Gebiets setzen (mind. 3), dicke Linie. 3. „Speichern“.</div>
+<div class="r"><button id="undo">Punkt zurück</button><button id="cancel">Abbrechen</button><button class="p" id="save">Speichern</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const map=L.map('map',{zoomControl:true,center:[52.27,10.52],zoom:13});
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+let E=[];try{E=JSON.parse(localStorage.getItem('pofKarte')||'[]')}catch(x){}
+const layer=L.layerGroup().addTo(map);
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function show(){layer.clearLayers();E.forEach((x,i)=>{const poly=L.polygon(x.pts,{color:'#000',weight:5,fill:true,fillColor:'#000',fillOpacity:.06}).addTo(layer);
+ const c=poly.getBounds().getCenter();const m=L.marker(c,{icon:L.divIcon({className:'',html:'<div class="pin"></div>',iconSize:[14,14]})}).addTo(layer);
+ m.bindPopup(`<div class="pop"><b>${esc(x.t)}</b><br>${esc(x.y)}${x.img?`<img src="${x.img}">`:''}${esc(x.d)}<br><a href="#" data-del="${i}">Entfernen</a></div>`);poly.on('click',()=>m.openPopup())})}
+function save(){try{localStorage.setItem('pofKarte',JSON.stringify(E))}catch(x){alert('Speicher voll – Bild kleiner wählen')}}
+show();if(E.length)map.fitBounds(L.featureGroup(E.map(x=>L.polygon(x.pts))).getBounds().pad(.4));
+document.addEventListener('click',ev=>{const a=ev.target.closest('[data-del]');if(a){ev.preventDefault();E.splice(+a.dataset.del,1);save();show();map.closePopup()}});
+async function find(){const q=$('q').value.trim();if(!q)return;try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));const j=await r.json();if(j[0])map.setView([+j[0].lat,+j[0].lon],15)}catch(x){}}
+$('go').onclick=find;$('q').onkeydown=e=>{if(e.key==='Enter')find()};
+/* Entwurf anlegen */
+let drawing=false,pts=[],tmp=L.layerGroup().addTo(map),img='';
+function redraw(){tmp.clearLayers();pts.forEach(p=>L.circleMarker(p,{radius:5,color:'#000',fillColor:'#fff',fillOpacity:1,weight:2}).addTo(tmp));if(pts.length>1)L.polyline(pts.concat(pts.length>2?[pts[0]]:[]),{color:'#000',weight:5}).addTo(tmp)}
+$('add').onclick=()=>{drawing=true;pts=[];img='';$('p').classList.add('on');$('add').style.display='none';redraw()};
+function end(){drawing=false;pts=[];tmp.clearLayers();$('p').classList.remove('on');$('add').style.display='';['t','y','d','im'].forEach(i=>$(i).value='')}
+map.on('click',e=>{if(!drawing)return;pts.push([e.latlng.lat,e.latlng.lng]);redraw()});
+$('undo').onclick=()=>{pts.pop();redraw()};$('cancel').onclick=end;
+$('im').onchange=async e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const s=Math.min(1,600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);img=c.toDataURL('image/jpeg',.72);$('ph').textContent='Bild ok. Jetzt Gebiet auf der Karte antippen.'};i.src=u};
+$('save').onclick=()=>{if(pts.length<3){$('ph').textContent='Mindestens 3 Punkte auf der Karte setzen.';return}E.push({t:$('t').value||'Ohne Titel',y:$('y').value,d:$('d').value,img,pts});save();end();show()};
+</script></body></html>
