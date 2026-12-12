@@ -453,5 +453,6 @@ buildBoard(); renderPalette(); renderUI(); resize(); loop(); loadSaves();
 // letzten Entwurf wiederherstellen, sonst Beispiel
 {let d=null;try{d=JSON.parse(localStorage.getItem(DKEY)||'null')}catch(e){}if(d&&d.items&&d.items.length)restore(d);else addItem('becher');}
 </script>
+<script src="../versions.js"></script>
 </body>
 </html>

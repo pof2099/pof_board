@@ -1,0 +1,98 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Profil</title><meta name="theme-color" content="#000000">
+<style>
+:root{color-scheme:dark;--line:#222;--line2:#2f2f2f;--ink:#ededed;--mute:#8a8a8a;--faint:#5f5f5f;--card:#101010;--s1:8px;--s2:16px;--s3:24px;--s4:32px}
+*{box-sizing:border-box}html,body{margin:0;background:#000;color:var(--ink);font:15px/1.5 "Geist",-apple-system,system-ui,sans-serif}
+.w{max-width:640px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) var(--s2) 80px}
+h1{font-size:30px;font-weight:600;margin:48px 0 var(--s3);letter-spacing:-.02em}
+.me{display:flex;align-items:center;gap:var(--s2);margin-bottom:var(--s4)}
+.av{width:88px;height:88px;border-radius:50%;background:#1a1a1a;border:1px solid var(--line2);overflow:hidden;flex:none;position:relative;cursor:pointer;display:grid;place-items:center;color:var(--faint);font-size:32px;font-weight:600}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.av input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.me .nm{font-size:22px;font-weight:600;letter-spacing:-.01em}.me .hd{color:var(--mute);font-size:14px}
+h2{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:var(--s4) 0 var(--s2)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s1)}
+@media(min-width:560px){.stats{grid-template-columns:repeat(4,1fr)}}
+.st{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.st b{display:block;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.st span{color:var(--mute);font-size:12.5px}
+label{display:block;font-size:13px;color:var(--mute);margin:var(--s2) 0 6px}
+input[type=text],textarea{width:100%;background:#0a0a0a;color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px}
+textarea{min-height:72px;resize:vertical}
+.row{display:flex;gap:var(--s1);align-items:center;margin-top:var(--s2)}
+button.y{background:#fff;color:#000;border:0;border-radius:99px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+.msg{color:var(--mute);font-size:13px}
+.soon{border:1px dashed var(--line2);border-radius:14px;padding:var(--s2);color:var(--mute);font-size:14px}
+.soon b{color:var(--ink);font-weight:500}
+.tg{display:flex;align-items:center;justify-content:space-between;margin-top:12px;color:var(--faint)}
+.sw{width:42px;height:24px;border-radius:99px;background:#222;position:relative}.sw:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#555}
+.note{color:var(--faint);font-size:12.5px;margin-top:var(--s1)}
+</style></head><body><div class="w">
+<h1>Profil <span data-ver="prof"></span></h1>
+<div class="me">
+  <div class="av" id="av" title="Profilbild ändern"><span id="avL">?</span><input type="file" id="avF" accept="image/png,image/jpeg,image/webp" aria-label="Profilbild wählen"></div>
+  <div><div class="nm" id="nm">…</div><div class="hd" id="hd"></div></div>
+</div>
+
+<h2>Deine Zahlen</h2>
+<div class="stats">
+  <div class="st"><b id="sN">–</b><span>Notizen geschrieben</span></div>
+  <div class="st"><b id="sZ">–</b><span>Zeit in der App</span></div>
+  <div class="st"><b id="sD">–</b><span>Downloads</span></div>
+  <div class="st"><b id="sB">–</b><span>Buch-Notizen</span></div>
+</div>
+<p class="note" id="since"></p>
+
+<h2>Über dich</h2>
+<label for="fN">Benutzername</label><input type="text" id="fN" maxlength="30" placeholder="z. B. pof">
+<label for="fB">Kurz über dich</label><textarea id="fB" maxlength="300" placeholder="Architektur, Fotografie, …"></textarea>
+<div class="row"><button class="y" id="save">Speichern</button><span class="msg" id="msg"></span></div>
+
+<h2>Bald: Community</h2>
+<div class="soon"><b>Dein Profil ist gerade nur für dich sichtbar.</b><br>Später kannst du es öffentlich machen: andere sehen dann Name, Bild, Bio und Projekte, die du teilst, und können dir folgen.
+  <div class="tg"><span>Profil öffentlich</span><span class="sw" aria-label="Öffentlich, noch nicht verfügbar"></span></div></div>
+</div>
+<script src="../versions.js"></script>
+<script>
+(function(){
+var P=window.parent||window,$=function(i){return document.getElementById(i)};
+var who=(P.pofWho&&P.pofWho())||{role:'pof',name:''};
+var owner=who.role==='pof',key=owner?'pof':('gast-'+(who.name||'gast').toLowerCase().replace(/[^a-z0-9]+/g,'-'));
+var DOC='profil/'+key,LS='pofProfil_'+key,db=null,prof={};
+function local(){try{return JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){return{}}}
+function stats(){try{return JSON.parse(localStorage.getItem('pofStats')||'{}')}catch(e){return{}}}
+function fmtMin(m){m=Math.round(m||0);if(m<60)return m+' Min.';var h=Math.floor(m/60);return h+' Std.'+(m%60?' '+m%60+' Min.':'')}
+function initial(n){return(n||'?').trim().charAt(0).toUpperCase()||'?'}
+function show(){
+  var n=prof.name||(owner?'pof':who.name)||'Du';$('nm').textContent=n;$('hd').textContent='@'+(prof.handle||n).toLowerCase().replace(/\s+/g,'')+(owner?' · Besitzer':' · Gast');
+  $('fN').value=prof.name||'';$('fB').value=prof.bio||'';$('avL').textContent=initial(n);
+  var im=$('av').querySelector('img');
+  if(prof.bild){if(!im){im=document.createElement('img');im.alt='Profilbild';$('av').insertBefore(im,$('avF'))}P.pofBlob&&P.pofBlob(prof.bild,im)}
+  var s=Object.assign({},stats(),prof.stats||{}),l=stats();
+  // Zeit/Downloads: der größere Wert (Gerät oder gespeichert)
+  $('sZ').textContent=fmtMin(Math.max(l.min||0,(prof.stats||{}).min||0));
+  $('sD').textContent=Math.max(l.dl||0,(prof.stats||{}).dl||0);
+  var since=Math.min(l.since||Date.now(),(prof.stats||{}).since||Date.now());
+  $('since').textContent='Gezählt seit '+new Date(since).toLocaleDateString('de-DE')+'.';
+}
+function count(){if(!db)return;
+  // Notizen auf allen Boards, die du selbst geschrieben hast
+  db.collection('tasks').onSnapshot(function(s){var n=0;var me=function(i){return owner?(i.by==='pof'||!i.by):(i.by==='gast'&&i.name===who.name)};
+    var docs=P.__pofTasksCache||(P.__pofTasksCache={});s.docChanges().forEach(function(c){if(c.type==='removed')delete docs[c.doc.id];else docs[c.doc.id]=c.doc.data()});
+    Object.keys(docs).forEach(function(k){(docs[k].items||[]).forEach(function(i){if(i&&i.type==='note'&&me(i))n++})});$('sN').textContent=n});
+  db.collection('bibnotiz').onSnapshot(function(s){var n=0,c2=P.__pofBnCache||(P.__pofBnCache={});s.docChanges().forEach(function(c){if(c.type==='removed')delete c2[c.doc.id];else c2[c.doc.id]=c.doc.data()});
+    Object.keys(c2).forEach(function(k){var d=c2[k];if(d.user!==key)return;(d.sets||[]).forEach(function(st){Object.keys(st.pages||{}).forEach(function(p){var pg=st.pages[p];n+=(pg.n||[]).length+((pg.s||[]).length?1:0)})})});
+    if(!owner){var L=local().bibn||0;n+=L}$('sB').textContent=n});
+}
+async function save(extra){prof=Object.assign({},prof,extra||{});prof.user=key;prof.oeffentlich=false;prof.at=Date.now();
+  try{localStorage.setItem(LS,JSON.stringify(prof))}catch(e){}
+  if(owner&&db)await db.doc(DOC).set(prof);show()}
+$('save').onclick=async function(){var n=$('fN').value.trim();await save({name:n,handle:n.toLowerCase().replace(/[^a-z0-9_.]+/g,''),bio:$('fB').value.trim()});$('msg').textContent='Gespeichert'+(owner?'':' (auf diesem Gerät)');setTimeout(function(){$('msg').textContent=''},2500)};
+$('avF').onchange=async function(e){var f=e.target.files[0];if(!f)return;$('msg').textContent='Bild wird hochgeladen …';
+  try{if(!owner){var r=new FileReader();r.onload=function(){prof.bildLokal=r.result;save({});var im=$('av').querySelector('img')||document.createElement('img');im.src=r.result;$('av').insertBefore(im,$('avF'));$('msg').textContent=''};r.readAsDataURL(f);return}
+    var as=await P.claude.use('assets');var j=await as.upload(f);await save({bild:j.id});$('msg').textContent=''}catch(x){$('msg').textContent='Bild ging nicht: '+(x.message||x)}};
+(async function(){prof=local();show();
+  try{db=await P.claude.use('db');if(owner)db.doc(DOC).onSnapshot(function(s){if(s.exists){prof=Object.assign({},local(),s.data());show()}});count()}catch(e){}
+  if(!owner&&prof.bildLokal){var im=document.createElement('img');im.src=prof.bildLokal;$('av').insertBefore(im,$('avF'))}
+})();
+})();
+</script></body></html>

@@ -874,6 +874,28 @@ body.bib .bibv{display:block;grid-row:1/-1}
 .rbook{margin:0 auto}
 .rpage{background:#fff;overflow:hidden}
 .rpage img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.rpage{position:relative}.rpage svg.ann{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.rann{position:absolute;inset:0;z-index:5;background:#0b0b0b;display:none;flex-direction:column}.rann.on{display:flex}
+.ra-bar{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid #222;flex-wrap:wrap}
+.ra-tools{display:flex;gap:6px;flex:1;flex-wrap:wrap}
+.rann button{border:1px solid #2f2f2f;background:transparent;color:#eee;border-radius:999px;min-height:36px;min-width:36px;padding:0 12px;font:inherit;font-size:13px;cursor:pointer;display:grid;place-items:center}
+.rann button.on{background:#fff;color:#000;border-color:#fff}
+.rann button i{display:block;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(255,255,255,.35)}
+@media(max-width:600px){.ra-tools{flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.ra-tools::-webkit-scrollbar{display:none}.rann button{flex:none}.ra-pg{flex:1}}.rann button i.mk{width:18px;height:9px;border-radius:2px;background:#ffd400;opacity:.8}
+.ra-pg{color:#8a8a8a;font-size:12px;font-variant-numeric:tabular-nums}.rann .ra-done{background:#fff;color:#000;font-weight:600}
+.ra-stage{flex:1;min-height:0;display:grid;place-items:center;padding:12px;overflow:auto}
+.ra-page{position:relative;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.5);touch-action:none}
+.ra-page img{width:100%;height:100%;display:block;object-fit:contain;pointer-events:none;user-select:none}
+.ra-page svg{position:absolute;inset:0;width:100%;height:100%}
+#raNotes{position:absolute;inset:0;pointer-events:none}
+.ra-n{position:absolute;pointer-events:auto;width:170px;max-width:45%;background:#fff3a8;color:#222;border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:13px;line-height:1.35;transform:translate(-8px,-8px)}
+.ra-n textarea{all:unset;display:block;width:100%;box-sizing:border-box;padding:8px 10px;min-height:54px;white-space:pre-wrap;font:inherit;color:#222}
+.ra-n button{position:absolute;top:-10px;right:-10px;min-height:22px!important;min-width:22px!important;padding:0!important;background:#222!important;color:#fff!important;font-size:11px!important;border:0!important}
+.rset{position:absolute;inset:0;z-index:6;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px}.rset.on{display:flex}
+.rs-c{background:#141414;border:1px solid #2a2a2a;border-radius:16px;padding:18px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:8px;color:#eee}
+.rs-c b{font-size:16px;margin-bottom:4px}.rs-b{border:1px solid #2f2f2f;background:#fff;color:#000;border-radius:12px;padding:12px;font:inherit;font-weight:600;cursor:pointer;text-align:left}
+.rs-c .rs-b,.rs-c #rsList{position:static!important;display:block!important;width:100%!important;margin:0!important;inset:auto!important;transform:none!important}#rsList{display:flex!important;flex-direction:column;gap:8px}.rs-b.ghost{background:transparent;color:#bbb;font-weight:400}.rs-b small{display:block;font-weight:400;color:#666;font-size:12px}
+#rNoteB.has{border-color:#ffd400!important}
 .rnav{position:absolute;top:50%;transform:translateY(-50%);z-index:5;border:0;background:rgba(255,255,255,.85);width:44px;height:64px;border-radius:10px;font-size:24px;color:#555;box-shadow:0 2px 10px rgba(0,0,0,.08)}
 .rnav.l{left:12px}.rnav.r{right:12px}
 .rbot{display:flex;align-items:center;gap:12px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #eee}
@@ -908,9 +930,23 @@ body.bib .bibv{display:block;grid-row:1/-1}
   <div class="bibmsg" id="bibM" role="status"><span id="bibMt"></span><i><u id="bibMp"></u></i></div>
 </section>
 <div class="reader" id="reader" role="dialog" aria-modal="true" aria-label="Buch lesen">
-  <div class="rtop"><button id="rClose" aria-label="Schließen">✕</button><div class="rt"><b id="rTitle"></b><span id="rSub"></span></div><button id="rEditB">Bearbeiten</button></div>
+  <div class="rtop"><button id="rClose" aria-label="Schließen">✕</button><div class="rt"><b id="rTitle"></b><span id="rSub"></span></div><button id="rNoteB" aria-label="Notizen und Zeichnen">Notizen</button><button id="rEditB">Bearbeiten</button></div>
   <div class="redit" id="rEdit"><input id="reT" placeholder="Titel" aria-label="Titel"><input id="reA" placeholder="Autor / Jahr" aria-label="Autor"><div class="row"><button class="xbtn dark" id="reSave">Speichern</button><button class="xbtn" id="reCover">Diese Seite als Cover</button><button class="xbtn" id="reDel">Buch löschen</button></div></div>
   <div class="rstage" id="rStage"><button class="rnav l" id="rPrev" aria-label="Zurückblättern">‹</button><div class="rbook" id="rBook"></div><button class="rnav r" id="rNext" aria-label="Weiterblättern">›</button></div>
+  <div class="rann" id="rAnn" aria-label="Seite mit Notizen bearbeiten">
+    <div class="ra-bar"><div class="ra-tools" id="raTools">
+      <button data-t="pen" data-c="#111" class="on" aria-label="Stift schwarz"><i style="background:#111"></i></button>
+      <button data-t="pen" data-c="#d2462f" aria-label="Stift rot"><i style="background:#d2462f"></i></button>
+      <button data-t="pen" data-c="#2f6fd6" aria-label="Stift blau"><i style="background:#2f6fd6"></i></button>
+      <button data-t="mark" data-c="#ffd400" aria-label="Textmarker"><i class="mk"></i></button>
+      <button data-t="note" aria-label="Notiz anheften">Notiz</button>
+      <button data-t="erase" aria-label="Radierer">Radieren</button>
+      <button id="raUndo" aria-label="Rückgängig">↶</button></div>
+      <span class="ra-pg" id="raPg"></span><button id="raPrev" aria-label="Seite zurück">‹</button><button id="raNext" aria-label="Seite vor">›</button><button class="ra-done" id="raDone">Fertig</button></div>
+    <div class="ra-stage" id="raStage"><div class="ra-page" id="raPage"><img id="raImg" alt=""><svg id="raSvg"></svg><div id="raNotes"></div></div></div>
+  </div>
+  <div class="rset" id="rSet" role="dialog" aria-label="Notizen wählen"><div class="rs-c"><b>Du hast Notizen in diesem Buch</b><div id="rsList"></div>
+    <button class="rs-b" id="rsNew">Neue Notizen anfangen</button><button class="rs-b ghost" id="rsNone">Ohne Notizen lesen</button></div></div>
   <div class="rbot"><input type="range" id="rRange" min="0" max="0" value="0" aria-label="Seite"><span id="rPg"></span></div>
 </div>
 <div class="bnew" id="bNew"><form id="bForm">
@@ -995,10 +1031,10 @@ let PF=null,cur=null,curIdx=0;
 const loadScript=src=>new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.append(s)});
 async function openBook(id,page){const b=BOOKS.get(id);if(!b)return;cur=b;$('reader').classList.add('on');$('rEdit').classList.remove('on');$('rEditB').hidden=!canEdit;
   $('rTitle').textContent=b.title||'Ohne Titel';$('rSub').textContent=[b.author,(b.pages||[]).length+' Seiten',b.lizenz].filter(Boolean).join(' · ');
-  const urls=await signIds(b.pages||[]);await mountFlip(urls,b.ratio||1.414);if(page>0)setTimeout(()=>{try{PF&&PF.turnToPage(page)}catch(e){}},400)}
+  const urls=await signIds(b.pages||[]);await mountFlip(urls,b.ratio||1.414);annOpen(b);if(page>0)setTimeout(()=>{try{PF&&PF.turnToPage(page)}catch(e){}},400)}
 async function mountFlip(urls,ratio){
   if(PF){try{PF.destroy()}catch(e){}PF=null}
-  const st=$('rStage');const host=$('rBook');host.replaceWith(Object.assign(document.createElement('div'),{id:'rBook',className:'rbook'}));
+  const st=$('rStage');const host=$('rBook'),nb=Object.assign(document.createElement('div'),{id:'rBook',className:'rbook'});if(host)host.replaceWith(nb);else st.insertBefore(nb,$('rNext'));
   const el=$('rBook');const W=st.clientWidth-(innerWidth>760?140:20),H=st.clientHeight-40;
   const portrait=innerWidth<=760||W<H*1.1;
   let ph=H,pw=ph/ratio;if((portrait?pw:pw*2)>W){pw=portrait?W:W/2;ph=pw*ratio}
@@ -1006,6 +1042,7 @@ async function mountFlip(urls,ratio){
   try{await loadScript('https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js');
     for(const u of urls){const d=document.createElement('div');d.className='rpage';d.innerHTML=`<img src="${esc(u)}" alt="">`;el.append(d)}
     PF=new St.PageFlip(el,{width:Math.round(pw),height:Math.round(ph),size:'fixed',showCover:true,usePortrait:portrait,maxShadowOpacity:.45,mobileScrollSupport:false,flippingTime:700,drawShadow:true});
+    el.querySelectorAll('.rpage').forEach((d,i)=>{d.dataset.i=i;d.insertAdjacentHTML('beforeend','<svg class="ann" aria-hidden="true"></svg>')});annPaintAll();
     PF.loadFromHTML(el.querySelectorAll('.rpage'));PF.on('flip',e=>setPg(e.data));setPg(0)}
   catch(e){ // ohne Bibliothek: einfache Ansicht
     el.style.cssText=`width:${pw}px;height:${ph}px`;el.innerHTML=`<div class="rpage" style="width:100%;height:100%"><img id="rSimple" src="${esc(urls[0]||'')}" alt=""></div>`;
@@ -1014,10 +1051,66 @@ async function mountFlip(urls,ratio){
 function setPg(i){curIdx=i;const n=(cur&&cur.pages||[]).length;$('rRange').value=i;$('rPg').textContent=`${i+1} / ${n}`}
 $('rPrev').onclick=()=>PF&&PF.flipPrev();$('rNext').onclick=()=>PF&&PF.flipNext();
 $('rRange').oninput=e=>{const i=+e.target.value;if(PF){PF.turnToPage?PF.turnToPage(i):0;setPg(i)}};
-const closeR=()=>{$('reader').classList.remove('on');if(PF){try{PF.destroy()}catch(e){}PF=null}cur=null};
+const closeR=()=>{annClose(true);$('rSet').classList.remove('on');$('reader').classList.remove('on');if(PF){try{PF.destroy()}catch(e){}PF=null}cur=null};
 $('rClose').onclick=closeR;
 addEventListener('keydown',e=>{if(!$('reader').classList.contains('on')||e.target.closest('input'))return;if(e.key==='Escape')closeR();if(e.key==='ArrowRight')PF&&PF.flipNext();if(e.key==='ArrowLeft')PF&&PF.flipPrev()});
 addEventListener('resize',()=>{if(cur&&$('reader').classList.contains('on')){clearTimeout(window._rrz);window._rrz=setTimeout(()=>{const i=curIdx;signIds(cur.pages).then(u=>mountFlip(u,cur.ratio||1.414)).then(()=>PF&&PF.turnToPage&&PF.turnToPage(i))},250)}});
+/* ---- Notizen im Buch: zeichnen, markieren, Zettel; je Person gespeichert, mehrere Notiz-Sätze ---- */
+let AN=null,anSet=null,anTool={t:'pen',c:'#111'},anPage=0,anUndo=[],anSaveT=null;
+const anUser=()=>{const w=window.pofWho&&pofWho();return !w||w.role==='pof'?'pof':'gast-'+String(w.name||'gast').toLowerCase().replace(/[^a-z0-9]+/g,'-')};
+const anOwner=()=>anUser()==='pof'||(window.pofWho&&pofWho().role==='claude');
+const anKey=b=>b.id+'__'+anUser();
+async function annLoad(b){const k=anKey(b);
+  if(anUser()==='pof'){try{const d=await db.doc('bibnotiz/'+k).get();return d.exists?d.data():null}catch(e){return null}}
+  try{return JSON.parse(localStorage.getItem('pofBibNotiz_'+k)||'null')}catch(e){return null}}
+function annStore(){if(!AN||!cur)return;clearTimeout(anSaveT);anSaveT=setTimeout(async()=>{const k=anKey(cur);AN.at=Date.now();
+  if(anUser()==='pof'){try{await db.doc('bibnotiz/'+k).set(AN)}catch(e){}}else{try{localStorage.setItem('pofBibNotiz_'+k,JSON.stringify(AN))}catch(e){}}},600)}
+async function annOpen(b){AN=await annLoad(b)||{book:b.id,user:anUser(),sets:[]};anSet=null;
+  const sets=AN.sets||[];$('rNoteB').classList.toggle('has',sets.length>0);
+  if(sets.length){$('rsList').innerHTML=sets.slice().sort((a,b)=>(b.at||0)-(a.at||0)).map(st=>{const n=Object.keys(st.pages||{}).length;return `<button class="rs-b" data-set="${esc(st.id)}">Mit „${esc(st.name)}“ weiterlesen<small>${n} ${n===1?'Seite':'Seiten'} mit Notizen · ${new Date(st.at||Date.now()).toLocaleDateString('de-DE')}</small></button>`}).join('');
+    $('rSet').classList.add('on')}
+  annPaintAll()}
+$('rsList').onclick=e=>{const x=e.target.closest('[data-set]');if(!x)return;anSet=(AN.sets||[]).find(s=>s.id===x.dataset.set)||null;$('rSet').classList.remove('on');annPaintAll()};
+$('rsNew').onclick=()=>{annNewSet();$('rSet').classList.remove('on');annPaintAll()};
+$('rsNone').onclick=()=>{anSet=null;$('rSet').classList.remove('on');annPaintAll()};
+function annNewSet(){AN.sets=AN.sets||[];anSet={id:'s'+Date.now().toString(36),name:'Notizen '+(AN.sets.length+1),at:Date.now(),pages:{}};AN.sets.push(anSet);annStore();return anSet}
+const anH=()=>Math.round(1000*((cur&&cur.ratio)||1.414));
+function annSvg(pg){if(!pg)return'';let o='';
+  for(const st of pg.s||[]){const p=st.p;if(!p||p.length<2)continue;let d='M'+p[0]+' '+p[1];for(let i=2;i<p.length;i+=2)d+='L'+p[i]+' '+p[i+1];
+    o+=`<path d="${d}" fill="none" stroke="${esc(st.c)}" stroke-width="${st.m?22:st.w||3}" stroke-linecap="round" stroke-linejoin="round" ${st.m?'opacity=".38" style="mix-blend-mode:multiply"':''}/>`}
+  for(const n of pg.n||[])o+=`<rect x="${n.x}" y="${n.y}" width="34" height="34" rx="4" fill="#ffd84a" stroke="#c9a400" stroke-width="2"/>`;
+  return o}
+function annPaintAll(){const h=anH();document.querySelectorAll('#rBook svg.ann').forEach(sv=>{const i=sv.parentNode.dataset.i;sv.setAttribute('viewBox','0 0 1000 '+h);sv.setAttribute('preserveAspectRatio','none');sv.innerHTML=anSet?annSvg((anSet.pages||{})[i]):''})}
+/* Bearbeiten-Ansicht */
+function annPageObj(create){if(!anSet){if(!create)return null;annNewSet()}const k=String(anPage);if(!anSet.pages[k]){if(!create)return null;anSet.pages[k]={s:[],n:[]}}return anSet.pages[k]}
+async function annShow(i){anPage=Math.max(0,Math.min((cur.pages||[]).length-1,i));const [u]=await signIds([cur.pages[anPage]]);$('raImg').src=u||'';
+  const st=$('raStage'),W=st.clientWidth-24,H=st.clientHeight-24,r=cur.ratio||1.414;let w=W,h=w*r;if(h>H){h=H;w=h/r}
+  const pgEl=$('raPage');pgEl.style.width=Math.round(w)+'px';pgEl.style.height=Math.round(h)+'px';
+  $('raSvg').setAttribute('viewBox','0 0 1000 '+anH());$('raSvg').setAttribute('preserveAspectRatio','none');$('raPg').textContent=`Seite ${anPage+1} / ${cur.pages.length}`+(anSet?' · '+anSet.name:'');annDraw()}
+function annDraw(){const pg=annPageObj(false);$('raSvg').innerHTML=annSvg(pg?{s:pg.s}:null);
+  const box=$('raNotes');box.innerHTML='';(pg&&pg.n||[]).forEach((n,ix)=>{const d=document.createElement('div');d.className='ra-n';d.style.left=(n.x/10)+'%';d.style.top=(n.y/anH()*100)+'%';
+    d.innerHTML=`<textarea aria-label="Notiz">${esc(n.t||'')}</textarea><button aria-label="Notiz löschen">✕</button>`;
+    d.querySelector('textarea').oninput=e=>{n.t=e.target.value;annStore()};d.querySelector('button').onclick=()=>{pg.n.splice(ix,1);annClean();annStore();annDraw()};box.append(d)})}
+function annClean(){const k=String(anPage);const pg=anSet&&anSet.pages[k];if(pg&&!(pg.s||[]).length&&!(pg.n||[]).length)delete anSet.pages[k]}
+function annOpenEdit(){if(!cur)return;$('rAnn').classList.add('on');annShow(curIdx)}
+function annClose(silent){if(!$('rAnn').classList.contains('on'))return;$('rAnn').classList.remove('on');annPaintAll();$('rNoteB').classList.toggle('has',!!(AN&&(AN.sets||[]).length));if(!silent){const i=anPage;try{PF&&PF.turnToPage&&PF.turnToPage(i)}catch(e){}setPg(i)}}
+$('rNoteB').onclick=annOpenEdit;$('raDone').onclick=()=>annClose(false);
+$('raPrev').onclick=()=>annShow(anPage-1);$('raNext').onclick=()=>annShow(anPage+1);
+$('raTools').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;$('raTools').querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));anTool={t:b.dataset.t,c:b.dataset.c}};
+$('raUndo').onclick=()=>{const u=anUndo.pop();if(!u||!anSet)return;const pg=anSet.pages[u.k];if(!pg)return;if(u.type==='s')pg.s.pop();else if(u.type==='n')pg.n.pop();anPage=+u.k;annClean();annStore();annDraw()};
+(function(){const sv=$('raSvg');let drawing=null;
+  const pt=e=>{const r=sv.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*1000),Math.round((e.clientY-r.top)/r.height*anH())]};
+  sv.addEventListener('pointerdown',e=>{e.preventDefault();const [x,y]=pt(e);
+    if(anTool.t==='note'){const pg=annPageObj(true);pg.n.push({x,y,t:''});anUndo.push({k:String(anPage),type:'n'});annStore();annDraw();const ta=$('raNotes').lastChild&&$('raNotes').lastChild.querySelector('textarea');ta&&ta.focus();return}
+    if(anTool.t==='erase'){const pg=annPageObj(false);if(!pg)return;const near=st=>{for(let i=0;i<st.p.length;i+=2)if(Math.hypot(st.p[i]-x,st.p[i+1]-y)<(st.m?26:18))return true;return false};
+      const before=pg.s.length;pg.s=pg.s.filter(st=>!near(st));if(pg.s.length!==before){annClean();annStore();annDraw()}drawing={erase:1};sv.setPointerCapture(e.pointerId);return}
+    const pg=annPageObj(true);drawing={st:{c:anTool.c,w:4,m:anTool.t==='mark'?1:0,p:[x,y]},pg};pg.s.push(drawing.st);sv.setPointerCapture(e.pointerId);annDraw()});
+  sv.addEventListener('pointermove',e=>{if(!drawing)return;const [x,y]=pt(e);
+    if(drawing.erase){const pg=annPageObj(false);if(!pg)return;const b=pg.s.length;pg.s=pg.s.filter(st=>{for(let i=0;i<st.p.length;i+=2)if(Math.hypot(st.p[i]-x,st.p[i+1]-y)<18)return false;return true});if(pg.s.length!==b)annDraw();return}
+    const p=drawing.st.p,lx=p[p.length-2],ly=p[p.length-1];if(Math.hypot(x-lx,y-ly)<3)return;p.push(x,y);
+    const path=$('raSvg').lastElementChild&&$('raSvg').querySelectorAll('path');const last=path[path.length-1];if(last)last.setAttribute('d',last.getAttribute('d')+'L'+x+' '+y)});
+  const end=()=>{if(!drawing)return;if(!drawing.erase){if(drawing.st.p.length<4)drawing.st.p.push(drawing.st.p[0]+1,drawing.st.p[1]);anUndo.push({k:String(anPage),type:'s'})}else annClean();drawing=null;annStore()};
+  sv.addEventListener('pointerup',end);sv.addEventListener('pointercancel',end)})();
 $('rEditB').onclick=()=>{$('reT').value=cur.title||'';$('reA').value=cur.author||'';$('rEdit').classList.toggle('on')};
 $('reSave').onclick=async()=>{cur.title=$('reT').value.trim();cur.author=$('reA').value.trim();await db.collection('bib').doc(cur.id).set(cur);$('rTitle').textContent=cur.title||'Ohne Titel';$('rEdit').classList.remove('on')};
 $('reCover').onclick=async()=>{cur.cover=cur.pages[curIdx];await db.collection('bib').doc(cur.id).set(cur);$('rEdit').classList.remove('on')};
@@ -3109,7 +3202,7 @@ if(host){const sec=document.createElement('section');sec.className='anf';sec.inn
 (function(){const V=window.POF_VERS;const host=document.querySelector('#statv .swrap');if(!V||!host)return;
  const e=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const sec=document.createElement('section');sec.className='vers';
- sec.innerHTML='<h2>Versionen</h2>'+Object.keys(V).map(k=>{const o=V[k];return '<details><summary><b>'+e(o.n)+'</b><span>'+e(o.log[0][2])+'</span><em class="ver">v'+o.v+'</em></summary><ol>'+o.log.map(l=>'<li><b>'+e(l[0])+'</b><i>'+e(l[1])+'</i><span>'+e(l[2])+'</span></li>').join('')+'</ol></details>'}).join('');
+ sec.innerHTML='<h2>Versionen</h2>'+Object.keys(V).map(k=>{const o=V[k];return '<details><summary><b>'+e(o.n)+'</b><span>'+e(o.log[0][2])+'</span><em class="ver">'+e(o.s||('v'+o.v))+'</em></summary><ol>'+o.log.map(l=>'<li><b>'+e(l[0])+'</b><i>'+e(l[1])+'</i><span>'+e(l[2])+'</span></li>').join('')+'</ol></details>'}).join('');
  const anf=host.querySelector('.anf');(anf&&anf.nextSibling)?host.insertBefore(sec,anf.nextSibling):host.appendChild(sec)})();
 </script>
 <div class="wov" id="wov" aria-hidden="true"><button class="back" id="wovBack" aria-label="Zurück zur App"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><iframe id="wovF" title="Website" allow="fullscreen"></iframe></div>
@@ -3128,6 +3221,22 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
   const u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin||!/\/(web|store)\/?$/.test(u.pathname))return;
   e.preventDefault();e.stopPropagation();openWeb(u.pathname)},true);
 window.pofOpenWeb=openWeb;window.pofCloseWeb=closeWeb;
+/* ---- Profil-Zahlen: Zeit in der App und Downloads (auch in Unterseiten) ---- */
+(function(){const K='pofStats';const get=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return{}}};
+  const put=o=>{try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}};
+  const st=get();if(!st.since){st.since=Date.now();put(st)}
+  window.pofStat=function(k,n){const o=get();o[k]=(o[k]||0)+(n||1);put(o)};
+  setInterval(()=>{if(!document.hidden)pofStat('min')},60000);
+  const isDl=a=>a&&(a.hasAttribute('download')||/\.(stl|pdf|gcode|3mf|csv|dxf|zip|svg)(\?|$)/i.test(a.getAttribute('href')||''));
+  function hook(w){try{if(!w||w.__pofDl)return;w.__pofDl=1;const A=w.HTMLAnchorElement.prototype,c=A.click;A.click=function(){if(isDl(this))pofStat('dl');return c.apply(this,arguments)};
+    w.document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a');if(isDl(a))pofStat('dl')},true)}catch(e){}}
+  hook(window);wf.addEventListener('load',()=>hook(wf.contentWindow));
+  document.addEventListener('load',e=>{if(e.target.tagName==='IFRAME')hook(e.target.contentWindow)},true);
+  /* Besitzer: alle 5 Min. in profil/pof sichern */
+  setInterval(async()=>{try{if(!(window.pofWho&&pofWho().role==='pof'))return;const db=await window.claude.use('db');const d=await db.doc('profil/pof').get();
+    const cur=d.exists?d.data():{};const o=get(),old=cur.stats||{};const ns={min:Math.max(o.min||0,old.min||0),dl:Math.max(o.dl||0,old.dl||0),since:Math.min(o.since||Date.now(),old.since||Date.now())};
+    if(JSON.stringify(ns)!==JSON.stringify(old))await db.doc('profil/pof').set({...cur,stats:ns,user:'pof'})}catch(e){}},300000);
+})();
 addEventListener('message',e=>{const d=e.data;if(!d||typeof d!=='object'||!d.pofGo||e.origin!==location.origin)return;
   if(!/^(vase|desk|rh|ls|bib|stat|chat|frag|auf)$/.test(d.pofGo))return;closeWeb(false);window._backTo=d.from==='maker'?'maker':null;setTimeout(()=>window.pofHome&&window.pofHome.go(d.pofGo),480)});
 
@@ -3616,6 +3725,7 @@ const P={
  robot:'<circle cx="12" cy="5" r="1.6"/><path d="M12 6.6V10M12 10l-5.5 4.5M12 10l5 3 0 6M6.5 14.5L6 20M4 20h4M15 19h4"/>',
  uni:'<path d="M3 9l9-5 9 5-9 5-9-5z"/><path d="M7 11.5V16c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-4.5"/>',
  maker:'<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><rect x="6.3" y="6.3" width="4.2" height="4.2" rx="1"/><rect x="13.5" y="6.3" width="4.2" height="4.2" rx="1"/><rect x="6.3" y="13.5" width="4.2" height="4.2" rx="1"/><rect x="13.5" y="13.5" width="4.2" height="4.2" rx="1"/>',
+ prof:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',
  people:'<circle cx="9" cy="8" r="3"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M16 5.4a3 3 0 0 1 0 5.2M17.6 14.3c1.6.6 2.6 2.2 2.9 4.7"/>',
  out:'<path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14M10 8l-4 4 4 4M6 12h10"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',
@@ -3626,7 +3736,7 @@ const P={
 const ico=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
 /* ---- Bereiche: Name, Icon, wie aktivieren ---- */
 const AREAS={auf:['Aufgaben','auf','mAuf'],chat:['Chat','chat','mChat'],frag:['Fragen','frag','mFrag'],bib:['Bibliothek','bib','mBib'],stat:['Übersicht','stat','mStat'],
- rh:['Rhino','rh','mRh'],ls:['Letzter Stand','ls','mLs'],desk:['Sortierer','desk','mDesk'],vase:['Vasen','vase','mVase'],maker:['Maker Space','maker'],uni:['Studium','uni'],robot:['Roboter','robot'],karte:['Karte','karte'],screen:['Bildschirm','screen'],modellbau:['Modellbau','modellbau'],news:['Newsletter','news'],vor:['Vorschläge','vor'],web:['Website','web'],shop:['Shop','shop'],people:['Leute','people'],out:['Abmelden','out']};
+ rh:['Rhino','rh','mRh'],ls:['Letzter Stand','ls','mLs'],desk:['Sortierer','desk','mDesk'],vase:['Vasen','vase','mVase'],maker:['Maker Space','maker'],uni:['Studium','uni'],robot:['Roboter','robot'],karte:['Karte','karte'],screen:['Bildschirm','screen'],modellbau:['Modellbau','modellbau'],news:['Newsletter','news'],vor:['Vorschläge','vor'],prof:['Profil','prof'],web:['Website','web'],shop:['Shop','shop'],people:['Leute','people'],out:['Abmelden','out']};
 const MODES=['chat','bib','rh','ls','frag','stat','desk','vase'];
 function curMode(){if(B.classList.contains('is-home'))return 'home';for(const m of MODES)if(B.classList.contains(m))return m;return 'auf'}
 /* Haptik: in der iPhone-App (pofNative) echte Taptic Engine */
@@ -3645,6 +3755,7 @@ function go(k){
   if(k==='modellbau'){window.pofOpenWeb&&window.pofOpenWeb('modellbau/');return}
   if(k==='news'){window.pofOpenWeb&&window.pofOpenWeb('news/');return}
   if(k==='vor'){window.pofOpenWeb&&window.pofOpenWeb('vorschlaege/');return}
+  if(k==='prof'){window.pofOpenWeb&&window.pofOpenWeb('profil/');return}
   if(k==='people'){const b=$('mPeople')||$('peopleM');b&&b.click();return}
   if(k==='out'){$('logoutB').click();return}
   B.classList.remove('is-home','drawer');
@@ -3656,9 +3767,9 @@ function go(k){
 window.pofHome={go};
 /* ---- Icon-Leiste (Rechner) ---- */
 const rail=$('rail');
-const RAIL=['auf','chat','frag','vor','bib','stat','rh','ls','maker','uni','news','karte','screen','modellbau','robot','|','web','shop','~','people','out'];
+const RAIL=['auf','chat','frag','vor','bib','stat','rh','ls','maker','uni','news','karte','screen','modellbau','robot','|','web','shop','~','prof','people','out'];
 rail.innerHTML='<button class="rlogo pof-logo" data-k="home" title="Start">pof</button>'+RAIL.map(k=>k==='|'?'<span class="rsep"></span>':k==='~'?'<span class="rgrow"></span>':
-  `<button class="ri" data-k="${k}" title="${AREAS[k][0]}${window.pofVer&&pofVer(k)?' · '+pofVer(k):''}" ${['auf','chat','rh','out'].includes(k)?'':'data-g="no"'}>${ico(AREAS[k][1])}<span>${AREAS[k][0]}</span>${k==='frag'?'<b class="bdg" hidden></b>':''}</button>`).join('');
+  `<button class="ri" data-k="${k}" title="${AREAS[k][0]}" ${['auf','chat','rh','out'].includes(k)?'':'data-g="no"'}>${ico(AREAS[k][1])}<span>${AREAS[k][0]}</span>${k==='frag'?'<b class="bdg" hidden></b>':''}</button>`).join('');
 rail.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)go(b.dataset.k)});
 window.pofPaintLogos&&window.pofPaintLogos();
 /* ---- Kopfzeile (Handy) ---- */
@@ -3672,8 +3783,8 @@ $('navR').onclick=()=>{const m=curMode();
   if(m==='desk'||m==='vase'){B.classList.toggle('drawer');return}};
 /* ---- Startseite ---- */
 const MAIN=[['auf','Aufgaben'],['frag','Fragen'],['chat','Chat'],['new','Neue Aufgabe']];
-const GRID=['vor','bib','stat','rh','ls','maker','uni','news','karte','screen','modellbau','robot','web','shop'];
-$('hGrid').innerHTML=GRID.map(k=>`<button class="hg" data-k="${k}" ${k!=='rh'?'data-g="no"':''}><span class="tile">${ico(AREAS[k][1])}</span><span>${AREAS[k][0]}</span><em class="ver">${window.pofVer?pofVer(k):''}</em></button>`).join('');
+const GRID=['vor','bib','stat','rh','ls','maker','uni','news','karte','screen','modellbau','robot','web','shop','prof'];
+$('hGrid').innerHTML=GRID.map(k=>`<button class="hg" data-k="${k}" ${k!=='rh'?'data-g="no"':''}><span class="tile">${ico(AREAS[k][1])}</span><span>${AREAS[k][0]}</span></button>`).join('');
 $('home').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){go(b.dataset.k);return}
   const r=e.target.closest('[data-task]');if(r){tap('light');B.classList.remove('is-home');if(window.pofOpenTask&&window.pofOpenTask(r.dataset.task)){if(mob())B.classList.remove('listv')}sync()}});
 $('hConnC').onclick=async()=>{const t='Du bist mein Claude für die App pof Board ('+location.origin+location.pathname.replace(/index\.html$/,'')+'). Lies zuerst '+location.origin+location.pathname.replace(/index\.html$/,'')+'fuer-claude.md und befolge Schritt 0: verbinde dich mit dem Board, schreib ein Lebenszeichen in claude/status und sag mir kurz, ob es geklappt hat oder was dir fehlt.';try{await navigator.clipboard.writeText(t);$('hConnC').textContent='Kopiert ✓ – in dein Claude einfügen'}catch(e){prompt('Diesen Satz an dein Claude schicken:',t)}setTimeout(()=>$('hConnC').textContent='Starter-Satz für Claude kopieren',3500)};
@@ -3724,7 +3835,7 @@ function sync(){
   const m=curMode();
   rail.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-current',b.dataset.k===m));
   const taskOpen=m==='auf'&&!B.classList.contains('listv')&&!$('thead').hidden;
-  {const tt=m==='home'?'':m==='auf'?(taskOpen?'Aufgabe':'Aufgaben'):(AREAS[m]?AREAS[m][0]:'');const vv=(!taskOpen&&window.pofVer&&m!=='home')?pofVer(m):'';$('navT').innerHTML=esc(tt)+(vv?' <em class="ver">'+vv+'</em>':'')}
+  {const tt=m==='home'?'':m==='auf'?(taskOpen?'Aufgabe':'Aufgaben'):(AREAS[m]?AREAS[m][0]:'');const vv=(!taskOpen&&window.pofVer&&m!=='home')?pofVer(m):'';$('navT').innerHTML=esc(tt)+(vv?' <span data-ver="'+m+'"></span>':'');window.pofInfoScan&&pofInfoScan()}
   const r=$('navR');
   if(m==='auf'&&B.classList.contains('listv')&&!B.classList.contains('guest')){r.hidden=false;r.innerHTML=ico('plus');r.setAttribute('aria-label','Neue Aufgabe')}
   else if(m==='desk'||m==='vase'){r.hidden=false;r.innerHTML=ico('menu');r.setAttribute('aria-label','Abschnitte')}

@@ -74,3 +74,10 @@ Nie knapp am Rahmen schneiden: erst prüfen, ob Striche am Rand des Ausschnitts 
 
 ## Status für Handy (Claude arbeitet)
 Automatisch: jede Änderung, die Claude direkt in der Datenbank macht, setzt `claude/status` auf aktiv (Trigger claude_puls). Trotzdem am Anfang jeder Arbeit `claude/status` setzen: aktiv true, ts jetzt, jetzt = ein kurzer Satz, woran du arbeitest. Bei längerer Arbeit alle paar Minuten ts erneuern. Am Ende aktiv false. Die App und das iPhone zeigen „Claude arbeitet“ nur, wenn ts jünger als 20 Minuten ist.
+
+## Versionen (ab 12-12)
+- In `versions.js` je Bereich einen Eintrag oben in `log` mit Nummer wie `'1.7'` (neue Funktion: zweite Zahl +1) oder `'1.7.1'` (kleine Korrektur: dritte Zahl +1). `v` mit +1 hochzählen.
+- In der App sieht man die Nummer nicht groß: ein kleines (i) neben dem Titel öffnet Version und Änderungen (`data-ver="<bereich>"`).
+
+## Notizen in Büchern
+- `bibnotiz/<buchId>__<user>`: {book,user,sets:[{id,name,at,pages:{"<seite>":{s:[Striche],n:[Zettel]}}}]}. Koordinaten 0..1000 breit, Höhe 1000*ratio.
