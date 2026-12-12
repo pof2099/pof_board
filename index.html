@@ -4011,12 +4011,13 @@ B.classList.add('is-home');renderHome();sync();
    if(document.hidden||!document.body.classList.contains('rh'))return;
    const d=await getDB();if(!d)return;
    try{d.doc('rhino/watch').set({ts:Date.now()})}catch(e){} // dem Mac-Helfer sagen: wird gerade angeschaut
-   let L=null;try{const s=await d.doc('rhino/live').get();L=s.exists?s.data():null}catch(e){}
+   let L=null,Pu=null;try{const [s,p]=await Promise.all([d.doc('rhino/live').get(),d.doc('rhino/puls').get()]);L=s.exists?s.data():null;Pu=p.exists?p.data():null}catch(e){}
    const dot=$('rlDot'),st=$('rlStat'),img=$('rlImg'),emp=$('rlEmpty');if(!dot)return;
-   if(!L||!L.ts){dot.className='rldot';st.textContent='offline – Rhino nicht verbunden';return}
-   const age=Date.now()-(L.ts||0),online=age<15000;
+   const pAge=Pu&&Pu.ts?Date.now()-Pu.ts:1e12,online=pAge<25000,warm=L&&L.ts&&Date.now()-L.ts<20000;
    dot.className='rldot'+(online?' on':'');
-   st.textContent=online?('live · '+(L.doc||'Rhino')+(L.objs?(' · '+L.objs+' Objekte'):'')):('zuletzt '+rlAgo(age));
+   if(online)st.textContent='live · '+(Pu.doc||'Rhino')+(Pu.objs?(' · '+Pu.objs.toLocaleString('de-DE')+' Objekte'):'')+(warm?'':' · Bild kommt …');
+   else st.textContent=(Pu&&Pu.ts?'zuletzt live vor '+rlAgo(pAge)+'. ':'')+'Rhino ist zu oder der Mac schläft. Sobald Rhino 9 offen ist, startet die Live-Ansicht von selbst.';
+   if(!L||!L.img)return;
    if(L.img&&L.img!==img.dataset.cur){img.src=L.img;img.dataset.cur=L.img;img.hidden=false;if(emp)emp.style.display='none'}
  }
  function rlAgo(ms){const s=Math.round(ms/1000);if(s<60)return s+'s';const m=Math.round(s/60);if(m<60)return m+' Min';return Math.round(m/60)+' Std'}

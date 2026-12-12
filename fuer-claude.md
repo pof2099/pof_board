@@ -94,3 +94,10 @@ Automatisch: jede Änderung, die Claude direkt in der Datenbank macht, setzt `cl
 - `url` = Link direkt zum Artikel, nie zur Startseite.
 - `img` = Titelbild des Artikels (og:image der Seite; über den Mac per curl holen, wenn WebFetch es nicht zeigt). Ohne Bild nur, wenn die Seite keins hat.
 - `z` = 1 bis 2 Sätze, worum es geht (eigene Worte). `warum` = warum das für pof wichtig ist.
+
+## Status „Claude arbeitet“
+- Am Ende jeder Arbeit `claude/status` auf `aktiv:false` setzen und `fertig_ts` (jetzt in ms) mitschreiben. Der Trigger `claude_puls` zählt nur Schreiben außerhalb von `claude/*` und schaltet 60 s nach `fertig_ts` nicht wieder ein.
+
+## Rhino live
+- In Rhino 9 läuft `Claude/Rhino_Live/rhino_live.py`. Der Hintergrund-Dienst `com.pof.rhinolive` (Kopie in ~/Library/Application Support/pof) startet ihn automatisch über den Rhino-MCP-Dienst auf localhost.
+- Lebenszeichen: `rhino/puls` alle 5 s. Bild: `rhino/live`. Befehle: `rhino/cmd`.
