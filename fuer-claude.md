@@ -117,8 +117,11 @@ Nicht teilnahmeberechtigt = empfehlung nein mit Grund. Abgelaufene Fristen entfe
 items: {id, g: mac|du|frage|claude, t, tun, prio, done, q (Quelle), at}. Trag alles ein, was der Nutzer nebenbei als „muss ich noch“ / „komm ich noch zu“ erwähnt (Chat, Board, Sprachnachrichten). Erledigtes auf done setzen.
 „Go“ vom Nutzer heißt: die offenen Einträge mit g=mac von oben nach unten mit ihm abarbeiten (wenn der Mac erreichbar ist), sonst die anderen offenen Aufgaben.
 
-## Daueraufgaben (Doc `einstellungen/dauer`, im Tab „To-do“ unten)
-Zu Beginn jedes Durchgangs lesen. Jede Aufgabe mit an=true wird bei jedem Besuch erledigt, an=false wird ausgelassen. Eigene Einträge des Nutzers gelten genauso.
+## Daueraufgaben (Doc `claude/dauer` {list:[{id,t,on}]}, in Übersicht und unten im Tab „To-do“)
+Zu Beginn jedes Durchgangs lesen. on=true wird bei jedem Besuch erledigt, on=false ausgelassen. Fehlt das Doc, gelten alle Standard-Aufgaben (index.html, DEF). Eigene Einträge des Nutzers gelten genauso.
 
 ## Bilder vom Board
 Liegen gespiegelt auf dem Mac in Desktop/Claude/5_pof_Apps/Board_Bilder (Name: Aufgabe_Datum_ID.jpg), sobald die Mac-App „pof Board“ läuft. Immer ansehen, samt Zeichnungen (Pfade) darüber – nie „nach Text gearbeitet“, wenn ein Bild dabei ist.
+
+## Shop
+Nur Prints. Vasen und andere 3D-Drucke kommen nicht in den Shop (Wunsch des Nutzers 12.12.). Einträge in maker/drucke mit shop 'wunsch' nicht mehr übernehmen.

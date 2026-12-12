@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>pof — Studio</title>
-<meta name="description" content="Fine-Art-Prints und handgedruckte Vasen von pof (Peer Otto Friedrich).">
+<meta name="description" content="Fine-Art-Prints von pof (Peer Otto Friedrich).">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317150f'/%3E%3Ctext x='16' y='22' font-family='Georgia' font-style='italic' font-size='15' fill='%23fff' text-anchor='middle'%3Ep%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -212,12 +212,11 @@ h1,h2,h3{font-family:var(--ui);font-weight:300;letter-spacing:-.03em}
 </style>
 </head>
 <body>
-<div class="banner">Vorschau-Shop · Prints aus pof-Fotografien · Vasen als Vorschau-Render, echte Fotos folgen</div>
+<div class="banner">Vorschau-Shop · Prints aus pof-Fotografien</div>
 <header class="bar">
   <a class="logo" href="#" id="home">pof</a>
   <nav class="nav">
     <button class="t" data-view="prints" aria-current="true">Prints</button>
-    <button class="t" data-view="vasen">Vasen</button>
     <button class="t" data-view="about">Über</button>
     <span id="openCart" class="cartb" role="button" tabindex="0" aria-label="Warenkorb"><svg viewBox="0 0 24 24"><path d="M5.5 8h13l-1 12h-11z"/><path d="M9 8V6.8a3 3 0 0 1 6 0V8"/></svg><b id="cartN">0</b></span>
   </nav>
@@ -237,18 +236,10 @@ h1,h2,h3{font-family:var(--ui);font-weight:300;letter-spacing:-.03em}
   </section>
 </div>
 
-<div class="view" id="view-vasen">
-  <section class="sec">
-    <div class="sechead"><h2>Vasen</h2><span class="sub">3D-gedruckt · 20 cm · auf Bestellung</span></div>
-    <div class="grid" id="vasen"></div>
-    <p class="sub" style="padding:14px 2px 0;color:var(--mute)">Produktbilder sind Renderings – echte Fotos folgen nach dem ersten Druck.</p>
-  </section>
-</div>
-
 <div class="view" id="view-about">
   <section class="about">
     <h2>Über das Studio</h2>
-    <p>pof ist Peer Otto Friedrich – Architekturstudent und Fotograf aus Braunschweig. Im Studio entstehen Fotografien und, seit Kurzem, 3D-gedruckte Objekte. Prints kommen auf Fine-Art-Papier, auf Bestellung gefertigt und sorgfältig verpackt verschickt.</p>
+    <p>pof ist Peer Otto Friedrich – Architekturstudent und Fotograf aus Braunschweig. Im Studio entstehen Fotografien. Prints kommen auf Fine-Art-Papier, auf Bestellung gefertigt und sorgfältig verpackt verschickt.</p>
     <div class="steps">
       <div class="s"><b>Wählen</b><p>Motiv, Größe und Rahmen aussuchen.</p></div>
       <div class="s"><b>Gefertigt</b><p>Auf Bestellung gedruckt, 3–6 Tage.</p></div>
@@ -257,7 +248,7 @@ h1,h2,h3{font-family:var(--ui);font-weight:300;letter-spacing:-.03em}
   </section>
 </div>
 
-<footer class="foot"><span>© 2026 pof · Peer Otto Friedrich</span><span>Prints · Vasen · Braunschweig</span></footer>
+<footer class="foot"><span>© 2026 pof · Peer Otto Friedrich</span><span>Prints · Braunschweig</span></footer>
 
 <div class="pv" id="pv" role="dialog" aria-modal="true" aria-label="Produkt">
   <div class="pvh"><button id="pvBack">← Zurück</button></div>
@@ -342,10 +333,10 @@ function renderFeatured(){
 $('prints').addEventListener('click',e=>{const b=e.target.closest('.print');if(b)openP('print',b.dataset.id)});
 
 /* Vasen */
-$('vasen').innerHTML=VASES.map(v=>`<article class="card" data-id="${v.id}">
+if($('vasen'))$('vasen').innerHTML=VASES.map(v=>`<article class="card" data-id="${v.id}">
   <div class="ph"><img src="${v.img}" alt="Vase ${v.name}" loading="lazy"></div>
   <div class="bd"><div class="nm">${v.name}</div><div class="de">${v.ey} · 20 cm</div><div class="pr">${eur(v.price)}</div></div></article>`).join('');
-$('vasen').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openP('vase',c.dataset.id)});
+$('vasen')&&$('vasen').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openP('vase',c.dataset.id)});
 
 /* Toast */
 let toastT;function toast(m){$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),1800)}

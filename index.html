@@ -147,20 +147,47 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
       return()=>colL.get(col).delete(cb)}
   }}
   const db={doc:p=>docRef(p),collection:c=>colRef(c)};
+  /* Große Bilder vor dem Hochladen verkleinern (max. 2400 px): Boards bleiben am Handy leicht */
+  async function shrink(file){try{const t=(file.type||'').toLowerCase();if(!/png|jpeg|webp/.test(t))return file;
+      const bm=await createImageBitmap(file);const mx=Math.max(bm.width,bm.height);if(mx<=2400&&file.size<1.5e6){bm.close&&bm.close();return file}
+      const sc=Math.min(1,2400/mx);const c=document.createElement('canvas');c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);
+      c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close&&bm.close();
+      const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));return b&&b.size<file.size?new File([b],'bild.jpg',{type:'image/jpeg'}):file}catch(e){return file}}
   const assets={async upload(file){const t=(file.type||'').toLowerCase();
     if(!/^image\/(png|jpeg|gif|webp)$/.test(t))throw Object.assign(new Error('Nur PNG, JPG, GIF oder WebP.'),{code:'unsupported_type'});
-    return call('upload',null,{headers:{'content-type':t},raw:file})}};
+    const f=await shrink(file);
+    return call('upload',null,{headers:{'content-type':(f.type||t)},raw:f})}};
   let roleReady;const roleP=new Promise(r=>roleReady=r);
   const user={isOwner:async()=>{await roleP;return ROLE==='pof'},id:async()=>{await roleP;return ROLE==='pof'?'pof':(NAME||'gast')}};
 
   /* Bilder: kurzlebige Links holen, gesammelt */
   const urls=new Map(),want=new Map();let signT=null;
+  /* Vorschaubilder: Board und Chat laden eine kleine Kopie (max. 1400 px), einmal erzeugt und im Gerät gespeichert.
+     Ein Bild nach dem anderen, damit das Handy nicht mehrere riesige Bilder gleichzeitig entpacken muss. */
+  const thumbs=new Map(),tQ=[],tWait=new Map();let tBusy=false;
+  async function thumbJob(){if(tBusy)return;tBusy=true;
+    while(tQ.length){const id=tQ.shift();const set=tWait.get(id);tWait.delete(id);if(!set)continue;
+      try{let blob=null;const ck='https://pof-thumb/'+id;let cache=null;try{cache=await caches.open('pof-thumbs-v1');const hit=await cache.match(ck);if(hit)blob=await hit.blob()}catch(e){}
+        if(!blob){const u=await new Promise(res=>{const tmp={set src(v){res(v)},getAttribute(){return''}};pofBlobRaw(id,tmp)});
+          const r=await fetch(u);const big=await r.blob();
+          let bm;try{bm=await createImageBitmap(big)}catch(e){bm=null}
+          if(bm){const mx=Math.max(bm.width,bm.height),sc=Math.min(1,1400/mx);
+            if(sc<1||big.size>900e3){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*sc));c.height=Math.max(1,Math.round(bm.height*sc));
+              c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close&&bm.close();blob=await new Promise(rr=>c.toBlob(rr,'image/jpeg',.84));c.width=c.height=0}
+            else{bm.close&&bm.close();blob=big}}else blob=big;
+          try{cache&&blob&&await cache.put(ck,new Response(blob,{headers:{'content-type':blob.type||'image/jpeg'}}))}catch(e){}}
+        const ou=URL.createObjectURL(blob);thumbs.set(id,ou);for(const im of set)im.src=ou}catch(e){for(const im of set)pofBlobRaw(id,im)}
+      await new Promise(r=>setTimeout(r,20))}
+    tBusy=false}
+  window.pofThumb=function(id,img){if(!id||!img)return;img.decoding='async';const t=thumbs.get(id);if(t){if(img.src!==t)img.src=t;return}
+    (tWait.get(id)||tWait.set(id,new Set()).get(id)).add(img);if(!tQ.includes(id))tQ.push(id);thumbJob()};
   window.pofBlob=function(id,img){
     if(!id)return;const u=urls.get(id);
     if(u&&u.t>Date.now()){if(img.getAttribute('src')!==u.url)img.src=u.url;return}
     (want.get(id)||want.set(id,new Set()).get(id)).add(img);
     clearTimeout(signT);signT=setTimeout(sign,30);
   };
+  const pofBlobRaw=(id,img)=>window.pofBlob(id,img);
   async function sign(){const ids=[...want.keys()];if(!ids.length||!KEY)return;const w=new Map(want);want.clear();
     try{const j=await call('sign',{ids});for(const [id,set] of w){const u=j.urls&&j.urls[id];if(!u)continue;urls.set(id,{url:u,t:Date.now()+11*3600e3});for(const im of set)if(im.isConnected||true)im.src=u}}catch(e){}}
 
@@ -1610,7 +1637,7 @@ function updateEl(el,it){
   else if(it.type==='text'){const tx=el.querySelector('.tx');if(tx.textContent!==(it.text||''))tx.textContent=it.text||'';el.style.color=window.pofInk(it.color||'#1b1a18');el.style.height='auto'}
   else if(it.type==='todo'){el.style.setProperty('--c',it.color||'#3f9a5b');el.style.height='auto';el.style.minHeight='0';
     if(!el.contains(document.activeElement)){const tt=el.querySelector('.tdt');if(tt.textContent!==(it.title||''))tt.textContent=it.title||'';rebuildTodo(el,it)}else todoCount(el,it)}
-  else if(it.type==='image'){const im=el.querySelector('img');if(it.asset)pofBlob(it.asset,im)}
+  else if(it.type==='image'){const im=el.querySelector('img');if(it.asset)(window.pofThumb||pofBlob)(it.asset,im)}
   else el.style.borderColor=it.color||'#d2462f';
 }
 function renderColors(){
@@ -3046,7 +3073,7 @@ function bubble(it){
   const mine=it.by===role||(role==='pof'&&it.by==='pof')||(role!=='pof'&&it.by!=='pof'&&it.by!=='claude'&&it.name===myName);
   const who=it.by==='claude'?'cl':(it.by==='pof'||mine?'me':'gu');
   if(it.type==='image'&&it.asset){const d=document.createElement('div');d.className='bub img '+(it.by==='pof'?'me':'cl');
-    const im=document.createElement('img');im.alt='Bild';d.append(im);window.pofBlob&&pofBlob(it.asset,im);
+    const im=document.createElement('img');im.alt='Bild';d.append(im);(window.pofThumb||window.pofBlob)(it.asset,im);
     const tm=document.createElement('span');tm.className='tm';tm.textContent=realT(it)?fmtT(realT(it)):'';tm.style.color=it.by==='pof'?'rgba(255,255,255,.65)':'';d.append(tm);return d}
   if(it.type!=='note'||!(it.text||it.wollte))return null;
   const d=document.createElement('div');d.className='bub '+who+(it.kind==='frage'?' q':'');
@@ -3214,7 +3241,12 @@ const DEF=[
 {id:'bilder',t:'Deine Bilder ansehen: Mac-Ordner Board_Bilder und Screenshots',on:true},
 {id:'rhino9',t:'Rhino immer in Version 9, nie nebenbei speichern',on:true},
 {id:'news',t:'Newsletter und Wettbewerbe aktualisieren',on:true},
-{id:'desk',t:'Schreibtisch sortieren',on:true,link:'desk'}];
+{id:'desk',t:'Schreibtisch sortieren',on:true,link:'desk'},
+{id:'vorschlag',t:'Nach jedem Board-Durchgang neue Vorschläge (mind. 2 neu, 5 offen)',on:true},
+{id:'todo',t:'Was du nebenbei erwähnst, in die To-do-Liste eintragen',on:true},
+{id:'mail',t:'Mails lesen, zusammenfassen, Antwort-Entwürfe anlegen',on:true},
+{id:'sim',t:'App selbst testen: alle Seiten am Handy und Rechner durchklicken, Fehler beheben',on:true}];
+window.POF_DAUER_DEF=DEF;
 let list=DEF.map(x=>({...x})),db=null;
 const merge=L=>{const have=new Set(L.map(x=>x.id));const out=L.map(x=>{const d=DEF.find(y=>y.id===x.id);return d&&d.link?{...x,link:d.link}:x});DEF.forEach(d=>{if(!have.has(d.id))out.push({...d})});return out};
 const host=document.querySelector('#statv .swrap');
@@ -3282,7 +3314,7 @@ let wstack=[],goingBack=false;
 const clean=h=>{try{const u=new URL(h);u.searchParams.delete('v');return u.href}catch(e){return h}};
 const titleOf=()=>{try{return (wf.contentDocument.title||'').replace(/^pof\s*/i,'').trim()||'Zurück'}catch(e){return 'Zurück'}};
 function label(){$('wovBackT').textContent=wstack.length>1?wstack[wstack.length-2].t:'App';$('wovBack').setAttribute('aria-label','Zurück zu '+$('wovBackT').textContent)}
-function openWeb(path){setTimeout(()=>placeBack(),30);const u=new URL(path,location.href);u.searchParams.set('v',Date.now());wstack=[];goingBack=false;
+function openWeb(path){webOpenedAt=Date.now();setTimeout(()=>placeBack(),30);const u=new URL(path,location.href);u.searchParams.set('v',Date.now());wstack=[];goingBack=false;
   wf.src=u.href;wov.classList.add('on');wov.setAttribute('aria-hidden','false');history.pushState({wov:1},'',location.href);label()}
 function closeWeb(fromPop){if(!wov.classList.contains('on'))return;wov.classList.remove('on');wov.setAttribute('aria-hidden','true');wstack=[];
   setTimeout(()=>{if(!wov.classList.contains('on'))wf.src='about:blank'},420);if(!fromPop&&history.state&&history.state.wov)history.back()}
@@ -3322,7 +3354,8 @@ function edgeSwipe(doc,fn){let sx=null,sy=0,t0=0;
     if(dx>70&&dy<60&&Date.now()-t0<700){try{window.pofNative&&window.pofNative.haptic('light')}catch(x){}fn()}},{passive:true})}
 window.pofEdgeSwipe=edgeSwipe;
 edgeSwipe(document,()=>{if(wov.classList.contains('on'))webBack();else{const b=document.getElementById('navBack');if(b&&!document.body.classList.contains('is-home'))b.click()}});
-addEventListener('popstate',()=>closeWeb(true));
+/* Ein verspätetes Zurück (vom Schließen der vorigen Seite) darf eine gerade neu geöffnete Seite nicht wieder zumachen */
+var webOpenedAt=0;addEventListener('popstate',()=>{if(Date.now()-webOpenedAt<900)return;closeWeb(true)});
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;
   const u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin||!/\/(web|store)\/?$/.test(u.pathname))return;
   e.preventDefault();e.stopPropagation();openWeb(u.pathname)},true);

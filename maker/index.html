@@ -105,7 +105,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
     var esc=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
     db.doc('maker/drucke').onSnapshot(function(d){var L=(d.exists&&d.data().list)||[];document.getElementById('drW').hidden=!L.length;
       var g=document.getElementById('dr');g.innerHTML=L.map(function(x){return '<div class="card" data-d="'+esc(x.id)+'"><div class="pics"><img alt="'+esc(x.titel)+'" data-blob="'+esc(x.bild)+'"></div><div class="body"><b>'+esc(x.titel)+'</b><p>'+esc(x.drucker)+' · '+new Date(x.at).toLocaleDateString('de-DE')+(x.notiz?' · '+esc(x.notiz):'')+'</p>'
-        +(x.shop==='wunsch'?'<span class="tag">Für den Shop vorgemerkt</span>':x.shop==='ja'?'<span class="tag new">Im Shop</span>':'<button class="tag shopb" data-shop="'+esc(x.id)+'">In den Shop</button>')+'</div></div>'}).join('');
+        +'</div></div>'}).join('');
       g.querySelectorAll('img[data-blob]').forEach(function(im){P.pofBlob&&P.pofBlob(im.dataset.blob,im)})});
     document.getElementById('dr').addEventListener('click',async function(e){var b=e.target.closest('[data-shop]');if(!b)return;var d=await db.doc('maker/drucke').get();var D=d.data();
       D.list.forEach(function(x){if(x.id===b.dataset.shop)x.shop='wunsch'});await db.doc('maker/drucke').set(D)});
