@@ -235,6 +235,11 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 <script src="autoupdate.js" defer></script>
 <script src="intro.js"></script>
 <script>try{if(localStorage.getItem('pof_key')&&!/[?&]nointro/.test(location.search))document.addEventListener('DOMContentLoaded',function(){if(matchMedia('(max-width:760px)').matches)pofIntro(['#home .hlogo .pofmark','#rail .rlogo .pofmark'],'app')})}catch(e){}</script>
+<style id="pof-vorschau">
+#vorschauBn{position:fixed;z-index:2000;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));background:#d2462f;color:#fff;border-radius:99px;padding:8px 8px 8px 16px;font:500 13px -apple-system,system-ui,sans-serif;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}#vorschauBn button{background:#fff;color:#000;border:0;border-radius:99px;padding:6px 12px;font:600 12px -apple-system,system-ui;cursor:pointer}
+body.guest .rail [data-k="chat"],body.guest .hpage [data-k="chat"],body.guest #hConn{display:none!important}
+html[data-theme=light] .achip:has(input:checked){background:#151515;color:#fff;border-color:#151515}
+</style>
 <style id="pof-weniger-logos">
 /* Ein pof-Logo reicht: in der Leiste links. Im Chat-Kopf nur „Chat“. */
 @media(min-width:761px){.chat-brand .pof-logo{display:none!important}}
@@ -1853,12 +1858,14 @@ const loadTimer=setTimeout(()=>{if(!loaded)toast('Aufgaben können gerade nicht 
   try{isOwner=userNS?((await userNS.isOwner())??true):true}catch(e){isOwner=true}
   try{me=userNS&&userNS.id?await userNS.id():null}catch(e){me=null}
   document.body.classList.toggle('guest',!isOwner);
+  if(!isOwner){(async()=>{try{const me=((await claude.use('user')).id&&await (await claude.use('user')).id())||'';db.doc('tasks/zugriff').onSnapshot(d=>{const z=d.exists?d.data():{};const F=z.features||{},N=z.names||{};
+    const mid=Object.keys(N).find(k=>String(N[k]).toLowerCase()===String(me).toLowerCase());const keys=(mid&&F[mid])||[];const go=()=>window.pofGastBereiche&&pofGastBereiche(keys);go();setTimeout(go,800)})}catch(e){}})()}
   if(!db){clearTimeout(loadTimer);$('tlist').replaceChildren(Object.assign(document.createElement('li'),{className:'empty',textContent:'Der Speicher ist gerade nicht erreichbar.'}));return}
   if(isOwner)db.doc('ordner/struktur').onSnapshot(s=>{if(fSaving)return;if(s.metadata.fromCache&&!s.exists)return;folders=s.exists?JSON.parse(JSON.stringify(s.data().folders||[])):[];foldersReady=true;renderList();if(cur)fillHead()},()=>{});
   const sub=COL=>db.collection(COL).onSnapshot(snap=>{
     if(!snap.metadata.fromCache){if(COL==='tasks'||!isOwner){loaded=true;clearTimeout(loadTimer)}}
     for(const ch of snap.docChanges()){
-      const id=ch.doc.id;
+      const id=ch.doc.id;if(id==='zugriff')continue;
       if(ch.type==='removed'){if(colOf.get(id)===COL&&!snap.metadata.hasPendingWrites&&!pending.has(id)&&!saving.has(id)&&!moving.has(id)){tasks.delete(id);colOf.delete(id)}continue}
       if(pending.has(id)||saving.has(id))continue;  // eigene Änderung läuft noch
       const d=JSON.parse(JSON.stringify(ch.doc.data()));d.items=d.items||[];d.todos=d.todos||[];
@@ -2927,9 +2934,12 @@ async function load(){try{const j=await api('members_list');M=j.members||[];I=j.
 function drawPeople(){
   $('ppM').innerHTML=M.length?M.map(m=>`<div class="ppr"><div class="n"><b>${esc(m.name)}</b><span>zuletzt da: ${esc(when(m.last_seen))}</span></div><button class="xbtn" data-rm="${esc(m.id)}">Entfernen</button></div>`).join(''):'<div class="ppempty">Noch niemand.</div>';
   $('ppI').innerHTML=I.length?I.map(i=>`<div class="ppr"><div class="n"><b>${esc(i.name)}</b><span>gültig bis ${esc(when(i.expires_at))}</span></div><button class="xbtn" data-rv="${esc(i.id)}">Zurückziehen</button></div>`).join(''):'<div class="ppempty">Keine.</div>'}
-let AT=[],AF=[];
+let AT=[],AF=[],ZG={features:{}};
+/* Bereiche, die du einzelnen Leuten freigeben kannst (Werkzeuge ohne private Daten) */
+const FEAT=[['maker','Maker Space'],['robot','Roboter'],['web','Website'],['shop','Shop'],['news','Newsletter'],['uni','Studium'],['karte','Karte'],['modellbau','Modellbau']];
 const LOCKED=['Chat','Fragen','Bibliothek','Übersicht','Letzter Stand','Bildschirm','Karte','Studium','Newsletter','Maker Space','Modellbau','Roboter','Website und Shop (Verwaltung)'];
-async function loadAccess(){try{const j=await api('list',{});AT=(j.docs||[]).filter(d=>d.col==='tasks'&&!d.deleted&&d.doc_id!=='allgemein'&&d.data&&d.data.title&&!d.data.archived).map(d=>({id:d.doc_id,t:d.data.title,sh:new Set(d.data.shared||[])}))}catch(e){AT=[]}
+async function loadAccess(){try{const j=await api('list',{});AT=(j.docs||[]).filter(d=>d.col==='tasks'&&!d.deleted&&d.doc_id!=='allgemein'&&d.doc_id!=='zugriff'&&d.data&&d.data.title&&!d.data.archived).map(d=>({id:d.doc_id,t:d.data.title,sh:new Set(d.data.shared||[])}))}catch(e){AT=[]}
+  try{const j=await api('list',{});const z=(j.docs||[]).find(d=>d.path==='tasks/zugriff'&&!d.deleted);ZG={features:(z&&z.data&&z.data.features)||{}}}catch(e){}
   try{const j=await api('rhino_list',{});AF=(j.files||[]).map(f=>({id:f.id,t:f.project+' / '+f.name+'.3dm',sh:new Set(f.shared||[])}))}catch(e){AF=[]}}
 function drawAccess(){
   $('ppAs').textContent=M.length?'Jede Person sieht nur, was hier angehakt ist. Alles andere ist für sie gesperrt, auch auf dem Server.':'';
@@ -2937,7 +2947,9 @@ function drawAccess(){
     const chip=(k,x)=>`<label class="achip"><input type="checkbox" data-ak="${k}" data-ai="${esc(x.id)}" data-am="${esc(m.id)}" ${x.sh.has(m.id)?'checked':''}><span>${esc(x.t)}</span></label>`;
     return `<div class="acc"><b>${esc(m.name)}</b><div class="al">Aufgaben ${ts.length}/${AT.length} · Rhino-Dateien ${fs.length}/${AF.length}</div>
     <div class="ach">${AT.map(x=>chip('t',x)).join('')||'<span class="ppempty">Keine Aufgaben.</span>'}${AF.map(x=>chip('f',x)).join('')}</div>
-    <div class="alock">Gesperrt für ${esc(m.name)}: ${LOCKED.join(', ')}.</div></div>`}).join(''):'<div class="ppempty">Sobald jemand dabei ist, siehst du hier genau, was die Person sehen darf.</div>'}
+    <div class="al" style="margin-top:10px">Bereiche</div><div class="ach">${FEAT.map(([k,l])=>`<label class="achip"><input type="checkbox" data-fk="${k}" data-am="${esc(m.id)}" ${(ZG.features[m.id]||[]).includes(k)?'checked':''}><span>${esc(l)}</span></label>`).join('')}</div>
+    <div class="alock">Immer gesperrt für ${esc(m.name)}: Chat, Fragen, Bibliothek, Übersicht, Letzter Stand, Bildschirm, Mails, To-do.</div>
+    <button class="xbtn" type="button" data-pv="${esc(m.id)}" style="margin-top:8px">So sieht ${esc(m.name)} die App</button></div>`}).join(''):'<div class="ppempty">Sobald jemand dabei ist, siehst du hier genau, was die Person sehen darf.</div>'}
 async function openPeople(){$('ppL').classList.remove('on');$('pp').classList.add('on');await load();drawPeople();await loadAccess();drawAccess();setTimeout(()=>$('ppN').focus(),50)}
 window.pofPeople=openPeople;
 let link='';
@@ -2955,6 +2967,12 @@ $('pp').addEventListener('click',async e=>{if(e.target===$('pp'))$('pp').classLi
 $('ppA').addEventListener('change',async e=>{const c=e.target.closest('[data-ak]');if(!c)return;const k=c.dataset.ak,id=c.dataset.ai,mid=c.dataset.am,list=k==='t'?AT:AF,x=list.find(y=>y.id===id);if(!x)return;
   c.checked?x.sh.add(mid):x.sh.delete(mid);const shared=[...x.sh];
   try{if(k==='t')await api('share',{path:'tasks/'+id,shared});else await api('rhino_share',{file_id:id,shared});drawAccess()}catch(err){c.checked=!c.checked;c.checked?x.sh.add(mid):x.sh.delete(mid);alert('Konnte nicht speichern.')}});
+$('ppA').addEventListener('change',async e=>{const c=e.target.closest('[data-fk]');if(!c)return;const mid=c.dataset.am,k=c.dataset.fk;
+  const L=new Set(ZG.features[mid]||[]);c.checked?L.add(k):L.delete(k);ZG.features[mid]=[...L];
+  try{const names={};M.forEach(m=>names[m.id]=m.name);
+    await api('set',{path:'tasks/zugriff',data:{system:true,archived:true,title:'',num:0,items:[],todos:[],features:ZG.features,names}});
+    await api('share',{path:'tasks/zugriff',shared:M.map(m=>m.id)})}catch(err){alert('Konnte nicht speichern.')}});
+$('ppA').addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b)return;const m=M.find(x=>x.id===b.dataset.pv);if(!m)return;$('pp').classList.remove('on');window.pofVorschauAls&&pofVorschauAls(m.name,ZG.features[m.id]||[],[...AT.filter(x=>x.sh.has(m.id)).map(x=>x.id)])});
 $('ppClose').onclick=()=>$('pp').classList.remove('on');
 
 /* Teilen: Aufgabe oder Rhino-Datei */
@@ -3116,7 +3134,7 @@ async function init(){
   if(started){draw();requestAnimationFrame(()=>$('chatScroll').scrollTop=$('chatScroll').scrollHeight);return}started=true;
   db=await window.claude.use('db');const w=window.pofWho?window.pofWho():{role:'pof'};role=w.role;myName=w.name;
   db.collection('tasks').onSnapshot(s=>{
-    for(const c of s.docChanges()){if(c.type==='removed')QT.delete(c.doc.id);else QT.set(c.doc.id,c.doc.data())}drawQ();
+    for(const c of s.docChanges()){if(c.doc.id==='zugriff')continue;if(c.type==='removed')QT.delete(c.doc.id);else QT.set(c.doc.id,c.doc.data())}drawQ();
     for(const c of s.docChanges()){const d=c.doc.data();if(d&&d.allgemein){chatId=c.doc.id;if(c.type!=='removed')chatData=d}}
     if(!chatId){ // Fallback: Doc 'allgemein'
       db.doc('tasks/allgemein').get().then(x=>{if(x.exists){chatId='allgemein';chatData=x.data();draw()}})}
@@ -3937,6 +3955,16 @@ const RAIL=['auf','chat','todo','mail','frag','vor','bib','stat','rh','ls','make
 rail.innerHTML='<button class="rlogo pof-logo" data-k="home" title="Start">pof</button>'+RAIL.map(k=>k==='|'?'<span class="rsep"></span>':k==='~'?'<span class="rgrow"></span>':
   `<button class="ri" data-k="${k}" title="${AREAS[k][0]}" ${['auf','chat','rh','out'].includes(k)?'':'data-g="no"'}>${ico(AREAS[k][1])}<span>${AREAS[k][0]}</span>${k==='frag'?'<b class="bdg" hidden></b>':''}</button>`).join('');
 rail.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)go(b.dataset.k)});
+/* Freigegebene Bereiche für Gäste sichtbar machen; Vorschau „so sieht X die App“ für dich */
+window.pofGastBereiche=function(keys){document.querySelectorAll('[data-k][data-g]').forEach(b=>{if(keys.includes(b.dataset.k))b.setAttribute('data-g','frei');else if(b.getAttribute('data-g')==='frei')b.setAttribute('data-g','no')})};
+window.pofVorschauAls=function(name,keys,taskIds){document.body.classList.add('guest','vorschau');window.pofGastBereiche(keys);
+  document.querySelectorAll('.rail [data-k="chat"],.rail [data-k="todo"],.rail [data-k="mail"]').forEach(b=>b.setAttribute('data-g','no'));
+  let st=document.getElementById('vorschauSt');if(!st){st=document.createElement('style');st.id='vorschauSt';document.head.appendChild(st)}
+  st.textContent='body.vorschau .tlist li.ti'+taskIds.map(id=>':not([data-id="'+CSS.escape(id)+'"])').join('')+',body.vorschau .hpage .hopen li{display:none!important}';
+  let bn=document.getElementById('vorschauBn');if(!bn){bn=document.createElement('div');bn.id='vorschauBn';document.body.appendChild(bn)}
+  bn.innerHTML='Vorschau: so sieht <b></b> die App <button type="button">Beenden</button>';bn.querySelector('b').textContent=name;
+  bn.querySelector('button').onclick=()=>{document.body.classList.remove('guest','vorschau');bn.remove();st.textContent='';document.querySelectorAll('[data-g="frei"]').forEach(b=>b.setAttribute('data-g','no'));document.querySelectorAll('.rail [data-k="chat"]').forEach(b=>b.removeAttribute('data-g'))};
+  window.pofHome&&window.pofHome.go('home')};
 window.pofPaintLogos&&window.pofPaintLogos();
 /* ---- Kopfzeile (Handy) ---- */
 $('navBack').innerHTML=ico('back');
@@ -3995,7 +4023,7 @@ function renderHome(){
     $('hToday').innerHTML='<div class="ht-h">Heute</div>'+rows.join('');$('home').classList.remove('hload')}
 }
 (async()=>{try{const db=await window.claude.use('db');
-  db.collection('tasks').onSnapshot(s=>{for(const c of s.docChanges()){if(c.type==='removed')T.delete(c.doc.id);else T.set(c.doc.id,c.doc.data())}TLOADED=true;renderHome()});
+  db.collection('tasks').onSnapshot(s=>{for(const c of s.docChanges()){if(c.doc.id==='zugriff')continue;if(c.type==='removed')T.delete(c.doc.id);else T.set(c.doc.id,c.doc.data())}TLOADED=true;renderHome()});
   db.doc('claude/status').onSnapshot(s=>{ST=s.exists?s.data():null;STloaded=true;renderHome()});
   /* Fristen aus Wettbewerbe und Studium auf der Startseite */
   db.doc('uni/wettbewerbe').onSnapshot(s=>{const L=(s.exists&&s.data().list)||[],now=Date.now();
