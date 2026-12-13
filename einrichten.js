@@ -23,10 +23,10 @@ window.POF_EINRICHTEN=[
   {k:'resend',t:'Mail-Dienst Resend: Konto anlegen machst du (2 Minuten), den Rest ich.',wennK:'domain',wennV:['ja','nein'],o:[['jetzt','Jetzt',''],['spaeter','Später','']],links:[['Resend-Konto anlegen','https://resend.com/signup']]}]},
  {id:'mac',titel:'Mac-Helfer starten',kurz:'Einmal doppelklicken, dann laufen Bilder, Rhino und Widget automatisch.',bogen:[
   {k:'stand',t:'Hast du „einrichten.command“ (Desktop → Claude) schon doppelgeklickt?',o:[['ja','Ja, erledigt',''],['fehler','Ja, aber es kam ein Fehler','schreib mir kurz, was da stand'],['nein','Noch nicht – erinnere mich','']],frei:true}]},
- {id:'drucker',titel:'3D-Drucker verbinden',kurz:'Damit Aufträge direkt aus dem Maker Space an den Drucker gehen.',bogen:[
-  {k:'modell',t:'Welcher Drucker?',o:[['bambu','Bambu Lab',''],['prusa','Prusa',''],['creality','Creality',''],['anderer','Anderer','']],frei:true},
-  {k:'netz',t:'Wie ist er angeschlossen?',o:[['wlan','WLAN',''],['usb','USB am Mac',''],['sd','Nur SD-Karte','']]},
-  {k:'wann',t:'Wann soll ich das mit dir machen?',o:[['mac','Wenn ich das nächste Mal am Mac bin („Go“)',''],['spaeter','Später','']]}]},
+ {id:'drucker',titel:'3D-Drucker verbinden (X2D)',kurz:'Danach druckst du im Maker Space mit einem Tipp auf „Jetzt drucken“. Kabel geht beim X2D nicht (kein Netzwerk-Anschluss), deshalb per WLAN im LAN-Modus.',bogen:[
+  {k:'netz',t:'Über welches WLAN sollen Mac und Drucker sich sehen?',hilfe:'Internet braucht der Drucker dafür nicht, nur dasselbe WLAN wie der Mac.',o:[['hotspot','iPhone-Hotspot (Empfohlen)','klappt überall, auch ohne Internet'],['zuhause','WLAN zu Hause',''],['eduroam','eduroam','geht meist nicht: Drucker kann kein Uni-Login'],['usb','Nur USB-Stick','dann mache ich dir nur die Druckdatei']]},
+  {k:'lan',t:'Am Drucker: Einstellungen → Netzwerk → „LAN-Modus“ an, darunter „Entwicklermodus“ an. Erledigt?',hilfe:'Ohne diese zwei Schalter lässt der X2D keine fremde App drucken. Die Bambu Handy App geht danach nur noch im selben WLAN.',o:[['ja','Ja, beide an',''],['spaeter','Mache ich gleich','']]},
+  {k:'bruecke',t:'Am Mac einmal doppelklicken: Schreibtisch › Claude › 4_Maker_Space › Drucker_Bruecke › Drucker_einrichten.command',hilfe:'Im Browser öffnet sich dann die Einrichtung. Der Drucker wird von selbst gefunden, du tippst nur den 8-stelligen Zugangscode vom Display ein. Der Code bleibt nur auf deinem Mac.',o:[['ja','Gemacht, steht auf „Verbunden ✓“',''],['fehler','Gemacht, aber Fehler','schick mir ein Foto'],['spaeter','Später','']]}]},
  {id:'appstore',titel:'App im App Store',kurz:'Für eine echte iPhone-App braucht es ein Apple-Entwicklerkonto (99 $ im Jahr).',bogen:[
   {k:'ob',t:'Soll die App in den App Store?',o:[['ja','Ja','Konto legst du an, die App baue ich fertig'],['spaeter','Später – die Web-App reicht erstmal',''],['nein','Nein','']]}]}
 ];

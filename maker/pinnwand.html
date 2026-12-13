@@ -567,11 +567,13 @@ const knApi=mountKnoten(knotenDock(stage,$('knGrp'),'Anordnen'),{defs:LAYOUT_NOD
 let _ls=-2;{const _ru=renderUI;renderUI=function(){_ru.apply(this,arguments);if(sel!==_ls){_ls=sel;knApi.redraw()}}}
 // letzten Entwurf wiederherstellen, sonst Beispiel
 {let d=null;try{d=JSON.parse(localStorage.getItem(DKEY)||'null')}catch(e){}if(d&&d.items&&d.items.length)restore(d);else addItem('becher');}
+try{pofDruckKnopf('expStl',()=>({name:'pof_pinnwand_addon',titel:'Pinnwand-Add-on',modus:'normal',export:()=>$('expStl').click()}))}catch(e){}
 try{dockVersatz(stage,cam)}catch(e){}
 </script>
 <script src="../versions.js"></script>
 <script src="druck.js"></script><script src="filament.js"></script>
 <script src="drucke.js"></script>
 <script src="../vollbild.js" data-stage="#stage" data-panel="#panel"></script>
+<script src="drucker.js"></script>
 </body>
 </html>

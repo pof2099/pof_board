@@ -203,6 +203,7 @@ mountKnoten(knotenDock(stage,$('knGrp'),'Knoten'),{defs:FORM_NODES,title:'Knoten
   empty:'Tippe auf + und häng z. B. „Spirale“ oder „Beulen“ an die Hülle.'});
 mountKontext(THREE,{scene,cam,ctl,stage,hide:[ground],light:dl,mode:'stand',key:'feuerzeug',minView:130,size:()=>({w:70,d:40,h:TYPES[P.typ].h})});
 (function loop(){ctl.update();renderer.render(scene,cam);requestAnimationFrame(loop)})();
+try{pofDruckKnopf('expStl',()=>({name:'pof_feuerzeug_'+P.typ+'_'+P.muster,titel:'Feuerzeug-Hülle',modus:'normal',export:()=>$('expStl').click()}))}catch(e){}
 try{dockVersatz(stage,cam)}catch(e){}
 </script>
 <script>
@@ -211,5 +212,6 @@ try{dockVersatz(stage,cam)}catch(e){}
 <script src="druck.js"></script><script src="filament.js"></script>
 <script src="drucke.js"></script>
 <script src="../vollbild.js" data-stage="#stage" data-panel="#panel"></script>
+<script src="drucker.js"></script>
 </body>
 </html>
