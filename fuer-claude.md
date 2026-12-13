@@ -188,3 +188,6 @@ Geteilte Werkzeuge haben für Gäste „An pof senden“ → landet in docs 'mak
 
 ## Rollen
 - `tasks/zugriff.admin[memberId] = true`: Admin bekommt alle Bereiche und alle Aufgaben (die App teilt neue Aufgaben automatisch). Chat, Mails, Finanzen, To-do bleiben pof vorbehalten.
+
+## Aufträge an andere (App 1.30)
+pof gibt Leuten in „Leute“ Aufgaben: Board `tasks/auf…` mit `auftrag {fuer: <mitglied-id>, name, at, erinnert}`, `todos`, geteilt nur mit dieser Person, im Ordner „Für <Name>“ (`folders[].auftragFuer`). Erledigt = `todo.done` oder Zettel `{kind:'erledigt', ref:<todo-id>}` vom Gast. Fragen der Gäste: Zettel `kind:'frage'` mit `by:'gast'` – beim Board-Check wie andere Fragen behandeln und pof Bescheid geben. Die Anleitung für das Claude der Person steht in fuer-claude-gast.md („Aufträge von pof“).

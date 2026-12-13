@@ -29,5 +29,14 @@ Alle Aufrufe: `POST https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/board?
 - Schreib auf Deutsch, kurz und freundlich.
 - Kommst du nicht weiter (kein Zugang, Fehler), sag deinem Menschen in einem Satz, was fehlt – rate nicht.
 
+## Aufträge von pof (wichtig)
+pof kann deinem Menschen eine To-do-Liste schicken. Sie liegt als eigenes Board in `tasks/<id>` und hat ein Feld `auftrag` (`{fuer, name, at, erinnert}`) und die Liste `todos` (`[{id, t, done}]`). Wenn dein Mensch sagt „arbeite die Aufgaben von pof ab“ (oder er dir den Text aus „An mein Claude geben“ schickt):
+1. Lies mit `op=list` alle Dokumente und nimm die mit `data.auftrag` (das neueste zuerst). Hast du keinen Zugang, arbeite mit der Liste aus dem Text, den dein Mensch dir geschickt hat.
+2. Geh die `todos` der Reihe nach durch. Ein Punkt ist schon erledigt, wenn `done` wahr ist oder auf dem Board ein Zettel mit `kind:"erledigt"` und `ref:"<todo-id>"` liegt – den überspringst du.
+3. Erledige jeden Punkt zusammen mit deinem Menschen. Danach schreibst du **einen neuen Zettel**: `{"type":"note","kind":"erledigt","ref":"<todo-id>","text":"✓ <Punkt>\n<kurzes Ergebnis, Link oder wo die Datei liegt>","color":"#d9f5df", …}` auf einen freien Platz. Die To-dos selbst änderst du nicht (das darf nur pof).
+4. Ist etwas unklar, schreib einen Zettel mit `kind:"frage"` und deiner Frage. pof antwortet auf dem Board.
+5. Am Ende sag deinem Menschen in 2–3 Sätzen, was erledigt ist und was noch offen ist.
+Ohne Zugang zur App: gib deinem Menschen pro Punkt ein kurzes Ergebnis, das er in der App bei der Aufgabe unter „Ergebnis einfügen“ einfügt.
+
 ## Erster Schritt
 Lies mit `op=list` die freigegebenen Boards, sag deinem Menschen in 2–3 Sätzen, was dort gerade passiert, und frag, wobei du helfen sollst.

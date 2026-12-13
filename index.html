@@ -91,6 +91,16 @@ body.guest #hToday,body.guest #hMain,body.guest .hgr.leer{display:none!important
 .snapG{position:absolute;pointer-events:none;z-index:50;display:none;background:#e5484d}.snapG.v{width:1px;height:800px}.snapG.h{height:1px;width:800px}.it.zieht{box-shadow:0 14px 34px rgba(0,0,0,.35)!important;transition:none!important;z-index:40}
 .hzitat{margin:-4px 0 14px;font-size:14px;line-height:1.45;color:var(--mute,#8a8a8a);font-style:italic}.hgew{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--line2,#333);background:none;color:inherit;border-radius:14px;padding:10px 14px;margin:0 0 14px;font:inherit;font-size:13.5px;cursor:pointer}.hgew i{flex:1;height:6px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden}.hgew em{display:block;height:100%;background:#3fd68a}
 .hzitat .zw{display:block;font-style:normal;font-size:12.5px;margin-top:3px;color:inherit;opacity:.8;text-decoration:underline;text-underline-offset:3px}.hzitat span{font-style:normal;opacity:.75;white-space:nowrap}
+
+/* Aufträge an andere */
+.auf-l{display:grid;gap:6px;margin:6px 0}.auf-r{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px}.auf-fr{color:#e8a33c;font-weight:600}
+.auf-n{display:grid;gap:6px;margin-top:6px}.auf-n input,.auf-n textarea{width:100%;box-sizing:border-box;border:1px solid var(--line2);background:transparent;color:inherit;border-radius:10px;padding:9px 10px;font:inherit;font-size:14px}
+#aufPop{position:fixed;inset:0;z-index:4000;background:rgba(0,0,0,.5);display:grid;place-items:end center;padding:16px 12px calc(16px + var(--sab,0px))}@media(min-width:700px){#aufPop{place-items:center}}
+#aufPop .b{width:min(520px,100%);max-height:85vh;overflow:auto;background:var(--card,var(--bg));color:var(--ink);border-radius:20px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+#aufPop h3{margin:0 0 4px;font-size:19px}#aufPop .sub{color:var(--mute);font-size:13px;margin:0 0 10px}#aufPop ol{margin:8px 0 12px;padding-left:20px}#aufPop li{margin:6px 0;line-height:1.4}#aufPop li.ok{text-decoration:line-through;opacity:.55}
+#aufPop li button{margin-left:8px;border:1px solid var(--line2);background:none;color:inherit;border-radius:99px;padding:2px 10px;font:inherit;font-size:12px;cursor:pointer}
+#aufPop .rw{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#aufPop .rw button{border:1px solid var(--line2);background:none;color:inherit;border-radius:99px;padding:9px 14px;font:inherit;font-size:14px;cursor:pointer}#aufPop .rw .d{background:var(--ink);color:var(--bg);border-color:transparent}
+#aufPop textarea{width:100%;box-sizing:border-box;margin-top:8px;border:1px solid var(--line2);background:transparent;color:inherit;border-radius:12px;padding:10px;font:inherit;font-size:14px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -1638,6 +1648,66 @@ window.pofNeueAufgabe=function(o){if(!db||!loaded)return null;const id=uid();con
   const t={num,title:o.title||'',brief:o.brief||'',folder:'',due:o.due||'',status:'offen',archived:false,order:0,created:Date.now(),updated:Date.now(),
     todos:(o.todos||[]).map(x=>({id:uid(),t:x,done:false,by:'pof'})),items:(o.items||[]).map((x,k)=>Object.assign({id:uid(),type:'note',x:0,y:120+k*200,w:260,h:180,by:'pof',at:Date.now(),color:'#fff1a8'},x))};
   tasks.set(id,t);colOf.set(id,'tasks');moveTask(id,'',null);save(id);renderList();return {id,num}};
+/* ---------- Aufträge an andere (v1.30) ----------
+   pof schreibt einer Person (z. B. Alfonso) eine To-do-Liste. Sie wird als eigene Aufgabe im Ordner „Für <Name>“ angelegt,
+   nur mit dieser Person geteilt, poppt in deren App auf und lässt sich mit einem Knopf an deren eigenes Claude geben.
+   Erledigt gilt ein Punkt, wenn todo.done ist ODER auf dem Board ein Zettel {kind:'erledigt', ref:<todo-id>} liegt
+   (Gäste dürfen pofs To-dos nicht ändern, aber eigene Zettel schreiben). */
+const aufDone=(t,td)=>!!td.done||(t.items||[]).some(i=>i.kind==='erledigt'&&i.ref===td.id);
+window.pofAuftraege=function(mid){const out=[];for(const [id,t] of tasks){if(!t||!t.auftrag||t.archived)continue;if(mid&&t.auftrag.fuer!==mid)continue;
+  const td=t.todos||[];out.push({id,num:t.num,title:t.title,fuer:t.auftrag.fuer,name:t.auftrag.name,at:t.auftrag.at,erinnert:t.auftrag.erinnert||0,
+    todos:td.map(x=>({id:x.id,t:x.t,done:aufDone(t,x)})),fertig:td.filter(x=>aufDone(t,x)).length,gesamt:td.length,
+    fragen:(t.items||[]).filter(i=>i.kind==='frage'&&i.by==='gast'&&!i.answer).length})}return out.sort((a,b)=>(b.at||0)-(a.at||0))};
+window.pofAuftragNeu=async function(o){if(!db||!loaded||!isOwner)return null;
+  let f=folders.find(x=>x.auftragFuer===o.mid);
+  if(!f){f={id:uid(),name:'Für '+o.name,parent:'',order:-1,auftragFuer:o.mid};folders.push(f);await saveFolders()}
+  const id='auf'+uid(),num=[...tasks.values()].reduce((m,t)=>Math.max(m,t.num||0),0)+1,now=Date.now();
+  const anl='Für '+o.name+' und dein Claude:\n1. Arbeite die To-dos oben der Reihe nach ab.\n2. Zu jedem erledigten Punkt einen Zettel mit dem Ergebnis (in der App: „Erledigt“ antippen).\n3. Unklar? Schreib eine Frage als Zettel – pof antwortet hier.\nIn der App: „An mein Claude geben“ kopiert alles für dein Claude.';
+  const t={num,title:o.title||('Aufgaben für '+o.name),brief:o.hint||'',folder:f.id,due:o.due||'',status:'offen',archived:false,order:0,created:now,updated:now,
+    auftrag:{fuer:o.mid,name:o.name,at:now,erinnert:0},todos:o.lines.map(x=>({id:uid(),t:x,done:false,by:'pof'})),
+    items:[{id:uid(),type:'note',text:anl,x:0,y:0,w:300,h:220,by:'pof',at:now,color:'#dfe9ff',kind:'anleitung'}]};
+  tasks.set(id,t);colOf.set(id,'tasks');await save(id);
+  try{await window.pofApi('share',{path:'tasks/'+id,shared:[o.mid]})}catch(e){toast('Geteilt werden konnte es nicht – bitte nochmal.');return null}
+  renderList&&renderList();return {id,num}};
+window.pofAuftragErinnern=async function(id){const t=tasks.get(id);if(!t||!t.auftrag)return false;t.auftrag.erinnert=Date.now();t.updated=Date.now();await save(id);return true};
+window.pofAuftragErledigt=async function(id,todoId,text){const t=tasks.get(id);if(!t)return false;const td=(t.todos||[]).find(x=>x.id===todoId);
+  const ys=(t.items||[]).map(i=>(+i.y||0)+(+i.h||160));t.items=t.items||[];t.items.push({id:uid(),type:'note',kind:'erledigt',ref:todoId,text:'✓ '+(td?td.t:'')+(text?'\n'+text:''),x:340,y:Math.max(0,...ys)+30,w:260,h:160,color:'#d9f5df',at:Date.now()});
+  t.updated=Date.now();await save(id);return true};
+window.pofAuftragNotiz=async function(id,text,kind){const t=tasks.get(id);if(!t||!text)return false;t.items=t.items||[];const ys=t.items.map(i=>(+i.y||0)+(+i.h||160));
+  t.items.push({id:uid(),type:'note',kind:kind||'ergebnis',text,x:340,y:Math.max(0,...ys)+30,w:300,h:200,color:kind==='frage'?'#ffe0c2':'#d9f5df',at:Date.now()});t.updated=Date.now();await save(id);return true};
+const aesc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Gast-Seite der Aufträge: Karte auf der Startseite, Pop-up bei Neuem/Erinnerung, Weitergabe an das eigene Claude */
+function aufPrompt(a,t){const base=location.origin+location.pathname.replace(/index\.html$/,'');
+  return 'Hilf mir bitte, die Aufgaben abzuarbeiten, die mir pof in der App pof Board gegeben hat.\n'+
+   'Lies zuerst '+base+'fuer-claude-gast.md (Abschnitt „Aufträge von pof“).\n\n'+
+   'Board: „'+a.title+'“ (#'+a.num+', Pfad tasks/'+a.id+')\n'+(t&&t.brief?'Hinweis von pof: '+t.brief+'\n':'')+
+   'Aufgaben:\n'+a.todos.map((x,i)=>(i+1)+'. '+(x.done?'[erledigt] ':'')+x.t+' (id '+x.id+')').join('\n')+
+   '\n\nGeh sie der Reihe nach mit mir durch. Wenn du Zugriff auf die App hast (mein Schlüssel aus Profil → „Für mein Claude“), schreib zu jedem erledigten Punkt einen Zettel {kind:"erledigt", ref:"<id>"} aufs Board. Sonst gib mir am Ende pro Punkt ein kurzes Ergebnis, das ich in der App unter „Ergebnis einfügen“ einfüge.'}
+function aufGesehen(){try{return JSON.parse(localStorage.getItem('pofAufGesehen')||'{}')}catch(e){return{}}}
+function aufMerk(id,ts){const g=aufGesehen();g[id]=ts;try{localStorage.setItem('pofAufGesehen',JSON.stringify(g))}catch(e){}}
+function aufZeig(id){const a=(window.pofAuftraege()||[]).find(x=>x.id===id);if(!a)return;const t=tasks.get(id);document.getElementById('aufPop')?.remove();
+  const o=document.createElement('div');o.id='aufPop';o.setAttribute('role','dialog');
+  o.innerHTML=`<div class="b"><h3>${aesc(a.title)}</h3><p class="sub">Von pof · ${a.fertig}/${a.gesamt} erledigt${a.erinnert>a.at?' · pof erinnert dich':''}</p>${t&&t.brief?`<p>${aesc(t.brief)}</p>`:''}
+   <ol>${a.todos.map(x=>`<li class="${x.done?'ok':''}">${aesc(x.t)}${x.done?'':`<button data-aud="${aesc(x.id)}">Erledigt</button>`}</li>`).join('')}</ol>
+   <div class="rw"><button class="d" data-auc>An mein Claude geben</button><button data-aub>Board öffnen</button><button data-aux>Später</button></div>
+   <textarea rows="3" placeholder="Ergebnis oder Frage von deinem Claude hier einfügen …"></textarea>
+   <div class="rw"><button data-aue>Als Ergebnis einfügen</button><button data-auq>Als Frage an pof</button></div></div>`;
+  document.body.appendChild(o);aufMerk(id,Math.max(a.at||0,a.erinnert||0));
+  o.addEventListener('click',async e=>{const T=e.target;if(T===o||T.closest('[data-aux]')){o.remove();return}
+    if(T.closest('[data-auc]')){const txt=aufPrompt(a,t);let ok=false;if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:txt});ok=true}catch(x){}}
+      if(!ok){try{await navigator.clipboard.writeText(txt);toast('Kopiert – jetzt in dein Claude einfügen')}catch(x){prompt('Kopieren:',txt)}}return}
+    if(T.closest('[data-aub]')){o.remove();document.body.classList.remove('is-home');window.pofOpenTask(id);return}
+    const d=T.closest('[data-aud]');if(d){d.disabled=true;await window.pofAuftragErledigt(id,d.dataset.aud,'');d.closest('li').classList.add('ok');d.remove();aufKarte();return}
+    if(T.closest('[data-aue]')||T.closest('[data-auq]')){const v=o.querySelector('textarea').value.trim();if(!v)return;const fr=!!T.closest('[data-auq]');
+      if(await window.pofAuftragNotiz(id,(fr?'Frage: ':'Ergebnis: ')+v,fr?'frage':'ergebnis')){o.querySelector('textarea').value='';toast(fr?'Frage liegt bei pof':'Ergebnis liegt auf dem Board')}}});}
+window.pofAuftragZeig=aufZeig;window.pofToast=window.pofToast||toast;
+const aufMeine=()=>{const me=String((window.pofWho&&pofWho().name)||'').toLowerCase();return (window.pofAuftraege()||[]).filter(a=>!me||String(a.name||'').toLowerCase()===me)};
+function aufKarte(){const el=document.getElementById('hAuf');if(!el)return;const L=isOwner?[]:aufMeine();const offen=L.filter(a=>a.fertig<a.gesamt);
+  el.hidden=!L.length;if(!L.length)return;
+  el.innerHTML=`<h3>Aufgaben von pof${offen.length?` · ${offen.length} offen`:''}</h3>`+L.map(a=>`<p style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span><b>${aesc(a.title)}</b> · ${a.fertig}/${a.gesamt}</span><button data-auz="${aesc(a.id)}" class="${a.fertig<a.gesamt?'d':''}" style="border:1px solid var(--line2);background:${a.fertig<a.gesamt?'var(--ink)':'none'};color:${a.fertig<a.gesamt?'var(--bg)':'inherit'};border-radius:99px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer">${a.fertig<a.gesamt?'Ansehen':'Fertig ✓'}</button></p>`).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-auz]');if(b){e.stopPropagation();aufZeig(b.dataset.auz)}},true);
+setInterval(()=>{if(!loaded||isOwner)return;aufKarte();if(document.getElementById('aufPop'))return;const g=aufGesehen();
+  const neu=aufMeine().find(a=>a.fertig<a.gesamt&&Math.max(a.at||0,a.erinnert||0)>(g[a.id]||0));if(neu)aufZeig(neu.id)},2500);
 window.pofTaskByNum=function(n){for(const [k,t] of tasks)if(t&&t.num===n)return k;return null};
 window.pofTodoNeu=async function(text){try{const d=await claude.use('db');const x=await d.doc('todo/liste').get();const L=(x.exists&&x.data().items)||[];L.push({id:'k'+Date.now().toString(36),g:'du',t:text,prio:2,done:false,at:Date.now(),via:'kugel'});await d.doc('todo/liste').set(Object.assign({},x.exists?x.data():{},{items:L,ts:Date.now()}))}catch(e){}};
 window.pofOeffneAufgabe=function(id){window.pofCloseWeb&&pofCloseWeb();window.pofHome&&pofHome.go('auf');open(id)};
@@ -3202,6 +3272,9 @@ function drawAccess(){const q=(($('ppQ')||{}).value||'').trim().toLowerCase(),MS
     <div class="al" style="margin-top:10px">Bereiche</div><div class="ach">${FEATX.map(([k,l])=>`<label class="achip"><input type="checkbox" data-fk="${k}" data-am="${esc(m.id)}" ${(ZG.features[m.id]||[]).includes(k)?'checked':''}><span>${esc(l)}</span></label>`).join('')}</div>
     <div class="alock">Immer gesperrt für ${esc(m.name)}: Chat, Fragen, Bibliothek, Übersicht, Letzter Stand, Bildschirm, Mails, To-do.</div>
     <label class="achip" style="margin-top:10px;border-color:#d2462f"><input type="checkbox" data-adm="${esc(m.id)}" ${(ZG.admin||{})[m.id]?'checked':''}><span><b>Admin</b> – alle Bereiche und alle Aufgaben, neue Aufgaben automatisch mit</span></label>
+    <div class="al" style="margin-top:12px">Aufgaben für ${esc(m.name)} (für sein/ihr Claude)</div>
+    <div class="auf-l">${(window.pofAuftraege?pofAuftraege(m.id):[]).map(x=>`<div class="auf-r"><span><b>${esc(x.title)}</b> · ${x.fertig}/${x.gesamt} erledigt${x.fragen?` · <span class="auf-fr">${x.fragen} Frage${x.fragen>1?'n':''}</span>`:''}</span><span><button class="xbtn" type="button" data-auo="${esc(x.id)}">Öffnen</button> <button class="xbtn" type="button" data-aue="${esc(x.id)}">Erinnern</button></span></div>`).join('')||'<div class="ppempty">Noch keine.</div>'}</div>
+    <div class="auf-n" data-aufm="${esc(m.id)}" data-aufn="${esc(m.name)}"><input type="text" class="auf-t" placeholder="Titel (z. B. Modell Woche 6)" maxlength="80"><textarea class="auf-x" rows="4" placeholder="Eine Aufgabe pro Zeile&#10;z. B. Grundriss als PDF exportieren&#10;Fotos vom Modell auf das Board legen"></textarea><input type="text" class="auf-h" placeholder="Hinweis (optional)" maxlength="300"><button class="xbtn dark" type="button" data-aufs="1">Aufgaben an ${esc(m.name)} schicken</button></div>
     <button class="xbtn" type="button" data-pv="${esc(m.id)}" style="margin-top:8px">So sieht ${esc(m.name)} die App</button></details>`}).join(''):'<div class="ppempty">Sobald jemand dabei ist, siehst du hier genau, was die Person sehen darf.</div>'}
 let KEYS=[];
 function drawU(){const F=ZG.features||{},P=ZG.pending||{};const cols=FEATX;const q=(($('ppQ')||{}).value||'').trim().toLowerCase(),MS=q?M.filter(m=>String(m.name).toLowerCase().includes(q)):M,IS=q?I.filter(i=>String(i.name).toLowerCase().includes(q)):I;try{$('ppZahl').textContent='· '+M.length+' dabei, '+I.length+' eingeladen'}catch(e){}
@@ -3275,6 +3348,14 @@ $('ppA').addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!
 $('ppClose').onclick=()=>$('pp').classList.remove('on');
 (async()=>{try{const t=tasks.get('betafeedback');$('ppFbOffen').checked=!!(t&&t.offen)}catch(e){}})();
 $('ppFbOffen').onchange=async e=>{try{const t=tasks.get('betafeedback');if(t){t.offen=e.target.checked;touch('betafeedback')}else{const d=await (await window.claude.use('db')).doc('tasks/betafeedback').get();if(d.exists)await (await window.claude.use('db')).doc('tasks/betafeedback').set(Object.assign({},d.data(),{offen:e.target.checked}))}}catch(x){}};
+$('ppA').addEventListener('click',async e=>{
+  const sd=e.target.closest('[data-aufs]');if(sd){const box=sd.closest('.auf-n'),mid=box.dataset.aufm,name=box.dataset.aufn;
+    const lines=box.querySelector('.auf-x').value.split('\n').map(x=>x.replace(/^[-•*\d.)\s]+/,'').trim()).filter(Boolean);
+    if(!lines.length){(window.pofToast||alert)('Bitte mindestens eine Aufgabe eintragen.');return}sd.disabled=true;
+    const r=window.pofAuftragNeu&&await pofAuftragNeu({mid,name,title:box.querySelector('.auf-t').value.trim(),lines,hint:box.querySelector('.auf-h').value.trim()});
+    sd.disabled=false;if(r){(window.pofToast||alert)(lines.length+' Aufgaben an '+name+' geschickt (#'+r.num+')');try{window.pofNative&&pofNative.haptic('success')}catch(x){}await loadAccess();drawAccess();drawU()}return}
+  const er=e.target.closest('[data-aue]');if(er){if(window.pofAuftragErinnern&&await pofAuftragErinnern(er.dataset.aue)){(window.pofToast||alert)('Erinnerung geschickt – poppt beim nächsten Öffnen auf');er.textContent='Erinnert ✓'}return}
+  const op=e.target.closest('[data-auo]');if(op){$('pp').classList.remove('on');document.body.classList.remove('is-home');if(window.pofOpenTask&&window.pofOpenTask(op.dataset.auo)&&window.innerWidth<=760)document.body.classList.remove('listv');return}});
 $('ppFb').onclick=()=>{$('pp').classList.remove('on');document.body.classList.remove('is-home');if(window.pofOpenTask&&window.pofOpenTask('betafeedback')){if(window.innerWidth<=760)document.body.classList.remove('listv')}};
 
 /* Teilen: Aufgabe oder Rhino-Datei */
@@ -4236,6 +4317,7 @@ body.guest .hpage [data-g="no"],body.guest .rail [data-g="no"]{display:none!impo
   <div class="hconn" id="hConn" hidden role="alert"><b id="hConnT">Claude ist nicht verbunden</b><span id="hConnS"></span><div class="hconnb"><button id="hConnC" data-g="no">Starter-Satz für Claude kopieren</button><button id="hConnL" data-g="no" class="hcalt">Anleitung lesen</button></div></div>
   <button class="hlive" id="hLeute" hidden style="border-color:#d2462f"><i style="background:#d2462f"></i><span id="hLeuteT"></span><em>Zugang prüfen →</em></button>
   <button class="hlive" id="hLive" data-g="no"><i></i><span id="hLiveT">Claude: –</span><em id="hLiveW"></em></button>
+  <div class="hgast" id="hAuf" hidden></div>
   <div class="hgast" id="hGast" hidden></div>
   <div class="htoday" id="hToday" aria-label="Heute"><div class="ht-h">Heute</div><div class="ht-r sk"></div><div class="ht-r sk"></div><div class="ht-r sk"></div></div>
   <div class="hmain" id="hMain"></div>
