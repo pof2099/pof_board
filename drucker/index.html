@@ -1,0 +1,90 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Drucker</title><meta name="theme-color" content="#000">
+<style>
+:root{color-scheme:dark;--line:#222;--line2:#2f2f2f;--ink:#ededed;--mute:#8a8a8a;--card:#101010;--ok:#3fd68a;--bad:#ff5a5f;--warn:#f3b544;--acc:#d2462f}
+*{box-sizing:border-box}body{margin:0;background:#000;color:var(--ink);font:15px/1.45 "Geist",-apple-system,system-ui,sans-serif;padding:max(20px,env(safe-area-inset-top)) 18px 80px}
+.w{max-width:760px;margin:0 auto}h1{font-size:30px;font-weight:600;margin:48px 0 4px;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}p.s{color:var(--mute);margin:0 0 20px}
+.sec{font-size:12px;color:var(--mute);margin:30px 0 10px;text-transform:uppercase;letter-spacing:.08em}
+.card{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:18px}
+.hero{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:center}@media(max-width:560px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}}
+.ring{width:150px;height:150px;position:relative}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:10}.ring .bg{stroke:#1d1d1d}.ring .fg{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset .8s}
+.ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.ring b{font-size:34px;font-weight:600;letter-spacing:-.03em}.ring small{color:var(--mute);font-size:12px}
+.st{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:600}.dot{width:12px;height:12px;border-radius:50%;background:#555;flex:none}.dot.ok{background:var(--ok);box-shadow:0 0 0 5px rgba(63,214,138,.16)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+.job{color:var(--mute);margin:4px 0 12px;font-size:14px}.kv{display:flex;gap:18px;flex-wrap:wrap}.kv div{min-width:84px}.kv small{display:block;color:var(--mute);font-size:12px}.kv b{font-size:17px;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{background:#fff;color:#000;border:0;border-radius:99px;padding:10px 16px;font:inherit;font-weight:500;cursor:pointer}.btn.g{background:none;color:var(--ink);border:1px solid var(--line2)}.btn.r{background:none;color:var(--bad);border:1px solid #4a1f21}.btn[disabled]{opacity:.35;cursor:default}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:560px){.tools{grid-template-columns:repeat(2,1fr)}}
+.tools a{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px;color:var(--ink);text-decoration:none;font-weight:500}.tools a span{display:block;color:var(--mute);font-size:12px;font-weight:400;margin-top:2px}
+.list{display:flex;flex-direction:column;gap:8px}.it{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px}
+.it .m{flex:1;min-width:0}.it b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it small{color:var(--mute);font-size:12.5px}
+.chip{font-size:12px;border-radius:99px;padding:3px 9px;border:1px solid var(--line2);color:var(--mute);white-space:nowrap}.chip.ok{color:var(--ok);border-color:#1f4a35}.chip.bad{color:var(--bad);border-color:#4a1f21}.chip.on{color:var(--warn);border-color:#4a3b1a}
+.frei{border-color:#4a3b1a;background:#15110a}
+details{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 16px;margin:8px 0}summary{cursor:pointer;font-weight:500}details p,details li{color:#bbb;font-size:14px}code{background:#1a1a1a;padding:2px 6px;border-radius:6px;font-size:13px}
+.leer{color:var(--mute);font-size:14px;padding:6px 2px}
+.ver{font-size:12px;border:1px solid var(--line2);border-radius:99px;padding:1px 8px;color:var(--mute);font-weight:400;cursor:pointer}
+</style></head><body><div class="w">
+<h1>Drucker <span class="ver" data-ver="drucker"></span></h1><p class="s">Bambu Lab X2D · steuert über die Drucker-Brücke auf deinem Mac, auch vom iPhone aus.</p>
+
+<div id="frei"></div>
+
+<div class="card hero" id="hero">
+  <div class="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="rg" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><div><b id="pz">–</b><small id="pzS">kein Druck</small></div></div>
+  <div><div class="st"><span class="dot" id="dot"></span><span id="stT">Lade …</span></div><div class="job" id="job"></div>
+    <div class="kv"><div><small>Restzeit</small><b id="rest">–</b></div><div><small>Schicht</small><b id="lay">–</b></div><div><small>Düse</small><b id="tN">–</b></div><div><small>Bett</small><b id="tB">–</b></div><div><small>Kammer</small><b id="tK">–</b></div></div>
+    <div class="row"><button class="btn g" data-b="pause" id="bP">Pause</button><button class="btn g" data-b="resume" id="bR">Fortsetzen</button><button class="btn r" id="bS">Stopp</button><button class="btn g" data-b="licht_an">💡 Licht an</button><button class="btn g" data-b="licht_aus">Licht aus</button></div>
+    <div class="job" id="mac" style="margin:12px 0 0;font-size:12.5px"></div></div>
+</div>
+
+<div class="sec">Neuer Druck</div>
+<div class="tools"><a href="../maker/vasen.html">Vase<span>Spiralvase</span></a><a href="../maker/feuerzeug.html">Feuerzeug-Hülle<span>2 Wände</span></a><a href="../maker/pinnwand.html">Pinnwand<span>Add-ons</span></a><a href="../maker/stapel.html">Stapel<span>alle Teile</span></a></div>
+
+<div class="sec">Aufträge</div><div class="list" id="auf"><div class="leer">Noch keine Aufträge aus der App.</div></div>
+
+<div class="sec">Einrichten &amp; Hilfe</div>
+<details><summary>Muss der iPhone-Hotspot immer an sein?</summary>
+<p>Nur wenn Mac und Drucker kein gemeinsames WLAN haben. Zu Hause: Drucker und Mac einfach ins selbe Heim-WLAN, dann brauchst du keinen Hotspot. In der Uni blockiert eduroam direkte Verbindungen zwischen Geräten, deshalb dort der Hotspot.</p>
+<p>Der Hotspot muss nur an sein, während ein Druck losgeschickt wird oder du live zuschauen willst. Ein laufender Druck läuft auch ohne Hotspot zu Ende.</p>
+<p>Wichtig: Dein Mac und dein Drucker müssen gleichzeitig an sein, die App selbst kann von überall (auch unterwegs) Aufträge schicken – sie warten, bis der Mac wieder da ist.</p></details>
+<details><summary>Hotspot-Trick für den Mac (schon erledigt)</summary><p>Das iPhone gibt dem Mac im Hotspot sonst nur eine Ersatzadresse. Deshalb hat der Mac im WLAN „pof phone“ eine feste Adresse: <code>172.20.10.12</code>. Drucker: <code>172.20.10.2</code>.</p></details>
+<details><summary>Drucker-Brücke neu einrichten</summary><p>Am Mac doppelklicken: <code>Schreibtisch › Claude › 4_Maker_Space › Drucker_Bruecke › Drucker_einrichten.command</code>. Danach aktualisiert sich die Brücke selbst.</p>
+<p>Am Drucker: Einstellungen → Netzwerk → „LAN-Modus“ und „Entwicklermodus“ an. Den Zugangscode tippst du auf <code>127.0.0.1:8788/einrichten</code> am Mac ein.</p></details>
+</div>
+<script src="../versions.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const TOP=(()=>{try{return window.top.pofFn?window.top:window.parent}catch(e){return window.parent}})();
+const fn=(op,b)=>TOP.pofFn?TOP.pofFn('drucker?op='+op,b):Promise.reject(new Error('Nur in der pof App'));
+async function doc(p){try{const db=await TOP.claude.use('db');const d=await db.doc(p).get();return d.exists?d.data():null}catch(e){return null}}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtMin=m=>{m=Math.round(m||0);return m<60?m+' Min.':Math.floor(m/60)+' Std. '+(m%60?m%60+' Min.':'')};
+const NAMEN={IDLE:'Bereit',FINISH:'Fertig',RUNNING:'Druckt',PREPARE:'Bereitet vor',PAUSE:'Pausiert',FAILED:'Abgebrochen',SLICING:'Bereitet vor'};
+const STUFE={wartet:['wartet auf den Mac','on'],abgeholt:['Mac lädt','on'],projekt:['wird vorbereitet','on'],slicen:['wird geslict','on'],hochladen:['geht an den Drucker','on'],starten:['startet','on'],laeuft:['gestartet','ok'],fertig:['fertig','ok'],fehler:['Fehler','bad']};
+let ST=null;
+function zeigeStatus(st){ST=st;const d=(st&&st.druck)||{};const alt=st?Date.now()-(st.zeit||0):1e12;const da=alt<3*60e3;
+  const gs=d.gcode_state||'';const lauf=['RUNNING','PREPARE','PAUSE'].includes(gs);
+  let t,c;if(!st){t='Drucker-Brücke noch nicht verbunden';c='bad'}else if(!da){t='Mac offline (zuletzt vor '+fmtMin(alt/60e3)+')';c='warn'}else if(!st.online){t='Drucker nicht erreichbar';c='bad'}else{t=NAMEN[gs]||gs||'Verbunden';c=gs==='FAILED'?'bad':'ok'}
+  $('stT').textContent=t;$('dot').className='dot '+c;
+  const p=lauf||gs==='FINISH'?(+d.mc_percent||0):0;$('pz').textContent=lauf||gs==='FINISH'?p+' %':'–';$('pzS').textContent=lauf?(gs==='PAUSE'?'pausiert':'gedruckt'):gs==='FINISH'?'fertig':'kein Druck';
+  $('rg').style.strokeDashoffset=326.7*(1-p/100);
+  $('job').textContent=d.subtask_name?('„'+d.subtask_name+'“'):(st&&!st.online&&da?(st.grund||''):'');
+  $('rest').textContent=lauf&&d.mc_remaining_time!=null?fmtMin(d.mc_remaining_time):'–';
+  $('lay').textContent=d.total_layer_num?(d.layer_num||0)+' / '+d.total_layer_num:'–';
+  const tt=(v,z)=>v==null?'–':Math.round(v)+'°'+(z?' → '+Math.round(z)+'°':'');$('tN').textContent=tt(d.nozzle_temper,d.nozzle_target_temper);$('tB').textContent=tt(d.bed_temper,d.bed_target_temper);$('tK').textContent=tt(d.chamber_temper);
+  $('mac').textContent=st?`Über Mac „${st.mac||'?'}“ · ${st.ip||''} · Brücke ${st.bruecke||'alt'} · aktualisiert vor ${Math.max(0,Math.round(alt/1000))} s`:'';
+  const ok=da&&st&&st.online;$('bP').disabled=!(ok&&gs==='RUNNING');$('bR').disabled=!(ok&&gs==='PAUSE');$('bS').disabled=!(ok&&lauf);
+  document.querySelectorAll('[data-b^="licht"]').forEach(b=>b.disabled=!ok)}
+function zeigeAuf(A){const L=(A&&A.list)||[];if(!L.length)return;
+  $('auf').innerHTML=L.slice(0,25).map(a=>{const s=STUFE[a.stufe]||[a.stufe,''];const w=new Date(a.at);
+    return `<div class="it"><div class="m"><b>${esc(a.titel||a.name)}</b><small>${w.toLocaleDateString('de-DE',{day:'numeric',month:'short'})} ${w.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} · Fach ${a.slot||1}${a.info&&a.info.sekunden?' · ca. '+fmtMin(a.info.sekunden/60):''}${a.info&&a.info.gramm?', '+Math.round(a.info.gramm)+' g':''}${a.text&&a.stufe!=='laeuft'?' · '+esc(a.text):''}</small></div><span class="chip ${s[1]}">${s[0]}</span>${['laeuft','fertig','fehler'].includes(a.stufe)?`<button class="btn g" data-n="${a.id}">Nochmal</button>`:''}</div>`}).join('');
+  $('auf').querySelectorAll('[data-n]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='…';try{const r=await fn('nochmal',{id:b.dataset.n});b.textContent=r.ok?'Gesendet ✓':'Ging nicht'}catch(e){b.textContent='Ging nicht'}laden()})}
+function zeigeFrei(G){const L=((G&&G.list)||[]).filter(g=>!g.ok);
+  $('frei').innerHTML=L.map(g=>`<div class="it frei" style="margin-bottom:14px"><div class="m"><b>Mac „${esc(g.name)}“ möchte drucken</b><small>Das ist deine Drucker-Brücke. Erst nach „Erlauben“ holt sie Aufträge ab.</small></div><button class="btn" data-ok="${g.hash}">Erlauben</button><button class="btn g" data-no="${g.hash}">Ablehnen</button></div>`).join('');
+  $('frei').querySelectorAll('[data-ok],[data-no]').forEach(b=>b.onclick=async()=>{b.disabled=true;await fn('erlauben',{hash:b.dataset.ok||b.dataset.no,ok:!!b.dataset.ok}).catch(()=>{});laden()})}
+async function befehl(b,el){el.disabled=true;const alt=el.textContent;el.textContent='…';try{const r=await fn('befehl',{befehl:b});el.textContent=r.ok?'Gesendet ✓':'Ging nicht'}catch(e){el.textContent='Ging nicht'}setTimeout(()=>{el.textContent=alt;el.disabled=false},3500)}
+document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>befehl(b.dataset.b,b));
+$('bS').onclick=async()=>{const F=TOP.pofFragebogen||window.pofFragebogen;let ja=false;
+  if(F){const a=await F({titel:'Druck abbrechen?',schritte:[{k:'ok',t:'Den laufenden Druck wirklich stoppen?',hilfe:'Ein gestoppter Druck kann nicht fortgesetzt werden.',o:[['ja','Ja, stoppen',''],['nein','Nein, weiterdrucken','']]}]}).catch(()=>null);ja=a&&a.ok==='ja'}
+  else ja=true;if(ja)befehl('stop',$('bS'))};
+async function laden(){const [st,A,G]=await Promise.all([doc('drucker/status'),doc('drucker/auftraege'),doc('drucker/geraete')]);zeigeStatus(st);zeigeAuf(A);zeigeFrei(G)}
+laden();setInterval(()=>{if(!document.hidden)laden()},4000);
+if(!TOP.pofFn){$('stT').textContent='Öffne den Drucker-Tab in deiner pof App';}
+</script></body></html>

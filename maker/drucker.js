@@ -1,7 +1,6 @@
-/* pof Maker Space · „Drucken“: schickt das Modell über die Drucker-Brücke auf dem Mac (127.0.0.1:8788) direkt an den X2D.
+/* pof Maker Space · „Drucken“: legt das Modell als Auftrag in deine Cloud (Funktion „drucker“); die Drucker-Brücke auf dem Mac holt ihn ab und schickt ihn an den X2D.
    Nutzt den normalen STL-Export des Werkzeugs: die Datei wird abgefangen statt heruntergeladen. */
 (function(){
-  const B='http://127.0.0.1:8788';
   let fangen=null;const blobs=new Map();
   const oURL=URL.createObjectURL.bind(URL);
   URL.createObjectURL=function(o){const u=oURL(o);try{if(o instanceof Blob)blobs.set(u,o)}catch(e){}return u};
@@ -18,46 +17,52 @@
 .pdr-k [hidden]{display:none!important}.pdr-n{background:#1a1a1a;border-radius:12px;padding:10px 12px;margin:10px 0;color:#bbb;font-size:13px}.pdr-n code{background:#000;padding:1px 5px;border-radius:5px}`;
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
-  async function holen(p,o){const c=new AbortController();const t=setTimeout(()=>c.abort(),(o&&o.zeit)||4000);try{const r=await fetch(B+p,{...(o||{}),signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
-  const b64=async blob=>{const a=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s)};
+  const PUB='sb_publishable_Ni3cuJH-V8UmzQKZoGkfFw_9uvDAm-L';
+  const TOP=(()=>{try{return window.top.pofFn?window.top:window.parent}catch(e){return window.parent}})();
+  const fn=(op,body)=>TOP.pofFn('drucker?op='+op,body);
+  async function doc(p){try{const db=await TOP.claude.use('db');const d=await db.doc(p).get();return d.exists?d.data():null}catch(e){return null}}
   const fmt=s=>{s=Math.round(s/60);return s<60?s+' Min.':Math.floor(s/60)+' Std. '+(s%60?s%60+' Min.':'')};
-  const STUFEN=[['projekt','Projekt mit deinem X2D-Profil'],['slicen','Bambu Studio slict'],['hochladen','An den Drucker schicken'],['starten','Druck starten'],['laeuft','Druckt']];
-
+  const STUFEN=[['hoch','Modell in deine Cloud laden'],['abgeholt','Mac holt den Auftrag'],['slicen','Bambu Studio slict'],['hochladen','An den Drucker schicken'],['laeuft','Druckt']];
+  const STI={wartet:0,abgeholt:1,projekt:1,slicen:2,hochladen:3,starten:3,laeuft:4,fertig:4,fehler:-1};
   function modal(html){const m=document.createElement('div');m.className='pdr-m';m.innerHTML=`<div class="pdr-k">${html}</div>`;document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m)m.remove()});return m}
+  function statusText(st){if(!st)return{ok:false,t:'Der Mac mit der Drucker-Brücke hat sich noch nie gemeldet.'};const alt=Date.now()-(st.zeit||0);
+    if(alt>3*60e3)return{ok:false,t:`Mac „${st.mac||'?'}“ zuletzt vor ${Math.round(alt/60e3)} Min. gesehen – ist er an und im Hotspot?`};
+    if(!st.online)return{ok:false,t:'Mac ist da, aber der Drucker antwortet nicht: '+(st.grund||'')};
+    const d=st.druck||{};return{ok:true,t:`X2D bereit · ${({IDLE:'wartet',FINISH:'fertig',RUNNING:'druckt '+(d.mc_percent||0)+' %',PREPARE:'bereitet vor',PAUSE:'pausiert',FAILED:'Fehler'})[d.gcode_state]||d.gcode_state||'verbunden'}`}}
 
   async function drucken(o){
-    let s=null;try{s=await holen('/status?schnell=1',{zeit:2500})}catch(e){}
-    if(!s){const istMac=/Mac/.test(navigator.platform||navigator.userAgent)&&!/iPhone|iPad/.test(navigator.userAgent);
-      const m=modal(`<h3>🖨 Drucker-Brücke fehlt noch</h3><p>${istMac?'Auf diesem Mac läuft die Drucker-Brücke noch nicht.':'Gedruckt wird über deinen Mac. Öffne diese Seite dort und tippe noch mal auf „Drucken“.'}</p>
-        ${istMac?`<div class="pdr-n">Einmal doppelklicken:<br><code>Schreibtisch › Claude › 4_Maker_Space › Drucker_Bruecke › Drucker_einrichten.command</code><br><br>Danach läuft sie immer im Hintergrund, auch nach einem Neustart.</div>`:''}
-        <div class="pdr-r"><button data-x>Schließen</button>${istMac?'<button class="p" data-w>Nochmal versuchen</button>':''}</div>`);
-      m.querySelector('[data-x]').onclick=()=>m.remove();const w=m.querySelector('[data-w]');if(w)w.onclick=()=>{m.remove();drucken(o)};return}
+    if(!TOP.pofFn){modal(`<h3>🖨 Drucken</h3><p>Öffne den Maker Space in deiner pof App, dann geht „Drucken“ von überall – auch vom iPhone.</p><div class="pdr-r"><button data-x>OK</button></div>`).querySelector('[data-x]').onclick=e=>e.target.closest('.pdr-m').remove();return}
+    const st=await doc('drucker/status'),s=statusText(st);
     let slot=1;try{slot=+localStorage.getItem('pofDruckFach')||1}catch(e){}
     const m=modal(`<h3>🖨 ${o.titel||'Drucken'} · Bambu X2D</h3><p>${o.modus==='vase'?'Spiralvase, eine Wand, ohne Stützen.':'2 Wände, 15 % Füllung.'} Profil „pof Vase 0.20mm X2D“.</p>
-      ${s.eingerichtet?'':'<div class="pdr-n">Der Drucker ist noch nicht verbunden. Ich mache die Druckdatei trotzdem fertig und öffne sie in Bambu Studio. <a href="#" data-e style="color:#fff">Drucker jetzt einrichten</a></div>'}
+      <div class="pdr-n" style="color:${s.ok?'#7bd88f':'#f3b544'}">${s.ok?'● ':'○ '}${s.t}${s.ok?'':'<br><span style="color:#aaa">Der Auftrag wartet trotzdem und startet, sobald der Mac wieder da ist.</span>'}</div>
       <p style="margin-top:12px">Welches Fach im AMS?</p><div class="pdr-f">${[1,2,3,4].map(i=>`<button data-f="${i}" class="${i===slot?'on':''}">Fach ${i}</button>`).join('')}</div>
       <div class="pdr-s" hidden>${STUFEN.map(([k,t])=>`<div data-s="${k}"><i>○</i>${t}</div>`).join('')}</div><div class="pdr-bar" hidden><b></b></div><p data-t></p>
-      <div class="pdr-r"><button data-x>Abbrechen</button><button class="p" data-go>Jetzt drucken</button></div>`);
+      <div class="pdr-r"><button data-x>Abbrechen</button><button data-tab hidden>Drucker-Tab öffnen</button><button class="p" data-go>Jetzt drucken</button></div>`);
     const $=q=>m.querySelector(q);
-    const e=$('[data-e]');if(e)e.onclick=ev=>{ev.preventDefault();holen('/einrichten_oeffnen').catch(()=>{})};
     m.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{slot=+b.dataset.f;try{localStorage.setItem('pofDruckFach',slot)}catch(x){}m.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b))});
     $('[data-x]').onclick=()=>m.remove();
+    $('[data-tab]').onclick=()=>{try{TOP.pofOpenWeb?TOP.pofOpenWeb('drucker/'):location.href='../drucker/'}catch(e){location.href='../drucker/'}m.remove()};
+    const zeig=(i,t,ok)=>{m.querySelectorAll('[data-s]').forEach((d,j)=>{d.className=j<i||ok&&j<=i?'ok':j===i?'on':'';d.querySelector('i').textContent=d.className==='ok'?'✓':j===i?'●':'○'});$('[data-t]').textContent=t||'';$('.pdr-bar b').style.width=Math.max(5,(i+(ok?1:.5))/STUFEN.length*100)+'%'};
     $('[data-go]').onclick=async()=>{
-      const go=$('[data-go]');go.disabled=true;go.textContent='Läuft …';$('[data-x]').textContent='Schließen';
-      $('.pdr-s').hidden=false;$('.pdr-bar').hidden=false;$('[data-t]').textContent='Modell vorbereiten …';
-      fangen=[];try{o.export()}catch(x){fangen=null;$('[data-t]').textContent='Export ging nicht: '+x.message;return}
+      const go=$('[data-go]');go.disabled=true;go.textContent='Läuft …';$('[data-x]').textContent='Schließen';$('[data-tab]').hidden=false;
+      $('.pdr-s').hidden=false;$('.pdr-bar').hidden=false;zeig(0,'Modell vorbereiten …');
+      fangen=[];try{o.export()}catch(x){fangen=null;zeig(0,'Export ging nicht: '+x.message);return}
       let n=-1;while(n!==fangen.length){n=fangen.length;await new Promise(r=>setTimeout(r,1300))}
-      const teile=fangen;fangen=null;if(!teile.length){$('[data-t]').textContent='Kein Modell gefunden.';return}
-      try{const r=await holen('/drucken',{method:'POST',zeit:120000,headers:{'Content-Type':'application/json'},body:JSON.stringify({name:o.name||teile[0].name,modus:o.modus||'normal',slot,teile:await Promise.all(teile.map(async t=>({name:t.name,stl:await b64(t.blob)})))})});
-        if(r.fehler){$('[data-t]').textContent=r.fehler;return}}catch(x){$('[data-t]').textContent='Brücke antwortet nicht.';return}
-      const zeig=a=>{const i=STUFEN.findIndex(x=>x[0]===a.stufe);m.querySelectorAll('[data-s]').forEach((d,j)=>{d.className=j<i||a.stufe==='laeuft'&&j<=i?'ok':j===i?'on':'';d.querySelector('i').textContent=d.className==='ok'?'✓':j===i?'●':'○'});
-        let t=a.text||'';if(a.info&&a.info.sekunden)t+=` · ca. ${fmt(a.info.sekunden)}${a.info.gramm?', '+Math.round(a.info.gramm)+' g':''}`;$('[data-t]').textContent=t;
-        $('.pdr-bar b').style.width=(a.stufe==='laeuft'?100:Math.max(5,(i+1)/STUFEN.length*100))+'%'};
-      for(let k=0;k<600;k++){await new Promise(r=>setTimeout(r,1500));if(!document.body.contains(m))return;let a;try{a=await holen('/auftrag')}catch(x){continue}zeig(a);
-        if(['laeuft','fertig','fehler'].includes(a.stufe)){go.textContent=a.stufe==='laeuft'?'Druckt ✓':a.stufe==='fehler'?'Nochmal':'Fertig';go.disabled=a.stufe!=='fehler';if(a.stufe==='fehler')go.onclick=()=>{m.remove();drucken(o)};
-          if(a.stufe==='laeuft'&&window.pofGedruckt===undefined){}return}}};
+      const teile=fangen;fangen=null;if(!teile.length){zeig(0,'Kein Modell gefunden.');return}
+      let id;try{const pf=[];for(const [i,t] of teile.entries()){zeig(0,`Lade ${teile.length>1?'Teil '+(i+1)+'/'+teile.length:'Modell'} hoch (${(t.blob.size/1e6).toFixed(1)} MB) …`);
+          const u=await fn('hochladen',{name:t.name});if(!u.url)throw new Error(u.fehler||'kein Upload-Link');
+          const r=await fetch(u.url,{method:'PUT',headers:{apikey:PUB,'content-type':'application/octet-stream','x-upsert':'true'},body:t.blob});if(!r.ok)throw new Error('Upload '+r.status);pf.push({name:t.name,pfad:u.pfad})}
+        const a=await fn('auftrag',{name:o.name||teile[0].name,titel:o.titel,modus:o.modus||'normal',slot,teile:pf});if(!a.id)throw new Error(a.fehler||'Auftrag abgelehnt');id=a.id}
+      catch(x){zeig(0,'Ging nicht: '+x.message);go.disabled=false;go.textContent='Nochmal';go.onclick=()=>{m.remove();drucken(o)};return}
+      zeig(1,'Wartet auf deinen Mac …');
+      for(let k=0;k<900;k++){await new Promise(r=>setTimeout(r,2500));if(!document.body.contains(m))return;const A=await doc('drucker/auftraege');const a=A&&(A.list||[]).find(x=>x.id===id);if(!a)continue;
+        let t=a.text||'';if(a.info&&a.info.sekunden)t+=` · ca. ${fmt(a.info.sekunden)}${a.info.gramm?', '+Math.round(a.info.gramm)+' g':''}`;
+        if(a.stufe==='fehler'){zeig(Math.max(1,STI.slicen),t);go.disabled=false;go.textContent='Nochmal';go.onclick=()=>{m.remove();drucken(o)};return}
+        const i=STI[a.stufe]??1;zeig(i,t,a.stufe==='laeuft'||a.stufe==='fertig');
+        if(a.stufe==='laeuft'||a.stufe==='fertig'){go.textContent=a.stufe==='laeuft'?'Druckt ✓':'Fertig';return}}};
   }
-  window.pofDrucker={drucken,status:()=>holen('/status',{zeit:9000})};
+  window.pofDrucker={drucken,status:()=>doc('drucker/status')};
   /* Knopf neben den STL-Export setzen */
   window.pofDruckKnopf=function(nach,o){const ziel=typeof nach==='string'?document.getElementById(nach):nach;if(!ziel||document.getElementById('pdrBtn'))return;
     const b=document.createElement('button');b.id='pdrBtn';b.className='btn pdr-b';b.textContent='🖨 Jetzt drucken (X2D)';b.onclick=()=>drucken(typeof o==='function'?o():o);ziel.insertAdjacentElement('afterend',b);return b};

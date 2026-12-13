@@ -198,7 +198,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 
   /* Gäste (v1.27): Maker Space, Profil usw. speichern für Gäste auf ihrem eigenen Gerät (nicht auf dem Server).
      So kann ein Beta-Tester alles benutzen und speichern, ohne pofs Daten zu sehen oder zu ändern. */
-  const GOWN=new Set(['maker','profil','modell','bibnotiz','insta','finanzen','todo','roboter','claude','news','uni','karte','vor']);
+  const GOWN=new Set(['maker','drucker','profil','modell','bibnotiz','insta','finanzen','todo','roboter','claude','news','uni','karte','vor']);
   const lokal=p=>ROLE==='gast'&&GOWN.has(p.slice(0,p.indexOf('/')));
   const LK='pofGast_';const lget=p=>{try{const v=localStorage.getItem(LK+p);return v?JSON.parse(v):null}catch(e){return null}};
   const lput=(p,d)=>{try{if(d==null)localStorage.removeItem(LK+p);else localStorage.setItem(LK+p,JSON.stringify(d))}catch(e){}};
@@ -4429,6 +4429,7 @@ fb:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',zeit:'<circle cx="1
  todo:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>', mail:'<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7l8 6 8-6"/>', news:'<path d="M5 4.5h11a1.5 1.5 0 0 1 1.5 1.5v13H7a2 2 0 0 1-2-2z"/><path d="M17.5 8.5H20v9a2 2 0 0 1-2 2"/><path d="M8.5 8.5h6M8.5 12h6M8.5 15.5h3.5"/>',
  modellbau:'<path d="M3.5 17.5l8.5-4.2 8.5 4.2-8.5 4.2z"/><path d="M3.5 13.8L12 9.6l8.5 4.2M3.5 10.1L12 5.9l8.5 4.2"/>',
  karte:'<path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0113 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/>',
+ drucker:'<path d="M7 9V4h10v5"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v6H7z"/><circle cx="17.5" cy="12" r=".6"/>',
  robot:'<circle cx="12" cy="5" r="1.6"/><path d="M12 6.6V10M12 10l-5.5 4.5M12 10l5 3 0 6M6.5 14.5L6 20M4 20h4M15 19h4"/>',
  uni:'<path d="M3 9l9-5 9 5-9 5-9-5z"/><path d="M7 11.5V16c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-4.5"/>',
  maker:'<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><rect x="6.3" y="6.3" width="4.2" height="4.2" rx="1"/><rect x="13.5" y="6.3" width="4.2" height="4.2" rx="1"/><rect x="6.3" y="13.5" width="4.2" height="4.2" rx="1"/><rect x="13.5" y="13.5" width="4.2" height="4.2" rx="1"/>',
@@ -4443,7 +4444,7 @@ fb:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',zeit:'<circle cx="1
 const ico=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
 /* ---- Bereiche: Name, Icon, wie aktivieren ---- */
 const AREAS={insta:['Post-Planer','insta'],geld:['Finanzen','geld'],auf:['Aufgaben','auf','mAuf'],chat:['Chat','chat','mChat'],frag:['Fragen','frag','mFrag'],bib:['Bibliothek','bib','mBib'],stat:['Übersicht','stat','mStat'],
- rh:['Rhino','rh','mRh'],ls:['Letzter Stand','ls','mLs'],desk:['Sortierer','desk','mDesk'],vase:['Vasen','vase','mVase'],maker:['Maker Space','maker'],uni:['Studium','uni'],robot:['Roboter','robot'],karte:['Karte','karte'],screen:['Bildschirm','screen'],modellbau:['Modellbau','modellbau'],news:['Newsletter','news'],mail:['Mails','mail'],todo:['To-do','todo'],vor:['Vorschläge','vor'],fb:['Feedback','fb'],zeit:['Verlauf','zeit'],lern:['Lernen','lern'],prof:['Profil','prof'],web:['Website','web'],shop:['Shop','shop'],people:['Leute','people'],out:['Abmelden','out']};
+ rh:['Rhino','rh','mRh'],ls:['Letzter Stand','ls','mLs'],desk:['Sortierer','desk','mDesk'],vase:['Vasen','vase','mVase'],maker:['Maker Space','maker'],uni:['Studium','uni'],robot:['Roboter','robot'],drucker:['Drucker','drucker'],karte:['Karte','karte'],screen:['Bildschirm','screen'],modellbau:['Modellbau','modellbau'],news:['Newsletter','news'],mail:['Mails','mail'],todo:['To-do','todo'],vor:['Vorschläge','vor'],fb:['Feedback','fb'],zeit:['Verlauf','zeit'],lern:['Lernen','lern'],prof:['Profil','prof'],web:['Website','web'],shop:['Shop','shop'],people:['Leute','people'],out:['Abmelden','out']};
 const MODES=['chat','bib','rh','ls','frag','stat','desk','vase'];
 function curMode(){if(B.classList.contains('is-home'))return 'home';for(const m of MODES)if(B.classList.contains(m))return m;return 'auf'}
 /* Haptik: in der iPhone-App (pofNative) echte Taptic Engine */
@@ -4457,6 +4458,7 @@ function go(k){
   if(k==='maker'){window.pofOpenWeb&&window.pofOpenWeb('maker/');return}
   if(k==='uni'){window.pofOpenWeb&&window.pofOpenWeb('uni/');return}
   if(k==='robot'){window.pofOpenWeb&&window.pofOpenWeb('roboter/');return}
+  if(k==='drucker'){window.pofOpenWeb&&window.pofOpenWeb('drucker/');return}
   if(k==='karte'){window.pofOpenWeb&&window.pofOpenWeb('karte/');return}
   if(k==='screen'){window.pofOpenWeb&&window.pofOpenWeb('desktop/');return}
   if(k==='modellbau'){window.pofOpenWeb&&window.pofOpenWeb('modellbau/');return}
@@ -4481,7 +4483,7 @@ function go(k){
 window.pofHome={go};
 /* ---- Icon-Leiste (Rechner) ---- */
 const rail=$('rail');
-const RAIL=['auf','chat','todo','mail','frag','vor','fb','zeit','bib','stat','rh','ls','maker','uni','lern','news','karte','screen','modellbau','robot','|','web','shop','geld','insta','~','prof','people','out'];
+const RAIL=['auf','chat','todo','mail','frag','vor','fb','zeit','bib','stat','rh','ls','maker','drucker','uni','lern','news','karte','screen','modellbau','robot','|','web','shop','geld','insta','~','prof','people','out'];
 rail.innerHTML='<button class="rlogo pof-logo" data-k="home" title="Start">pof</button>'+RAIL.map(k=>k==='|'?'<span class="rsep"></span>':k==='~'?'<span class="rgrow"></span>':
   `<button class="ri" data-k="${k}" title="${AREAS[k][0]}" ${['auf','chat','rh','out'].includes(k)?'':'data-g="no"'}>${ico(AREAS[k][1])}<span>${AREAS[k][0]}</span>${k==='frag'?'<b class="bdg" hidden></b>':''}</button>`).join('');
 rail.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)go(b.dataset.k)});
@@ -4514,8 +4516,8 @@ $('navR').onclick=()=>{const m=curMode();
   if(m==='desk'||m==='vase'){B.classList.toggle('drawer');return}};
 /* ---- Startseite ---- */
 const MAIN=[['auf','Aufgaben'],['frag','Fragen'],['chat','Chat'],['new','Neue Aufgabe']];
-const GRID=['todo','mail','vor','fb','zeit','bib','stat','rh','ls','maker','uni','lern','news','karte','screen','modellbau','robot','web','shop','prof'];
-const GROUPS=[['Arbeit',['todo','mail','vor','fb','zeit','stat','rh']],['Studium',['uni','lern','news','bib','karte','modellbau']],['Werkstatt & Shop',['maker','robot','geld','insta']]];
+const GRID=['todo','mail','vor','fb','zeit','bib','stat','rh','ls','maker','drucker','uni','lern','news','karte','screen','modellbau','robot','web','shop','prof'];
+const GROUPS=[['Arbeit',['todo','mail','vor','fb','zeit','stat','rh']],['Studium',['uni','lern','news','bib','karte','modellbau']],['Werkstatt & Shop',['maker','drucker','robot','geld','insta']]];
 const tileB=k=>`<button class="hg" data-k="${k}" ${k!=='rh'?'data-g="no"':''}><span class="tile">${ico(AREAS[k][1])}</span><span>${AREAS[k][0]}</span></button>`;
 /* Nutzung zählen: was du oft öffnest, rückt nach vorn; Claude sieht die Zahlen (claude/nutzung) und räumt selten Genutztes auf */
 const NZ=(()=>{try{return JSON.parse(localStorage.getItem('pofNutzung')||'{}')}catch(e){return {}}})();let nzT=0;
