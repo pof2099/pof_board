@@ -167,7 +167,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const big=f=>'img/'+f+'.jpg', small=f=>'t/'+f+'.jpg';
 const meta=p=>[p.p===p.t?'':p.p,p.y].filter(Boolean).join(', ');
-let P=[],order=[],filter='',view='grid';
+let P=[],order=[],filter='',view='grid',SHOP='';
 /* Start ist immer der Ball (auch beim zweiten Besuch) – Archiv nur über das Menü */
 try{filter=sessionStorage.getItem('pof_f')||'';view=sessionStorage.getItem('pof_v')||'grid'}catch(e){}
 if(location.hash==='#archiv')view='arch';
@@ -197,13 +197,15 @@ const bd=$('bd'),capEl=$('cap');
 let L=[],COLS=1,ROWS=2,camX=0,camY=0,z=1,vx=0,vy=0,live=new Map(),need=true,fresh=true,target=null,centerK=-1,centerKey='';
 const ZMIN=.6,ZMAX=1.9,RY=.87;
 const mod=(a,n)=>((a%n)+n)%n;
-const G=()=>(innerWidth<700?Math.min(100,innerWidth*.25):Math.min(200,Math.min(innerWidth,innerHeight)*.22))*z;   /* Abstand der Gitterpunkte in px */
-const B0=()=>(innerWidth<700?Math.min(100,innerWidth*.25)*.8:Math.min(200,Math.min(innerWidth,innerHeight)*.22)*.78); /* Kachelgröße bei z=1 */
+const G=()=>(innerWidth<700?Math.min(150,innerWidth*.36):230)*z;   /* Abstand der Gitterpunkte in px */
+const B0=()=>(innerWidth<700?Math.min(150,innerWidth*.36)*.74:230*.7); /* Kachelgröße bei z=1 */
 function layout(){
   const list=order.filter(o=>!filter||P[o.i].k===filter);const n=list.length||1;
   COLS=Math.max(4,Math.round(Math.sqrt(n*1.3)));ROWS=Math.max(4,Math.ceil(n/COLS));if(ROWS%2)ROWS++;
   /* Architektur: ausgeschnittenes Modell statt PDF-Seite */
   L=list.map(o=>{const p=P[o.i];if(p.c){const [f,e,w,h]=p.c;return {o,p,ar:w/h,cut:e==='webp',lo:'t/'+f+'.'+e,hi:'img/'+f+'.'+e}}const x=p.i[o.c];return {o,p,ar:x[1]/x[2],lo:small(x[0]),hi:big(x[0])}});
+  /* Shop-Kachel: die neueste Vase liegt als ganz normales Bild mit auf dem Board (ohne Text), antippen = Shop */
+  if(!filter&&SHOP)L.splice(Math.min(5,L.length),0,{o:{i:-1},p:{t:'Shop'},ar:1,lo:SHOP,hi:SHOP,shop:1});
   for(const el of live.values())el.remove();live.clear();
   if(fresh){fresh=false;z=1;camX=Math.floor(COLS/2);camY=ROWS/2;vx=vy=0;target=null}
   centerKey='';need=true;
@@ -227,7 +229,7 @@ function haptic(){const t=performance.now();if(t-lastHap<60)return;lastHap=t;
 function checkCenter(){const nb=nearest(),key=nb.c+','+nb.r;if(key===centerKey)return;const first=!centerKey;centerKey=key;
   const k=kAt(nb.c,nb.r);if(k>=0){setCap(L[k].p.t);if(!first)haptic()}}
 function render(){
-  const W=innerWidth,H=innerHeight,cx=W/2,cy=H/2,g=G(),R=W<700?Math.min(W*.47,H*.3):Math.min(W,H)*.47,b0=B0();
+  const W=innerWidth,H=innerHeight,cx=W/2,cy=H/2,g=G(),R=Math.max(W,H)*.75,b0=B0();
   const kc=Math.ceil(W/g*.9)+2,kr=Math.ceil(H/(g*RY)*.9)+2;
   const r0=Math.floor(camY)-kr,r1=Math.floor(camY)+kr,keep=new Set();
   const nb=nearest(),nbKey=nb.c+','+nb.r;
@@ -236,22 +238,24 @@ function render(){
       const fx=(colX(c,r)-camX)*g,fy=(r-camY)*g*RY,d=Math.hypot(fx,fy);
       /* echte Kugel (Ball): Bilder liegen auf der Oberfläche, die Mitte zeigt zu dir,
          zum Rand hin drehen sie weg (kleiner, dunkler), hinter dem Horizont verschwinden sie */
-      const th=d/R;if(th>1.42)continue;const t=th/1.42;
-      const f=d?R*Math.sin(th)/d:1,sx=cx+fx*f,sy=cy+fy*f;
-      const s=(.28+.82*Math.cos(th))*z;
+      /* Miro-Board, unendlich in alle Richtungen – keine echte Kugel.
+         Wie das Apple-Dock: das Bild in der Mitte poppt groß hoch, die Nachbarn weichen etwas aus */
+      const u=d/g,pop=Math.exp(-u*u*1.1),t=Math.min(1,d/R);
+      const f=1+.42*Math.exp(-u*u*.45),sx=cx+fx*f,sy=cy+fy*f;
+      const s=z;
       if(sx<-g||sx>W+g||sy<-g||sy>H+g)continue;
       const key=c+','+r,k=kAt(c,r);if(k<0)continue;keep.add(key);const tt=L[k];
       let el=live.get(key);
       if(!el){el=document.createElement('button');el.className='tl'+(tt.cut?' cut':'');el.dataset.i=tt.o.i;el.dataset.c=c;el.dataset.r=r;
         const w=tt.ar>=1?b0:b0*tt.ar,h=tt.ar>=1?b0/tt.ar:b0;el.style.width=w+'px';el.style.height=h+'px';el._w=w;el._h=h;
-        el.setAttribute('aria-label',tt.p.t+' öffnen');
+        el.setAttribute('aria-label',tt.shop?'Shop öffnen':tt.p.t+' öffnen');if(tt.shop)el.dataset.shop=1;
         el.innerHTML=`<img src="${tt.lo}" alt="" decoding="async" draggable="false">`;
         const im=el.firstChild;const fit=()=>{im.classList.add('in');const ar=im.naturalWidth/im.naturalHeight;if(!tt.cut&&ar&&Math.abs(ar-tt.ar)>.02){tt.ar=ar;const w2=ar>=1?b0:b0*ar,h2=ar>=1?b0/ar:b0;el.style.width=w2+'px';el.style.height=h2+'px';el._w=w2;el._h=h2}};if(im.complete&&im.naturalWidth)fit();else im.onload=fit;
         bd.appendChild(el);live.set(key,el)}
       /* fließende Hervorhebung: je näher an der Mitte, desto größer und heller (kein Sprung) */
-      const cn=Math.max(0,1-d/(g*.8)),sc=s*(1+.38*cn*cn);
+      const cn=pop,sc=s*(1+.75*pop);
       el.style.transform=`translate3d(${sx-el._w/2}px,${sy-el._h/2}px,0) scale(${sc})`;
-      el.style.opacity=Math.min(1,Math.max(.12,1.04-t*.9)+cn*.3);el.style.zIndex=cn>.5?3:cn>0?2:1;
+      el.style.opacity=Math.min(1,.55+.45*pop+.2*(1-t));el.style.zIndex=cn>.5?3:cn>0?2:1;
       if(!el.dataset.hi&&!tt.cut&&el._w*sc*(devicePixelRatio||1)>760){el.dataset.hi=1;const hi=new Image();hi.src=tt.hi;hi.onload=()=>{el.firstChild.src=hi.src}}
     }}
   for(const [key,el] of live)if(!keep.has(key)){el.remove();live.delete(key)}
@@ -285,7 +289,7 @@ const up=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.s
   bd.classList.remove('drag');target=null;
   if(performance.now()-lastMove>80)vx=vy=0;
   if(moved<=6&&downTile){vx=vy=0;const c=+downTile.dataset.c,r=+downTile.dataset.r;
-    if(c+','+r===centerKey){haptic();openP(+downTile.dataset.i)}else{haptic();target={x:colX(c,r),y:r,k:.14};need=true}}
+    if(c+','+r===centerKey){haptic();if(downTile.dataset.shop){location.href='../store/?v=vasen';return}openP(+downTile.dataset.i)}else{haptic();target={x:colX(c,r),y:r,k:.14};need=true}}
   downTile=null};
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
 bd.addEventListener('wheel',e=>{e.preventDefault();target=null;vx=vy=0;
@@ -299,7 +303,7 @@ bd.addEventListener('keydown',e=>{const t=e.target.closest('.tl');if(t&&(e.key==
 addEventListener('keydown',e=>{if(cur>=0||view==='arch'||document.body.classList.contains('mn'))return;
   const nb=nearest();let c=nb.c,r=nb.r;
   if(e.key==='ArrowRight')c++;else if(e.key==='ArrowLeft')c--;else if(e.key==='ArrowDown')r++;else if(e.key==='ArrowUp')r--;
-  else if(e.key==='Enter'){const k=kAt(c,r);if(k>=0)openP(L[k].o.i);return}
+  else if(e.key==='Enter'){const k=kAt(c,r);if(k>=0){if(L[k].shop)location.href='../store/?v=vasen';else openP(L[k].o.i)}return}
   else if(e.key==='+'||e.key==='='){zoomBy(1.2);return}else if(e.key==='-'){zoomBy(1/1.2);return}else return;
   e.preventDefault();vx=vy=0;target={x:colX(c,r),y:r,k:.14};need=true});
 addEventListener('resize',()=>{for(const el of live.values())el.remove();live.clear();need=true});
@@ -318,7 +322,7 @@ $('arch').addEventListener('click',e=>{const c=e.target.closest('.ar');if(c)open
 
 /* ---------- Projektansicht ---------- */
 let cur=-1,last=null;
-const seq=()=>view==='arch'?[...document.querySelectorAll('.ar')].map(b=>+b.dataset.i):L.map(t=>t.o.i);
+const seq=()=>view==='arch'?[...document.querySelectorAll('.ar')].map(b=>+b.dataset.i):L.filter(t=>!t.shop).map(t=>t.o.i);
 function openP(i,push=true){
   const p=P[i];if(!p)return;cur=i;if(!$('pv').classList.contains('on'))last=document.activeElement;
   $('pvt').textContent=p.t;$('pvm').textContent=[p.k,meta(p)].filter(Boolean).join(' · ');
@@ -364,6 +368,7 @@ addEventListener('keydown',e=>{if(!zb.classList.contains('on'))return;if(e.key==
 
 
 
+window.pofShopBild=b=>{if(b&&b!==SHOP){SHOP=b;if(P.length&&view!=='arch'){layout()}}};SHOP='../store/img/schale.jpg';
 fetch('projects.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{P=d;order=P.map((p,i)=>({i,c:0}));draw();route();if(view!=='arch')try{localStorage.setItem('pof_kugel','1')}catch(e){}});
 }
 </script>
@@ -380,7 +385,7 @@ fetch('projects.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{P=d;order=P
  if(window.top!==window){$('shopk').hidden=true}
  $('nlfX').onclick=function(){$('nlf').hidden=true;try{localStorage.setItem('pofNlZu','1')}catch(e){}};
  $('nlf').onsubmit=async function(e){e.preventDefault();var m=$('nlfM').value.trim();try{var r=await fetch('https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse?op=newsletter',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({mail:m,von:'website'})});var j=await r.json();$('nlfT').textContent=j.ok?(EN?'Thanks!':'Danke – du bist dabei!'):(EN?'Check the address':'Adresse prüfen');if(j.ok){$('nlfM').remove();setTimeout(function(){$('nlf').hidden=true;try{localStorage.setItem('pofNlZu','1')}catch(x){}},2500)}}catch(x){}};
- fetch('https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse?op=katalog').then(function(r){return r.json()}).then(function(d){var x=(d.items||[])[0];if(!x)return;$('shopk').querySelector('img').src=x.bild;$('shopkS').textContent=x.name+' · '+x.preis+' €'}).catch(function(){});
+ fetch('https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse?op=katalog').then(function(r){return r.json()}).then(function(d){var x=(d.items||[])[0];if(!x)return;$('shopk').querySelector('img').src=x.bild;try{window.pofShopBild&&window.pofShopBild(x.bild)}catch(e){}$('shopkS').textContent=x.name+' · '+x.preis+' €'}).catch(function(){});
  /* English */
  var EN=(navigator.language||'de').slice(0,2)!=='de';try{var l=localStorage.getItem('pofLang');if(l)EN=l==='en'}catch(e){}
  function sprache(){$('shopkT').textContent=EN?'New in the shop':'Neu im Shop';$('nlfT').textContent=EN?'New prints by mail':'Neue Prints per Mail';var z=$('zbuy');if(z)z.textContent=EN?'Buy as print →':'Als Print kaufen →';
