@@ -50,8 +50,22 @@ Bereich „Modellbau“ in der App schreibt `modell/auftrag` (`status:'neu'`, `p
 - Dateien ordnen wie im Ordner des Menschen: 3dm / 3dprint / Lasercut / analyse / skripte / daten / archiv.
 - Ebenen deutsch, mit Leerzeichen und Umlauten, wie in Test.01: `Ausschnittmodell 1000::Gelände Pappe 0,5 mm::Schicht 01`.
 
+## Eingang zuerst (Pflicht bei JEDEM Start, auch wenn der Mensch nur im Chat schreibt)
+Warum: Am 13.12. lagen 28 Notizen von pof und den Beta-Testern stundenlang unbearbeitet, weil Durchgänge nur den Chat-Text gelesen haben, Gast-Notizen (`by:'gast'`) nicht mitgezählt wurden und Wünsche nur in Vorschläge umgewandelt statt gebaut wurden.
+1. Diese Abfrage ausführen und JEDE Zeile bearbeiten (auch `by:'gast'` auf `tasks/betafeedback`):
+```sql
+WITH r AS (SELECT key id, value#>>'{}' st FROM docs, jsonb_each(data->'ids') WHERE path='claude/register')
+SELECT d.path, i->>'id' id, coalesce(r.st,'NEU') st, i->>'type' t, i->>'asset' asset, i->>'text' txt
+FROM docs d CROSS JOIN jsonb_array_elements(d.data->'items') i LEFT JOIN r ON r.id=i->>'id'
+WHERE d.path LIKE 'tasks/%' AND coalesce(i->>'by','pof') IN ('pof','gast') AND i->>'type' IN ('note','text','image','todo')
+  AND (r.st IS NULL OR r.st !~ '^(erledigt|frage|beantwortet)') ORDER BY coalesce(i->>'at',i->>'ts','0')::bigint;
+```
+2. `erledigt` erst setzen, wenn es wirklich gebaut und geprüft ist. Ein Vorschlag daraus ist NICHT erledigt (Status `arbeit`).
+3. Wer an einer Notiz antwortet, schreibt `answer` UND `ansAt` (jetzt in ms) – sonst sieht der Mensch die Antwort nicht im „Neu seit deinem letzten Besuch“.
+4. Ältere frühere Wünsche gelten weiter: vor jeder Änderung an einem Bereich alle früheren pof-Notizen zu diesem Bereich lesen (Textsuche nach dem Bereichsnamen), damit nichts Festgelegtes überschrieben wird (Beispiel Website: „nicht wortwörtlich eine Kugel, sondern Miro-Board, Mitte poppt hoch wie im Apple-Dock“).
+
 ## Neues prüfen (nichts darf verloren gehen)
-Jeder pof-Eintrag (Notiz, Text, Bild, To-do) auf jedem Board muss beantwortet sein. Frage dazu im Eintrag `claude/register` ab: `ids` enthält je Eintrag-ID `erledigt`, `frage`, `offen` oder `arbeit`. Was dort fehlt oder `offen` ist, ist neu. Abfrage: alle `tasks/*`-Dokumente, Einträge mit `by` pof (oder leer) und Typ note, text, image, todo, deren ID nicht mit `erledigt` oder `frage` im Register steht, nach `at` sortiert. Nach dem Antworten die ID auf `erledigt` setzen. Der Nutzer prüft das nicht selbst.
+Jeder pof-Eintrag (Notiz, Text, Bild, To-do) auf jedem Board muss beantwortet sein. Frage dazu im Eintrag `claude/register` ab: `ids` enthält je Eintrag-ID `erledigt`, `frage`, `offen` oder `arbeit`. Was dort fehlt oder `offen` ist, ist neu. Abfrage: alle `tasks/*`-Dokumente, Einträge mit `by` pof, gast (oder leer) und Typ note, text, image, todo, deren ID nicht mit `erledigt` oder `frage` im Register steht, nach `at` sortiert. Nach dem Antworten die ID auf `erledigt` setzen. Der Nutzer prüft das nicht selbst.
 Auch Antworten auf Claude-Fragen prüfen: jede Frage (`kind` frage) mit `answer`, deren Schlüssel `a:<ID>` nicht `erledigt` ist, ist neue Arbeit. Erledigen, dann `a:<ID>` auf `erledigt`. (So ging "Mein Handy ist jetzt verbunden" einmal verloren.)
 
 ## Bilder vom Board
