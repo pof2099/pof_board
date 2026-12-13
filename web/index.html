@@ -116,8 +116,10 @@ body.mn:not(.po) .menu{transform:none}
 .zb .zp,.zb .zq{position:absolute;top:50%;transform:translateY(-50%);z-index:2;font-size:30px;color:#fff;background:rgba(0,0,0,.35);width:44px;height:64px;border-radius:8px}.zb .zp{left:10px}.zb .zq{right:10px}
 .zbuy{position:absolute;right:16px;bottom:16px;background:#fff;color:#000;border-radius:99px;padding:10px 16px;font-size:14px;font-weight:600;text-decoration:none;z-index:3}.zbuy[hidden]{display:none}
 .shopk{position:fixed;left:14px;bottom:14px;z-index:20;display:flex;gap:10px;align-items:center;background:rgba(20,20,20,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #2a2a2a;border-radius:16px;padding:7px 12px 7px 7px;color:#eee;text-decoration:none;font-size:13px;max-width:260px}.shopk img{width:46px;height:46px;border-radius:10px;object-fit:cover;background:#f3efe8}.shopk b{display:block;font-size:13.5px}.shopk span{color:#9a958d}.shopk[hidden]{display:none}
-.nlf{position:fixed;right:14px;bottom:14px;z-index:20;background:rgba(20,20,20,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #2a2a2a;border-radius:16px;padding:10px;display:flex;gap:6px;align-items:center;color:#eee;font-size:13px}.nlf input{background:#0b0b0b;border:1px solid #333;color:#eee;border-radius:10px;padding:7px 9px;font:inherit;width:170px}.nlf button{border:0;border-radius:10px;background:#fff;color:#000;font:inherit;font-weight:600;padding:7px 10px;cursor:pointer}.nlf .x{background:none;color:#888;padding:4px}
-@media(max-width:700px){.nlf{display:none}.shopk{bottom:calc(10px + env(safe-area-inset-bottom))}}
+/* Ball pur: keine Bildunterschriften, keine schwebenden Karten über den Bildern */
+.cap,.shopk{display:none!important}
+/* Newsletter nur noch klein im Menü */
+.nlf{display:flex;gap:6px;align-items:center;color:#000;font-size:15px;flex-wrap:wrap}.nlf input{background:transparent;border:0;border-bottom:1px solid rgba(0,0,0,.35);color:#000;padding:4px 2px;font:inherit;width:180px;border-radius:0}.nlf input::placeholder{color:rgba(0,0,0,.4)}.nlf button{border:0;background:none;color:#000;font:inherit;cursor:pointer;padding:4px}.nlf .x{display:none}
 </style>
 </head>
 <body class="vb">
@@ -134,7 +136,6 @@ body.mn:not(.po) .menu{transform:none}
       <li><button data-f="Analog" aria-pressed="false">Analog</button></li>
       <li><button data-f="Architektur" aria-pressed="false">Architektur</button></li>
       <li><button data-f="Praktikum" aria-pressed="false">Praktikum</button></li>
-      <li><a href="../store/" style="color:inherit;text-decoration:none;font:inherit">Shop ↗</a></li>
     </ul>
     <ul class="grp">
       <li><button data-v="grid" aria-pressed="true">Kugel</button></li>
@@ -143,7 +144,7 @@ body.mn:not(.po) .menu{transform:none}
       <li><a href="https://www.instagram.com/studio_pof/" target="_blank" rel="noopener">Instagram</a></li>
     </ul>
   </div>
-  <div class="ft"><span>© 2026</span><button id="mix">Neu mischen</button></div>
+  <div class="ft"><span>© 2026</span><span id="nlfSlot"></span><button id="mix">Neu mischen</button></div>
 </nav>
 
 <div class="bd" id="bd" aria-label="Projekte – ziehen zum Bewegen, Mausrad oder zwei Finger zum Zoomen"><div class="ly" id="ly"></div></div>
@@ -167,8 +168,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const big=f=>'img/'+f+'.jpg', small=f=>'t/'+f+'.jpg';
 const meta=p=>[p.p===p.t?'':p.p,p.y].filter(Boolean).join(', ');
 let P=[],order=[],filter='',view='grid';
-let kugelGesehen=false;try{kugelGesehen=localStorage.getItem('pof_kugel')==='1'}catch(e){}
-try{filter=sessionStorage.getItem('pof_f')||'';view=sessionStorage.getItem('pof_v')||(kugelGesehen?'arch':'grid')}catch(e){}
+/* Start ist immer der Ball (auch beim zweiten Besuch) – Archiv nur über das Menü */
+try{filter=sessionStorage.getItem('pof_f')||'';view=sessionStorage.getItem('pof_v')||'grid'}catch(e){}
 if(location.hash==='#archiv')view='arch';
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function mix(){order=shuffle(P.map((p,i)=>({i,c:Math.floor(Math.random()*p.i.length)})))}
@@ -177,7 +178,7 @@ function mix(){order=shuffle(P.map((p,i)=>({i,c:Math.floor(Math.random()*p.i.len
 const menu=on=>{document.body.classList.toggle('mn',on);$('burger').setAttribute('aria-expanded',on);$('home').setAttribute('aria-expanded',on)};
 $('home').addEventListener('click',e=>{e.preventDefault();if(cur>=0){closeP();return}menu(!document.body.classList.contains('mn'))});
 $('burger').onclick=()=>{if(cur>=0){closeP();return}menu(!document.body.classList.contains('mn'))};
-$('menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id==='mix')return;
+$('menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id==='mix'||(b.dataset.v==null&&b.dataset.f==null))return;
   if(b.dataset.v!=null){view=b.dataset.v;try{sessionStorage.setItem('pof_v',view)}catch(_){}}
   else{filter=b.dataset.f;try{sessionStorage.setItem('pof_f',filter)}catch(_){}if(view==='arch'){view='grid'}fresh=true}
   menu(false);draw();scrollTo({top:0})});
@@ -196,8 +197,8 @@ const bd=$('bd'),capEl=$('cap');
 let L=[],COLS=1,ROWS=2,camX=0,camY=0,z=1,vx=0,vy=0,live=new Map(),need=true,fresh=true,target=null,centerK=-1,centerKey='';
 const ZMIN=.6,ZMAX=1.9,RY=.87;
 const mod=(a,n)=>((a%n)+n)%n;
-const G=()=>(innerWidth<700?Math.min(170,innerWidth*.4):270)*z;   /* Abstand der Gitterpunkte in px */
-const B0=()=>(innerWidth<700?Math.min(170,innerWidth*.4)*.8:270*.74); /* Kachelgröße bei z=1 */
+const G=()=>(innerWidth<700?Math.min(100,innerWidth*.25):Math.min(200,Math.min(innerWidth,innerHeight)*.22))*z;   /* Abstand der Gitterpunkte in px */
+const B0=()=>(innerWidth<700?Math.min(100,innerWidth*.25)*.8:Math.min(200,Math.min(innerWidth,innerHeight)*.22)*.78); /* Kachelgröße bei z=1 */
 function layout(){
   const list=order.filter(o=>!filter||P[o.i].k===filter);const n=list.length||1;
   COLS=Math.max(4,Math.round(Math.sqrt(n*1.3)));ROWS=Math.max(4,Math.ceil(n/COLS));if(ROWS%2)ROWS++;
@@ -226,17 +227,19 @@ function haptic(){const t=performance.now();if(t-lastHap<60)return;lastHap=t;
 function checkCenter(){const nb=nearest(),key=nb.c+','+nb.r;if(key===centerKey)return;const first=!centerKey;centerKey=key;
   const k=kAt(nb.c,nb.r);if(k>=0){setCap(L[k].p.t);if(!first)haptic()}}
 function render(){
-  const W=innerWidth,H=innerHeight,cx=W/2,cy=H/2,g=G(),R=W<700?W*.78:Math.min(W,H)*.5,b0=B0();
+  const W=innerWidth,H=innerHeight,cx=W/2,cy=H/2,g=G(),R=W<700?Math.min(W*.47,H*.3):Math.min(W,H)*.47,b0=B0();
   const kc=Math.ceil(W/g*.9)+2,kr=Math.ceil(H/(g*RY)*.9)+2;
   const r0=Math.floor(camY)-kr,r1=Math.floor(camY)+kr,keep=new Set();
   const nb=nearest(),nbKey=nb.c+','+nb.r;
   for(let r=r0;r<=r1;r++){const c0=Math.floor(camX)-kc,c1=Math.floor(camX)+kc;
     for(let c=c0;c<=c1;c++){
-      const fx=(colX(c,r)-camX)*g,fy=(r-camY)*g*RY,d=Math.hypot(fx,fy),t=d/R;
-      /* Kugel: Abstand zum Rand hin gestaucht, Kacheln werden kleiner */
-      const d2=R*1.45*Math.tanh(t/1.45),f=d?d2/d:1,sx=cx+fx*f,sy=cy+fy*f;
-      const s=Math.max(.16,1.1-.52*Math.pow(t,1.5))*z;
-      if(sx<-g||sx>W+g||sy<-g||sy>H+g||s<=.17*z)continue;
+      const fx=(colX(c,r)-camX)*g,fy=(r-camY)*g*RY,d=Math.hypot(fx,fy);
+      /* echte Kugel (Ball): Bilder liegen auf der Oberfläche, die Mitte zeigt zu dir,
+         zum Rand hin drehen sie weg (kleiner, dunkler), hinter dem Horizont verschwinden sie */
+      const th=d/R;if(th>1.42)continue;const t=th/1.42;
+      const f=d?R*Math.sin(th)/d:1,sx=cx+fx*f,sy=cy+fy*f;
+      const s=(.28+.82*Math.cos(th))*z;
+      if(sx<-g||sx>W+g||sy<-g||sy>H+g)continue;
       const key=c+','+r,k=kAt(c,r);if(k<0)continue;keep.add(key);const tt=L[k];
       let el=live.get(key);
       if(!el){el=document.createElement('button');el.className='tl'+(tt.cut?' cut':'');el.dataset.i=tt.o.i;el.dataset.c=c;el.dataset.r=r;
@@ -246,9 +249,9 @@ function render(){
         const im=el.firstChild;const fit=()=>{im.classList.add('in');const ar=im.naturalWidth/im.naturalHeight;if(!tt.cut&&ar&&Math.abs(ar-tt.ar)>.02){tt.ar=ar;const w2=ar>=1?b0:b0*ar,h2=ar>=1?b0/ar:b0;el.style.width=w2+'px';el.style.height=h2+'px';el._w=w2;el._h=h2}};if(im.complete&&im.naturalWidth)fit();else im.onload=fit;
         bd.appendChild(el);live.set(key,el)}
       /* fließende Hervorhebung: je näher an der Mitte, desto größer und heller (kein Sprung) */
-      const cn=Math.max(0,1-d/(g*.8)),sc=s*(1+.14*cn*cn);
+      const cn=Math.max(0,1-d/(g*.8)),sc=s*(1+.38*cn*cn);
       el.style.transform=`translate3d(${sx-el._w/2}px,${sy-el._h/2}px,0) scale(${sc})`;
-      el.style.opacity=Math.min(1,Math.max(.22,1.02-t*.6)+cn*.35);el.style.zIndex=cn>.5?3:cn>0?2:1;
+      el.style.opacity=Math.min(1,Math.max(.12,1.04-t*.9)+cn*.3);el.style.zIndex=cn>.5?3:cn>0?2:1;
       if(!el.dataset.hi&&!tt.cut&&el._w*sc*(devicePixelRatio||1)>760){el.dataset.hi=1;const hi=new Image();hi.src=tt.hi;hi.onload=()=>{el.firstChild.src=hi.src}}
     }}
   for(const [key,el] of live)if(!keep.has(key)){el.remove();live.delete(key)}
@@ -373,8 +376,8 @@ fetch('projects.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{P=d;order=P
 <form class="nlf" id="nlf"><span id="nlfT">Neue Prints per Mail</span><input type="email" required placeholder="deine@mail.de" id="nlfM"><input name="web" style="position:absolute;left:-9999px" tabindex="-1"><button>OK</button><button type="button" class="x" id="nlfX" aria-label="Schließen">×</button></form>
 <script>
 (function(){var $=function(i){return document.getElementById(i)};
- if(window.top!==window){$('shopk').hidden=true;$('nlf').hidden=true}
- try{if(localStorage.getItem('pofNlZu'))$('nlf').hidden=true}catch(e){}
+ try{$('nlfSlot').appendChild($('nlf'))}catch(e){}
+ if(window.top!==window){$('shopk').hidden=true}
  $('nlfX').onclick=function(){$('nlf').hidden=true;try{localStorage.setItem('pofNlZu','1')}catch(e){}};
  $('nlf').onsubmit=async function(e){e.preventDefault();var m=$('nlfM').value.trim();try{var r=await fetch('https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse?op=newsletter',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({mail:m,von:'website'})});var j=await r.json();$('nlfT').textContent=j.ok?(EN?'Thanks!':'Danke – du bist dabei!'):(EN?'Check the address':'Adresse prüfen');if(j.ok){$('nlfM').remove();setTimeout(function(){$('nlf').hidden=true;try{localStorage.setItem('pofNlZu','1')}catch(x){}},2500)}}catch(x){}};
  fetch('https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse?op=katalog').then(function(r){return r.json()}).then(function(d){var x=(d.items||[])[0];if(!x)return;$('shopk').querySelector('img').src=x.bild;$('shopkS').textContent=x.name+' · '+x.preis+' €'}).catch(function(){});
@@ -382,7 +385,7 @@ fetch('projects.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{P=d;order=P
  var EN=(navigator.language||'de').slice(0,2)!=='de';try{var l=localStorage.getItem('pofLang');if(l)EN=l==='en'}catch(e){}
  function sprache(){$('shopkT').textContent=EN?'New in the shop':'Neu im Shop';$('nlfT').textContent=EN?'New prints by mail':'Neue Prints per Mail';var z=$('zbuy');if(z)z.textContent=EN?'Buy as print →':'Als Print kaufen →';
    var M={'Alle':'All','Digital':'Digital','Analog':'Analog','Architektur':'Architecture','Praktikum':'Internship','Kugel':'Sphere','Archiv':'Archive','Shop ↗':'Shop ↗'};document.querySelectorAll('#menu button,#menu a').forEach(function(b){if(!b.__de)b.__de=b.textContent.trim();var t=b.__de;b.textContent=EN&&M[t]?M[t]:t})}
- var lb=document.createElement('button');lb.type='button';lb.textContent='DE / EN';lb.style.cssText='background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0';var g=document.querySelector('#menu .grp');if(g){var li=document.createElement('li');li.appendChild(lb);g.appendChild(li)}
+ var lb=document.createElement('button');lb.type='button';lb.textContent='DE / EN';lb.style.cssText='background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0';var g=document.querySelector('#menu .ft');if(g){lb.style.color='#000';g.insertBefore(lb,document.getElementById('mix'))}
  lb.onclick=function(){EN=!EN;try{localStorage.setItem('pofLang',EN?'en':'de')}catch(e){}sprache()};sprache();
 })();
 </script>
