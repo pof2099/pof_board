@@ -103,6 +103,7 @@ body.guest #hToday,body.guest #hMain,body.guest .hgr.leer{display:none!important
 #aufPop .rw{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#aufPop .rw button{border:1px solid var(--line2);background:none;color:inherit;border-radius:99px;padding:9px 14px;font:inherit;font-size:14px;cursor:pointer}#aufPop .rw .d{background:var(--ink);color:var(--bg);border-color:transparent}
 #aufPop textarea{width:100%;box-sizing:border-box;margin-top:8px;border:1px solid var(--line2);background:transparent;color:inherit;border-radius:12px;padding:10px;font:inherit;font-size:14px}
 .it.neuIt{outline:2px solid #c5452b;outline-offset:3px;border-radius:6px}.it.neuIt::after{content:'neu';position:absolute;top:-10px;right:-6px;background:#c5452b;color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px}.ti .neuN{display:inline-block;margin-left:6px;background:#c5452b;color:#fff;font-size:10.5px;min-width:17px;text-align:center;padding:0 5px;border-radius:99px;line-height:17px}
+.fauf{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding:9px 2px}.fauf i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:5px;background:#888}.fauf i.ok{background:var(--ok,#2fbf71)}.fauf i.w{background:#e5a50a}.fauf i.q{background:#2f6fd0}.fauf i.n{background:#d2462f}.fauf .fat{font-size:14px;line-height:1.4}.fauf small{color:var(--mute)}
 .fdurch{display:block;width:100%;border:0;background:#c5452b;color:#fff;border-radius:14px;padding:14px 16px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;margin:6px 0 14px;text-align:left}.fdurch small{display:block;font-weight:400;opacity:.85;font-size:13px;margin-top:2px}
 .abz{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 14px}.abz span{border:1px solid var(--line2,#333);border-radius:99px;padding:3px 10px;font-size:12.5px;color:var(--mute,#888)}.abz span.ja{border-color:#c9a227;color:var(--ink);background:rgba(201,162,39,.12)}
 .hwicht{border:1px solid var(--line2,#333);border-radius:14px;padding:10px 14px;margin:0 0 14px;font-size:13.5px;line-height:1.6;cursor:pointer}.hwicht b{margin-right:6px}.hwicht .rot{color:#d2462f}
@@ -840,6 +841,7 @@ body.vase .vasev{display:block;grid-row:1/-1}
   <button id="fDurch" class="fdurch" hidden>▶ Offene Fragen durchklicken</button>
   <div class="fsec">Offen</div><div id="fOpen"></div>
   <div class="fsec">Beantwortet</div><div id="fDone"></div>
+  <div class="fsec">Deine Aufträge an Claude <small id="fAufN" style="font-weight:400;color:var(--mute)"></small></div><div id="fAuf"></div>
   <div class="fsec">Kann ich nicht – und warum</div><div id="fCant"></div>
 </div></section>
 <section class="vasev" id="vasev" aria-label="Vasen-Studio">
@@ -2279,9 +2281,15 @@ window.pofThemaFragen=async function(th){const T=(window.POF_EINRICHTEN||[]).fin
   if(!it){const ys=(t.items||[]).filter(i=>i.kind==='frage').map(i=>(i.y||0)+(i.h||0));it={id:uid(),type:'note',kind:'frage',thema:T.id,wollte:T.titel,problem:T.kurz,brauche:'Kurz durchklicken – den Rest mache ich.',text:'[Einrichten] '+T.titel,bogen:T.bogen,x:3300,y:Math.max(0,...ys,0)+30,w:320,h:200,color:'#ffe6a8',at:Date.now()};
     t.items=(t.items||[]).concat([it]);t.updated=Date.now();await save('allgemein')}
   await window.pofFragenDurchklicken(it.id)};
+/* Eingang: jede Notiz/jedes Bild, das du aufs Board legst, mit Stand bei Claude (aus claude/register) – damit nichts verloren geht */
+let REG={};(async()=>{try{for(let i=0;i<40&&!db;i++)await new Promise(r=>setTimeout(r,500));db.doc('claude/register').onSnapshot(d=>{REG=(d.exists&&d.data().ids)||{};try{renderAuftraege()}catch(e){}})}catch(e){}})();
+function renderAuftraege(){const escA=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const box=$('fAuf');if(!box)return;const L=[];for(const [id,t] of tasks){if(t.archived)continue;for(const it of t.items||[]){if((it.by&&it.by!=='pof')||it.kind==='frage'||it.kind==='ergebnis')continue;if(!['note','text','image','todo'].includes(it.type))continue;if(it.type!=='image'&&!(it.text||'').trim())continue;L.push({id,t,it,st:String(REG[it.id]||'neu')})}}
+  L.sort((a,b)=>(b.it.at||0)-(a.it.at||0));const ST=s=>/^erledigt/.test(s)?['ok','erledigt']:/^(arbeit|geplant|teilweise)/.test(s)?['w','in Arbeit']:/^frage|beantwortet/.test(s)?['q','Rückfrage']:['n','neu – kommt beim nächsten Mal dran'];
+  const offen=L.filter(x=>!/^erledigt/.test(x.st)).length;$('fAufN').textContent='· '+offen+' offen · '+(L.length-offen)+' erledigt';
+  box.innerHTML=L.filter(x=>!/^erledigt/.test(x.st)).slice(0,80).map(x=>{const k=ST(x.st);return `<div class="fauf"><i class="${k[0]}"></i><div><div class="fat">${escA(x.it.type==='image'?'🖼 Bild':String(x.it.text||'').slice(0,160))}</div><small>#${x.t.num||''} ${escA(x.t.title||'')} · ${new Date(x.it.at||0).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})} · ${k[1]}${/^(teilweise|wartet)/.test(x.st)&&x.st.includes(':')?' – '+escA(x.st.split(':').slice(1).join(':')):''}</small></div></div>`}).join('')||'<div class="fempty">Noch nichts.</div>'}
 function renderFragen(){updBadge();if(!document.body.classList.contains('frag'))return;
   if(document.activeElement&&$('fragv').contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA')return;
-  const all=allFragen(),op=all.filter(f=>!(f.it.answer||'').trim()),dn=all.filter(f=>(f.it.answer||'').trim());$('fDurch').hidden=!op.length;$('fDurch').innerHTML='▶ '+op.length+' offene Frage'+(op.length>1?'n':'')+' durchklicken<small>Eine nach der anderen – Antwort antippen, fertig.</small>';
+  try{renderAuftraege()}catch(e){}const all=allFragen(),op=all.filter(f=>!(f.it.answer||'').trim()),dn=all.filter(f=>(f.it.answer||'').trim());$('fDurch').hidden=!op.length;$('fDurch').innerHTML='▶ '+op.length+' offene Frage'+(op.length>1?'n':'')+' durchklicken<small>Eine nach der anderen – Antwort antippen, fertig.</small>';
   $('fOpen').replaceChildren(...(op.length?op.map(fragCard):[Object.assign(document.createElement('div'),{className:'fempty',textContent:'Keine offenen Fragen. 🎉'})]));
   $('fDone').replaceChildren(...(dn.length?dn.map(fragCard):[Object.assign(document.createElement('div'),{className:'fempty',textContent:'Noch nichts beantwortet.'})]))}
 $('fMsgB').onclick=async()=>{const v=$('fMsg').value.trim();if(!v)return;
