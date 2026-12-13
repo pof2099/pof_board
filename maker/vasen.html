@@ -290,6 +290,15 @@ function dcFarben(){if(!mesh)return;const g=mesh.geometry,on=$('dcZeig')&&$('dcZ
     if(ang>42){const c=ang>50?[0.95,0.12,0.08]:[1,0.65,0.05];for(const q of[a,b]){col[q]=c[0];col[q+1]=c[1];col[q+2]=c[2]}}}
   g.setAttribute('color',new THREE.BufferAttribute(col,3));mat.vertexColors=true;mat.color.setHex(0xffffff);mat.needsUpdate=true}
 function druckbarMachen(){if(!DC_ORIG)DC_ORIG=JSON.stringify(P);DC_LOCK=true;
+  /* Knoten zuerst: Stufen (Sägezahn) springen in der Spiralvase ins Leere -> sanfte Wellen; Wellen/Beulen nicht steiler als ~40° */
+  if(P.nodes&&P.nodes.length){const H=P.h;P.nodes=P.nodes.map(nd=>{if(nd.off)return nd;const p={...nd.p};
+      if(nd.t==='stufen'){const n=Math.min(17,Math.max(2,Math.round(p.n/2)));return {...nd,t:'welle',p:{n,a:+Math.min(Math.abs(p.a),0.8*H/(2*Math.PI*n)).toFixed(1)}}}
+      if(nd.t==='welle'){const n=p.n;p.a=Math.sign(p.a||1)*+Math.min(Math.abs(p.a),0.8*H/(2*Math.PI*n)).toFixed(1);return {...nd,p}}
+      if(nd.t==='rillen'){p.a=Math.min(p.a,0.4);return {...nd,p}}
+      if(nd.t==='zufall'){p.a=Math.min(p.a,2);return {...nd,p}}
+      return nd});
+    {const W=P.nodes.filter(nd=>!nd.off&&nd.t==='welle'),S=W.reduce((t,nd)=>t+Math.abs(nd.p.a)*2*Math.PI*nd.p.n/H,0);if(S>0.8)W.forEach(nd=>{nd.p={...nd.p,a:+(nd.p.a*0.8/S).toFixed(1)}})}
+    try{window.__knApi&&window.__knApi.redraw&&window.__knApi.redraw()}catch(e){}rebuild()}
   for(let n=0;n<40;n++){const c=druckCheck();if(c.st==='o'||(c.st==='g'&&n>12&&!c.I.some(x=>/Stachel|Spitzen|Sägezähne/.test(x[1]))))break;
     const hatSpitz=c.I.some(x=>/Spitzen|Sägezähne/.test(x[1]));
     if(P.dreh>10)P.dreh=Math.round(P.dreh*0.75/5)*5;
@@ -309,7 +318,7 @@ window.pofDruckCheck=druckCheck;window.pofDruckbar=druckbarMachen;
 
 buildParams();info();optik();nutz();$('gravT').value=P.gravur||'';resize();rebuild();
 if(!P.nodes)P.nodes=[];
-mountKnoten(knotenDock(stage,$('knGrp'),'Knoten'),{defs:FORM_NODES,title:'Knoten (wie Grasshopper)',src:'Form',out:'Vase',nodes:()=>P.nodes,set:n=>{P.nodes=n},onChange:()=>{clearTimeout(window.__kn);window.__kn=setTimeout(()=>{rebuild()},25)},
+window.__knApi=mountKnoten(knotenDock(stage,$('knGrp'),'Knoten'),{defs:FORM_NODES,title:'Knoten (wie Grasshopper)',src:'Form',out:'Vase',nodes:()=>P.nodes,set:n=>{P.nodes=n},onChange:()=>{clearTimeout(window.__kn);window.__kn=setTimeout(()=>{rebuild()},25)},
   empty:'Noch keine Bausteine. Tippe auf + und häng z. B. „Verdrehen“ und „Ecken“ an. Oder 🎲 für etwas Verrücktes.'});
 let vMax=60;{const _r=rebuild;rebuild=function(){_r.apply(this,arguments);try{let m=0;const a=mesh.geometry.attributes.position.array;for(let i=0;i<a.length;i+=9)m=Math.max(m,Math.hypot(a[i],a[i+1]));const sig=Math.round(m/15)+'_'+Math.round(P.h/15);if(sig!==window.__ksig){window.__ksig=sig;vMax=m;kx&&kx.refresh()}else vMax=m}catch(e){}}}
 const kx=mountKontext(THREE,{scene,cam,ctl,stage,hide:[ground],light:key,mode:'stand',key:'vase',istLampe:()=>!!P.lampe,size:()=>({w:2*vMax,d:2*vMax,h:P.h})});

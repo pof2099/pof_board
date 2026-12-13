@@ -31,6 +31,10 @@
     const d=st.druck||{};return{ok:true,t:`X2D bereit · ${({IDLE:'wartet',FINISH:'fertig',RUNNING:'druckt '+(d.mc_percent||0)+' %',PREPARE:'bereitet vor',PAUSE:'pausiert',FAILED:'letzter Druck abgebrochen'})[d.gcode_state]||d.gcode_state||'verbunden'}`}}
 
   async function drucken(o){
+    const dcEl=document.getElementById('dc'),rot=dcEl&&/So nicht druckbar/.test(dcEl.innerText);
+    if(rot){const mm=modal(`<h3>🖨 So nicht druckbar</h3><p>${dcEl.innerText.split('\n').slice(1,3).join('<br>')}</p><div class="pdr-n" style="color:#f3b544">Im Spiralvasen-Modus würde das Wirrwarr geben. Mit „Druckbar machen“ bleibt die Idee, aber Überhänge und Sprünge werden so flach, dass es hält.</div><div class="pdr-r"><button data-x>Abbrechen</button><button data-trotz>Trotzdem drucken</button><button class="p" data-fix>Druckbar machen</button></div>`);
+      const go=await new Promise(res=>{mm.querySelector('[data-x]').onclick=()=>res(0);mm.querySelector('[data-trotz]').onclick=()=>res(1);mm.querySelector('[data-fix]').onclick=()=>res(2)});mm.remove();
+      if(!go)return;if(go===2){const b=document.getElementById('dcFix');b&&b.click();await new Promise(r=>setTimeout(r,1500))}}
     if(!TOP.pofFn){modal(`<h3>🖨 Drucken</h3><p>Öffne den Maker Space in deiner pof App, dann geht „Drucken“ von überall – auch vom iPhone.</p><div class="pdr-r"><button data-x>OK</button></div>`).querySelector('[data-x]').onclick=e=>e.target.closest('.pdr-m').remove();return}
     const st=await doc('drucker/status'),s=statusText(st);
     let slot=1;try{slot=+localStorage.getItem('pofDruckFach')||1}catch(e){}
