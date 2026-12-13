@@ -1,0 +1,447 @@
+{
+ "stand": "2026-12-13T14:21",
+ "annahme": 25,
+ "tage": [
+  {
+   "tag": "2026-12-11",
+   "aenderungen": 15,
+   "zeilen": 3952,
+   "mitClaudeStd": 2.9,
+   "frueherStd": 158,
+   "bild": "tage/2026-12-11.jpg",
+   "handy": "tage/2026-12-11-handy.jpg",
+   "liste": [
+    {
+     "t": "21:25",
+     "msg": "pof Board als eigene App (Supabase-Speicher, Login, Handy-Ansicht)"
+    },
+    {
+     "t": "21:32",
+     "msg": "Handy: Zwei-Finger-Zoom, kompakter Kopf, kein Seiten-Zoom"
+    },
+    {
+     "t": "21:54",
+     "msg": "Autor auf jeder Notiz, vom Server gestempelt; Gast-Zugang"
+    },
+    {
+     "t": "22:08",
+     "msg": "Reiter Rhino (Versionen, Sperren) und Letzter Stand"
+    },
+    {
+     "t": "22:10",
+     "msg": "pofSync-Skript und Anleitung"
+    },
+    {
+     "t": "22:20",
+     "msg": "Rhino: große Dateien in Teilen hoch- und herunterladen"
+    },
+    {
+     "t": "22:39",
+     "msg": "Bibliothek (PDF, Fotos, Video, Blättern), Handy-Leiste unten, Liste zuerst"
+    },
+    {
+     "t": "22:49",
+     "msg": "Konten nur mit Einladung: Leute, Teilen von Aufgaben und Rhino-Dateien, Abmelden"
+    },
+    {
+     "t": "23:09",
+     "msg": "Apple+Buch-Design, handgeschriebenes pof-Logo, Chat-Ansicht für Nachrichten an Claude"
+    },
+    {
+     "t": "23:18",
+     "msg": "#3 Fehler behoben: keine Textauswahl beim Bewegen, Notiz-Text bleibt beim Bearbeiten"
+    },
+    {
+     "t": "23:22",
+     "msg": "Website online unter /web (optimierte Bilder), App-Link aktualisiert"
+    },
+    {
+     "t": "23:32",
+     "msg": "Vasen-Shop (gerenderte Produktbilder, Warenkorb) online, Website- und App-Link"
+    },
+    {
+     "t": "23:46",
+     "msg": "Shop: Prints als Hauptfeature (Fotografien als Fine-Art-Prints), Vasen als zweite Kategorie"
+    },
+    {
+     "t": "23:57",
+     "msg": "App-Icon = handwritten pof, Shop: zufälliger Featured-Print, flüssigere Bedienung, Server-Größenlimit"
+    }
+   ]
+  },
+  {
+   "tag": "2026-12-12",
+   "aenderungen": 72,
+   "zeilen": 8462,
+   "mitClaudeStd": 14.2,
+   "frueherStd": 338,
+   "bild": "tage/2026-12-12.jpg",
+   "handy": "tage/2026-12-12-handy.jpg",
+   "liste": [
+    {
+     "t": "00:06",
+     "msg": "Website: endloses Board – Projekte in alle Richtungen ziehbar, wiederholen sich mit Abstand"
+    },
+    {
+     "t": "00:14",
+     "msg": "Website im Stil von IKON: schwarz, Bilder ohne Unterschrift, Zoom (Mausrad/zwei Finger), Vollbild-Menü"
+    },
+    {
+     "t": "00:17",
+     "msg": "App öffnet Website und Shop immer in der neuesten Version (Cache umgehen)"
+    },
+    {
+     "t": "00:19",
+     "msg": "Website: eine schlichte Schrift, deutlich weniger Text"
+    },
+    {
+     "t": "00:24",
+     "msg": "Website als Kugel: Projekt in der Mitte, Einrasten mit Vibration, ein Strich als Menü, keine weißen Ränder"
+    },
+    {
+     "t": "00:26",
+     "msg": "App: endloses Rad unten statt Leiste, Website/Shop öffnen in der App mit Zurück"
+    },
+    {
+     "t": "00:31",
+     "msg": "Architektur: ausgeschnittene Modelle als Titelbild auf der Website"
+    },
+    {
+     "t": "00:42",
+     "msg": "Website: weicheres Einrasten, fließende Mitte, Haptik direkt im Touch, Cut-outs repariert"
+    },
+    {
+     "t": "01:00",
+     "msg": "App neu gestaltet: ein Design-System mit Website (Geist, schwarz), Startseite mit Icon-Raster, Icon-Leiste am Rechner, Kopfzeile mit Zurück am Handy; Shop angeglichen"
+    },
+    {
+     "t": "02:14",
+     "msg": "iPhone-App-Hülle (Xcode/XcodeGen) mit echter Taptic-Haptik, Bau-Skript, Kompilier-Test in GitHub Actions; App ruft Haptik bei Navigation"
+    },
+    {
+     "t": "10:27",
+     "msg": "Website: HENN-Praktikum (Grand Life Science Center, Chongqing) in die neue Version eingebaut"
+    },
+    {
+     "t": "10:46",
+     "msg": "Handschrift-pof-Logo überall: Rail, Startseite, Login, Chat, Website + App-Icons"
+    },
+    {
+     "t": "11:09",
+     "msg": "Rhino-live: Live-Ansicht + Steuerung (drehen/zoomen/Ansichten/Befehl) im Rhino-Tab"
+    },
+    {
+     "t": "11:41",
+     "msg": "Rhino-live: Watch-Ping (Mac-Helfer rendert nur beim Zuschauen) + Dauer-Helfer aktiv"
+    },
+    {
+     "t": "11:52",
+     "msg": "Rhino-live: Finger/Maus-Steuerung auf dem Bild (ziehen=drehen, zwei Finger/Rad=zoomen)"
+    },
+    {
+     "t": "11:59",
+     "msg": "Maker Space v1 (#8): parametrische Add-ons, 3D-Vorschau, STL + Bohrplan-PDF; in App verlinkt"
+    },
+    {
+     "t": "12:37",
+     "msg": "#7 nur als Chat (nicht in Aufgabenliste), Datum-Sortierung, Fragen-Antworten sichtbar, Anfragen-Liste in Übersicht, Kann-ich-nicht-Liste"
+    },
+    {
+     "t": "12:40",
+     "msg": "Logos: 8 Handschrift-pofs aus Zeichnungen + Foto-Logo, zufällig in App/Website/Shop; neue Icon-Dateinamen"
+    },
+    {
+     "t": "12:42",
+     "msg": "Neu: Studium (Master-Übersicht mit Filter, Stipendien) und Karte (s/w Linienkarte, Entwürfe verorten)"
+    },
+    {
+     "t": "12:43",
+     "msg": "Maker Space v2: helle Arctic-Vorschau mit Schatten, Filamentfarben, Referenzbild an Claude"
+    },
+    {
+     "t": "13:42",
+     "msg": "Chat: Spracheingabe (Mikrofon-Knopf, Diktat ins Textfeld)"
+    },
+    {
+     "t": "13:44",
+     "msg": "Neuer Reiter Roboter: Verbindungsstatus (Bridge), Druckwerte, Checkliste, Störungshilfe"
+    },
+    {
+     "t": "14:01",
+     "msg": "iPhone: Live Activity (Sperrbildschirm/Dynamic Island) zeigt, was Claude gerade tut"
+    },
+    {
+     "t": "14:29",
+     "msg": "Maker Space als Hub (Pinnwand, Vasen, Feuerzeug-Hüllen, nächstes Projekt); Feuerzeug-Hüllen-Generator; Versionen für alle Bereiche (Startseite, Kopfzeile, Übersicht)"
+    },
+    {
+     "t": "14:30",
+     "msg": "Einführung für fremde Claudes (fuer-claude.md), Link in der App; Version Leute v2"
+    },
+    {
+     "t": "14:37",
+     "msg": "Claude-Verbindung: roter Hinweis beim Start, Starter-Satz, claude/ping, Schritt 0 in fuer-claude.md; Leute v3"
+    },
+    {
+     "t": "14:50",
+     "msg": "Strg/Cmd+C/X/V auf dem Board, Zurück aus Vasen in den Maker Space, Dauer-Aufgaben (Übersicht), Bilder ohne Zuschnitt in Website/Shop; Versionen"
+    },
+    {
+     "t": "14:54",
+     "msg": "Bildschirm: Mac-Desktop live aufs Handy (Reiter + Mac-Helfer), Version"
+    },
+    {
+     "t": "15:11",
+     "msg": "Modellbau: neuer Bereich mit Slidern (Maßstab, Ausschnitt, Pappe, Laser), Auftrag an Claude; Rhino-Regeln in fuer-claude.md"
+    },
+    {
+     "t": "15:28",
+     "msg": "Newsletter, Wettbewerbe, Karte-Projekte, Wer-darf-was, Bild-Spiegel, Dauer-Aufgaben, Bilder ohne Zuschnitt"
+    },
+    {
+     "t": "15:29",
+     "msg": "fuer-claude: Neues prüfen, Bilder, Modellqualität, Newsletter"
+    },
+    {
+     "t": "15:42",
+     "msg": "Boards aufräumen: Skript und Regel"
+    },
+    {
+     "t": "15:50",
+     "msg": "Register: auch Antworten auf Fragen prüfen"
+    },
+    {
+     "t": "16:34",
+     "msg": "Roboter v2: 3D-Ansicht live/Simulation, STL-Slicer, Bridge liest Düsenposition"
+    },
+    {
+     "t": "16:42",
+     "msg": "Logos: neu ausgeschnitten mit Rand (p war abgeschnitten, sah aus wie Dof)"
+    },
+    {
+     "t": "16:43",
+     "msg": "Regel: nicht knapp ausschneiden"
+    },
+    {
+     "t": "16:50",
+     "msg": "Website: Bild-Zoom, Titelseiten für Architektur-Projekte; Status-Regel"
+    },
+    {
+     "t": "16:58",
+     "msg": "Status: automatisch aktiv, Anzeige läuft von selbst ab"
+    },
+    {
+     "t": "17:06",
+     "msg": "Runder: Buchsuche im Text, Fristen auf Startseite, Karte→Website, Modellbau-Ergebnis"
+    },
+    {
+     "t": "17:10",
+     "msg": "Chat: Sprachnachricht per iPhone-Diktat (nativ), Hinweise auf Mac"
+    },
+    {
+     "t": "17:11",
+     "msg": "iPhone: feste Geräte-Kennung"
+    },
+    {
+     "t": "17:35",
+     "msg": "Maker Space ruhiger, Pinnwand v3, Vasen v3, Vorschläge, klare Logos/Icons, freie Bücher in Bibliothek"
+    },
+    {
+     "t": "17:54",
+     "msg": "Buch-Notizen, Profil, Versionen 1.x hinter (i), Bibliothek erneut öffnen repariert"
+    },
+    {
+     "t": "18:07",
+     "msg": "Bibliothek schnell + feste Plätze + Leseposition, Auto-Update, Vorschläge kürzer"
+    },
+    {
+     "t": "18:21",
+     "msg": "Startseite Heute+Gruppen, Intro, Fragen im Chat, Weiterlesen, Modell aus Karte, Kalender, Druckzeit, Meine Drucke, Wand-Ansicht"
+    },
+    {
+     "t": "19:10",
+     "msg": "Maker: Stapel-Studio, Klemmen, Vasen-Stacheln, bunter Einstieg"
+    },
+    {
+     "t": "19:18",
+     "msg": "Zurück-System mit Ebenen + Wischgeste, Maker Handy-Layout, ein Logo am Mac"
+    },
+    {
+     "t": "19:32",
+     "msg": "Tag/Nacht, Board-Hintergrund, Chat-Reihenfolge, Roboter UR5 + Vasen, Stapel ziehen, Klemmen in Pinnwand, Vorschaubilder"
+    },
+    {
+     "t": "19:47",
+     "msg": "Intro, verschiebbarer Zurück-Knopf, Diktat Mac, Stapel 1.2, Vasen-Baukasten, Tastenkürzel, Newsletter mit Bildern"
+    },
+    {
+     "t": "19:47",
+     "msg": "Regeln Newsletter"
+    },
+    {
+     "t": "20:13",
+     "msg": "Maker Space: Knoten wie Grasshopper, Umgebungen, Feuerzeug echte Maße, SKÅDIS, Silo, Lampen, Outline Pinnwand"
+    },
+    {
+     "t": "20:24",
+     "msg": "Rhino live: Puls, Autostart, klare Anzeige; Status-Fix"
+    },
+    {
+     "t": "20:59",
+     "msg": "Chat: Nach-unten-Knopf, kein Mikro auf Handy; Claude-Ordner-Pfade nach Umsortierung"
+    },
+    {
+     "t": "21:01",
+     "msg": "Neue Kategorie Mails (Gmail-Zusammenfassung + Entwürfe)"
+    },
+    {
+     "t": "21:08",
+     "msg": "Neue To-do-Liste (Mac, du, Fragen)"
+    },
+    {
+     "t": "21:12",
+     "msg": "Wettbewerbe mit Empfehlungen; Regeln für To-do und Go"
+    },
+    {
+     "t": "21:17",
+     "msg": "Bild-Spiegel über die Mac-App (native)"
+    },
+    {
+     "t": "21:20",
+     "msg": "Bild-Spiegel: Fehler pro Bild abfangen"
+    },
+    {
+     "t": "21:21",
+     "msg": "Handy: weicher Übergang oben beim Scrollen"
+    },
+    {
+     "t": "21:26",
+     "msg": "Bild-Spiegel ohne Pause in der Mac-App"
+    },
+    {
+     "t": "21:31",
+     "msg": "Bild-Spiegel: Mac-App lädt die Bilder selbst"
+    },
+    {
+     "t": "21:36",
+     "msg": "Daueraufgaben, saubere Bildkanten im Shop, ein Logo am Mac"
+    },
+    {
+     "t": "21:37",
+     "msg": "Shop-Version 1.7"
+    },
+    {
+     "t": "21:47",
+     "msg": "Board leichter am Handy (Vorschaubilder), Vasen aus Shop, Seitenwechsel-Fehler, eine Daueraufgaben-Liste"
+    },
+    {
+     "t": "21:55",
+     "msg": "Teilen-Links im Maker Space, Bereiche pro Person + Vorschau als Gast"
+    },
+    {
+     "t": "21:56",
+     "msg": "Kontaktbogen: Website-Jahre zum Nachfragen"
+    },
+    {
+     "t": "22:10",
+     "msg": "Vorschläge umgesetzt: Board-Liste am Handy, Suche, Fragen mit Bild, Website-Kacheln, Roboter ruhig, Selbsttest-Bericht"
+    },
+    {
+     "t": "22:28",
+     "msg": "Vorschläge: Antwort-Knöpfe, To-do aus Chat, Heute-Karte, Wettbewerb vorbereiten, Maker-Postfach, Buch-PDF"
+    },
+    {
+     "t": "22:51",
+     "msg": "pof-Kugel, Roboter 2.0, Modellbau-Vorschau, Portfolio-PDF, Zitate, Neu seit gestern, Rückwärtsplan, Jahre"
+    },
+    {
+     "t": "23:06",
+     "msg": "#7 zurück, Kugel als Logo + Befehle + Diktat, Nutzung, Suche Glas, Ton-Physik, Video, Kleben, Portfolio-Sets, Wochenrückblick"
+    },
+    {
+     "t": "23:39",
+     "msg": "Maker Space neu (Zuletzt, Werkzeuge, Regal), Desk Organizer, Vollbild überall, Darstellung Arctic/Technisch/SW, Shop 5er-Roulette bis 110 cm, Roboter-Tisch/Brett/Video/Teilen, mehr Vorschläge"
+    },
+    {
+     "t": "23:55",
+     "msg": "Regal neu: hell, freigestellte Objekte, Holzbretter"
+    }
+   ]
+  },
+  {
+   "tag": "2026-12-13",
+   "aenderungen": 17,
+   "zeilen": 2454,
+   "mitClaudeStd": 5.2,
+   "frueherStd": 98,
+   "bild": "tage/2026-12-13.jpg",
+   "handy": "tage/2026-12-13-handy.jpg",
+   "liste": [
+    {
+     "t": "00:14",
+     "msg": "Finanzen, Post-Planer, Bewerbungs-Tracker, Website-Logo-Menü, Notch-Fix, Regal-Etiketten/Material/Größe/Bild, Monats-Drop + AR, Druck-Tagebuch + GH-Export, Laserzeit, Fotos je Schicht, Desk aus Foto, Offline-Kugel"
+    },
+    {
+     "t": "00:35",
+     "msg": "Handgezeichneter Stil, Etsy-Angebot aus dem Regal, Aufträge & Filament-Lager, Lampenschirm, Fotos für Etsy, Was lohnt sich, Portfolio-Check, Etsy-Links; Regal-Tippen am Handy repariert"
+    },
+    {
+     "t": "07:15",
+     "msg": "Feste Abstandsstufen (Aufgaben 1.25), Cache v71"
+    },
+    {
+     "t": "10:28",
+     "msg": "Zurück-System neu (Wischen, System-Zurück, kein schwarzer Bildschirm), Notch-Abstand, Lampen-Umgebung + Fassungs-Ring, Roboter-Vollbild-Steuerung, Newsletter-Fächer, Wochenplan, Fristen-Ampel, Cache v72"
+    },
+    {
+     "t": "10:48",
+     "msg": "Beta-Tester: Bereiche beim Einladen, automatische Freischaltung, Zugang auf einen Blick, Gast-Willkommen, lokales Speichern im Maker Space, Beta-Feedback; Cache v73"
+    },
+    {
+     "t": "11:09",
+     "msg": "Neue Zettel suchen sich freien Platz statt zu stapeln; Beta-Feedback-Knopf in Leute; Cache v74"
+    },
+    {
+     "t": "11:24",
+     "msg": "Kugel für Beta-Tester (an Beta-Feedback), Maker-Space-Einführung, Cache v75"
+    },
+    {
+     "t": "12:03",
+     "msg": "Gravur im Vasenboden, Reel + Als Auftrag in allen Maker-Werkzeugen, Beleg-Foto + Etsy-Gebühren-Abgleich, 3 Etsy-Bilder je Print, Portfolio-PDF aus Bewerbung, Reise-Archiv auf der Karte, Schnittliste je Bogen; Cache v76"
+    },
+    {
+     "t": "12:10",
+     "msg": "Vorschläge lassen sich wieder annehmen (doppelte Nummern, Status offen); Regel für neue Vorschläge"
+    },
+    {
+     "t": "12:34",
+     "msg": "Avenir + Fineliner-Rahmen, Hell/Dunkel überall, Kugel-Kontrast, Größe, Regal in 3D, Werkzeug-Raster, Filament-Auswahl, Shop-Bilder, Leute für 100+, Beta-Feedback privat; Cache v78"
+    },
+    {
+     "t": "12:57",
+     "msg": "Roboter Brett/Extruder/Wulst, Feedback-Bereich, Newsletter Themen/Welt/Neueste, Karte-Intro, Profil Zahlen+eindeutige Namen, Maker-Tour mit Stellen, Zettel einrasten, Zitat, Neu-seit, Packzettel, Lichtfarbe/Schatten, 30 Vorschläge mit Bildern; Cache v79"
+    },
+    {
+     "t": "13:14",
+     "msg": "Rahmen ohne Kreuze, Werkzeug-Kacheln, Shop Eigenes Objekt, Gast-Claude Anleitung + Profil, 20 Vorschläge mit Bildern; Cache v80"
+    },
+    {
+     "t": "13:37",
+     "msg": "Shop: Vasen-Seite + Stripe-Kasse (Funktion kasse), Feedback Spam-Ordner + Zusammenfassung, Admin-Rolle, Überall posten, Gründung, Abgabe-Check, Abzeichen, Neu-Punkte, 30 Vorschläge mit Bildern; Cache v81"
+    },
+    {
+     "t": "13:49",
+     "msg": "Shop: Impressum, Widerruf, Datenschutz, AGB; Schrift lokal statt Google; Cache v82"
+    },
+    {
+     "t": "13:47",
+     "msg": "Aufgaben an andere: To-do-Liste pro Person, Pop-up, An mein Claude geben, Erledigt/Ergebnis/Frage, Erinnern; Anleitung für Gast-Claude; Cache v81"
+    },
+    {
+     "t": "14:16",
+     "msg": "v83: App-Installation über jeden Link, Shop ↔ Maker Space, Post-Planer mit Claude-Posts und App-Vorschau, sichere Besitzer-Anmeldung, QR-Einladung, Kassen-Ampel, Umsatz-Kachel, Kontrast"
+    }
+   ]
+  }
+ ]
+}

@@ -90,10 +90,19 @@ input,select{width:100%;background:transparent;color:var(--ink);border:1px solid
 </div>
 
 <div class="view" id="v-start">
+  <button id="grGo" style="width:100%;border:0;border-radius:14px;padding:14px 16px;margin:0 0 12px;background:#c5452b;color:#fff;font:inherit;font-weight:600;font-size:15px;cursor:pointer;text-align:left">Gründung in 2 Minuten – nur ankreuzen <span style="font-weight:400;opacity:.85;display:block;font-size:13px;margin-top:2px">Claude füllt danach Gewerbeanmeldung, Steuer-Fragebogen und Impressum für dich vor</span></button>
+  <div class="card" id="grErg" hidden></div>
   <div class="card chk" id="chk"></div>
   <p class="hint">Reihenfolge so, wie es am wenigsten Ärger macht. Abhaken speichert sich.</p>
 </div>
 
+<div id="grM" hidden style="position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px"><div style="background:var(--card,#141414);color:var(--ink);border-radius:18px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:18px 18px 16px;border:1px solid var(--line2)">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b id="grT" style="font-size:17px"></b><button id="grX" style="border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer" aria-label="Schließen">×</button></div>
+  <div class="gb" style="margin:10px 0 14px"><i id="grP" style="width:0%"></i></div>
+  <div id="grQ"></div>
+  <div style="display:flex;gap:8px;margin-top:14px"><button id="grZ" style="flex:1;border:1px solid var(--line2);background:none;color:var(--ink);border-radius:99px;padding:10px;font:inherit;cursor:pointer">Zurück</button><button id="grW" style="flex:2;border:0;background:#c5452b;color:#fff;border-radius:99px;padding:10px;font:inherit;font-weight:600;cursor:pointer">Weiter</button></div>
+</div></div>
+<style>#grM[hidden]{display:none!important}#grQ .o{display:block;width:100%;text-align:left;border:1px solid var(--line2);background:none;color:var(--ink);border-radius:12px;padding:11px 13px;margin:0 0 7px;font:inherit;cursor:pointer}#grQ .o.on{border-color:#c5452b;background:rgba(197,69,43,.12)}#grQ .o small{display:block;color:var(--mute);margin-top:2px}#grQ input{width:100%;box-sizing:border-box;border:1px solid var(--line2);background:transparent;color:inherit;border-radius:12px;padding:11px 13px;font:inherit}#grErg pre{white-space:pre-wrap;font:inherit;font-size:13.5px;background:var(--card2,#1b1b1b);border-radius:10px;padding:10px 12px;margin:6px 0 10px}#grErg h3{margin:12px 0 4px;font-size:15px}#grErg .q{font-size:12.5px;color:var(--mute)}</style>
 <div class="view" id="v-wissen">
   <div class="card" id="wissen"></div>
 </div>
@@ -194,11 +203,45 @@ $('cSave').onclick=function(){var n=prompt('Name des Produkts:','');if(!n)return
 function produkte(){$('prod').innerHTML=D.prod.length?'<tr><th>Produkt</th><th class="n">Preis</th><th class="n">Bleibt</th><th class="n">Marge</th><th></th></tr>'+D.prod.map(function(p,i){return '<tr><td>'+esc(p.n)+'</td><td class="n">'+eur(p.p)+'</td><td class="n '+(p.gew>=0?'p':'m')+'">'+eur(p.gew)+'</td><td class="n">'+Math.round(p.mar)+' %</td><td><button class="x" data-pd="'+i+'">×</button></td></tr>'}).join(''):'<tr><td class="empty">Rechne oben ein Produkt durch und tippe „Als Produkt merken“.</td></tr>'}
 $('prod').onclick=function(e){var b=e.target.closest('[data-pd]');if(!b)return;D.prod.splice(+b.dataset.pd,1);speichern();produkte()};
 // --- Checkliste
-function checkliste(){var j=jahr(),S=summen(j),mon=Math.max(1,new Date().getMonth()+1),pk=S.g/mon/2,pr=Math.min(100,Math.round(pk/565*100)),fertig=CHK.filter(function(c){return D.chk[c[0]]}).length;
+function checkliste(){try{gErg()}catch(e){}var j=jahr(),S=summen(j),mon=Math.max(1,new Date().getMonth()+1),pk=S.g/mon/2,pr=Math.min(100,Math.round(pk/565*100)),fertig=CHK.filter(function(c){return D.chk[c[0]]}).length;
   var kopf='<div class="gk"><div><b>'+fertig+' von '+CHK.length+' Schritten</b><div class="gb"><i style="width:'+Math.round(fertig/CHK.length*100)+'%"></i></div></div><div><b>Gewinn pro Kopf: '+eur0(pk)+' / Monat</b><div class="gb"><i style="width:'+pr+'%;background:'+(pr>=90?'#d2462f':pr>=70?'#f3b544':'#3fd68a')+'"></i></div><small>Grenze Familienversicherung 565 €/Monat (Gewinn, nicht Umsatz) – bei Rot die Kasse anrufen.</small></div></div>';
   kopf+='<div class="gk" id="kasseAmp" style="margin-top:8px"><div><b>Shop-Kasse: <span id="kasseSt">wird geprüft …</span></b><small id="kasseTx">Grün, sobald die Stripe-Schlüssel in Supabase eingetragen sind.</small></div></div>';
   setTimeout(function(){fetch('https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse?op=status').then(function(r){return r.json()}).then(function(j){var e=$('kasseSt');if(!e)return;e.innerHTML=j.bereit?'<span style="color:#1f8f57">● bereit – Kunden können zahlen</span>':'<span style="color:#d2462f">● noch nicht eingerichtet</span>';if(!j.bereit)$('kasseTx').textContent='Fehlt: Stripe-Konto, dann STRIPE_SECRET_KEY und STRIPE_WEBHOOK_SECRET in Supabase → Edge Functions → Secrets eintragen (machst du selbst).'}).catch(function(){})},50);
   $('chk').innerHTML=kopf+CHK.map(function(c,i){var on=!!D.chk[c[0]];return '<label class="'+(on?'done':'')+'"><input type="checkbox" data-c="'+c[0]+'"'+(on?' checked':'')+'><span><b>'+(i+1)+'. '+esc(c[1])+'</b><small>'+esc(c[2])+'</small></span></label>'}).join('')}
+
+/* Gründungs-Assistent: Multiple Choice → fertige Texte für Gewerbeanmeldung, Steuer-Fragebogen, nächste Schritte */
+var GQ=[
+ {k:'wer',t:'Wer gründet?',o:[['allein','Nur ich','Einzelunternehmen – am einfachsten'],['gbr','Ich mit meinem Partner','GbR – ihr meldet beide an, Gewinn wird geteilt']]},
+ {k:'partner',t:'Wie heißt dein Partner (Vor- und Nachname)?',inp:'z. B. Max Mustermann',wenn:function(A){return A.wer==='gbr'}},
+ {k:'was',t:'Was verkauft ihr?',o:[['objekte','3D-gedruckte Objekte und Foto-Prints online','Vasen, Deko, Prints – Shop und Etsy'],['plus','Das plus Druck-Aufträge für andere','auch „Ich drucke dir dein Teil“']]},
+ {k:'neben',t:'Neben dem Studium oder Vollzeit?',o:[['neben','Nebenher (Nebenerwerb)','du bleibst Student'],['voll','Vollzeit','Haupterwerb']]},
+ {k:'ku',t:'Kleinunternehmerregelung (§ 19 UStG) nutzen?',o:[['ja','Ja – empfohlen','keine Umsatzsteuer auf Rechnungen, weniger Papierkram'],['nein','Nein','nur sinnvoll bei großen Einkäufen mit Vorsteuer']]},
+ {k:'ums',t:'Wie viel Umsatz erwartest du im ersten Jahr?',o:[['5','bis 5.000 €',''],['15','5.000 – 25.000 €',''],['30','mehr als 25.000 €','dann prüfen wir § 19 nochmal']]},
+ {k:'gew',t:'Und Gewinn pro Person im Monat?',o:[['u','unter 565 €','Familienversicherung bleibt'],['o','über 565 €','eigene Krankenversicherung nötig']]},
+ {k:'start',t:'Ab wann? Tipp nur Monat und Jahr ein.',inp:'z. B. 01.2027',start:1},
+ {k:'weg',t:'Wie willst du anmelden?',o:[['online','Online – ein Formular für Gewerbeamt und Finanzamt','über die Gründerplattform von KfW/BMWK'],['amt','Vor Ort beim Gewerbeamt Braunschweig','mit Personalausweis']]},
+ {k:'adr',t:'Betriebsadresse = deine Adresse aus dem Impressum?',o:[['ja','Ja: Steinbrecherstraße 23, 38106 Braunschweig',''],['nein','Nein, eine andere','sag es Claude im Chat']]}
+];
+var GA=D.gr||{},gi=0;
+function gListe(){return GQ.filter(function(q){return !q.wenn||q.wenn(GA)})}
+function gMal(){var L=gListe(),q=L[gi];$('grT').textContent='Frage '+(gi+1)+' von '+L.length;$('grP').style.width=Math.round(gi/L.length*100)+'%';
+ $('grQ').innerHTML='<p style="margin:0 0 10px;font-size:15.5px"><b>'+esc(q.t)+'</b></p>'+(q.o?q.o.map(function(o){return '<button class="o'+(GA[q.k]===o[0]?' on':'')+'" data-o="'+o[0]+'">'+esc(o[1])+(o[2]?'<small>'+esc(o[2])+'</small>':'')+'</button>'}).join(''):'<input id="grI" placeholder="'+esc(q.inp)+'" value="'+esc(GA[q.k]||'')+'">');
+ $('grZ').style.visibility=gi?'visible':'hidden';$('grW').textContent=gi===L.length-1?'Fertig – ausfüllen lassen':'Weiter';var i=$('grI');if(i)setTimeout(function(){i.focus()},30)}
+$('grQ').onclick=function(e){var b=e.target.closest('[data-o]');if(!b)return;GA[gListe()[gi].k]=b.dataset.o;gMal();setTimeout(function(){$('grW').click()},180)};
+$('grGo').onclick=function(){GA=Object.assign({},D.gr||{});gi=0;$('grM').hidden=false;gMal()};$('grX').onclick=function(){$('grM').hidden=true};
+$('grZ').onclick=function(){if(gi>0){gi--;gMal()}};
+$('grW').onclick=function(){var L=gListe(),q=L[gi],i=$('grI');if(i)GA[q.k]=i.value.trim();if(!GA[q.k]){$('grQ').querySelector('p').style.color='#d2462f';return}
+ if(gi<L.length-1){gi++;gMal();return}D.gr=GA;D.gr.at=Date.now();speichern();$('grM').hidden=true;gErg()};
+function gErg(){var A=D.gr;if(!A||!A.wer){$('grErg').hidden=true;return}var gbr=A.wer==='gbr',adr=A.adr==='ja'?'Steinbrecherstraße 23, 38106 Braunschweig':'(deine Betriebsadresse)';
+ var tat='Entwurf, Herstellung im 3D-Druck und Online-Handel mit Wohnaccessoires (Vasen, Deko-Objekte) sowie Verkauf von Fotodrucken'+(A.was==='plus'?'; 3D-Druck-Dienstleistungen nach Kundenvorgabe':'');
+ var h='<b style="font-size:16px">Deine Gründung – fertig vorbereitet</b><p class="q" style="margin:4px 0 0">Aus deinen Antworten vom '+new Date(A.at).toLocaleDateString('de-DE')+'. <a href="#" id="grNeu" style="color:inherit">Nochmal beantworten</a></p>';
+ h+='<h3>1 · Gewerbeanmeldung'+(A.weg==='online'?' (online)':' (Gewerbeamt Braunschweig)')+'</h3><pre>Rechtsform: '+(gbr?'GbR (beide Gesellschafter melden an)':'Einzelunternehmen')+'\nName: Peer Otto Friedrich'+(gbr?' und '+esc(A.partner||''):'')+'\nBetriebsstätte: '+adr+'\nAngemeldete Tätigkeit: '+tat+'\nBeginn: '+esc(A.start||'')+'\nNebenerwerb: '+(A.neben==='neben'?'ja':'nein')+'\nZahl Beschäftigte: 0</pre><span class="q">Kosten je nach Stadt meist ca. 15–65 €. Mitbringen bzw. hochladen: Personalausweis.</span>';
+ h+='<h3>2 · Fragebogen zur steuerlichen Erfassung (ELSTER)</h3><pre>Art: '+(gbr?'Gründung einer Personengesellschaft (GbR)':'Aufnahme einer gewerblichen Tätigkeit (Einzelunternehmen)')+'\nKleinunternehmer § 19 UStG: '+(A.ku==='ja'?'ja':'nein')+'\nVoraussichtlicher Umsatz im Gründungsjahr: '+({5:'bis 5.000 €',15:'ca. 15.000 €',30:'über 25.000 €'}[A.ums]||'')+'\nVoraussichtlicher Gewinn: '+(A.gew==='u'?'unter 6.780 € pro Person im Jahr':'über 6.780 € pro Person im Jahr')+'\nGewinnermittlung: Einnahmen-Überschuss-Rechnung</pre><span class="q">Muss innerhalb eines Monats nach Start elektronisch ans Finanzamt; danach kommt die Steuernummer.</span>';
+ h+='<h3>3 · Danach – Claude macht, du bestätigst</h3><pre>• Steuernummer ins Impressum → Claude trägt sie ein, sobald du sie hast\n• Verpackungsregister LUCID: kostenlos registrieren, dann ein duales System für Versandkartons buchen (Pflicht ab dem ersten Paket)\n• '+(A.gew==='u'?'Krankenkasse: Familienversicherung bleibt, solange Gewinn unter 565 €/Monat – Ampel oben behalten':'Krankenkasse anrufen: eigene Versicherung nötig')+'\n• Eigenes Geschäftskonto (kostenlos reicht)\n• Stripe-Konto mit Steuernummer und Konto verbinden\n'+(A.ku==='ja'?'• Auf jeder Rechnung: „Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.“ (Shop macht das schon)':'')+'</pre>';
+ if(A.ums==='30'&&A.ku==='ja')h+='<p style="color:#d2462f;font-size:13.5px">Achtung: Über 25.000 € Umsatz im Vorjahr gilt § 19 im Folgejahr nicht mehr – dann sprechen wir das neu durch.</p>';
+ h+='<p class="q" style="margin-top:10px">Quellen: Existenzgründungsportal des Bundeswirtschaftsministeriums (Unternehmensanmeldung), Verwaltungsportal des Bundes (Gründung eines Unternehmens, § 14 GewO, § 138 AO), Gründerplattform von KfW und BMWK, Stiftung Zentrale Stelle Verpackungsregister. Claude ist kein Steuerberater – bei Unsicherheit kostenlos beim Finanzamt oder der IHK Braunschweig nachfragen.</p>';
+ $('grErg').innerHTML=h;$('grErg').hidden=false;$('grNeu').onclick=function(e){e.preventDefault();$('grGo').click()}}
+setTimeout(gErg,400);
 $('chk').onchange=function(e){var c=e.target.dataset.c;if(!c)return;D.chk[c]=e.target.checked;speichern();checkliste()};
 // --- Wissen
 $('wissen').innerHTML='<p style="margin-top:0"><b>Kurz gesagt:</b> Wer regelmäßig selbst Gemachtes mit Gewinnabsicht verkauft, braucht ein Gewerbe. Als Kleinunternehmer zahlst du keine Umsatzsteuer auf deine Verkäufe, solange der Umsatz im Gründungsjahr unter 25.000 € bleibt (danach: Vorjahr ≤ 25.000 €, laufendes Jahr ≤ 100.000 €). Auf den <i>Gewinn</i> fällt Einkommensteuer an, aber erst wenn alle Einkünfte zusammen über dem Grundfreibetrag von 12.348 € (2026) liegen. Gewerbesteuer erst ab 24.500 € Gewinn.</p>'+

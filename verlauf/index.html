@@ -1,0 +1,48 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Verlauf</title>
+<style>
+:root{color-scheme:dark;--line:#222;--line2:#2f2f2f;--ink:#ededed;--mute:#8a8a8a;--card:#101010;--red:#c5452b}
+*{box-sizing:border-box}html,body{margin:0;background:#000;color:var(--ink);font:15px/1.45 "Geist",-apple-system,system-ui,sans-serif}
+.w{max-width:1040px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 80px}
+h1{font-size:30px;font-weight:600;margin:48px 0 4px;letter-spacing:-.02em}p.s{color:var(--mute);margin:0 0 18px;font-size:14px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 26px}.sum div{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}.sum b{display:block;font-size:26px;letter-spacing:-.02em}.sum small{color:var(--mute);font-size:12.5px}
+.sum .gross{grid-column:1/-1;border-color:var(--red)}.sum .gross b{font-size:20px;font-weight:600;line-height:1.3}
+.tl{position:relative;padding-left:26px}.tl:before{content:"";position:absolute;left:7px;top:6px;bottom:0;width:2px;background:var(--line2)}
+.tag{position:relative;margin:0 0 34px}.tag:before{content:"";position:absolute;left:-25px;top:5px;width:14px;height:14px;border-radius:50%;background:var(--red);border:3px solid #000}
+.tag h2{margin:0;font-size:19px}.tag .k{color:var(--mute);font-size:13px;margin:2px 0 10px}
+.bilder{display:grid;grid-template-columns:3fr 1fr;gap:8px;margin:0 0 10px}.bilder img{width:100%;border-radius:10px;border:1px solid var(--line2);display:block;cursor:zoom-in}
+.bar{height:8px;border-radius:99px;background:var(--line2);overflow:hidden;margin:6px 0 2px;display:flex}.bar i{display:block;height:100%;background:var(--red)}.bar em{display:block;height:100%;background:#555}
+ul{margin:6px 0 0;padding-left:18px;font-size:14px}li{margin:2px 0}li span{color:var(--mute);font-size:12px;margin-right:6px}
+details summary{cursor:pointer;color:var(--mute);font-size:13px;margin-top:6px}
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;z-index:9;padding:14px}.zoom.on{display:flex}.zoom img{max-width:100%;max-height:100%;border-radius:10px}
+.note{color:var(--mute);font-size:12.5px;margin-top:20px}
+@media(max-width:600px){.sum{grid-template-columns:1fr 1fr}.bilder{grid-template-columns:2fr 1fr}}
+</style><script src="../theme.js"></script></head><body><div class="w">
+<h1>Verlauf</h1>
+<p class="s">Wie pof Board Tag für Tag gewachsen ist: was dazukam, wie die App an dem Tag aussah – und wie lange das ohne Claude gedauert hätte.</p>
+<div class="sum" id="sum"></div>
+<div class="tl" id="tl"></div>
+<p class="note" id="note"></p>
+</div>
+<div class="zoom" id="zoom"><img alt=""></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var n=function(v){return Number(v).toLocaleString('de-DE')};
+fetch('verlauf.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(V){
+  var T=V.tage||[],mc=0,fr=0,z=0,a=0;T.forEach(function(t){mc+=t.mitClaudeStd;fr+=t.frueherStd;z+=t.zeilen;a+=t.aenderungen});
+  var wochen=Math.round(fr/40);
+  $('sum').innerHTML='<div class="gross"><b>In '+n(Math.round(mc))+' Stunden mit Claude das geschafft, wofür früher etwa '+n(fr)+' Arbeitsstunden nötig gewesen wären – rund '+wochen+' Wochen Vollzeit.</b></div>'+
+   '<div><b>'+T.length+'</b><small>Tage</small></div><div><b>'+n(a)+'</b><small>Änderungen</small></div><div><b>'+n(z)+'</b><small>Zeilen Code</small></div>';
+  var max=Math.max.apply(null,T.map(function(t){return t.frueherStd}))||1;
+  $('tl').innerHTML=T.slice().reverse().map(function(t){var d=new Date(t.tag+'T12:00');
+    return '<div class="tag"><h2>'+d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})+'</h2>'+
+     '<div class="k">'+t.aenderungen+' Änderungen · '+n(t.zeilen)+' Zeilen · mit Claude ca. '+String(t.mitClaudeStd).replace('.',',')+' h · früher ca. '+n(t.frueherStd)+' h</div>'+
+     '<div class="bar" title="rot: mit Claude · grau: früher"><i style="width:'+Math.max(1,t.mitClaudeStd/max*100)+'%"></i><em style="width:'+Math.max(0,(t.frueherStd-t.mitClaudeStd)/max*100)+'%"></em></div>'+
+     (t.bild?'<div class="bilder"><img src="'+esc(t.bild)+'" alt="So sah die App am '+esc(t.tag)+' aus">'+(t.handy?'<img src="'+esc(t.handy)+'" alt="Handy">':'')+'</div>':'')+
+     '<ul>'+t.liste.slice(0,6).map(function(c){return '<li><span>'+esc(c.t)+'</span>'+esc(c.msg)+'</li>'}).join('')+'</ul>'+
+     (t.liste.length>6?'<details><summary>Alle '+t.liste.length+' Änderungen</summary><ul>'+t.liste.slice(6).map(function(c){return '<li><span>'+esc(c.t)+'</span>'+esc(c.msg)+'</li>'}).join('')+'</ul></details>':'')+'</div>'}).join('');
+  $('note').textContent='So ist gerechnet: „mit Claude“ = Zeit zwischen der ersten und letzten Änderung eines Arbeitsblocks. „Früher“ = neuer Code ÷ '+V.annahme+' Zeilen pro Stunde – eine grobe Annahme für fertigen Code inklusive Planen, Gestalten und Testen, keine Messung. Bilder, Rhino-Modelle und Daten zählen nicht mit. Stand: '+new Date(V.stand).toLocaleString('de-DE');
+}).catch(function(){$('tl').textContent='Verlauf konnte nicht geladen werden.'});
+document.addEventListener('click',function(e){var i=e.target.closest('.bilder img');var z=$('zoom');if(i){z.querySelector('img').src=i.src;z.classList.add('on')}else if(e.target.closest('#zoom'))z.classList.remove('on')});
+})();
+</script></body></html>
