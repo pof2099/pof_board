@@ -77,6 +77,19 @@ button.y{background:#fff;color:#000;border:0;border-radius:99px;padding:10px 18p
 <p style="color:var(--mute,#888);font-size:14px;margin:0 0 8px">Handy verloren oder an einem fremden Rechner angemeldet? Hier meldest du alle anderen Geräte ab – dieses bleibt angemeldet.</p>
 <button id="alleAb" class="btn" style="border:1px solid var(--line2,#333);background:none;color:inherit;border-radius:99px;padding:9px 16px;font:inherit;cursor:pointer">Alle anderen Geräte abmelden</button> <span id="alleAbM" style="color:var(--mute,#888);font-size:13px"></span>
 <div id="anmV" style="margin-top:12px;font-size:13.5px"></div>
+<h2>Not-Aus</h2>
+<p style="color:var(--mute,#888);font-size:14px;margin:0 0 8px">Mit deinem Codewort wird <b>alles endgültig gelöscht</b>: alle App-Daten, alle hochgeladenen Dateien und alle Sicherungen. Website und Shop gehen offline, alle Geräte werden abgemeldet. Auslösen: Codewort im Chat schreiben oder hier unten eingeben. Das Codewort kennst nur du – es wird nur verschlüsselt gespeichert, auch Claude sieht es nie.</p>
+<div id="naSt" style="font-size:14px;margin:6px 0 10px">Lade …</div>
+<div id="naSetz" style="display:grid;gap:8px;max-width:420px">
+<input id="naAlt" type="password" autocomplete="off" placeholder="Altes Codewort" hidden style="padding:10px 12px;border-radius:10px;border:1px solid var(--line2,#333);background:transparent;color:inherit;font:inherit">
+<input id="naNeu" type="password" autocomplete="new-password" placeholder="Neues Codewort (mind. 6 Zeichen)" style="padding:10px 12px;border-radius:10px;border:1px solid var(--line2,#333);background:transparent;color:inherit;font:inherit">
+<input id="naNeu2" type="password" autocomplete="new-password" placeholder="Codewort wiederholen" style="padding:10px 12px;border-radius:10px;border:1px solid var(--line2,#333);background:transparent;color:inherit;font:inherit">
+<button id="naSave" class="btn" style="border:1px solid var(--line2,#333);background:none;color:inherit;border-radius:99px;padding:9px 16px;font:inherit;cursor:pointer;justify-self:start">Codewort speichern</button></div>
+<div id="naLos" hidden style="display:grid;gap:8px;max-width:420px;margin-top:16px">
+<input id="naWort" type="password" autocomplete="off" placeholder="Codewort zum Auslösen" style="padding:10px 12px;border-radius:10px;border:1px solid #5a2326;background:transparent;color:inherit;font:inherit">
+<button id="naGo" style="border:0;background:#d2462f;color:#fff;border-radius:99px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;justify-self:start">Not-Aus auslösen – alles löschen</button></div>
+<p id="naMsg" style="font-size:13.5px;min-height:1em"></p>
+
 <h2>Bald: Community</h2>
 <div class="soon"><b>Dein Profil ist gerade nur für dich sichtbar.</b><br>Später kannst du es öffentlich machen: andere sehen dann Name, Bild, Bio und Projekte, die du teilst, und können dir folgen.
   <div class="tg"><span>Profil öffentlich</span><span class="sw" aria-label="Öffentlich, noch nicht verfügbar"></span></div></div>
@@ -170,4 +183,15 @@ paintOpts();
   (async function(){try{const db=await P.claude.use('db');const d=await db.doc('claude/anmeldungen').get();const L=((d&&d.data())||{}).list||[];const el=document.getElementById('anmV');if(!L.length){el.innerHTML='<span style="color:var(--mute,#888)">Anmelde-Verlauf: noch leer – jede neue Anmeldung erscheint hier.</span>';return}
     const e=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));el.innerHTML='<b>Anmelde-Verlauf</b> <span style="color:var(--mute,#888)">(letzte '+Math.min(10,L.length)+')</span><br>'+L.slice(0,10).map(a=>new Date(a.at).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+e(a.geraet)+' · '+e(a.browser)).join('<br>')+'<div style="color:var(--mute,#888);margin-top:4px">Etwas Unbekanntes dabei? Dann „Alle anderen Geräte abmelden“ und Passwort ändern.</div>'}catch(x){}})();
   b.onclick=async function(){if(!confirm('Alle anderen Geräte abmelden? Dort musst du dich danach neu anmelden.'))return;try{var k=P.localStorage.getItem('pof_key')||'';if(!/^o\./.test(k)){document.getElementById('alleAbM').textContent='Erst einmal neu anmelden, dann geht es.';return}var r=await P.pofApi('owner_sessions_end',{});document.getElementById('alleAbM').textContent=r&&r.ok?'Erledigt ✓ – nur dieses Gerät ist noch angemeldet.':'Ging nicht.'}catch(e){document.getElementById('alleAbM').textContent='Ging nicht.'}}})();
+</script>
+<script>
+(function(){var P=window.parent,$=function(i){return document.getElementById(i)};var fn=function(op,b){return P&&P.pofFn?P.pofFn('notaus?op='+op,b):Promise.reject(new Error('keine App'))};var gesetzt=false;
+ function st(){fn('status').then(function(r){gesetzt=!!r.gesetzt;$('naSt').innerHTML=r.gesetzt?'<span style="color:#3fd68a">● Codewort ist gesetzt</span> (seit '+new Date(r.gesetzt_am).toLocaleDateString('de-DE')+')':'<span style="color:#f3b544">○ Noch kein Codewort gesetzt</span>';
+   $('naAlt').hidden=!gesetzt;$('naSave').textContent=gesetzt?'Codewort ändern':'Codewort speichern';$('naLos').hidden=!gesetzt}).catch(function(){$('naSt').textContent='Nur in deiner pof App verfügbar.'})}
+ $('naSave').onclick=function(){var a=$('naNeu').value,b=$('naNeu2').value;if(a.length<6){$('naMsg').textContent='Mindestens 6 Zeichen.';return}if(a!==b){$('naMsg').textContent='Die beiden Eingaben sind nicht gleich.';return}
+   fn('setzen',{wort:a,altes:$('naAlt').value}).then(function(r){$('naMsg').textContent=r.ok?'Gespeichert ✓ Merk es dir gut – es gibt keinen Weg, es wiederherzustellen.':(r.fehler||'Ging nicht');if(r.ok){$('naNeu').value=$('naNeu2').value=$('naAlt').value=''}st()})};
+ $('naGo').onclick=function(){var w=$('naWort').value;if(!w)return;var F=P.pofFragebogen;var los=function(){$('naGo').disabled=true;$('naMsg').textContent='Lösche …';
+   fn('ausloesen',{wort:w}).then(function(r){if(r.ausgeloest){P.pofNotausLeeren?P.pofNotausLeeren():location.reload()}else{$('naGo').disabled=false;$('naMsg').textContent=r.fehler||'Codewort stimmt nicht.'}})};
+   if(F)F({titel:'Not-Aus',schritte:[{k:'ok',t:'Wirklich alles endgültig löschen?',hilfe:'App-Daten, Dateien und Sicherungen sind danach weg. Website und Shop gehen offline.',o:[['ja','Ja, alles löschen',''],['nein','Nein, abbrechen','']]}]}).then(function(a){if(a&&a.ok==='ja')los()}).catch(function(){});else los()};
+ st()})();
 </script></body></html>

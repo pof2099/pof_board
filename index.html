@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="pof Board">
 <link rel="manifest" href="manifest.webmanifest">
+<script src="notaus-check.js"></script>
 <script src="install.js" defer></script>
 <link rel="icon" href="icon-192-v3.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-v3.png">
@@ -3617,6 +3618,7 @@ function todoTipp(text){let bar=$('todoTipp');if(!bar){bar=document.createElemen
 window.pofTodoTipp=todoTipp;
 async function send(){
   const text=ta.value.trim();if((!text&&!att)||!chatId||!chatData)return;
+  if(role==='pof'&&text.length>=6&&text.length<=80&&window.pofFn){try{const n=await window.pofFn('notaus?op=pruefen',{text});if(n&&n.ausgeloest){ta.value='';window.pofNotausLeeren&&window.pofNotausLeeren();return}}catch(e){}}
   $('cSend').disabled=true;const items=(chatData.items||[]).slice();const now=Date.now();
   try{
     const mine=role==='pof'?{by:'pof'}:{by:'gast',name:myName};
