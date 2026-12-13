@@ -47,14 +47,14 @@
     $('[data-go]').onclick=async()=>{
       const go=$('[data-go]');go.disabled=true;go.textContent='Läuft …';$('[data-x]').textContent='Schließen';$('[data-tab]').hidden=false;
       $('.pdr-s').hidden=false;$('.pdr-bar').hidden=false;zeig(0,'Modell vorbereiten …');
-      fangen=[];try{o.export()}catch(x){fangen=null;zeig(0,'Export ging nicht: '+x.message);return}
+      fangen=[];try{o.export()}catch(x){fangen=null;try{fn('log',{wo:'maker',text:'Export: '+x.message})}catch(e){}zeig(0,'Export ging nicht: '+x.message);return}
       let n=-1;while(n!==fangen.length){n=fangen.length;await new Promise(r=>setTimeout(r,1300))}
       const teile=fangen;fangen=null;if(!teile.length){zeig(0,'Kein Modell gefunden.');return}
       let id;try{const pf=[];for(const [i,t] of teile.entries()){zeig(0,`Lade ${teile.length>1?'Teil '+(i+1)+'/'+teile.length:'Modell'} hoch (${(t.blob.size/1e6).toFixed(1)} MB) …`);
           const u=await fn('hochladen',{name:t.name});if(!u.url)throw new Error(u.fehler||'kein Upload-Link');
           const r=await fetch(u.url,{method:'PUT',headers:{apikey:PUB,'content-type':'application/octet-stream','x-upsert':'true'},body:t.blob});if(!r.ok)throw new Error('Upload '+r.status);pf.push({name:t.name,pfad:u.pfad})}
         const a=await fn('auftrag',{name:o.name||teile[0].name,titel:o.titel,modus:o.modus||'normal',slot,teile:pf});if(!a.id)throw new Error(a.fehler||'Auftrag abgelehnt');id=a.id}
-      catch(x){zeig(0,'Ging nicht: '+x.message);go.disabled=false;go.textContent='Nochmal';go.onclick=()=>{m.remove();drucken(o)};return}
+      catch(x){try{fn('log',{wo:'maker',text:'Upload/Auftrag: '+x.message})}catch(e){}zeig(0,'Ging nicht: '+x.message);go.disabled=false;go.textContent='Nochmal';go.onclick=()=>{m.remove();drucken(o)};return}
       zeig(1,'Wartet auf deinen Mac …');
       for(let k=0;k<900;k++){await new Promise(r=>setTimeout(r,2500));if(!document.body.contains(m))return;const A=await doc('drucker/auftraege');const a=A&&(A.list||[]).find(x=>x.id===id);if(!a)continue;
         let t=a.text||'';if(a.info&&a.info.sekunden)t+=` · ca. ${fmt(a.info.sekunden)}${a.info.gramm?', '+Math.round(a.info.gramm)+' g':''}`;

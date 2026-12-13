@@ -10,12 +10,13 @@ import json, os, sys, ssl, socket, struct, threading, time, zipfile, subprocess,
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '2026.12.13.3'
+VERSION = '2026.12.13.4'
 PORT = 8788
 WOLKE = 'https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/drucker'
 APIKEY = 'sb_publishable_Ni3cuJH-V8UmzQKZoGkfFw_9uvDAm-L'
 UPDATE_URL = 'https://pof2099.github.io/pof_board/drucker/pof_drucker.py'
 WOLKE_STAND = {'erlaubt': None, 'fehler': None, 'zeit': 0}
+KAMERA = {'zeit': None, 'fehler': None}
 HIER = os.path.dirname(os.path.abspath(__file__))
 DATEN = os.path.expanduser('~/Library/Application Support/pof/drucker')
 os.makedirs(DATEN, exist_ok=True)
@@ -382,6 +383,49 @@ def drucker_status():
     except Exception as e:
         return {'online': False, 'grund': str(e)[:160], 'ip': c.get('ip')}
 
+
+def ffmpeg_pfad():
+    import shutil
+    for p in (shutil.which('ffmpeg'), '/opt/homebrew/bin/ffmpeg', '/usr/local/bin/ffmpeg', os.path.join(DATEN, 'ffmpeg')):
+        if p and os.path.exists(p): return p
+    return None
+
+FF_INSTALL = {'laeuft': False, 'versucht': 0}
+def ffmpeg_besorgen():
+    """Holt ffmpeg über Homebrew, falls es fehlt (einmal pro Stunde versuchen)."""
+    if FF_INSTALL['laeuft'] or time.time() - FF_INSTALL['versucht'] < 3600: return
+    brew = next((b for b in ('/opt/homebrew/bin/brew', '/usr/local/bin/brew') if os.path.exists(b)), None)
+    FF_INSTALL['versucht'] = time.time()
+    if not brew:
+        KAMERA['fehler'] = 'Für die Kamera fehlt ffmpeg (und Homebrew ist nicht installiert).'; return
+    def lauf():
+        FF_INSTALL['laeuft'] = True; KAMERA['fehler'] = 'Kamera wird eingerichtet (ffmpeg wird installiert) …'
+        try:
+            r = subprocess.run([brew, 'install', 'ffmpeg'], capture_output=True, text=True, timeout=1800)
+            log('brew install ffmpeg:', r.returncode, (r.stderr or '')[-400:])
+            KAMERA['fehler'] = None if ffmpeg_pfad() else 'ffmpeg-Installation ging nicht.'
+        finally: FF_INSTALL['laeuft'] = False
+    threading.Thread(target=lauf, daemon=True).start()
+
+def foto():
+    """Ein Bild von der Druckerkamera (RTSPS Port 322) holen und in die Cloud legen."""
+    c = cfg(); ff = ffmpeg_pfad()
+    if not ff: ffmpeg_besorgen(); return False
+    ziel = os.path.join(DATEN, 'kamera.jpg')
+    url = 'rtsps://bblp:%s@%s:322/streaming/live/1' % (c['code'], c['ip'])
+    try:
+        r = subprocess.run([ff, '-hide_banner', '-loglevel', 'error', '-rtsp_transport', 'tcp', '-i', url, '-frames:v', '1', '-q:v', '4', '-y', ziel],
+                           capture_output=True, text=True, timeout=30)
+        if r.returncode != 0 or not os.path.exists(ziel):
+            KAMERA['fehler'] = 'Kamera antwortet nicht (am Drucker „LAN-Liveview“ an?): ' + (r.stderr or '')[-160:].replace(c['code'], '***'); return False
+        u = wolke('kamera_hoch')
+        if not u.get('url'): KAMERA['fehler'] = 'Upload-Link fehlt'; return False
+        subprocess.run(['curl', '-s', '-f', '-m', '60', '-X', 'PUT', '-H', 'apikey: ' + APIKEY, '-H', 'content-type: image/jpeg', '-H', 'x-upsert: true',
+                        '--data-binary', '@' + ziel, u['url']], check=True, timeout=70)
+        KAMERA.update(zeit=int(time.time() * 1000), fehler=None); return True
+    except Exception as e:
+        KAMERA['fehler'] = 'Kamera: ' + str(e)[:160].replace(c.get('code', '-'), '***'); return False
+
 def selbst_update():
     try:
         r = subprocess.run(['curl', '-s', '-f', '-m', '30', UPDATE_URL + '?t=%d' % time.time()], capture_output=True, timeout=40)
@@ -402,6 +446,7 @@ def wolke_schleife():
         import secrets
         c['token'] = secrets.token_hex(32); cfg_speichern(c)
     letzter_status, letztes_update, letzte_anmeldung = 0, 0, 0
+    threading.Thread(target=lambda: (time.sleep(20), foto()), daemon=True).start()
     while True:
         try:
             if WOLKE_STAND['erlaubt'] is not True:
@@ -413,12 +458,15 @@ def wolke_schleife():
             r = wolke('abholen')
             WOLKE_STAND.update(erlaubt=r.get('erlaubt', True), fehler=r.get('fehler'), zeit=time.time())
             for b in r.get('befehle') or []:
+                if b == 'foto': threading.Thread(target=lambda: (foto(), wolke('melden', {'status': {**WOLKE_STAND.get('letzter', {}), 'kamera_zeit': KAMERA['zeit'], 'kamera_fehler': KAMERA['fehler']}})), daemon=True).start(); continue
+                if b == 'update': letztes_update = 0; continue
                 try: befehl_senden(b)
                 except Exception as e: log('Befehl', b, 'ging nicht:', e)
                 letzter_status = 0
             a = r.get('auftrag')
             if a and JOB['stufe'] not in ('projekt', 'slicen', 'hochladen', 'starten'):
                 JOB.update(id=a['id'], wolke=a['id'], stufe='projekt', text='Lade Modell …', fehler=None, status=None, info=None)
+                threading.Thread(target=foto, daemon=True).start()
                 try:
                     teile = []
                     for i, t in enumerate(a.get('teile') or []):
@@ -430,6 +478,9 @@ def wolke_schleife():
             if time.time() - letzter_status > (8 if laeuft else 40):
                 letzter_status = time.time()
                 st = drucker_status(); st['bruecke'] = VERSION; st['auftrag'] = {k: JOB.get(k) for k in ('id', 'stufe', 'text', 'info')}
+                if laeuft and st.get('online') and (not KAMERA['zeit'] or time.time() * 1000 - KAMERA['zeit'] > 60e3): foto()
+                st['kamera_zeit'] = KAMERA['zeit']; st['kamera_fehler'] = KAMERA['fehler']; st['ffmpeg'] = bool(ffmpeg_pfad())
+                WOLKE_STAND['letzter'] = st
                 WOLKE_STAND['druck'] = st.get('druck')
                 wolke('melden', {'status': st})
             if time.time() - letztes_update > 1800 and JOB['stufe'] not in ('projekt', 'slicen', 'hochladen', 'starten'):

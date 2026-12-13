@@ -18,7 +18,7 @@ async function schreib(db: any, path: string, d: any, v: number) {
   const [col, doc_id] = path.split("/");
   await db.from("docs").upsert({ path, col, doc_id, data: d, version: v + 1, deleted: false, updated_at: new Date().toISOString() }, { onConflict: "path" });
 }
-const BEF = ["pause", "resume", "stop", "licht_an", "licht_aus"];
+const BEF = ["pause", "resume", "stop", "licht_an", "licht_aus", "foto", "update"];
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
@@ -53,6 +53,11 @@ Deno.serve(async (req) => {
       const bef = (B.d.list || []).filter((x: any) => !x.erledigt && Date.now() - x.at < 10 * 60e3);
       if (bef.length) { for (const x of bef) x.erledigt = Date.now(); await schreib(db, "drucker/befehle", B.d, B.v); }
       return j({ erlaubt: true, auftrag: auf ? { id: auf.id, name: auf.name, modus: auf.modus, slot: auf.slot, teile } : null, befehle: bef.map((x: any) => x.befehl) });
+    }
+    if (op === "kamera_hoch") {
+      const { data, error } = await db.storage.from("drucker").createSignedUploadUrl("kamera/aktuell.jpg", { upsert: true });
+      if (error) return j({ fehler: error.message }, 500);
+      return j({ url: data.signedUrl });
     }
     if (op === "melden") {
       if (b.status) {
@@ -96,6 +101,16 @@ Deno.serve(async (req) => {
     if (!BEF.includes(b.befehl)) return j({ fehler: "befehl" }, 400);
     const B = await lies(db, "drucker/befehle", { list: [] });
     B.d.list = [{ id: crypto.randomUUID().slice(0, 8), befehl: b.befehl, at: Date.now() }, ...(B.d.list || [])].slice(0, 40); await schreib(db, "drucker/befehle", B.d, B.v);
+    return j({ ok: 1 });
+  }
+  if (op === "kamera") {
+    const { data } = await db.storage.from("drucker").createSignedUrl("kamera/aktuell.jpg", 600);
+    const S = await lies(db, "drucker/status", {});
+    return j({ url: data?.signedUrl || null, zeit: S.d.kamera_zeit || null, fehler: S.d.kamera_fehler || null });
+  }
+  if (op === "log") {
+    const L = await lies(db, "drucker/protokoll", { list: [] });
+    L.d.list = [{ at: Date.now(), text: t(b.text, 500), wo: t(b.wo, 60) }, ...(L.d.list || [])].slice(0, 60); await schreib(db, "drucker/protokoll", L.d, L.v);
     return j({ ok: 1 });
   }
   if (op === "erlauben") {

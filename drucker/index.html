@@ -34,6 +34,10 @@ details{border:1px solid var(--line);border-radius:14px;background:var(--card);p
     <div class="job" id="mac" style="margin:12px 0 0;font-size:12.5px"></div></div>
 </div>
 
+<div class="sec">Kamera</div>
+<div class="card" id="kam" style="padding:10px"><img id="kamI" alt="Druckbett" style="width:100%;border-radius:12px;display:none;background:#0a0a0a"><div class="leer" id="kamT" style="padding:10px">Noch kein Kamerabild.</div>
+<div class="row" style="margin:10px 4px 4px"><button class="btn g" id="kamB">📷 Neues Foto</button><span class="job" id="kamZ" style="margin:auto 0"></span></div></div>
+
 <div class="sec">Neuer Druck</div>
 <div class="tools"><a href="../maker/vasen.html">Vase<span>Spiralvase</span></a><a href="../maker/feuerzeug.html">Feuerzeug-Hülle<span>2 Wände</span></a><a href="../maker/pinnwand.html">Pinnwand<span>Add-ons</span></a><a href="../maker/stapel.html">Stapel<span>alle Teile</span></a></div>
 
@@ -84,7 +88,13 @@ document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>befehl(b.dataset.
 $('bS').onclick=async()=>{const F=TOP.pofFragebogen||window.pofFragebogen;let ja=false;
   if(F){const a=await F({titel:'Druck abbrechen?',schritte:[{k:'ok',t:'Den laufenden Druck wirklich stoppen?',hilfe:'Ein gestoppter Druck kann nicht fortgesetzt werden.',o:[['ja','Ja, stoppen',''],['nein','Nein, weiterdrucken','']]}]}).catch(()=>null);ja=a&&a.ok==='ja'}
   else ja=true;if(ja)befehl('stop',$('bS'))};
+let kamZeit=null;
+async function kamera(){try{const r=await fn('kamera');if(r.fehler&&!r.zeit){$('kamT').textContent=r.fehler;return}
+  if(r.url&&r.zeit&&r.zeit!==kamZeit){kamZeit=r.zeit;$('kamI').src=r.url;$('kamI').style.display='block';$('kamT').style.display='none'}
+  if(r.zeit)$('kamZ').textContent='Foto von '+new Date(r.zeit).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+(r.fehler?' · '+r.fehler:'')}catch(e){}}
+$('kamB').onclick=async()=>{const b=$('kamB');b.disabled=true;b.textContent='Foto kommt …';try{await fn('befehl',{befehl:'foto'})}catch(e){}
+  for(let i=0;i<8;i++){await new Promise(r=>setTimeout(r,4000));const z=kamZeit;await kamera();if(kamZeit!==z)break}b.disabled=false;b.textContent='📷 Neues Foto'};
 async function laden(){const [st,A,G]=await Promise.all([doc('drucker/status'),doc('drucker/auftraege'),doc('drucker/geraete')]);zeigeStatus(st);zeigeAuf(A);zeigeFrei(G)}
-laden();setInterval(()=>{if(!document.hidden)laden()},4000);
+laden();kamera();setInterval(()=>{if(!document.hidden)laden()},4000);setInterval(()=>{if(!document.hidden)kamera()},15000);
 if(!TOP.pofFn){$('stT').textContent='Öffne den Drucker-Tab in deiner pof App';}
 </script></body></html>
