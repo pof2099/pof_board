@@ -214,6 +214,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;margin:0
 .obtag{position:absolute;top:-10px;right:14px;background:#c5452b;color:#fff;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:3px 9px}
 .obsum{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 8px;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--ink)}
 .obsum button{background:var(--ink);color:var(--bg);border:0;border-radius:99px;padding:10px 18px;font:600 15px var(--ui);cursor:pointer}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}.vgrid .card .ph img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}.vgrid .bd{padding:12px 14px}.vgrid .nm{font-weight:600}.vgrid .de{color:var(--mute);font-size:13px}.vgrid .pr{margin-top:6px;font-weight:600}
+body:has(#view-prints:not(.on)) .hero{display:none}
 </style>
 <style id="pof-ds">
 /* pof Design-System: dieselbe Familie wie Website und App */
@@ -262,6 +264,7 @@ h1,h2,h3{font-family:var(--ui);font-weight:300;letter-spacing:-.03em}
   <a class="logo" href="#" id="home">pof</a>
   <nav class="nav">
     <button class="t" data-view="prints" aria-current="true">Prints</button>
+    <button class="t" data-view="vasen">Vasen</button>
     <button class="t" data-view="objekte">Eigenes Objekt</button>
     <button class="t" data-view="about">Über</button>
     <span id="openCart" class="cartb" role="button" tabindex="0" aria-label="Warenkorb"><svg viewBox="0 0 24 24"><path d="M5.5 8h13l-1 12h-11z"/><path d="M9 8V6.8a3 3 0 0 1 6 0V8"/></svg><b id="cartN">0</b></span>
@@ -279,6 +282,14 @@ h1,h2,h3{font-family:var(--ui);font-weight:300;letter-spacing:-.03em}
     <div class="sechead"><h2>Diesen Monat</h2><span class="sub" id="printCount"></span></div>
     <div class="rou" id="prints"><div class="loading">Lade Prints …</div></div>
     <div class="rouc"><button id="rouL" aria-label="Vorheriges">‹</button><span id="rouDots"></span><button id="rouR" aria-label="Nächstes">›</button><button id="rouSpin">Drehen</button></div>
+  </section>
+</div>
+
+<div class="view" id="view-vasen">
+  <section class="sec">
+    <div class="sechead"><h2>Vasen</h2><span class="sub">3D-gedruckt in Braunschweig · in 2–4 Werktagen bei dir</span></div>
+    <div class="vgrid" id="vasen"></div>
+    <p class="obl" style="margin-top:16px">Jede Vase wird nach deiner Bestellung gedruckt. Farbe und Material wählst du in der Ansicht. PLA ist nicht wasserdicht – für frische Blumen ein Glas hineinstellen oder PETG wählen.</p>
   </section>
 </div>
 
@@ -491,8 +502,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){if($('cart').classList.conta
 let cart=[];try{cart=JSON.parse(localStorage.getItem('pof_cart2')||'[]')}catch(e){}
 function addToCart(){
   const it=cur.type==='print'
-    ? {k:'print',id:cur.id,name:cur.name,img:cur.thumb,qty:sel.qty,unit:unit(),opts:[SIZES[sel.size][0].split(' · ')[0],PAPER[sel.paper][0],FRAME[sel.frame][0]].join(' · ')}
-    : {k:'vase',id:cur.id,name:cur.name,img:cur.img,qty:sel.qty,unit:unit(),opts:[VCOLORS[sel.color][0],VMATS[sel.mat][0]].join(' · ')};
+    ? {k:'print',id:cur.id,name:cur.name,img:cur.thumb,qty:sel.qty,unit:unit(),size:sel.size,paper:sel.paper,frame:sel.frame,opts:[SIZES[sel.size][0].split(' · ')[0],PAPER[sel.paper][0],FRAME[sel.frame][0]].join(' · ')}
+    : {k:'vase',id:cur.id,name:cur.name,img:cur.img,qty:sel.qty,unit:unit(),color:sel.color,mat:sel.mat,opts:[VCOLORS[sel.color][0],VMATS[sel.mat][0]].join(' · ')};
   cart.push(it);save();toast(cur.name+' hinzugefügt');renderCart();
 }
 function save(){try{localStorage.setItem('pof_cart2',JSON.stringify(cart))}catch(e){}$('cartN').textContent=cart.reduce((n,i)=>n+i.qty,0)}
@@ -505,7 +516,15 @@ function openCart(){renderCart();$('cart').classList.add('on')}
 function closeCart(){$('cart').classList.remove('on')}
 $('openCart').onclick=openCart;$('openCart').onkeydown=e=>{if(e.key==='Enter')openCart()};
 $('closeCart').onclick=closeCart;$('cart').addEventListener('click',e=>{if(e.target===$('cart'))closeCart()});
-$('checkout').onclick=()=>{if(!cart.length){toast('Noch nichts im Warenkorb');return}const u=ETSY._shop;if(u&&/^https:\/\/(www\.)?etsy\.com\//.test(u)){window.open(u,'_blank','noopener');return}toast('Kasse kommt bald — über Etsy')};
+/* Kasse: Stripe Checkout über unsere Funktion – Preise rechnet der Server, Bestellung landet automatisch als Auftrag in der App */
+const KASSE='https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse';
+$('checkout').onclick=async()=>{if(!cart.length){toast('Noch nichts im Warenkorb');return}
+  const b=$('checkout');b.textContent='Kasse öffnet …';
+  try{const r=await fetch(KASSE+'?op=checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({items:cart.map(i=>({k:i.k,id:i.id,name:i.name,qty:i.qty,size:i.size??0,paper:i.paper??0,frame:i.frame??0,color:i.color??0,mat:i.mat??0}))})});
+    const d=await r.json();if(d.url){location.href=d.url;return}
+    const u=ETSY._shop;if(u&&/^https:\/\/(www\.)?etsy\.com\//.test(u)){window.open(u,'_blank','noopener')}else toast(d.fehler==='warenkorb_ungueltig'?'Bitte den Artikel neu in den Warenkorb legen':'Die Kasse öffnet in Kürze – wir richten gerade die Zahlung ein')}
+  catch(e){toast('Kasse gerade nicht erreichbar')}b.textContent='Zur Kasse'};
+{const q=new URLSearchParams(location.search);if(q.get('danke')){cart=[];try{localStorage.setItem('pof_cart2','[]')}catch(e){}setTimeout(()=>toast('Danke für deine Bestellung! Wir fertigen sie und schicken sie in 2–4 Werktagen los.'),600)}if(q.get('abbruch'))setTimeout(()=>toast('Bezahlung abgebrochen – dein Warenkorb ist noch da.'),600)}
 save();
 /* Logo-Handschrift */
 (function(){const H=[["'Caveat',cursive",700,'-3deg'],["'Caveat',cursive",600,'-6deg'],["'Kalam',cursive",700,'-1deg'],["'Kalam',cursive",700,'-5deg']];const el=$('home');const h=H[Math.floor(Math.random()*H.length)];const paint=()=>{el.style.fontFamily=h[0];el.style.fontWeight=h[1];el.style.transform='rotate('+h[2]+')'};paint();document.fonts&&document.fonts.ready&&document.fonts.ready.then(paint)})();

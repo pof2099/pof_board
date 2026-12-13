@@ -20,11 +20,15 @@ textarea{width:100%;min-height:90px;background:transparent;color:inherit;border:
 input[type=date]{background:transparent;color:inherit;border:1px solid var(--line2);border-radius:10px;padding:8px;font:inherit}
 .prev{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;display:block}
 small.m{color:var(--mute)}
+.kan{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}.kan span{border:1px solid var(--line2);border-radius:99px;padding:5px 11px;font-size:12.5px;color:var(--mute)}.kan span.on{color:var(--ink);border-color:var(--ink)}
+.pl{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.pl label{border:1px solid var(--line2);border-radius:99px;padding:5px 10px;font-size:13px;display:flex;gap:6px;align-items:center}
+.vers{border:1px solid var(--line2);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13px;white-space:pre-wrap}.vers b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:3px}
 </style><script src="../theme.js"></script></head><body><div class="w">
 <h1>Post-Planer <small class="ver" data-ver="insta" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
-<p class="s">Dein @studio_pof-Raster vorher sehen: Bilder aus Website, Shop und Regal setzen, ziehen zum Umsortieren, Text und Datum dazu. Oben links = nächster Post.</p>
+<p class="s">Einmal planen, überall posten: Instagram, TikTok, X, Threads, Pinterest. Dein @studio_pof-Raster vorher sehen: Bilder aus Website, Shop und Regal setzen, ziehen zum Umsortieren, Text und Datum dazu. Oben links = nächster Post.</p>
 <div class="prof"><div class="av">pof</div><div><b>studio_pof</b><span id="cnt">0 geplant</span></div></div>
 <div class="grid" id="grid"></div>
+<div class="kan" id="kan"></div>
 <div class="row"><button id="mehr">+ 3 Felder</button><button id="texte">Texte von Claude</button></div>
 <small class="m">4:5 wie im Profil-Raster. Fertig gepostete tippst du an und markierst sie, dann rutschen alle nach.</small>
 </div>
@@ -54,6 +58,26 @@ function oeffne(i){var s=D.slots[i];var h='<b>Post '+(i+1)+'</b>';
   $('pick').onclick=function(e){var im=e.target.closest('[data-k]');if(!im)return;var b=BILD[+im.dataset.k];D.slots[i]=Object.assign({},D.slots[i]||{},{u:b.u,hi:b.hi,t:b.t});save();draw();oeffne(i)};
   if(s){$('ok').onclick=function(){s.text=$('tx').value;s.etsy=$('el').value.trim();if(s.etsy&&!/link in bio/i.test(s.text))s.text=(s.text?s.text+'\n\n':'')+'→ Link in Bio';s.d=$('dt').value;save();draw();zu()};$('weg').onclick=function(){D.slots[i]=null;save();draw();zu()};
     $('gepostet').onclick=function(){D.slots.splice(i,1);D.slots.push(null);D.gepostet=(D.gepostet||0)+1;save();draw();zu()}}}
+/* Überall posten: ein Text, angepasst je Plattform. Konten verbindet pof selbst; bis dahin macht „Alles fertig“ Text + Bild bereit */
+var PL=[['ig','Instagram',2200],['tt','TikTok',2200],['x','X',280],['th','Threads',500],['pin','Pinterest',500]];
+D.konten=D.konten||{};
+function kan(){$('kan').innerHTML='<span style="border:0;padding-left:0">Kanäle:</span>'+PL.map(function(p){return'<span class="'+(D.konten[p[0]]?'on':'')+'">'+p[1]+(D.konten[p[0]]?' ✓':' · nicht verbunden')+'</span>'}).join('')}
+function fassung(text,p){var t=String(text||''),tags=(t.match(/#[\wäöüß]+/gi)||[]);var ohne=t.replace(/#[\wäöüß]+/gi,'').replace(/\n{3,}/g,'\n\n').trim();
+  if(p[0]==='x'){var k=tags.slice(0,2).join(' ');var max=280-(k?k.length+1:0);return(ohne.length>max?ohne.slice(0,max-1)+'…':ohne)+(k?' '+k:'')}
+  if(p[0]==='th')return(ohne.length>480?ohne.slice(0,479)+'…':ohne)+(tags.length?' '+tags.slice(0,3).join(' '):'');
+  if(p[0]==='pin')return ohne.split('\n')[0].slice(0,100)+'\n'+ohne.slice(0,400);
+  if(p[0]==='tt')return ohne.slice(0,2000)+(tags.length?'\n'+tags.slice(0,6).join(' '):'');return t}
+function ueberall(i){var s=D.slots[i];if(!s)return;var box=document.createElement('div');s.pl=s.pl||['ig','tt','x','th','pin'];
+  box.innerHTML='<p style="margin:14px 0 4px"><b>Überall posten</b> <small class="m">gleicher Inhalt, je Plattform angepasst</small></p><div class="pl">'+PL.map(function(p){return'<label><input type="checkbox" data-pl="'+p[0]+'"'+(s.pl.indexOf(p[0])>=0?' checked':'')+'>'+p[1]+'</label>'}).join('')+'</div><div id="vs"></div><button id="alle" style="margin-top:8px">Alles fertig machen</button> <small class="m" id="am"></small>';
+  $('sp').appendChild(box);
+  function vs(){var t=$('tx')?$('tx').value:s.text;$('vs').innerHTML=PL.filter(function(p){return s.pl.indexOf(p[0])>=0}).map(function(p){var f=fassung(t,p);return'<div class="vers"><b>'+p[1]+' · '+f.length+'/'+p[2]+'</b>'+esc(f)+'</div>'}).join('')}
+  vs();if($('tx'))$('tx').addEventListener('input',vs);
+  box.querySelector('.pl').onchange=function(e){var c=e.target.closest('[data-pl]');if(!c)return;var k=c.dataset.pl;s.pl=s.pl.filter(function(x){return x!==k});if(c.checked)s.pl.push(k);save();vs()};
+  $('alle').onclick=async function(){var t=$('tx')?$('tx').value:s.text;s.text=t;save();var verb=PL.filter(function(p){return s.pl.indexOf(p[0])>=0&&D.konten[p[0]]});
+    try{await navigator.clipboard.writeText(t)}catch(e){}var a=document.createElement('a');a.href=s.hi||s.u;a.download='studio_pof_post_'+(i+1)+'.jpg';document.body.appendChild(a);a.click();a.remove();
+    $('am').textContent=verb.length?'Wird an '+verb.length+' verbundene Kanäle geschickt.':'Bild geladen, Text kopiert. Automatisch posten geht, sobald die Konten verbunden sind.'}}
+var _oeffne=oeffne;oeffne=function(i){_oeffne(i);ueberall(i)};
+kan();
 function zu(){$('sh').classList.remove('on')}
 $('sh').onclick=function(e){if(e.target===$('sh'))zu()};
 $('mehr').onclick=function(){D.slots.push(null,null,null);save();draw()};

@@ -31,10 +31,11 @@ input,select{width:100%;background:transparent;color:var(--ink);border:1px solid
 .empty{color:var(--mute);padding:20px 0;text-align:center}
 .tag{display:inline-block;border:1px solid var(--line2);border-radius:99px;padding:1px 8px;font-size:11.5px;color:var(--mute)}
 .view{display:none}.view.on{display:block}
+.gk{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:6px 2px 16px;border-bottom:1px solid var(--line)}@media(max-width:600px){.gk{grid-template-columns:1fr}}.gb{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0}.gb i{display:block;height:100%;background:var(--ok)}.gk small{color:var(--mute);font-size:12.5px}
 </style><script src="../theme.js"></script></head><body><div class="w">
 <h1>Finanzen <small class="ver" data-ver="geld" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
 <p class="s">Etsy, Shop und Maker Space: was reinkommt, was rausgeht, was übrig bleibt – und was du für Steuern zurücklegst. Keine Steuerberatung, aber eine ehrliche Übersicht.</p>
-<div class="tabs" id="tabs"><button data-v="ueb" class="on">Übersicht</button><button data-v="buch">Buchungen</button><button data-v="rech">Preisrechner</button><button data-v="start">Start-Checkliste</button><button data-v="wissen">So funktioniert's</button></div>
+<div class="tabs" id="tabs"><button data-v="ueb" class="on">Übersicht</button><button data-v="buch">Buchungen</button><button data-v="rech">Preisrechner</button><button data-v="start">Gründung</button><button data-v="wissen">So funktioniert's</button></div>
 
 <div class="view on" id="v-ueb">
   <div class="card" id="mabs" hidden style="margin-bottom:12px;border-color:var(--warn)"></div>
@@ -107,10 +108,12 @@ var KAT={ein:[['etsy','Verkauf Etsy'],['shop','Verkauf eigener Shop'],['bar','Ve
 var KN={};KAT.ein.concat(KAT.aus).forEach(function(k){KN[k[0]]=k[1]});
 var D={buch:[],chk:{},prod:[],s:{gr:new Date().getFullYear()+1,ek:0,fam:true,ku:true}},db=null,sign=1;
 var CHK=[
+ ['gbr','GbR-Vertrag zu zweit','Formlos, 1–2 Seiten: wer was einbringt, Gewinnteilung (z. B. 50/50), wer allein unterschreibt, Ausstieg. Claude schreibt den Entwurf (Doc „pof Studio – Gewerbe anmelden“).'],
  ['gewerbe','Gewerbe anmelden','Beim Gewerbeamt deiner Stadt, meist online, ca. 15–60 €. Tätigkeit z. B. „Herstellung und Online-Handel mit 3D-gedruckten Wohnaccessoires und Fotodrucken“. Das Finanzamt bekommt automatisch Bescheid.'],
  ['elster','Fragebogen zur steuerlichen Erfassung (ELSTER)','Kommt nach der Anmeldung. Kleinunternehmer ankreuzen. Gleich die Umsatzsteuer-ID beantragen – Etsy sitzt in Irland und rechnet die Gebühren dann ohne Steuer ab.'],
  ['kasse','Krankenkasse fragen','Wenn du familienversichert bist: Gewinn aus Etsy zählt zum Einkommen. Grenze 2026: 565 € im Monat (alle Einkünfte). Vorher kurz anrufen, damit es keine Nachforderung gibt.'],
  ['konto','Eigenes Konto für den Shop','Nicht Pflicht, aber Belege und Steuer werden viel einfacher. Kostenloses Zweitkonto reicht.'],
+ ['stripe','Bezahlen im eigenen Shop (Stripe)','Stripe-Konto auf die GbR anlegen (macht ihr selbst), dann den geheimen Schlüssel und den Webhook-Schlüssel in Supabase eintragen – die Shop-Kasse ist schon gebaut und schreibt jede Bestellung als Auftrag in die App.'],
  ['lucid','Verpackungsregister LUCID + Lizenz','Pflicht, bevor du Pakete in Deutschland verschickst: kostenlos registrieren (nur du selbst darfst das), dann Versandverpackung bei einem dualen System lizenzieren (bei kleinen Mengen ca. 20–50 € im Jahr).'],
  ['etsy','Etsy-Shop eröffnen','Shop-Name, Bankkonto für Etsy Payments, Steuer-ID. Die LUCID-Nummer unter Finanzen → Rechtliche und steuerliche Angaben eintragen, sonst sperrt Etsy Verkäufe nach Deutschland.'],
  ['recht','Impressum, Widerruf, Datenschutz im Shop','Im Etsy-Shop unter „Rechtliche Angaben“. Als Hersteller: deine Adresse auf Produkt oder Verpackung (Produktsicherheit, GPSR) und kurze Sicherheitshinweise (z. B. Vase: nicht spülmaschinenfest, PLA bis ca. 55 °C).'],
@@ -191,7 +194,9 @@ $('cSave').onclick=function(){var n=prompt('Name des Produkts:','');if(!n)return
 function produkte(){$('prod').innerHTML=D.prod.length?'<tr><th>Produkt</th><th class="n">Preis</th><th class="n">Bleibt</th><th class="n">Marge</th><th></th></tr>'+D.prod.map(function(p,i){return '<tr><td>'+esc(p.n)+'</td><td class="n">'+eur(p.p)+'</td><td class="n '+(p.gew>=0?'p':'m')+'">'+eur(p.gew)+'</td><td class="n">'+Math.round(p.mar)+' %</td><td><button class="x" data-pd="'+i+'">×</button></td></tr>'}).join(''):'<tr><td class="empty">Rechne oben ein Produkt durch und tippe „Als Produkt merken“.</td></tr>'}
 $('prod').onclick=function(e){var b=e.target.closest('[data-pd]');if(!b)return;D.prod.splice(+b.dataset.pd,1);speichern();produkte()};
 // --- Checkliste
-function checkliste(){$('chk').innerHTML=CHK.map(function(c,i){var on=!!D.chk[c[0]];return '<label class="'+(on?'done':'')+'"><input type="checkbox" data-c="'+c[0]+'"'+(on?' checked':'')+'><span><b>'+(i+1)+'. '+esc(c[1])+'</b><small>'+esc(c[2])+'</small></span></label>'}).join('')}
+function checkliste(){var j=jahr(),S=summen(j),mon=Math.max(1,new Date().getMonth()+1),pk=S.g/mon/2,pr=Math.min(100,Math.round(pk/565*100)),fertig=CHK.filter(function(c){return D.chk[c[0]]}).length;
+  var kopf='<div class="gk"><div><b>'+fertig+' von '+CHK.length+' Schritten</b><div class="gb"><i style="width:'+Math.round(fertig/CHK.length*100)+'%"></i></div></div><div><b>Gewinn pro Kopf: '+eur0(pk)+' / Monat</b><div class="gb"><i style="width:'+pr+'%;background:'+(pr>=90?'#d2462f':pr>=70?'#f3b544':'#3fd68a')+'"></i></div><small>Grenze Familienversicherung 565 €/Monat (Gewinn, nicht Umsatz) – bei Rot die Kasse anrufen.</small></div></div>';
+  $('chk').innerHTML=kopf+CHK.map(function(c,i){var on=!!D.chk[c[0]];return '<label class="'+(on?'done':'')+'"><input type="checkbox" data-c="'+c[0]+'"'+(on?' checked':'')+'><span><b>'+(i+1)+'. '+esc(c[1])+'</b><small>'+esc(c[2])+'</small></span></label>'}).join('')}
 $('chk').onchange=function(e){var c=e.target.dataset.c;if(!c)return;D.chk[c]=e.target.checked;speichern();checkliste()};
 // --- Wissen
 $('wissen').innerHTML='<p style="margin-top:0"><b>Kurz gesagt:</b> Wer regelmäßig selbst Gemachtes mit Gewinnabsicht verkauft, braucht ein Gewerbe. Als Kleinunternehmer zahlst du keine Umsatzsteuer auf deine Verkäufe, solange der Umsatz im Gründungsjahr unter 25.000 € bleibt (danach: Vorjahr ≤ 25.000 €, laufendes Jahr ≤ 100.000 €). Auf den <i>Gewinn</i> fällt Einkommensteuer an, aber erst wenn alle Einkünfte zusammen über dem Grundfreibetrag von 12.348 € (2026) liegen. Gewerbesteuer erst ab 24.500 € Gewinn.</p>'+
@@ -211,4 +216,6 @@ function alles(){einst();uebersicht();buchungen();produkte();checkliste();rech()
 alles();addEventListener('resize',function(){clearTimeout(window.__c);window.__c=setTimeout(uebersicht,200)});
 (async function(){try{var P=window.parent;if(!P||P===window||!P.claude)throw 0;db=await P.claude.use('db');db.doc('finanzen/buch').onSnapshot(function(d){if(d.exists){var x=d.data();if(!D.ts||(x.ts||0)>=(D.ts||0)){D=Object.assign(D,x);alles()}}})}catch(e){}})();
 })();
+
+setTimeout(function(){if(location.hash==='#start'){var b=document.querySelector('[data-v=start]');b&&b.click()}},200);
 </script></body></html>

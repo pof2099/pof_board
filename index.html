@@ -89,7 +89,8 @@ body.guest #cPill,body.guest #hLive,body.guest #hConn,body.guest .live{display:n
 .hgast .gb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.hgast button{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:99px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}.hgast button.d{background:var(--ink);color:var(--bg)}
 body.guest #hToday,body.guest #hMain,body.guest .hgr.leer{display:none!important}
 .snapG{position:absolute;pointer-events:none;z-index:50;display:none;background:#e5484d}.snapG.v{width:1px;height:800px}.snapG.h{height:1px;width:800px}.it.zieht{box-shadow:0 14px 34px rgba(0,0,0,.35)!important;transition:none!important;z-index:40}
-.hzitat{margin:-4px 0 14px;font-size:14px;line-height:1.45;color:var(--mute,#8a8a8a);font-style:italic}.hzitat span{font-style:normal;opacity:.75;white-space:nowrap}
+.hzitat{margin:-4px 0 14px;font-size:14px;line-height:1.45;color:var(--mute,#8a8a8a);font-style:italic}.hgew{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--line2,#333);background:none;color:inherit;border-radius:14px;padding:10px 14px;margin:0 0 14px;font:inherit;font-size:13.5px;cursor:pointer}.hgew i{flex:1;height:6px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden}.hgew em{display:block;height:100%;background:#3fd68a}
+.hzitat .zw{display:block;font-style:normal;font-size:12.5px;margin-top:3px;color:inherit;opacity:.8;text-decoration:underline;text-underline-offset:3px}.hzitat span{font-style:normal;opacity:.75;white-space:nowrap}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -3190,16 +3191,17 @@ let AT=[],AF=[],ZG={features:{}};
 const FEAT=[['maker','Maker Space'],['robot','Roboter'],['web','Website'],['shop','Shop'],['news','Newsletter'],['uni','Studium'],['karte','Karte'],['modellbau','Modellbau']];
 const LOCKED=['Chat','Fragen','Bibliothek','Übersicht','Letzter Stand','Bildschirm','Karte','Studium','Newsletter','Maker Space','Modellbau','Roboter','Website und Shop (Verwaltung)'];
 async function loadAccess(){try{const j=await api('list',{});AT=(j.docs||[]).filter(d=>d.col==='tasks'&&!d.deleted&&d.doc_id!=='allgemein'&&d.doc_id!=='zugriff'&&d.data&&d.data.title&&!d.data.archived).map(d=>({id:d.doc_id,t:d.data.title,sh:new Set(d.data.shared||[])}))}catch(e){AT=[]}
-  try{const j=await api('list',{});const z=(j.docs||[]).find(d=>d.path==='tasks/zugriff'&&!d.deleted);ZG={features:(z&&z.data&&z.data.features)||{},pending:(z&&z.data&&z.data.pending)||{}}}catch(e){}
+  try{const j=await api('list',{});const z=(j.docs||[]).find(d=>d.path==='tasks/zugriff'&&!d.deleted);ZG={features:(z&&z.data&&z.data.features)||{},pending:(z&&z.data&&z.data.pending)||{},admin:(z&&z.data&&z.data.admin)||{}}}catch(e){}
   try{const j=await api('rhino_list',{});AF=(j.files||[]).map(f=>({id:f.id,t:f.project+' / '+f.name+'.3dm',sh:new Set(f.shared||[])}))}catch(e){AF=[]}}
 function drawAccess(){const q=(($('ppQ')||{}).value||'').trim().toLowerCase(),MS=q?M.filter(m=>String(m.name).toLowerCase().includes(q)):M;
   $('ppAs').textContent=MS.length?'Jede Person sieht nur, was hier angehakt ist. Alles andere ist für sie gesperrt, auch auf dem Server.':'';
   $('ppA').innerHTML=MS.length?MS.map(m=>{const ts=AT.filter(x=>x.sh.has(m.id)),fs=AF.filter(x=>x.sh.has(m.id));
     const chip=(k,x)=>`<label class="achip"><input type="checkbox" data-ak="${k}" data-ai="${esc(x.id)}" data-am="${esc(m.id)}" ${x.sh.has(m.id)?'checked':''}><span>${esc(x.t)}</span></label>`;
-    return `<details class="acc"${MS.length<=3?' open':''}><summary><b>${esc(m.name)}</b> <span class="al" style="display:inline">· ${(ZG.features[m.id]||[]).length} Bereiche · Aufgaben ${ts.length}/${AT.length}</span></summary><div class="al">Aufgaben ${ts.length}/${AT.length} · Rhino-Dateien ${fs.length}/${AF.length}</div>
+    return `<details class="acc"${MS.length<=3?' open':''}><summary><b>${esc(m.name)}</b>${(ZG.admin||{})[m.id]?' <span style="color:#d2462f;font-size:12px;font-weight:700">ADMIN</span>':''} <span class="al" style="display:inline">· ${(ZG.features[m.id]||[]).length} Bereiche · Aufgaben ${ts.length}/${AT.length}</span></summary><div class="al">Aufgaben ${ts.length}/${AT.length} · Rhino-Dateien ${fs.length}/${AF.length}</div>
     <div class="ach">${AT.map(x=>chip('t',x)).join('')||'<span class="ppempty">Keine Aufgaben.</span>'}${AF.map(x=>chip('f',x)).join('')}</div>
     <div class="al" style="margin-top:10px">Bereiche</div><div class="ach">${FEATX.map(([k,l])=>`<label class="achip"><input type="checkbox" data-fk="${k}" data-am="${esc(m.id)}" ${(ZG.features[m.id]||[]).includes(k)?'checked':''}><span>${esc(l)}</span></label>`).join('')}</div>
     <div class="alock">Immer gesperrt für ${esc(m.name)}: Chat, Fragen, Bibliothek, Übersicht, Letzter Stand, Bildschirm, Mails, To-do.</div>
+    <label class="achip" style="margin-top:10px;border-color:#d2462f"><input type="checkbox" data-adm="${esc(m.id)}" ${(ZG.admin||{})[m.id]?'checked':''}><span><b>Admin</b> – alle Bereiche und alle Aufgaben, neue Aufgaben automatisch mit</span></label>
     <button class="xbtn" type="button" data-pv="${esc(m.id)}" style="margin-top:8px">So sieht ${esc(m.name)} die App</button></details>`}).join(''):'<div class="ppempty">Sobald jemand dabei ist, siehst du hier genau, was die Person sehen darf.</div>'}
 let KEYS=[];
 function drawU(){const F=ZG.features||{},P=ZG.pending||{};const cols=FEATX;const q=(($('ppQ')||{}).value||'').trim().toLowerCase(),MS=q?M.filter(m=>String(m.name).toLowerCase().includes(q)):M,IS=q?I.filter(i=>String(i.name).toLowerCase().includes(q)):I;try{$('ppZahl').textContent='· '+M.length+' dabei, '+I.length+' eingeladen'}catch(e){}
@@ -3215,6 +3217,10 @@ function drawU(){const F=ZG.features||{},P=ZG.pending||{};const cols=FEATX;const
 async function openPeople(){$('ppL').classList.remove('on');$('pp').classList.add('on');await load();drawPeople();try{$('ppFbOffen').checked=!!(tasks.get('betafeedback')||{}).offen;localStorage.setItem('pofLeuteGesehen',Date.now())}catch(e){}await loadAccess();drawAccess();drawU();setTimeout(()=>$('ppN').focus(),50)}
 window.pofPeople=openPeople;
 /* Neue Leute im Board: Hinweis auf der Startseite (nur für pof) */
+/* Admins bekommen neue Aufgaben automatisch geteilt */
+async function adminSync(){try{if(document.body.classList.contains('guest'))return;await loadAccess();const ad=Object.keys(ZG.admin||{});if(!ad.length)return;
+  for(const x of AT){const miss=ad.filter(a=>!x.sh.has(a));if(miss.length){miss.forEach(a=>x.sh.add(a));await api('share',{path:'tasks/'+x.id,shared:[...x.sh]})}}}catch(e){}}
+setTimeout(adminSync,15000);setInterval(adminSync,600000);
 async function checkLeute(){try{if(document.body.classList.contains('guest'))return;const j=await api('members_list');const L=(j.members||[]),ids=L.map(m=>m.id);
   let bek=null;try{bek=JSON.parse(localStorage.getItem('pofLeuteBekannt')||'null')}catch(e){}
   if(!bek){localStorage.setItem('pofLeuteBekannt',JSON.stringify(ids));return}
@@ -3230,11 +3236,11 @@ function drawFF(){$('ppFF').innerHTML=FEATX.map(([k,l])=>`<label class="achip"><
 $('ppFF').addEventListener('change',e=>{const c=e.target.closest('[data-ff]');if(!c)return;c.checked?FF.add(c.dataset.ff):FF.delete(c.dataset.ff);try{localStorage.setItem('pofInvFeat',JSON.stringify([...FF]))}catch(x){}});
 drawFF();
 async function zgSave(){const names={};M.forEach(m=>names[m.id]=m.name);
-  await api('set',{path:'tasks/zugriff',data:{system:true,archived:true,title:'',num:0,items:[],todos:[],features:ZG.features,names,pending:ZG.pending||{}}});
+  await api('set',{path:'tasks/zugriff',data:{system:true,archived:true,title:'',num:0,items:[],todos:[],features:ZG.features,names,pending:ZG.pending||{},admin:ZG.admin||{}}});
   if(M.length)await api('share',{path:'tasks/zugriff',shared:M.map(m=>m.id)})}
 /* Sobald jemand beitritt: vorgemerkte Bereiche automatisch freischalten (läuft, solange deine App offen ist) */
 async function freischalten(){if(!isPof())return;try{const db=await window.claude.use('db');const zs=await db.doc('tasks/zugriff').get();const zd=(zs.exists&&zs.data())||{};
-  ZG={features:zd.features||{},pending:zd.pending||{}};const P=ZG.pending;await load();let ch=false;
+  ZG={features:zd.features||{},pending:zd.pending||{},admin:zd.admin||{}};const P=ZG.pending;await load();let ch=false;
   for(const m of M){const lc=String(m.name).toLowerCase();if(P[lc]){if(!ZG.features[m.id]||!ZG.features[m.id].length)ZG.features[m.id]=P[lc];delete P[lc];ch=true;window.pofToast&&pofToast(m.name+' ist beigetreten – Bereiche freigeschaltet')}}
   if(ch)await zgSave();
   /* Aufgabe „Beta-Feedback“: alle Mitglieder können dort Zettel und Screenshots für dich lassen */
@@ -3257,6 +3263,11 @@ $('pp').addEventListener('click',async e=>{if(e.target===$('pp'))$('pp').classLi
 $('ppA').addEventListener('change',async e=>{const c=e.target.closest('[data-ak]');if(!c)return;const k=c.dataset.ak,id=c.dataset.ai,mid=c.dataset.am,list=k==='t'?AT:AF,x=list.find(y=>y.id===id);if(!x)return;
   c.checked?x.sh.add(mid):x.sh.delete(mid);const shared=[...x.sh];
   try{if(k==='t')await api('share',{path:'tasks/'+id,shared});else await api('rhino_share',{file_id:id,shared});drawAccess()}catch(err){c.checked=!c.checked;c.checked?x.sh.add(mid):x.sh.delete(mid);alert('Konnte nicht speichern.')}});
+/* Admin-Zwischenstufe: bekommt alle Bereiche und alle Aufgaben (Chat, Mails, Finanzen, To-do bleiben pof vorbehalten) */
+$('ppA').addEventListener('change',async e=>{const c=e.target.closest('[data-adm]');if(!c)return;const mid=c.dataset.adm,m=M.find(x=>x.id===mid);
+  if(c.checked&&!confirm((m?m.name:'Diese Person')+' wird Admin: sieht alle Aufgaben-Boards und alle Bereiche (nicht Chat, Mails, Finanzen, To-do). Weiter?')){c.checked=false;return}
+  ZG.admin=ZG.admin||{};if(c.checked){ZG.admin[mid]=true;ZG.features[mid]=FEATX.map(f=>f[0])}else delete ZG.admin[mid];
+  try{await zgSave();if(c.checked)for(const x of AT){if(!x.sh.has(mid)){x.sh.add(mid);await api('share',{path:'tasks/'+x.id,shared:[...x.sh]})}}drawAccess();drawU()}catch(err){alert('Konnte nicht speichern.')}});
 $('ppA').addEventListener('change',async e=>{const c=e.target.closest('[data-fk]');if(!c)return;const mid=c.dataset.am,k=c.dataset.fk;
   const L=new Set(ZG.features[mid]||[]);c.checked?L.add(k):L.delete(k);ZG.features[mid]=[...L];
   try{await zgSave();drawU()}catch(err){alert('Konnte nicht speichern.')}});
@@ -4220,6 +4231,7 @@ body.guest .hpage [data-g="no"],body.guest .rail [data-g="no"]{display:none!impo
 <section class="hpage hload" id="home" aria-label="Start"><div class="hwrap">
   <div class="hhead"><span class="hlogo pof-logo">pof</span><span class="hdate" id="hDate"></span></div>
   <p class="hzitat" id="hZitat"></p>
+  <button class="hgew" id="hGew" hidden data-g="no"></button>
   <button class="hsuche" type="button" data-g="no" onclick="window.pofSuche&&pofSuche()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Suchen: Aufgaben, Notizen, Bücher, Projekte</span><kbd>⌘K</kbd></button>
   <div class="hconn" id="hConn" hidden role="alert"><b id="hConnT">Claude ist nicht verbunden</b><span id="hConnS"></span><div class="hconnb"><button id="hConnC" data-g="no">Starter-Satz für Claude kopieren</button><button id="hConnL" data-g="no" class="hcalt">Anleitung lesen</button></div></div>
   <button class="hlive" id="hLeute" hidden style="border-color:#d2462f"><i style="background:#d2462f"></i><span id="hLeuteT"></span><em>Zugang prüfen →</em></button>
@@ -4374,7 +4386,12 @@ function renderHome(){
    ['Einfachheit ist die höchste Stufe der Vollendung.','Leonardo da Vinci'],['Das Material spricht, wenn man ihm zuhört.','Peter Zumthor'],['Architektur beginnt dort, wo man zwei Ziegel sorgfältig zusammensetzt.','Ludwig Mies van der Rohe'],
    ['Die Kamera ist ein Werkzeug, um ohne Kamera sehen zu lernen.','Dorothea Lange'],['Es gibt keine Regeln für gute Fotos, es gibt nur gute Fotos.','Ansel Adams'],['Wir formen unsere Gebäude, danach formen sie uns.','Winston Churchill'],
    ['Kreativität ist Intelligenz, die Spaß hat.','Albert Einstein'],['Fang an, wo du bist. Nutze, was du hast.','Arthur Ashe']];
-   const n=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/864e5);const q=Z[n%Z.length];const el=$('hZitat');if(el)el.innerHTML=`„${esc(q[0])}“ <span>— ${esc(q[1])}</span>`}
+   const W={'Ludwig Mies van der Rohe':'Neue Nationalgalerie, Berlin','Louis Sullivan':'Wainwright Building, St. Louis','Louis Kahn':'Salk Institute, La Jolla','Le Corbusier':'Villa Savoye, Poissy','Frank Lloyd Wright':'Fallingwater, Pennsylvania','Peter Zumthor':'Therme Vals','Dieter Rams':'Braun SK 4','Johann Wolfgang von Goethe':'Gartenhaus, Weimar','Leonardo da Vinci':'Vitruvianischer Mensch','Ansel Adams':'Moonrise, Hernandez','Dorothea Lange':'Migrant Mother','Robert Capa':'Omaha Beach, 1944','Bernd Becher':'Wassertürme (mit Hilla Becher)','Aaron Siskind':'Chicago 1949','Winston Churchill':'House of Commons, London','Albert Einstein':'Einsteinturm, Potsdam (Erich Mendelsohn)','Arthur Ashe':'Arthur Ashe Stadium, New York'};
+   const n=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/864e5);const q=Z[n%Z.length];const el=$('hZitat');
+   if(el){const w=W[q[1]];el.innerHTML=`„${esc(q[0])}“ <span>— ${esc(q[1])}</span>`+(w?` <a class="zw" href="https://de.wikipedia.org/w/index.php?search=${encodeURIComponent(w)}" target="_blank" rel="noopener">Werk: ${esc(w)} ↗</a>`:'')}}
+  /* v192 Gründungs-Fortschritt, bis alle Schritte erledigt sind */
+  (async()=>{try{const db=await window.claude.use('db');db.doc('finanzen/buch').onSnapshot(d=>{const c=(d.exists&&d.data().chk)||{},n=Object.values(c).filter(Boolean).length,N=14,b=$('hGew');if(!b)return;if(n>=N){b.hidden=true;return}
+    b.hidden=false;b.innerHTML=`<span>Gründung: ${n} von ${N} Schritten</span><i><em style="width:${Math.round(n/N*100)}%"></em></i>`;b.onclick=()=>window.pofOpenWeb&&pofOpenWeb('finanzen/#start')})}catch(e){}})();
   const d=new Date();$('hDate').innerHTML=`<b>${d.toLocaleDateString('de-DE',{weekday:'long'})}</b>${d.toLocaleDateString('de-DE',{day:'numeric',month:'long'})}`;
   const all=[...T.entries()].map(([id,t])=>Object.assign({id},t)).filter(t=>!t.archived&&!t.allgemein);
   const open=all.filter(t=>t.status!=='fertig').sort((a,b)=>(a.order??99)-(b.order??99));

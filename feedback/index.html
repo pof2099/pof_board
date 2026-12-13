@@ -14,9 +14,10 @@ h1{font-size:30px;font-weight:600;margin:48px 0 4px;letter-spacing:-.02em}p.s{co
 .f .a{display:flex;gap:6px;margin-top:9px}.f .a button{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:99px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
 .f img{width:100%;border-radius:8px;margin-top:8px}
 .empty{color:var(--mute);padding:30px 0}
+.orig{margin-top:6px;font-size:13px;color:var(--mute)}.orig summary{cursor:pointer}.spam{margin-top:28px;color:var(--mute)}.spam summary{cursor:pointer;font-size:13px}
 </style></head><body><div class="w">
 <h1>Feedback <small class="ver" data-ver="fb" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
-<p class="s">Alles, was Beta-Tester und du an Rückmeldungen schreiben, an einem Ort und automatisch nach Bereich sortiert. Claude arbeitet das von hier ab.</p>
+<p class="s">Alles, was Beta-Tester an Rückmeldungen schreiben – auch über die pof-Kugel –, automatisch nach Bereich sortiert. Claude fasst jede Rückmeldung zusammen; das Original klappst du auf. Tests und Unernstes landen unten im Ordner „Aussortiert“.</p>
 <div class="fl" id="fl"></div>
 <div id="list"></div>
 </div>
@@ -29,24 +30,29 @@ var $=function(i){return document.getElementById(i)},esc=function(s){return Stri
 var REG=[['Maker Space',/vase|stapel|feuerzeug|pinnwand|klemm|regal|filament|druck|maker|lampe|gravur/i],['Roboter',/robot|ton|kartusche|wulst|extruder/i],['Modellbau',/modellbau|laser|bogen|pappe/i],
  ['Shop & Etsy',/shop|etsy|bestell|kauf|preis/i],['Website',/website|portfolio|archiv/i],['Newsletter',/newsletter|news|wettbewerb/i],['Karte',/karte|map|ort/i],['Studium',/uni|studium|abgabe|semester/i],
  ['Finanzen',/finanz|beleg|rechnung|geld/i],['Profil & Konto',/profil|benutzer|anmeld|passwort|einlad/i],['Tutorial',/tutorial|erklär|einführ|tour/i],['Board',/board|notiz|zettel|aufgabe|post-?it|drag|verschieb/i],['Aussehen',/farbe|schrift|dunkel|hell|groß|klein|design|layout/i]];
+/* Ernst gemeint oder nicht? Claude setzt fbArt/fbSumme beim Board-Check; bis dahin rät die Seite selbst */
+var SPAM=/\b(stinkt|doof|bl[oö]d|scheiß|scheiss|idiot|lol|haha|asdf|xxx)\b/i,TEST=/^\s*(\[[^\]]*\]\s*)?(test\w*|hallo|hi|ok|probe)\s*\.?$/i;
+function art(i){if(i.fbArt)return i.fbArt;var t=String(i.text||'');if(SPAM.test(t)&&t.split(/\s+/).length<8)return'spam';if(TEST.test(t)||t.replace(/\[[^\]]*\]/g,'').trim().length<6)return'test';return'ernst'}
 function bereich(t){for(var i=0;i<REG.length;i++)if(REG[i][1].test(t))return REG[i][0];return'Sonstiges'}
 var ALL=[],sel='Alle',zeig='offen';
-function draw(){var L=ALL.filter(function(x){return zeig==='alle'||!x.erl});var C={};L.forEach(function(x){C[x.b]=(C[x.b]||0)+1});
+function draw(){var SP=ALL.filter(function(x){return x.art!=='ernst'});var L=ALL.filter(function(x){return x.art==='ernst'&&(zeig==='alle'||!x.erl)});var C={};L.forEach(function(x){C[x.b]=(C[x.b]||0)+1});
   var keys=Object.keys(C).sort(function(a,b){return C[b]-C[a]});
   $('fl').innerHTML=['Alle'].concat(keys).map(function(k){return'<button data-k="'+esc(k)+'" class="'+(sel===k?'on':'')+'">'+esc(k)+'<i>'+(k==='Alle'?L.length:C[k])+'</i></button>'}).join('')+'<button data-z="1">'+(zeig==='offen'?'Erledigte zeigen':'Nur offene')+'</button>';
   var h='';(sel==='Alle'?keys:[sel]).forEach(function(k){var G=L.filter(function(x){return x.b===k});if(!G.length)return;
-    h+='<div class="grp">'+esc(k)+' · '+G.length+'</div><div class="cols">'+G.map(function(x){return'<div class="f'+(x.erl?' erl':'')+'"><div class="m"><span class="tag">'+esc(x.von)+'</span><span>'+esc(x.board)+'</span><span>'+(x.at?new Date(x.at).toLocaleDateString('de-DE',{day:'numeric',month:'short'}):'')+'</span></div><div class="t">'+esc(x.text)+'</div>'+
+    h+='<div class="grp">'+esc(k)+' · '+G.length+'</div><div class="cols">'+G.map(function(x){return'<div class="f'+(x.erl?' erl':'')+'"><div class="m"><span class="tag">'+esc(x.von)+'</span><span>'+esc(x.board)+'</span><span>'+(x.at?new Date(x.at).toLocaleDateString('de-DE',{day:'numeric',month:'short'}):'')+'</span></div>'+(x.summe?'<div class="t"><b>So verstehe ich es:</b> '+esc(x.summe)+'</div><details class="orig"><summary>Original</summary>'+esc(x.text)+'</details>':'<div class="t">'+esc(x.text)+'</div>')+
       '<div class="a"><button data-o="'+esc(x.task)+'">Im Board öffnen</button><button data-e="'+esc(x.task+'|'+x.id)+'">'+(x.erl?'Wieder offen':'Erledigt')+'</button></div></div>'}).join('')+'</div>'});
+  if(SP.length)h+='<details class="spam"><summary>Aussortiert: Tests und Spaß ('+SP.length+')</summary><div class="cols">'+SP.map(function(x){return'<div class="f erl"><div class="m"><span class="tag">'+esc(x.von)+'</span><span>'+(x.art==='spam'?'nicht ernst gemeint':'Test')+'</span></div><div class="t">'+esc(x.text)+'</div><div class="a"><button data-ernst="'+esc(x.task+'|'+x.id)+'">Doch ernst</button></div></div>'}).join('')+'</div></details>';
   $('list').innerHTML=h||'<div class="empty">Gerade kein offenes Feedback.</div>'}
 $('fl').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.z){zeig=zeig==='offen'?'alle':'offen'}else sel=b.dataset.k;draw()};
 var P=window.parent,db=null,DOCS={};
-$('list').onclick=async function(e){var o=e.target.closest('[data-o]'),er=e.target.closest('[data-e]');
+$('list').onclick=async function(e){var o=e.target.closest('[data-o]'),er=e.target.closest('[data-e]'),dr=e.target.closest('[data-ernst]');
+  if(dr&&db){var q=dr.dataset.ernst.split('|'),dd=DOCS[q[0]],ii=dd&&(dd.items||[]).find(function(i){return i.id===q[1]});if(ii){ii.fbArt='ernst';await db.doc('tasks/'+q[0]).set(dd)}return}
   if(o&&P.pofOpenTask){P.pofCloseWeb&&P.pofCloseWeb();setTimeout(function(){P.pofOpenTask(o.dataset.o)},300)}
   if(er&&db){var p=er.dataset.e.split('|'),d=DOCS[p[0]];if(!d)return;var it=(d.items||[]).find(function(i){return i.id===p[1]});if(!it)return;it.fbErl=!it.fbErl;await db.doc('tasks/'+p[0]).set(d)}};
 function sammeln(){ALL=[];Object.keys(DOCS).forEach(function(k){var d=DOCS[k];var fb=k==='betafeedback';
   (d.items||[]).forEach(function(i){if(!i||i.type!=='note'||!i.text)return;var gast=i.by==='gast'||(i.uid&&i.by!=='pof'&&i.by!=='claude');
     if(!(fb&&i.by!=='claude')&&!gast&&!/^feedback\b|^fb:/i.test(i.text))return;
-    ALL.push({id:i.id,task:k,board:d.title||k,text:i.text.slice(0,600),von:i.name||(i.by==='pof'?'pof':'Gast'),at:i.at||i.ts||0,erl:!!i.fbErl,b:bereich(i.text)})})});
+    ALL.push({id:i.id,task:k,board:d.title||k,text:i.text.slice(0,600),art:art(i),summe:i.fbSumme||'',von:i.name||(i.by==='pof'?'pof':'Gast'),at:i.at||i.ts||0,erl:!!i.fbErl,b:bereich(i.text)})})});
   ALL.sort(function(a,b){return(b.at||0)-(a.at||0)});draw()}
 window.__fbSet=function(D){DOCS=D;sammeln()};
 (async function(){try{if(!P||P===window||!P.claude)throw 0;db=await P.claude.use('db');db.collection('tasks').onSnapshot(function(s){s.docChanges().forEach(function(c){if(c.type==='removed')delete DOCS[c.doc.id];else DOCS[c.doc.id]=c.doc.data()});sammeln()})}catch(e){draw()}})();

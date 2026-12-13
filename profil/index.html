@@ -30,6 +30,8 @@ button.y{background:#fff;color:#000;border:0;border-radius:99px;padding:10px 18p
 .sws{display:flex;gap:6px}.sws button{width:28px;height:28px;border-radius:50%;border:2px solid #333;cursor:pointer;font:600 11px/1 inherit;color:#aaa;background:#111}.sws button.on{border-color:#fff}
 .note{color:var(--faint);font-size:12.5px;margin-top:var(--s1)}
 .mehrz{margin-top:10px}.mehrz summary{cursor:pointer;font-size:14px;color:var(--mute,#888);padding:6px 0}
+.abz{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}.ab{display:inline-flex;gap:6px;align-items:center;border:1px dashed var(--line2,#999);border-radius:99px;padding:5px 11px;font-size:12.5px;opacity:.45}.ab.an{opacity:1;border-style:solid}.ab i{font-style:normal}
+.pvw{display:flex;gap:14px;align-items:center;border:1px solid var(--line2,#ccc);border-radius:18px;padding:16px;max-width:460px}.pvw-a{width:64px;height:64px;border-radius:50%;overflow:hidden;background:rgba(127,127,127,.15);display:grid;place-items:center;font-weight:800;font-size:24px;flex:none}.pvw-a img{width:100%;height:100%;object-fit:cover}.pvw b{display:block;font-size:17px}.pvw small{color:var(--mute,#888)}.pvw p{margin:6px 0 0;font-size:14px}
 </style><script src="../theme.js"></script>
 </head><body><div class="w">
 <h1>Profil <span data-ver="prof"></span></h1>
@@ -45,6 +47,7 @@ button.y{background:#fff;color:#000;border:0;border-radius:99px;padding:10px 18p
   <div class="st"><b id="sD">–</b><span>Downloads</span></div>
   <div class="st"><b id="sB">–</b><span>Buch-Notizen</span></div>
 </div>
+<div class="abz" id="abz"></div>
 <details class="mehrz"><summary>Mehr Zahlen</summary><div class="stats" id="mehrZ" style="margin-top:10px"></div></details>
 <p class="note" id="since"></p>
 
@@ -64,6 +67,10 @@ button.y{background:#fff;color:#000;border:0;border-radius:99px;padding:10px 18p
 <p class="note">Automatisch folgt deinem Mac oder Handy (hell am Tag, dunkel in der Nacht, wenn du das dort so eingestellt hast).</p>
 <div class="opt"><span>Board-Hintergrund</span><div class="seg" id="bbg"><button data-v="punkte">Punkte</button><button data-v="kreuze">Kreuze</button><button data-v="raster">Raster</button><button data-v="leer">Schwebend</button></div></div>
 <div class="opt"><span>Board-Farbe</span><div class="sws" id="bcol"><button data-v="" title="Passend zu Tag/Nacht" class="auto">A</button><button data-v="#000000" style="background:#000"></button><button data-v="#141a24" style="background:#141a24"></button><button data-v="#1c1a17" style="background:#1c1a17"></button><button data-v="#f4f3f0" style="background:#f4f3f0"></button><button data-v="#e9eef5" style="background:#e9eef5"></button><button data-v="#f3ece2" style="background:#f3ece2"></button></div></div>
+
+<h2>So sehen dich andere</h2>
+<div class="pvw" id="pvw"></div>
+<p class="note">Vorschau deines öffentlichen Profils – gerade sieht es noch niemand.</p>
 
 <h2>Bald: Community</h2>
 <div class="soon"><b>Dein Profil ist gerade nur für dich sichtbar.</b><br>Später kannst du es öffentlich machen: andere sehen dann Name, Bild, Bio und Projekte, die du teilst, und können dir folgen.
@@ -91,6 +98,7 @@ function show(){
   $('sD').textContent=Math.max(l.dl||0,(prof.stats||{}).dl||0);
   var since=Math.min(l.since||Date.now(),(prof.stats||{}).since||Date.now());
   if(!owner&&who.name)$('einl').textContent='pof sieht dich weiter unter dem Namen aus der Einladung („'+who.name+'“), auch wenn du hier einen anderen Benutzernamen wählst.';
+  try{$('pvw').innerHTML='<div class="pvw-a">'+(prof.bild||prof.bildLokal?'<img id="pvwI" alt="">':'<span>'+initial(n)+'</span>')+'</div><div><b>'+n.replace(/[<>&]/g,'')+'</b><small>@'+String(prof.handle||n).toLowerCase().replace(/[^a-z0-9_.]/g,'')+'</small><p>'+String(prof.bio||'Noch keine Bio.').replace(/[<>&]/g,'')+'</p></div>';var pi=$('pvwI');if(pi){if(prof.bildLokal)pi.src=prof.bildLokal;else P.pofBlob&&P.pofBlob(prof.bild,pi)}}catch(e){}
   $('since').textContent='Gezählt seit '+new Date(since).toLocaleDateString('de-DE')+'.';
 }
 function count(){if(!db)return;
@@ -111,7 +119,11 @@ async function mehr(){if(!db)return;var Z=[];function z(n,l){Z.push('<div class=
     var g=A.reduce(function(s,x){return s+(Number(x.g)||0)},0);z(Math.round(g)+' g','Filament verplant')}catch(e){}
    try{var v=await db.doc('claude/vorschlaege').get();var V=(v.exists&&v.data().list)||[];z(V.filter(function(x){return x.status==='ja'||x.status==='fertig'}).length,'Vorschläge angenommen');z(V.filter(function(x){return x.status==='fertig'}).length,'davon gebaut')}catch(e){}}
   z(l.export||0,'Exporte (STL/3MF)');z(l.reel||0,'Reels gemacht');
-  $('mehrZ').innerHTML=Z.join('')}
+  $('mehrZ').innerHTML=Z.join('');abz(Z)}
+/* v161 Abzeichen: kleine Meilensteine aus den Zahlen */
+function abz(Z){var zahl=function(l){var m=Z.join('').match(new RegExp('<b>(\\d+)[^<]*</b><span>'+l));return m?+m[1]:0};
+  var A=[['Erste Vase',zahl('Vasen entworfen')>=1,'🏺'],['5 Vasen',zahl('Vasen entworfen')>=5,'✶'],['10 Drucke',zahl('Drucke gespeichert')>=10,'▦'],['Erster Auftrag',zahl('Aufträge')>=1,'✉'],['Erster Verkauf',zahl('Aufträge fertig')>=1,'€'],['50 Notizen',(+($('sN').textContent)||0)>=50,'✎'],['10 Std. in der App',(stats().min||0)>=600,'◷']];
+  $('abz').innerHTML=A.map(function(a){return'<span class="ab'+(a[1]?' an':'')+'" title="'+a[0]+'"><i>'+a[2]+'</i>'+a[0]+'</span>'}).join('')}
 /* Benutzernamen sind eindeutig: profil/handles {handle: key} */
 async function frei(h){if(!h)return true;try{var d=await db.doc('profil/handles').get();var M=(d.exists&&d.data())||{};return!M[h]||M[h]===key}catch(e){return true}}
 async function save(extra){prof=Object.assign({},prof,extra||{});prof.user=key;prof.oeffentlich=false;prof.at=Date.now();

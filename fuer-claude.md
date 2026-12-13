@@ -176,3 +176,15 @@ Geteilte Werkzeuge haben für Gäste „An pof senden“ → landet in docs 'mak
 ## Vorschläge anlegen (wichtig)
 - Neue id = höchste vorhandene Nummer in claude/vorschlaege + 1 (vorher nachsehen, es arbeiten manchmal zwei Claude-Sitzungen gleichzeitig). Nie eine id doppelt.
 - status ist immer genau 'neu' (nicht 'offen'), sonst kann pof sie nicht annehmen.
+
+## Feedback (Bereich „Feedback“, Board tasks/betafeedback)
+- Bei jedem Board-Check jede neue Rückmeldung bewerten: `fbArt` = 'ernst' | 'test' | 'spam' (Beleidigungen, Quatsch) und für ernste `fbSumme` = ein Satz, wie du sie verstehst und was zu tun ist. Das Original bleibt unverändert.
+- Ernste Rückmeldungen wie Board-Notizen abarbeiten; nach dem Bauen `fbErl: true` setzen.
+
+## Shop-Kasse (Edge-Funktion `kasse`)
+- `POST functions/v1/kasse?op=checkout` mit `{items:[{k:'print'|'vase', id, qty, size,paper,frame | color,mat}]}` → Stripe-Checkout-URL. Preise stehen NUR in der Funktion (muss zu store/index.html passen – bei Preisänderung beide ändern).
+- `op=webhook` (Stripe, Ereignis checkout.session.completed) legt Aufträge in maker/auftraege (`quelle:'shop'`, `stripe`) und ein To-do an. `op=status` sagt, ob die Schlüssel eingetragen sind.
+- Die Schlüssel STRIPE_SECRET_KEY und STRIPE_WEBHOOK_SECRET trägt pof selbst ein. Niemals selbst Schlüssel eintragen oder erfragen.
+
+## Rollen
+- `tasks/zugriff.admin[memberId] = true`: Admin bekommt alle Bereiche und alle Aufgaben (die App teilt neue Aufgaben automatisch). Chat, Mails, Finanzen, To-do bleiben pof vorbehalten.
