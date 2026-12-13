@@ -38,7 +38,7 @@
     if (P) try { var db = await P.claude.use('db'), d = await db.doc('maker/regal').get(), L = (d.exists && d.data().list) || []; delete e.bildUrl; L.unshift(e); await db.doc('maker/regal').set({ list: L.slice(0, 120), ts: Date.now() }); } catch (x) {}
     return e;
   }
-  window.pofRegalAdd = function (name, daten) { var k = foto(520); if (!k) return Promise.resolve(null); return insRegal(name, daten, k); };
+  window.pofRegalAdd = async function (name, daten) { var k = window.pofOhneUmgebung ? await window.pofOhneUmgebung(function () { return foto(520); }) : foto(520); if (!k) return null; return insRegal(name, daten, k); };
   window.pofFoto = foto;
   // Ins Regal
   function knopf() {
@@ -62,7 +62,7 @@
       au.firstChild.textContent = 'In Aufträgen ✓'; setTimeout(function () { au.firstChild.textContent = '＋ Als Auftrag'; }, 2200);
     };
     b.onclick = async function () {
-      var s = stand(), k = foto(520); if (!s || !k) { b.lastChild.textContent = 'Noch nichts gebaut'; return; }
+      var s = stand(), k = window.pofOhneUmgebung ? await window.pofOhneUmgebung(function () { return foto(520); }) : foto(520); if (!s || !k) { b.lastChild.textContent = 'Noch nichts gebaut'; return; }
       var name = prompt('Name für dein Regal:', K[2] + ' ' + new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })); if (name === null) return;
       b.disabled = true; b.lastChild.textContent = 'Lege ins Regal …';
       await insRegal(name, s, k);

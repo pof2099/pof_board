@@ -298,7 +298,7 @@ try{const s=JSON.parse(localStorage.getItem('pofStapel')||'null');if(s&&s.parts&
 const kn=mountKnoten(knotenDock(stage,$('selG'),'Knoten'),{defs:FORM_NODES,title:'Knoten für das gewählte Teil',src:'Teil',out:'Form',nodes:()=>{const p=S.parts[S.sel];if(!p)return[];if(!p.nodes)p.nodes=[];return p.nodes},set:n=>{const p=S.parts[S.sel];if(p)p.nodes=n},onChange:()=>{clearTimeout(window.__kn);window.__kn=setTimeout(rebuild,30)},
   empty:'Wähle ein Teil und häng Bausteine an: Verdrehen, Ecken, Beulen … Jedes Teil hat seine eigene Kette.'});
 let lastSel=S.sel;{const _u=ui;ui=function(){_u.apply(this,arguments);if(S.sel!==lastSel||(S.parts[S.sel]&&S.parts[S.sel].id)!==window.__lsid){lastSel=S.sel;window.__lsid=S.parts[S.sel]&&S.parts[S.sel].id;kn.redraw()}}}
-const kx=mountKontext(THREE,{scene,cam,ctl,stage,hide:[ground],light:key,mode:'stand',key:'stapel',size:()=>{let h=0,w=40;S.parts.forEach(p=>{h+=p.h;w=Math.max(w,p.d)});return {w,d:w,h}}});
+const kx=mountKontext(THREE,{scene,cam,ctl,stage,hide:[ground],light:key,mode:'stand',key:'stapel',istLampe:()=>S.parts.some(p=>TYPES[p.t]&&TYPES[p.t].lamp),size:()=>{let h=0,w=40;S.parts.forEach(p=>{h+=p.h;w=Math.max(w,p.d)});return {w,d:w,h}}});
 mine();
 window.__stView=(x,y,z)=>{cam.position.set(x,y,z);ctl.update()};
 window.__stLoad=load;window.__stGeo=geoOf;window.__stS=()=>S;

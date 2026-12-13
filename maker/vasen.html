@@ -236,7 +236,7 @@ function nutz(){const L=!!P.lampe;[...$('nutz').children].forEach(x=>x.classList
 $('lFarbe').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;lichtFarbe(b.dataset.k);save()};
 $('lSchatten').onchange=e=>{P.schatten=e.target.checked;schatten();save()};
 setTimeout(()=>{try{lichtFarbe(P.kelvin||2700);schatten()}catch(e){}},50);
-$('nutz').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.lampe=b.dataset.n==='lampe';nutz();schatten();rebuild();save()};
+$('nutz').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.lampe=b.dataset.n==='lampe';nutz();schatten();rebuild();save();try{kx.refresh();kx.set(kx.get())}catch(x){}};
 $('gedruckt').onclick=()=>window.pofGedruckt&&pofGedruckt({snap:()=>{R.render(scene,cam);return canvas.toDataURL('image/jpeg',.88)},titel:'Vase '+P.form+' · '+P.muster+' · '+P.h+' mm',art:'vase',daten:JSON.parse(JSON.stringify(P))});
 {const _rb=rebuild;rebuild=function(){_rb.apply(this,arguments);clearTimeout(window.__dk);window.__dk=setTimeout(()=>{try{const c=build(160,Math.max(20,Math.round(P.h*.8)));window.pofDruck&&pofDruck(document.getElementById('druckInfo'),c.V,c.F,'vase')}catch(e){}},250)};setTimeout(()=>rebuild(),400)}
 $('expAsk').onclick=async()=>{const m=`Vase: Form ${FORMS[P.form]}, Muster ${P.muster}, Höhe ${P.h}, unten ${P.d}, Öffnung ${P.oben}, Tiefe ${P.tiefe}, ${P.cols} rundum, Verdrehung ${P.dreh}°, Farbe #${P.fil.toString(16)}, Drucker ${P.drucker==='a1'?'A1':'X2D'}. Bitte G-Code (Spiralvase) machen.`;
@@ -253,7 +253,7 @@ if(!P.nodes)P.nodes=[];
 mountKnoten(knotenDock(stage,$('knGrp'),'Knoten'),{defs:FORM_NODES,title:'Knoten (wie Grasshopper)',src:'Form',out:'Vase',nodes:()=>P.nodes,set:n=>{P.nodes=n},onChange:()=>{clearTimeout(window.__kn);window.__kn=setTimeout(()=>{rebuild()},25)},
   empty:'Noch keine Bausteine. Tippe auf + und häng z. B. „Verdrehen“ und „Ecken“ an. Oder 🎲 für etwas Verrücktes.'});
 let vMax=60;{const _r=rebuild;rebuild=function(){_r.apply(this,arguments);try{let m=0;const a=mesh.geometry.attributes.position.array;for(let i=0;i<a.length;i+=9)m=Math.max(m,Math.hypot(a[i],a[i+1]));const sig=Math.round(m/15)+'_'+Math.round(P.h/15);if(sig!==window.__ksig){window.__ksig=sig;vMax=m;kx&&kx.refresh()}else vMax=m}catch(e){}}}
-const kx=mountKontext(THREE,{scene,cam,ctl,stage,hide:[ground],light:key,mode:'stand',key:'vase',size:()=>({w:2*vMax,d:2*vMax,h:P.h})});
+const kx=mountKontext(THREE,{scene,cam,ctl,stage,hide:[ground],light:key,mode:'stand',key:'vase',istLampe:()=>!!P.lampe,size:()=>({w:2*vMax,d:2*vMax,h:P.h})});
 nutz();
 document.getElementById('matSel').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;material(b.dataset.m);save()};
 document.getElementById('schicht').onchange=e=>{schicht(e.target.checked);save()};
