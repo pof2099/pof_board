@@ -17,14 +17,16 @@ html,body{height:100%;margin:0;background:#fff;font:14px/1.4 "Geist",-apple-syst
 .ov.on{display:block}.ov h2{font-size:15px;margin:0 0 6px}.ov .g{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#555;margin:12px 0 4px}
 .ov .p{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #ddd;cursor:pointer}.ov .p b{font-size:14px}.ov .p small{color:#555;display:block;font-size:12px}.ov .p span{flex:1}
 .ov .p button{border:1px solid #000;background:#fff;border-radius:99px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
-.bar #ovb{background:#fff;color:#000}
+.bar #ovb,.bar #fotoB{background:#fff;color:#000}.bar #fotoB.on{background:#000;color:#fff}
+.fpin{background:#d2462f;color:#fff;border:2px solid #fff;border-radius:99px;font:700 11px/1 system-ui;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.fpop{display:grid;grid-template-columns:repeat(3,64px);gap:4px;margin-top:6px}.fpop a img{width:64px;height:64px;object-fit:cover;display:block;border-radius:4px}
 @media(max-width:600px){.bar #mbHier{padding:10px 10px;font-size:13px}}
 .hint{font-size:12px;color:#555;margin:2px 0 8px}
 .pin{width:14px;height:14px;background:#000;border:2px solid #fff;border-radius:50%}
 .pop img{max-width:220px;display:block;margin:6px 0}
 .mbb{margin-top:6px;border:0;background:#000;color:#fff;border-radius:99px;padding:6px 12px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 </style><script src="../hand.js"></script></head><body><div id="map"></div>
-<div class="bar"><input id="q" placeholder="Ort suchen, z. B. Braunschweig" enterkeyhint="search"><button id="go">Suchen</button><button id="ovb">Projekte</button><button id="mbHier" title="Modell vom Kartenausschnitt in der Mitte">Modell von hier</button></div>
+<div class="bar"><input id="q" placeholder="Ort suchen, z. B. Braunschweig" enterkeyhint="search"><button id="go">Suchen</button><button id="ovb">Projekte</button><button id="fotoB" title="Fotoprojekte von der Website als Punkte">Fotos</button><button id="mbHier" title="Modell vom Kartenausschnitt in der Mitte">Modell von hier</button></div>
 <div class="ov" id="ov"></div>
 <button class="fab" id="add">+ Entwurf</button>
 <div class="panel" id="p"><h2>Entwurf verorten</h2>
@@ -94,6 +96,15 @@ $('ov').addEventListener('click',ev=>{const sb=ev.target.closest('[data-set]');i
  const r=ev.target.closest('[data-p]');if(r){const p=PJ.find(x=>x.id===r.dataset.p);if(p&&p.lat!=null){$('ov').classList.remove('on');map.setView([p.lat,p.lng],13)}}});
 map.on('click',e=>{if(placing&&!drawing){const p=PJ.find(x=>x.id===placing);if(p){p.lat=e.latlng.lat;p.lng=e.latlng.lng;p.genau=true;if(!p.ort)p.ort='von dir gesetzt';pSave();pShow();pList();$('ov').classList.add('on')}placing=null}});
 pShow();
+// Reise-Archiv: Fotoprojekte der Website nach Ort (ohne Scans), Kreis = Anzahl
+const ORTE={'Shanghai':[31.2304,121.4737],'Beuron':[48.0522,8.9686],'Venedig':[45.4408,12.3155],'Suzhou':[31.2990,120.5853],'Braunschweig':[52.2689,10.5268],'Darlingerode':[51.8486,10.7350],'Berlin':[52.52,13.405],'Vietnam':[16.0544,108.2022],"Xi'an":[34.3416,108.9398],'Philippinen':[12.8797,121.774],'Hangzhou':[30.2741,120.1551],'Herrenhäuser Gärten, Hannover':[52.3913,9.6976],'Quedlinburg':[51.7905,11.1414],'Shenzhen':[22.5431,114.0579],'Hong Kong':[22.3193,114.1694],'Tokio':[35.6762,139.6503],'Anhui':[30.1263,118.1666],'Zhangjiajie':[29.117,110.4792],'Tibet':[29.6525,91.1721],'Hannover':[52.3759,9.732]};
+let FL=null,fOn=false;
+async function fotos(){if(!FL){FL=L.layerGroup();let PR=[];try{PR=await fetch('../web/projects.json').then(r=>r.json())}catch(e){}
+  const G={};PR.filter(p=>p.k==='Digital'||p.k==='Analog').forEach(p=>{const o=ORTE[p.p];if(!o)return;(G[p.p]=G[p.p]||[]).push(p)});
+  Object.keys(G).forEach(n=>{const L2=G[n],sz=18+Math.min(22,L2.length*2);const m=L.marker(ORTE[n],{icon:L.divIcon({className:'',html:'<div class="fpin" style="width:'+sz+'px;height:'+sz+'px">'+L2.length+'</div>',iconSize:[sz,sz]})}).addTo(FL);
+    m.bindPopup('<div class="pop"><b>'+esc2(n)+'</b> · '+L2.length+' Projekt'+(L2.length>1?'e':'')+'<div class="fpop">'+L2.slice(0,9).map(p=>'<a href="../web/#'+esc2(p.id)+'" title="'+esc2(p.t)+'"><img loading="lazy" src="../web/t/'+esc2(p.i&&p.i[0]?p.i[0][0]:'')+'.jpg" alt=""></a>').join('')+'</div></div>')})}
+  fOn=!fOn;$('fotoB').classList.toggle('on',fOn);if(fOn){FL.addTo(map);try{map.fitBounds(L.featureGroup(FL.getLayers()).getBounds().pad(.15))}catch(e){}}else map.removeLayer(FL)}
+$('fotoB').onclick=fotos;
 (async()=>{try{const P=window.parent;if(!P||P===window||!P.claude)return;pdb=await P.claude.use('db');
  const d=await pdb.doc('karte/projekte').get();
  if(d.exists&&Array.isArray(d.data().list)&&d.data().list.length){PJ=d.data().list;let ch=false;PJ.forEach(p=>{const q=DEFP.find(x=>x.id===p.id);if(q&&q.web&&p.web!==q.web){p.web=q.web;ch=true}});if(ch)pSave()}else{await pSave()}

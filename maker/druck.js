@@ -17,7 +17,7 @@
     else{const hulle=Math.min(s.vol,s.area*0.12);cm3=hulle+0.15*Math.max(0,s.vol-hulle)}
     const g=cm3*DICHTE;return{g,eur:g*EUR_KG/1000,zeit:p=>g/PR[p].gh*(modus==='vase'?0.75:1)*60+6}}
   const fmtZ=m=>{m=Math.round(m);return m<60?m+' Min.':Math.floor(m/60)+' Std.'+(m%60?' '+m%60+' Min.':'')};
-  window.pofDruck=function(el,V,F,modus,mal){if(!el)return;const s=stats(V,F),e=schaetzen(s,modus);mal=mal||1;
+  window.pofDruck=function(el,V,F,modus,mal){if(!el)return;const s=stats(V,F),e=schaetzen(s,modus);mal=mal||1;window.pofSchaetzung={g:Math.round(e.g*mal),min:Math.round(e.zeit('A1')*mal),eur:+(e.eur*mal).toFixed(2)};
     let p='A1';try{p=localStorage.getItem('pofDrucker')||'A1'}catch(x){}
     el.innerHTML=`<div class="dk"><div class="dk-p">${Object.keys(PR).map(k=>`<button data-dk="${k}" class="${k===p?'on':''}">${PR[k].n}</button>`).join('')}</div>
       <div class="dk-z"><b>≈ ${fmtZ(e.zeit(p)*mal)}</b><span>${Math.round(e.g*mal)} g Filament · ${(e.eur*mal).toFixed(2).replace('.',',')} €</span></div></div>`;

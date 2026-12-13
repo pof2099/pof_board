@@ -40,6 +40,11 @@
       D.querySelectorAll('input').forEach(i=>i.checked=sel.has(i.value));zahl();return}
     if(e.target===D||e.target.closest('.x')){merk();D.classList.remove('on')}});
   document.getElementById('pdfB').onclick=()=>{document.getElementById('menu')&&document.body.classList.remove('menu-open');auf()};
+  // Aus dem Bewerbungs-Tracker: web/#pdf=<Set> öffnet das Set (Seiten und Sprache der Uni) direkt
+  const hm=location.hash.match(/[#&]pdf=([^&]+)/);
+  if(hm){const n=decodeURIComponent(hm[1]);setTimeout(async()=>{const d=await db();if(d)try{const x=await d.doc('web/portfolio_sets').get();if(x.exists&&x.data().sets)SETS=Object.assign({},x.data().sets,SETS)}catch(e){}
+    if(!SETS[n])SETS[n]={ids:[],lang:'en',max:20};const mx=(location.hash.match(/max=(\d+)/)||[])[1],lg=(location.hash.match(/lang=(de|en)/)||[])[1];if(mx)SETS[n].max=+mx;if(lg)SETS[n].lang=lg;
+    cur=n;merk();await auf()},400)}
   const lade=src=>new Promise(r=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
   D.querySelector('.go').onclick=async()=>{const b=D.querySelector('.go');b.disabled=true;b.textContent='Baue …';merk();
     try{if(!window.jspdf)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});

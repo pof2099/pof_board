@@ -60,6 +60,23 @@ html[data-theme=dunkel] .kx-bar{background:rgba(20,20,20,.78);border-color:#333}
     const files=out.map((b,i)=>new File([b],'pof_'+(o.key||'objekt')+'_'+['vorne','schraeg','oben'][i]+'.jpg',{type:'image/jpeg'}));
     if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,title:'Fotos für Etsy'});return files.length}catch(e){}}
     files.forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()},i*400));return files.length};
+  // Reel: 6 s, 9:16, Objekt dreht sich einmal, pof-Logo unten. MP4 wenn der Browser kann, sonst WebM.
+  window.pofReel=async function(onP){const alt=cur,p0=o.cam.position.clone(),t0=o.ctl.target.clone(),ar0=o.ctl.autoRotate;o.ctl.autoRotate=false;if(cur!=='cube'){cur='cube';build()}
+    const s=o.size?o.size():{w:100,d:100,h:100},big=Math.max(s.w,s.d,s.h),stand=o.mode!=='wand',T=stand?new THREE.Vector3(0,0,s.h*.5):new THREE.Vector3(0,0,0),D=big*2.6;
+    const cv=o.stage.querySelector('canvas'),W=1080,H=1920,k=document.createElement('canvas');k.width=W;k.height=H;const g=k.getContext('2d');
+    const logo=new Image();logo.src='data:image/svg+xml;utf8,'+encodeURIComponent((window.parent&&window.parent.pofLogoSVG&&window.parent.POF_LOGOS)?window.parent.pofLogoSVG(window.parent.POF_LOGOS[0]):'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 40"><text x="0" y="32" font-size="34" font-family="Helvetica">pof</text></svg>');
+    const typ=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));if(!typ)throw new Error('kein Video');
+    const st=k.captureStream(30),rec=new MediaRecorder(st,{mimeType:typ,videoBitsPerSecond:8e6}),parts=[];rec.ondataavailable=e=>e.data.size&&parts.push(e.data);
+    const fertig=new Promise(r=>rec.onstop=r);rec.start(200);const DAUER=6000,t00=performance.now();
+    for(let i=0,q=0;q<1;i++){q=Math.min(1,(performance.now()-t00)/DAUER);const N=1,a=q*Math.PI*2,el=.28;if(stand)o.cam.position.set(T.x+Math.sin(a)*Math.cos(el)*D,T.y-Math.cos(a)*Math.cos(el)*D,T.z+Math.sin(el)*D);else o.cam.position.set(T.x+Math.sin(a*.25)*D*.4,T.y,T.z+D);
+      o.ctl.target.copy(T);o.ctl.update();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+      g.fillStyle='#f4f3f0';g.fillRect(0,0,W,H);const sw=Math.min(cv.width,cv.height*W/H),sh=sw*H/W;g.drawImage(cv,(cv.width-sw)/2,(cv.height-sh)/2,sw,sh,0,0,W,H);
+      try{if(logo.complete)g.drawImage(logo,W/2-70,H-190,140,140*logo.height/Math.max(1,logo.width))}catch(e){}
+      onP&&onP(q)}
+    rec.stop();await fertig;o.cam.position.copy(p0);o.ctl.target.copy(t0);o.ctl.autoRotate=ar0;o.ctl.update();if(alt!=='cube'){cur=alt;build()}
+    const f=new File([new Blob(parts,{type:typ})],'pof_'+(o.key||'objekt')+'_reel.'+(typ.includes('mp4')?'mp4':'webm'),{type:typ.split(';')[0]});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Reel'});return f}catch(e){}}
+    const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();return f};
   return {refresh:()=>{if(cur!=='cube')build()},get:()=>cur,set:k=>{if(S[k]){cur=k;build();frame()}},group:grp};
 }
 

@@ -135,11 +135,17 @@ $('kOk').onclick=()=>{GE[kN]=!GE[kN];try{localStorage.setItem('pofMbGeklebt',JSO
 
 // Laserzeit und Pappkosten aus den echten Schnittlinien der Pappen (rot = schneiden, sonst gravieren)
 (async function(){let BL=[];try{BL=await fetch('daten/blaetter.json').then(r=>r.json())}catch(e){return}
-  let schnitt=0,grav=0;const TX=await Promise.all(BL.map(b=>fetch('daten/'+b.datei).then(r=>r.text()).catch(()=>'')));for(const t of TX){try{const d=new DOMParser().parseFromString(t,'image/svg+xml');
-    d.querySelectorAll('path').forEach(p=>{const pts=(p.getAttribute('d')||'').match(/-?\d+(\.\d+)?/g)||[];let L=0;for(let i=2;i<pts.length;i+=2)L+=Math.hypot(pts[i]-pts[i-2],pts[i+1]-pts[i-1]);const c=p.getAttribute('stroke');if(c==='#d2462f')schnitt+=L;else if(c!=='#999')grav+=L})}catch(e){}}
+  let schnitt=0,grav=0;const JE=[];const TX=await Promise.all(BL.map(b=>fetch('daten/'+b.datei).then(r=>r.text()).catch(()=>'')));for(const t of TX){const J={s:0,g:0,teile:0,innen:0};JE.push(J);try{const d=new DOMParser().parseFromString(t,'image/svg+xml');
+    const rote=[];d.querySelectorAll('path').forEach(p=>{const pts=(p.getAttribute('d')||'').match(/-?\d+(\.\d+)?/g)||[];let L=0,x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<pts.length;i+=2){const x=+pts[i],y=+pts[i+1];x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);if(i>=2)L+=Math.hypot(pts[i]-pts[i-2],pts[i+1]-pts[i-1])}const c=p.getAttribute('stroke');if(c==='#d2462f'){schnitt+=L;J.s+=L;rote.push([x0,y0,x1,y1])}else if(c!=='#999'){grav+=L;J.g+=L}});
+    // Teile = rote Umrisse, die in keinem anderen liegen; der Rest sind Innenschnitte (Löcher, Fenster)
+    rote.forEach((a,i)=>{const drin=rote.some((b,j)=>j!==i&&b[0]<=a[0]&&b[1]<=a[1]&&b[2]>=a[2]&&b[3]>=a[3]&&(b[2]-b[0])*(b[3]-b[1])>(a[2]-a[0])*(a[3]-a[1]));drin?J.innen++:J.teile++})}catch(e){}}
   let preis=3.5,vs=20,vg=120;try{preis=+(localStorage.getItem('pofPappPreis')||3.5)}catch(e){}
   function zeig(){const min=(schnitt/vs+grav/vg)/60*1.25+BL.length*2;   // + 25 % Fahrwege, + 2 min je Blatt einlegen
     $('laser').innerHTML=`<b>Laser ca. ${Math.round(min)} min</b> · ${BL.length} Blätter · ${(schnitt/1000).toFixed(1)} m schneiden, ${(grav/1000).toFixed(1)} m gravieren<small>Pappe: ${BL.length} × <input id="lPr" type="number" step="0.5" value="${preis}"> € = <b>${(BL.length*preis).toFixed(2).replace('.',',')} €</b> · Laser-Tempo grob für 0,5-mm-Graupappe, an der Uni-Maschine kann es abweichen.</small>`;
+    const vMin=J=>(J.s/vs+J.g/vg)/60*1.25+2;
+    $('laser').insertAdjacentHTML('beforeend',`<details class="schl" style="margin-top:8px"><summary style="cursor:pointer;font-size:13px">Schnittliste je Bogen (${BL.length})</summary><table style="width:100%;font-size:12.5px;margin-top:6px;border-collapse:collapse">
+      <tr style="color:var(--mute)"><td>Bogen</td><td>Teile</td><td>Reihenfolge</td><td style="text-align:right">Zeit</td></tr>${JE.map((J,i)=>`<tr style="border-top:1px solid var(--line)"><td>${(BL[i].name||BL[i].datei||'Bogen '+(i+1)).toString().replace(/[<>]/g,'')}</td><td>${J.teile}${J.innen?` <small style="display:inline;color:var(--mute)">+${J.innen} innen</small>`:''}</td><td>${[J.g>0?'1 gravieren':'',J.innen?(J.g>0?'2':'1')+' Innenschnitte':'','zuletzt Außenkanten'].filter(Boolean).join(' → ')}</td><td style="text-align:right">${Math.round(vMin(J))} min</td></tr>`).join('')}</table>
+      <small>Erst gravieren, dann Löcher, ganz zum Schluss die Außenkanten – sonst verrutschen die Teile, bevor alles geschnitten ist.</small></details>`);
     $('lPr').onchange=e=>{preis=+e.target.value||0;try{localStorage.setItem('pofPappPreis',preis)}catch(x){}zeig()}}
   zeig()})();
 // Foto je Schicht beim Kleben (für Fortschritt, Portfolio und Website)

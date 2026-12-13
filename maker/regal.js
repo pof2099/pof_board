@@ -48,6 +48,18 @@
     var h = document.querySelector('#panel h1, aside h1, h1'); if (h) h.appendChild(b); else return;
     var f = document.createElement('button'); f.type = 'button'; f.id = 'pofFotoB'; f.innerHTML = '<span>📷 Fotos für Etsy</span>'; f.style.cssText = 'display:inline-flex;align-items:center;vertical-align:middle;margin-left:8px;height:26px;padding:0 10px;font:500 12px -apple-system,system-ui,sans-serif;background:transparent;color:inherit;border:1px solid rgba(128,128,128,.4);border-radius:99px;cursor:pointer';
     h.appendChild(f); f.onclick = async function () { if (!window.pofFotoStudio) { f.firstChild.textContent = 'Geht hier nicht'; return; } f.disabled = true; f.firstChild.textContent = 'Fotografiere …'; try { var n = await window.pofFotoStudio(); f.firstChild.textContent = n + ' Fotos fertig'; } catch (e) { f.firstChild.textContent = 'Ging nicht'; } f.disabled = false; setTimeout(function () { f.firstChild.textContent = '📷 Fotos für Etsy'; }, 2500); };
+    var mk = function (id, txt) { var x = document.createElement('button'); x.type = 'button'; x.id = id; x.innerHTML = '<span>' + txt + '</span>'; x.style.cssText = f.style.cssText; h.appendChild(x); return x; };
+    var rl = mk('pofReelB', '🎬 Reel');
+    rl.onclick = async function () { if (!window.pofReel) { rl.firstChild.textContent = 'Geht hier nicht'; return; } rl.disabled = true; try { await window.pofReel(function (p) { rl.firstChild.textContent = 'Filme … ' + Math.round(p * 100) + ' %'; }); rl.firstChild.textContent = 'Reel fertig'; } catch (e) { rl.firstChild.textContent = 'Video geht in diesem Browser nicht'; } rl.disabled = false; setTimeout(function () { rl.firstChild.textContent = '🎬 Reel'; }, 2600); };
+    var au = mk('pofAuftragB', '＋ Als Auftrag');
+    au.onclick = async function () {
+      var sch = window.pofSchaetzung || {}; var name = prompt('Auftrag (z. B. Etsy-Bestellnummer oder Name):', K[2] + (sch.g ? ' · ' + sch.g + ' g' : '')); if (name === null) return;
+      var a = { id: Date.now().toString(36), w: name || K[2], k: '', p: 0, fil: '', g: sch.g || 0, min: sch.min || 0, dr: 'Bambu A1', bis: '', st: 'offen', at: Date.now(), wz: K[0], daten: (stand() || '').length < 20000 ? stand() : null };
+      var D = { auf: [], lager: [] }; try { D = JSON.parse(localStorage.getItem('pofAuftraege') || 'null') || D; } catch (e) {}
+      if (P) try { var db = await P.claude.use('db'), d = await db.doc('maker/auftraege').get(); if (d.exists) D = d.data(); D.auf = D.auf || []; D.lager = D.lager || []; D.auf.push(a); D.ts = Date.now(); await db.doc('maker/auftraege').set(D); } catch (e) { D.auf.push(a); } else D.auf.push(a);
+      try { localStorage.setItem('pofAuftraege', JSON.stringify(D)); } catch (e) {}
+      au.firstChild.textContent = 'In Aufträgen ✓'; setTimeout(function () { au.firstChild.textContent = '＋ Als Auftrag'; }, 2200);
+    };
     b.onclick = async function () {
       var s = stand(), k = foto(520); if (!s || !k) { b.lastChild.textContent = 'Noch nichts gebaut'; return; }
       var name = prompt('Name für dein Regal:', K[2] + ' ' + new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })); if (name === null) return;

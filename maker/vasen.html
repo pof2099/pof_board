@@ -65,7 +65,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
     <div class="grp"><h2>Verwendung</h2><div class="seg" id="nutz"><button data-n="vase" class="on">Vase</button><button data-n="lampe">Lampenschirm</button></div><p class="muted" id="lpInfo" hidden>Unten offen, oben ein Loch für die Fassung (E27-Schirmring, mind. 42 mm). Im Slicer: Spiralvase, <b>Bodenschichten 0</b>. Nur LED-Birnen (max. 8 W) – PLA wird ab ca. 55 °C weich.<br><button type="button" id="ringStl" style="margin-top:8px;border:1px solid var(--line,#ccc);background:none;color:inherit;border-radius:10px;padding:7px 12px;font:inherit;cursor:pointer">Fassungs-Ring als STL</button> <span id="ringInfo"></span></p></div>
     <div class="grp"><h2>Drucker</h2><div class="seg" id="printer"><button data-p="a1" class="on">Bambu A1</button><button data-p="x2d">Bambu X2D</button></div><p class="muted" id="prInfo"></p></div>
     <div class="grp"><h2>4 · Export</h2><div class="info" id="stats"></div>
-      <button class="btn primary" id="expStl">STL herunterladen</button><div id="druckInfo"></div><button class="btn" id="gedruckt" style="margin-top:8px">Gedruckt ✓ (in Meine Drucke)</button><button class="btn" id="varianten" style="margin-top:8px">6 Farb-Varianten ins Regal (für Etsy)</button>
+      <label class="muted" style="display:block;margin:0 0 4px">Gravur unten (Name oder Datum, max. 2 Zeilen)</label><input id="gravT" maxlength="24" placeholder="z. B. Für Oma · 24.12." style="width:100%;box-sizing:border-box;border:1px solid var(--line,#ccc);background:transparent;color:inherit;border-radius:10px;padding:8px 10px;font:inherit;margin-bottom:4px"><p class="muted" id="gravInfo" style="margin:0 0 10px">Wird 0,6 mm in den Boden vertieft und ist von unten lesbar.</p><button class="btn primary" id="expStl">STL herunterladen</button><div id="druckInfo"></div><button class="btn" id="gedruckt" style="margin-top:8px">Gedruckt ✓ (in Meine Drucke)</button><button class="btn" id="varianten" style="margin-top:8px">6 Farb-Varianten ins Regal (für Etsy)</button>
       <button class="btn" id="expAsk">G-Code von Claude machen lassen</button>
       <p class="muted" id="askMsg">Im Slicer „Spiralvase“ einschalten. Die STL ist ein geschlossener Körper, der Slicer druckt nur die Außenwand.</p></div>
   </aside>
@@ -107,12 +107,23 @@ function pat(u,f){const ph=2*Math.PI*P.cols*u+P.dreh*Math.PI/180*f*2;
   if(P.muster==='kapsel'){const rows=Math.max(4,Math.round(P.h/18)),row=Math.floor(f*rows);const a=Math.cos(ph/2+(row%2)*Math.PI/2);return Math.pow(Math.max(0,a),0.5)*Math.sin(Math.PI*((f*rows)%1));}
   const tw=2*Math.PI*f*1.1,a=Math.cos(ph+tw*1.5),b=Math.cos(ph-tw*1.5);return Math.pow(Math.max(0,Math.max(a,b)),2.2);}
 function nodesAt(r,u,f){if(!P.nodes||!P.nodes.length)return {r,u,f};return runForm(P.nodes,{r,u,f,H:P.h})}
+function gravurMaske(txt,R){const N=480,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,N,N);
+  g.translate(N,0);g.scale(-1,1);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';const Z=String(txt).split('\n').slice(0,2);let fs=N*0.34;
+  g.font='700 '+fs+'px Helvetica,Arial,sans-serif';while(Math.max(...Z.map(t=>g.measureText(t).width))>N*0.86&&fs>20){fs-=4;g.font='700 '+fs+'px Helvetica,Arial,sans-serif'}
+  Z.forEach((t,i)=>g.fillText(t,N/2,N/2+(i-(Z.length-1)/2)*fs*1.05));const d=g.getImageData(0,0,N,N).data;
+  return (x,y)=>{const u=Math.round((x/R*0.5+0.5)*N),v=Math.round((0.5-y/R*0.5)*N);if(u<0||v<0||u>=N||v>=N)return false;return d[(v*N+u)*4]>127}}
 function build(NT,NZ,open=false){const V=[],F=[],H=P.h;
   for(let i=0;i<NZ;i++){const f=i/(NZ-1),z=f*H,fade=Math.min(1,z/4)*Math.min(1,(H-z)/4),r=prof(f);
     for(let j=0;j<NT;j++){const u=j/NT,t=u*2*Math.PI,st=nodesAt(r,u,f),rr=Math.max(3,st.r+P.tiefe*pat(st.u,f)*fade);V.push(rr*Math.cos(t),rr*Math.sin(t),z)}}
   const id=(i,j)=>i*NT+(j%NT);
   for(let i=0;i<NZ-1;i++)for(let j=0;j<NT;j++){const A=id(i,j),B=id(i,j+1),C=id(i+1,j+1),D=id(i+1,j);F.push(A,B,C,A,C,D)}
-  const cb=V.length/3;V.push(0,0,0);if(!(open&&P.lampe))for(let j=0;j<NT;j++)F.push(cb,id(0,j+1),id(0,j));
+  const GM=(!open&&!P.lampe&&P.gravur)?gravurMaske(P.gravur,prof(0)*0.62):null;
+  if(GM){/* Boden als feines Raster: Schrift 0,6 mm vertieft, von unten lesbar (gespiegelt) */const NR=Math.max(24,Math.round(prof(0)/0.45)),ring0=V.length/3;
+    for(let k=1;k<NR;k++){const fk=k/NR;for(let j=0;j<NT;j++){const a=id(0,j)*3,x=V[a]*fk,y=V[a+1]*fk;V.push(x,y,GM(x,y)?0.6:0)}}
+    const rid=(k,j)=>k===NR?id(0,j):ring0+(k-1)*NT+(j%NT);const cb=V.length/3;V.push(0,0,GM(0,0)?0.6:0);
+    for(let j=0;j<NT;j++)F.push(cb,rid(1,j+1),rid(1,j));
+    for(let k=1;k<NR;k++)for(let j=0;j<NT;j++){const A=rid(k,j),B=rid(k,j+1),C=rid(k+1,j+1),D=rid(k+1,j);F.push(A,C,B,A,D,C)}}
+  else{const cb=V.length/3;V.push(0,0,0);if(!(open&&P.lampe))for(let j=0;j<NT;j++)F.push(cb,id(0,j+1),id(0,j));}
   if(!open){const ct=V.length/3;V.push(0,0,H);for(let j=0;j<NT;j++)F.push(ct,id(NZ-1,j),id(NZ-1,j+1));}
   else{/* Vorschau: offene Vase mit sichtbarer Wand (so wie gedruckt) */const W=1.2,base=V.length/3;
     for(let i=0;i<NZ;i++){const f=i/(NZ-1),z=Math.max(1.2,f*H),r0=prof(f);for(let j=0;j<NT;j++){const t=j/NT*2*Math.PI,r=Math.max(2,nodesAt(r0,j/NT,f).r-W);V.push(r*Math.cos(t),r*Math.sin(t),z)}}
@@ -168,8 +179,9 @@ function rebuild(){const r=build(220,Math.round(P.h*1.2),true);try{lampeStellen(
 function stl(){const r=build(480,Math.round(P.h*3));const nF=r.F.length/3,buf=new ArrayBuffer(84+nF*50),dv=new DataView(buf);dv.setUint32(80,nF,true);let o=84;const V=r.V;
   for(let f=0;f<nF;f++){const a=r.F[f*3]*3,b=r.F[f*3+1]*3,c=r.F[f*3+2]*3;const ux=V[b]-V[a],uy=V[b+1]-V[a+1],uz=V[b+2]-V[a+2],vx=V[c]-V[a],vy=V[c+1]-V[a+1],vz=V[c+2]-V[a+2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;
     dv.setFloat32(o,nx/l,true);dv.setFloat32(o+4,ny/l,true);dv.setFloat32(o+8,nz/l,true);o+=12;for(const q of [a,b,c]){dv.setFloat32(o,V[q],true);dv.setFloat32(o+4,V[q+1],true);dv.setFloat32(o+8,V[q+2],true);o+=12}o+=2}
-  const bl=new Blob([buf],{type:'model/stl'}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=`pof_${P.lampe?'lampe':'vase'}_${P.form}_${P.muster}_${P.h}mm.stl`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),800)}
+  const bl=new Blob([buf],{type:'model/stl'}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=`pof_${P.lampe?'lampe':'vase'}${P.gravur&&!P.lampe?'_gravur':''}_${P.form}_${P.muster}_${P.h}mm.stl`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),800)}
 $('expStl').onclick=stl;
+$('gravT').value=P.gravur||'';$('gravT').oninput=()=>{P.gravur=$('gravT').value.trim();$('gravInfo').textContent=P.gravur?(P.lampe?'Beim Lampenschirm gibt es keinen Boden – Gravur wird weggelassen.':'„'+P.gravur+'“ kommt in den Boden (0,6 mm tief, von unten lesbar).'):'Wird 0,6 mm in den Boden vertieft und ist von unten lesbar.';save()};
 /* Fassungs-Ring (Vorschlag v84): steckt oben in die Öffnung, Kragen liegt auf, Loch für E27-Gewinde (40,5 mm). Normal drucken, nicht Spiralvase. */
 function ringStl(){const n=96,ro=P.oben/2,tube=(r1,r2,z0,z1,T)=>{for(let i=0;i<n;i++){const a=i/n*2*Math.PI,b=(i+1)/n*2*Math.PI,c=Math.cos,s=Math.sin;
     const P4=(r,z,t)=>[r*c(t),r*s(t),z];const q=(A,B,C,D)=>{T.push([A,B,C],[A,C,D])};
@@ -217,8 +229,8 @@ try{const s=JSON.parse(localStorage.getItem('pofVase3')||'null');if(s){Object.as
 try{bk()}catch(e){}
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);
-window.__vaView=(x,y,z)=>{cam.position.set(x,y,z);ctl.update()};
-buildParams();info();optik();nutz();resize();rebuild();
+window.__vaView=(x,y,z)=>{cam.position.set(x,y,z);ctl.update()};window.__vaBuild=build;window.__vaMask=gravurMaske;
+buildParams();info();optik();nutz();$('gravT').value=P.gravur||'';resize();rebuild();
 if(!P.nodes)P.nodes=[];
 mountKnoten(knotenDock(stage,$('knGrp'),'Knoten'),{defs:FORM_NODES,title:'Knoten (wie Grasshopper)',src:'Form',out:'Vase',nodes:()=>P.nodes,set:n=>{P.nodes=n},onChange:()=>{clearTimeout(window.__kn);window.__kn=setTimeout(()=>{rebuild()},25)},
   empty:'Noch keine Bausteine. Tippe auf + und häng z. B. „Verdrehen“ und „Ecken“ an. Oder 🎲 für etwas Verrücktes.'});

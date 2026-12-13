@@ -283,7 +283,7 @@ h1,h2,h3{font-family:var(--ui);font-weight:300;letter-spacing:-.03em}
 <div class="pv" id="pv" role="dialog" aria-modal="true" aria-label="Produkt">
   <div class="pvh"><button id="pvBack">← Zurück</button></div>
   <div class="pvbody">
-    <div class="pvimg" id="pvImgWrap"><img id="pvImg" alt=""><div class="room" id="pvRoom" hidden></div></div><button class="arb" id="pvAR" hidden>An deine Wand (AR)</button><div class="rooms" id="pvRooms" hidden><button data-room="" aria-pressed="true">Foto</button><button data-room="hell">An der Wand: hell</button><button data-room="holz">Holz</button><button data-room="beton">Beton</button></div>
+    <div class="pvimg" id="pvImgWrap"><img id="pvImg" alt=""><div class="room" id="pvRoom" hidden></div></div><button class="arb" id="pvAR" hidden>An deine Wand (AR)</button><button class="arb" id="pvEtsy" hidden style="right:auto;left:12px">3 Etsy-Bilder</button><div class="rooms" id="pvRooms" hidden><button data-room="" aria-pressed="true">Foto</button><button data-room="hell">An der Wand: hell</button><button data-room="holz">Holz</button><button data-room="beton">Beton</button></div>
     <div class="pvinfo">
       <div class="ey" id="pvEy"></div>
       <h2 id="pvName"></h2>
@@ -385,7 +385,7 @@ function openP(kind,id){
     $('pvOpts').innerHTML=optBlock('Farbe','color',VCOLORS,true)+optBlock('Material','mat',VMATS);
     $('pvSpec').innerHTML='<dt>Höhe</dt><dd>20 cm</dd><dt>Verfahren</dt><dd>Spiral-3D-Druck</dd><dt>Material</dt><dd>PLA, auf Wunsch PETG</dd><dt>Pflege</dt><dd>Glas für Schnittblumen</dd>';
   }
-  $('pvAdd').textContent=ETSY[cur.id]?'Auf Etsy kaufen ↗':'In den Warenkorb';if(kind!=='print')ROOM='';$('pvRooms').hidden=kind!=='print';$('pvAR').hidden=kind!=='print';$('qVal').textContent='1';updatePrice();applyFrame();$('pv').classList.add('on');$('pv').scrollTop=0;location.hash=kind+'-'+id;
+  $('pvAdd').textContent=ETSY[cur.id]?'Auf Etsy kaufen ↗':'In den Warenkorb';if(kind!=='print')ROOM='';$('pvRooms').hidden=kind!=='print';$('pvAR').hidden=kind!=='print';$('pvEtsy').hidden=kind!=='print'||!window.POF_IN_APP;$('qVal').textContent='1';updatePrice();applyFrame();$('pv').classList.add('on');$('pv').scrollTop=0;location.hash=kind+'-'+id;
 }
 function optBlock(label,key,arr,swatch,start){start=start||0;
   return `<div class="opt"><div class="lab">${label}</div><div class="chips" data-key="${key}">`+
@@ -411,6 +411,26 @@ function drawRoom(){const r=$('pvRoom'),im=$('pvImg');[...$('pvRooms').children]
    <div class="pp${gross?' gross':''}" style="width:${pw}%;top:${top}%;--ar:${hcm/wcm};${fr?'border:clamp(4px,1vw,9px) solid #b58a5a;':gross?'':'border:1px solid rgba(0,0,0,.08);'}"><div class="mat"><img src="${esc(cur.img)}" alt="${esc(cur.name)} an der Wand"></div>${gross?'<i class="clip l"></i><i class="clip r"></i>':''}</div>
    <div class="sofa"><div class="s2"></div><div class="s1"></div><i class="s3"></i><i class="s3 r"></i></div><div class="plant"><b></b><i></i></div><div class="person" title="1,75 m"></div><div class="lightv"></div>
    <div class="scale">Wand 3,2 m · Sofa 2,2 m · Mensch 1,75 m · Print ${String(wcm).replace('.',',')} × ${String(hcm).replace('.',',')} cm</div>`}
+/* Etsy-Bilder (nur in der pof-App): im Raum, gerahmt, Detail – je 2000 × 2000 px */
+window.POF_IN_APP=(()=>{try{return window.parent!==window&&!!window.parent.claude}catch(e){return false}})();
+$('pvEtsy').onclick=async()=>{const b=$('pvEtsy');b.textContent='Baue …';try{
+  const img=await new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=cur.img});
+  const N=2000,mk=()=>{const c=document.createElement('canvas');c.width=c.height=N;return [c,c.getContext('2d')]};const land=img.width>img.height,ar=img.height/img.width;const out=[];
+  const schatten=(g,x,y,w,h,bl)=>{g.save();g.shadowColor='rgba(0,0,0,.28)';g.shadowBlur=bl;g.shadowOffsetY=bl*.35;g.fillStyle='#fff';g.fillRect(x,y,w,h);g.restore()};
+  // 1 Raum: Wand, Boden, Sofa, Print in echter Größe (Wand 3,2 m)
+  {const [c,g]=mk();let gr=g.createLinearGradient(0,0,0,N);gr.addColorStop(0,'#efeae2');gr.addColorStop(1,'#e4ddd2');g.fillStyle=gr;g.fillRect(0,0,N,N);
+   g.fillStyle='#d6cdbf';g.fillRect(0,N*.82,N,N*.18);const dims=DIMS[Math.max(1,sel.size)],wcm=land?dims[1]:dims[0],pxcm=N/320*1.35,pw=wcm*pxcm,ph=pw*ar,x=(N-pw)/2,y=N*.42-ph/2;
+   schatten(g,x-14,y-14,pw+28,ph+28,40);g.fillStyle='#b58a5a';g.fillRect(x-14,y-14,pw+28,ph+28);g.fillStyle='#fbfaf7';g.fillRect(x-4,y-4,pw+8,ph+8);g.drawImage(img,x,y,pw,ph);
+   g.fillStyle='#8d8579';const sy=N*.66;g.beginPath();g.roundRect(N*.2,sy,N*.6,N*.1,30);g.fill();g.fillStyle='#9d958a';g.beginPath();g.roundRect(N*.2,sy+N*.07,N*.6,N*.09,24);g.fill();
+   g.fillStyle='#5f5a52';g.fillRect(N*.24,N*.82,22,30);g.fillRect(N*.76-22,N*.82,22,30);out.push([c,'raum'])}
+  // 2 Gerahmt: Rahmen mit Passepartout auf hellem Grund
+  {const [c,g]=mk();g.fillStyle='#f4f3f0';g.fillRect(0,0,N,N);const max=N*.72,pw=land?max:max/ar,ph=pw*ar,x=(N-pw)/2,y=(N-ph)/2,m=N*.06;
+   schatten(g,x-m-24,y-m-24,pw+2*m+48,ph+2*m+48,60);g.fillStyle='#1d1b19';g.fillRect(x-m-24,y-m-24,pw+2*m+48,ph+2*m+48);g.fillStyle='#fbfaf7';g.fillRect(x-m,y-m,pw+2*m,ph+2*m);g.drawImage(img,x,y,pw,ph);out.push([c,'gerahmt'])}
+  // 3 Detail: Ausschnitt aus der Mitte in voller Auflösung
+  {const [c,g]=mk();const s=Math.min(img.width,img.height)*.42;g.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,N,N);out.push([c,'detail'])}
+  const files=await Promise.all(out.map(([c,n])=>new Promise(r=>c.toBlob(bl=>r(new File([bl],'pof_'+(cur.id||'print')+'_'+n+'.jpg',{type:'image/jpeg'})),'image/jpeg',.9))));
+  if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,title:'Etsy-Bilder'});b.textContent='3 Etsy-Bilder';return}catch(e){}}
+  files.forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()},i*400));b.textContent='Fertig ✓'}catch(e){b.textContent='Ging nicht'}setTimeout(()=>b.textContent='3 Etsy-Bilder',2500)};
 /* AR: Print in echter Größe an die eigene Wand (iPhone: Quick Look, Android: Scene Viewer) */
 $('pvAR').onclick=async()=>{const b=$('pvAR');b.textContent='Lade …';
   try{const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/+esm');const {GLTFExporter}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/exporters/GLTFExporter.js/+esm');
