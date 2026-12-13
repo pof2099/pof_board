@@ -58,6 +58,9 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 @media(max-width:760px){html,body{height:100%}#app{grid-template-columns:1fr!important;grid-template-rows:minmax(0,46%) minmax(0,54%)!important;height:100dvh!important}#stage{order:1;min-height:0}#panel{order:2;max-height:none!important;min-height:0;border-right:0!important;border-top:1px solid var(--line)}}
 @media(max-width:520px){.brand{display:none}}
 [hidden]{display:none!important}
+/* „Passt auf“-Box, gleich wie bei der Lampe (Vasen) */
+.ikeaBox{border:1px solid var(--line,#ccc);border-radius:12px;padding:10px 12px;margin-bottom:10px}.ikeaBox .ikL{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;color:var(--mute)}
+.ikeaBox .ikT{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--mute)}.ikeaBox .ikT b{color:var(--ink)}.ikeaBox .ikT .an{opacity:.75}
 </style>
 <script src="../theme.js"></script>
 <script src="teilen.js"></script><script src="regal.js"></script>
@@ -79,8 +82,10 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 
     <div class="grp">
       <h2>1 · Dein Brett</h2>
-      <div class="seg" id="bTyp" style="margin-bottom:10px"><button data-k="holz" class="on">Holzbrett</button><button data-k="skadis">IKEA SKÅDIS</button><button data-k="silo">Silo (ein Guss)</button></div>
-      <div class="seg" id="skGr" hidden style="margin-bottom:10px"><button data-s="360">36 × 56</button><button data-s="560" class="on">56 × 56</button><button data-s="760">76 × 56</button></div>
+      <div class="ikeaBox"><span class="ikL">Passt auf</span>
+      <div class="seg" id="bTyp"><button data-k="holz" class="on">Eigenes Brett</button><button data-k="skadis">IKEA SKÅDIS</button><button data-k="silo">Silo (ein Guss)</button></div>
+      <div class="seg" id="skGr" hidden style="margin-top:8px"><button data-s="360">36 × 56 cm</button><button data-s="560" class="on">56 × 56 cm</button><button data-s="760">76 × 56 cm</button></div>
+      <p class="ikT" id="ikeaTxt"></p></div>
       <div id="skN" hidden style="margin-bottom:10px;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:13px"><span>Nebeneinander</span><div class="seg" id="skNx"><button data-n="1" class="on">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></div><span>Übereinander</span><div class="seg" id="skNy"><button data-n="1" class="on">1</button><button data-n="2">2</button><button data-n="3">3</button></div><small style="grid-column:1/-1;color:var(--mute,#888)">Platten stoßen mit 4 cm Abstand aneinander, das Raster läuft durch – Add-ons dürfen über mehrere Platten gehen.</small></div>
       <div class="row"><label>Breite</label><input type="number" id="bW" value="500" min="100" max="2000" step="10"><span class="unit">mm</span></div>
       <div class="row"><label>Höhe</label><input type="number" id="bH" value="650" min="100" max="2000" step="10"><span class="unit">mm</span></div>
@@ -90,6 +95,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 
     <div class="grp">
       <h2>2 · Add-on hinzufügen</h2>
+      <button class="btn" id="ueb" style="width:100%;margin-bottom:10px;padding:9px;font-size:13px">🎲 Überrasch mich (ganze Pinnwand)</button>
       <div class="palette" id="palette"></div>
     </div>
 
@@ -200,24 +206,35 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;r
 const cam=new THREE.PerspectiveCamera(45,1,1,8000);
 cam.position.set(330,230,1050);
 const controls=new OrbitControls(cam,canvas); controls.enableDamping=true; controls.dampingFactor=.12; window.__pwView=(x,y,z,tx,ty,tz)=>{cam.position.set(x,y,z);controls.target.set(tx,ty,tz);controls.update()};
-scene.add(new THREE.HemisphereLight(0xffffff,0xdfe1e5,.6));
-const dl=new THREE.DirectionalLight(0xffffff,.95); dl.position.set(-380,520,520); dl.castShadow=true;
-dl.shadow.mapSize.set(2048,2048);const sc=dl.shadow.camera;sc.left=-700;sc.right=700;sc.top=700;sc.bottom=-700;sc.near=10;sc.far=2200;dl.shadow.bias=-.0004;dl.shadow.radius=5;scene.add(dl);
-const dl2=new THREE.DirectionalLight(0xffffff,.25); dl2.position.set(300,100,-200); scene.add(dl2);
+/* Licht wie ein heller Raum: warmes Hauptlicht schräg von oben links (weiche, kurze Schatten), kühles Gegenlicht */
+scene.add(new THREE.HemisphereLight(0xfffdf8,0xd9d4cc,.38));
+const dl=new THREE.DirectionalLight(0xfff3e2,1.15); dl.position.set(-380,520,620); dl.castShadow=true;
+dl.shadow.mapSize.set(2048,2048);const sc=dl.shadow.camera;sc.left=-700;sc.right=700;sc.top=700;sc.bottom=-700;sc.near=10;sc.far=2400;dl.shadow.bias=-.0003;dl.shadow.normalBias=.8;dl.shadow.radius=5;scene.add(dl);
+const dl2=new THREE.DirectionalLight(0xe8efff,.3); dl2.position.set(420,120,380); scene.add(dl2);
 // weiße Wand hinter dem Brett (fängt Schatten wie im Arctic-Modus)
 const wall=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xbfc1c4,roughness:1}));
 wall.position.z=-10.5;wall.receiveShadow=true;scene.add(wall);
 
 let boardMesh=null, boardGrp=new THREE.Group(); scene.add(boardGrp);
-const matBoard=new THREE.MeshStandardMaterial({color:0xd9c4a3,roughness:.85,metalness:0});
+/* Holz: prozedurale Maserung (Birke/Kiefer-Sperrholz), auch als feines Relief */
+function holzTex(){const W=1024,c=document.createElement('canvas');c.width=c.height=W;const g=c.getContext('2d');g.fillStyle='#d9c29c';g.fillRect(0,0,W,W);
+  for(let i=0;i<34;i++){const y=Math.random()*W,hh=20+Math.random()*90;g.fillStyle=`rgba(${Math.random()<.5?'150,105,60':'240,222,190'},${.05+Math.random()*.07})`;g.fillRect(0,y,W,hh)}
+  for(let i=0;i<300;i++){const y=Math.random()*W,dk=Math.random()<.6,k=1+Math.floor(Math.random()*3),ph=Math.random()*6.3,amp=1+Math.random()*7;g.strokeStyle=dk?`rgba(110,70,35,${.04+Math.random()*.12})`:`rgba(255,244,222,${.05+Math.random()*.1})`;g.lineWidth=.6+Math.random()*2.4;g.beginPath();for(let x=0;x<=W;x+=8)g.lineTo(x,y+Math.sin(x/W*Math.PI*2*k+ph)*amp+Math.sin(x/W*Math.PI*2*(k+3)+ph*2)*amp*.25);g.stroke()}
+  for(let i=0;i<5;i++){const x=Math.random()*W,y=Math.random()*W;const r=g.createRadialGradient(x,y,1,x,y,16+Math.random()*14);r.addColorStop(0,'rgba(95,58,28,.45)');r.addColorStop(1,'rgba(95,58,28,0)');g.fillStyle=r;g.beginPath();g.ellipse(x,y,34,14,0,0,7);g.fill()}
+  const im=g.getImageData(0,0,W,W),d=im.data;for(let k=0;k<d.length;k+=4){const n=(Math.random()-.5)*9;d[k]+=n;d[k+1]+=n;d[k+2]+=n}g.putImageData(im,0,0);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t}
+function kornTex(n,a){const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),im=g.createImageData(n,n);for(let k=0;k<im.data.length;k+=4){const v=128+(Math.random()-.5)*a;im.data[k]=im.data[k+1]=im.data[k+2]=v;im.data[k+3]=255}g.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
+const HOLZ=holzTex();
+const matKante=new THREE.MeshStandardMaterial({color:0xd3b98f,roughness:.8,bumpMap:kornTex(64,40),bumpScale:.4});
+const matBoard=new THREE.MeshStandardMaterial({color:0xffffff,map:HOLZ,bumpMap:HOLZ,bumpScale:.6,roughness:.72,metalness:0});
 const matAddon=new THREE.MeshStandardMaterial({color:0xd2462f,roughness:.5,metalness:.05});
 let curFil=0xd2462f;
-function matFor(it){if(!it.mat)it.mat=new THREE.MeshPhysicalMaterial({color:it.color??curFil,roughness:.45,metalness:0,clearcoat:.2,clearcoatRoughness:.5});it.mat.color.setHex(bTyp==='silo'?curFil:(it.color??curFil));return it.mat}
+function matFor(it){if(!it.mat)it.mat=new THREE.MeshPhysicalMaterial({color:it.color??curFil,roughness:.5,metalness:0,clearcoat:.12,clearcoatRoughness:.6,sheen:.25,sheenRoughness:.8});it.mat.color.setHex(bTyp==='silo'?curFil:(it.color??curFil));return it.mat}
 
 let bTyp='holz';
 let skNx=1,skNy=1;const skPW=()=>{const o=$('skGr')&&$('skGr').querySelector('.on');return o?+o.dataset.s:560};
 function boardDims(){if(bTyp==='skadis')return {w:skPW()*skNx+40*(skNx-1),h:560*skNy+40*(skNy-1),t:5,nx:skNx,ny:skNy};return {w:+$('bW').value||500, h:+$('bH').value||650, t:bTyp==='silo'?4:(+$('bT').value||18)};}
-const matSk=new THREE.MeshStandardMaterial({color:0xf3f2ef,roughness:.75,metalness:0});
+const SKK=kornTex(256,30);SKK.repeat.set(.03,.03);const matSk=new THREE.MeshStandardMaterial({color:0xf3f2ef,roughness:.82,metalness:0,bumpMap:SKK,bumpScale:.35}); // SKÅDIS: matte Faserplatte, feines Korn
 const matSilo=new THREE.MeshPhysicalMaterial({color:0xd2462f,roughness:.35,clearcoat:.4,clearcoatRoughness:.3});
 function mergeGeos(gs){let n=0,ni=0;gs.forEach(g=>{g=g.index?g:g;n+=g.attributes.position.count;ni+=(g.index?g.index.count:g.attributes.position.count)});const P=new Float32Array(n*3),N=new Float32Array(n*3),I=[];let o=0;gs.forEach(g=>{const ps=g.attributes.position.array,ns=g.attributes.normal?g.attributes.normal.array:null;P.set(ps,o*3);if(ns)N.set(ns,o*3);if(g.index){for(const k of g.index.array)I.push(k+o)}else{for(let k=0;k<g.attributes.position.count;k++)I.push(k+o)}o+=g.attributes.position.count});const r=new THREE.BufferGeometry();r.setAttribute('position',new THREE.BufferAttribute(P,3));r.setAttribute('normal',new THREE.BufferAttribute(N,3));r.setIndex(I);return r}
 function rrShape(w,h,r){const s=new THREE.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);return s}
@@ -234,18 +251,23 @@ function buildBoard(){
     g=gs.length===1?gs[0]:mergeGeos(gs);m=matSk}
   else if(bTyp==='silo'){g=new THREE.ExtrudeGeometry(rrShape(w,h,Math.min(w,h)*0.08),{depth:t,bevelEnabled:true,bevelThickness:1.5,bevelSize:1.5,bevelSegments:3,curveSegments:16});g.translate(0,0,-t/2);matSilo.color.setHex(curFil);m=matSilo}
   else g=new THREE.BoxGeometry(w,h,t);
+  if(m===matBoard)m=[matKante,matKante,matKante,matKante,matBoard,matBoard]; // Kanten ohne gestauchte Maserung
   boardMesh=new THREE.Mesh(g,m); boardMesh.castShadow=true;boardMesh.receiveShadow=true; boardMesh.position.set(0,0,0); boardGrp.add(boardMesh);
+  if(bTyp==='holz')HOLZ.repeat.set(Math.max(.5,w/900),Math.max(.5,h/900));
+  {const e=Math.max(w,h)/2+260;sc.left=sc.bottom=-e;sc.right=sc.top=e;sc.updateProjectionMatrix()} // Schattenkarte so eng wie möglich = schärfere Kontaktschatten
   wall.position.z=-(t/2)-(bTyp==='skadis'?22:1.5);
   controls.target.set(0,0,0);
   try{kx&&kx.refresh()}catch(e){}
 }
 const BINFO={holz:'Das Brett besorgst du selbst. Diese Maße bestimmen die Vorschau und die Größe des Bohrplans.',
-  skadis:'IKEA SKÅDIS: weiße Lochplatte, 5 mm dick, Schlitze 5 × 15 mm im 40-mm-Raster, jede zweite Reihe um 20 mm versetzt. Die Add-ons bekommen Einsteck-Haken statt Schraubenlöchern und rasten im Raster ein. Kein Bohren.',
+  skadis:'Breite und Höhe ergeben sich aus den SKÅDIS-Platten oben.',
   silo:'Silo wie das Uten.Silo: Platte und Taschen in einer Farbe, wie aus einem Guss. Die Platte wird in Kacheln bis 25 cm gedruckt und zusammengesteckt, die Add-ons werden aufgeklebt.'};
-function setTyp(k){bTyp=k;[...$('bTyp').children].forEach(b=>b.classList.toggle('on',b.dataset.k===k));$('skGr').hidden=k!=='skadis';$('skN').hidden=k!=='skadis';$('bInfo').textContent=BINFO[k];$('bT').disabled=k!=='holz';
+function ikeaTxt(){const pw=skPW()/10;$('ikeaTxt').innerHTML=bTyp==='skadis'?`<b>Erkannt: IKEA SKÅDIS</b> – Lochplatte ${pw} × 56 cm (B × H), ${skNx*skNy>1?skNx*skNy+' Platten':'1 Platte'}. Platten gibt es in 36 × 56, 56 × 56 und 76 × 56 cm.<br>Die Add-ons bekommen Einsteck-Haken und klipsen direkt in die SKÅDIS-Löcher – kein Bohren, kein Schrauben.<br><span class="an">Annahme: Schlitze ca. 5 × 15 mm im 40-mm-Raster, jede zweite Reihe um 20 mm versetzt, Platte ca. 5 mm dick. Bitte an deiner Platte nachmessen – sitzt ein Haken zu stramm, die Haken mit 0,2 mm weniger drucken.</span>`
+  :bTyp==='silo'?'Silo: Platte und Add-ons in einer Farbe, wie aus einem Guss. Die Platte wird in Kacheln gedruckt.':'Eigenes Brett (Holz, Spanplatte …): Maße unten eintragen. Die Add-ons werden mit je zwei Schrauben (Ø 4 mm) festgeschraubt, der Bohrplan kommt als PDF.'}
+function setTyp(k){bTyp=k;[...$('bTyp').children].forEach(b=>b.classList.toggle('on',b.dataset.k===k));$('skGr').hidden=k!=='skadis';$('skN').hidden=k!=='skadis';$('bInfo').textContent=BINFO[k];$('bT').disabled=k!=='holz';ikeaTxt();
   $('bExtra').innerHTML=k==='skadis'?'<button id="skStl">Lochplatte selbst drucken (STL, 24 × 24 cm)</button>':k==='silo'?'<button id="siloLay">Silo-Anordnung vorschlagen</button>':'';
   if(k==='skadis'){const on=$('skGr').querySelector('.on');$('bW').value=on?on.dataset.s:560;$('bH').value=560}
-  $('expPdf').hidden=k!=='holz';buildBoard();items.forEach(it=>{if(bTyp==='skadis')snapSk(it);rebuildAddonMesh(it)});refreshMats();renderUI();scheduleSave()}
+  $('expPdf').hidden=k!=='holz';buildBoard();items.forEach(it=>{if(bTyp==='skadis')snapSk(it);rebuildAddonMesh(it)});ordnen();refreshMats();renderUI();scheduleSave()}
 function snapSk(it){if(bTyp!=='skadis')return;const fy=flangeCenterY(it),row=Math.round((it.y+fy)/20),two=hookXs(it).length===2;it.y=row*20-fy;const off=two?20*((Math.abs(row)+1)%2):20*(Math.abs(row)%2);it.x=Math.round((it.x-off)/40)*40+off;
   const {w,h}=boardDims();if(Math.abs(it.x)>w/2-30)it.x=Math.sign(it.x)*(Math.floor((w/2-30-off)/40)*40+off)}
 function flWOf(it){const P=it.p,K=it.kind;return K==='round'?Math.max(60,P.d+24):K==='halbrund'?Math.max(60,P.d):K==='klemme'?Math.max(40,Math.round(P.n)*(P.d+2*WALL+4)+8):Math.max(40,P.w)}
@@ -279,24 +301,29 @@ function buildAddon(it){
   const up=(shape,h,zc,y0)=>{const g=new THREE.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false,curveSegments:40});g.rotateX(-Math.PI/2);g.translate(0,y0,zc);return g};
   const rectS=(w,d,cx=0,cy=0)=>{const r=new THREE.Shape();r.moveTo(cx-w/2,cy-d/2);r.lineTo(cx+w/2,cy-d/2);r.lineTo(cx+w/2,cy+d/2);r.lineTo(cx-w/2,cy+d/2);r.closePath();return r};
   const rectP=(w,d,cx=0,cy=0)=>{const r=new THREE.Path();r.moveTo(cx-w/2,cy-d/2);r.lineTo(cx-w/2,cy+d/2);r.lineTo(cx+w/2,cy+d/2);r.lineTo(cx+w/2,cy-d/2);r.closePath();return r};
+  const fy0=flangeCenterY(it);
+  /* Rückwand flach am Brett (z 0…t) mit denselben Löchern wie die Lasche */
+  const rueck=(w,h,t)=>{const s=rectS(w,h);holes.forEach(q=>{if(Math.abs(q.x)<w/2-HOLE/2-0.8){const c=new THREE.Path();c.absarc(q.x,fy0+q.y,HOLE/2,0,Math.PI*2,true);s.holes.push(c)}});return new THREE.ExtrudeGeometry(s,{depth:t,bevelEnabled:false,curveSegments:20})};
+  /* Steg zwischen rundem Becher und Brett: füllt den Zwickel, damit der Becher nicht nur auf einer Linie anliegt */
+  const steg=(ax,ay,c,zc)=>{const s=new THREE.Shape(),N=18;s.moveTo(-c,zc);s.lineTo(c,zc);for(let k=0;k<=N;k++){const x=c-2*c*k/N;s.lineTo(x,(ay-WALL*0.5)*Math.sqrt(Math.max(0,1-(x*x)/((ax-WALL*0.5)*(ax-WALL*0.5)))))}s.closePath();return s};
   if(K==='round'){
-    const r=P.d/2, h=P.h, ro=r+WALL, zc=ro+FLANGE;
+    const r=P.d/2, h=P.h, ro=r+WALL, zc=ro; // Rückseite liegt satt am Brett (früher 3 mm Luft = „schwebte“)
     const ring=new THREE.Shape(); ring.absarc(0,0,ro,0,Math.PI*2,false);
     const ih=new THREE.Path(); ih.absarc(0,0,r,0,Math.PI*2,true); ring.holes.push(ih);
-    geos.push(up(ring,h,zc,-h/2));
+    geos.push(up(ring,h,zc,-h/2)); geos.push(up(steg(ro,ro,Math.min(ro*0.62,holes[1].x-HOLE-2),zc),h,zc,-h/2));
     const floor=new THREE.CylinderGeometry(ro,ro,FLOOR,48); floor.translate(0,-h/2+FLOOR/2, zc); geos.push(floor);
   } else if(K==='oval'){
-    const rx=P.w/2, ry=P.d/2, h=P.h, zc=ry+WALL+FLANGE;
+    const rx=P.w/2, ry=P.d/2, h=P.h, zc=ry+WALL;
     const o=new THREE.Shape(); o.absellipse(0,0,rx+WALL,ry+WALL,0,Math.PI*2,false);
     const i=new THREE.Path(); i.absellipse(0,0,rx,ry,0,Math.PI*2,true); o.holes.push(i);
-    geos.push(up(o,h,zc,-h/2));
+    geos.push(up(o,h,zc,-h/2)); geos.push(up(steg(rx+WALL,ry+WALL,Math.min((rx+WALL)*0.62,holes[1].x-HOLE-2),zc),h,zc,-h/2));
     const f=new THREE.Shape(); f.absellipse(0,0,rx+WALL,ry+WALL,0,Math.PI*2,false); geos.push(up(f,FLOOR,zc,-h/2));
   } else if(K==='halbrund'){
     const r=P.d/2-WALL, ro=P.d/2, h=P.h;
     const o=new THREE.Shape(); o.moveTo(-ro,0); o.absarc(0,0,ro,Math.PI,2*Math.PI,false); o.lineTo(-ro,0);
     const i=new THREE.Path(); i.moveTo(-r,-WALL); i.absarc(0,-WALL,r,Math.PI,2*Math.PI,false); i.lineTo(-r,-WALL); o.holes.push(i);
-    geos.push(up(o,h,FLANGE,-h/2));
-    const f=new THREE.Shape(); f.moveTo(-ro,0); f.absarc(0,0,ro,Math.PI,2*Math.PI,false); f.lineTo(-ro,0); geos.push(up(f,FLOOR,FLANGE,-h/2));
+    geos.push(up(o,h,0,-h/2));
+    const f=new THREE.Shape(); f.moveTo(-ro,0); f.absarc(0,0,ro,Math.PI,2*Math.PI,false); f.lineTo(-ro,0); geos.push(up(f,FLOOR,0,-h/2));
   } else if(K==='stifte'||K==='sd'){
     const w=P.w, h=P.h; let d, holesP=[];
     if(K==='stifte'){ d=P.d; const dl=P.dl, gap=dl+4, cols=Math.max(1,Math.floor((w-6)/gap)), rows=Math.max(1,Math.floor((d-6)/gap));
@@ -306,7 +333,7 @@ function buildAddon(it){
       for(let k=0;k<rowsSD;k++,y+=pitchSD){const n=Math.max(1,Math.floor((w-6)/28)); for(let c=0;c<n;c++)holesP.push(rectP(25.4,3.0,-(n-1)*14+c*28,y))}
       for(let k=0;k<rowsM;k++,y+=pitchM){const n=Math.max(1,Math.floor((w-6)/15)); for(let c=0;c<n;c++)holesP.push(rectP(12,1.8,-(n-1)*7.5+c*15,y))} }
     const b=rectS(w,d); b.holes.push(...holesP);
-    const zc=d/2+FLANGE; geos.push(up(b,h-FLOOR,zc,-h/2+FLOOR)); geos.push(up(rectS(w,d),FLOOR,zc,-h/2));
+    const zc=d/2; geos.push(up(b,h-FLOOR,zc,-h/2+FLOOR)); geos.push(up(rectS(w,d),FLOOR,zc,-h/2));
     it._d=d;
   } else if(K==='klemme'){ // Clips wie im Klemmen-Werkzeug, Öffnung nach vorn, Achse senkrecht
     const ri=P.d/2, ro=ri+WALL, n=Math.round(P.n), step=2*ro+4, g=(P.gap||100)*Math.PI/180;
@@ -314,22 +341,23 @@ function buildAddon(it){
       s.moveTo(cx-ro,0);s.lineTo(cx+ro,0);s.lineTo(cx+ro,cy);s.absarc(cx,cy,ro,0,a1,false);
       s.absarc(cx+rm*Math.cos(a1),cy+rm*Math.sin(a1),WALL/2,a1,a1+Math.PI,false);s.absarc(cx,cy,ri,a1,a2-2*Math.PI,true);
       s.absarc(cx+rm*Math.cos(a2),cy+rm*Math.sin(a2),WALL/2,a2+Math.PI,a2,true);s.absarc(cx,cy,ro,a2,Math.PI,false);s.lineTo(cx-ro,0);
-      const eg=new THREE.ExtrudeGeometry(s,{depth:P.h,bevelEnabled:false,curveSegments:40});eg.rotateX(Math.PI/2);eg.translate(0,P.h/2,FLANGE);geos.push(eg)}
+      const eg=new THREE.ExtrudeGeometry(s,{depth:P.h,bevelEnabled:false,curveSegments:40});eg.rotateX(Math.PI/2);eg.translate(0,P.h/2,0);geos.push(eg)}
   } else if(K==='haken'){
     const w=P.w, l=P.l, h=P.h, t=7;
-    const arm=new THREE.BoxGeometry(w,t,l); arm.translate(0,-h/2+t/2,FLANGE+l/2); geos.push(arm);
-    const lip=new THREE.BoxGeometry(w,22,t); lip.translate(0,-h/2+11,FLANGE+l-t/2); geos.push(lip);
-    const back=new THREE.BoxGeometry(w,h,4); back.translate(0,0,FLANGE+2); geos.push(back);
+    const arm=new THREE.BoxGeometry(w,t,l); arm.translate(0,-h/2+t/2,l/2); geos.push(arm);
+    const lip=new THREE.BoxGeometry(w,22,t); lip.translate(0,-h/2+11,l-t/2); geos.push(lip);
+    geos.push(rueck(w,h,4));
   } else if(K==='ablage'){
     const w=P.w, d=P.d, h=P.h, t=4;
-    const plate=new THREE.BoxGeometry(w,t,d); plate.translate(0,-h/2+t/2,FLANGE+d/2); geos.push(plate);
-    const lip=new THREE.BoxGeometry(w,14,t); lip.translate(0,-h/2+7,FLANGE+d-t/2); geos.push(lip);
-    const back=new THREE.BoxGeometry(w,h,4); back.translate(0,0,FLANGE+2); geos.push(back);
-    for(const sx of [-w/2+10,w/2-10]){const s2=new THREE.Shape();s2.moveTo(0,0);s2.lineTo(d*0.6,0);s2.lineTo(0,h*0.9);s2.closePath();const g=new THREE.ExtrudeGeometry(s2,{depth:4,bevelEnabled:false});g.rotateY(-Math.PI/2);g.translate(sx+2,-h/2+t,FLANGE);geos.push(g)}
+    const plate=new THREE.BoxGeometry(w,t,d); plate.translate(0,-h/2+t/2,d/2); geos.push(plate);
+    const lip=new THREE.BoxGeometry(w,14,t); lip.translate(0,-h/2+7,d-t/2); geos.push(lip);
+    geos.push(rueck(w,h,4));
+    for(const sx of [-w/2+10,w/2-10]){const s2=new THREE.Shape();s2.moveTo(0,0);s2.lineTo(d*0.6,0);s2.lineTo(0,h*0.9);s2.closePath();const g=new THREE.ExtrudeGeometry(s2,{depth:4,bevelEnabled:false});g.rotateY(-Math.PI/2);g.translate(sx+2,-h/2+t,0);geos.push(g)}
   } else {
-    const w=P.w,h=P.h,d=P.d, wi=w-2*WALL, di=d-2*WALL, zc=d/2+FLANGE;
-    const rect=rectS(w,d); rect.holes.push(rectP(wi,di));
-    geos.push(up(rect,h,zc,-h/2));
+    const w=P.w,h=P.h,d=P.d, wi=w-2*WALL, di=d-2*WALL, zc=d/2;
+    /* Wände einzeln: Rückwand mit Schraubenlöchern (vorher saß die Rückwand vor den Löchern der Lasche) */
+    geos.push(rueck(w,h,WALL)); const fr=new THREE.BoxGeometry(w,h,WALL); fr.translate(0,0,d-WALL/2); geos.push(fr);
+    for(const sx of [-1,1]){const sw=new THREE.BoxGeometry(WALL,h,d); sw.translate(sx*(w/2-WALL/2),0,zc); geos.push(sw)}
     const floor=new THREE.BoxGeometry(w,FLOOR,d); floor.translate(0,-h/2+FLOOR/2, zc); geos.push(floor);
     if(K==='faecher'){ const n=Math.round(P.n); for(let k=1;k<n;k++){const x=-wi/2+k*wi/n; const dv=new THREE.BoxGeometry(WALL*0.8,h-6,di); dv.translate(x,-3,zc); geos.push(dv)} }
   }
@@ -344,8 +372,21 @@ function rebuildAddonMesh(it){
   const g=buildAddon(it);
   g.position.set(it.x, it.y, boardDims().t/2); // on front face
   matFor(it);
+  /* Umriss (lokal, ohne Deko) für „nicht übereinander“ */
+  const B=new THREE.Box3();g.children.forEach(c=>{if(c.isMesh){c.geometry.computeBoundingBox();B.union(c.geometry.boundingBox)}});it._lb=B;
+  /* Kontaktschatten: weicher dunkler Hof direkt auf dem Brett, damit das Teil sichtbar aufliegt */
+  {const sx=B.max.x-B.min.x,sy=B.max.y-B.min.y,dz=B.max.z,m=8+Math.min(30,dz*0.18);const cs=new THREE.Mesh(new THREE.PlaneGeometry(sx+2*m,sy+2*m),new THREE.MeshBasicMaterial({map:kontaktTex(),transparent:true,depthWrite:false,opacity:Math.min(.55,.28+dz*0.0025),polygonOffset:true,polygonOffsetFactor:-2}));
+   cs.position.set((B.min.x+B.max.x)/2,(B.min.y+B.max.y)/2-m*0.18,0.25);cs.userData.deko=cs.userData.cs=1;cs.raycast=()=>{};cs.renderOrder=-2;g.add(cs);KS.add(cs)}
+  /* Holzbrett: Schraubenköpfe in den Laschenlöchern (nur Vorschau) */
+  if(bTyp==='holz'&&!['stifte','sd','klemme'].includes(it.kind)){const zf=['haken','ablage'].includes(it.kind)?4:FLANGE,fy=flangeCenterY(it);(g.userData.holes||[]).forEach(q=>{const sk=new THREE.Mesh(SCHRAUBE,matSchraube);sk.position.set(q.x,fy+q.y,zf+0.7);sk.userData.deko=1;sk.castShadow=true;g.add(sk)})}
   it.mesh=g; boardGrp.add(g); if(items[sel]===it)setTimeout(updOutline,0);
 }
+const KS=new Set();let _ktex=null;
+function kontaktTex(){if(_ktex)return _ktex;const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.filter='blur(22px)';x.fillStyle='#000';x.beginPath();x.roundRect?x.roundRect(52,52,152,152,26):x.rect(52,52,152,152);x.fill();
+  if(!x.filter||x.filter==='none'){/* Fallback ohne Canvas-Filter */const g=x.createRadialGradient(128,128,20,128,128,128);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');x.clearRect(0,0,256,256);x.fillStyle=g;x.fillRect(0,0,256,256)}
+  _ktex=new THREE.CanvasTexture(c);return _ktex}
+const SCHRAUBE=(()=>{const g=new THREE.CylinderGeometry(3.7,3.4,1.4,24);g.rotateX(Math.PI/2);return g})();
+const matSchraube=new THREE.MeshStandardMaterial({color:0xc9ccd0,metalness:.75,roughness:.38});
 
 function footprint(it){const P=it.p,K=it.kind;const w=K==='round'?Math.max(60,P.d+24):K==='halbrund'?P.d:Math.max(40,P.w);return {w:w+16,h:P.h+16}}
 function freeSpot(it){const {w,h}=boardDims(),f=footprint(it);
@@ -355,13 +396,13 @@ function freeSpot(it){const {w,h}=boardDims(),f=footprint(it);
 function addItem(typeKey){
   const T=TYPES[typeKey]; const p={}; for(const k in T.params)p[k]=T.params[k].v;
   const it={id:++seq, type:typeKey, name:T.name, kind:T.kind, p, color:curFil, x:0, y:0, mesh:null};
-  const sp=freeSpot(it); it.x=sp.x; it.y=sp.y; snapSk(it);
-  items.push(it); sel=items.length-1; rebuildAddonMesh(it); renderUI(); scheduleSave();
+  const {w,h}=boardDims(); it.x=-w/2+60; it.y=h/2-60; snapSk(it);
+  items.push(it); sel=items.length-1; rebuildAddonMesh(it); ordnen([zuletzt(it)]); renderUI(); scheduleSave();
 }
 function delItem(i){ const it=items[i]; if(it.mesh)boardGrp.remove(it.mesh); items.splice(i,1); if(sel>=items.length)sel=items.length-1; refreshMats(); renderUI(); scheduleSave(); }
 const OLM=new THREE.MeshBasicMaterial({color:0xffc400,side:THREE.BackSide});OLM.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed = vec3(position) + normalize(normal)*3.2;')};
 function updOutline(){items.forEach(it=>{if(!it.mesh)return;it.mesh.traverse(o=>{if(o.userData.ol)o.parent&&o.parent.remove(o)});});const it=items[sel];if(!it||!it.mesh)return;
-  [...it.mesh.children].forEach(c=>{if(!c.isMesh)return;const ol=new THREE.Mesh(c.geometry,OLM);ol.userData.ol=1;ol.renderOrder=-1;c.add(ol)})}
+  [...it.mesh.children].forEach(c=>{if(!c.isMesh||c.userData.deko)return;const ol=new THREE.Mesh(c.geometry,OLM);ol.userData.ol=1;ol.renderOrder=-1;c.add(ol)})}
 function refreshMats(){ items.forEach(it=>matFor(it)); if(bTyp==='silo'&&boardMesh)matSilo.color.setHex(curFil); updOutline(); try{paintFil()}catch(e){} }
 
 // ---------- UI ----------
@@ -383,7 +424,7 @@ function renderUI(){
     const T=TYPES[it.type];
     $('params').innerHTML=Object.entries(T.params).map(([k,pp])=>
       `<div class="slider"><label>${pp.t}</label><input type="range" data-k="${k}" min="${pp.min}" max="${pp.max}" value="${it.p[k]}" step="1"><span class="v" id="v_${k}">${it.p[k]}${pp.u??' mm'}</span></div>`).join('')+`<div class="muted" style="margin-top:6px">Farbe dieses Teils: unten bei Filament wählen.</div>`;
-    $('params').querySelectorAll('input').forEach(inp=>inp.oninput=()=>{ it.p[inp.dataset.k]=+inp.value; $('v_'+inp.dataset.k).textContent=inp.value+(T.params[inp.dataset.k].u??' mm');scheduleSave(); rebuildAddonMesh(it); });
+    $('params').querySelectorAll('input').forEach(inp=>inp.oninput=()=>{ it.p[inp.dataset.k]=+inp.value; $('v_'+inp.dataset.k).textContent=inp.value+(T.params[inp.dataset.k].u??' mm');scheduleSave(); rebuildAddonMesh(it); clearTimeout(window.__ord); window.__ord=setTimeout(()=>ordnen([it]),220); });
   }
 }
 
@@ -406,14 +447,30 @@ function planeHit(e){ pointerNDC(e); ray.setFromCamera(ndc,cam); const t=boardDi
 canvas.addEventListener('pointermove',e=>{ if(!dragging)return; const pt=planeHit(e); if(!pt)return;
   const {w,h}=boardDims(); dragging.x=Math.max(-w/2+10,Math.min(w/2-10,pt.x+dragOff.x)); dragging.y=Math.max(-h/2+10,Math.min(h/2-10,pt.y+dragOff.y));
   dragging.mesh.position.x=dragging.x; dragging.mesh.position.y=dragging.y; });
-/* Nicht übereinander: liegt ein Add-on auf einem anderen, rutscht es zur nächsten freien Stelle */
-function frei(it){const B=new THREE.Box3();const bx=o=>{B.setFromObject(o.mesh);return {x0:B.min.x,x1:B.max.x,y0:B.min.y,y1:B.max.y}};
-  const st=bTyp==='skadis'?[0,-20,20,-40,40,-60,60,-80,80,-100,100,-120,120]:[0,-15,15,-30,30,-45,45,-60,60,-90,90,-120,120],x0=it.x,y0=it.y,{w,h}=boardDims();
-  for(const dy of st)for(const dx of [0,-40,40,-80,80,-120,120]){it.x=x0+dx;it.y=y0+dy;if(bTyp==='skadis')snapSk(it);it.mesh.position.x=it.x;it.mesh.position.y=it.y;it.mesh.updateMatrixWorld(true);
-    const a=bx(it);if(a.x0<-w/2-2||a.x1>w/2+2||a.y0<-h/2-2||a.y1>h/2+2)continue;
-    if(!items.some(o=>o!==it&&o.mesh&&(()=>{const b=bx(o);return a.x0<b.x1-1&&a.x1>b.x0+1&&a.y0<b.y1-1&&a.y1>b.y0+1})()))return true}
-  it.x=x0;it.y=y0;if(bTyp==='skadis')snapSk(it);it.mesh.position.x=it.x;it.mesh.position.y=it.y;return false}
-canvas.addEventListener('pointerup',e=>{ if(dragging){if(bTyp==='skadis'){snapSk(dragging);dragging.mesh.position.x=dragging.x;dragging.mesh.position.y=dragging.y}try{frei(dragging)}catch(x){}scheduleSave()} dragging=null; controls.enabled=true; });
+/* Nicht übereinander (Wunsch pof: „oft schweben Objekte übereinander“): echte Umrisse statt Schätzung.
+   ordnen(prio): Teile werden der Reihe nach gesetzt; wer mit einem schon gesetzten Teil kollidiert oder übers Brett ragt,
+   rutscht zur nächsten freien Stelle (bei SKÅDIS nur auf Raster-Plätze). LUFT = Mindestabstand zwischen zwei Add-ons. */
+const LUFT=4;
+function rectOf(it,x=it.x,y=it.y){const B=it._lb;if(!B)return null;return {x0:x+B.min.x,x1:x+B.max.x,y0:y+B.min.y,y1:y+B.max.y}}
+const ueber=(a,b)=>a.x0<b.x1+LUFT-.01&&a.x1>b.x0-LUFT+.01&&a.y0<b.y1+LUFT-.01&&a.y1>b.y0-LUFT+.01;
+function imBrett(a){const {w,h}=boardDims();return a.x0>=-w/2+3&&a.x1<=w/2-3&&a.y0>=-h/2+3&&a.y1<=h/2-3}
+/* SKÅDIS: jeder Haken muss in einem echten Schlitz einer Platte stecken (nicht in der 4-cm-Fuge zwischen zwei Platten) */
+function skOk(it,x,y){if(bTyp!=='skadis')return true;const {w,h}=boardDims(),pw=skPW(),fy=flangeCenterY(it);return hookXs(it).every(hx=>{const X=x+hx,Y=y+fy;for(let ix=0;ix<skNx;ix++)for(let iy=0;iy<skNy;iy++){const cx=-w/2+pw/2+ix*(pw+40),cy=-h/2+280+iy*600;if(Math.abs(X-cx)<=pw/2-28&&Math.abs(Y-cy)<=280-40)return true}return false})}
+function platzFrei(it,x,y,fest){const a=rectOf(it,x,y);if(!a)return true;if(!imBrett(a)||!skOk(it,x,y))return false;return !fest.some(o=>o!==it&&o._lb&&ueber(a,rectOf(o)))}
+function kandidaten(it){const {w,h}=boardDims(),out=[];
+  if(bTyp==='skadis'){const fy=flangeCenterY(it),two=hookXs(it).length===2;for(let row=-Math.ceil(h/40)-2;row<=Math.ceil(h/40)+2;row++){const y=row*20-fy,off=two?20*((Math.abs(row)+1)%2):20*(Math.abs(row)%2);
+      for(let k=-Math.ceil(w/80)-1;k<=Math.ceil(w/80)+1;k++)out.push([k*40+off,y])}}
+  else for(let y=-h/2;y<=h/2;y+=10)for(let x=-w/2;x<=w/2;x+=10)out.push([x,y]);
+  return out.sort((p,q)=>Math.hypot(p[0]-it.x,p[1]-it.y)-Math.hypot(q[0]-it.x,q[1]-it.y))}
+function platz(it,fest){if(platzFrei(it,it.x,it.y,fest))return true;for(const [x,y] of kandidaten(it))if(platzFrei(it,x,y,fest)){it.x=x;it.y=y;return true}
+  /* Brett zu voll: wenigstens nicht ineinander (darf dann übers Brett ragen) */
+  const {w,h}=boardDims();for(let r=10;r<Math.max(w,h)*1.5;r+=10)for(let k=0;k<16;k++){const x=it.x+Math.cos(k/8*Math.PI)*r,y=it.y+Math.sin(k/8*Math.PI)*r,a=rectOf(it,x,y);if(!fest.some(o=>o!==it&&o._lb&&ueber(a,rectOf(o)))){it.x=Math.round(x);it.y=Math.round(y);return false}}return false}
+function ordnen(prio){const L=(prio||[]).filter(Boolean),rest=items.filter(i=>!L.includes(i)),vorn=L.filter(i=>!i._zuletzt),hinten=L.filter(i=>i._zuletzt);
+  const fest=[];let ok=true;[...vorn,...rest,...hinten].forEach(it=>{if(!it.mesh)return;ok=platz(it,fest)&&ok;it.mesh.position.x=it.x;it.mesh.position.y=it.y;fest.push(it)});
+  L.forEach(i=>delete i._zuletzt);return ok}
+const zuletzt=it=>{it._zuletzt=1;return it};
+window.__pwOrdnen=ordnen;window.__pwItems=()=>items;window.__pwPruef=()=>{let ov=0,sk=0,aus=0;items.forEach((a,i)=>{if(!skOk(a,a.x,a.y))sk++;if(!imBrett(rectOf(a)))aus++;items.slice(i+1).forEach(b=>{if(ueber(rectOf(a),rectOf(b)))ov++})});return {n:items.length,ov,sk,aus,typ:bTyp}};
+canvas.addEventListener('pointerup',e=>{ if(dragging){if(bTyp==='skadis'){snapSk(dragging);dragging.mesh.position.x=dragging.x;dragging.mesh.position.y=dragging.y}try{ordnen([zuletzt(dragging)])}catch(x){}scheduleSave()} dragging=null; controls.enabled=true; });
 
 // ---------- export ----------
 const exporter=new STLExporter();
@@ -471,7 +528,7 @@ $('expPdf').onclick=()=>{
 $('printer').querySelectorAll('button').forEach(b=>b.onclick=()=>{ printer=b.dataset.p; $('printer').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); });
 
 // board inputs
-['bW','bH','bT'].forEach(id=>$(id).oninput=()=>{ buildBoard(); items.forEach(it=>{it.mesh.position.z=boardDims().t/2;}); });
+['bW','bH','bT'].forEach(id=>$(id).oninput=()=>{ buildBoard(); items.forEach(it=>{it.mesh.position.z=boardDims().t/2;}); clearTimeout(window.__ord); window.__ord=setTimeout(()=>{ordnen();scheduleSave()},300); });
 
 // ---------- resize + loop ----------
 
@@ -500,9 +557,9 @@ $('refSend').onclick=async()=>{
 let SAVES=[],sdb=null;const LKEY='pofPinnwaende',DKEY='pofPinnwandEntwurf';
 function snapshot(name){const {w,h,t}=boardDims();return {id:'p'+Date.now().toString(36),name:name||'Ohne Name',ts:Date.now(),board:{w,h,t,nx:skNx,ny:skNy},typ:bTyp,printer,curFil,items:items.map(it=>({type:it.type,p:{...it.p},x:it.x,y:it.y,color:it.color,gen:it.gen,lay:it.lay,uid:it.uid}))}}
 function restore(S){items.forEach(it=>{if(it.mesh)boardGrp.remove(it.mesh)});items=[];sel=-1;
-  $('bW').value=S.board.w;$('bH').value=S.board.h;$('bT').value=S.board.t;bTyp=S.typ||'holz';[...$('bTyp').children].forEach(b=>b.classList.toggle('on',b.dataset.k===bTyp));$('skGr').hidden=bTyp!=='skadis';$('skN').hidden=bTyp!=='skadis';skNx=S.board.nx||1;skNy=S.board.ny||1;[['skNx',skNx],['skNy',skNy]].forEach(([id,v])=>[...$(id).children].forEach(b=>b.classList.toggle('on',+b.dataset.n===v)));if(bTyp==='skadis'&&S.board.nx){const pw=(S.board.w-40*(S.board.nx-1))/S.board.nx;[...$('skGr').children].forEach(b=>b.classList.toggle('on',+b.dataset.s===pw))}$('bInfo').textContent=BINFO[bTyp];curFil=S.curFil??curFil;buildBoard();
+  $('bW').value=S.board.w;$('bH').value=S.board.h;$('bT').value=S.board.t;bTyp=S.typ||'holz';[...$('bTyp').children].forEach(b=>b.classList.toggle('on',b.dataset.k===bTyp));$('skGr').hidden=bTyp!=='skadis';$('skN').hidden=bTyp!=='skadis';skNx=S.board.nx||1;skNy=S.board.ny||1;[['skNx',skNx],['skNy',skNy]].forEach(([id,v])=>[...$(id).children].forEach(b=>b.classList.toggle('on',+b.dataset.n===v)));if(bTyp==='skadis'&&S.board.nx){const pw=(S.board.w-40*(S.board.nx-1))/S.board.nx;[...$('skGr').children].forEach(b=>b.classList.toggle('on',+b.dataset.s===pw))}$('bInfo').textContent=BINFO[bTyp];ikeaTxt();curFil=S.curFil??curFil;buildBoard();
   for(const q of S.items||[]){const T=TYPES[q.type];if(!T)continue;const it={id:++seq,type:q.type,name:T.name,kind:T.kind,p:Object.assign(Object.fromEntries(Object.entries(T.params).map(([k,v])=>[k,v.v])),q.p),x:q.x,y:q.y,color:q.color??curFil,mesh:null,gen:q.gen,lay:q.lay,uid:q.uid};items.push(it);rebuildAddonMesh(it)}
-  sel=items.length?0:-1;refreshMats();renderUI()}
+  ordnen();sel=items.length?0:-1;refreshMats();renderUI()}
 async function loadSaves(){try{const P=window.parent;if(P&&P!==window&&P.claude){sdb=await P.claude.use('db');sdb.doc('maker/pinnwaende').onSnapshot(d=>{SAVES=d.exists?(d.data().list||[]):[];drawSaves()});return}}catch(e){}
   try{SAVES=JSON.parse(localStorage.getItem(LKEY)||'[]')}catch(e){SAVES=[]}drawSaves()}
 async function putSaves(){if(sdb){await sdb.doc('maker/pinnwaende').set({list:SAVES,ts:Date.now()})}else{try{localStorage.setItem(LKEY,JSON.stringify(SAVES))}catch(e){}}drawSaves()}
@@ -519,7 +576,7 @@ function pushUndo(){const j=snapU();if(j===_lastU)return;UND.push(_lastU||j);_la
 let _ut=null;const _ss=scheduleSave;scheduleSave=function(){_ss();clearTimeout(_ut);_ut=setTimeout(()=>{try{pushUndo()}catch(e){}},350)};
 function cloneItem(q,dx,dy){const T=TYPES[q.type];const it={id:++seq,type:q.type,name:T.name,kind:T.kind,p:{...q.p},color:q.color,x:q.x+dx,y:q.y+dy,mesh:null};
   const {w,h}=boardDims(),f=footprint(it);if(Math.abs(it.x)>w/2-f.w/2||Math.abs(it.y)>h/2-f.h/2){const sp=freeSpot(it);it.x=sp.x;it.y=sp.y}
-  items.push(it);sel=items.length-1;rebuildAddonMesh(it);refreshMats();renderUI();scheduleSave();return it}
+  items.push(it);sel=items.length-1;rebuildAddonMesh(it);ordnen([zuletzt(it)]);refreshMats();renderUI();scheduleSave();return it}
 let pasteN=0;
 function pTyping(){const a=document.activeElement;return a&&(a.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.type!=='range'&&a.type!=='checkbox')}
 addEventListener('keydown',e=>{if(pTyping())return;const m=e.metaKey||e.ctrlKey,k=e.key.toLowerCase(),it=items[sel];
@@ -533,23 +590,23 @@ addEventListener('keydown',e=>{if(pTyping())return;const m=e.metaKey||e.ctrlKey,
   if(e.key==='Escape'){sel=-1;refreshMats();renderUI();return}
   if(e.key==='Tab'&&items.length){e.preventDefault();sel=(sel+(e.shiftKey?items.length-1:1))%items.length;refreshMats();renderUI();return}
   const d=e.shiftKey?10:1,mv={arrowleft:[-d,0],arrowright:[d,0],arrowup:[0,d],arrowdown:[0,-d]}[k];
-  if(mv&&it){e.preventDefault();it.x+=mv[0];it.y+=mv[1];it.mesh&&it.mesh.position.set(it.x,it.y,it.mesh.position.z);renderUI();scheduleSave()}});
+  if(mv&&it){e.preventDefault();it.x+=mv[0];it.y+=mv[1];it.mesh&&it.mesh.position.set(it.x,it.y,it.mesh.position.z);clearTimeout(window.__ord);window.__ord=setTimeout(()=>ordnen([zuletzt(it)]),450);renderUI();scheduleSave()}});
 function pMsg(t){let el=document.getElementById('kbMsg');if(!el){el=document.createElement('div');el.id='kbMsg';el.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(20,20,20,.86);color:#fff;font:13px/1.2 system-ui;padding:8px 14px;border-radius:99px;z-index:99;pointer-events:none;transition:opacity .3s';document.body.appendChild(el)}el.textContent=t;el.style.opacity=1;clearTimeout(el._t);el._t=setTimeout(()=>el.style.opacity=0,1300)}
 setTimeout(()=>{try{_lastU=snapU()}catch(e){}},800);
 function resize(){ const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(stage);
-function loop(){ controls.update(); renderer.render(scene,cam); requestAnimationFrame(loop); }
+function loop(){ controls.update(); KS.forEach(cs=>{if(!cs.parent||!cs.parent.parent){KS.delete(cs);return}cs.visible=cs.userData._dmOrig===undefined}); renderer.render(scene,cam); requestAnimationFrame(loop); }
 
-buildBoard(); renderPalette(); renderUI(); resize(); loop(); loadSaves();
+buildBoard(); renderPalette(); renderUI(); resize(); loop(); loadSaves(); ikeaTxt();
 $('bTyp').onclick=e=>{const b=e.target.closest('[data-k]');if(b)setTyp(b.dataset.k)};
-['skNx','skNy'].forEach(id=>$(id).onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;[...$(id).children].forEach(x=>x.classList.toggle('on',x===b));if(id==='skNx')skNx=+b.dataset.n;else skNy=+b.dataset.n;const d=boardDims();$('bW').value=d.w;$('bH').value=d.h;buildBoard();items.forEach(it=>{snapSk(it);rebuildAddonMesh(it)});try{kx&&kx.refresh()}catch(x){}scheduleSave()});
-$('skGr').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;[...$('skGr').children].forEach(x=>x.classList.toggle('on',x===b));$('bW').value=b.dataset.s;$('bH').value=560;buildBoard();items.forEach(it=>{snapSk(it);rebuildAddonMesh(it)});scheduleSave()};
+['skNx','skNy'].forEach(id=>$(id).onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;[...$(id).children].forEach(x=>x.classList.toggle('on',x===b));if(id==='skNx')skNx=+b.dataset.n;else skNy=+b.dataset.n;ikeaTxt();const d=boardDims();$('bW').value=d.w;$('bH').value=d.h;buildBoard();items.forEach(it=>{snapSk(it);rebuildAddonMesh(it)});ordnen();try{kx&&kx.refresh()}catch(x){}scheduleSave()});
+$('skGr').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;[...$('skGr').children].forEach(x=>x.classList.toggle('on',x===b));$('bW').value=b.dataset.s;$('bH').value=560;ikeaTxt();buildBoard();items.forEach(it=>{snapSk(it);rebuildAddonMesh(it)});ordnen();scheduleSave()};
 $('bExtra').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='skStl'){const sh=rrShape(240,240,8);skSlots(240,240,(x,y)=>{const p=new THREE.Path();p.moveTo(x-2.5,y-5);p.lineTo(x-2.5,y+5);p.absarc(x,y+5,2.5,Math.PI,0,true);p.lineTo(x+2.5,y-5);p.absarc(x,y-5,2.5,0,Math.PI,true);sh.holes.push(p)});
     for(const[x,y]of[[-100,-100],[100,-100],[-100,100],[100,100]]){const p=new THREE.Path();p.absarc(x,y,2.2,0,Math.PI*2,true);sh.holes.push(p)}
     const g=new THREE.ExtrudeGeometry(sh,{depth:5,bevelEnabled:false,curveSegments:8});const scn=new THREE.Scene();scn.add(new THREE.Mesh(g));downloadBlob('pof_lochplatte_skadis_240.stl',new Blob([exporter.parse(scn,{binary:true})],{type:'model/stl'}));return}
   if(b.id==='siloLay'){items.forEach(it=>it.mesh&&boardGrp.remove(it.mesh));items=[];sel=-1;const {w,h}=boardDims();
-    [['halbrund',-w*0.22,h*0.28],['becher',w*0.2,h*0.3],['tasche',-w*0.18,0],['oval',w*0.2,-h*0.02],['haken',-w*0.3,-h*0.3],['stifte',w*0.12,-h*0.3],['haken',-w*0.1,-h*0.3]].forEach(([t,x,y])=>{addItem(t);const it=items[items.length-1];it.x=x;it.y=y;it.mesh.position.x=x;it.mesh.position.y=y});refreshMats();renderUI();scheduleSave()}};
+    [['halbrund',-w*0.22,h*0.28],['becher',w*0.2,h*0.3],['tasche',-w*0.18,0],['oval',w*0.2,-h*0.02],['haken',-w*0.3,-h*0.3],['stifte',w*0.12,-h*0.3],['haken',-w*0.1,-h*0.3]].forEach(([t,x,y])=>{addItem(t);const it=items[items.length-1];it.x=x;it.y=y;it.mesh.position.x=x;it.mesh.position.y=y});ordnen();refreshMats();renderUI();scheduleSave()}};
 if(bTyp!=='holz'){$('skGr').hidden=bTyp!=='skadis';$('skN').hidden=bTyp!=='skadis';$('bT').disabled=true;$('expPdf').hidden=true;$('bExtra').innerHTML=bTyp==='skadis'?'<button id="skStl">Lochplatte selbst drucken (STL, 24 × 24 cm)</button>':'<button id="siloLay">Silo-Anordnung vorschlagen</button>'}
 const kx=mountKontext(THREE,{scene,cam,ctl:controls,stage,hide:[wall],light:dl,mode:'wand',key:'pinnwand',size:()=>{const d=boardDims();return {w:d.w,h:d.h,d:d.t}},wallZ:()=>wall.position.z});
 /* Knoten: das gewählte Add-on vervielfältigen */
@@ -559,7 +616,7 @@ function applyLay(src){const id=uidOf(src);for(let i=items.length-1;i>=0;i--)if(
   const fw=flWOf(src),fh=src.p.h||60;const L=runLayout(src.lay||[],{w:fw,h:fh});const {w,h}=boardDims();const base=L[0]||{dx:0,dy:0};const T=TYPES[src.type];
   L.slice(1).forEach(q=>{const p={...src.p};for(const k of ['w','h','d','l'])if(p[k]!=null&&T.params[k])p[k]=Math.round(Math.max(T.params[k].min,Math.min(T.params[k].max,p[k]*q.s)));
     const it={id:++seq,type:src.type,name:T.name,kind:T.kind,p,color:q.c>=0?FILS2[(FILS2.indexOf(src.color)+1+q.c)%FILS2.length]:src.color,x:Math.max(-w/2+20,Math.min(w/2-20,src.x+q.dx-base.dx)),y:Math.max(-h/2+20,Math.min(h/2-20,src.y+q.dy-base.dy)),mesh:null,gen:id};snapSk(it);items.push(it);rebuildAddonMesh(it)});
-  sel=items.indexOf(src);refreshMats();renderUI();scheduleSave()}
+  ordnen([src]);sel=items.indexOf(src);refreshMats();renderUI();scheduleSave()}
 const knApi=mountKnoten(knotenDock(stage,$('knGrp'),'Anordnen'),{defs:LAYOUT_NODES,title:'Anordnen (Knoten)',src:'Add-on',out:'Kopien',randomK:2,
   nodes:()=>{const it=items[sel];if(!it)return[];if(it.gen){const s0=items.find(x=>x.uid===it.gen);if(s0){return s0.lay||(s0.lay=[])}}if(!it.lay)it.lay=[];return it.lay},
   set:n=>{let it=items[sel];if(!it)return;if(it.gen){const s0=items.find(x=>x.uid===it.gen);if(s0)it=s0}it.lay=n},
@@ -568,6 +625,23 @@ const knApi=mountKnoten(knotenDock(stage,$('knGrp'),'Anordnen'),{defs:LAYOUT_NOD
 let _ls=-2;{const _ru=renderUI;renderUI=function(){_ru.apply(this,arguments);if(sel!==_ls){_ls=sel;knApi.redraw()}}}
 // letzten Entwurf wiederherstellen, sonst Beispiel
 {let d=null;try{d=JSON.parse(localStorage.getItem(DKEY)||'null')}catch(e){}if(d&&d.items&&d.items.length)restore(d);else addItem('becher');}
+/* 🎲 Überrasch mich (auch per ?ueberrasch=1 aus dem Maker Space): Brett-Art, Größe, 4–8 Add-ons mit mutigen Maßen und
+   Farbharmonie. Jedes Teil max. 240 mm (passt aufs Druckbett), keine Überschneidung – was nicht mehr aufs Brett passt, fällt weg. */
+function ueberrasch(){const R=Math.random,pick=a=>a[Math.floor(R()*a.length)],ri=(a,b,st=1)=>Math.round((a+R()*(b-a))/st)*st;
+  items.forEach(it=>it.mesh&&boardGrp.remove(it.mesh));items=[];sel=-1;
+  const typ=pick(['holz','holz','skadis','skadis','silo']);
+  if(typ==='skadis'){const g=pick(['360','560','560','760']);[...$('skGr').children].forEach(b=>b.classList.toggle('on',b.dataset.s===g));skNx=g==='360'?ri(1,3):ri(1,2);skNy=1;[['skNx',skNx],['skNy',skNy]].forEach(([id,v])=>[...$(id).children].forEach(b=>b.classList.toggle('on',+b.dataset.n===v)))}
+  else{$('bW').value=ri(420,900,10);$('bH').value=ri(400,800,10)}
+  const F=FIL.map(f=>f[1]).sort(()=>R()-.5),harm=pick(['bunt','zwei','ton']),col=i=>harm==='bunt'?F[i%F.length]:harm==='zwei'?F[i%2]:F[0];curFil=F[0];
+  setTyp(typ);const K=Object.keys(TYPES),n=ri(4,8);let alt='';
+  for(let i=0;i<n;i++){let t;do{t=pick(K)}while(t===alt&&R()<.7);alt=t;const T=TYPES[t],p={};
+    for(const k in T.params){const q=T.params[k],hi=['w','d','h','l'].includes(k)?Math.min(q.max,240):q.max;p[k]=Math.round(q.min+(hi-q.min)*(.25+R()*.75)**1.3)}
+    const {w,h}=boardDims(),it={id:++seq,type:t,name:T.name,kind:T.kind,p,color:col(i),x:-w/2+R()*w,y:h/2-R()*h*.6,mesh:null};snapSk(it);items.push(it);rebuildAddonMesh(it);
+    if(!platz(it,items.slice(0,-1))||!imBrett(rectOf(it))){boardGrp.remove(it.mesh);items.pop();continue}it.mesh.position.x=it.x;it.mesh.position.y=it.y}
+  sel=items.length?0:-1;refreshMats();renderUI();scheduleSave();try{kx&&kx.refresh()}catch(e){}
+  /* Kamera so, dass das ganze Brett im Bild ist (auch am Handy) */{const {w,h}=boardDims(),f=Math.tan(cam.fov*Math.PI/360),dist=Math.max(h/2/f,w/2/(f*cam.aspect))*1.25+200,dir=cam.position.clone().sub(controls.target).normalize();controls.target.set(0,0,0);cam.position.copy(dir.multiplyScalar(dist));controls.update()}}
+$('ueb').onclick=ueberrasch;window.__pwUeberrasch=ueberrasch;
+if(new URLSearchParams(location.search).has('ueberrasch')){ueberrasch();try{const u=new URL(location.href);u.searchParams.delete('ueberrasch');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}}
 try{pofDruckKnopf('expStl',()=>({name:'pof_pinnwand_addon',titel:'Pinnwand-Add-on',modus:'normal',export:()=>$('expStl').click()}))}catch(e){}
 try{dockVersatz(stage,cam)}catch(e){}
 </script>

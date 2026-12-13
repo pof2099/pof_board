@@ -213,3 +213,8 @@ pof will nicht tippen, sondern antippen. Jede Frage an pof ist eine Notiz `kind:
 - Mehrere Fragen zu einem Thema: `bogen:[{k,t,hilfe,o:[[wert,'Text','kleiner Text']],mehr:true,inp:'Platzhalter',links:[['Text','https://…']],wennK:'k einer früheren Frage',wennV:['wert']}]`. Die App zeigt das als Schritt-für-Schritt-Fragebogen (wie „Gründung in 2 Minuten“). Antwort steht danach in `answer` (Zeilen „Frage → Antwort“) und als Objekt in `antworten`.
 - Bestätigungen vor Aktionen (senden, zahlen, löschen, Konto) ebenfalls so: eine Frage mit `opts:['Ja, mach','Nein','Erst zeigen']`.
 - Einrichten-Themen stehen in `einrichten.js` (Finanzen → Gründung → „Einrichten – Schritt für Schritt“); die Notiz trägt `thema:<id>`. Wenn ein Thema fertig ist: `erledigt:true, erledigtText:'kurz'` an die Notiz.
+
+## Sprachnachrichten und Nutzung (13.12. spät)
+- Sprachnotizen im Chat: Note mit `sprache:true`, `audio` (Asset-ID), `mime`, `dur`; die Abschrift steht in `text` – das ist, was du liest. `audioAls:'image/webp'` heißt: als Bild-Typ hochgeladen, weil die Funktion `board` noch keine Audio-Typen erlaubt.
+- `claude/nutzung`: `g:{handy,mac}` je Gerät, `z` zusammen, `seit`, `regel`, `selten` (eingeklappte Bereiche). Nichts davon löschen.
+- Newsletter: Standard-Tab ist „Heute“ – jede neue Ausgabe braucht genug Einträge mit `tabs:['heute']` und das Feld `welt` (8 Regionen), sonst sieht pof fast nichts.

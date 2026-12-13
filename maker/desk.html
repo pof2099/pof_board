@@ -14,6 +14,10 @@
 .selbox{border:1px solid #3a2a26;background:#1a1413;border-radius:10px;padding:10px;margin-top:10px}.selbox[hidden]{display:none}
 .selbox .row2{display:flex;gap:6px;margin-top:6px}.selbox .row2 button{flex:1;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:7px;font-size:12px;cursor:pointer}
 #eigen{display:none}
+/* „Passt auf/in“-Box, gleich wie bei der Lampe (Vasen) */
+.ikeaBox{border:1px solid var(--line,#ccc);border-radius:12px;padding:10px 12px;margin-bottom:10px}.ikeaBox .ikL{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;color:var(--mute)}
+.ikeaBox .seg{display:flex}.ikeaBox .ikT{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--mute)}.ikeaBox .ikT b{color:var(--ink)}.ikeaBox .ikT .an{opacity:.75}
+.ikM{margin-top:8px;font-size:12.5px;line-height:2}.ikM input{width:62px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;border-radius:8px;padding:4px 6px;font:inherit}.ikM small{color:var(--faint)}
 </style>
 <script src="../theme.js"></script>
 <script src="teilen.js"></script><script src="regal.js"></script>
@@ -23,7 +27,13 @@
   <aside id="panel">
     <div><h1>Desk Organizer <span class="badge" data-ver="dorg">v1</span></h1>
       <p class="sub">Ein Block für den Schreibtisch. Lege Stifte, SD-Karten, Schalen oder eigene Teile hinein – die Öffnungen entstehen genau passend. Verschieben mit dem Finger, Größe unten.</p></div>
-    <div class="grp"><h2>1 · Block</h2><div id="gpar"></div></div>
+    <div class="grp"><h2>1 · Block</h2>
+      <div class="ikeaBox"><span class="ikL">Passt in</span><div class="seg" id="ikea"><button data-i="" class="on">Frei</button><button data-i="alex">IKEA ALEX</button><button data-i="helmer">IKEA HELMER</button></div>
+        <div id="ikeaMass" hidden><div class="ikM">Schublade innen: <input type="number" id="sbW" min="60" max="1200"> × <input type="number" id="sbD" min="60" max="1200"> × <input type="number" id="sbH" min="15" max="400"> mm <small>(B × T × H)</small></div>
+          <button class="btn" id="sbFit" style="margin:8px 0 0;padding:8px;font-size:13px">Block in die Schublade einpassen</button></div>
+        <p class="ikT" id="ikeaTxt"></p></div>
+      <button class="btn" id="ueb" style="margin:0 0 10px;padding:9px;font-size:13px">🎲 Überrasch mich</button>
+      <div id="gpar"></div></div>
     <div class="grp"><h2>2 · Was soll hinein?</h2>
       <div class="adds" id="adds"></div>
       <input type="file" id="eigen" accept=".stl"><label class="btn" style="display:block;margin:8px 0 0;font-size:13px;padding:9px">📷 Foto deiner Sachen – Claude misst und legt sie an<input type="file" id="deskFoto" accept="image/*" hidden></label><p class="muted" id="dfMsg" style="margin:4px 0 0">Am besten auf Karopapier oder neben einem Lineal fotografieren.</p>
@@ -131,7 +141,7 @@ mountKontext(THREE,{scene,cam,ctl,stage:$('stage'),hide:[ground],light:dl,mode:'
 function slider(par,id,lab,min,max,st,u,val,on){const d=document.createElement('div');d.className='slider';d.innerHTML=`<label>${lab}</label><input type="range" min="${min}" max="${max}" step="${st}" value="${val}"><span class="v">${val} ${u}</span>`;
   const i=d.querySelector('input');i.oninput=()=>{d.querySelector('.v').textContent=(+i.value)+' '+u;on(+i.value)};par.appendChild(d)}
 let tB=0;const neu=()=>{clearTimeout(tB);tB=setTimeout(()=>{zeigen();save()},60);zeichne()};
-GP.forEach(([k,l,mi,ma,st,u])=>slider($('gpar'),k,l,mi,ma,st,u,P[k],v=>{P[k]=v;P.items.forEach(it=>{it.x=Math.min(P.w,it.x);it.y=Math.min(P.d,it.y)});neu()}));
+function gparUi(){$('gpar').innerHTML='';GP.forEach(([k,l,mi,ma,st,u])=>slider($('gpar'),k,l,mi,ma,st,u,P[k],v=>{P[k]=v;P.items.forEach(it=>{it.x=Math.min(P.w,it.x);it.y=Math.min(P.d,it.y)});neu();try{ikeaUi()}catch(e){}}))}gparUi();
 $('adds').innerHTML=Object.entries(TYP).map(([k,t])=>`<button data-t="${k}">${t.n}<small>${t.s}</small></button>`).join('');
 $('adds').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;if(k==='eigen'){$('eigen').click();return}const p={};for(const [q,v] of Object.entries(TYP[k].p))p[q]=v[0];
   const it={id:Math.random().toString(36).slice(2,7),typ:k,x:P.w/2,y:P.d/2,rot:0,p};P.items.push(it);sel=it.id;zeigeSel();neu()};
@@ -167,6 +177,33 @@ $('ed').addEventListener('pointerup',()=>{drag=null});
 // ---- Export
 $('expStl').onclick=()=>{if(!mesh)return;const d=new STLExporter().parse(mesh,{binary:true});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([d],{type:'model/stl'}));a.download=`pof_desk_${P.w}x${P.d}.stl`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 zeichne();zeigen();
+/* „Passt in IKEA“: ALEX- bzw. HELMER-Schublade. Innenmaße sind Startwerte (geschätzt aus den Außenmaßen) – bitte nachmessen und eintragen.
+   Größer als das Druckbett? Dann wird die Schublade mit mehreren gleichen Blöcken gefüllt. Keine Preise/Artikelnummern. */
+const BETT=250,IKEA={alex:{n:'IKEA ALEX',aus:'Schubladenelement ca. 36 cm breit, 58 cm tief',m:[290,500,65]},helmer:{n:'IKEA HELMER',aus:'Schubladenelement ca. 28 cm breit, 43 cm tief',m:[240,370,85]}};
+function kacheln(){const S=P.sb||[0,0,0],nx=Math.max(1,Math.ceil((S[0]-2)/BETT)),ny=Math.max(1,Math.ceil((S[1]-2)/Math.min(BETT,220)));return {nx,ny,w:Math.floor((S[0]-2)/nx),d:Math.floor((S[1]-2)/ny),h:Math.max(15,Math.min(90,S[2]-5))}}
+function ikeaUi(){const k=P.ikea&&IKEA[P.ikea]?P.ikea:'';[...$('ikea').children].forEach(b=>b.classList.toggle('on',b.dataset.i===k));$('ikeaMass').hidden=!k;
+  if(!k){$('ikeaTxt').textContent='Frei: Größe mit den Reglern unten einstellen.';return}
+  if(!P.sb)P.sb=IKEA[k].m.slice();['sbW','sbD','sbH'].forEach((id,i)=>{if(document.activeElement!==$(id))$(id).value=P.sb[i]});const K=kacheln(),pass=P.w<=P.sb[0]-2&&P.d<=P.sb[1]-2&&P.h<=P.sb[2]-3;
+  $('ikeaTxt').innerHTML=`<b>Passt in: ${IKEA[k].n}</b> – ${K.nx*K.ny>1?`${K.nx} × ${K.ny} Blöcke à ${K.w} × ${K.d} mm füllen die Schublade (Druckbett max. 25 cm)`:`ein Block ${K.w} × ${K.d} mm füllt die Schublade`}, Höhe ${K.h} mm, je 1 mm Luft.<br>Jetzt: ${P.w} × ${P.d} × ${P.h} mm – ${pass?'<b>passt ✓</b>':'<b style="color:#d2462f">zu groß für die Schublade</b>'}<br><span class="an">Annahme: ${IKEA[k].aus}. Die Innenmaße der Schublade oben sind geschätzte Startwerte – bitte mit dem Zollstock nachmessen (innen, ohne Griffmulde) und eintragen.</span>`}
+$('ikea').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;P.ikea=b.dataset.i;P.sb=P.ikea?IKEA[P.ikea].m.slice():null;ikeaUi();save()};
+['sbW','sbD','sbH'].forEach((id,i)=>$(id).onchange=()=>{const v=+$(id).value;if(v>0){P.sb[i]=v;ikeaUi();save()}});
+$('sbFit').onclick=()=>{const K=kacheln(),fx=K.w/P.w,fy=K.d/P.d;P.w=Math.max(80,Math.min(320,K.w));P.d=Math.max(50,Math.min(220,K.d));P.h=Math.min(P.h,K.h);
+  P.items.forEach(it=>{it.x=Math.round(Math.min(P.w,it.x*fx));it.y=Math.round(Math.min(P.d,it.y*fy))});gparUi();ikeaUi();zeichne();zeigen();save()};
+ikeaUi();
+/* 🎲 Überrasch mich (auch per ?ueberrasch=1 aus dem Maker Space): Blockgröße, Ecken, Farbe und 3–7 Öffnungen zufällig,
+   ohne Überschneidung, mit Rand – alles druckbar ohne Stützen und auf dem Druckbett (max. 250 mm). */
+function ueberrasch(){const R=Math.random,pick=a=>a[Math.floor(R()*a.length)],ri=(a,b,st=1)=>Math.round((a+R()*(b-a))/st)*st;
+  let W=ri(120,250,5),D=ri(80,200,5);if(P.ikea&&P.sb){const K=kacheln();W=Math.max(80,Math.min(320,K.w));D=Math.max(50,Math.min(220,K.d))} // Schublade gewählt: Block füllt genau eine Kachel
+  const H=ri(28,P.ikea&&P.sb?Math.max(30,Math.min(60,kacheln().h)):60);Object.assign(P,{w:W,d:D,h:H,r:pick([0,4,8,12,18,25]),boden:pick([2.5,3]),spiel:.6,fil:pick(FIL)[0],items:[]});
+  const K=Object.keys(TYP).filter(k=>k!=='eigen'),n=ri(3,7),rand=6;
+  for(let v=0;v<400&&P.items.length<n;v++){const t=pick(K),T=TYP[t],p={};for(const [q,[v0,mi,ma]] of Object.entries(T.p)){const st=ma<=1?.05:ma<=6?.1:1;p[q]=+Math.min(ma,Math.max(mi,Math.round((v0*(.6+R()*.9))/st)*st)).toFixed(2)}
+    if(p.t!=null&&p.t<=1)p.t=Math.min(p.t,.85);const it={id:Math.random().toString(36).slice(2,7),typ:t,x:0,y:0,rot:R()<.35?90:0,p},g=grenze(it),m=P.spiel+2;
+    if(g.a+2*rand>W||g.b+2*rand>D)continue;it.x=Math.round(rand+m+g.a/2+R()*(W-g.a-2*rand-2*m));it.y=Math.round(rand+m+g.b/2+R()*(D-g.b-2*rand-2*m));
+    if(it.x-g.a/2<rand||it.x+g.a/2>W-rand||it.y-g.b/2<rand||it.y+g.b/2>D-rand)continue;
+    if(P.items.some(o=>{const h=grenze(o);return Math.abs(o.x-it.x)<(g.a+h.a)/2+4+2*P.spiel&&Math.abs(o.y-it.y)<(g.b+h.b)/2+4+2*P.spiel}))continue;P.items.push(it)}
+  sel=null;zeigeSel();gparUi();[...$('fil').children].forEach(x=>x.classList.toggle('on',x.dataset.c===P.fil));mat.color.set('#'+P.fil);ikeaUi();zeichne();zeigen();save()}
+$('ueb').onclick=ueberrasch;window.__dkUeberrasch=ueberrasch;window.__dkP=()=>P;
+if(new URLSearchParams(location.search).has('ueberrasch')){ueberrasch();try{const u=new URL(location.href);u.searchParams.delete('ueberrasch');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}}
 $('deskFoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let P0=null;try{if(window.parent!==window&&window.parent.claude)P0=window.parent}catch(x){}
   if(!P0){$('dfMsg').textContent='Geht nur in der pof-App.';return}$('dfMsg').textContent='Lade hoch …';
   try{const a=await P0.claude.use('assets'),r=await a.upload(f),db=await P0.claude.use('db'),d=await db.doc('tasks/allgemein').get(),nd=d.data(),it=(nd.items||[]).slice();

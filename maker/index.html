@@ -190,9 +190,10 @@ los();
     var P={typ:typ,muster:pick(['rippe','kapsel','schuppe','stachel','glatt']),spiel:0.25,wand:+(1.8+R()*0.8).toFixed(1),tiefe:+(0.8+R()*1.4).toFixed(1),h:T[typ]-2,cols:ri(8,20),drucker:'a1',fil:pick(FIL),nodes:n,zeigen:true};
     try{var alt=localStorage.getItem('pofFz');if(alt)localStorage.setItem('pofFz_vorUeberrasch',alt);localStorage.setItem('pofFz',JSON.stringify(P))}catch(e){}return 'feuerzeug.html'}
   var ZIEL=[['Vase',function(){return 'vasen.html?ueberrasch=1'}],['Lampe',function(){return 'vasen.html?ueberrasch=lampe'}],['Gießkanne',function(){return 'giesskanne.html?ueberrasch=1'}],
-    ['Feuerzeug-Hülle',feuerzeug],['Schalter-Abdeckung',function(){return 'schalter.html?ueberrasch=1'}]];
+    ['Feuerzeug-Hülle',feuerzeug],['Schalter-Abdeckung',function(){return 'schalter.html?ueberrasch=1'}],
+    ['Stapel',function(){return 'stapel.html?ueberrasch=1'}],['Pinnwand',function(){return 'pinnwand.html?ueberrasch=1'}],['Desk Organizer',function(){return 'desk.html?ueberrasch=1'}]];
   b.onclick=function(){if(b.classList.contains('los'))return;var letzte='';try{letzte=sessionStorage.getItem('pofUebLetzt')||''}catch(e){}
-    var z;do{z=pick(ZIEL)}while(z[0]===letzte&&R()<.85);try{sessionStorage.setItem('pofUebLetzt',z[0])}catch(e){}
+    var z;do{z=pick(ZIEL)}while(z[0]===letzte); /* nie zweimal hintereinander dasselbe Werkzeug */try{sessionStorage.setItem('pofUebLetzt',z[0])}catch(e){}
     b.classList.add('los');document.getElementById('wTitel').textContent='Gewürfelt: '+z[0]+' …';document.getElementById('wSub').textContent='Form, Muster, Maße und Farbe werden gleich zufällig gewählt – alles druckbar.';
     var url=z[1]();var q=location.search&&/app=1/.test(location.search)?(url.indexOf('?')>0?'&':'?')+'app=1':'';setTimeout(function(){location.href=url+q},750)};
   window.pofMakerUeberrasch=function(){b.click()}})();

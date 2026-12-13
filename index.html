@@ -246,9 +246,9 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
       const sc=Math.min(1,2400/mx);const c=document.createElement('canvas');c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);
       c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close&&bm.close();
       const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));return b&&b.size<file.size?new File([b],'bild.jpg',{type:'image/jpeg'}):file}catch(e){return file}}
-  const assets={async upload(file){const t=(file.type||'').toLowerCase();
-    if(!/^image\/(png|jpeg|gif|webp)$/.test(t))throw Object.assign(new Error('Nur PNG, JPG, GIF oder WebP.'),{code:'unsupported_type'});
-    const f=await shrink(file);
+  const assets={async upload(file,opt){const t=(file.type||'').toLowerCase();const audio=/^audio\/(mp4|webm|ogg|aac|mpeg|x-m4a)$/.test(t);
+    if(!audio&&!/^image\/(png|jpeg|gif|webp)$/.test(t))throw Object.assign(new Error('Nur PNG, JPG, GIF oder WebP.'),{code:'unsupported_type'});
+    const f=audio||(opt&&opt.roh)?file:await shrink(file);
     return call('upload',null,{headers:{'content-type':(f.type||t)},raw:f})}};
   let roleReady;const roleP=new Promise(r=>roleReady=r);
   const user={isOwner:async()=>{await roleP;return ROLE==='pof'},id:async()=>{await roleP;return ROLE==='pof'?'pof':(NAME||'gast')}};
@@ -281,6 +281,15 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
     clearTimeout(signT);signT=setTimeout(sign,30);
   };
   const pofBlobRaw=(id,img)=>window.pofBlob(id,img);
+  /* Sprachnachrichten: Datei holen und mit ihrem echten Typ (mime im Zettel) abspielbar machen – klappt auch, wenn sie unter Bild-Kennung gespeichert ist */
+  const aud=new Map(),audOk=new Map();
+  window.pofAudioSofort=id=>audOk.get(id)||null;
+  window.pofAudioMerk=(id,blob,mime)=>{try{audOk.set(id,URL.createObjectURL(new Blob([blob],{type:mime||blob.type})))}catch(e){}};
+  window.pofAudioUrl=function(id,mime){if(audOk.has(id))return Promise.resolve(audOk.get(id));if(aud.has(id))return aud.get(id);
+    const p=(async()=>{const j=await call('sign',{ids:[id]});const u=j&&j.urls&&j.urls[id];if(!u)throw new Error('Datei nicht gefunden');
+      const r=await fetch(u);if(!r.ok)throw new Error('Laden fehlgeschlagen ('+r.status+')');const b=await r.blob();
+      const ou=URL.createObjectURL(new Blob([b],{type:mime||'audio/mp4'}));audOk.set(id,ou);return ou})();
+    aud.set(id,p);p.catch(()=>aud.delete(id));return p};
   async function sign(){const ids=[...want.keys()];if(!ids.length||!KEY)return;const w=new Map(want);want.clear();
     try{const j=await call('sign',{ids});for(const [id,set] of w){const u=j.urls&&j.urls[id];if(!u)continue;urls.set(id,{url:u,t:Date.now()+11*3600e3});for(const im of set)if(im.isConnected||true)im.src=u}}catch(e){}}
 
@@ -1445,6 +1454,7 @@ window.bibInit=init;
   <button type="button" class="cdown" id="cDown" aria-label="Nach unten zur neuesten Nachricht" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
   <div class="chatbar">
     <div class="catt" id="cAtt"><img id="cAttImg" alt=""><span id="cAttName"></span><button type="button" id="cAttX" aria-label="Entfernen">✕</button></div>
+    <div class="crec" id="cRec" hidden role="status" aria-live="polite"><span class="crec-d" aria-hidden="true"></span><b id="cRecT">0:00</b><span class="crec-tx leer" id="cRecTx">Ich höre zu …</span><button type="button" id="cRecX" class="crec-b" aria-label="Aufnahme verwerfen">✕</button><button type="button" id="cRecTxt" class="crec-b" title="Abschrift ins Textfeld übernehmen, ohne Audio">Nur Text</button><button type="button" id="cRecOk" class="crec-b ok">Senden</button></div>
     <div class="in">
       <button class="cbtn" id="cAttB" type="button" aria-label="Bild anhängen"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-9 8"/></svg></button>
       <textarea id="cText" rows="1" placeholder="Nachricht an Claude …" aria-label="Nachricht"></textarea>
@@ -1461,7 +1471,7 @@ window.bibInit=init;
 <script>
 (() => {
 const $=id=>document.getElementById(id);
-const toastEl=$('toast');let tt;const toast=m=>{toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),2600)};
+const toastEl=$('toast');let tt;const toast=m=>{toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),Math.max(2600,String(m).length*60))};/* lange Fehlermeldungen bleiben lesbar */
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 window.pofInk=c=>{const k=String(c||'').toLowerCase();if(document.documentElement.getAttribute('data-theme')==='light')return k==='#ffffff'||k==='#fff'?'#1b1a18':c;return k==='#1b1a18'||k==='#000'||k==='#000000'?'#ededed':k==='#ffffff'||k==='#fff'?'#1b1a18':c};
 const NOTE_COLORS=['#fff1a8','#ffd6c9','#d7ecff','#dcf3d3','#efe0ff','#ffffff'];
@@ -1915,7 +1925,13 @@ function updateEl(el,it){
     const au=el.querySelector(':scope>.auth');if(au)au.textContent=authLabel(it);
     const w=el.querySelector('.who');if(w)w.textContent=it.kind==='frage'?'Frage von Claude':it.kind==='ergebnis'?'Ergebnis von Claude':'Claude';
     const tx=el.querySelector('.tx:not(.atx)');if(tx.textContent!==(it.text||''))tx.textContent=it.text||'';
-    const at=el.querySelector('.atx');if(at&&document.activeElement!==at&&at.textContent!==(it.answer||''))at.textContent=it.answer||''}
+    const at=el.querySelector('.atx');if(at&&document.activeElement!==at&&at.textContent!==(it.answer||''))at.textContent=it.answer||''
+    if(it.audio&&!el.querySelector('.naud')){/* Sprachnachricht aus dem Chat: auf dem Board abspielbar */
+      const b=document.createElement('button');b.type='button';b.className='naud';b.textContent='▶ Anhören';b.style.cssText='display:block;margin:6px 0 0;border:0;border-radius:14px;padding:5px 12px;font:inherit;font-size:13px;font-weight:600;background:rgba(0,0,0,.12);color:inherit;cursor:pointer';
+      b.onpointerdown=e=>e.stopPropagation();
+      b.onclick=async e=>{e.stopPropagation();if(b._a){b._a.paused?b._a.play():b._a.pause();return}b.textContent='Lädt …';
+        try{const a=new Audio(await window.pofAudioUrl(it.audio,it.mime));b._a=a;a.onplay=()=>b.textContent='❚❚ Pause';a.onpause=a.onended=()=>b.textContent='▶ Anhören';await a.play()}catch(x){b.textContent='▶ Anhören';toast('Audio lädt nicht: '+(x&&x.message||'Fehler'))}};
+      tx.after(b)}}
   else if(it.type==='text'){const tx=el.querySelector('.tx');if(tx.textContent!==(it.text||''))tx.textContent=it.text||'';el.style.color=window.pofInk(it.color||'#1b1a18');el.style.height='auto'}
   else if(it.type==='todo'){el.style.setProperty('--c',it.color||'#3f9a5b');el.style.height='auto';el.style.minHeight='0';
     if(!el.contains(document.activeElement)){const tt=el.querySelector('.tdt');if(tt.textContent!==(it.title||''))tt.textContent=it.title||'';rebuildTodo(el,it)}else todoCount(el,it)}
@@ -3486,7 +3502,24 @@ body.chat .chatv{display:flex}
 .chatv{position:relative}
 .cdown{position:absolute;right:16px;bottom:96px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink,#fff);display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.35);z-index:5;cursor:pointer;transition:opacity .2s}
 .cdown[hidden]{display:none}.cdown svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-@media (pointer:coarse){#cMic{display:none}}
+/* Sprachnachricht: Aufnahme-Leiste ersetzt die Eingabe, solange aufgenommen wird */
+.chatbar.rec .in,.chatbar.rec .catt{display:none!important}
+.crec{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px;min-height:44px}
+.crec[hidden]{display:none}
+.crec-d{flex:none;width:12px;height:12px;border-radius:50%;background:#e5484d;animation:micp 1.1s ease-in-out infinite}
+.crec b{flex:none;font:600 15px/1 var(--mono,monospace);min-width:42px}
+.crec-tx{flex:1;min-width:0;font-size:14px;line-height:1.35;max-height:4.1em;overflow:auto;color:var(--ink)}
+.crec-tx.leer{color:var(--mute)}
+.crec-b{flex:none;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;font:inherit;font-size:14px;cursor:pointer}
+.crec-b.ok{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
+#cRecX{width:40px;padding:0}
+@media(max-width:420px){.crec{gap:7px}.crec-b{padding:0 10px;font-size:13px}.crec-tx{font-size:13px}}
+.cbtn.busy{opacity:.5;pointer-events:none}
+.bub .vau{display:flex;align-items:center;gap:10px;margin:2px 0 6px}
+.bub .vau audio{height:38px;max-width:100%;min-width:220px}
+.bub .vplay{border:0;border-radius:20px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;background:rgba(127,127,127,.18);color:inherit}
+.bub .vtx{opacity:.92}
+.bub .verr{font-size:12.5px;color:#e5484d}
 .chatscroll{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:22px 0 10px}
 .chatwrap{max-width:720px;margin:0 auto;padding:0 18px;display:flex;flex-direction:column;gap:14px}
 .cday{align-self:center;color:var(--mute);font-size:12px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:3px 12px;margin:8px 0}
@@ -3544,6 +3577,16 @@ const tOf=i=>Math.min(i._t||i.at||i.ts||0,Date.now());/* nie in der Zukunft: fal
 const realT=i=>Math.min(i.at||i.ts||0,Date.now());
 const fmtT=t=>new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
 const fmtD=t=>{const d=new Date(t),n=new Date();if(d.toDateString()===n.toDateString())return'Heute';const y=new Date(n-864e5);if(d.toDateString()===y.toDateString())return'Gestern';return d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})};
+/* Abspieler für Sprachnachrichten: dasselbe Element wird bei jedem Neuzeichnen wiederverwendet, damit laufende Wiedergabe nicht abbricht */
+const VP=new Map();
+function voicePlayer(it){let el=VP.get(it.id);if(el)return el;el=document.createElement('span');el.className='vpw';VP.set(it.id,el);
+  const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+  const zeig=(u,auto)=>{const a=document.createElement('audio');a.controls=true;a.preload='metadata';a.src=u;el.replaceChildren(a);
+    a.onerror=()=>{const e=document.createElement('span');e.className='verr';e.textContent='Kann dieses Audio hier nicht abspielen ('+(it.mime||'?')+').';el.append(e)};if(auto)a.play().catch(()=>{})};
+  const fertig=window.pofAudioSofort&&pofAudioSofort(it.audio);if(fertig){zeig(fertig,false);return el}
+  const b=document.createElement('button');b.type='button';b.className='vplay';b.textContent='▶ Anhören'+(it.dur?' · '+fmt(it.dur):'');el.append(b);
+  b.onclick=async()=>{b.disabled=true;b.textContent='Lädt …';try{zeig(await window.pofAudioUrl(it.audio,it.mime),true)}catch(e){b.disabled=false;b.textContent='▶ Nochmal versuchen';window.pofToast&&pofToast('Audio lädt nicht: '+(e&&e.message||'Fehler'))}};
+  return el}
 function bubble(it){
   const mine=it.by===role||(role==='pof'&&it.by==='pof')||(role!=='pof'&&it.by!=='pof'&&it.by!=='claude'&&it.name===myName);
   const who=it.by==='claude'?'cl':(it.by==='pof'||mine?'me':'gu');
@@ -3555,14 +3598,15 @@ function bubble(it){
   let h='';
   if(it.by==='claude')h+=`<div class="who">Claude${it.kind==='frage'?' · Frage':''}${it.ohneBild?' <span class="obild" title="Claude konnte die Bilder dazu nicht ansehen und hat nur nach Text gearbeitet">ohne Bild gearbeitet</span>':''}</div>`;
   else if(who==='gu')h+=`<div class="who">${esc(it.name||'Gast')}</div>`;
-  h+=esc(it.text||'');
+  if(it.audio){const L=String(it.text||'').split('\n');h+=`<div class="vau"></div>`+(L.length>1?`<div class="vtx">${esc(L.slice(1).join('\n'))}</div>`:'')}
+  else h+=esc(it.text||'');
   if(it.kind==='frage'&&(it.wollte||it.problem||it.brauche))h+=`<div class="ql">${[['Du wolltest',it.wollte],['Problem',it.problem],['Ich brauche',it.brauche]].filter(x=>x[1]).map(x=>`<b>${x[0]}:</b> ${esc(x[1])}`).join('<br>')}</div>`;
   if(it.kind==='frage'&&it.bild){const u=[].concat(it.bild)[0];if(/^https:\/\/pof2099\.github\.io\//.test(u)||/^claude_bilder\//.test(u))h+=`<a class="qbild" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Bild zur Frage" loading="lazy"></a>`}
   if(it.kind==='frage'&&it.answer)h+=`<div class="ql"><b>Antwort:</b> ${esc(it.answer)}</div>`;
   if(Array.isArray(it.verstanden)&&it.verstanden.length){const n=it.verstanden.filter(v=>v&&v.ok).length;
     h+=`<div class="vst"><b>Claude hat verstanden · ${n} von ${it.verstanden.length} erledigt</b>${it.verstanden.map((v,i)=>`<span class="${v&&v.ok?'ok':''}"><i>${v&&v.ok?'✓':i+1}</i>${esc(v&&v.t||'')}</span>`).join('')}</div>`}
   h+=`<span class="tm">${realT(it)?fmtT(realT(it)):''}</span>`;
-  d.innerHTML=h;return d;
+  d.innerHTML=h;if(it.audio)d.querySelector('.vau').append(voicePlayer(it));return d;
 }
 function draw(){
   const w=$('chatWrap');if(!chatData){w.innerHTML='';return}
@@ -3637,28 +3681,98 @@ $('cSend').onclick=send;
 /* Nach-unten-Knopf: erscheint, sobald man im Chat hochgescrollt hat */
 {const sc=$('chatScroll'),bd=$('cDown');const upd=()=>{bd.hidden=sc.scrollHeight-sc.scrollTop-sc.clientHeight<160};sc.addEventListener('scroll',upd,{passive:true});new ResizeObserver(upd).observe($('chatWrap'));bd.onclick=()=>sc.scrollTo({top:sc.scrollHeight,behavior:'smooth'})}
 
-/* Spracheingabe: sprechen, Text erscheint im Feld (Web Speech API) */
+/* Sprachnachricht (v2): Mikro antippen → aufnehmen → Senden. Die Aufnahme wird als Datei hochgeladen und steht als Zettel mit Abspieler im Chat.
+   Gleichzeitig läuft eine Live-Abschrift (iPhone-App: Apple-Diktat über pofNative.dictate, sonst Web Speech API). Die Abschrift steht im Text des Zettels – den liest Claude.
+   „Nur Text“ übernimmt die Abschrift ins Eingabefeld (wie früher das Diktat). Fehler werden immer angezeigt, nie still verschluckt. */
 {
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const mic=$('cMic');
-const NAT=window.pofNative&&typeof window.pofNative.dictate==='function';
-if(NAT){/* iPhone-App: Diktat direkt auf dem iPhone (Apple-Spracherkennung, Deutsch) */
-  let on=false,base='';const stopN=()=>{if(on){on=false;try{pofNative.dictate('stop')}catch(e){}}mic.classList.remove('rec');mic.setAttribute('aria-pressed','false')};
-  window.pofDictate=(t,fin,err)=>{if(err){stopN();window.pofToast&&pofToast(err);return}if(t)ta.value=base+t;grow();if(fin&&on){/* weiter zuhören bis Stopp */base=ta.value?ta.value.replace(/\s*$/,' '):'';try{pofNative.dictate('start')}catch(e){stopN()}}};
-  mic.onclick=()=>{if(on){stopN();return}base=ta.value?ta.value.replace(/\s*$/,' '):'';on=true;mic.classList.add('rec');mic.setAttribute('aria-pressed','true');try{pofNative.haptic('light')}catch(e){}pofNative.dictate('start')};
-  $('cSend').addEventListener('click',stopN);
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const mic=$('cMic'),bar=document.querySelector('.chatbar');
+const NAT=()=>!!(window.pofNative&&typeof window.pofNative.dictate==='function');
+const say=t=>window.pofToast&&pofToast(t);
+const hap=k=>{try{window.pofNative&&pofNative.haptic(k)}catch(e){}};
+const MAXS=300;/* höchstens 5 Minuten */
+const fmtD=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+/* Format: AAC/MP4 spielt überall (auch iPhone); sonst Opus/WebM (Chrome, Firefox) */
+function pickMime(){if(!window.MediaRecorder)return null;const L=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/aac'];
+  for(const m of L){try{if(typeof MediaRecorder.isTypeSupported!=='function'||MediaRecorder.isTypeSupported(m))return m}catch(e){}}return ''}
+let V=null;/* laufende Aufnahme */
+const recUI=(on)=>{bar.classList.toggle('rec',on);$('cRec').hidden=!on;mic.classList.toggle('rec',on);mic.setAttribute('aria-pressed',on?'true':'false')};
+const txtNow=()=>V?(V.done+' '+V.cur).replace(/\s+/g,' ').trim():'';
+function showTx(){if(!V)return;const t=txtNow();$('cRecTx').textContent=t||V.hint||'Ich höre zu …';$('cRecTx').classList.toggle('leer',!t)}
+function startTx(){/* Live-Abschrift – darf scheitern, die Aufnahme läuft trotzdem weiter */
+  if(NAT()){V.prevD=window.pofDictate;V.natOn=true;
+    window.pofDictate=(t,fin,err)=>{if(!V)return;if(err){V.natOn=false;V.hint='Keine Abschrift: '+err;showTx();return}
+      V.cur=t||'';if(fin){V.done=(V.done+' '+V.cur).trim();V.cur='';if(V.natOn){try{pofNative.dictate('start')}catch(e){V.natOn=false}}}showTx()};
+    try{pofNative.dictate('start')}catch(e){V.natOn=false;V.hint='Keine Abschrift möglich – die Aufnahme läuft trotzdem.'}return}
+  if(!SR){V.hint=V.rec?'Aufnahme läuft · eine Abschrift gibt es in diesem Browser nicht':'';return}
+  try{const r=new SR();r.lang='de-DE';r.continuous=true;r.interimResults=true;V.sr=r;V.srOn=true;
+    r.onresult=ev=>{if(!V)return;let t='';for(let i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;V.cur=t;showTx()};
+    r.onerror=ev=>{if(!V)return;if(ev.error==='no-speech'||ev.error==='aborted')return;V.srOn=false;
+      V.hint=ev.error==='not-allowed'||ev.error==='service-not-allowed'?'Abschrift hier gesperrt – die Aufnahme läuft trotzdem.':ev.error==='network'?'Abschrift braucht Internet zum Sprachdienst – die Aufnahme läuft trotzdem.':'Keine Abschrift ('+ev.error+') – die Aufnahme läuft trotzdem.';showTx()};
+    r.onend=()=>{if(!V)return;V.done=(V.done+' '+V.cur).trim();V.cur='';if(V.srOn){try{r.start()}catch(e){V.srOn=false}}};
+    r.start()}catch(e){V.srOn=false;V.hint='Keine Abschrift möglich – die Aufnahme läuft trotzdem.'}}
+function stopTx(){if(!V)return;
+  if(V.natOn!==undefined){V.natOn=false;try{pofNative.dictate('stop')}catch(e){}const p=V.prevD;setTimeout(()=>{window.pofDictate=p},700)}
+  if(V.sr){V.srOn=false;try{V.sr.stop()}catch(e){}}}
+async function start(){
+  if(V)return;if(!chatId||!chatData){say('Der Chat lädt noch – gleich nochmal versuchen.');return}
+  const gum=navigator.mediaDevices&&navigator.mediaDevices.getUserMedia;const mt=pickMime();
+  if(!gum||mt===null){
+    if(NAT()||SR){/* kein Aufnehmen möglich (z. B. alte iPhone-App): nur Abschrift, wird als Text-Nachricht gesendet */
+      V={done:'',cur:'',t0:Date.now(),rec:null,chunks:[],hint:'Hier geht nur die Abschrift – sie wird als Text gesendet.'};recUI(true);startTx();tick();return}
+    say(!window.isSecureContext?'Sprachnachrichten brauchen eine sichere Verbindung (https).':'Dieser Browser kann keine Sprachnachrichten aufnehmen. Bitte Safari, Chrome oder die pof-App nehmen.');return}
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+  catch(e){const n=e&&e.name;say(n==='NotAllowedError'||n==='SecurityError'?'Mikrofon ist nicht erlaubt. Erlaube es in den Einstellungen (Safari: aA › Website-Einstellungen › Mikrofon; App: Einstellungen › pof › Mikrofon).':n==='NotFoundError'||n==='OverconstrainedError'?'Kein Mikrofon gefunden.':n==='NotReadableError'||n==='AbortError'?'Das Mikrofon ist gerade belegt (Anruf oder andere App?).':'Aufnahme ging nicht: '+(e&&e.message||n||'unbekannt'));return}
+  let rec;try{rec=new MediaRecorder(stream,Object.assign(mt?{mimeType:mt}:{},{audioBitsPerSecond:64000}))}catch(e){try{rec=new MediaRecorder(stream)}catch(e2){stream.getTracks().forEach(t=>t.stop());say('Aufnahme ging nicht: '+(e2&&e2.message||'MediaRecorder fehlt'));return}}
+  V={done:'',cur:'',t0:Date.now(),rec,stream,chunks:[],mime:'',hint:''};
+  rec.ondataavailable=e=>{if(V&&e.data&&e.data.size)V.chunks.push(e.data)};
+  rec.onerror=e=>{say('Aufnahme abgebrochen: '+((e&&e.error&&e.error.message)||'Fehler'));finish('weg')};
+  try{rec.start(1000)}catch(e){stream.getTracks().forEach(t=>t.stop());V=null;say('Aufnahme ging nicht: '+(e&&e.message||e));return}
+  V.mime=(rec.mimeType||mt||'audio/webm').split(';')[0];
+  hap('medium');recUI(true);startTx();showTx();tick();
 }
-else if(!SR){mic.onclick=()=>window.pofToast&&pofToast(/Mac/.test(navigator.platform)?'Hier geht Diktat über den Mac: zweimal die Fn-Taste (Diktierfunktion), dann sprechen.':'Nutze das Mikrofon deiner Tastatur.')}
-else{let rec=null,on=false,base='';
-  const stop=()=>{on=false;mic.classList.remove('rec');mic.setAttribute('aria-pressed','false');try{rec&&rec.stop()}catch(e){}};
-  mic.onclick=()=>{
-    if(on){stop();return}
-    rec=new SR();rec.lang='de-DE';rec.continuous=true;rec.interimResults=true;base=ta.value?ta.value.replace(/\s*$/,' '):'';
-    rec.onresult=ev=>{let t='';for(let i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;ta.value=base+t;grow()};
-    rec.onerror=ev=>{stop();window.pofToast&&pofToast(ev.error==='not-allowed'?'Mikrofon nicht erlaubt.':ev.error==='network'||ev.error==='service-not-allowed'?'Spracherkennung geht hier nicht. Auf dem Mac: zweimal die Fn-Taste (Diktierfunktion). Auf dem iPhone: pof-App benutzen.':ev.error==='no-speech'?'Nichts gehört, nochmal versuchen.':'Sprache nicht erkannt.')};
-    rec.onend=()=>{if(on){try{base=ta.value?ta.value.replace(/\s*$/,' '):'';rec.start()}catch(e){stop()}}};
-    try{rec.start();on=true;mic.classList.add('rec');mic.setAttribute('aria-pressed','true')}catch(e){stop()}};
-  $('cSend').addEventListener('click',stop);
-}}
+function tick(){if(!V)return;const s=(Date.now()-V.t0)/1000;$('cRecT').textContent=fmtD(s);if(s>=MAXS){say('5 Minuten erreicht – wird gesendet.');finish('senden');return}V.tm=setTimeout(tick,250)}
+async function finish(was){
+  if(!V||V.busy)return;const v=V;v.busy=true;clearTimeout(v.tm);stopTx();
+  const dur=Math.round((Date.now()-v.t0)/1000);
+  if(v.rec){await new Promise(r=>{if(v.rec.state==='inactive')return r();v.rec.addEventListener('stop',()=>r(),{once:true});try{v.rec.stop()}catch(e){r()}setTimeout(r,2500)});v.stream.getTracks().forEach(t=>t.stop())}
+  await new Promise(r=>setTimeout(r,v.natOn!==undefined||v.sr?450:0));/* letzte Wörter der Abschrift abwarten */
+  const txt=(v.done+' '+v.cur).replace(/\s+/g,' ').trim();V=null;recUI(false);
+  if(was==='weg')return;
+  if(was==='text'){if(!txt){say('Keine Abschrift da – nichts übernommen.');return}ta.value=(ta.value?ta.value.replace(/\s*$/,' '):'')+txt;grow();ta.focus();return}
+  const blob=v.rec&&v.chunks.length?new Blob(v.chunks,{type:v.mime}):null;
+  if(!txt&&(!blob||blob.size<800||dur<1)){say('Nichts aufgenommen – Mikro antippen, sprechen, dann Senden.');return}
+  if(!blob){await sendText(txt);return}
+  await sendVoice(blob,v.mime,dur,txt);
+}
+async function sendText(txt){ta.value=(ta.value?ta.value.replace(/\s*$/,' '):'')+txt;grow();await send()}
+async function upAudio(blob,mime){const a=await window.claude.use('assets');const ext=/mp4|aac|m4a/.test(mime)?'m4a':/ogg/.test(mime)?'ogg':'webm';
+  try{return{id:(await a.upload(new File([blob],'sprachnachricht.'+ext,{type:mime}))).id}}
+  catch(e){if(e&&e.code!=='unsupported_type')throw e}
+  /* Server nimmt (noch) nur Bilder an: dieselbe Datei unter Bild-Kennung ablegen; beim Abspielen bekommt sie ihren echten Typ (mime im Zettel) zurück */
+  return{id:(await a.upload(new File([blob],'sprachnachricht.'+ext,{type:'image/webp'}),{roh:true})).id,getarnt:true}}
+async function sendVoice(blob,mime,dur,txt){
+  if(!chatId||!chatData){say('Chat nicht geladen – Abschrift steht im Feld.');if(txt){ta.value=txt;grow()}return}
+  $('cSend').disabled=true;mic.disabled=true;mic.classList.add('busy');
+  try{const up=await upAudio(blob,mime);window.pofAudioMerk&&pofAudioMerk(up.id,blob,mime);
+    const now=Date.now(),mine=role==='pof'?{by:'pof'}:{by:'gast',name:myName};
+    const text='🎤 Sprachnachricht ('+fmtD(dur)+')'+(txt?'\n'+txt:'\n(keine Abschrift – Spracherkennung war hier nicht verfügbar)');
+    const it={id:'m'+now.toString(36)+'v',type:'note',text,audio:up.id,mime,dur,sprache:true,x:0,y:0,w:240,h:160,at:now,...mine};if(up.getarnt)it.audioAls='image/webp';
+    const nd={...chatData,items:(chatData.items||[]).concat([it])};chatData=nd;draw();
+    await db.doc('tasks/'+chatId).set(nd);hap('light');
+    requestAnimationFrame(()=>$('chatScroll').scrollTop=$('chatScroll').scrollHeight);
+    if(txt&&/(muss (ich )?(noch|unbedingt)|dazu komm\w* ich noch|nicht vergessen|sollte ich noch|ich will (noch|mal)|erinner\w* mich)/i.test(txt))todoTipp(txt);
+  }catch(e){
+    say('Sprachnachricht nicht gesendet: '+(e&&e.message||'Netzwerkfehler')+(txt?' – die Abschrift steht im Feld.':''));
+    if(txt){ta.value=(ta.value?ta.value.replace(/\s*$/,' '):'')+txt;grow()}
+  }finally{mic.disabled=false;mic.classList.remove('busy');grow()}
+}
+mic.setAttribute('aria-label','Sprachnachricht aufnehmen');mic.title='Sprachnachricht aufnehmen';
+mic.onclick=()=>{if(V)finish('senden');else start()};
+$('cRecOk').onclick=()=>finish('senden');$('cRecX').onclick=()=>finish('weg');$('cRecTxt').onclick=()=>finish('text');
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&V&&V.rec)finish('senden')});
+window.pofSprachTest={start,finish,pickMime,state:()=>V&&{dauer:(Date.now()-V.t0)/1000,txt:txtNow(),mime:V.mime,chunks:V.chunks.length}};
+}
 
 /* Reiter einbinden */
 const base=window.setMode;
@@ -4380,6 +4494,23 @@ button.ht-r{cursor:pointer}button.ht-r:hover b{text-decoration:underline;text-un
 .hfoot button:hover,.hfoot a:hover{color:var(--ink)}
 .hfoot .v{margin-left:auto;color:var(--faint);font-family:var(--mono);font-size:11px}
 body.guest .hpage [data-g="no"],body.guest .rail [data-g="no"]{display:none!important}
+/* Selten genutzt: eingeklappte Gruppe (Startseite) und „Selten“-Knopf (Leiste) */
+.hgr.nzleer{display:none}
+.hselten{margin:0 0 32px;border:1px dashed var(--line2,var(--line));border-radius:16px;padding:4px 14px}
+.hselten[hidden]{display:none}
+.hsel-t{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;color:var(--mute);font:inherit;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:12px 2px;cursor:pointer;text-align:left}
+.hsel-t small{font:600 11px/18px var(--mono,monospace);letter-spacing:0;min-width:18px;height:18px;border-radius:9px;background:var(--card2,var(--line));color:var(--ink2);text-align:center;padding:0 5px}
+.hsel-t i{margin-left:auto;font-style:normal;transition:transform .2s}
+.hselten:not(.zu) .hsel-t i{transform:rotate(180deg)}
+.hselten.zu .hsel-in{display:none}
+.hsel-p{margin:0 2px 14px;font-size:12.5px;color:var(--mute)}
+.hselten .hgrid{margin-bottom:14px}.hselten .hlinks{margin-bottom:12px}.hselten .hgrid:empty,.hselten .hlinks:empty{display:none}
+@media(min-width:761px){.hselten .hgrid{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}}
+.rail .ri.nzsel:not([aria-current=true]){display:none}
+.rail.selauf .ri.nzsel{display:flex}
+.rail .rsel[hidden]{display:none}
+.rail .rsel .rsel-n{position:absolute;top:4px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--card2);color:var(--ink2);font:600 10px/16px var(--mono)}
+.rail.selauf .rsel{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.hk,.hg .tile{transition:none}}
 
 </style>
@@ -4456,9 +4587,10 @@ function curMode(){if(B.classList.contains('is-home'))return 'home';for(const m 
 /* Haptik: in der iPhone-App (pofNative) echte Taptic Engine */
 const tap=k=>{try{window.pofNative&&window.pofNative.haptic(k||'light')}catch(e){}};
 function go(k){
+  try{zaehl(k)}catch(e){}/* auch Wege ohne Klick auf die Kachel (Suche, Links, Kugel) zählen */
   if(k!=='vase'&&k!=='home')window._backTo=null;
   tap(k==='new'?'medium':'light');
-  if(k==='home'){B.classList.add('is-home');B.classList.remove('drawer');sync();$('home').scrollTop=0;return}
+  if(k==='home'){window.pofNutzungHeim&&pofNutzungHeim();B.classList.add('is-home');B.classList.remove('drawer');sync();$('home').scrollTop=0;return}
   if(k==='web'){window.pofOpenWeb&&window.pofOpenWeb('web/');return}
   if(k==='shop'){window.pofOpenWeb&&window.pofOpenWeb('store/');return}
   if(k==='maker'){window.pofOpenWeb&&window.pofOpenWeb('maker/');return}
@@ -4538,14 +4670,82 @@ const MAIN=[['auf','Aufgaben'],['frag','Fragen'],['chat','Chat'],['new','Neue Au
 const GRID=['todo','mail','vor','fb','zeit','bib','stat','rh','ls','maker','drucker','uni','lern','news','karte','screen','modellbau','robot','web','shop','prof'];
 const GROUPS=[['Arbeit',['todo','mail','vor','fb','zeit','stat','rh']],['Studium',['uni','lern','news','bib','karte','modellbau']],['Werkstatt & Shop',['maker','drucker','robot','geld','insta']]];
 const tileB=k=>`<button class="hg" data-k="${k}" ${k!=='rh'?'data-g="no"':''}><span class="tile">${ico(AREAS[k][1])}</span><span>${AREAS[k][0]}</span></button>`;
-/* Nutzung zählen: was du oft öffnest, rückt nach vorn; Claude sieht die Zahlen (claude/nutzung) und räumt selten Genutztes auf */
-const NZ=(()=>{try{return JSON.parse(localStorage.getItem('pofNutzung')||'{}')}catch(e){return {}}})();let nzT=0;
-function zaehl(k){if(!k)return;const n=NZ[k]||(NZ[k]={n:0,t:0});n.n++;n.t=Date.now();try{localStorage.setItem('pofNutzung',JSON.stringify(NZ))}catch(e){}
-  clearTimeout(nzT);nzT=setTimeout(async()=>{if(B.classList.contains('guest'))return;try{const d=await claude.use('db');await d.doc('claude/nutzung').set({ts:Date.now(),geraet:mob()?'handy':'mac',z:NZ})}catch(e){}},8000)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-k],[data-neu],.hsuche,#pofOrb,#bibZit,#raPdf,#pdfB');if(!b)return;zaehl(b.dataset.k||b.id||(b.dataset.neu?'neu':'')||b.className.split(' ')[0])},true);
-const nzSort=ks=>ks.map((k,i)=>[k,i]).sort((a,b)=>((NZ[b[0]]&&NZ[b[0]].n||0)-(NZ[a[0]]&&NZ[a[0]].n||0))||a[1]-b[1]).map(x=>x[0]);
+/* Nutzung zählen: was du oft öffnest, rückt nach vorn; Claude sieht die Zahlen (claude/nutzung).
+   Regel „Selten genutzt“: Bereiche, die 14 Tage lang auf keinem deiner Geräte angetippt wurden, wandern in eine eingeklappte Gruppe
+   (nie gelöscht, ein Tipp zeigt sie). Abschaltbar im Profil (localStorage pofSelten='aus'). Gäste: Regel greift nie – alles Freigegebene bleibt sichtbar. */
+const NZ=(()=>{try{return JSON.parse(localStorage.getItem('pofNutzung')||'{}')}catch(e){return {}}})();let nzT=0,nzLetzt={k:'',t:0},nzSelt=new Set(),nzDirty=false;
+const NZ_TAG=864e5,NZ_TAGE=14,NZ_FREI=new Set(['home','auf','chat','prof','new','frag','out','people']);
+const NZ_GER=mob()?'handy':'mac',NZDEV={};/* NZDEV: Zahlen der anderen Geräte aus claude/nutzung */
+let NZSEIT=(()=>{try{const v=+localStorage.getItem('pofNutzungSeit');if(v)return v}catch(e){}
+  const ts=Object.values(NZ).map(x=>x&&x.t).filter(Boolean);const v=ts.length?Math.min(...ts):Date.now();try{localStorage.setItem('pofNutzungSeit',String(v))}catch(e){}return v})();
+const nzRegel=()=>{try{return localStorage.getItem('pofSelten')!=='aus'}catch(e){return true}};
+function nzSync(){clearTimeout(nzT);nzT=setTimeout(nzSchreib,8000)}
+async function nzSchreib(){if(B.classList.contains('guest'))return;try{const d=await claude.use('db');
+  const g=Object.assign({},NZDEV,{[NZ_GER]:NZ});
+  await d.doc('claude/nutzung').set({ts:Date.now(),geraet:NZ_GER,z:nzAlle(),g,seit:NZSEIT,regel:nzRegel()?'an':'aus',selten:nzSeltenListe(),
+    info:'z = alle Geräte zusammen {n: Tipps gesamt, t: zuletzt}. selten = Bereiche, die gerade eingeklappt sind (14 Tage nicht benutzt).'})}catch(e){}}
+function zaehl(k){if(!k)return;const now=Date.now();if(nzLetzt.k===k&&now-nzLetzt.t<500)return;nzLetzt={k,t:now};/* Klick + go() zählen nur einmal */
+  if(nzSelt.has(k))nzDirty=true;/* Seltenes benutzt: beim nächsten Start-Bildschirm wieder einsortieren */
+  const n=NZ[k]||(NZ[k]={n:0,t:0});n.n++;n.t=now;
+  const ks=Object.keys(NZ).filter(x=>x[0]==='#');if(ks.length>300)ks.sort((a,b)=>NZ[a].t-NZ[b].t).slice(0,ks.length-300).forEach(x=>delete NZ[x]);
+  try{localStorage.setItem('pofNutzung',JSON.stringify(NZ))}catch(e){}nzSync()}
+const M2K={};for(const k in AREAS)if(AREAS[k][2])M2K[AREAS[k][2]]=k;
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
+  const b=t.closest('[data-k],[data-neu],.hsuche,#pofOrb,#bibZit,#raPdf,#pdfB');if(b){zaehl(b.dataset.k||b.id||(b.dataset.neu?'neu':'')||b.className.split(' ')[0]);return}
+  const m=t.closest('#tabbar button[data-m],#msheet button[data-m],.modesw button[id]');if(m){const k=M2K[m.dataset.m||m.id];if(k){zaehl(k);return}}
+  const x=t.closest('button[id]');if(x)zaehl('#'+x.id)},true);
+/* alle Geräte zusammen: Anzahl addiert, „zuletzt“ = jüngster Tipp */
+function nzAlle(){const o={};for(const z of [NZ,...Object.values(NZDEV)])for(const k in z||{}){const v=z[k];if(!v)continue;const a=o[k]||(o[k]={n:0,t:0});a.n+=v.n||0;a.t=Math.max(a.t,v.t||0)}return o}
+const nzSort=ks=>{const A=nzAlle();return ks.map((k,i)=>[k,i]).sort((a,b)=>((A[b[0]]&&A[b[0]].n||0)-(A[a[0]]&&A[a[0]].n||0))||a[1]-b[1]).map(x=>x[0])};
+function nzSelten(k,A){if(NZ_FREI.has(k)||!nzRegel()||B.classList.contains('guest'))return false;
+  if(Date.now()-NZSEIT<NZ_TAGE*NZ_TAG)return false;/* erst nach 14 Tagen Zählen */
+  const v=(A||nzAlle())[k];return !v||!v.t||Date.now()-v.t>NZ_TAGE*NZ_TAG}
+function nzSeltenListe(){const A=nzAlle();return [...new Set([...GRID,...RAIL])].filter(k=>AREAS[k]&&nzSelten(k,A))}
 $('hGroups').innerHTML=GROUPS.map(([n,ks])=>`<section class="hgr"><h2>${n}</h2><div class="hgrid">${nzSort(ks).map(tileB).join('')}</div></section>`).join('');
 $('hLinks').innerHTML=[['web','Website'],['shop','Shop'],['prof','Profil'],['ls','Letzter Stand'],['screen','Bildschirm']].map(([k,l])=>`<button data-k="${k}" data-g="no">${ico(AREAS[k][1])}<span>${l}</span></button>`).join('');
+$('hLinks').insertAdjacentHTML('afterend','<section class="hgr hselten zu" id="hSelten" hidden><button type="button" class="hsel-t" aria-expanded="false"><span class="hsel-n">Selten genutzt</span><small></small><i aria-hidden="true">▾</i></button><div class="hsel-in"><p class="hsel-p">14 Tage nicht angetippt. Nichts ist weg – einmal benutzen, dann rückt es wieder nach oben. Abschalten: Profil › Darstellung.</p><div class="hgrid"></div><div class="hlinks"></div></div></section>');
+$('hSelten').querySelector('.hsel-t').onclick=()=>{const s=$('hSelten'),zu=!s.classList.toggle('zu');s.querySelector('.hsel-t').setAttribute('aria-expanded',String(zu))};
+/* Platz-Plan: Startseite und Leiste nach Nutzung ordnen, Seltenes einklappen. Elemente werden verschoben, nicht neu gebaut (Gast-Freigaben bleiben). */
+function nzLayout(){nzDirty=false;nzSelt=new Set(nzSeltenListe());const A=nzAlle(),sel=$('hSelten'),sg=sel.querySelector('.hgrid'),sl=sel.querySelector('.hlinks');
+  const home=[...document.querySelectorAll('#hGroups .hgrid,#hLinks')];
+  const tiles=[...document.querySelectorAll('#hGroups .hgrid>[data-k],#hLinks>[data-k],#hSelten [data-k]')];
+  tiles.forEach((b,i)=>{if(!b._nzHome){b._nzHome=b.parentNode;b._nzI=i}});
+  const score=k=>A[k]&&A[k].n||0;let nSel=0;
+  for(const g of home){const mine=tiles.filter(b=>b._nzHome===g);const keep=mine.filter(b=>!nzSelten(b.dataset.k,A));
+    (g.id==='hLinks'?keep.sort((a,b)=>a._nzI-b._nzI):keep.sort((a,b)=>(score(b.dataset.k)-score(a.dataset.k))||a._nzI-b._nzI)).forEach(b=>g.append(b));
+    mine.filter(b=>!keep.includes(b)).forEach(b=>{(g.id==='hLinks'?sl:sg).append(b);nSel++});
+    const sec=g.closest('.hgr');if(sec)sec.classList.toggle('nzleer',!g.children.length)}
+  sel.hidden=!nSel;sel.querySelector('small').textContent=nSel?String(nSel):'';
+  /* Leiste: oberer Teil nach Nutzung (Aufgaben + Chat bleiben oben), Seltenes hinter „Selten“ */
+  let tg=$('railSel');if(!tg){tg=document.createElement('button');tg.type='button';tg.id='railSel';tg.className='ri rsel';tg.setAttribute('aria-expanded','false');
+    tg.innerHTML=`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg><span>Selten</span><b class="rsel-n"></b>`;
+    tg.onclick=e=>{e.stopPropagation();const o=rail.classList.toggle('selauf');tg.setAttribute('aria-expanded',String(o))};rail.querySelector('.rgrow').before(tg)}
+  const s1=rail.querySelector('.rsep');
+  const top=RAIL.slice(0,RAIL.indexOf('|')),mid=RAIL.slice(RAIL.indexOf('|')+1,RAIL.indexOf('~'));const btn=k=>rail.querySelector(`.ri[data-k="${k}"]`);
+  const fix=['auf','chat'],rest=top.filter(k=>!fix.includes(k)).map((k,i)=>[k,i]).sort((a,b)=>(score(b[0])-score(a[0]))||a[1]-b[1]).map(x=>x[0]);
+  let nR=0;const later=[];
+  for(const k of [...fix,...rest]){const b=btn(k);if(!b)continue;const s=nzSelten(k,A);b.classList.toggle('nzsel',s);if(s){later.push(b);nR++}else s1.before(b)}
+  for(const k of mid){const b=btn(k);if(!b)continue;const s=nzSelten(k,A);b.classList.toggle('nzsel',s);if(s){later.push(b);nR++}else tg.before(b)}
+  later.forEach(b=>rail.querySelector('.rgrow').before(b));
+  tg.hidden=!nR;tg.querySelector('.rsel-n').textContent=nR||'';if(!nR)rail.classList.remove('selauf')}
+window.pofNutzungLayout=nzLayout;window.pofNutzungHeim=()=>{if(nzDirty)nzLayout()};
+nzLayout();
+/* Gast an/aus (auch Vorschau „so sieht X die App“): sofort neu ordnen */
+{let g=B.classList.contains('guest');new MutationObserver(()=>{const n=B.classList.contains('guest');if(n!==g){g=n;nzLayout()}}).observe(B,{attributes:true,attributeFilter:['class']})}
+/* Zahlen der anderen Geräte holen (Handy + Mac zählen zusammen) */
+(async()=>{try{const d=await claude.use('db');if(!d)return;const s=await d.doc('claude/nutzung').get();if(!s.exists)return;const D=s.data()||{};
+  if(D.g&&typeof D.g==='object'){for(const k in D.g)if(k!==NZ_GER)NZDEV[k]=D.g[k]}else if(D.z&&D.geraet&&D.geraet!==NZ_GER)NZDEV[D.geraet]=D.z;
+  if(D.seit&&D.seit<NZSEIT){NZSEIT=D.seit;try{localStorage.setItem('pofNutzungSeit',String(NZSEIT))}catch(e){}}
+  nzLayout()}catch(e){}})();
+addEventListener('pagehide',()=>{if(nzT){clearTimeout(nzT);nzSchreib()}});
+/* Schalter im Profil (Darstellung): wird in die Profil-Seite eingesetzt, sobald sie im Fenster offen ist */
+function nzProfil(){try{if(B.classList.contains('guest'))return;const f=$('wovF');const w=f&&f.contentWindow,doc=w&&w.document;if(!doc||!/\/profil\/?/.test(w.location.pathname)||doc.getElementById('nzSel'))return;
+  const anker=doc.getElementById('bcol');const opt=anker&&anker.closest('.opt');if(!opt)return;
+  const r=doc.createElement('div');r.className='opt';r.style.cssText='flex-wrap:nowrap;gap:16px';r.innerHTML='<span style="flex:1;min-width:0">Selten Genutztes einklappen<small style="display:block;opacity:.65;font-size:.82em;margin-top:2px">Was 14 Tage nicht angetippt wurde, kommt auf der Startseite und in der Leiste unter „Selten genutzt“. Nichts wird gelöscht.</small></span><div class="seg" id="nzSel"><button data-v="an">An</button><button data-v="aus">Aus</button></div>';
+  const paint=()=>r.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===(nzRegel()?'an':'aus')));paint();
+  r.querySelector('.seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;try{localStorage.setItem('pofSelten',b.dataset.v)}catch(x){}paint();nzLayout();nzSync()};
+  opt.after(r)}catch(e){}}
+{const f=$('wovF');if(f)f.addEventListener('load',()=>{nzProfil();setTimeout(nzProfil,600)})}
 $('home').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){go(b.dataset.k);return}
   const r=e.target.closest('[data-task]');if(r){tap('light');B.classList.remove('is-home');if(window.pofOpenTask&&window.pofOpenTask(r.dataset.task)){if(mob())B.classList.remove('listv')}sync()}});
 $('hConnC').onclick=async()=>{const t='Du bist mein Claude für die App pof Board ('+location.origin+location.pathname.replace(/index\.html$/,'')+'). Lies zuerst '+location.origin+location.pathname.replace(/index\.html$/,'')+'fuer-claude.md und befolge Schritt 0: verbinde dich mit dem Board, schreib ein Lebenszeichen in claude/status und sag mir kurz, ob es geklappt hat oder was dir fehlt.';try{await navigator.clipboard.writeText(t);$('hConnC').textContent='Kopiert ✓ – in dein Claude einfügen'}catch(e){prompt('Diesen Satz an dein Claude schicken:',t)}setTimeout(()=>$('hConnC').textContent='Starter-Satz für Claude kopieren',3500)};

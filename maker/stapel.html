@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>pof Stapel-Studio</title>
 <link rel="stylesheet" href="maker.css">
+<style>
+/* „Passt in“-Box, gleich wie bei der Lampe (Vasen) */
+.ikeaBox{border:1px solid var(--line,#ccc);border-radius:12px;padding:10px 12px}.ikeaBox .ikL{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;color:var(--mute)}
+.ikeaBox .ikT{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--mute)}.ikeaBox .ikT b{color:var(--ink)}.ikeaBox .ikT .an{opacity:.75}
+.ikM{margin-top:8px;font-size:12.5px;line-height:2}.ikM input{width:62px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;border-radius:8px;padding:4px 6px;font:inherit}.ikM small{color:var(--faint)}
+</style>
 <script src="../theme.js"></script>
 <script src="teilen.js"></script><script src="regal.js"></script>
 </head>
@@ -20,6 +26,10 @@
     <div class="grp"><h2>Baustein dazu</h2><div class="add" id="add"></div></div>
     <div class="grp" id="selG"><h2 id="selT">Teil</h2><div id="params"></div><h2 style="margin-top:12px">Farbe</h2><div class="sw" id="fil"></div>
       <div class="seg" style="margin-top:10px"><button id="allCol">Farbe für alle</button><button id="randCol">Bunt mischen</button></div></div>
+    <div class="grp"><div class="ikeaBox"><span class="ikL">Passt in</span><div class="seg" id="ikea"><button data-i="" class="on">Frei</button><button data-i="kallax">IKEA KALLAX</button><button data-i="billy">IKEA BILLY</button></div>
+      <div id="ikeaMass" hidden><div class="ikM">Fach innen: Höhe <input type="number" id="fH" min="80" max="1000"> · Tiefe <input type="number" id="fT" min="80" max="600"> mm</div>
+        <button class="btn" id="fFit" style="margin:8px 0 0;padding:8px;font-size:13px">Stapel ins Fach einpassen</button></div>
+      <p class="ikT" id="ikeaTxt"></p></div></div>
     <div class="grp"><h2>Oben drauf</h2><div class="seg" id="top"></div><p class="muted" id="topInfo"></p></div>
     <div class="grp"><h2>Verbindung</h2><div class="seg" id="con"><button data-k="pin" class="on">Pins (8 mm)</button><button data-k="kleben">Kleben</button></div><p class="muted" id="conInfo"></p>
 <label class="tog" style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin-top:10px"><input type="checkbox" id="xray"> Steckverbindung zeigen (durchsichtig)</label>
@@ -223,13 +233,14 @@ function rebuild(){try{if(!_noPush)sPush()}catch(e){}
   if(last&&tp==='stab'){const c=new THREE.Mesh(new THREE.CylinderGeometry(11,11,120,32),new THREE.MeshStandardMaterial({color:0xf4efe6,roughness:.7}));c.rotation.x=Math.PI/2;c.position.z=(zv-VIEW.explode)-TOPS.stab[2]+60;c.castShadow=true;extra.add(c)}
   if(last&&tp==='teelicht'){const c=new THREE.Mesh(new THREE.CylinderGeometry(19,19,16,40),new THREE.MeshStandardMaterial({color:0xcfd3d6,metalness:.8,roughness:.3}));c.rotation.x=Math.PI/2;c.position.z=(zv-VIEW.explode)-TOPS.teelicht[2]+8.5;extra.add(c)}
   if(last&&tp==='glas'){const c=new THREE.Mesh(new THREE.CylinderGeometry(8,8,150,32,1,true),new THREE.MeshPhysicalMaterial({color:0xffffff,transmission:.9,roughness:.05,thickness:1,transparent:true,opacity:.35}));c.rotation.x=Math.PI/2;c.position.z=(zv-VIEW.explode)-60+75;extra.add(c)}
-  $('size').textContent=`Höhe ${Math.round(z)} mm · ${S.parts.length} Teile`;
+  {const f=fach();if(f){const g=new THREE.BoxGeometry(f.b,f.t,f.h);g.translate(0,0,f.h/2);const l=new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineDashedMaterial({color:0x8a8780,dashSize:8,gapSize:6}));l.computeLineDistances();l.raycast=()=>{};extra.add(l)}}
+  $('size').textContent=`Höhe ${Math.round(z)} mm · ${S.parts.length} Teile`+(fach()?' · '+(passt().ok?'passt in '+IKEA[S.ikea].n+' ✓':'zu groß für '+IKEA[S.ikea].n):'');
   {const zz=z+(S.top==='stab'?70:S.top==='glas'?80:0),tz=Math.max(40,zz*0.5),dist=Math.max(320,zz*2.9+120);if(!window.__camSet||Math.abs(window.__camSet-z)>40){const dir=cam.position.clone().sub(ctl.target).normalize();ctl.target.set(0,0,tz);cam.position.copy(ctl.target.clone().add(dir.multiplyScalar(dist)));window.__camSet=z}else ctl.target.set(0,0,tz)}
-  ui();save();clearTimeout(window.__dk);window.__dk=setTimeout(druck,300);
+  ui();try{ikeaUi()}catch(e){}save();clearTimeout(window.__dk);window.__dk=setTimeout(druck,300);
 }
 function druck(){if(!window.pofDruck)return;const P=[];S.parts.forEach((p,i)=>{const g=geoOf(i,48);for(let k=0;k<g.F.length;k++){const a=g.F[k]*3;P.push(g.V[a],g.V[a+1],g.V[a+2])}});pofDruck($('druckInfo'),P,null,'normal')}
 /* ---------- UI ---------- */
-$('pre').innerHTML=Object.keys(PRE).map(k=>`<button data-p="${esc(k)}">${esc(k)}</button>`).join('')+'<button data-p="zufall">Würfeln</button>';
+$('pre').innerHTML=Object.keys(PRE).map(k=>`<button data-p="${esc(k)}">${esc(k)}</button>`).join('')+'<button data-p="zufall">🎲 Überrasch mich</button>';
 $('pre').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;if(b.dataset.p==='zufall')zufall();else load(b.dataset.p)};
 $('add').innerHTML=Object.entries(TYPES).map(([k,v])=>`<button data-t="${k}" title="${v.n}"><svg viewBox="0 0 32 32">${v.ic}</svg>${v.n}</button>`).join('');
 $('add').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const used=new Set(S.parts.map(p=>p.c));const c=FIL.map(f=>f[0]).find(x=>!used.has(x))||FIL[0][0];S.parts.push(mk(b.dataset.t,c));S.sel=S.parts.length-1;rebuild()};
@@ -258,8 +269,46 @@ function ui(){
 }
 $('params').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const p=S.parts[S.sel];p[k]=+e.target.value;e.target.nextElementSibling.textContent=p[k]+' '+(k==='rot'?'°':'mm');
   clearTimeout(window.__rb);window.__rb=setTimeout(rebuild,60)});
-function zufall(){const ks=Object.keys(TYPES).filter(k=>k!=='stachel'&&!TYPES[k].lamp&&k!=='fassung'),n=3+Math.floor(Math.random()*3),L=FIL.slice(0,12).map(f=>f[0]).sort(()=>Math.random()-.5);
+function zufall(){return ueberrasch()}
+function zufallAlt(){const ks=Object.keys(TYPES).filter(k=>k!=='stachel'&&!TYPES[k].lamp&&k!=='fassung'),n=3+Math.floor(Math.random()*3),L=FIL.slice(0,12).map(f=>f[0]).sort(()=>Math.random()-.5);
   S.parts=[mk(Math.random()<.5?'sechs':'scheibe',L[0])];for(let i=1;i<n;i++){const t=ks[Math.floor(Math.random()*ks.length)];S.parts.push(mk(t,L[i]))}S.sel=S.parts.length-1;rebuild()}
+/* „Passt in IKEA“: KALLAX-Fach bzw. BILLY-Regalboden. Maße sind übliche Angaben als Annahme – bitte nachmessen. Keine Preise/Artikelnummern.
+   Geprüft wird Gesamthöhe (inkl. Kerze/Glas, die oben herausragen) + 2 cm Luft und der breiteste Teil gegen die Tiefe. */
+const IKEA={kallax:{n:'IKEA KALLAX',h:330,t:380,b:330,an:'KALLAX-Fach innen ca. 33 × 33 cm, ca. 38 cm tief'},billy:{n:'IKEA BILLY',h:300,t:260,b:300,an:'BILLY ca. 28 cm tief (nutzbar ca. 26 cm), die Fachhöhe ist verstellbar – Abstand bis zum nächsten Boden messen'}};
+const UEBER={keine:0,teelicht:0,stab:102,glas:90,kabel:0};
+function fach(){const I=S.ikea&&IKEA[S.ikea];if(!I)return null;const f=S.fach||{};return {h:+f.h||I.h,t:+f.t||I.t,b:I.b}}
+function gesamt(){let h=0,d=0;S.parts.forEach(p=>{h+=p.h;d=Math.max(d,p.d*(p.t==='stachel'?1.16:p.t==='rippe'?1.06:1)+(p.nodes&&p.nodes.length?8:0))});return {h:h+(UEBER[S.top]||0),d}}
+function passt(){const f=fach(),g=gesamt();if(!f)return {ok:true,g};return {ok:g.h<=f.h-20&&g.d<=Math.min(f.t,f.b)-10,g,f}}
+function ikeaUi(){const k=S.ikea&&IKEA[S.ikea]?S.ikea:'';[...$('ikea').children].forEach(b=>b.classList.toggle('on',b.dataset.i===k));$('ikeaMass').hidden=!k;
+  if(!k){$('ikeaTxt').textContent='Frei: keine Größengrenze.';return}const f=fach(),P2=passt();
+  if(document.activeElement!==$('fH'))$('fH').value=f.h;if(document.activeElement!==$('fT'))$('fT').value=f.t;
+  $('ikeaTxt').innerHTML=`<b>Passt in: ${IKEA[k].n}</b> – Stapel ${Math.round(P2.g.h)} mm hoch${UEBER[S.top]?' (mit '+TOPS[S.top][0]+')':''}, breitester Teil Ø ${Math.round(P2.g.d)} mm. ${P2.ok?'<b>Passt ✓</b> (mind. 2 cm Luft nach oben)':'<b style="color:#d2462f">Zu groß</b> – „einpassen“ macht die Teile niedriger.'}`+
+    (S.top==='teelicht'||S.top==='stab'?'<br>Kerzen nur außerhalb des Regals anzünden.':'')+`<br><span class="an">Annahme: ${IKEA[k].an}. Bitte nachmessen und oben eintragen.</span>`}
+$('ikea').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;S.ikea=b.dataset.i;S.fach=null;rebuild()};
+['fH','fT'].forEach(id=>$(id).onchange=()=>{const v=+$(id).value;if(v>0){S.fach=Object.assign({},S.fach||{},{[id==='fH'?'h':'t']:v});rebuild()}});
+$('fFit').onclick=()=>{const f=fach();if(!f)return;let g=gesamt();const lim=f.h-20-(UEBER[S.top]||0),body=g.h-(UEBER[S.top]||0);const fix=S.parts.reduce((a,p)=>a+(p.t==='fassung'?p.h:0),0);if(body>lim&&lim-fix>20){const k=(lim-fix)/(body-fix);S.parts.forEach(p=>{if(p.t==='fassung')return;p.h=Math.max(6,Math.floor(p.h*k));if(p.t==='kugel'||p.t==='halb')p.h=Math.min(p.h,Math.floor(p.d*.88))})}
+  const dm=Math.min(f.t,f.b)-10;S.parts.forEach(p=>{const f2=p.t==='stachel'?1.16:p.t==='rippe'?1.06:1;if(p.d*f2>dm)p.d=Math.floor(dm/f2)});rebuild()};
+/* 🎲 Überrasch mich (auch per ?ueberrasch=1): mutiger als „Würfeln“ – Silhouette (breit/schmal im Wechsel), Proportionen, Aufsatz,
+   Farbharmonie und ab und zu ein Knoten (Verdrehen/Spirale/Beulen). Druckbar: jedes Teil flach, Pins passen, Kerzenloch hat Wand. */
+let lastUeb='';
+function ueberrasch(){const R=Math.random,pick=a=>a[Math.floor(R()*a.length)],ri=(a,b,st=1)=>Math.round((a+R()*(b-a))/st)*st;
+  const f=fach(),lampe=!f&&R()<.14;let thema;do{thema=lampe?'lampe':pick(['kerze','kerze','vase','totem','teelicht'])}while(thema===lastUeb&&R()<.8);lastUeb=thema;
+  const L=FIL.slice(0,13).map(x=>x[0]).sort(()=>R()-.5),harm=pick(['bunt','zwei','drei','ton']),col=i=>harm==='bunt'?L[i%L.length]:harm==='zwei'?L[i%2]:harm==='drei'?L[i%3]:(i%2?L[0]:pick(['efe4d2','f4f2ee','232323']));
+  const KS=Object.keys(TYPES).filter(k=>!TYPES[k].lamp&&k!=='fassung'),BASIS=['scheibe','sechs','zylinder','trichter','glocke','quader','wuerfel','rillen','stachel'];
+  const top={kerze:'stab',vase:'glas',totem:'keine',teelicht:'teelicht',lampe:'kabel'}[thema];
+  const nodeFor=()=>{const r=R();if(r<.5)return [{t:'verdrehen',p:{grad:pick([-1,1])*ri(30,160,10)},id:'u'+ri(100,999)}];if(r<.8)return [{t:'spirale',p:{n:ri(6,16),a:+(1+R()*1.5).toFixed(1),w:+((R()-.5)*2).toFixed(1)},id:'u'+ri(100,999)}];return [{t:'beulen',p:{n:ri(5,10),m:ri(2,5),a:+(1.5+R()*1.5).toFixed(1)},id:'u'+ri(100,999)}]};
+  const mkP=(t,d,h,i)=>{const p=mk(t,col(i),Math.round(d),Math.round(h));if((t==='kugel'||t==='halb'))p.h=Math.min(p.h,Math.floor(p.d*.88));if(['sechs','quader','wuerfel','diamant','stachel'].includes(t))p.rot=ri(0,45,5);if(R()<.28&&!['scheibe','kugel','halb','perlen'].includes(t))p.nodes=nodeFor();return p};
+  S.parts=[];const bd=ri(66,104),lim=f?f.h-20-(UEBER[top]||0):(lampe?420:360);
+  S.parts.push(mkP(pick(BASIS),bd,ri(8,46),0));
+  if(lampe){S.parts[0].t=pick(['scheibe','zylinder']);S.parts[0].d=ri(100,124);S.parts[0].h=S.parts[0].t==='scheibe'?ri(10,14):ri(18,26);S.parts.push(mkP(pick(['perlen','twist','welle','rippe','sanduhr']),ri(44,58),ri(90,150),1));S.parts.push(mk('fassung',L[5]||'efe4d2'));const sch=pick(['schirm','schirmw']);S.parts.push(mk(sch,col(3),ri(190,240),ri(120,150)))}
+  else{const n=ri(3,6),breit=R()<.5;let h=S.parts[0].h;for(let i=1;i<n;i++){const t=pick(KS),T=TYPES[t];let d=bd*(((i%2)===(breit?1:0))?.9+R()*.2:.5+R()*.3);const lastP=i===n-1;
+      if(lastP){if(top==='teelicht')d=Math.max(d,54);if(top==='stab')d=Math.max(d,38);if(top==='glas')d=Math.max(d,32)}d=Math.max(34,Math.min(d,bd*1.05));
+      let hh=T.h*(.6+R()*.8)*(d/T.d)**.3;if(t==='scheibe')hh=ri(6,14);if(lastP&&top==='teelicht')hh=Math.max(hh,22);if(lastP&&top==='glas')hh=Math.max(hh,66);if(lastP&&top==='stab')hh=Math.max(hh,24);
+      hh=Math.min(hh,150);if(h+hh>lim){if(i<3)hh=Math.max(lastP?26:12,lim-h);else break}S.parts.push(mkP(t,d,hh,i));h+=S.parts[S.parts.length-1].h}}
+  /* oberstes Teil muss den Aufsatz tragen: Loch + Pin-Loch von unten + 3 mm Wand dazwischen */
+  if(!lampe){const lp=S.parts[S.parts.length-1],MIN={stab:[38,32],teelicht:[54,30],glas:[32,74],keine:[0,0]}[top];lp.d=Math.max(lp.d,MIN[0]);lp.h=Math.max(lp.h,MIN[1]);if(lp.t==='scheibe'&&top!=='keine')lp.t='zylinder';if((lp.t==='kugel'||lp.t==='halb')&&lp.h>lp.d*.88)lp.d=Math.ceil(lp.h/.88)}
+  S.top=top;S.con=lampe||R()<.2?'kleben':'pin';if(top==='kabel')S.con='kleben';S.sel=S.parts.length-1;
+  if(f&&!passt().ok)$('fFit').onclick();else rebuild()}
 /* Antippen = auswählen, Teil festhalten und hoch/runter ziehen = umsortieren */
 const ray=new THREE.Raycaster();let drag=null;
 const ndc=e=>{const r=canvas.getBoundingClientRect();return new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1)};
@@ -301,7 +350,9 @@ let lastSel=S.sel;{const _u=ui;ui=function(){_u.apply(this,arguments);if(S.sel!=
 const kx=mountKontext(THREE,{scene,cam,ctl,stage,hide:[ground],light:key,mode:'stand',key:'stapel',istLampe:()=>S.parts.some(p=>TYPES[p.t]&&TYPES[p.t].lamp),size:()=>{let h=0,w=40;S.parts.forEach(p=>{h+=p.h;w=Math.max(w,p.d)});return {w,d:w,h}}});
 mine();
 window.__stView=(x,y,z)=>{cam.position.set(x,y,z);ctl.update()};
-window.__stLoad=load;window.__stGeo=geoOf;window.__stS=()=>S;
+window.__stLoad=load;window.__stGeo=geoOf;window.__stS=()=>S;window.__stUeberrasch=ueberrasch;
+/* ?ueberrasch=1 aus dem Maker Space: gleich einen neuen Stapel würfeln */
+if(new URLSearchParams(location.search).has('ueberrasch')){ueberrasch();try{const u=new URL(location.href);u.searchParams.delete('ueberrasch');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}}
 (function loop(){meshes.forEach(m=>{if(drag&&m.userData.i===drag.i)return;const d=m.userData.tz-m.position.z;if(Math.abs(d)>0.05)m.position.z+=d*0.25;else m.position.z=m.userData.tz});ctl.update();R.render(scene,cam);requestAnimationFrame(loop)})();
 try{pofDruckKnopf('expAll',()=>({name:'pof_stapel',titel:'Stapel (alle Teile)',modus:'normal',export:()=>$('expAll').click()}))}catch(e){}
 try{dockVersatz(stage,cam)}catch(e){}
