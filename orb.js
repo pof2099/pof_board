@@ -206,7 +206,8 @@
   var langT = 0, lang = false;
   orb.addEventListener('pointerdown', function () { lang = false; clearTimeout(langT); if (vbQuelle) langT = setTimeout(function () { lang = true; haptic('medium'); openPanel(); }, 550); });
   orb.addEventListener('pointerup', function () { clearTimeout(langT); });orb.addEventListener('pointermove', function (e) { if (drag && drag.moved) clearTimeout(langT); });
-  function toggle() { if (gast()) { window.pofSuche && window.pofSuche(); return; }
+  function toggle() { /* Gäste (Beta-Tester): Kugel = Rückmeldung an pof, landet auf dem Board „Beta-Feedback“ */
+    try { var sb = P.querySelector('.send'); if (sb) sb.textContent = gast() ? 'An pof' : 'An Claude'; P.setAttribute('aria-label', gast() ? 'Rückmeldung an pof' : 'Nachricht an Claude'); } catch (e) {}
     if (vbQuelle && !offen) { if (lang) return; try { vbQuelle.postMessage({ pofEinst: 1 }, '*'); haptic('light'); } catch (e) { vbQuelle = null; } return; }
     offen ? closePanel() : openPanel(); }
   P.querySelector('.x').onclick = function () { closePanel(); };
@@ -238,6 +239,8 @@
     var ok;
     if (!navigator.onLine) { var Q = []; try { Q = JSON.parse(localStorage.getItem('pofOrbQ') || '[]'); } catch (e) {} Q.push({ text: text, ctx: ctx, ziel: ziel, task: C.task ? C.task.id : null }); try { localStorage.setItem('pofOrbQ', JSON.stringify(Q)); } catch (e) {}
       closePanel(true); setText(''); toast(Q.length + ' warten auf Netz – geht automatisch raus'); return; }
+    if (gast()) { ok = api.addToBoardId && api.addToBoardId('betafeedback', '[' + (C.wo || 'App') + '] ' + text, ctx);
+      if (ok) { closePanel(true); setText(''); toast('An pof geschickt – danke!'); haptic('success'); } else toast('Ging nicht – bitte pof Bescheid geben.'); return; }
     if (ziel === 'board' && C.task) ok = api.addToBoard(text, ctx);
     else ok = api.addToChat((C.web || C.mode !== 'chat') ? '[' + C.wo + '] ' + text : text, ctx);
     if (ok) { closePanel(true); setText(''); toast(ziel === 'board' && C.task ? 'Liegt auf dem Board · Claude sieht es' : 'Im Chat · Claude sieht, wo du warst'); haptic('success');
@@ -256,7 +259,7 @@
     var weg = (login && !login.hidden) || (su && !su.hidden) || (pp && pp.classList.contains('on')) || B.classList.contains('chat') || B.classList.contains('vorschau') || !window.pofOrbApi;
     var wv = D.getElementById('wov'); if (vbQuelle && !(wv && wv.classList.contains('on'))) { vbQuelle = null; orb.classList.remove('vbmode'); }
     orb.classList.toggle('hide', !!weg);
-    orb.setAttribute('aria-label', gast() ? 'Suchen' : 'Mit Claude sprechen');
+    orb.setAttribute('aria-label', gast() ? 'Rückmeldung an pof' : 'Mit Claude sprechen');
     if (weg && offen) closePanel(true);
   }
   new MutationObserver(sichtbar).observe(B, { attributes: true, attributeFilter: ['class'] });

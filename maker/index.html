@@ -146,5 +146,22 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
   }catch(e){}})();
 })();
 </script>
+<script>
+/* Einführung beim ersten Besuch (v1.19): einmal kurz zeigen, was alles geht. „?“ oben öffnet sie wieder. */
+(function(){var K='pofMakerTour1',S=[
+ ['Willkommen im Maker Space','Hier entwirfst du Dinge für den 3D-Drucker – alles live in 3D, ohne CAD-Kenntnisse.'],
+ ['Werkzeuge','Vasen & Lampen, Stapel-Studio, Pinnwand mit Klemmen, Feuerzeug-Hüllen, Desk Organizer. Tippe eins an, stell Form, Muster und Farbe mit Reglern ein.'],
+ ['Drehen, zoomen, Vollbild','Mit einem Finger drehen, mit zwei zoomen. Unten links geht es ins Vollbild, Umgebung oben rechts zeigt dein Objekt im Regal, auf dem Tisch oder als Lampe am Abend.'],
+ ['Ins Regal & weiterbauen','„Ins Regal“ speichert deinen Entwurf. Oben siehst du immer, was du zuletzt gebaut hast – „Weiterbauen“ bringt dich zurück.'],
+ ['Drucken','„STL herunterladen“ gibt dir die Datei für deinen Slicer (z. B. Bambu Studio). Die Tipps unter Export sagen, welche Einstellung passt.'],
+ ['Rückmeldung','Etwas klappt nicht oder fehlt? Tippe auf die schwebende pof-Kugel und schreib oder sprich es – es landet direkt bei pof.']];
+ function zeig(){var i=0,o=document.createElement('div');o.id='mtour';o.innerHTML='<div class="mt-b"><div class="mt-n"></div><h3></h3><p></p><div class="mt-r"><button class="mt-s">Überspringen</button><button class="mt-w">Weiter</button></div></div>';document.body.appendChild(o);
+  function z(){o.querySelector('.mt-n').textContent=(i+1)+' / '+S.length;o.querySelector('h3').textContent=S[i][0];o.querySelector('p').textContent=S[i][1];o.querySelector('.mt-w').textContent=i===S.length-1?'Los geht’s':'Weiter'}
+  function fertig(){try{localStorage.setItem(K,'1')}catch(e){}o.remove()}
+  o.querySelector('.mt-s').onclick=fertig;o.querySelector('.mt-w').onclick=function(){if(i<S.length-1){i++;z()}else fertig()};z()}
+ var st=document.createElement('style');st.textContent='#mtour{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.45);display:grid;place-items:end center;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}@media(min-width:700px){#mtour{place-items:center}}#mtour .mt-b{width:min(460px,100%);background:var(--card,#fff);color:var(--ink,#111);border-radius:20px;padding:20px 20px 16px;box-shadow:0 20px 60px rgba(0,0,0,.35)}#mtour .mt-n{font-size:12px;color:var(--mute,#888)}#mtour h3{margin:6px 0 6px;font-size:20px}#mtour p{margin:0 0 16px;line-height:1.5;color:var(--mute,#555)}#mtour .mt-r{display:flex;justify-content:space-between;gap:10px}#mtour button{border:1px solid var(--line2,#ccc);background:none;color:inherit;border-radius:99px;padding:9px 16px;font:inherit;cursor:pointer}#mtour .mt-w{background:var(--ink,#111);color:var(--bg,#fff);border-color:transparent}.mt-help{margin-left:8px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line2,#ccc);background:none;color:inherit;cursor:pointer;font:600 13px system-ui;vertical-align:middle}';document.head.appendChild(st);
+ var h=document.querySelector('h1');if(h){var q=document.createElement('button');q.className='mt-help';q.type='button';q.textContent='?';q.title='Einführung';q.onclick=zeig;h.appendChild(q)}
+ var seen=null;try{seen=localStorage.getItem(K)}catch(e){}if(!seen)setTimeout(zeig,600)})();
+</script>
 </body>
 </html>
