@@ -10,7 +10,7 @@ import json, os, sys, ssl, socket, struct, threading, time, zipfile, subprocess,
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '2026.12.13.4'
+VERSION = '2026.12.13.5'
 PORT = 8788
 WOLKE = 'https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/drucker'
 APIKEY = 'sb_publishable_Ni3cuJH-V8UmzQKZoGkfFw_9uvDAm-L'
@@ -133,7 +133,7 @@ class Mqtt:
             try: d = json.loads(body[2 + tl:])
             except Exception: continue
             p = d.get('print') or {}
-            st.update({k: v for k, v in p.items() if not isinstance(v, (dict, list)) or k in ('upgrade_state',)})
+            st.update({k: v for k, v in p.items() if not isinstance(v, (dict, list)) or k in ('hms', 'ams', 'device', 'vt_tray', 'upgrade_state')})
             if 'gcode_state' in st: return st
         return st
 
@@ -285,6 +285,10 @@ def slicen(projekt, ziel):
         if 'Metadata/plate_1.gcode' not in z.namelist(): raise RuntimeError('Kein G-Code im Ergebnis')
         info = z.read('Metadata/slice_info.config').decode('utf-8', 'replace') if 'Metadata/slice_info.config' in z.namelist() else ''
     pred = re.search(r'key="prediction" value="(\d+)"', info); gew = re.search(r'key="weight" value="([\d.]+)"', info)
+    try:
+        JOB['slice_details'] = {'filament': re.findall(r'<filament [^>]*>', info)[:4], 'nozzle': re.findall(r'<nozzle [^>]*>', info)[:2], 'warn': re.findall(r'<warning [^>]*>', info)[:6],
+                                'maps': re.findall(r'key="filament_maps" value="([^"]*)"', info)[:1]}
+    except Exception: pass
     return {'sekunden': int(pred.group(1)) if pred else None, 'gramm': float(gew.group(1)) if gew else None}
 
 def druck_starten(c, name, url_art=0):
@@ -379,7 +383,16 @@ def drucker_status():
         m = Mqtt(c['ip'], c['code'], c['serial'])
         try: st = m.bericht(6)
         finally: m.zu()
-        return {'online': True, 'druck': {k: st.get(k) for k in FELDER}, 'ip': c['ip']}
+        aus = {'online': True, 'druck': {k: st.get(k) for k in FELDER}, 'ip': c['ip'], 'hms': st.get('hms') or [], 'mc_print_error_code': st.get('mc_print_error_code'), 'fail_reason': st.get('fail_reason')}
+        try:
+            faecher = []
+            for a in ((st.get('ams') or {}).get('ams') or []):
+                for t in a.get('tray') or []:
+                    faecher.append({'ams': a.get('id'), 'fach': int(t.get('id', 0)) + 1, 'typ': t.get('tray_type'), 'farbe': t.get('tray_color'), 'name': t.get('tray_sub_brands'), 'rest': t.get('remain')})
+            aus['faecher'] = faecher; aus['aussen'] = {k: (st.get('vt_tray') or {}).get(k) for k in ('tray_type', 'tray_color')}
+            aus['geraet'] = st.get('device')
+        except Exception as e: aus['faecher_fehler'] = str(e)
+        return aus
     except Exception as e:
         return {'online': False, 'grund': str(e)[:160], 'ip': c.get('ip')}
 
@@ -480,6 +493,10 @@ def wolke_schleife():
                 st = drucker_status(); st['bruecke'] = VERSION; st['auftrag'] = {k: JOB.get(k) for k in ('id', 'stufe', 'text', 'info')}
                 if laeuft and st.get('online') and (not KAMERA['zeit'] or time.time() * 1000 - KAMERA['zeit'] > 60e3): foto()
                 st['kamera_zeit'] = KAMERA['zeit']; st['kamera_fehler'] = KAMERA['fehler']; st['ffmpeg'] = bool(ffmpeg_pfad())
+                try:
+                    with open(LOG) as f: st['log'] = [z.replace(cfg().get('code', '-'), '***')[:300] for z in f.read().splitlines()[-25:]]
+                except Exception: pass
+                st['letzter_slice'] = JOB.get('slice_details')
                 WOLKE_STAND['letzter'] = st
                 WOLKE_STAND['druck'] = st.get('druck')
                 wolke('melden', {'status': st})
