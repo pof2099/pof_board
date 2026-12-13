@@ -43,7 +43,7 @@ html[data-theme=dunkel] .kx-bar{background:rgba(20,20,20,.78);border-color:#333}
     if(o.scene.background&&o.scene.background.isColor){o.scene.background.copy(cur==='cube'&&bg0?bg0:new THREE.Color(sc.bg||0xe9e5de))}
     if(cur!=='cube'){const sz=o.size?o.size():{w:100,d:100,h:100};sc.f(T,sz,o);
       /* Größenvergleich: ein Handy (147 × 71 mm) liegt rechts vorne neben dem Objekt – so sieht man sofort, wie groß es wirklich ist */
-      if(o.mode!=='wand'&&cur!=='abend'){const px=sz.w/2+70,py=-Math.min(60,sz.d*0.25);T.box(72,148,8,px,py,4,0x1c1c1e,.3,.2);T.box(65,140,1,px,py,8.6,0x10202f,.12,.1);T.box(10,10,1,px+18,py+58,8.8,0x2b2b2b,.3)}}
+      if(o.mode!=='wand'&&cur!=='abend'){const px=sz.w/2+45,py=-Math.min(60,sz.d*0.25)-95;T.box(72,148,8,px,py,4,0x1c1c1e,.3,.2);T.box(65,140,1,px,py,8.6,0x10202f,.12,.1);T.box(10,10,1,px+18,py+58,8.8,0x2b2b2b,.3)}}
     const lampe=!!(o.istLampe&&o.istLampe());[...bar.querySelectorAll('button')].forEach(b=>{b.classList.toggle('on',b.dataset.k===cur);b.hidden=!!(S[b.dataset.k]&&S[b.dataset.k].lampe&&!lampe)});
     if(o.light&&o.light.shadow){const c=o.light.shadow.camera;if(!o.__sh)o.__sh={l:c.left,r:c.right,t:c.top,b:c.bottom,f:c.far};const big=cur==='cube'?null:1600;
       if(big){c.left=-big;c.right=big;c.top=big;c.bottom=-big;c.far=Math.max(o.__sh.f,5000)}else{c.left=o.__sh.l;c.right=o.__sh.r;c.top=o.__sh.t;c.bottom=o.__sh.b;c.far=o.__sh.f}c.updateProjectionMatrix()}

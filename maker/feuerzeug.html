@@ -128,7 +128,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {mountKontext} from './kontext.js';
-import {FORM_NODES,runForm,mountKnoten,knotenDock} from './knoten.js';
+import {FORM_NODES,runForm,mountKnoten,knotenDock,dockVersatz} from './knoten.js';
 window.__runForm=runForm;
 const $=id=>document.getElementById(id);
 /* Maße: BIC laut BIC Graphic (B × T × H), Clipper/Zippo laut Hersteller-/Händlerangaben. body = Höhe des Kunststoff-/Metallkörpers bis zur Kappe. */
@@ -203,6 +203,7 @@ mountKnoten(knotenDock(stage,$('knGrp'),'Knoten'),{defs:FORM_NODES,title:'Knoten
   empty:'Tippe auf + und häng z. B. „Spirale“ oder „Beulen“ an die Hülle.'});
 mountKontext(THREE,{scene,cam,ctl,stage,hide:[ground],light:dl,mode:'stand',key:'feuerzeug',minView:130,size:()=>({w:70,d:40,h:TYPES[P.typ].h})});
 (function loop(){ctl.update();renderer.render(scene,cam);requestAnimationFrame(loop)})();
+try{dockVersatz(stage,cam)}catch(e){}
 </script>
 <script>
 (function(){if(!window.POF_VERS)return;document.querySelectorAll('[data-ver]').forEach(function(e){var v=POF_VERS[e.dataset.ver];if(v)e.textContent='v'+v.v})})();

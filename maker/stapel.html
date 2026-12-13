@@ -46,7 +46,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {mountKontext} from './kontext.js';
-import {FORM_NODES,runForm,mountKnoten,knotenDock} from './knoten.js';
+import {FORM_NODES,runForm,mountKnoten,knotenDock,dockVersatz} from './knoten.js';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -303,6 +303,7 @@ mine();
 window.__stView=(x,y,z)=>{cam.position.set(x,y,z);ctl.update()};
 window.__stLoad=load;window.__stGeo=geoOf;window.__stS=()=>S;
 (function loop(){meshes.forEach(m=>{if(drag&&m.userData.i===drag.i)return;const d=m.userData.tz-m.position.z;if(Math.abs(d)>0.05)m.position.z+=d*0.25;else m.position.z=m.userData.tz});ctl.update();R.render(scene,cam);requestAnimationFrame(loop)})();
+try{dockVersatz(stage,cam)}catch(e){}
 </script>
 <script src="druck.js"></script><script src="filament.js"></script>
 <script src="drucke.js"></script>

@@ -154,7 +154,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {STLExporter} from 'three/addons/exporters/STLExporter.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {mountKontext} from './kontext.js';
-import {LAYOUT_NODES,runLayout,mountKnoten,knotenDock} from './knoten.js';
+import {LAYOUT_NODES,runLayout,mountKnoten,knotenDock,dockVersatz} from './knoten.js';
 
 const $=id=>document.getElementById(id);
 const WALL=2.4, FLOOR=2.4, FLANGE=3, HOLE=4.2; // mm defaults
@@ -567,6 +567,7 @@ const knApi=mountKnoten(knotenDock(stage,$('knGrp'),'Anordnen'),{defs:LAYOUT_NOD
 let _ls=-2;{const _ru=renderUI;renderUI=function(){_ru.apply(this,arguments);if(sel!==_ls){_ls=sel;knApi.redraw()}}}
 // letzten Entwurf wiederherstellen, sonst Beispiel
 {let d=null;try{d=JSON.parse(localStorage.getItem(DKEY)||'null')}catch(e){}if(d&&d.items&&d.items.length)restore(d);else addItem('becher');}
+try{dockVersatz(stage,cam)}catch(e){}
 </script>
 <script src="../versions.js"></script>
 <script src="druck.js"></script><script src="filament.js"></script>

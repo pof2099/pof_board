@@ -137,3 +137,8 @@ html[data-theme=dunkel] .kd-t{background:#1b1b1b;color:#eee;border-color:#444}
   const set=()=>{d.classList.toggle('zu',zu);b.textContent=zu?(label||'Knoten')+' ▴':'Einklappen ▾'};b.onclick=()=>{zu=!zu;try{localStorage.setItem('pofKnZu',zu?'1':'0')}catch(e){}set();window.dispatchEvent(new Event('resize'))};set();
   const place=()=>{const m=matchMedia('(max-width:760px)').matches;const target=m?panelHost:stage;if(d.parentNode!==target)target.appendChild(d)};place();matchMedia('(max-width:760px)').addEventListener('change',place);
   return d}
+
+/* Offene Knoten-Leiste verdeckt die untere Bildhälfte: Ansicht so verschieben, dass das Objekt im freien Bereich darüber steht */
+export function dockVersatz(stage,cam){let last='';setInterval(()=>{if(document.hidden)return;const d=stage.querySelector('.kd');const w=stage.clientWidth,h=stage.clientHeight;
+  const dy=d&&!d.classList.contains('zu')&&d.offsetParent?Math.round(Math.min(d.offsetHeight,h*0.6)*0.45):0;const k=dy+'|'+w+'|'+h;if(k===last||!w||!h)return;last=k;
+  if(dy)cam.setViewOffset(w,h,0,dy,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix()},250)}

@@ -91,7 +91,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {mountKontext} from './kontext.js';
-import {FORM_NODES,runForm,mountKnoten,knotenDock} from './knoten.js';
+import {FORM_NODES,runForm,mountKnoten,knotenDock,dockVersatz} from './knoten.js';
 const $=id=>document.getElementById(id);
 const FORMS={bauch:'Bauch',zylinder:'Zylinder',kegel:'Kegel',tulpe:'Tulpe',flasche:'Flasche',schale:'Schale',eigen:'Baukasten'};
 const SEGN={bauch:'Bauch',zylinder:'Gerade',kegel:'Schräg',einzug:'Einzug',welle:'Welle',kante:'Kante'};
@@ -137,7 +137,7 @@ function build(NT,NZ,open=false){const V=[],F=[],H=P.h;
   else{const cb=V.length/3;V.push(0,0,0);if(!(open&&P.lampe))for(let j=0;j<NT;j++)F.push(cb,id(0,j+1),id(0,j));}
   if(!open){const ct=V.length/3;V.push(0,0,H);for(let j=0;j<NT;j++)F.push(ct,id(NZ-1,j),id(NZ-1,j+1));}
   else{/* Vorschau: offene Vase mit sichtbarer Wand (so wie gedruckt) */const W=1.2,base=V.length/3;
-    for(let i=0;i<NZ;i++){const f=i/(NZ-1),z=Math.max(1.2,f*H),r0=prof(f);for(let j=0;j<NT;j++){const t=j/NT*2*Math.PI,r=Math.max(2,nodesAt(r0,j/NT,f).r-W);V.push(r*Math.cos(t),r*Math.sin(t),z)}}
+    for(let i=0;i<NZ;i++){const f=i/(NZ-1),z=Math.max(1.2,f*H);for(let j=0;j<NT;j++){const t=j/NT*2*Math.PI,a=id(i,j)*3,ro=Math.hypot(V[a],V[a+1]),r=Math.max(Math.min(2,ro*0.5),ro-W);V.push(r*Math.cos(t),r*Math.sin(t),z)}}
     const iid=(i,j)=>base+i*NT+(j%NT);
     for(let i=0;i<NZ-1;i++)for(let j=0;j<NT;j++){const A=iid(i,j),B=iid(i,j+1),C=iid(i+1,j+1),D=iid(i+1,j);F.push(A,C,B,A,D,C)}
     for(let j=0;j<NT;j++){const A=id(NZ-1,j),B=id(NZ-1,j+1),C=iid(NZ-1,j+1),D=iid(NZ-1,j);F.push(A,C,B,A,D,C)}
@@ -328,6 +328,7 @@ material(P.mat||'pla');document.getElementById('schicht').checked=P.schicht!==fa
   vorher={p:cam.position.clone(),t:ctl.target.clone(),g:ground.visible};ground.visible=false;try{kx.set('cube')}catch(e){}ctl.target.set(0,0,0);cam.position.set(0.01,-P.d*0.4,-Math.max(220,P.d*2.4));ctl.update();this.textContent='↺ Zurück zur Ansicht'}}
 (function loop(){if($('dreh').checked&&mesh)mesh.rotation.z+=0.004;ctl.update();R.render(scene,cam);requestAnimationFrame(loop)})();
 document.querySelectorAll('[data-ver]').forEach(e=>{const v=window.POF_VERS&&POF_VERS[e.dataset.ver];if(v)e.textContent='v'+v.v});
+try{dockVersatz(stage,cam)}catch(e){}
 </script>
 <script src="druck.js"></script><script src="filament.js"></script>
 <script src="drucke.js"></script>
