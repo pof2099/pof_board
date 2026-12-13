@@ -3,7 +3,8 @@
   var d=document.documentElement;
   function get(k,v){try{return localStorage.getItem(k)||v}catch(e){return v}}
   var mq=window.matchMedia&&matchMedia('(prefers-color-scheme: light)');
-  var css='html[data-theme=light]{color-scheme:light;--bg:#f4f3f0;--panel:#ffffff;--line:#e2e0db;--line2:#d3d0c9;--ink:#151515;--ink2:#3b3b3b;--mute:#76736c;--faint:#a6a39c;--card:#ffffff;--card2:#f7f6f3}'
+  var css=':root{--s1:8px;--s2:16px;--s3:24px;--s4:32px;--r-card:16px;--h1:22px;--h2:16px}'
+   +'html[data-theme=light]{color-scheme:light;--bg:#f4f3f0;--panel:#ffffff;--line:#e2e0db;--line2:#d3d0c9;--ink:#151515;--ink2:#3b3b3b;--mute:#76736c;--faint:#a6a39c;--card:#ffffff;--card2:#f7f6f3}'
    +'html[data-theme=light],html[data-theme=light] body{background:var(--bg)!important;color:var(--ink)}'
    +'html[data-theme=light] .btn.primary,html[data-theme=light] .row button.y,html[data-theme=light] button.y,html[data-theme=light] .send,html[data-theme=light] .sugg button,html[data-theme=light] .fl button.on,html[data-theme=light] .seg button.on,html[data-theme=light] .act button.y,html[data-theme=light] .pre button.on{background:#151515!important;color:#fff!important;border-color:#151515!important}'
    +'html[data-theme=light] input,html[data-theme=light] textarea,html[data-theme=light] select{background:#fff!important;color:#151515!important;border-color:var(--line2)!important}'
