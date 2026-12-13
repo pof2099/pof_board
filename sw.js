@@ -1,5 +1,5 @@
 // pof Board: App-Hülle offline bereithalten; Daten kommen immer frisch vom Server
-const C='pof-board-v95',FILES=['./','logos.js','versions.js','index.html','manifest.webmanifest','icon-192-v3.png','icon-512-v3.png','apple-touch-icon-v3.png','autoupdate.js','intro.js'];
+const C='pof-board-v96',FILES=['./','logos.js','versions.js','index.html','manifest.webmanifest','icon-192-v3.png','icon-512-v3.png','apple-touch-icon-v3.png','autoupdate.js','intro.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;

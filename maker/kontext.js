@@ -41,7 +41,9 @@ html[data-theme=dunkel] .kx-bar{background:rgba(20,20,20,.78);border-color:#333}
     while(grp.children.length){const c=grp.children.pop();c.geometry&&c.geometry.dispose()}
     const sc=S[cur];(o.hide||[]).forEach(h=>{if(h)h.visible=cur==='cube'});
     if(o.scene.background&&o.scene.background.isColor){o.scene.background.copy(cur==='cube'&&bg0?bg0:new THREE.Color(sc.bg||0xe9e5de))}
-    if(cur!=='cube')sc.f(T,o.size?o.size():{w:100,d:100,h:100},o);
+    if(cur!=='cube'){const sz=o.size?o.size():{w:100,d:100,h:100};sc.f(T,sz,o);
+      /* Größenvergleich: ein Handy (147 × 71 mm) liegt rechts vorne neben dem Objekt – so sieht man sofort, wie groß es wirklich ist */
+      if(o.mode!=='wand'&&cur!=='abend'){const px=sz.w/2+70,py=-Math.min(60,sz.d*0.25);T.box(72,148,8,px,py,4,0x1c1c1e,.3,.2);T.box(65,140,1,px,py,8.6,0x10202f,.12,.1);T.box(10,10,1,px+18,py+58,8.8,0x2b2b2b,.3)}}
     const lampe=!!(o.istLampe&&o.istLampe());[...bar.querySelectorAll('button')].forEach(b=>{b.classList.toggle('on',b.dataset.k===cur);b.hidden=!!(S[b.dataset.k]&&S[b.dataset.k].lampe&&!lampe)});
     if(o.light&&o.light.shadow){const c=o.light.shadow.camera;if(!o.__sh)o.__sh={l:c.left,r:c.right,t:c.top,b:c.bottom,f:c.far};const big=cur==='cube'?null:1600;
       if(big){c.left=-big;c.right=big;c.top=big;c.bottom=-big;c.far=Math.max(o.__sh.f,5000)}else{c.left=o.__sh.l;c.right=o.__sh.r;c.top=o.__sh.t;c.bottom=o.__sh.b;c.far=o.__sh.f}c.updateProjectionMatrix()}
@@ -120,7 +122,7 @@ function books(T,x0,y,z,n,dir=1,maxH=230){const C=[0x2f4a6d,0xd8c9a8,0x8c3b2e,0x
 function plant(T,x,y,z,s=1){T.cyl(55*s,42*s,110*s,x,y,z+55*s,0xd9cbb8,.9);for(let i=0;i<9;i++){const a=i*2.4,r=25*s+(i%3)*12*s;T.sph(32*s,x+Math.cos(a)*r,y+Math.sin(a)*r,z+130*s+(i%4)*28*s,0x4f7a46,.9)}}
 const STAND={
   cube:{n:'White Cube',t:'Nur das Objekt'},
-  regal:{n:'Regal',t:'Auf einem Wandregal mit Büchern',bg:0xebe6dd,dist:3.2,f(T,s){const L=1100,D=240,TH=26;
+  regal:{n:'Regal',t:'Auf einem Wandregal mit Büchern',bg:0xebe6dd,dist:3.2,f(T,s){const L=Math.max(1100,s.w*2.6),D=Math.max(240,s.d+50),TH=26;
     T.box(4000,20,2400,0,D/2+10,600,PLASTER,1);T.box(L,D,TH,0,0,-TH/2,OAK,.7);T.box(L,D,TH,0,0,Math.max(420,s.h+180)-TH/2,OAK,.7);
     for(const x of[-L/2+120,L/2-120]){T.box(12,D*.7,60,x,D*.15,-TH-30,0x2b2b2b,.5,.4)}
     books(T,Math.max(s.w/2+70,120),-10,0,9,1,240);T.box(160,120,40,-Math.max(s.w/2+170,230),0,20,0xe9e2d6,.9);T.box(140,110,30,-Math.max(s.w/2+170,230),0,55,0x2f4a6d,.9);
@@ -132,17 +134,17 @@ const STAND={
     for(const x of[-560,560])for(const y of[-300,300]){T.cyl(135,120,14,x,y,7,WHITE,.35);T.cyl(36,30,120,x+(x<0?150:-150),y*0.82,60,0xdfe8ea,.1,0,32)}
     for(const x of[-560,560])for(const y of[-640,640]){T.box(450,440,45,x,y,-300,WALNUT,.7);T.box(450,40,430,x,y+(y<0?-200:200),-120,WALNUT,.7);for(const lx of[-195,195])for(const ly of[-190,190])T.box(36,36,438,x+lx,y+ly,-541,WALNUT,.7)}
     T.cyl(110,110,55,-Math.max(s.w/2+170,220),40,28,0xe6dccb,.8);for(let i=0;i<5;i++)T.sph(34,-Math.max(s.w/2+170,220)+((i*37)%50-25),40+((i*23)%40-20),70+(i%2)*20,[0xe0a33a,0xb5452f,0x8fae4f][i%3],.6)}},
-  fenster:{n:'Fensterbank',t:'Auf der Fensterbank vor dem Fenster',bg:0xe8eef2,dist:3.0,f(T,s){const W=1200,TH=30;
-    T.box(W+300,260,TH,0,-40,-TH/2,0xd9d6cf,.45);
+  fenster:{n:'Fensterbank',t:'Auf der Fensterbank vor dem Fenster',bg:0xe8eef2,dist:3.0,f(T,s){const W=Math.max(1200,s.w*2.2),TH=30,OF=Math.max(0,s.d/2+30-110);
+    T.box(W+300,260+OF,TH,0,-40+OF/2,-TH/2,0xd9d6cf,.45);
     // Wand mit Fensteröffnung
-    T.box(3000,200,1400,0,220,-700-TH,PLASTER,1);T.box(1000,200,1600,-W/2-500-0,220,800,PLASTER,1);T.box(1000,200,1600,W/2+500,220,800,PLASTER,1);T.box(W,200,800,0,220,1300+300,PLASTER,1);
-    const fr=0xf6f6f4;T.box(W,70,60,0,150,30,fr,.5);T.box(W,70,60,0,150,1170,fr,.5);T.box(60,70,1200,-W/2+30,150,600,fr,.5);T.box(60,70,1200,W/2-30,150,600,fr,.5);T.box(50,60,1140,0,150,600,fr,.5);
-    const sky=new T.THREE.MeshStandardMaterial({color:0xcfe3ef,emissive:0xb7d4e6,emissiveIntensity:.9,roughness:1});T.box(W-60,6,1140,0,190,600,sky);
+    T.box(3000,200,1400,0,220+OF,-700-TH,PLASTER,1);T.box(1000,200,1600,-W/2-500-0,220+OF,800,PLASTER,1);T.box(1000,200,1600,W/2+500,220+OF,800,PLASTER,1);T.box(W,200,800,0,220+OF,1300+300,PLASTER,1);
+    const fr=0xf6f6f4;T.box(W,70,60,0,150+OF,30,fr,.5);T.box(W,70,60,0,150+OF,1170,fr,.5);T.box(60,70,1200,-W/2+30,150+OF,600,fr,.5);T.box(60,70,1200,W/2-30,150+OF,600,fr,.5);T.box(50,60,1140,0,150+OF,600,fr,.5);
+    const sky=new T.THREE.MeshStandardMaterial({color:0xcfe3ef,emissive:0xb7d4e6,emissiveIntensity:.9,roughness:1});T.box(W-60,6,1140,0,190+OF,600,sky);
     plant(T,-Math.max(s.w/2+200,260),-40,0,.9);T.box(120,90,10,Math.max(s.w/2+160,220),-40,5,0x8a6a4a,.8)}},
-  sideboard:{n:'Sideboard',t:'Auf dem Sideboard, Bild an der Wand',bg:0xe9e4dc,dist:3.4,f(T,s){
-    T.box(5000,20,2600,0,260,600,0xece6dc,1);T.box(1600,420,40,0,40,-20,WALNUT,.55);T.box(1580,400,640,0,40,-360,WALNUT,.6);
+  sideboard:{n:'Sideboard',t:'Auf dem Sideboard, Bild an der Wand',bg:0xe9e4dc,dist:3.4,f(T,s){const OF=Math.max(0,s.d/2+30-250);
+    T.box(5000,20,2600,0,260+OF,600,0xece6dc,1);T.box(1600,420+OF,40,0,40+OF/2,-20,WALNUT,.55);T.box(1580,400+OF,640,0,40+OF/2,-360,WALNUT,.6);
     for(const x of[-395,0,395])T.box(4,6,600,x,-162,-360,0x3a2818,.8);T.box(1000,6,10,0,250,-700,0x222222,.5);
-    T.box(620,30,780,180,240,620,0xf5f3ef,.7);T.box(540,6,700,180,224,620,0x3e5468,.85);
+    T.box(620,30,780,180,240+OF,620,0xf5f3ef,.7);T.box(540,6,700,180,224+OF,620,0x3e5468,.85);
     T.cyl(70,70,360,-560,60,180,0xd9cdbb,.6);T.cyl(10,10,120,-560,60,420,0x333333,.4,.5);T.cyl(150,40,170,-560,60,540,0xf3e9d6,.9,0,40);
     books(T,Math.max(s.w/2+120,180),60,0,5,1,220);T.box(260,190,32,Math.max(s.w/2+250,320),60,16,0x2f4a6d,.8);T.box(240,175,26,Math.max(s.w/2+250,320),60,45,0xd8c9a8,.8)}},
   abend:{lampe:1,n:'Abend (Lampe)',t:'Hängt über dem Esstisch, abends, Licht an',bg:0x15120f,dist:5.2,f(T,s){const fl=-1350,tz=-620,ce=s.h+820;
