@@ -192,3 +192,10 @@ Geteilte Werkzeuge haben für Gäste „An pof senden“ → landet in docs 'mak
 
 ## Aufträge an andere (App 1.30)
 pof gibt Leuten in „Leute“ Aufgaben: Board `tasks/auf…` mit `auftrag {fuer: <mitglied-id>, name, at, erinnert}`, `todos`, geteilt nur mit dieser Person, im Ordner „Für <Name>“ (`folders[].auftragFuer`). Erledigt = `todo.done` oder Zettel `{kind:'erledigt', ref:<todo-id>}` vom Gast. Fragen der Gäste: Zettel `kind:'frage'` mit `by:'gast'` – beim Board-Check wie andere Fragen behandeln und pof Bescheid geben. Die Anleitung für das Claude der Person steht in fuer-claude-gast.md („Aufträge von pof“).
+
+## Fragen an pof = Fragebogen zum Durchklicken (Pflicht)
+pof will nicht tippen, sondern antippen. Jede Frage an pof ist eine Notiz `kind:'frage'` auf einem Board mit `wollte`/`problem`/`brauche` (je ein Satz) UND Antwort-Knöpfen:
+- Einfache Frage: `opts:['Antwort A','Antwort B','Antwort C']` (2–4, konkret, empfohlene zuerst). „Eigene Antwort …“ bietet die App selbst an.
+- Mehrere Fragen zu einem Thema: `bogen:[{k,t,hilfe,o:[[wert,'Text','kleiner Text']],mehr:true,inp:'Platzhalter',links:[['Text','https://…']],wennK:'k einer früheren Frage',wennV:['wert']}]`. Die App zeigt das als Schritt-für-Schritt-Fragebogen (wie „Gründung in 2 Minuten“). Antwort steht danach in `answer` (Zeilen „Frage → Antwort“) und als Objekt in `antworten`.
+- Bestätigungen vor Aktionen (senden, zahlen, löschen, Konto) ebenfalls so: eine Frage mit `opts:['Ja, mach','Nein','Erst zeigen']`.
+- Einrichten-Themen stehen in `einrichten.js` (Finanzen → Gründung → „Einrichten – Schritt für Schritt“); die Notiz trägt `thema:<id>`. Wenn ein Thema fertig ist: `erledigt:true, erledigtText:'kurz'` an die Notiz.

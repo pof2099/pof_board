@@ -103,6 +103,7 @@ body.guest #hToday,body.guest #hMain,body.guest .hgr.leer{display:none!important
 #aufPop .rw{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#aufPop .rw button{border:1px solid var(--line2);background:none;color:inherit;border-radius:99px;padding:9px 14px;font:inherit;font-size:14px;cursor:pointer}#aufPop .rw .d{background:var(--ink);color:var(--bg);border-color:transparent}
 #aufPop textarea{width:100%;box-sizing:border-box;margin-top:8px;border:1px solid var(--line2);background:transparent;color:inherit;border-radius:12px;padding:10px;font:inherit;font-size:14px}
 .it.neuIt{outline:2px solid #c5452b;outline-offset:3px;border-radius:6px}.it.neuIt::after{content:'neu';position:absolute;top:-10px;right:-6px;background:#c5452b;color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px}.ti .neuN{display:inline-block;margin-left:6px;background:#c5452b;color:#fff;font-size:10.5px;min-width:17px;text-align:center;padding:0 5px;border-radius:99px;line-height:17px}
+.fdurch{display:block;width:100%;border:0;background:#c5452b;color:#fff;border-radius:14px;padding:14px 16px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;margin:6px 0 14px;text-align:left}.fdurch small{display:block;font-weight:400;opacity:.85;font-size:13px;margin-top:2px}
 .abz{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 14px}.abz span{border:1px solid var(--line2,#333);border-radius:99px;padding:3px 10px;font-size:12.5px;color:var(--mute,#888)}.abz span.ja{border-color:#c9a227;color:var(--ink);background:rgba(201,162,39,.12)}
 .hwicht{border:1px solid var(--line2,#333);border-radius:14px;padding:10px 14px;margin:0 0 14px;font-size:13.5px;line-height:1.6;cursor:pointer}.hwicht b{margin-right:6px}.hwicht .rot{color:#d2462f}
 </style>
@@ -327,6 +328,8 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 <script src="versions.js"></script>
 <script src="orb.js" defer></script>
 <script src="tasten.js" defer></script>
+<script src="fragebogen.js" defer></script>
+<script src="einrichten.js" defer></script>
 <script src="autoupdate.js" defer></script>
 <script src="intro.js"></script>
 <script>try{if(localStorage.getItem('pof_key')&&!/[?&]nointro/.test(location.search))document.addEventListener('DOMContentLoaded',function(){if(matchMedia('(max-width:760px)').matches)pofIntro(['#home .hlogo .pofmark','#rail .rlogo .pofmark'],'app')})}catch(e){}</script>
@@ -834,6 +837,7 @@ body.vase .vasev{display:block;grid-row:1/-1}
 <section class="fragv" id="fragv" aria-label="Fragen von Claude"><div class="fwrap">
   <h1>Fragen von Claude</h1><p>Alle offenen Fragen an einem Ort. Antworten, senden, fertig: Claude liest sie beim nächsten Durchgang.</p>
   <div class="fmsg"><h2>Nachricht an Claude</h2><p>Für Allgemeines, ohne neue Aufgabe anzulegen.</p><textarea id="fMsg" placeholder="Was soll Claude wissen oder tun?"></textarea><div class="frow"><small id="fMsgS"></small><button id="fMsgB">Senden</button></div></div>
+  <button id="fDurch" class="fdurch" hidden>▶ Offene Fragen durchklicken</button>
   <div class="fsec">Offen</div><div id="fOpen"></div>
   <div class="fsec">Beantwortet</div><div id="fDone"></div>
   <div class="fsec">Kann ich nicht – und warum</div><div id="fCant"></div>
@@ -2255,9 +2259,29 @@ function fragCard({id,t,it}){
     t2.updated=Date.now();touch(id,100);toast(i2.answer?'Antwort gesendet.':'Antwort gelöscht.');renderFragen();if(id===cur){fillHead();renderBoard()}};
   sb.onclick=send;ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();send()}});
   r.append(st,sb);el.append(ta,r);return el}
+/* Alle offenen Fragen als Fragebogen: eine nach der anderen antippen. Fragen mit „bogen“ (mehrere Schritte) werden aufgeklappt. */
+window.pofFragenDurchklicken=async function(nur){if(!window.pofFragebogen){toast('Einen Moment …');return}
+  const op=allFragen().filter(f=>!(f.it.answer||'').trim()&&(!nur||f.it.id===nur));if(!op.length){toast('Keine offenen Fragen. 🎉');return}
+  const S=[];op.forEach(f=>{const it=f.it,key=f.id+'|'+it.id,hl=[it.wollte?'Du wolltest: '+it.wollte:'',it.problem?'Problem: '+it.problem:''].filter(Boolean).join('\n');
+    const bl=[].concat(it.bild||[]).filter(u=>/^https:\/\/pof2099\.github\.io\//.test(u)||/^claude_bilder\//.test(u))[0];
+    if(Array.isArray(it.bogen)&&it.bogen.length)it.bogen.forEach((b,n)=>S.push(Object.assign({},b,{gruppe:it.wollte||'',k:key+'|'+(b.k||n),hilfe:(n?'':hl+(hl&&b.hilfe?'\n\n':''))+(b.hilfe||''),bild:b.bild||(n?'':bl),_f:key,wenn:b.wennK?(A=>{const v=A[key+'|'+b.wennK];return [].concat(b.wennV).some(w=>[].concat(v).includes(w))}):undefined})));
+    else S.push({gruppe:it.wollte?String(it.wollte).slice(0,60):'',k:key,t:it.brauche||String(it.text||'').replace(/^\[Frage\]\s*/,''),hilfe:it.brauche?hl:'',bild:bl,o:Array.isArray(it.opts)&&it.opts.length?it.opts.map(x=>[x,x,'']):null,frei:true,inp:Array.isArray(it.opts)&&it.opts.length?'':'Deine Antwort …',lang:!(Array.isArray(it.opts)&&it.opts.length),_f:key})});
+  const A=await pofFragebogen({titel:op.length===1?'Frage von Claude':op.length+' Fragen von Claude',schritte:S,fertigText:'Antworten senden'});if(!A)return;
+  const ids=new Set();op.forEach(f=>{const key=f.id+'|'+f.it.id,t2=tasks.get(f.id),i2=t2&&t2.items.find(x=>x.id===f.it.id);if(!i2)return;
+    if(Array.isArray(i2.bogen)&&i2.bogen.length){const ant={};const z=[];i2.bogen.forEach((b,n)=>{const v=A[key+'|'+(b.k||n)];if(v==null)return;ant[b.k||n]=v;const lab=(b.o||[]).filter(o=>[].concat(v).includes(o[0])).map(o=>o[1]).join(', ')||[].concat(v).join(', ');z.push(b.t+' → '+lab)});i2.antworten=ant;i2.answer=z.join('\n')}
+    else{const v=A[key];if(v==null||v==='')return;i2.answer=String(v)}
+    if(t2.status==='frage'&&!t2.items.some(x=>x.kind==='frage'&&!(x.answer||'').trim()))t2.status='offen';t2.updated=Date.now();ids.add(f.id)});
+  ids.forEach(id=>touch(id,100));toast(ids.size?'Antworten gesendet – Claude legt los.':'Nichts beantwortet.');renderFragen()};
+$('fDurch').onclick=()=>window.pofFragenDurchklicken();
+/* Einrichten-Thema (einrichten.js) als Frage aufs Board „Allgemein“ legen und gleich durchklicken */
+window.pofThemaFragen=async function(th){const T=(window.POF_EINRICHTEN||[]).find(x=>x.id===th);const t=tasks.get('allgemein');if(!T||!t){toast('Board „Allgemein“ lädt noch …');return}
+  let it=(t.items||[]).find(i=>i.kind==='frage'&&i.thema===T.id&&!(i.answer||'').trim());
+  if(!it){const ys=(t.items||[]).filter(i=>i.kind==='frage').map(i=>(i.y||0)+(i.h||0));it={id:uid(),type:'note',kind:'frage',thema:T.id,wollte:T.titel,problem:T.kurz,brauche:'Kurz durchklicken – den Rest mache ich.',text:'[Einrichten] '+T.titel,bogen:T.bogen,x:3300,y:Math.max(0,...ys,0)+30,w:320,h:200,color:'#ffe6a8',at:Date.now()};
+    t.items=(t.items||[]).concat([it]);t.updated=Date.now();await save('allgemein')}
+  await window.pofFragenDurchklicken(it.id)};
 function renderFragen(){updBadge();if(!document.body.classList.contains('frag'))return;
   if(document.activeElement&&$('fragv').contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA')return;
-  const all=allFragen(),op=all.filter(f=>!(f.it.answer||'').trim()),dn=all.filter(f=>(f.it.answer||'').trim());
+  const all=allFragen(),op=all.filter(f=>!(f.it.answer||'').trim()),dn=all.filter(f=>(f.it.answer||'').trim());$('fDurch').hidden=!op.length;$('fDurch').innerHTML='▶ '+op.length+' offene Frage'+(op.length>1?'n':'')+' durchklicken<small>Eine nach der anderen – Antwort antippen, fertig.</small>';
   $('fOpen').replaceChildren(...(op.length?op.map(fragCard):[Object.assign(document.createElement('div'),{className:'fempty',textContent:'Keine offenen Fragen. 🎉'})]));
   $('fDone').replaceChildren(...(dn.length?dn.map(fragCard):[Object.assign(document.createElement('div'),{className:'fempty',textContent:'Noch nichts beantwortet.'})]))}
 $('fMsgB').onclick=async()=>{const v=$('fMsg').value.trim();if(!v)return;
@@ -3545,11 +3569,11 @@ function drawQ(){const box=$('chatQ');if(!box)return;const L=[];
   for(const [id,t] of QT){if(!t||t.archived)continue;for(const i of t.items||[])if(i&&i.kind==='frage'&&!(i.answer||'').trim())L.push({id,t,i})}
   box.hidden=!L.length||role!=='pof';if(box.hidden){box.innerHTML='';return}
   const act=document.activeElement&&box.contains(document.activeElement);if(act)return;
-  box.innerHTML=`<div class="cq-h">${L.length} ${L.length===1?'Frage wartet':'Fragen warten'} auf dich</div>`+L.slice(0,qOpen?20:2).map(x=>{const txt=String(x.i.text||'').split('\n').map(l=>esc(l).replace(/^(Du wolltest|Problem|Ich brauche):\s*/,'<b>$1:</b> ')).slice(0,4).join('<br>');
+  box.innerHTML=`<div class="cq-h">${L.length} ${L.length===1?'Frage wartet':'Fragen warten'} auf dich <button type="button" class="cq-d" style="margin-left:8px;border:0;background:#c5452b;color:#fff;border-radius:99px;padding:3px 11px;font:inherit;font-size:12.5px;cursor:pointer">Durchklicken ▶</button></div>`+L.slice(0,qOpen?20:2).map(x=>{const txt=String(x.i.text||'').split('\n').map(l=>esc(l).replace(/^(Du wolltest|Problem|Ich brauche):\s*/,'<b>$1:</b> ')).slice(0,4).join('<br>');
     return `<div class="cq" data-t="${esc(x.id)}" data-i="${esc(x.i.id)}"><div class="cq-k">#${esc(x.t.num||'')} ${esc(x.t.title||'')}</div><div class="cq-x">${txt}</div>${x.i.bild?`<img class="cq-img" src="${esc([].concat(x.i.bild)[0])}" alt="Bild zur Frage" loading="lazy">`:''}${Array.isArray(x.i.opts)&&x.i.opts.length?`<div class="cq-o">${x.i.opts.slice(0,4).map(o=>`<button type="button" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:''}<div class="cq-a"><input placeholder="Deine Antwort …" aria-label="Antwort"><button>Senden</button></div></div>`}).join('')
     +(L.length>2?`<button class="cq-m">${qOpen?'Weniger':'Alle '+L.length+' zeigen'}</button>`:'');
 }
-$('chatQ').addEventListener('click',async e=>{if(e.target.closest('.cq-m')){qOpen=!qOpen;drawQ();return}
+$('chatQ').addEventListener('click',async e=>{if(e.target.closest('.cq-d')){window.pofFragenDurchklicken&&pofFragenDurchklicken();return}if(e.target.closest('.cq-m')){qOpen=!qOpen;drawQ();return}
   const ob=e.target.closest('[data-o]');if(ob){const c0=ob.closest('.cq');c0.querySelector('input').value=ob.dataset.o;c0.querySelector('.cq-a button').click();return}
   const b=e.target.closest('.cq-a button');if(!b)return;const c=b.closest('.cq'),v=c.querySelector('input').value.trim();if(!v)return;
   const t=QT.get(c.dataset.t);if(!t)return;const nt=JSON.parse(JSON.stringify(t));const it=(nt.items||[]).find(x=>x.id===c.dataset.i);if(!it)return;it.answer=v;
@@ -4563,7 +4587,7 @@ function renderHome(){
   /* Heute: eine Frage, eine Frist, das Neueste von Claude */
   if(TLOADED){const rows=[];
     let fq=null;for(const t of T.values()){if(t.archived)continue;for(const i of t.items||[])if(i.kind==='frage'&&!(i.answer||'').trim()){fq=i;break}if(fq)break}
-    rows.push(fq?`<button class="ht-r" data-k="frag"><i class="a">?</i><span><b>Frage an dich</b>${esc(String(fq.text||'').replace(/^Du wolltest:\s*/,'').split('\n')[0])}</span></button>`:`<div class="ht-r"><i>✓</i><span><b>Keine offene Frage</b>Alles beantwortet.</span></div>`);
+    rows.push(fq?`<button class="ht-r" data-fb="1"><i class="a">?</i><span><b>Frage an dich – antippen zum Durchklicken</b>${esc(String(fq.text||'').replace(/^Du wolltest:\s*/,'').split('\n')[0])}</span></button>`:`<div class="ht-r"><i>✓</i><span><b>Keine offene Frage</b>Alles beantwortet.</span></div>`);
     const f=FR[0];rows.push(f?`<button class="ht-r" data-k="uni"><i class="${f.d<=21?'a':''}">${f.d<=0?'!':f.d}</i><span><b>Nächste Frist${f.d>0?' in '+f.d+' Tagen':' heute'}</b>${esc(f.name)}</span></button>`:`<div class="ht-r"><i>·</i><span><b>Keine Frist</b>In den nächsten Wochen nichts.</span></div>`);
     const td=TD.filter(x=>!x.done&&x.g!=='claude').sort((a,b)=>(a.prio||3)-(b.prio||3)).slice(0,3);
     if(td.length)rows.push(`<button class="ht-r" data-k="todo"><i class="a">${TD.filter(x=>!x.done&&x.g!=='claude').length}</i><span><b>To-do</b>${td.map(x=>esc(x.t)).join(' · ')}</span></button>`);
@@ -4622,7 +4646,7 @@ window.pofNeu=function(woche){let S=$('neuS');if(!S){S=document.createElement('d
     el.innerHTML=`<div><b>${Math.round(u)} €</b><span>Umsatz Woche</span></div><div><b>${Math.round(g)} €</b><span>nach Ausgaben</span></div><div><b>${off}</b><span>Aufträge offen</span></div>`;S.querySelector('.nwk').appendChild(el)}catch(e){}})();
   S.querySelector('ul').innerHTML=L.length?L.map(l=>`<li data-n="${l.n||''}"><time>${woche?tag(l.t):hhmm(l.t)}</time><span style="flex:1">${esc(l.text)}</span>${l.n?'<em>#'+l.n+'</em>':''}</li>`).join(''):'<li>'+(woche?'Diese Woche nichts.':'Seit gestern nichts Neues.')+'</li>';
   S.classList.add('on')};
-$('hToday').addEventListener('click',e=>{const b=e.target.closest('[data-neu]');if(b){e.stopPropagation();window.pofNeu(b.dataset.neu==='w')}},true);
+$('hToday').addEventListener('click',e=>{const f=e.target.closest('[data-fb]');if(f){e.stopPropagation();window.pofFragenDurchklicken?pofFragenDurchklicken():go('frag');return}const b=e.target.closest('[data-neu]');if(b){e.stopPropagation();window.pofNeu(b.dataset.neu==='w')}},true);
 }
 </script>
 

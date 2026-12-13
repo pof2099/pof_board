@@ -92,6 +92,8 @@ input,select{width:100%;background:transparent;color:var(--ink);border:1px solid
 <div class="view" id="v-start">
   <button id="grGo" style="width:100%;border:0;border-radius:14px;padding:14px 16px;margin:0 0 12px;background:#c5452b;color:#fff;font:inherit;font-weight:600;font-size:15px;cursor:pointer;text-align:left">Gründung in 2 Minuten – nur ankreuzen <span style="font-weight:400;opacity:.85;display:block;font-size:13px;margin-top:2px">Claude füllt danach Gewerbeanmeldung, Steuer-Fragebogen und Impressum für dich vor</span></button>
   <div class="card" id="grErg" hidden></div>
+  <div class="card" id="einr"><b style="font-size:16px">Einrichten – Schritt für Schritt</b><p class="q" style="margin:4px 0 10px;color:var(--mute);font-size:13px">Antippen, ein paar Fragen durchklicken – Claude macht den Rest und meldet sich, wenn du etwas bestätigen musst.</p><div id="einrL"></div></div>
+<style>#einrL button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line2);background:none;color:var(--ink);border-radius:12px;padding:11px 13px;margin:0 0 7px;font:inherit;cursor:pointer}#einrL button:hover{border-color:#c5452b}#einrL i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;border:1px solid var(--line2)}#einrL i.ok{background:var(--ok);border-color:var(--ok);color:#000}#einrL i.w{background:#e5a50a;border-color:#e5a50a;color:#000}#einrL span{flex:1}#einrL small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}</style>
   <div class="card chk" id="chk"></div>
   <p class="hint">Reihenfolge so, wie es am wenigsten Ärger macht. Abhaken speichert sich.</p>
 </div>
@@ -286,4 +288,14 @@ alles();addEventListener('resize',function(){clearTimeout(window.__c);window.__c
 })();
 
 setTimeout(function(){if(location.hash==='#start'){var b=document.querySelector('[data-v=start]');b&&b.click()}},200);
-</script></body></html>
+</script><script src="../einrichten.js"></script>
+<script>
+/* Einrichten-Liste: Status kommt von den Fragen auf dem Board „Allgemein“ (thema), Klick öffnet den Fragebogen in der App */
+(function(){var L=window.POF_EINRICHTEN||[],B=[];function e(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function mal(){var box=document.getElementById('einrL');if(!box)return;box.innerHTML=L.map(function(T,n){var f=B.filter(function(i){return i.kind==='frage'&&i.thema===T.id}).sort(function(a,b){return (b.at||0)-(a.at||0)})[0];
+    var st=f&&f.erledigt?['ok','✓','Erledigt'+(f.erledigtText?' – '+f.erledigtText:'')]:f&&(f.answer||'').trim()?['w','…','Beantwortet – Claude arbeitet dran']:f?['','?','Wartet auf deine Antworten']:['',n+1,T.kurz];
+    return '<button data-th="'+e(T.id)+'"><i class="'+st[0]+'">'+st[1]+'</i><span><b>'+e(T.titel)+'</b><small>'+e(st[2])+'</small></span><span style="flex:none;color:var(--mute)">›</span></button>'}).join('')}
+  document.addEventListener('click',function(ev){var b=ev.target.closest('#einrL [data-th]');if(!b)return;var P=window.parent;if(P&&P!==window&&P.pofThemaFragen)P.pofThemaFragen(b.dataset.th);else alert('Bitte in der pof App öffnen.')});
+  mal();(async function(){try{var P=window.parent;if(!P||P===window||!P.claude)return;var db=await P.claude.use('db');db.doc('tasks/allgemein').onSnapshot(function(d){B=(d.exists&&d.data().items)||[];mal()})}catch(x){}})()})();
+</script>
+</body></html>

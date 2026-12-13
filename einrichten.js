@@ -1,0 +1,32 @@
+/* Einrichten – Schritt für Schritt. Jedes Thema ist ein Fragebogen (reines JSON, damit Claude dieselben Bögen als Frage aufs Board legen kann).
+   Schritt: {k,t,hilfe,o:[[wert,'Text','klein']],mehr,inp,frei,links:[['Text','url']],wennK,wennV,optional} */
+window.POF_EINRICHTEN=[
+ {id:'zahlung',titel:'Bezahlen im Shop (PayPal, Karte, Apple Pay)',kurz:'Damit Kunden im eigenen Shop bezahlen können – die Kasse ist schon gebaut.',bogen:[
+  {k:'arten',t:'Wie sollen Kunden im Shop bezahlen können?',hilfe:'Mehrere antippen, dann „Weiter“. In Deutschland zahlen online die meisten mit PayPal.',mehr:true,o:[['paypal','PayPal',''],['karte','Karte, Apple Pay, Google Pay',''],['klarna','Später auch Klarna / Rechnung','kostet etwas mehr, bringt oft mehr Käufe']]},
+  {k:'weg',t:'Wie soll PayPal angebunden werden?',wennK:'arten',wennV:'paypal',o:[['stripe','Über Stripe – empfohlen','ein Konto für alles, eine Abrechnung. PayPal erscheint in der fertigen Kasse, sobald du es bei Stripe einschaltest – ich muss nichts umbauen.'],['direkt','Eigenes PayPal-Geschäftskonto direkt','eigene Abrechnung bei PayPal, ich baue dafür einen zweiten Kassen-Weg'],['hilfe','Erklär mir den Unterschied','dann schreibe ich es dir kurz auf']]},
+  {k:'stripe',t:'Hast du schon ein Stripe-Konto?',wennK:'weg',wennV:['stripe','hilfe'],o:[['nein','Nein','Anlegen musst du selbst (Ausweis + Bankkonto) – ich zeige dir jeden Klick'],['ja','Ja',''],['unsicher','Weiß ich nicht','']]},
+  {k:'paypal',t:'Hast du ein PayPal-Konto?',wennK:'arten',wennV:'paypal',o:[['privat','Ja, ein privates',''],['geschaeft','Ja, ein Geschäftskonto',''],['keins','Nein','']]},
+  {k:'name',t:'Auf wen laufen die Konten?',o:[['ich','Auf mich (Einzelunternehmen)',''],['gbr','Auf unsere GbR','dann braucht ihr beide eure Daten'],['offen','Noch offen – hängt an der Gründung','']]},
+  {k:'wann',t:'Wann willst du das machen?',hilfe:'Konto anlegen und Ausweis bestätigen geht nur durch dich. Den Rest (Schlüssel prüfen, Kasse testen, PayPal einschalten zeigen) mache ich.',o:[['jetzt','Jetzt gleich – führ mich durch','ich öffne dir die Seiten der Reihe nach'],['heute','Heute Abend',''],['spaeter','Nach der Gewerbeanmeldung','dann erinnere ich dich']],links:[['Stripe-Konto anlegen','https://dashboard.stripe.com/register'],['PayPal Geschäftskonto','https://www.paypal.com/de/business']]}]},
+ {id:'mails',titel:'Alle Mails an Claude',kurz:'Deine Postfächer laufen bei Claude zusammen – Claude sortiert, fasst zusammen und legt To-dos an. Senden tut Claude nie ohne dein OK.',bogen:[
+  {k:'faecher',t:'Welche Postfächer sollen zu Claude?',hilfe:'Claude liest das Postfach peer.friedrich06@gmail.com. Alles, was dorthin weitergeleitet wird, kann Claude lesen.',mehr:true,o:[['haupt','Haupt-Gmail (peer.otto.friedrich@gmail.com)',''],['uni','Uni-Mail',''],['arbeit','Arbeits-Mail der Uni','']]},
+  {k:'uniadr',t:'Wie lautet deine Uni-Adresse?',wennK:'faecher',wennV:'uni',inp:'deine Adresse bei der Uni'},
+  {k:'arbadr',t:'Und die Arbeits-Adresse?',wennK:'faecher',wennV:'arbeit',inp:'Adresse der Arbeits-Mail'},
+  {k:'was',t:'Was soll weitergeleitet werden?',o:[['alles','Alles','am einfachsten'],['ohnewerbung','Alles außer Werbung und Newslettern','über einen Filter'],['wichtig','Nur Shop, Etsy, Uni, Ämter','über einen Filter']]},
+  {k:'behalten',t:'Was passiert im Original-Postfach?',o:[['behalten','Kopie bleibt ungelesen drin – empfohlen','du verpasst nichts'],['gelesen','Kopie bleibt, als gelesen markiert',''],['archiv','Wird archiviert','Posteingang bleibt leer']]},
+  {k:'wer',t:'Wer richtet die Weiterleitung ein?',hilfe:'Bei Gmail: Einstellungen → Weiterleitung → Adresse hinzufügen. Google schickt dann einen Bestätigungs-Code an peer.friedrich06@gmail.com.',o:[['claude','Claude im Browser auf meinem Mac','ich tippe nur mein Passwort, falls Google danach fragt'],['ich','Ich selbst – mit Anleitung Schritt für Schritt','']]},
+  {k:'code',t:'Darf Claude den Bestätigungs-Code aus peer.friedrich06@gmail.com lesen und eintragen?',wennK:'wer',wennV:'claude',o:[['ja','Ja','es sind beides meine Postfächer'],['nein','Nein, das mache ich','']]},
+  {k:'uniweg',t:'Uni-Postfach: wie kommst du da rein?',wennK:'faecher',wennV:['uni','arbeit'],o:[['web','Über die Webmail der Uni (Browser)',''],['outlook','Über Outlook / Apple Mail',''],['weissnicht','Weiß ich nicht','dann suche ich die Anleitung deiner Uni']]}]},
+ {id:'shopmails',titel:'Mails aus dem Shop (Bestätigung, Gutscheine)',kurz:'Kunden bekommen nach dem Kauf eine Bestätigung und Gutschein-Codes per Mail.',bogen:[
+  {k:'domain',t:'Hast du eine eigene Domain (z. B. pof-studio.de)?',o:[['ja','Ja',''],['nein','Nein – soll ich dir eine raussuchen?','kostet ca. 1–2 € im Monat'],['spaeter','Erstmal nicht','dann schickt der Shop vorerst keine Mails']]},
+  {k:'absender',t:'Welcher Absender?',wennK:'domain',wennV:'ja',o:[['hallo','hallo@deine-domain',''],['shop','shop@deine-domain',''],['pof','pof@deine-domain','']],frei:true},
+  {k:'resend',t:'Mail-Dienst Resend: Konto anlegen machst du (2 Minuten), den Rest ich.',wennK:'domain',wennV:['ja','nein'],o:[['jetzt','Jetzt',''],['spaeter','Später','']],links:[['Resend-Konto anlegen','https://resend.com/signup']]}]},
+ {id:'mac',titel:'Mac-Helfer starten',kurz:'Einmal doppelklicken, dann laufen Bilder, Rhino und Widget automatisch.',bogen:[
+  {k:'stand',t:'Hast du „einrichten.command“ (Desktop → Claude) schon doppelgeklickt?',o:[['ja','Ja, erledigt',''],['fehler','Ja, aber es kam ein Fehler','schreib mir kurz, was da stand'],['nein','Noch nicht – erinnere mich','']],frei:true}]},
+ {id:'drucker',titel:'3D-Drucker verbinden',kurz:'Damit Aufträge direkt aus dem Maker Space an den Drucker gehen.',bogen:[
+  {k:'modell',t:'Welcher Drucker?',o:[['bambu','Bambu Lab',''],['prusa','Prusa',''],['creality','Creality',''],['anderer','Anderer','']],frei:true},
+  {k:'netz',t:'Wie ist er angeschlossen?',o:[['wlan','WLAN',''],['usb','USB am Mac',''],['sd','Nur SD-Karte','']]},
+  {k:'wann',t:'Wann soll ich das mit dir machen?',o:[['mac','Wenn ich das nächste Mal am Mac bin („Go“)',''],['spaeter','Später','']]}]},
+ {id:'appstore',titel:'App im App Store',kurz:'Für eine echte iPhone-App braucht es ein Apple-Entwicklerkonto (99 $ im Jahr).',bogen:[
+  {k:'ob',t:'Soll die App in den App Store?',o:[['ja','Ja','Konto legst du an, die App baue ich fertig'],['spaeter','Später – die Web-App reicht erstmal',''],['nein','Nein','']]}]}
+];
