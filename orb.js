@@ -16,7 +16,7 @@
     + 'transition:left .32s cubic-bezier(.2,.8,.2,1),top .32s cubic-bezier(.2,.8,.2,1),opacity .2s,transform .2s;will-change:left,top}'
     + '#pofOrb .in{position:absolute;inset:0;display:grid;place-items:center;filter:drop-shadow(0 0 1.2px rgba(255,255,255,.95)) drop-shadow(0 0 1.2px rgba(255,255,255,.95)) drop-shadow(0 5px 7px rgba(0,0,0,.28))}'
     + '#pofOrb .in svg{width:38px;height:38px}'
-    + '#pofOrb.drag{transition:none;transform:scale(1.15)}'
+    + '#pofOrb.drag{transition:none;transform:scale(1.15)}#pofOrb.drag.raus{transform:scale(1.6)}'
     + '#pofOrb.idle .in{animation:pofFee 7.5s ease-in-out infinite}'
     + '@keyframes pofFee{0%{transform:translate(0,0) rotate(0)}20%{transform:translate(1px,-3px) rotate(-7deg)}45%{transform:translate(-1px,-1px) rotate(5deg)}70%{transform:translate(1px,-4px) rotate(-3deg)}100%{transform:translate(0,0) rotate(0)}}'
     + '#pofOrb::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid #d2462f;opacity:0;pointer-events:none}'
@@ -117,9 +117,18 @@
     if (!drag.moved && Math.hypot(dx, dy) < 7) return;
     if (!drag.moved) { drag.moved = true; orb.classList.add('drag'); orb.classList.remove('idle'); closePanel(true); }
     orb.style.left = (drag.l + dx) + 'px'; orb.style.top = (drag.t + dy) + 'px';
+    try { orb.classList.toggle('raus', macDesk() && (e.clientX < 8 || e.clientY < 8 || e.clientX > innerWidth - 8 || e.clientY > innerHeight - 8)); } catch (x) {}
   });
+  /* Mac-App: Kugel über den Fensterrand hinaus ziehen = sie springt auf den Schreibtisch und liegt dort frei (eigenes Fenster der Mac-App) */
+  var macDesk = function () { return window.top === window && window.pofNative && typeof pofNative.orbRaus === 'function'; };
+  window.pofOrbZurueck = function () { try { localStorage.removeItem('pofOrbDraussen'); } catch (x) {} orb.style.display = ''; place(true); haptic('light'); };
+  window.__pofOrbKlick = function () { if (!offen) openPanel(); };
+  try { if (macDesk() && localStorage.getItem('pofOrbDraussen') === '1') orb.style.display = 'none'; } catch (x) {}
   function endDrag(e, cancel) {
-    if (!drag) return; var d = drag; drag = null; orb.classList.remove('drag'); orb.classList.add('idle');
+    if (!drag) return; var d = drag; drag = null; orb.classList.remove('drag'); orb.classList.remove('raus'); orb.classList.add('idle');
+    if (d.moved && macDesk() && e && (e.clientX < 0 || e.clientY < 0 || e.clientX > innerWidth || e.clientY > innerHeight)) {
+      try { localStorage.setItem('pofOrbDraussen', '1'); } catch (x) {} orb.style.display = 'none'; closePanel(true); pofNative.orbRaus(); haptic('medium'); return;
+    }
     if (d.moved) {
       var b = bounds(), cx = orb.offsetLeft + SIZE / 2, cy = orb.offsetTop;
       pos = { side: cx < b.W / 2 ? 'l' : 'r', y: Math.max(0, Math.min(1, (cy - b.minY) / Math.max(1, b.maxY - b.minY))) };
