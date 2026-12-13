@@ -12,23 +12,24 @@
   var seed = 11; function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
   function j(a) { return +((rnd() - .5) * 2 * a).toFixed(2); }
   // Ein Rahmen als 9-teiliges Bild (border-image): 60×60, Ecken 18 px, Kanten wiederholen sich nahtlos.
+  // v2: ein geschlossener Strich mit runden Ecken, leicht unruhig – keine Überstände/Kreuze mehr an den Ecken
   function rahmen(farbe, w, wild) {
-    var p = [];
-    p.push('M' + (3 + j(2)) + ',' + (6 + j(wild)) + ' C18,' + (5.4 + j(wild)) + ' 30,' + (6.8 + j(wild)) + ' 42,' + (6 + j(.2)) + ' S' + (57 + j(1)) + ',' + (6 + j(wild)) + ' ' + (58 + j(1.5)) + ',' + (5.5 + j(wild)));
-    p.push('M' + (54 + j(wild)) + ',' + (2.5 + j(1.5)) + ' C' + (54.6 + j(wild)) + ',18 ' + (53.3 + j(wild)) + ',30 ' + (54 + j(.2)) + ',42 S' + (54 + j(wild)) + ',' + (57 + j(1)) + ' ' + (54.6 + j(wild)) + ',' + (58 + j(1.5)));
-    p.push('M' + (57 + j(2)) + ',' + (54 + j(wild)) + ' C42,' + (54.7 + j(wild)) + ' 30,' + (53.2 + j(wild)) + ' 18,' + (54 + j(.2)) + ' S' + (3 + j(1)) + ',' + (54 + j(wild)) + ' ' + (2 + j(1.5)) + ',' + (54.5 + j(wild)));
-    p.push('M' + (6 + j(wild)) + ',' + (57.5 + j(1.5)) + ' C' + (5.3 + j(wild)) + ',42 ' + (6.8 + j(wild)) + ',30 ' + (6 + j(.2)) + ',18 S' + (6 + j(wild)) + ',' + (3 + j(1)) + ' ' + (5.5 + j(wild)) + ',' + (2 + j(1.5)));
-    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"><path d="' + p.join(' ') + '" fill="none" stroke="' + farbe + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var r = 9, q = function (x, y) { return (x + j(wild * .6)).toFixed(2) + ',' + (y + j(wild * .6)).toFixed(2); };
+    var dpath = 'M' + q(6 + r, 6) + ' C' + q(24, 6 + j(wild)) + ' ' + q(36, 6 + j(wild)) + ' ' + q(54 - r, 6) + ' Q' + q(54, 6) + ' ' + q(54, 6 + r) +
+      ' C' + q(54 + j(wild), 24) + ' ' + q(54 + j(wild), 36) + ' ' + q(54, 54 - r) + ' Q' + q(54, 54) + ' ' + q(54 - r, 54) +
+      ' C' + q(36, 54 + j(wild)) + ' ' + q(24, 54 + j(wild)) + ' ' + q(6 + r, 54) + ' Q' + q(6, 54) + ' ' + q(6, 54 - r) +
+      ' C' + q(6 + j(wild), 36) + ' ' + q(6 + j(wild), 24) + ' ' + q(6, 6 + r) + ' Q' + q(6, 6) + ' ' + q(6 + r + j(1), 6 + j(.6));
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"><path d="' + dpath + '" fill="none" stroke="' + farbe + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
   }
-  var SEL = 'button:not(#pofOrb),input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]),select,textarea,.card,.tool,.tile,.hsuche,.hgr,.bw,.laser,.node,.zuletzt,.tabs,.seg,.seg2,.chip,.bub,.mehr,.rsp,.zp,.su-b,.v,.bwr';
+  var SEL = 'input[type=text],input[type=search],input:not([type]),select,textarea,.card,.tool,.tile,.hsuche,.bw,.laser,.zuletzt,.su-b,.v,.bwr';
   var sel = SEL.split(','), N = 7, css = '';
   for (var k = 0; k < N; k++) {
     var wild = [.5, .9, .7, 1.2, .6, 1, .8][k], wd = [1.25, 1.1, 1.4, 1.2, 1.5, 1.15, 1.3][k];
     var dunkel = rahmen('#1b1b1b', wd, wild); seed += 101; var hell = rahmen('#e9e7e2', wd, wild); seed += 57;
     var nth = ':nth-child(' + N + 'n+' + (k + 1) + ')';
-    css += sel.map(function (s) { return 'html.hand ' + s + nth; }).join(',') + '{border-image:' + dunkel + ' 18 / 12px / 3px stretch!important}';
-    css += sel.map(function (s) { return 'html.hand[data-theme=dark] ' + s + nth; }).join(',') + '{border-image:' + hell + ' 18 / 12px / 3px stretch!important}';
+    css += sel.map(function (s) { return 'html.hand ' + s + nth; }).join(',') + '{border-image:' + dunkel + ' 18 / 10px / 0 stretch!important}';
+    css += sel.map(function (s) { return 'html.hand[data-theme=dark] ' + s + nth; }).join(',') + '{border-image:' + hell + ' 18 / 10px / 0 stretch!important}';
   }
   css += 'html.hand :is(.seg,.seg2,.tabs,.fl,.dk-p,.row.tabs,.act,.mw) > button{border-image:none!important}';
   var F = '"Avenir Next","Avenir","Nunito Sans","Helvetica Neue",Helvetica,Arial,sans-serif';

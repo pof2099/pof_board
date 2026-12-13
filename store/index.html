@@ -199,6 +199,21 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;margin:0
 #arO{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;padding:20px}
 #arO model-viewer{width:min(92vw,560px);height:min(62vh,560px);background:#222;border-radius:14px}
 #arO p{max-width:420px;text-align:center;font-size:14px;opacity:.85;margin:0}#arO button{border:1px solid #666;background:none;color:#fff;border-radius:99px;padding:9px 16px;font:inherit;cursor:pointer}#arO .go{background:#fff;color:#111;border-color:#fff;font-weight:600}
+.ob .obl{color:var(--mute);max-width:640px;margin:0 0 18px}
+.obwege{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.obw{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px;color:inherit;text-decoration:none}
+.obw textarea{font:inherit;border:1px solid var(--line);border-radius:10px;padding:9px;resize:vertical;background:var(--bg)}
+.obd{justify-content:center}.obh{color:var(--mute);font-size:13px}
+.obt{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:26px 0 10px;font-weight:600}
+.obfil{display:flex;flex-wrap:wrap;gap:8px}.obf{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 12px 7px 7px;cursor:pointer;font:inherit;color:inherit}
+.obf i{width:20px;height:20px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}.obf small{color:var(--mute)}.obf.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.obwahl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.obk{position:relative;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:18px;cursor:pointer;font:inherit;color:inherit}
+.obk b{font-size:18px;display:block}.obk em{font-style:normal;font-size:22px;font-weight:700;display:block;margin:4px 0 8px}.obk ul{margin:0;padding-left:18px;color:var(--mute);font-size:14px;line-height:1.6}
+.obk.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}.obk[data-k=fertig]{border-color:#c5452b}.obk[data-k=fertig].on{box-shadow:0 0 0 1px #c5452b}
+.obtag{position:absolute;top:-10px;right:14px;background:#c5452b;color:#fff;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:3px 9px}
+.obsum{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 8px;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.obsum button{background:var(--ink);color:var(--bg);border:0;border-radius:99px;padding:10px 18px;font:600 15px var(--ui);cursor:pointer}
 </style>
 <style id="pof-ds">
 /* pof Design-System: dieselbe Familie wie Website und App */
@@ -247,6 +262,7 @@ h1,h2,h3{font-family:var(--ui);font-weight:300;letter-spacing:-.03em}
   <a class="logo" href="#" id="home">pof</a>
   <nav class="nav">
     <button class="t" data-view="prints" aria-current="true">Prints</button>
+    <button class="t" data-view="objekte">Eigenes Objekt</button>
     <button class="t" data-view="about">Über</button>
     <span id="openCart" class="cartb" role="button" tabindex="0" aria-label="Warenkorb"><svg viewBox="0 0 24 24"><path d="M5.5 8h13l-1 12h-11z"/><path d="M9 8V6.8a3 3 0 0 1 6 0V8"/></svg><b id="cartN">0</b></span>
   </nav>
@@ -263,6 +279,27 @@ h1,h2,h3{font-family:var(--ui);font-weight:300;letter-spacing:-.03em}
     <div class="sechead"><h2>Diesen Monat</h2><span class="sub" id="printCount"></span></div>
     <div class="rou" id="prints"><div class="loading">Lade Prints …</div></div>
     <div class="rouc"><button id="rouL" aria-label="Vorheriges">‹</button><span id="rouDots"></span><button id="rouR" aria-label="Nächstes">›</button><button id="rouSpin">Drehen</button></div>
+  </section>
+</div>
+
+<div class="view" id="view-objekte">
+  <section class="sec ob">
+    <div class="sechead"><h2>Dein eigenes Objekt</h2><span class="sub">Vase, Lampe, Schale – nach deiner Idee gedruckt</span></div>
+    <p class="obl">Beschreib deine Idee in einem Satz, lade eine Skizze hoch oder gestalte sie selbst im Vasen-Designer. Wir machen daraus eine druckbare Form und schicken dir eine Vorschau, bevor gedruckt wird.</p>
+    <div class="obwege">
+      <label class="obw"><b>1 · Beschreiben</b><textarea id="obIdee" rows="3" placeholder="z. B. schmale, hohe Vase mit Rillen, 25 cm, für Trockenblumen"></textarea></label>
+      <label class="obw"><b>2 · Skizze (optional)</b><input type="file" id="obSkizze" accept="image/*"><span class="obh">Foto von Papier reicht.</span></label>
+      <a class="obw obd" href="../maker/vasen.html?shop=1"><b>Oder selbst gestalten →</b><span class="obh">Im Vasen-Designer Form, Muster und Größe einstellen.</span></a>
+    </div>
+    <h3 class="obt">Material</h3>
+    <div class="obfil" id="obFil"></div>
+    <h3 class="obt">Wie möchtest du es?</h3>
+    <div class="obwahl">
+      <button class="obk on" data-k="fertig"><span class="obtag">Empfohlen</span><b>Fertig gedruckt</b><em id="obPreisF">ab 29 €</em><ul><li>Von uns gedruckt, geprüft und verpackt</li><li>Datei für 5 Downloads <strong>gratis dazu</strong></li><li>Vorschau vor dem Druck, eine Änderung inklusive</li></ul></button>
+      <button class="obk" data-k="datei"><b>Nur die Datei</b><em>12 €</em><ul><li>STL für deinen eigenen 3D-Drucker</li><li>5 Downloads, Anpassungen kosten extra</li><li>Kein Druck, kein Versand</li></ul></button>
+    </div>
+    <div class="obsum"><span id="obSum"></span><button id="obGo">Anfrage senden</button></div>
+    <p class="obh" id="obHinweis">Vorschau: Bestellungen starten, sobald unser Gewerbe angemeldet ist. Nach Kundenwunsch gefertigte Stücke sind vom Widerruf ausgenommen – wir zeigen dir deshalb immer erst eine Vorschau.</p>
   </section>
 </div>
 
@@ -478,6 +515,27 @@ save();
 <script>(function(){try{var a=document.getElementById('home'),P=window.POF_LOGOS||[];if(!a||!P.length)return;function pick(){a.innerHTML=window.pofLogoSVG(P[Math.floor(Math.random()*P.length)])}pick()}catch(e){}})()</script>
 <script src="../autoupdate.js" defer></script>
 <script src="../intro.js"></script>
-<script>pofIntro(['.bar .logo','.logo'],'shop');</script>
+<script>pofIntro(['.bar .logo','.logo'],'shop');
+/* Eigenes Objekt: Material aus dem Filament-Lager in drei Preisstufen (wie bei Bambu: PLA Basic am günstigsten).
+   Fertig gedruckt ist bewusst das bessere Angebot – die Datei gibt es dazu. */
+(function(){const STUFE=[{n:'Basis',re:/basic|pla(?!.*(matt|silk|seide|glow|cf|marmor|holz))/i,f:1},{n:'Matt & Seide',re:/matt|silk|seide|petg/i,f:1.25},{n:'Spezial',re:/glow|cf|marmor|holz|metall|galaxy|sparkle/i,f:1.6}];
+ let L=[];try{L=(JSON.parse(localStorage.getItem('pofAuftraege')||'{}').lager||[])}catch(e){}
+ if(!L.length)L=[{f:'PLA Basic Weiß',c:'#f2f0ea'},{f:'PLA Basic Schwarz',c:'#1b1b1b'},{f:'PLA Matt Terracotta',c:'#b5562f'},{f:'PLA Matt Salbei',c:'#9aa88f'},{f:'PLA Silk Gold',c:'#c9a24a'},{f:'PLA Marmor',c:'#d9d6cf'}];
+ const stufe=r=>STUFE.slice().reverse().find(s=>s.re.test(r.f+' '+(r.m||'')))||STUFE[0];
+ let sel=0,art='fertig';const $=i=>document.getElementById(i);if(!$('obFil'))return;
+ const FIL=L.map(r=>({...r,st:stufe(r)})).concat([{f:'Wunschfarbe (wir bestellen sie)',c:'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)',st:{n:'Wunsch',f:2}}]);
+ function preis(){const st=FIL[sel].st;return Math.round(29*st.f+(st.n==='Wunsch'?8:0))}
+ function zeig(){ $('obFil').innerHTML=FIL.map((r,i)=>'<button class="obf'+(i===sel?' on':'')+'" data-i="'+i+'"><i style="background:'+r.c+'"></i>'+r.f.replace(/[<>&]/g,'')+' <small>'+r.st.n+'</small></button>').join('');
+  $('obPreisF').textContent='ab '+preis()+' €';
+  document.querySelectorAll('.obk').forEach(b=>b.classList.toggle('on',b.dataset.k===art));
+  $('obSum').textContent=art==='fertig'?'Fertig gedruckt in '+FIL[sel].f+' · ab '+preis()+' € + Versand · Datei gratis':'Nur Datei · 12 € · 5 Downloads'}
+ $('obFil').onclick=e=>{const b=e.target.closest('[data-i]');if(b){sel=+b.dataset.i;zeig()}};
+ document.querySelector('.obwahl').onclick=e=>{const b=e.target.closest('.obk');if(b){art=b.dataset.k;zeig()}};
+ $('obGo').onclick=()=>{const idee=$('obIdee').value.trim();if(!idee&&!$('obSkizze').files.length){$('obIdee').focus();toastMsg('Beschreib kurz deine Idee oder lade eine Skizze hoch.');return}
+  try{const A=JSON.parse(localStorage.getItem('pofShopAnfragen')||'[]');A.push({at:Date.now(),idee,art,fil:FIL[sel].f,preis:art==='fertig'?preis():12});localStorage.setItem('pofShopAnfragen',JSON.stringify(A))}catch(e){}
+  toastMsg('Danke! Der Shop ist noch in der Vorschau – deine Anfrage ist gemerkt, wir melden uns, sobald Bestellungen offen sind.')};
+ function toastMsg(t){const el=$('toast');if(el){el.textContent=t;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),3800)}else alert(t)}
+ zeig()})();
+</script>
 </body>
 </html>

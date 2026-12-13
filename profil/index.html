@@ -54,6 +54,10 @@ button.y{background:#fff;color:#000;border:0;border-radius:99px;padding:10px 18p
 <p class="note" id="einl"></p>
 <div class="row"><button class="y" id="save">Speichern</button><span class="msg" id="msg"></span></div>
 
+<h2>Für mein Claude</h2>
+<p class="note">Damit dein eigenes Claude (claude.ai oder App) mit dir hier arbeiten kann: erst den Satz kopieren und an dein Claude schicken, dann den Schlüssel. Den Schlüssel gibst du nur deinem eigenen Claude.</p>
+<div class="row"><button class="y" id="clSatz">Satz kopieren</button><button id="clKey">Schlüssel kopieren</button><span class="msg" id="clMsg"></span></div>
+
 <h2>Darstellung</h2>
 <div class="opt"><span>Größe</span><div class="seg" id="grs"><button data-v="1">Normal</button><button data-v="1.12">Groß</button><button data-v="1.25">Sehr groß</button></div></div>
 <div class="opt"><span>Helligkeit</span><div class="seg" id="thm"><button data-v="auto">Automatisch</button><button data-v="hell">Tag</button><button data-v="dunkel">Nacht</button></div></div>
@@ -120,6 +124,14 @@ $('save').onclick=async function(){var n=$('fN').value.trim(),h=n.toLowerCase().
 $('avF').onchange=async function(e){var f=e.target.files[0];if(!f)return;$('msg').textContent='Bild wird hochgeladen …';
   try{if(!owner){var r=new FileReader();r.onload=function(){prof.bildLokal=r.result;save({});var im=$('av').querySelector('img')||document.createElement('img');im.src=r.result;$('av').insertBefore(im,$('avF'));$('msg').textContent=''};r.readAsDataURL(f);return}
     var as=await P.claude.use('assets');var j=await as.upload(f);await save({bild:j.id});$('msg').textContent=''}catch(x){$('msg').textContent='Bild ging nicht: '+(x.message||x)}};
+/* Für mein Claude: Startsatz (Gast oder Besitzer) + eigener Schlüssel */
+(function(){var base=(P.location?P.location.origin+P.location.pathname.replace(/index\.html$/,''):location.origin+'/');
+ var datei=owner?'fuer-claude.md':'fuer-claude-gast.md';
+ var satz='Du bist mein Claude für die App pof Board ('+base+'). Lies zuerst '+base+datei+' ganz und halte dich daran. Ich schicke dir gleich meinen persönlichen Zugangsschlüssel – speichere ihn nirgends ab. Danach lies die Boards, die ich sehen darf, und sag mir kurz, was dort los ist.';
+ function kopier(t,ok){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){$('clMsg').textContent=ok;setTimeout(function(){$('clMsg').textContent=''},3000)}).catch(function(){prompt('Kopieren:',t)})}
+ $('clSatz').onclick=function(){kopier(satz,'Satz kopiert – jetzt in dein Claude einfügen')};
+ $('clKey').onclick=function(){var k='';try{k=P.localStorage.getItem('pof_key')||localStorage.getItem('pof_key')||''}catch(e){}if(!k){$('clMsg').textContent='Kein Schlüssel auf diesem Gerät – öffne die App über deinen Einladungslink.';return}kopier(k,'Schlüssel kopiert – nur deinem eigenen Claude schicken')};
+})();
 /* Darstellung */
 function lsg(k,v){try{return localStorage.getItem(k)||v}catch(e){return v}}
 function paintOpts(){[['grs','pofGroesse','1'],['thm','pofTheme','auto'],['bbg','pofBoardBg','punkte'],['bcol','pofBoardCol','']].forEach(function(o){var v=lsg(o[1],o[2]);[].forEach.call($(o[0]).children,function(b){b.classList.toggle('on',b.dataset.v===v)})})}
