@@ -31,6 +31,18 @@ code{background:#1a1a1a;padding:2px 6px;border-radius:6px;font-size:13px}.n{font
 .flash{animation:fl 1.2s}@keyframes fl{0%,40%{box-shadow:0 0 0 2px #ededed}100%{box-shadow:0 0 0 0 transparent}}
 .hist ol{list-style:none;margin:0;padding:0;max-height:220px;overflow:auto}.hist li{display:flex;gap:10px;align-items:baseline;padding:8px 6px;border-radius:9px;cursor:pointer;font-size:14px}.hist li small{color:var(--mute);font-size:12px;flex:none;width:44px}
 .hist li:hover{background:#151515}.hist li.cur{background:#1c1c1c}.hist li.cur::after{content:"jetzt";margin-left:auto;color:var(--mute);font-size:11px}.hist li.fut{opacity:.45}
+
+/* Vollbild-Steuerung (v2.1): unten im Vollbild Abspielen/Pause, Tempo, Position und Bildschirm-Aufnahme */
+.rbp{display:none}
+body.vb .rbp{display:flex;position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:35;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(14,14,14,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:8px 10px;color:#fff;font:500 13px -apple-system,system-ui,sans-serif;max-width:760px;margin:0 auto}
+body.vb.vbs .rbp{display:none}
+.rbp button{border:0;background:rgba(255,255,255,.1);color:#fff;border-radius:12px;height:38px;min-width:38px;display:grid;place-items:center;cursor:pointer;font:inherit;padding:0 10px}
+.rbp button svg{width:18px;height:18px;fill:currentColor}
+.rbp input[type=range]{flex:1 1 160px;min-width:120px;accent-color:#fff}
+.rbsp{display:flex;gap:4px}.rbsp button{height:30px;min-width:0;padding:0 9px;border-radius:99px;font-size:12.5px}.rbsp button.on{background:#fff;color:#111}
+.rbp .rec{display:flex;gap:7px;align-items:center}.rbp .rec i{width:11px;height:11px;border-radius:50%;background:#e5483a;flex:none}.rbp .rec.an{background:#e5483a}.rbp .rec.an i{background:#fff;border-radius:2px;animation:rbBl 1s infinite}
+@keyframes rbBl{50%{opacity:.3}}
+@media(max-width:520px){.rbp input[type=range]{order:5;flex:1 1 100%}}
 </style><script>/* Geteilte Roboter-Einstellung übernehmen (#s=...) – vor allem anderen */
 (function(){var m=location.hash.match(/[#&]s=([A-Za-z0-9_-]+)/);if(!m)return;try{var t=m[1].replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';var d=JSON.parse(decodeURIComponent(escape(atob(t))));
  if(d.robot)localStorage.setItem('pofRobot',JSON.stringify(d.robot));if(d.z)localStorage.setItem('pofRobotVerlauf',JSON.stringify({l:[{t:'Geteilt',z:d.z,ts:Date.now()}],i:0}));window.__pofGeteilt=1}catch(e){}try{history.replaceState(null,'',location.pathname)}catch(e){}})();</script>
@@ -39,6 +51,7 @@ code{background:#1a1a1a;padding:2px 6px;border-radius:6px;font-size:13px}.n{font
 
 <div class="sec">Was der Roboter macht</div>
 <div class="card" id="viewC" style="padding:0;overflow:hidden"><div id="view" style="touch-action:none"></div>
+<div class="rbp" id="rbp" aria-label="Abspielen im Vollbild"><button id="rbPlay" aria-label="Abspielen"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button><button id="rbAnf" aria-label="Von vorn"><svg viewBox="0 0 24 24"><path d="M6 5v14M18 5L9 12l9 7z"/></svg></button><input type="range" id="rbProg" min="0" max="100" step="0.1" value="0" aria-label="Position"><div class="rbsp" id="rbSp"></div><button id="rbRec" class="rec" aria-label="Aufnahme"><i></i><span>Aufnahme</span></button></div>
 <div class="umg" id="umg"></div><div class="umg umgd" id="umgD"></div>
 <div style="padding:12px 16px"><div class="st"><span class="dot ok" style="background:#d2462f;box-shadow:none"></span><div><b id="mode">Bereit</b> <span id="estR" style="color:var(--mute);font-size:13px;font-weight:400"></span><small id="liveI">Lade eine STL-Datei. Läuft die Bridge und ist der Roboter verbunden, siehst du hier live, wo die Düse gerade ist (grüne Spur).</small></div></div>
 <input type="range" id="prog" min="0" max="100" step="0.1" value="0" style="margin-top:12px">
@@ -157,5 +170,32 @@ $('re').onclick=()=>{miss=0;check()};paint();chk();check();setInterval(()=>{if(d
 $('stS').title='Prüft wieder, wenn du auf Neu prüfen tippst';
 </script><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script><script type="module" src="slicer.js"></script><script src="../versions.js"></script><script>document.querySelectorAll("[data-ver]").forEach(function(e){e.textContent=window.pofVer?pofVer(e.dataset.ver):""});</script>
 <style>h1 .ver{font-size:11px;font-weight:400;color:#67635c;border:1px solid #2a2a2e;border-radius:20px;padding:1px 8px;margin-left:8px;vertical-align:middle;letter-spacing:.02em}</style>
+<script>
+/* Vollbild-Steuerung Roboter: spiegelt die normalen Regler (playB, speed, prog) und nimmt das Bild live auf */
+(function(){const $=i=>document.getElementById(i),SP=[1,4,8,20,50];
+  const sp=$('rbSp');sp.innerHTML=SP.map(v=>'<button data-v="'+v+'">'+v+'×</button>').join('');
+  const setSp=v=>{const r=$('speed');r.value=v;r.dispatchEvent(new Event('input'));[...sp.children].forEach(b=>b.classList.toggle('on',+b.dataset.v===+v))};
+  sp.onclick=e=>{const b=e.target.closest('[data-v]');if(b)setSp(b.dataset.v)};
+  const ICO={play:'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',pause:'<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>'};
+  $('rbPlay').onclick=()=>{const b=$('playB');if(!b.disabled)b.click()};
+  $('rbAnf').onclick=()=>{const p=$('prog');p.value=0;p.dispatchEvent(new Event('input'))};
+  $('rbProg').oninput=e=>{const p=$('prog');p.value=e.target.value;p.dispatchEvent(new Event('input'))};
+  let lastPl=null;setInterval(()=>{if(!document.body.classList.contains('vb'))return;const pl=$('playB').textContent.trim()==='Pause';if(pl!==lastPl){$('rbPlay').innerHTML=pl?ICO.pause:ICO.play;lastPl=pl}
+    if(document.activeElement!==$('rbProg'))$('rbProg').value=$('prog').value;const v=+$('speed').value;[...sp.children].forEach(b=>b.classList.toggle('on',+b.dataset.v===v));$('rbPlay').disabled=$('playB').disabled},150);
+  /* Aufnahme: nimmt genau das auf, was du im Vollbild siehst (Drehen, Zoomen, Abspielen). Nochmal tippen = Stopp → teilen/speichern */
+  let rec=null,teile=[],t0=0,tick=0;const rb=$('rbRec');
+  rb.onclick=async()=>{if(rec){rec.stop();return}
+    const cv=document.querySelector('#view canvas');if(!cv||!cv.captureStream||!window.MediaRecorder){rb.querySelector('span').textContent='Geht hier nicht';setTimeout(()=>rb.querySelector('span').textContent='Aufnahme',2500);return}
+    const typ=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}})||'';
+    teile=[];try{rec=new MediaRecorder(cv.captureStream(30),typ?{mimeType:typ,videoBitsPerSecond:8e6}:undefined)}catch(e){rec=null;return}
+    rec.ondataavailable=e=>e.data&&e.data.size&&teile.push(e.data);
+    rec.onstop=async()=>{clearInterval(tick);rb.classList.remove('an');rb.querySelector('span').textContent='Aufnahme';const m=rec.mimeType||typ||'video/webm';rec=null;
+      const ext=m.includes('mp4')?'mp4':'webm',blob=new Blob(teile,{type:m});if(!blob.size)return;const name='pof_Roboter_'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.'+ext,f=new File([blob],name,{type:m});
+      let ok=false;if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Roboterdruck'});ok=true}catch(e){}}
+      if(!ok){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000)}};
+    rec.start(500);t0=Date.now();rb.classList.add('an');tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);rb.querySelector('span').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500);
+    if($('playB').textContent.trim()!=='Pause'&&!$('playB').disabled)$('playB').click()};
+})();
+</script>
 <script src="../vollbild.js" data-stage="#viewC" data-panel=".w" data-pos="oben"></script>
 </body></html>

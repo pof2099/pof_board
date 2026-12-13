@@ -30,10 +30,14 @@ html[data-theme=hell] .it.pic .im{background-color:#e6e3dd}
 .row .q{font-size:11.5px;color:var(--mute);margin-top:4px}.sw2{flex:none;width:40px;height:24px;border-radius:99px;background:#444;position:relative;cursor:pointer;border:0;margin-top:1px}.sw2:after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}.sw2.on{background:var(--ok)}.sw2.on:after{left:19px}
 .add{display:flex;gap:8px;margin:14px 0 4px}.add input{flex:1;background:var(--card);border:1px solid var(--line2);border-radius:12px;color:var(--ink);padding:11px 13px;font:inherit}
 .add button{background:none;color:var(--ink);border:1px solid var(--line2);min-width:46px;font-size:20px;border-radius:12px;padding:0 16px;font:inherit;font-weight:600;cursor:pointer}.go{color:var(--mute);font-size:13.5px;line-height:1.5;border:1px dashed var(--line2);border-radius:14px;padding:12px 14px;margin:6px 0 16px}.go b{color:var(--ink)}
+.vw{display:inline-flex;gap:2px;background:var(--card);border:1px solid var(--line2);border-radius:99px;padding:3px;margin:4px 0 2px}.vw button{border:0;background:none;color:var(--mute);border-radius:99px;padding:6px 14px;font:inherit;font-size:13.5px;cursor:pointer}.vw button.on{background:var(--ink);color:var(--bg,#000)}
+.wk{display:grid;gap:8px;margin-top:10px}.wd{border:1px solid var(--line2);border-radius:14px;padding:10px 12px}.wd h3{margin:0 0 6px;font-size:13px;font-weight:600;display:flex;justify-content:space-between}.wd h3 small{color:var(--mute);font-weight:400}.wd.heute{border-color:var(--ink)}.wd .e{font-size:13px;color:var(--mute)}.wd .it{font-size:14.5px;padding:4px 0}.wd .it.done{text-decoration:line-through;opacity:.5}
+.tg{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}.tg button{border:1px solid var(--line2);background:none;color:var(--mute);border-radius:99px;padding:3px 8px;font:inherit;font-size:12px;cursor:pointer}
 </style></head><body><div class="w">
 <h1>To-do <small class="ver" data-ver="todo" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
 <p class="s">Was noch ansteht. Claude trägt auch Dinge ein, die du nebenbei erwähnst.</p>
 <div class="go">Am Mac: schreib Claude einfach <b>„Go“</b>. Dann arbeitet Claude die Mac-Liste mit dir ab, von oben nach unten.</div>
+<div class="vw" id="vw"><button data-v="liste" class="on">Liste</button><button data-v="woche">Woche</button></div>
 <div class="add"><input id="neu" placeholder="Neue Sache …" aria-label="Neue Sache"><button id="neuB">+</button></div>
 <div id="list"></div>
 <div class="grp" style="margin-top:34px">Was Claude bei jedem Besuch macht</div>
@@ -49,7 +53,20 @@ var $=function(i){return document.getElementById(i)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var G=[['mac','Am Mac (sag „Go“)'],['du','Für dich'],['frage','Kurze Fragen von Claude'],['claude','Claude macht das']];
 var F={items:[]},db=null,showDone=false;
+var ansicht='liste';try{ansicht=localStorage.getItem('pofTodoAnsicht')||'liste'}catch(e){}
+var TG=['So','Mo','Di','Mi','Do','Fr','Sa'];
+function tagEnde(off){var d=new Date();d.setHours(23,59,0,0);d.setDate(d.getDate()+off);return d.getTime()}
+/* Wochenplan (Vorschlag v92): 7 Tage ab heute; was ein Datum hat, steht am Tag. Ohne Datum unten – Tag antippen ordnet es zu. */
+function drawW(){var L=(F.items||[]).filter(function(i){return !i.done||showDone}),h='<div class="wk">';
+  for(var k=0;k<7;k++){var a=tagEnde(k-1),b=tagEnde(k),d=new Date(b),T=L.filter(function(i){return i.bis&&(k===0?i.bis<=b:i.bis>a&&i.bis<=b)});
+    h+='<div class="wd'+(k===0?' heute':'')+'"><h3>'+(k===0?'Heute':k===1?'Morgen':TG[d.getDay()])+' <small>'+d.getDate()+'.'+(d.getMonth()+1)+'.</small></h3>'+(T.length?T.map(function(i){return'<div class="it'+(i.done?' done':'')+'">'+esc(i.t)+'</div>'}).join(''):'<div class="e">frei</div>')+'</div>'}
+  var O=L.filter(function(i){return !i.bis&&!i.done});
+  h+='</div>'+(O.length?'<div class="grp">Ohne Tag · '+O.length+'</div>'+O.map(function(i){return'<div class="row"><div class="tx"><b>'+esc(i.t)+'</b><div class="tg">'+[0,1,2,3,4,5,6].map(function(k){var d=new Date(tagEnde(k));return'<button data-tag="'+k+'" data-i="'+esc(i.id)+'">'+(k===0?'heute':k===1?'morgen':TG[d.getDay()])+'</button>'}).join('')+'</div></div></div>'}).join(''):'');
+  $('list').innerHTML=h}
+$('vw').onclick=function(e){var b=e.target.closest('[data-v]');if(!b)return;ansicht=b.dataset.v;try{localStorage.setItem('pofTodoAnsicht',ansicht)}catch(x){}draw()};
+$('list').addEventListener('click',function(e){var b=e.target.closest('[data-tag]');if(!b)return;(F.items||[]).forEach(function(i){if(i.id===b.dataset.i)i.bis=tagEnde(+b.dataset.tag)});draw();save()});
 function draw(){
+  [].forEach.call($('vw').children,function(b){b.classList.toggle('on',b.dataset.v===ansicht)});if(ansicht==='woche'){drawW();return}
   var h='';
   G.forEach(function(g){var L=(F.items||[]).filter(function(i){return(i.g||'du')===g[0]&&(!i.done||showDone)}).sort(function(a,b){return(a.done?1:0)-(b.done?1:0)||((a.bis||9e15)-(b.bis||9e15))||(a.prio||3)-(b.prio||3)});
     if(!L.length)return;h+='<div class="grp">'+g[1]+' · '+L.filter(function(i){return!i.done}).length+'</div>';

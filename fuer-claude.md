@@ -159,3 +159,9 @@ Geteilte Werkzeuge haben für Gäste „An pof senden“ → landet in docs 'mak
 - **Maker Space**: `maker/regal` {list:[{id,wz,name,bild(asset),daten,ts}]} = gespeicherte Entwürfe; `maker/letzte` {wz:{bild,ts,daten}} = zuletzt gebaut. Neue Werkzeuge in `regal.js`/`teilen.js` KEYS und RPC `maker_senden` eintragen.
 - **Vollbild**: 3D-Seiten binden `../vollbild.js` mit data-stage/data-panel ein; im Vollbild ist das pof-Logo der Einstellungen-Knopf (lang drücken = sprechen).
 - **Darstellung**: `mountDarstellung` aus maker/kontext.js (Farbe, Arctic, Technisch, S/W) für jede neue 3D-Ansicht nutzen.
+
+## Neu (13-12)
+- **Ohne Bild gearbeitet**: Konntest du Bilder zu einem Eintrag nicht ansehen (z. B. Mac nicht verbunden), setz an deiner Antwort-Notiz `ohneBild:true`. Die App zeigt dann ein gelbes Zeichen.
+- **Newsletter**: mindestens 20 Artikel je Lauf, Fächer Architektur, Fotografie, Welt, Design & Technik (+ Wettbewerbe). Keine Meldung aus dem letzten Lauf wiederholen, außer es gibt Neues. In `quellen` je Quelle `st: 'gelesen'|'nicht erreichbar'`.
+- **Zurück-System (App 1.26)**: Jede Ebene im Fenster hat einen echten Verlaufseintrag. Rahmen-Adressen nur mit `location.replace` setzen, nie `iframe.src=` nach dem ersten Laden (sonst springt Zurück in den Rahmen).
+- **Fehlersuche Handy**: Gesten (Wischen, Zurück) mit `/tmp/backtest.py`-Art Tests in Playwright (CDP-Touch) prüfen, nicht nur Klicks. Selbsttest allein findet Gesten-Fehler nicht.

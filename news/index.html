@@ -26,7 +26,7 @@ html[data-theme=hell] .it.pic .im{background-color:#e6e3dd}
 .wb .prep{display:inline-block;margin:9px 0 0 12px;border:1px solid var(--line2);background:var(--ink);color:#000;border-radius:99px;padding:5px 12px;font:600 12.5px inherit;cursor:pointer}html[data-theme=light] .wb .prep{color:#fff}
 </style></head><body><div class="w">
 <h1>Newsletter <small class="ver" data-ver="news" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
-<p class="s">Das Wichtigste für dich zuerst. Architektur und Fotografie stehen oben, dazu Wettbewerbe und was die Welt sonst bewegt.</p>
+<p class="s">Das Wichtigste für dich zuerst: Architektur, Fotografie, Welt, Design &amp; Technik und Wettbewerbe.</p>
 <div class="stand" id="stand"></div>
 <div class="tabs" id="tabs"></div>
 <div class="fl" id="fl"></div>
@@ -40,7 +40,7 @@ document.querySelectorAll('[data-ver]').forEach(function(e){var t=window.pofVer&
 var $=function(i){return document.getElementById(i)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var TABS=[['heute','Heute'],['stunde','Letzte Stunde'],['woche','Diese Woche'],['wettbewerbe','Wettbewerbe'],['gewinner','Gewinner'],['quellen','Quellen']];
-var FACH=['Alle','Architektur','Fotografie','Wettbewerb','Allgemein'];
+var FACH=['Alle','Architektur','Fotografie','Welt','Design & Technik','Wettbewerb','Allgemein'];
 var tab='heute',fach='Alle',F={ts:0,items:[],quellen:[],hinweis:''},W={list:[]};
 function ago(t){if(!t)return'';var m=Math.round((Date.now()-t)/6e4);return m<2?'gerade':m<60?'vor '+m+' Min.':m<1440?'vor '+Math.round(m/60)+' Std.':'vor '+Math.round(m/1440)+' T.'}
 function draw(){
@@ -65,6 +65,9 @@ function draw(){
   flush();
   $('list').innerHTML=h||'<div class="empty">Dazu gibt es in dieser Ausgabe nichts.</div>';
   $('hint').textContent=F.hinweis||'';
+  /* Quellen-Status (v97): je Quelle gelesen / nicht erreichbar */
+  var qs=(F.quellen||[]).filter(function(q){return q.st});var qe=$('qst');if(!qe){qe=document.createElement('div');qe.id='qst';qe.className='hint';qe.style.marginTop='6px';$('hint').after(qe)}
+  qe.innerHTML=qs.length?'Quellen: '+qs.map(function(q){return esc(q.n)+' '+(q.st==='gelesen'?'✓':'✕')}).join(' · ')+' · Stand '+(F.ts?new Date(F.ts).toLocaleString('de-DE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''):'';
 }
 document.addEventListener('click',async function(e){var b=e.target.closest('.prep');if(!b)return;e.preventDefault();e.stopPropagation();
   var w=(W.list||[]).find(function(x){return x.name===b.dataset.w});if(!w)return;var P=window.parent;

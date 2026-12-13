@@ -42,8 +42,8 @@ html[data-theme=dunkel] .kx-bar{background:rgba(20,20,20,.78);border-color:#333}
   function frame(){const s=o.size?o.size():{w:100,d:100,h:100};const big=Math.max(s.w,s.d,s.h);
     if(cur==='cube'){if(camSaved){o.cam.position.copy(camSaved.p);o.ctl.target.copy(camSaved.t);camSaved=null}o.ctl.update();return}
     if(!camSaved)camSaved={p:o.cam.position.clone(),t:o.ctl.target.clone()};
-    const dir=camSaved.p.clone().sub(camSaved.t).normalize();const dist=(S[cur].dist||4)*Math.max(big,o.minView||(o.mode==='wand'?500:260))*(o.mode==='wand'?1:1.5);
-    const t=o.mode==='wand'?new THREE.Vector3(0,-(S[cur].ty||0)*s.h,0):new THREE.Vector3(0,0,s.h*0.45);
+    const dir=cur==='abend'?new THREE.Vector3(.38,-1,.02).normalize():camSaved.p.clone().sub(camSaved.t).normalize();const dist=(S[cur].dist||4)*Math.max(big,o.minView||(o.mode==='wand'?500:260))*(o.mode==='wand'?1:1.5);
+    const t=o.mode==='wand'?new THREE.Vector3(0,-(S[cur].ty||0)*s.h,0):new THREE.Vector3(0,0,cur==='abend'?s.h*0.1-120:s.h*0.45);
     o.ctl.target.copy(t);o.cam.position.copy(t.clone().add(dir.multiplyScalar(dist)));if(o.cam.far<dist*6){o.cam.far=dist*6;o.cam.updateProjectionMatrix()}o.ctl.update()}
   bar.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;cur=b.dataset.k;try{localStorage.setItem(key,cur)}catch(x){}build();frame()};
   build();if(cur!=='cube')setTimeout(frame,50);
@@ -95,6 +95,16 @@ const STAND={
     T.box(620,30,780,180,240,620,0xf5f3ef,.7);T.box(540,6,700,180,224,620,0x3e5468,.85);
     T.cyl(70,70,360,-560,60,180,0xd9cdbb,.6);T.cyl(10,10,120,-560,60,420,0x333333,.4,.5);T.cyl(150,40,170,-560,60,540,0xf3e9d6,.9,0,40);
     books(T,Math.max(s.w/2+120,180),60,0,5,1,220);T.box(260,190,32,Math.max(s.w/2+250,320),60,16,0x2f4a6d,.8);T.box(240,175,26,Math.max(s.w/2+250,320),60,45,0xd8c9a8,.8)}},
+  abend:{n:'Abend (Lampe)',t:'Hängt über dem Esstisch, abends, Licht an',bg:0x15120f,dist:5.2,f(T,s){const fl=-1350,tz=-620,ce=s.h+820;
+    const fM=T.mat(0x3a2a1f,.8),wM=T.mat(0x2a2622,1),tM=T.mat(0x6e4a33,.55);
+    const fp=new T.THREE.Mesh(new T.THREE.PlaneGeometry(6000,6000),fM);fp.position.set(0,0,fl);fp.receiveShadow=true;T.grp.add(fp);
+    const wl=new T.THREE.Mesh(new T.THREE.PlaneGeometry(6000,3600),wM);wl.rotation.x=Math.PI/2;wl.position.set(0,900,fl+1800);wl.receiveShadow=true;T.grp.add(wl);
+    const cl=new T.THREE.Mesh(new T.THREE.PlaneGeometry(6000,6000),T.mat(0x1d1a17,1));cl.rotation.x=Math.PI;cl.position.set(0,0,ce);T.grp.add(cl);
+    T.box(1800,900,34,0,0,tz-17,tM);[[-820,-380],[820,-380],[-820,380],[820,380]].forEach(([x,y])=>T.box(60,60,tz-fl-34,x,y,fl+(tz-fl-34)/2,WALNUT,.6));
+    T.cyl(40,40,6,0,0,ce-3,0x202020,.4,.6);
+    /* Teller, Gläser, Kerze für Maßstab */
+    [[-420,-120],[420,140]].forEach(([x,y])=>T.cyl(130,110,14,x,y,tz+7,0xf2efe8,.4));T.cyl(38,30,120,140,-260,tz+60,0xdfe6e8,.1);plant(T,-80,300,tz,0.7);
+    /* Bild an der Wand */T.box(560,20,400,-760,890,tz+700,0x1b1b1b,.6);T.box(500,22,340,-760,888,tz+700,0x4a4034,.9)}},
   couch:{n:'Couchtisch',t:'Auf dem runden Couchtisch',bg:0xe6e1d8,dist:3.8,f(T,s){
     T.box(8000,8000,10,0,0,-410,0xa89f92,.95);T.box(2400,1600,8,0,0,-404,0xd9d2c4,1);
     T.cyl(450,450,30,0,0,-15,0xf0ece4,.5,0,72);T.cyl(60,90,380,0,0,-215,0xf0ece4,.5);
