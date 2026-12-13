@@ -29,6 +29,7 @@ button.y{background:#fff;color:#000;border:0;border-radius:99px;padding:10px 18p
 .seg{display:flex;gap:4px;background:#0c0c0c;border:1px solid var(--line);border-radius:999px;padding:3px}.seg button{border:0;background:none;color:var(--mute);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}.seg button.on{background:#fff;color:#000}
 .sws{display:flex;gap:6px}.sws button{width:28px;height:28px;border-radius:50%;border:2px solid #333;cursor:pointer;font:600 11px/1 inherit;color:#aaa;background:#111}.sws button.on{border-color:#fff}
 .note{color:var(--faint);font-size:12.5px;margin-top:var(--s1)}
+.mehrz{margin-top:10px}.mehrz summary{cursor:pointer;font-size:14px;color:var(--mute,#888);padding:6px 0}
 </style><script src="../theme.js"></script>
 </head><body><div class="w">
 <h1>Profil <span data-ver="prof"></span></h1>
@@ -44,11 +45,13 @@ button.y{background:#fff;color:#000;border:0;border-radius:99px;padding:10px 18p
   <div class="st"><b id="sD">–</b><span>Downloads</span></div>
   <div class="st"><b id="sB">–</b><span>Buch-Notizen</span></div>
 </div>
+<details class="mehrz"><summary>Mehr Zahlen</summary><div class="stats" id="mehrZ" style="margin-top:10px"></div></details>
 <p class="note" id="since"></p>
 
 <h2>Über dich</h2>
 <label for="fN">Benutzername</label><input type="text" id="fN" maxlength="30" placeholder="z. B. pof">
 <label for="fB">Kurz über dich</label><textarea id="fB" maxlength="300" placeholder="Architektur, Fotografie, …"></textarea>
+<p class="note" id="einl"></p>
 <div class="row"><button class="y" id="save">Speichern</button><span class="msg" id="msg"></span></div>
 
 <h2>Darstellung</h2>
@@ -83,6 +86,7 @@ function show(){
   $('sZ').textContent=fmtMin(Math.max(l.min||0,(prof.stats||{}).min||0));
   $('sD').textContent=Math.max(l.dl||0,(prof.stats||{}).dl||0);
   var since=Math.min(l.since||Date.now(),(prof.stats||{}).since||Date.now());
+  if(!owner&&who.name)$('einl').textContent='pof sieht dich weiter unter dem Namen aus der Einladung („'+who.name+'“), auch wenn du hier einen anderen Benutzernamen wählst.';
   $('since').textContent='Gezählt seit '+new Date(since).toLocaleDateString('de-DE')+'.';
 }
 function count(){if(!db)return;
@@ -94,10 +98,25 @@ function count(){if(!db)return;
     Object.keys(c2).forEach(function(k){var d=c2[k];if(d.user!==key)return;(d.sets||[]).forEach(function(st){Object.keys(st.pages||{}).forEach(function(p){var pg=st.pages[p];n+=(pg.n||[]).length+((pg.s||[]).length?1:0)})})});
     if(!owner){var L=local().bibn||0;n+=L}$('sB').textContent=n});
 }
+/* Mehr Zahlen (aufklappbar): Maker Space, Regal, Aufträge, Vorschläge */
+async function mehr(){if(!db)return;var Z=[];function z(n,l){Z.push('<div class="st"><b>'+n+'</b><span>'+l+'</span></div>')}
+  var l=stats();
+  try{var r=await db.doc('maker/regal').get();var L=(r.exists&&(r.data().list||r.data().items))||[];z(L.length,'Objekte im Regal');z(L.filter(function(x){return!x.art||x.art==='vase'}).length,'Vasen entworfen')}catch(e){}
+  try{var d=await db.doc('maker/drucke').get();var D=(d.exists&&(d.data().list||d.data().items))||[];z(D.length,'Drucke gespeichert')}catch(e){}
+  if(owner){try{var a=await db.doc('maker/auftraege').get();var A=(a.exists&&a.data().auf)||[];z(A.length,'Aufträge');z(A.filter(function(x){return x.status==='fertig'||x.done}).length,'Aufträge fertig');
+    var g=A.reduce(function(s,x){return s+(Number(x.g)||0)},0);z(Math.round(g)+' g','Filament verplant')}catch(e){}
+   try{var v=await db.doc('claude/vorschlaege').get();var V=(v.exists&&v.data().list)||[];z(V.filter(function(x){return x.status==='ja'||x.status==='fertig'}).length,'Vorschläge angenommen');z(V.filter(function(x){return x.status==='fertig'}).length,'davon gebaut')}catch(e){}}
+  z(l.export||0,'Exporte (STL/3MF)');z(l.reel||0,'Reels gemacht');
+  $('mehrZ').innerHTML=Z.join('')}
+/* Benutzernamen sind eindeutig: profil/handles {handle: key} */
+async function frei(h){if(!h)return true;try{var d=await db.doc('profil/handles').get();var M=(d.exists&&d.data())||{};return!M[h]||M[h]===key}catch(e){return true}}
 async function save(extra){prof=Object.assign({},prof,extra||{});prof.user=key;prof.oeffentlich=false;prof.at=Date.now();
   try{localStorage.setItem(LS,JSON.stringify(prof))}catch(e){}
   if(owner&&db)await db.doc(DOC).set(prof);show()}
-$('save').onclick=async function(){var n=$('fN').value.trim();await save({name:n,handle:n.toLowerCase().replace(/[^a-z0-9_.]+/g,''),bio:$('fB').value.trim()});$('msg').textContent='Gespeichert'+(owner?'':' (auf diesem Gerät)');setTimeout(function(){$('msg').textContent=''},2500)};
+$('save').onclick=async function(){var n=$('fN').value.trim(),h=n.toLowerCase().replace(/[^a-z0-9_.]+/g,'');
+  if(db&&!(await frei(h))){$('msg').textContent='@'+h+' gibt es schon. Bitte einen anderen Namen wählen.';return}
+  if(db&&owner&&h){try{var d=await db.doc('profil/handles').get();var M=(d.exists&&d.data())||{};Object.keys(M).forEach(function(k){if(M[k]===key)delete M[k]});M[h]=key;await db.doc('profil/handles').set(M)}catch(e){}}
+  await save({name:n,handle:n.toLowerCase().replace(/[^a-z0-9_.]+/g,''),bio:$('fB').value.trim()});$('msg').textContent='Gespeichert'+(owner?'':' (auf diesem Gerät)');setTimeout(function(){$('msg').textContent=''},2500)};
 $('avF').onchange=async function(e){var f=e.target.files[0];if(!f)return;$('msg').textContent='Bild wird hochgeladen …';
   try{if(!owner){var r=new FileReader();r.onload=function(){prof.bildLokal=r.result;save({});var im=$('av').querySelector('img')||document.createElement('img');im.src=r.result;$('av').insertBefore(im,$('avF'));$('msg').textContent=''};r.readAsDataURL(f);return}
     var as=await P.claude.use('assets');var j=await as.upload(f);await save({bild:j.id});$('msg').textContent=''}catch(x){$('msg').textContent='Bild ging nicht: '+(x.message||x)}};
@@ -109,7 +128,7 @@ function paintOpts(){[['grs','pofGroesse','1'],['thm','pofTheme','auto'],['bbg',
   prof.darstellung={theme:lsg('pofTheme','auto'),board:lsg('pofBoardBg','punkte'),farbe:lsg('pofBoardCol','')};save({})}});
 paintOpts();
 (async function(){prof=local();show();
-  try{db=await P.claude.use('db');if(owner)db.doc(DOC).onSnapshot(function(s){if(s.exists){prof=Object.assign({},local(),s.data());show()}});count()}catch(e){}
+  try{db=await P.claude.use('db');if(owner)db.doc(DOC).onSnapshot(function(s){if(s.exists){prof=Object.assign({},local(),s.data());show()}});count();mehr()}catch(e){}
   if(!owner&&prof.bildLokal){var im=document.createElement('img');im.src=prof.bildLokal;$('av').insertBefore(im,$('avF'))}
 })();
 })();

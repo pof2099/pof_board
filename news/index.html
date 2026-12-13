@@ -24,10 +24,17 @@ html[data-theme=hell] .it.pic .im{background-color:#e6e3dd}
 .wb .emp{display:inline-block;font-size:11.5px;font-weight:600;border-radius:99px;padding:2px 9px}.emp.ja{background:#3fd68a;color:#000}.emp.vielleicht{background:#f3b544;color:#000}.emp.nein{border:1px solid var(--line2);color:var(--mute)}
 .wb .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13px;margin-top:9px}.wb .kv span:nth-child(odd){color:var(--mute)}
 .wb .prep{display:inline-block;margin:9px 0 0 12px;border:1px solid var(--line2);background:var(--ink);color:#000;border-radius:99px;padding:5px 12px;font:600 12.5px inherit;cursor:pointer}html[data-theme=light] .wb .prep{color:#fff}
+.nbar{display:flex;gap:8px;margin:8px 0 12px}.nbar button{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:99px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}
+#welt .wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:6px 0 14px}#welt .wr{border:1px solid var(--line2);border-radius:14px;padding:12px}#welt .wr b{display:block;font-size:14px;margin-bottom:4px}#welt .wr p{margin:0;font-size:13px;line-height:1.45;color:var(--mute)}
+.it .im.fav{height:84px!important;min-height:0!important;aspect-ratio:auto!important;background-size:36px;background-repeat:no-repeat;background-position:center;background-color:rgba(127,127,127,.12)}
+#nOn{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}#nOn .b{background:var(--bg,#111);border:1px solid var(--line2);border-radius:16px;padding:18px;width:min(440px,100%)}#nOn h3{margin:0 0 6px}#nOn label{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:14px}#nOn .ok{margin-top:12px;border-radius:99px;padding:9px 16px;border:0;background:var(--ink);color:var(--bg,#000);font:inherit;cursor:pointer}
+.mw{margin-left:auto;display:inline-flex;gap:4px}.mw button{border:1px solid var(--line2);background:none;color:var(--mute);border-radius:99px;width:24px;height:22px;font:inherit;font-size:13px;line-height:1;cursor:pointer;padding:0}.mw button:hover{color:var(--ink)}
 </style></head><body><div class="w">
 <h1>Newsletter <small class="ver" data-ver="news" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
 <p class="s">Das Wichtigste für dich zuerst: Architektur, Fotografie, Welt, Design &amp; Technik und Wettbewerbe.</p>
 <div class="stand" id="stand"></div>
+<div class="nbar"><button id="nRefresh">↻ Neueste suchen</button><button id="nSet">Meine Themen</button></div>
+<div id="welt"></div>
 <div class="tabs" id="tabs"></div>
 <div class="fl" id="fl"></div>
 <div id="list"></div>
@@ -41,34 +48,39 @@ var $=function(i){return document.getElementById(i)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var TABS=[['heute','Heute'],['stunde','Letzte Stunde'],['woche','Diese Woche'],['wettbewerbe','Wettbewerbe'],['gewinner','Gewinner'],['quellen','Quellen']];
 var FACH=['Alle','Architektur','Fotografie','Welt','Design & Technik','Wettbewerb','Allgemein'];
+var auf='alle';function aufKl(w){var a=String(w.aufwand||'').toLowerCase(),h=parseFloat(a)||0;if(/klein|gering|wenig|1 ?tag|wenige stunden/.test(a)||(h&&/std|stunde/.test(a)&&h<=8))return'klein';if(/groß|hoch|viel|wochen|monat/.test(a))return'groß';return'mittel'}
 var tab='heute',fach='Alle',F={ts:0,items:[],quellen:[],hinweis:''},W={list:[]};
 function ago(t){if(!t)return'';var m=Math.round((Date.now()-t)/6e4);return m<2?'gerade':m<60?'vor '+m+' Min.':m<1440?'vor '+Math.round(m/60)+' Std.':'vor '+Math.round(m/1440)+' T.'}
 function draw(){
   $('tabs').innerHTML=TABS.map(function(t){return'<button data-t="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('');
   $('fl').innerHTML=(tab==='quellen')?'':FACH.map(function(f){return'<button data-f="'+f+'" class="'+(fach===f?'on':'')+'">'+f+'</button>'}).join('');
   $('stand').textContent=F.ts?'Stand: '+new Date(F.ts).toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' ('+ago(F.ts)+')':'Noch keine Ausgabe. Claude füllt den Newsletter beim nächsten Board-Check.';
-  if(tab==='wettbewerbe'){$('fl').innerHTML='';var WL=(W.list||[]).filter(function(w){return!w.bis||w.bis>Date.now()}).sort(function(a,b){return(a.prio||3)-(b.prio||3)||(a.bis||0)-(b.bis||0)});
+  if(tab==='wettbewerbe'){$('fl').innerHTML=['alle','klein','mittel','groß'].map(function(a){return'<button data-af="'+a+'" class="'+(auf===a?'on':'')+'">'+(a==='alle'?'Jeder Aufwand':'Aufwand '+a)+'</button>'}).join('');var WL=(W.list||[]).filter(function(w){return(!w.bis||w.bis>Date.now())&&(auf==='alle'||aufKl(w)===auf)}).sort(function(a,b){return(a.prio||3)-(b.prio||3)||(a.bis||0)-(b.bis||0)});
     var EL={ja:'Bewerben',vielleicht:'Vielleicht',nein:'Eher nicht'},GR={1:'Unbedingt bewerben',2:'Lohnt sich',3:'Nur wenn Zeit ist'},lg='',hh='';
     WL.forEach(function(w){var g=GR[w.prio||3];if(g!==lg){hh+='<div class="grp">'+g+'</div>';lg=g}var tage=w.bis?Math.ceil((w.bis-Date.now())/864e5):'';
       hh+='<a class="it wb" target="_blank" rel="noopener" href="'+esc(w.url||'#')+'"><div class="m" style="margin-bottom:5px"><span class="emp '+esc(w.empfehlung||'')+'">'+(EL[w.empfehlung]||'')+'</span><span class="tag">'+esc(w.fach)+'</span><span>'+esc(w.frist)+(tage!==''?' · noch '+tage+' Tage':'')+'</span></div><b>'+esc(w.name)+'</b>'+(w.aufgabe?'<div class="z">'+esc(w.aufgabe)+'</div>':'')+
       '<div class="kv"><span>Dein Projekt</span><span>'+esc(w.projekt||w.passt||'–')+(w.alt?' (oder '+esc(w.alt)+')':'')+'</span><span>Chance</span><span>'+esc(w.chance||'–')+'</span><span>Aufwand</span><span>'+esc(w.aufwand||'–')+'</span><span>Wer</span><span>'+esc(w.wer||'')+'</span></div>'+(w.warum?'<div class="w2">'+esc(w.warum)+'</div>':'')+'<span class="go">Ausschreibung ansehen ↗</span>'+(w.empfehlung!=='nein'?'<button type="button" class="prep" data-w="'+esc(w.name)+'">'+(w.aufgabe_id?'Zur Bewerbungs-Aufgabe →':'Vorbereiten')+'</button>':'')+'</a>'});
     $('list').innerHTML=hh||'<div class="empty">Gerade keine offenen Wettbewerbe.</div>';$('hint').textContent='Claude liest die Ausschreibungen und gleicht sie mit deinen Projekten ab. Sortiert nach Empfehlung, dann Frist.';return}
   if(tab==='quellen'){$('list').innerHTML=(F.quellen||[]).map(function(q){return'<a class="it" target="_blank" rel="noopener" href="'+esc(q.u)+'"><b>'+esc(q.n)+'</b><div class="m"><span class="tag">'+esc(q.f)+'</span></div></a>'}).join('')||'<div class="empty">Keine Quellen.</div>';$('hint').textContent='Claude sucht in diesen Quellen und in weiteren.';return}
-  var L=(F.items||[]).filter(function(i){return(i.tabs||[]).indexOf(tab)>=0&&(fach==='Alle'||i.fach===fach)}).sort(function(a,b){return(a.prio||3)-(b.prio||3)||(b.at||0)-(a.at||0)});
+  var PR=prefs();var MW=PR.mw||{};var L=(F.items||[]).filter(function(i){return(i.tabs||[]).indexOf(tab)>=0&&(fach==='Alle'||i.fach===fach)&&(fach!=='Alle'||!PR.aus||PR.aus.indexOf(i.fach)<0)}).filter(function(i){return(MW[i.fach]||0)>-3}).sort(function(a,b){return(a.prio||3)-(b.prio||3)-((MW[a.fach]||0)-(MW[b.fach]||0))*.34||(b.at||0)-(a.at||0)});
   var h='',last='',buf=[];
   function host(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return''}}
-  function card(i,big){var u=i.url||'';var im=i.img?'<div class="im" style="background-image:url(&quot;'+esc(i.img).replace(/\(|\)/g,'')+'&quot;)"></div>':'';
-    return'<a class="it'+(i.img?' pic':'')+(big?' big':'')+'" target="_blank" rel="noopener" href="'+esc(u||'#')+'">'+im+'<div class="tx"><b>'+esc(i.t)+'</b><div class="m"><span class="pr p'+(i.prio||3)+'"></span><span class="tag">'+esc(i.fach)+'</span><span>'+esc(i.q)+'</span>'+(i.datum?'<span>'+esc(i.datum)+'</span>':'')+'</div>'+(i.z?'<p class="z">'+esc(i.z)+'</p>':'')+(i.warum?'<div class="w2">'+esc(i.warum)+'</div>':'')+(u?'<span class="go">Artikel lesen · '+esc(host(u))+' ↗</span>':'')+'</div></a>'}
+  function card(i,big){var u=i.url||'';if(!i.img&&u){var hh=host(u);if(hh)i=Object.assign({},i,{img:'https://www.google.com/s2/favicons?sz=128&domain='+hh,_fav:1})}var im=i.img?'<div class="im'+(i._fav?' fav':'')+'" style="background-image:url(&quot;'+esc(i.img).replace(/\(|\)/g,'')+'&quot;)"></div>':'';
+    return'<a class="it'+(i.img?' pic':'')+(big?' big':'')+'" target="_blank" rel="noopener" href="'+esc(u||'#')+'">'+im+'<div class="tx"><b>'+esc(i.t)+'</b><div class="m"><span class="pr p'+(i.prio||3)+'"></span><span class="tag">'+esc(i.fach)+'</span><span>'+esc(i.q)+'</span>'+(i.datum?'<span>'+esc(i.datum)+'</span>':'')+'<span class="mw"><button data-mw="1" data-fa="'+esc(i.fach)+'" title="Mehr davon">＋</button><button data-mw="-1" data-fa="'+esc(i.fach)+'" title="Weniger davon">−</button></span>'+'</div>'+(i.z?'<p class="z">'+esc(i.z)+'</p>':'')+(i.warum?'<div class="w2">'+esc(i.warum)+'</div>':'')+(u?'<span class="go">Artikel lesen · '+esc(host(u))+' ↗</span>':'')+'</div></a>'}
   function flush(){if(!buf.length)return;h+=buf.length>1?'<div class="grid2">'+buf.join('')+'</div>':buf[0];buf=[]}
   L.forEach(function(i,n){var g=i.prio===1?'Wichtig für dich':i.prio===2?'Interessant':'Außerdem';if(g!==last){flush();h+='<div class="grp">'+g+'</div>';last=g}
     if(i.prio===1)h+=card(i,true);else buf.push(card(i,false))});
   flush();
+  var WR=(F.welt||[]).filter(function(w){return!PR.regionen||PR.regionen.indexOf(w.r)>=0});
+  $('welt').innerHTML=(tab==='heute'&&(fach==='Alle'||fach==='Welt')&&WR.length)?'<div class="grp">Die Welt heute</div><div class="wl">'+WR.map(function(w){return'<div class="wr"><b>'+esc(w.r)+'</b><p>'+esc(w.sum)+'</p></div>'}).join('')+'</div>':'';
   $('list').innerHTML=h||'<div class="empty">Dazu gibt es in dieser Ausgabe nichts.</div>';
   $('hint').textContent=F.hinweis||'';
   /* Quellen-Status (v97): je Quelle gelesen / nicht erreichbar */
   var qs=(F.quellen||[]).filter(function(q){return q.st});var qe=$('qst');if(!qe){qe=document.createElement('div');qe.id='qst';qe.className='hint';qe.style.marginTop='6px';$('hint').after(qe)}
   qe.innerHTML=qs.length?'Quellen: '+qs.map(function(q){return esc(q.n)+' '+(q.st==='gelesen'?'✓':'✕')}).join(' · ')+' · Stand '+(F.ts?new Date(F.ts).toLocaleString('de-DE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''):'';
 }
+document.addEventListener('click',function(e){var b=e.target.closest('[data-mw]');if(!b)return;e.preventDefault();e.stopPropagation();var p=prefs();p.mw=p.mw||{};p.mw[b.dataset.fa]=(p.mw[b.dataset.fa]||0)+Number(b.dataset.mw);setPrefs(p);
+  $('hint').textContent=(b.dataset.mw==='1'?'Mehr':'Weniger')+' „'+b.dataset.fa+'“ – merke ich mir, auch für Claudes nächste Ausgabe.';draw()},true);
 document.addEventListener('click',async function(e){var b=e.target.closest('.prep');if(!b)return;e.preventDefault();e.stopPropagation();
   var w=(W.list||[]).find(function(x){return x.name===b.dataset.w});if(!w)return;var P=window.parent;
   if(w.aufgabe_id){P.pofOeffneAufgabe&&P.pofOeffneAufgabe(w.aufgabe_id);return}
@@ -86,7 +98,20 @@ document.addEventListener('click',async function(e){var b=e.target.closest('.pre
         L.push({id:'wb'+r.id.slice(-4)+i,g:'du',t:w.name+': '+pp[1],tun:'bis '+new Date(at).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}),bis:at,push_vorher:2,prio:pp[0]<=6?1:2,done:false,aufgabe:r.id,at:now})});
       await db.doc('todo/liste').set({items:L})}}catch(x){}
   b.textContent='Aufgabe #'+r.num+' angelegt →';setTimeout(function(){P.pofOeffneAufgabe(r.id)},700)},true);
+/* Einstellungen je Person (auf diesem Gerät + im Profil, wenn angemeldet) */
+function prefs(){try{return JSON.parse(localStorage.getItem('pofNewsPrefs')||'{}')}catch(e){return{}}}
+function setPrefs(p){try{localStorage.setItem('pofNewsPrefs',JSON.stringify(p))}catch(e){}try{var P=window.parent;P&&P.claude&&P.claude.use('db').then(function(db){var u=P.pofWho&&P.pofWho();u=u&&u.name;if(u)db.doc('profil/news_'+String(u).replace(/[^a-z0-9_-]/gi,'_')).set(p)})}catch(e){}}
+var REG=['Deutschland','Europa','USA','China','Naher Osten','Afrika','Lateinamerika','Asien'],FA=['Architektur','Fotografie','Welt','Design & Technik','Wettbewerb','Allgemein'];
+function onboarding(){var p=prefs(),o=document.createElement('div');o.id='nOn';
+  o.innerHTML='<div class="b"><h3>Was interessiert dich?</h3><div class="s" style="font-size:13px;color:var(--mute)">Danach richtet sich, was unter „Alle“ erscheint. Du kannst das jederzeit unter „Meine Themen“ ändern.</div><div style="margin-top:10px;font-weight:700">Themen</div>'+FA.map(function(f){return'<label><input type="checkbox" data-fa="'+f+'"'+(!p.aus||p.aus.indexOf(f)<0?' checked':'')+'>'+f+'</label>'}).join('')+'<div style="margin-top:10px;font-weight:700">Welt-Lage für</div>'+REG.map(function(r){return'<label><input type="checkbox" data-re="'+r+'"'+(!p.regionen||p.regionen.indexOf(r)>=0?' checked':'')+'>'+r+'</label>'}).join('')+'<button class="ok">Speichern</button></div>';
+  document.body.appendChild(o);o.querySelector('.ok').onclick=function(){var aus=[],reg=[];o.querySelectorAll('[data-fa]').forEach(function(c){if(!c.checked)aus.push(c.dataset.fa)});o.querySelectorAll('[data-re]').forEach(function(c){if(c.checked)reg.push(c.dataset.re)});setPrefs({aus:aus,regionen:reg,gesehen:1});o.remove();draw()};
+  o.onclick=function(e){if(e.target===o){o.remove()}}}
+$('nSet').onclick=onboarding;
+$('nRefresh').onclick=async function(){var b=this;b.disabled=true;b.textContent='Claude sucht …';try{var P=window.parent,db=await P.claude.use('db');await db.doc('news/anfrage').set({ts:Date.now(),von:((P.pofWho&&P.pofWho())||{}).name||''});
+  var t0=F.ts||0,n=0,iv=setInterval(function(){n++;if((F.ts||0)>t0){clearInterval(iv);b.disabled=false;b.textContent='↻ Neueste suchen'}else if(n>90){clearInterval(iv);b.disabled=false;b.textContent='↻ Neueste suchen';$('hint').textContent='Claude ist gerade nicht erreichbar, die nächste Ausgabe kommt beim stündlichen Lauf.'}},2000)}catch(e){b.disabled=false;b.textContent='↻ Neueste suchen';$('hint').textContent='Geht nur in der App.'}};
+if(!prefs().gesehen)setTimeout(onboarding,600);
 $('tabs').onclick=function(e){var b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;draw()}};
+$('fl').addEventListener('click',function(e){var b=e.target.closest('[data-af]');if(b){auf=b.dataset.af;draw()}});
 $('fl').onclick=function(e){var b=e.target.closest('[data-f]');if(b){fach=b.dataset.f;draw()}};
 draw();window.__newsSet=function(d){F=d;draw()};window.__wbSet=function(d){W=d;draw()};
 (async function(){try{var P=window.parent;if(!P||P===window||!P.claude)throw 0;var db=await P.claude.use('db');db.doc('news/feed').onSnapshot(function(d){if(d.exists){F=d.data();draw()}});db.doc('uni/wettbewerbe').onSnapshot(function(d){if(d.exists){W=d.data();draw()}})}catch(e){}})();

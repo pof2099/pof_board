@@ -88,6 +88,8 @@ body.guest #cPill,body.guest #hLive,body.guest #hConn,body.guest .live{display:n
 .hgast{border:1px solid var(--line2);border-radius:18px;padding:16px 16px 14px;margin:0 0 18px;background:var(--card)}.hgast h3{margin:0 0 4px;font-size:19px;font-weight:600}.hgast p{margin:4px 0;color:var(--mute);font-size:14px;line-height:1.45}
 .hgast .gb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.hgast button{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:99px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}.hgast button.d{background:var(--ink);color:var(--bg)}
 body.guest #hToday,body.guest #hMain,body.guest .hgr.leer{display:none!important}
+.snapG{position:absolute;pointer-events:none;z-index:50;display:none;background:#e5484d}.snapG.v{width:1px;height:800px}.snapG.h{height:1px;width:800px}.it.zieht{box-shadow:0 14px 34px rgba(0,0,0,.35)!important;transition:none!important;z-index:40}
+.hzitat{margin:-4px 0 14px;font-size:14px;line-height:1.45;color:var(--mute,#8a8a8a);font-style:italic}.hzitat span{font-style:normal;opacity:.75;white-space:nowrap}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -1974,7 +1976,7 @@ board.addEventListener('pointerdown',e=>{
   if(e.target.dataset.rz){drag={k:'rz',id,sx:p.x,sy:p.y,w:it.w,h:it.h,ratio:it.type==='image'?(it.h/it.w):null}}
   else if(it.type==='arrow')drag={k:'mvA',id,sx:p.x,sy:p.y,o:{...it}};
   else if(it.type==='path')drag={k:'mvP',id,sx:p.x,sy:p.y,o:it.pts.map(q=>[...q])};
-  else drag={k:'mv',id,sx:p.x,sy:p.y,ox:it.x,oy:it.y,wasSel};
+  else drag={k:'mv',id,sx:p.x,sy:p.y,ox:it.x,oy:it.y,wasSel,cx:e.clientX,cy:e.clientY};
   drag.moved=false;board.setPointerCapture(e.pointerId);
 });
 board.addEventListener('selectstart',e=>{if(!editing)e.preventDefault()});
@@ -1989,8 +1991,21 @@ board.addEventListener('pointermove',e=>{
     if(drag.t==='arrow'){drag.g.style.cssText=`position:absolute;left:${drag.sx}px;top:${drag.sy}px;width:${Math.hypot(p.x-drag.sx,p.y-drag.sy)}px;height:0;border-top:3px dashed #2f5fd2;transform-origin:0 0;transform:rotate(${Math.atan2(p.y-drag.sy,p.x-drag.sx)}rad)`}
     else{drag.g.style.left=x+'px';drag.g.style.top=y+'px';drag.g.style.width=Math.abs(p.x-drag.sx)+'px';drag.g.style.height=Math.abs(p.y-drag.sy)+'px';drag.g.style.borderRadius=drag.t==='ellipse'?'50%':'0'}
     drag.p=p;return}
-  if(!it)return;drag.moved=true;
-  if(drag.k==='mv'){it.x=Math.round(drag.ox+p.x-drag.sx);it.y=Math.round(drag.oy+p.y-drag.sy)}
+  if(!it)return;
+  /* Kleine Bewegung (Klick-Zittern) zählt nicht als Ziehen */
+  if(!drag.moved&&Math.hypot(e.clientX-(drag.cx??(drag.cx=e.clientX)),e.clientY-(drag.cy??(drag.cy=e.clientY)))<4&&drag.k==='mv')return;
+  drag.moved=true;
+  if(drag.k==='mv'){let nx=drag.ox+p.x-drag.sx,ny=drag.oy+p.y-drag.sy;
+    /* Einrasten an Kanten und Mitten anderer Zettel (Shift hält gedrückt = frei) + Hilfslinien; nur das Element bewegen, nicht alles neu zeichnen */
+    const el=itemsEl.querySelector(`[data-id="${CSS.escape(it.id)}"]`);const w=el?el.offsetWidth:(it.w||220),h=el?el.offsetHeight:(it.h||160);
+    let gx=null,gy=null,dxS=0,dyS=0;if(!e.shiftKey){const T=8/view.z;let bx=T,by=T;
+      const t=tasks.get(cur);for(const o of (t&&t.items)||[]){if(o===it||o.x==null||o.type==='path'||o.type==='arrow')continue;const oe=itemsEl.querySelector(`[data-id="${CSS.escape(o.id)}"]`);const ow=oe?oe.offsetWidth:(o.w||220),oh=oe?oe.offsetHeight:(o.h||160);
+        for(const [a,b] of [[nx,o.x],[nx,o.x+ow+16],[nx+w,o.x+ow],[nx+w,o.x-16],[nx+w/2,o.x+ow/2]]){const d=Math.abs(a-b);if(d<bx){bx=d;dxS=b-a;gx=b}}
+        for(const [a,b] of [[ny,o.y],[ny,o.y+oh+16],[ny+h,o.y+oh],[ny+h,o.y-16],[ny+h/2,o.y+oh/2]]){const d=Math.abs(a-b);if(d<by){by=d;dyS=b-a;gy=b}}}nx+=dxS;ny+=dyS}
+    it.x=Math.round(nx);it.y=Math.round(ny);
+    let gl=document.getElementById('snapX'),gv=document.getElementById('snapY');if(!gl){gl=document.createElement('div');gl.id='snapX';gl.className='snapG v';world.append(gl);gv=document.createElement('div');gv.id='snapY';gv.className='snapG h';world.append(gv)}
+    gl.style.display=gx==null?'none':'block';gl.style.left=gx+'px';gl.style.top=(it.y-400)+'px';gv.style.display=gy==null?'none':'block';gv.style.top=gy+'px';gv.style.left=(it.x-400)+'px';
+    if(el){el.style.left=it.x+"px";el.style.top=it.y+"px";el.classList.add("zieht");return}}
   else if(drag.k==='mvP'){const dx=p.x-drag.sx,dy=p.y-drag.sy;it.pts=drag.o.map(q=>[Math.round((q[0]+dx)*10)/10,Math.round((q[1]+dy)*10)/10])}
   else if(drag.k==='mvA'){const dx=p.x-drag.sx,dy=p.y-drag.sy;it.x1=drag.o.x1+dx;it.y1=drag.o.y1+dy;it.x2=drag.o.x2+dx;it.y2=drag.o.y2+dy}
   else if(drag.k==='end'){it['x'+drag.end]=Math.round(p.x);it['y'+drag.end]=Math.round(p.y)}
@@ -1998,6 +2013,7 @@ board.addEventListener('pointermove',e=>{
   renderBoard();
 });
 const endDrag=e=>{
+  document.querySelectorAll('.snapG').forEach(g=>g.style.display='none');itemsEl.querySelectorAll('.zieht').forEach(x=>x.classList.remove('zieht'));if(drag&&drag.k==='mv'&&drag.moved)renderBoard();
   try{if(e&&board.hasPointerCapture(e.pointerId))board.releasePointerCapture(e.pointerId)}catch(_){}
   if(!drag)return;board.classList.remove('panning');
   if(drag.k==='pan'){views[cur]={...view}}
@@ -2099,6 +2115,8 @@ const loadTimer=setTimeout(()=>{if(!loaded)toast('Aufgaben können gerade nicht 
       if(old&&id===cur&&document.activeElement&&itemsEl.contains(document.activeElement)){ // gerade am Tippen: eigenen Text behalten
         const fid=document.activeElement.closest('.it')?.dataset.id;const mine=old.items.find(i=>i.id===fid);const i2=d.items.findIndex(i=>i.id===fid);
         if(mine&&i2>=0)d.items[i2]=mine;}
+      /* Während du einen Zettel ziehst, darf ein Update vom Server (Claude, anderes Gerät) ihn nicht zurückspringen lassen */
+      if(old&&id===cur&&drag&&drag.id){const mine=old.items.find(i=>i.id===drag.id);const i2=d.items.findIndex(i=>i.id===drag.id);if(mine&&i2>=0)d.items[i2]=mine}
       tasks.set(id,d);colOf.set(id,COL);if(id===cur){const h=histFor(id);h.last=snapOf(id)}
       if(old&&old.status!==d.status&&d.status==='frage'&&id!==cur)toast(`Claude hat eine Frage zu #${d.num}.`);
     }
@@ -4201,6 +4219,7 @@ body.guest .hpage [data-g="no"],body.guest .rail [data-g="no"]{display:none!impo
 <header class="navb" id="navb"><button class="nb" id="navBack" aria-label="Zurück"></button><span class="nt" id="navT"></span><button class="nb nr" id="navR" hidden></button></header>
 <section class="hpage hload" id="home" aria-label="Start"><div class="hwrap">
   <div class="hhead"><span class="hlogo pof-logo">pof</span><span class="hdate" id="hDate"></span></div>
+  <p class="hzitat" id="hZitat"></p>
   <button class="hsuche" type="button" data-g="no" onclick="window.pofSuche&&pofSuche()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Suchen: Aufgaben, Notizen, Bücher, Projekte</span><kbd>⌘K</kbd></button>
   <div class="hconn" id="hConn" hidden role="alert"><b id="hConnT">Claude ist nicht verbunden</b><span id="hConnS"></span><div class="hconnb"><button id="hConnC" data-g="no">Starter-Satz für Claude kopieren</button><button id="hConnL" data-g="no" class="hcalt">Anleitung lesen</button></div></div>
   <button class="hlive" id="hLeute" hidden style="border-color:#d2462f"><i style="background:#d2462f"></i><span id="hLeuteT"></span><em>Zugang prüfen →</em></button>
@@ -4222,6 +4241,7 @@ body.guest .hpage [data-g="no"],body.guest .rail [data-g="no"]{display:none!impo
 const $=id=>document.getElementById(id),B=document.body,mob=()=>matchMedia('(max-width:760px)').matches;
 /* ---- Icons (eine Linienstärke, ein Raster) ---- */
 const P={
+fb:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
  home:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/>',
  auf:'<rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8.5 9.5l1.6 1.6 3-3M8.5 15.5h7"/>',
  chat:'<path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-7.5L7 21v-3.5H5A1.5 1.5 0 0 1 3.5 16V7A1.5 1.5 0 0 1 5 5.5z"/>',
@@ -4255,7 +4275,7 @@ const P={
 const ico=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
 /* ---- Bereiche: Name, Icon, wie aktivieren ---- */
 const AREAS={insta:['Post-Planer','insta'],geld:['Finanzen','geld'],auf:['Aufgaben','auf','mAuf'],chat:['Chat','chat','mChat'],frag:['Fragen','frag','mFrag'],bib:['Bibliothek','bib','mBib'],stat:['Übersicht','stat','mStat'],
- rh:['Rhino','rh','mRh'],ls:['Letzter Stand','ls','mLs'],desk:['Sortierer','desk','mDesk'],vase:['Vasen','vase','mVase'],maker:['Maker Space','maker'],uni:['Studium','uni'],robot:['Roboter','robot'],karte:['Karte','karte'],screen:['Bildschirm','screen'],modellbau:['Modellbau','modellbau'],news:['Newsletter','news'],mail:['Mails','mail'],todo:['To-do','todo'],vor:['Vorschläge','vor'],prof:['Profil','prof'],web:['Website','web'],shop:['Shop','shop'],people:['Leute','people'],out:['Abmelden','out']};
+ rh:['Rhino','rh','mRh'],ls:['Letzter Stand','ls','mLs'],desk:['Sortierer','desk','mDesk'],vase:['Vasen','vase','mVase'],maker:['Maker Space','maker'],uni:['Studium','uni'],robot:['Roboter','robot'],karte:['Karte','karte'],screen:['Bildschirm','screen'],modellbau:['Modellbau','modellbau'],news:['Newsletter','news'],mail:['Mails','mail'],todo:['To-do','todo'],vor:['Vorschläge','vor'],fb:['Feedback','fb'],prof:['Profil','prof'],web:['Website','web'],shop:['Shop','shop'],people:['Leute','people'],out:['Abmelden','out']};
 const MODES=['chat','bib','rh','ls','frag','stat','desk','vase'];
 function curMode(){if(B.classList.contains('is-home'))return 'home';for(const m of MODES)if(B.classList.contains(m))return m;return 'auf'}
 /* Haptik: in der iPhone-App (pofNative) echte Taptic Engine */
@@ -4278,6 +4298,7 @@ function go(k){
   if(k==='insta'){window.pofOpenWeb&&window.pofOpenWeb('instagram/');return}
   if(k==='todo'){window.pofOpenWeb&&window.pofOpenWeb('todo/');return}
   if(k==='vor'){window.pofOpenWeb&&window.pofOpenWeb('vorschlaege/');return}
+  if(k==='fb'){window.pofOpenWeb&&window.pofOpenWeb('feedback/');return}
   if(k==='prof'){window.pofOpenWeb&&window.pofOpenWeb('profil/');return}
   if(k==='people'){const b=$('mPeople')||$('peopleM');b&&b.click();return}
   if(k==='out'){$('logoutB').click();return}
@@ -4290,7 +4311,7 @@ function go(k){
 window.pofHome={go};
 /* ---- Icon-Leiste (Rechner) ---- */
 const rail=$('rail');
-const RAIL=['auf','chat','todo','mail','frag','vor','bib','stat','rh','ls','maker','uni','news','karte','screen','modellbau','robot','|','web','shop','geld','insta','~','prof','people','out'];
+const RAIL=['auf','chat','todo','mail','frag','vor','fb','bib','stat','rh','ls','maker','uni','news','karte','screen','modellbau','robot','|','web','shop','geld','insta','~','prof','people','out'];
 rail.innerHTML='<button class="rlogo pof-logo" data-k="home" title="Start">pof</button>'+RAIL.map(k=>k==='|'?'<span class="rsep"></span>':k==='~'?'<span class="rgrow"></span>':
   `<button class="ri" data-k="${k}" title="${AREAS[k][0]}" ${['auf','chat','rh','out'].includes(k)?'':'data-g="no"'}>${ico(AREAS[k][1])}<span>${AREAS[k][0]}</span>${k==='frag'?'<b class="bdg" hidden></b>':''}</button>`).join('');
 rail.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)go(b.dataset.k)});
@@ -4302,7 +4323,7 @@ window.pofGastBereiche=function(keys){document.querySelectorAll('[data-k][data-g
   const g=document.getElementById('hGast');if(!g)return;const guest=document.body.classList.contains('guest');g.hidden=!guest;if(!guest)return;
   const who=(window.pofWho&&pofWho().name)||'';const L=keys.map(k=>AREAS[k]&&AREAS[k][0]).filter(Boolean);
   const fb=!!document.querySelector('[data-task="betafeedback"]')||!!(window.pofHasTask&&pofHasTask('betafeedback'));
-  g.innerHTML=`<h3>Willkommen${who?', '+esc(who):''}!</h3><p>${L.length?'pof hat dir freigegeben: <b>'+L.map(esc).join(', ')+'</b>.':'pof hat dir noch keine Bereiche freigegeben – das kommt gleich.'}</p><p>Was du im Maker Space baust und speicherst, bleibt auf diesem Gerät und gehört dir.</p><div class="gb">${keys.slice(0,4).map(k=>AREAS[k]?`<button class="d" data-k="${k}">${esc(AREAS[k][0])} öffnen</button>`:'').join('')}<button data-task="betafeedback">Rückmeldung an pof</button></div>`};
+  g.innerHTML=`<h3>Willkommen${who?', '+esc(who):''}!</h3><p>${L.length?'pof hat dir freigegeben: <b>'+L.map(esc).join(', ')+'</b>.':'pof hat dir noch keine Bereiche freigegeben – das kommt gleich.'}</p><p>Was du im Maker Space baust und speicherst, bleibt auf diesem Gerät und gehört dir.</p><p><b>Als Beta-Tester gilt eine Regel:</b> Alles, was dich stört, unklar ist oder fehlt, sag es – über die schwebende pof-Kugel (sprechen oder schreiben, gern mit Screenshot). Größe, Tag/Nacht und Hintergrund stellst du im Profil ein.</p><div class="gb">${keys.slice(0,4).map(k=>AREAS[k]?`<button class="d" data-k="${k}">${esc(AREAS[k][0])} öffnen</button>`:'').join('')}<button data-task="betafeedback">Rückmeldung an pof</button></div>`};
 window.pofVorschauAls=function(name,keys,taskIds){document.body.classList.add('guest','vorschau');window.pofGastBereiche(keys);
   document.querySelectorAll('.rail [data-k="chat"],.rail [data-k="todo"],.rail [data-k="mail"]').forEach(b=>b.setAttribute('data-g','no'));
   let st=document.getElementById('vorschauSt');if(!st){st=document.createElement('style');st.id='vorschauSt';document.head.appendChild(st)}
@@ -4323,8 +4344,8 @@ $('navR').onclick=()=>{const m=curMode();
   if(m==='desk'||m==='vase'){B.classList.toggle('drawer');return}};
 /* ---- Startseite ---- */
 const MAIN=[['auf','Aufgaben'],['frag','Fragen'],['chat','Chat'],['new','Neue Aufgabe']];
-const GRID=['todo','mail','vor','bib','stat','rh','ls','maker','uni','news','karte','screen','modellbau','robot','web','shop','prof'];
-const GROUPS=[['Arbeit',['todo','mail','vor','stat','rh']],['Studium',['uni','news','bib','karte','modellbau']],['Werkstatt & Shop',['maker','robot','geld','insta']]];
+const GRID=['todo','mail','vor','fb','bib','stat','rh','ls','maker','uni','news','karte','screen','modellbau','robot','web','shop','prof'];
+const GROUPS=[['Arbeit',['todo','mail','vor','fb','stat','rh']],['Studium',['uni','news','bib','karte','modellbau']],['Werkstatt & Shop',['maker','robot','geld','insta']]];
 const tileB=k=>`<button class="hg" data-k="${k}" ${k!=='rh'?'data-g="no"':''}><span class="tile">${ico(AREAS[k][1])}</span><span>${AREAS[k][0]}</span></button>`;
 /* Nutzung zählen: was du oft öffnest, rückt nach vorn; Claude sieht die Zahlen (claude/nutzung) und räumt selten Genutztes auf */
 const NZ=(()=>{try{return JSON.parse(localStorage.getItem('pofNutzung')||'{}')}catch(e){return {}}})();let nzT=0;
@@ -4346,6 +4367,14 @@ const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'gerade':m<60?`v
 const hhmm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 function openQ(){let n=0;for(const t of T.values()){if(t.archived)continue;for(const i of t.items||[])if(i.kind==='frage'&&!(i.answer||'').trim())n++}return n}
 function renderHome(){
+  {/* v119 Zitat des Tages (Architektur, Fotografie, Gestaltung) – jeden Tag ein anderes */
+   const Z=[['Weniger ist mehr.','Ludwig Mies van der Rohe'],['Form folgt der Funktion.','Louis Sullivan'],['Gott steckt im Detail.','Ludwig Mies van der Rohe'],['Architektur ist gefrorene Musik.','Johann Wolfgang von Goethe'],
+   ['Licht ist das Thema.','Louis Kahn'],['Die Fotografie ist ein Weg zu fühlen, zu berühren, zu lieben.','Aaron Siskind'],['Ein Haus ist eine Maschine zum Wohnen.','Le Corbusier'],['Gutes Design ist so wenig Design wie möglich.','Dieter Rams'],
+   ['Wenn deine Bilder nicht gut genug sind, warst du nicht nah genug dran.','Robert Capa'],['Der Ziegel will ein Bogen sein.','Louis Kahn'],['Raum ist der Atem der Kunst.','Frank Lloyd Wright'],['Sehen ist eine Fähigkeit, die man üben muss.','Bernd Becher'],
+   ['Einfachheit ist die höchste Stufe der Vollendung.','Leonardo da Vinci'],['Das Material spricht, wenn man ihm zuhört.','Peter Zumthor'],['Architektur beginnt dort, wo man zwei Ziegel sorgfältig zusammensetzt.','Ludwig Mies van der Rohe'],
+   ['Die Kamera ist ein Werkzeug, um ohne Kamera sehen zu lernen.','Dorothea Lange'],['Es gibt keine Regeln für gute Fotos, es gibt nur gute Fotos.','Ansel Adams'],['Wir formen unsere Gebäude, danach formen sie uns.','Winston Churchill'],
+   ['Kreativität ist Intelligenz, die Spaß hat.','Albert Einstein'],['Fang an, wo du bist. Nutze, was du hast.','Arthur Ashe']];
+   const n=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/864e5);const q=Z[n%Z.length];const el=$('hZitat');if(el)el.innerHTML=`„${esc(q[0])}“ <span>— ${esc(q[1])}</span>`}
   const d=new Date();$('hDate').innerHTML=`<b>${d.toLocaleDateString('de-DE',{weekday:'long'})}</b>${d.toLocaleDateString('de-DE',{day:'numeric',month:'long'})}`;
   const all=[...T.entries()].map(([id,t])=>Object.assign({id},t)).filter(t=>!t.archived&&!t.allgemein);
   const open=all.filter(t=>t.status!=='fertig').sort((a,b)=>(a.order??99)-(b.order??99));

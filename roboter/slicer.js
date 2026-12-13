@@ -33,7 +33,9 @@ function baueTisch(){const top=M(0x6b6f73,.55,.6);bx(TISCH.w,TISCH.d,40,TISCH.x,
   for(const sx of[-1,1])for(const sy of[-1,1])bx(60,60,760,TISCH.x+sx*(TISCH.w/2-60),TISCH.y+sy*(TISCH.d/2-60),-420,M(0x3a3c3f,.5,.7));
   bx(TISCH.w-120,40,60,TISCH.x,TISCH.y-TISCH.d/2+60,-700,M(0x3a3c3f,.5,.7));bx(TISCH.w-120,40,60,TISCH.x,TISCH.y+TISCH.d/2-60,-700,M(0x3a3c3f,.5,.7));
   brett=bx(300,300,18,0,0,0,M(0xb08a5a,.75,0,{map:holzTex('#b48d5c','#6e4f2c')}));brettHoehe()}
-function brettHoehe(){if(!brett)return;const bh=Number(S().bh)||0,bg=(Number(S().bg)||300)/300;brett.scale.set(bg,bg,(bh+18)/18);brett.position.z=(bh-18)/2;try{if(model)model.position.z=bh}catch(e){}}
+/* Brett liegt AUF dem Tisch (kein Flackern mehr, weil sich keine Flächen überlagern): Oberkante = 18 mm Brett + eingestellte Höhe */
+function ZB(){return 18+(Number(S().bh)||0)}
+function brettHoehe(){if(!brett)return;const bg=(Number(S().bg)||300)/300;brett.scale.set(bg,bg,ZB()/18);brett.position.z=ZB()/2+0.01;try{if(model)model.position.z=ZB()}catch(e){}}
 const RAUM={
  studio:{n:'Studio',bau(){scene.background=new THREE.Color(0x0b0b0b);const f=new THREE.Mesh(new THREE.CircleGeometry(5000,64),M(0x141414,.95));f.position.z=-800;f.receiveShadow=true;env.add(f);hemi.intensity=.55}},
  werkstatt:{n:'Werkstatt',bau(){scene.background=new THREE.Color(0x1d1c1a);
@@ -91,14 +93,25 @@ let parts=[];function buildRobot(){parts.forEach(o=>o.parent&&o.parent.remove(o)
   const w1=add(P_wr,cyl(r*.66,r*1.9,mG));const cw=add(P_wr,cyl(r*.68,6,mB));cw.position.y=r*.95;const cwd=add(P_wr,deckel(r*.64,mCap));cwd.position.y=r*1.0;
   rob.userData.D=D}
 const toolG=new THREE.Group();scene.add(toolG);
-{const kart=cyl(40,190,new THREE.MeshPhysicalMaterial({color:0xf4f4f4,roughness:.12,metalness:0,transmission:.55,thickness:4,transparent:true}));kart.rotation.x=Math.PI/2;kart.position.z=150;toolG.add(kart);
- const ton=cyl(33,150,M(0x9a6448,.9));ton.rotation.x=Math.PI/2;ton.position.z=140;toolG.add(ton);
- const ext=cyl(30,70,mD);ext.rotation.x=Math.PI/2;ext.position.z=40;toolG.add(ext);
- const mot=bx(70,52,60,46,0,70,mB,toolG);
- const noz=new THREE.Mesh(new THREE.ConeGeometry(11,30,32),mD);noz.rotation.x=-Math.PI/2;noz.position.z=15;noz.castShadow=true;toolG.add(noz)}
+/* Ton-Extruder wie am Institut: senkrechte Förderschnecke mit Motor oben (am Flansch),
+   die Ton-Kartusche hängt schräg links dran und drückt den Ton seitlich in die Schnecke. */
+{const glas=new THREE.MeshPhysicalMaterial({color:0xf4f4f4,roughness:.12,metalness:0,transmission:.55,thickness:4,transparent:true,opacity:.9});
+ const noz=new THREE.Mesh(new THREE.ConeGeometry(11,30,32),mD);noz.rotation.x=-Math.PI/2;noz.position.z=15;noz.castShadow=true;toolG.add(noz);
+ const schnecke=cyl(22,92,mD);schnecke.rotation.x=Math.PI/2;schnecke.position.z=76;toolG.add(schnecke);         // Gehäuse der Förderschnecke
+ for(let k=0;k<4;k++){const ring=cyl(24,3,mB);ring.rotation.x=Math.PI/2;ring.position.z=40+k*22;toolG.add(ring)}  // Gewindegänge angedeutet
+ const motor=cyl(30,46,mB);motor.rotation.x=Math.PI/2;motor.position.z=145;toolG.add(motor);                   // Schrittmotor oben
+ const platte=bx(110,90,8,0,0,TOOL-4,mD,toolG);                                                                    // Flanschplatte
+ // Kartusche schräg links (35° gekippt), unten mit Bogen in die Schnecke
+ const k=new THREE.Group();k.position.set(-24,0,96);k.rotation.y=-35*Math.PI/180;toolG.add(k);
+ const rohr=cyl(38,250,glas);rohr.rotation.x=Math.PI/2;rohr.position.z=145;k.add(rohr);
+ const ton=cyl(32,200,M(0x9a6448,.9));ton.rotation.x=Math.PI/2;ton.position.z=128;k.add(ton);toolG.userData.ton=ton;
+ const deckel=cyl(41,14,mD);deckel.rotation.x=Math.PI/2;deckel.position.z=272;k.add(deckel);
+ const luft=cyl(5,40,mB);luft.rotation.x=Math.PI/2;luft.position.z=298;k.add(luft);                              // Druckluft-Anschluss
+ const bogen=cyl(14,40,mD);bogen.rotation.x=Math.PI/2;bogen.position.z=10;k.add(bogen);
+ const halter=bx(16,60,120,-30,0,120,mD,toolG);halter.rotation.y=-35*Math.PI/180}
 const nozzle=toolG; // Kompatibilität
-function setNozzle(p){toolG.position.set(p.x,p.y,p.z+(Number(S().bh)||0));const D=rob.userData.D;if(!D)return;
-  const pz=p.z+(Number(S().bh)||0);
+function setNozzle(p){toolG.position.set(p.x,p.y,p.z+ZB());const D=rob.userData.D;if(!D)return;
+  const pz=p.z+ZB();
   const W=new THREE.Vector3(p.x,p.y,pz+TOOL+70).sub(BASE); // Handgelenk über der Düse
   const yaw=Math.atan2(W.y,W.x);P_base.rotation.z=yaw;
   const rr=Math.hypot(W.x,W.y),hz=W.z-D.d1-D.r*0.6;let L=Math.hypot(rr,hz);const Lm=D.a2+D.a3-1;if(L>Lm)L=Lm;
@@ -153,7 +166,7 @@ function slice(){if(!GEO)return;const st=S();const lh=Number($('lhS').value)||st
  const r=REACH[st.sys]||1000;const far=Math.max(...PTS.map(p=>Math.hypot(p.x,p.y+450)));$('reachW').hidden=!(far>r);$('reachW').textContent=`Achtung: Teile des Drucks liegen ${Math.round(far)} mm vom Roboter-Sockel entfernt, Reichweite ${st.sys} ca. ${r} mm.`;
  idx=0;$('exp').disabled=!PTS.length;$('ghExp')&&($('ghExp').disabled=!PTS.length);$('playB').disabled=!PTS.length}
 function drawPath(){if(pathLine)scene.remove(pathLine);if(donePath)scene.remove(donePath);const g=new THREE.BufferGeometry().setFromPoints(PTS.map(p=>new THREE.Vector3(p.x,p.y,p.z)));const c=new Float32Array(PTS.length*3);const H=Math.max(1,...PTS.map(p=>p.z));PTS.forEach((p,i)=>{const t=p.z/H;c[3*i]=.35+.5*t;c[3*i+1]=.3+.25*t;c[3*i+2]=.25});g.setAttribute('color',new THREE.BufferAttribute(c,3));pathLine=new THREE.Line(g,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.35}));scene.add(pathLine);
- donePath=new THREE.Line(new THREE.BufferGeometry().setFromPoints(PTS.map(p=>new THREE.Vector3(p.x,p.y,p.z))),new THREE.LineBasicMaterial({color:0xffb27a}));donePath.geometry.setDrawRange(0,0);scene.add(donePath);pathLine.visible=donePath.visible=zeigBahn;const bh=Number(S().bh)||0;pathLine.position.z=donePath.position.z=bh}
+ donePath=new THREE.Line(new THREE.BufferGeometry().setFromPoints(PTS.map(p=>new THREE.Vector3(p.x,p.y,p.z))),new THREE.LineBasicMaterial({color:0xffb27a}));donePath.geometry.setDrawRange(0,0);scene.add(donePath);pathLine.visible=donePath.visible=zeigBahn;const bh=ZB();pathLine.position.z=donePath.position.z=bh}
 ['lhS','alle','spir','bw'].forEach(id=>$(id).addEventListener('change',slice));
 $('lhS').value=S().lh;
 // --- Simulation abspielen
@@ -164,7 +177,7 @@ $('exp').onclick=()=>{const st=S();const lines=['x;y;z  (mm, Druckmitte = 0;0, S
 let lastLive=0;async function poll(){if(document.hidden)return;try{const ip=S().ip||'192.168.1.201';const c=new AbortController();setTimeout(()=>c.abort(),2500);const r=await fetch('http://127.0.0.1:8787/pose?ip='+encodeURIComponent(ip),{signal:c.signal});const j=await r.json();if(j.ok){live=true;play=false;$('playB').textContent='Abspielen';const p={x:j.x,y:j.y-450,z:j.z};setNozzle(p);trail.push(new THREE.Vector3(p.x,p.y,p.z));if(trail.length>4000)trail.shift();drawTrail();$('mode').textContent='Live vom Roboter';$('liveI').textContent=`Düse x ${p.x.toFixed(0)} · y ${p.y.toFixed(0)} · z ${p.z.toFixed(0)} mm · ${j.state||''}`;lastLive=Date.now()}else throw 0}catch(e){if(live&&Date.now()-lastLive>5000){live=false;$('mode').textContent='Bereit';$('liveI').textContent='Kein Live-Signal: Bridge aus oder Roboter nicht verbunden.'}}}
 let trailL=null;function drawTrail(){if(trailL)scene.remove(trailL);trailL=new THREE.Line(new THREE.BufferGeometry().setFromPoints(trail),new THREE.LineBasicMaterial({color:0x3fd68a}));scene.add(trailL)}
 setInterval(poll,500);
-function loop(){requestAnimationFrame(loop);if(videoLauf){R.render(scene,cam);return}ctl.update();if(PTS.length&&(play||idx>0)&&PTS[idx])CLIP.constant=PTS[idx].z+(Number(S().bh)||0)+.5;else CLIP.constant=1e6;if(play&&PTS.length){idx=Math.min(PTS.length-1,idx+Number($('speed').value));setNozzle(PTS[idx]);donePath.geometry.setDrawRange(0,idx+1);$('prog').value=idx/(PTS.length-1)*100;$('liveI').textContent=`Punkt ${idx+1} von ${PTS.length} · Höhe ${PTS[idx].z.toFixed(1)} mm`;if(idx>=PTS.length-1){play=false;$('playB').textContent='Nochmal';idx=0}}R.render(scene,cam)}
+function loop(){requestAnimationFrame(loop);if(videoLauf){R.render(scene,cam);return}ctl.update();if(PTS.length&&(play||idx>0)&&PTS[idx])CLIP.constant=PTS[idx].z+ZB()+.5;else CLIP.constant=1e6;if(play&&PTS.length){idx=Math.min(PTS.length-1,idx+Number($('speed').value));setNozzle(PTS[idx]);donePath.geometry.setDrawRange(0,idx+1);$('prog').value=idx/(PTS.length-1)*100;$('liveI').textContent=`Punkt ${idx+1} von ${PTS.length} · Höhe ${PTS[idx].z.toFixed(1)} mm`;if(idx>=PTS.length-1){play=false;$('playB').textContent='Nochmal';idx=0}}R.render(scene,cam)}
 $('prog').oninput=()=>{if(!PTS.length)return;idx=Math.round($('prog').value/100*(PTS.length-1));setNozzle(PTS[idx]);donePath.geometry.setDrawRange(0,idx+1)};
 loop();window.addEventListener('storage',()=>{drawReach()});
 // --- Vasen aus dem Maker Space direkt als Druckform (ohne STL)
@@ -195,7 +208,7 @@ window.__robSet=setNozzle;
 // --- Gleiche Seite: Roboter-Typ und Brett-Höhe sofort zeigen
 $('sys').addEventListener('change',()=>{setTimeout(()=>{buildRobot();if(rob.userData.link){scene.remove(rob.userData.link);rob.userData.link=null}drawReach();setNozzle(PTS[idx]||{x:0,y:0,z:200});umgBar()},0)});
 $('bg').addEventListener('input',()=>setTimeout(brettHoehe,0));
-$('bh').addEventListener('input',()=>setTimeout(()=>{brettHoehe();if(pathLine){const bh=Number(S().bh)||0;pathLine.position.z=donePath.position.z=bh}setNozzle(PTS[idx]||{x:0,y:0,z:200})},0));
+$('bh').addEventListener('input',()=>setTimeout(()=>{brettHoehe();if(pathLine){const bh=ZB();pathLine.position.z=donePath.position.z=bh}setNozzle(PTS[idx]||{x:0,y:0,z:200})},0));
 // --- Ablauf als Bausteine (wie Grasshopper): Form → Schneiden → Roboter → Ausgabe
 function nodes(){const st=S();const v=VSEL!=null&&VPRE[VSEL]?VPRE[VSEL][2]:(GEO?'eigene STL':'noch nichts');
   const N=[['secForm','#d2462f','Form',`${v}${VSEL!=null?' · '+$('vh').value+' × '+$('vd').value+' mm':''}`],
@@ -263,7 +276,7 @@ const _slice=slice;
 let sackt=0;
 (function wache(){requestAnimationFrame(wache);if(!model)return;
   if(PH&&PH.fall&&PTS[idx]&&(play||idx>0)&&PTS[idx].z>=PH.fall.z){sackt=Math.min(1,sackt+0.02)}else if(!play&&idx===0)sackt=Math.max(0,sackt-0.05);
-  const z0=PH&&PH.fall?PH.L[PH.fall.i].z:0;model.scale.set(1+0.12*sackt,1+0.12*sackt,1-0.42*sackt);model.position.z=(Number(S().bh)||0)+z0*0.42*sackt*0.3;
+  const z0=PH&&PH.fall?PH.L[PH.fall.i].z:0;model.scale.set(1+0.12*sackt,1+0.12*sackt,1-0.42*sackt);model.position.z=ZB()+z0*0.42*sackt*0.3;
   if(sackt>0.98&&play){play=false;$('playB').textContent='Nochmal';$('mode').textContent='Eingestürzt';$('liveI').textContent='Bei Schicht '+(PH.fall.j+1)+' zusammengefallen – Hinweise unter „Ton, Luftdruck, Wulst“.'}})();
 setInterval(()=>{if(PTS.length&&(!PH||PH._n!==PTS.length)){physik();if(PH)PH._n=PTS.length}},700);
 physik();
@@ -279,7 +292,7 @@ async function video(btn){if(videoLauf)return;if(!PTS.length){$('liveI').textCon
   // Renderer kurz auf 4:5 bringen, damit nichts verzerrt
   const w0=box.clientWidth,h0=box.clientHeight;R.setPixelRatio(1);R.setSize(1080,1350,false);cam.aspect=1080/1350;cam.updateProjectionMatrix();
   const N=PTS.length,dauer=10000,t0=performance.now();rec.start(250);
-  await new Promise(ok=>{(function f(){const u=Math.min(1,(performance.now()-t0)/dauer);idx=Math.min(N-1,Math.floor(u*N*0.999));setNozzle(PTS[idx]);donePath.geometry.setDrawRange(0,idx+1);CLIP.constant=PTS[idx].z+(Number(S().bh)||0)+.5;
+  await new Promise(ok=>{(function f(){const u=Math.min(1,(performance.now()-t0)/dauer);idx=Math.min(N-1,Math.floor(u*N*0.999));setNozzle(PTS[idx]);donePath.geometry.setDrawRange(0,idx+1);CLIP.constant=PTS[idx].z+ZB()+.5;
     const a=-1.2+u*1.4,d=1150;ctl.target.set(0,-120,90+u*70);cam.position.set(Math.cos(a)*d,Math.sin(a)*d-120,520+u*200);cam.lookAt(ctl.target);
     R.render(scene,cam);g2.drawImage(R.domElement,0,0,1080,1350);
     g2.fillStyle='rgba(255,255,255,.85)';g2.font='600 34px -apple-system,system-ui,sans-serif';g2.fillText('pof',48,1290);
@@ -322,3 +335,14 @@ $('ghExp').onclick=()=>{const st=S(),cfg={erstellt:new Date().toISOString(),quel
   const dl=(name,txt,typ)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:typ}));a.download=name;document.body.appendChild(a);a.click();a.remove()};
   dl('pof_roboter_einstellungen.json',JSON.stringify(cfg,null,2),'application/json');
   setTimeout(()=>dl('pof_roboter_pfad.csv','x;y;z\n'+PTS.map(p=>p.x.toFixed(2)+';'+p.y.toFixed(2)+';'+p.z.toFixed(2)).join('\n'),'text/csv'),400)};
+
+/* Wulst-Querschnitt: so sieht die Tonwurst im Schnitt aus (3 Schichten übereinander), live zu Druck, Düse, Ton, Tempo */
+function wulst(){const cv=document.getElementById('wulst');if(!cv)return;const g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+  const dd=Number($('dd').value)||6,dr=Number($('druck').value)||3,lh=Number($('lhS').value)||5,sp=Number(S().sp)||40,ton=$('ton').value,soll=Number($('bw').value)||8;
+  const weich={weich:1.18,mittel:1,fest:.86}[ton]||1;const fluss=dd*dd*(0.55+0.15*dr)*weich;           // grob: Querschnitt ~ Fluss / Tempo
+  const flaeche=fluss*40/Math.max(8,sp)*1.6,b=Math.max(dd*.8,flaeche/(lh*.86)),h=lh,auf=Math.min(1,Math.max(0,(b-2)/b));
+  const sc=Math.min((W-40)/(b*1.6),(H-30)/(h*3.6)),cx=W/2,y0=H-14;g.fillStyle='#8a5a3c';g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=2;
+  for(let k=0;k<3;k++){const yy=y0-(k+.5)*h*sc;g.beginPath();g.ellipse(cx,yy,b*sc/2,h*sc*.62,0,0,Math.PI*2);g.globalAlpha=k===2?1:.82;g.fill();g.stroke()}g.globalAlpha=1;
+  g.strokeStyle='#d2462f';g.setLineDash([6,4]);g.beginPath();g.moveTo(cx-soll*sc/2,8);g.lineTo(cx-soll*sc/2,H-6);g.moveTo(cx+soll*sc/2,8);g.lineTo(cx+soll*sc/2,H-6);g.stroke();g.setLineDash([]);
+  const t=document.getElementById('wulstT');if(t)t.innerHTML='Wulst ≈ <b>'+b.toFixed(1).replace('.',',')+' mm</b> breit, '+h+' mm hoch<br>'+(Math.abs(b-soll)<1?'passt zur Wandbreite (rot gestrichelt)':b>soll?'dicker als die Wandbreite – Druck runter oder schneller fahren':'dünner als die Wandbreite – Druck hoch oder langsamer fahren')}
+['dd','druck','ton','lhS','bw','sp'].forEach(id=>{const e=document.getElementById(id);if(e){e.addEventListener('input',()=>setTimeout(wulst,0));e.addEventListener('change',()=>setTimeout(wulst,0))}});setTimeout(wulst,300);

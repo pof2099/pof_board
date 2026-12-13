@@ -91,6 +91,10 @@ Automatisch: jede Änderung, die Claude direkt in der Datenbank macht, setzt `cl
 - Zeitstempel (`at`, `ts`) immer echte Zeit in ms (SQL: `(extract(epoch from now())*1000)::bigint`), nie ausgedachte Zahlen: sonst steht die Nachricht im Chat in der Zukunft und ganz unten.
 
 ## Newsletter (news/feed), Pflicht für jeden Eintrag
+- Jeder Eintrag bekommt `img` (Vorschaubild des Artikels, og:image). Ohne Bild zeigt die App nur das Logo der Quelle.
+- `welt`: [{r:'Deutschland'|'Europa'|'USA'|'China'|'Naher Osten'|'Afrika'|'Lateinamerika'|'Asien', sum:'2–3 Sätze Lage heute, neutral'}].
+- `news/anfrage` {ts}: Jemand hat in der App „Neueste suchen“ gedrückt. Ist ts neuer als feed.ts, sofort eine neue Ausgabe bauen.
+- `profil/news_<name>` {aus:[Fächer], regionen:[…]}: Einstellungen je Person, nur für die Anzeige.
 - `url` = Link direkt zum Artikel, nie zur Startseite.
 - `img` = Titelbild des Artikels (og:image der Seite; über den Mac per curl holen, wenn WebFetch es nicht zeigt). Ohne Bild nur, wenn die Seite keins hat.
 - `z` = 1 bis 2 Sätze, worum es geht (eigene Worte). `warum` = warum das für pof wichtig ist.

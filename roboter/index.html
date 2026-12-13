@@ -81,6 +81,7 @@ body.vb.vbs .rbp{display:none}
 <div><label>Pause pro Schicht (s)</label><input type="number" id="pause" min="0" max="120" step="5" value="0"></div>
 </div>
 <div id="phys" style="margin-top:14px;font-size:14px;line-height:1.5"></div>
+<div style="display:flex;gap:14px;align-items:center;margin-top:12px"><canvas id="wulst" width="320" height="200" style="width:160px;height:100px;border-radius:10px;background:rgba(127,127,127,.08)"></canvas><div id="wulstT" style="font-size:13px;line-height:1.5;color:var(--mute)"></div></div>
 <div class="n" style="margin-top:8px">Grob nach der Physik von frischem Ton: Der Luftdruck schiebt Ton durch die Düse. Druck, Düse und Tempo zusammen ergeben, wie dick die Wulst wird. Frischer Ton wird mit der Zeit fester; wächst die Last von oben schneller, sackt die Wand ein. ± 30 %, echte Tests bleiben nötig.</div></div>
 <div class="sec" id="secTb">Druck-Tagebuch · Kalibrieren</div>
 <div class="card"><p style="margin:0 0 10px;color:var(--mute);font-size:14px">Nach jedem echten Druck eintragen, wie er ausging. Die Ton-Physik oben passt sich deinem Ton an.</p>
@@ -98,7 +99,7 @@ body.vb.vbs .rbp{display:none}
 <div style="margin-top:16px"><label>Schichthöhe <span class="val" id="vLh"></span></label><input type="range" id="lh" min="1" max="15" step="0.5" value="5"></div>
 <div style="margin-top:12px"><label>Geschwindigkeit <span class="val" id="vSp"></span></label><input type="range" id="sp" min="5" max="120" step="5" value="40"></div>
 <div style="margin-top:12px"><label>Düsenhöhe über Druckfläche <span class="val" id="vNh"></span></label><input type="range" id="nh" min="0" max="15" step="0.5" value="5"></div>
-<div style="margin-top:12px"><label>Höhe Druckbrett <span class="val" id="vBh"></span></label><input type="range" id="bh" min="0" max="60" step="1" value="0"></div>
+<div style="margin-top:12px"><label>Höhe Druckbrett <span class="val" id="vBh"></span></label><input type="range" id="bh" min="0" max="400" step="5" value="0"></div>
 <div style="margin-top:12px"><label>Größe Druckbrett <span class="val" id="vBg"></span></label><input type="range" id="bg" min="200" max="600" step="10" value="300"></div>
 <div class="grid" style="margin-top:12px"><div><label>Teil Nr. (bei Druck ab 1800 Punkten)</label><input id="part" type="number" min="1" value="1"></div><div><label>Druck drehen (Grad)</label><input id="rot" type="number" step="5" value="0"></div></div>
 <div class="row"><button class="btn g" id="cp">Werte kopieren</button><button class="btn g" id="rs">Zurücksetzen</button></div>

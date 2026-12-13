@@ -30,7 +30,7 @@
     css += sel.map(function (s) { return 'html.hand ' + s + nth; }).join(',') + '{border-image:' + dunkel + ' 18 / 12px / 3px stretch!important}';
     css += sel.map(function (s) { return 'html.hand[data-theme=dark] ' + s + nth; }).join(',') + '{border-image:' + hell + ' 18 / 12px / 3px stretch!important}';
   }
-  css += 'html.hand :is(.seg,.seg2,.tabs,.fl,.dk-p,.row.tabs,.act) > button{border-image:none!important}';
+  css += 'html.hand :is(.seg,.seg2,.tabs,.fl,.dk-p,.row.tabs,.act,.mw) > button{border-image:none!important}';
   var F = '"Avenir Next","Avenir","Nunito Sans","Helvetica Neue",Helvetica,Arial,sans-serif';
   css += 'html.hand body,html.hand button,html.hand input,html.hand select,html.hand textarea{font-family:' + F + '!important}'
     + 'html.hand body{font-weight:400}'
