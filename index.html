@@ -189,10 +189,20 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
   function localRef(path){return{id:idOf(path),async get(){return lsnap(path)},async set(d){lput(path,clone(d));(LL.get(path)||[]).forEach(cb=>{try{cb(lsnap(path))}catch(e){}})},
     async delete(){lput(path,null);(LL.get(path)||[]).forEach(cb=>{try{cb(lsnap(path))}catch(e){}})},
     onSnapshot(cb){const S=LL.get(path)||new Set();LL.set(path,S);S.add(cb);track(S,cb);setTimeout(()=>{try{cb(lsnap(path))}catch(e){}},0);return()=>S.delete(cb)}}}
+  /* Neue Zettel nie übereinander (v1.28): Ein neuer Eintrag, der auf einem anderen liegt, wandert auf den nächsten freien Platz
+     im Bereich „Deine Einträge“ (links), Reihe für Reihe. Gilt für alle Wege: Leinwand, Chat, Kugel, Maker Space … */
+  function boxOf(i){if(i.x1!=null&&i.x2!=null)return[Math.min(i.x1,i.x2),Math.min(i.y1,i.y2),Math.max(i.x1,i.x2),Math.max(i.y1,i.y2)];
+    if(Array.isArray(i.pts)&&i.pts.length){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of i.pts){const px=Array.isArray(p)?p[0]:p.x,py=Array.isArray(p)?p[1]:p.y;a=Math.min(a,px);b=Math.min(b,py);c=Math.max(c,px);d=Math.max(d,py)}return[a+(i.x||0),b+(i.y||0),c+(i.x||0),d+(i.y||0)]}
+    const x=+i.x||0,y=+i.y||0;return[x,y,x+(+i.w||240),y+(+i.h||160)]}
+  function freiPlatz(old,d){try{const items=d.items;if(!Array.isArray(items))return;const alt=new Set(((old&&old.items)||[]).map(i=>i.id));
+    const neu=items.filter(i=>!alt.has(i.id)&&(i.type==='note'||i.type==='image'||i.type==='text'));if(!neu.length)return;
+    const B=items.filter(i=>alt.has(i.id)).map(boxOf),G=24,hit=(r)=>B.some(b=>r[0]<b[2]+G&&r[2]+G>b[0]&&r[1]<b[3]+G&&r[3]+G>b[1]);
+    for(const i of neu){const w=+i.w||240,h=+i.h||160;const r0=boxOf(i);if(!hit(r0)){B.push(r0);continue}
+      let done=false;for(let y=0;y<60000&&!done;y+=40)for(let x=0;x<=1400&&!done;x+=280){const r=[x,y,x+w,y+h];if(!hit(r)){i.x=x;i.y=y;B.push(r);done=true}}}}catch(e){}}
   function docRef(path){if(lokal(path))return localRef(path);return{
     id:idOf(path),
     async get(){if(!ready)await new Promise(r=>readyWait.push(r));return snapDoc(path,false)},
-    async set(data){const d=clone(data);const had=store.get(path);store.set(path,{data:d,v:had?had.v:0});
+    async set(data){const d=clone(data);const had=store.get(path);if(/^tasks\//.test(path))freiPlatz(had&&had.data,d);store.set(path,{data:d,v:had?had.v:0});
       fireCol(colOf(path),[{type:had?'modified':'added',path,data:d}],true);fireDoc(path,true);
       inflight.set(path,(inflight.get(path)||0)+1);
       try{const r=await call('set',{path,data:d});const e=store.get(path);
@@ -3125,6 +3135,7 @@ body.guest #newTask,body.guest #cPill,body.guest #archT,body.guest #delB,body.gu
 <div class="pp" id="pp" role="dialog" aria-modal="true" aria-labelledby="ppT"><div class="ppb">
   <h2 id="ppT">Leute</h2>
   <p class="sub">Nur wer von dir eingeladen wird, kommt rein. Jede Person sieht nur die Bereiche, Aufgaben und Rhino-Dateien, die du ihr freigibst.</p>
+  <button class="xbtn dark" type="button" id="ppFb" style="margin:4px 0 6px">Beta-Feedback öffnen</button>
   <div class="pph">Zugang auf einen Blick</div><div id="ppU" class="ppu"></div>
   <div class="pph">Neue Person einladen</div>
   <form id="ppF"><input type="text" id="ppN" placeholder="Name der Person" aria-label="Name der Person" maxlength="40"><button class="xbtn dark" type="submit">Einladen</button></form>
@@ -3197,7 +3208,7 @@ async function freischalten(){if(!isPof())return;try{const db=await window.claud
   if(ch)await zgSave();
   /* Aufgabe „Beta-Feedback“: alle Mitglieder können dort Zettel und Screenshots für dich lassen */
   if(M.length){const fs=await db.doc('tasks/betafeedback').get();const fb=fs.exists?{data:fs.data()}:null;
-    if(!fb)await api('set',{path:'tasks/betafeedback',data:{num:0,title:'Beta-Feedback',brief:'Hier schreiben Beta-Tester, was nicht klappt oder was fehlt – gern mit Screenshot.',area:'App',status:'offen',archived:false,order:99,items:[],todos:[]}});
+    if(!fb)await api('set',{path:'tasks/betafeedback',data:{num:Date.now()%1000+100,title:'Beta-Feedback',brief:'Hier schreiben Beta-Tester, was nicht klappt oder was fehlt – gern mit Screenshot.',area:'App',status:'offen',archived:false,order:99,items:[],todos:[]}});
     const sh=new Set((fb&&fb.data&&fb.data.shared)||[]);if(!fb||M.some(m=>!sh.has(m.id)))await api('share',{path:'tasks/betafeedback',shared:M.map(m=>m.id)})}}catch(e){}}
 window.pofFreischalten=freischalten;setTimeout(freischalten,4000);setInterval(()=>{if(!document.hidden)freischalten()},45000);
 $('ppF').onsubmit=async e=>{e.preventDefault();const n=$('ppN').value.trim();if(!n)return;
@@ -3220,6 +3231,7 @@ $('ppA').addEventListener('change',async e=>{const c=e.target.closest('[data-fk]
   try{await zgSave();drawU()}catch(err){alert('Konnte nicht speichern.')}});
 $('ppA').addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b)return;const m=M.find(x=>x.id===b.dataset.pv);if(!m)return;$('pp').classList.remove('on');window.pofVorschauAls&&pofVorschauAls(m.name,ZG.features[m.id]||[],[...AT.filter(x=>x.sh.has(m.id)).map(x=>x.id)])});
 $('ppClose').onclick=()=>$('pp').classList.remove('on');
+$('ppFb').onclick=()=>{$('pp').classList.remove('on');document.body.classList.remove('is-home');if(window.pofOpenTask&&window.pofOpenTask('betafeedback')){if(window.innerWidth<=760)document.body.classList.remove('listv')}};
 
 /* Teilen: Aufgabe oder Rhino-Datei */
 let target=null;
