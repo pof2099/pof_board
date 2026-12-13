@@ -23,6 +23,6 @@
       <div class="dk-z"><b>≈ ${fmtZ(e.zeit(p)*mal)}</b><span>${Math.round(e.g*mal)} g Filament · ${(e.eur*mal).toFixed(2).replace('.',',')} €</span></div></div>`;
     el.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('pofDrucker',b.dataset.dk)}catch(x){}window.pofDruck(el,V,F,modus,mal)})};
   window.pofDruckStats=stats;
-  const st=document.createElement('style');st.textContent='.dk{display:flex;align-items:center;gap:12px;margin:10px 0 0;padding:10px 12px;border:1px solid #2a2a2a;border-radius:12px;background:#0e0e0e}.dk-p{display:flex;gap:4px}.dk-p button{border:1px solid #333;background:none;color:#aaa;border-radius:99px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}.dk-p button.on{background:#fff;color:#000;border-color:#fff}.dk-z b{display:block;font-size:15px;color:#f4f2ee}.dk-z span{font-size:12px;color:#8a8a8a}';
+  const st=document.createElement('style');st.textContent='.dk{display:flex;align-items:center;gap:12px;margin:10px 0 0;padding:10px 12px;border:1px solid #2a2a2a;border-radius:12px;background:#0e0e0e}.dk-p{display:flex;gap:4px}.dk-p button{border:1px solid var(--line2,#333);background:none;color:var(--mute,#aaa);border-radius:99px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}.dk-p button.on{background:#fff;color:#000;border-color:#fff}.dk-z b{display:block;font-size:15px;color:#f4f2ee}.dk-z span{font-size:12px;color:#8a8a8a}';
   document.head.appendChild(st);
 })();

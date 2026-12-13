@@ -7,6 +7,7 @@
 <meta name="description" content="Fine-Art-Prints von pof (Peer Otto Friedrich).">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317150f'/%3E%3Ctext x='16' y='22' font-family='Georgia' font-style='italic' font-size='15' fill='%23fff' text-anchor='middle'%3Ep%3C/text%3E%3C/svg%3E">
 <style>/* Schrift liegt bei uns (keine Verbindung zu Google) */@font-face{font-family:'Geist';font-style:normal;font-weight:300;font-display:swap;src:url(fonts/geist-300.woff2) format('woff2')}@font-face{font-family:'Geist';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/geist-400.woff2) format('woff2')}@font-face{font-family:'Geist';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/geist-500.woff2) format('woff2')}@font-face{font-family:'Geist';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/geist-600.woff2) format('woff2')}@font-face{font-family:'Geist Mono';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/geist-mono-400.woff2) format('woff2')}@font-face{font-family:'Geist Mono';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/geist-mono-500.woff2) format('woff2')}.foot .legal a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.card .neu{position:absolute;top:10px;left:10px;background:#c5452b;color:#fff;font-size:11px;letter-spacing:.04em;padding:3px 8px;border-radius:99px}
 </style>
 <style>
 :root{
@@ -68,7 +69,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;margin:0
 @media(max-width:560px){.grid{grid-template-columns:1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:transform .18s,box-shadow .18s;cursor:pointer}
 .card:hover{transform:translateY(-3px);box-shadow:var(--sh)}
-.card .ph{aspect-ratio:3/4;background:linear-gradient(170deg,#f3efe8,#ece7de);overflow:hidden}
+.card .ph{position:relative;aspect-ratio:3/4;background:linear-gradient(170deg,#f3efe8,#ece7de);overflow:hidden}
 .card .ph img{width:100%;height:100%;object-fit:contain}
 .card .bd{padding:15px 17px 18px;display:flex;flex-direction:column;gap:3px}
 .card .nm{font-family:var(--serif);font-size:20px}
@@ -375,7 +376,11 @@ const VASES=[
   {type:'vase',id:'rippe',name:'Rippe',ey:'Geriffelte Sanduhr',price:29,img:'img/rippe.jpg',desc:'Zwei weiche Bäuche, umlaufend fein gerippt. Ein ruhiges, taktiles Objekt.'},
   {type:'vase',id:'kapsel',name:'Kapsel',ey:'Versetzte Noppen',price:32,img:'img/kapsel.jpg',desc:'Versetzte, kapselförmige Noppen in klaren Reihen. Wirkt kräftig und grafisch.'},
   {type:'vase',id:'schuppe',name:'Schuppe',ey:'Verdrehte Rauten',price:30,img:'img/schuppe.jpg',desc:'Gegenläufig verdrehte Rauten bilden ein Schuppenmuster, das sich nach oben verjüngt.'},
+  {type:'vase',id:'stachel',name:'Stachel',ey:'Kegel mit Noppen',price:32,img:'img/stachel.jpg',desc:'Ein schlanker Kegel, rundum mit kleinen Stacheln besetzt – fühlt sich an wie eine Kaktushaut.'},
 ];
+/* Aus dem Maker Space: was pof dort „Im Shop anbieten“ drückt, steht hier automatisch (Preis kommt vom Server) */
+let KAT=[];
+fetch('https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse?op=katalog').then(r=>r.ok?r.json():{items:[]}).then(d=>{KAT=(d.items||[]).map(x=>({type:'kat',id:x.id,name:x.name,ey:'Neu aus dem Studio',price:x.preis,img:x.bild,desc:x.name+' – im Studio entworfen, 3D-gedruckt in Braunschweig und nach deiner Bestellung gefertigt.'}));malVasen()}).catch(()=>{});
 let PRINTS=[],ETSY={};fetch('etsy.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ETSY=j||{}}).catch(()=>{});
 
 /* Views */
@@ -409,10 +414,11 @@ function renderFeatured(){}
 $('prints').addEventListener('click',e=>{const b=e.target.closest('.print');if(b)openP('print',b.dataset.id)});
 
 /* Vasen */
-if($('vasen'))$('vasen').innerHTML=VASES.map(v=>`<article class="card" data-id="${v.id}">
-  <div class="ph"><img src="${v.img}" alt="Vase ${v.name}" loading="lazy"></div>
-  <div class="bd"><div class="nm">${v.name}</div><div class="de">${v.ey} · 20 cm</div><div class="pr">${eur(v.price)}</div></div></article>`).join('');
-$('vasen')&&$('vasen').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openP('vase',c.dataset.id)});
+function malVasen(){if(!$('vasen'))return;$('vasen').innerHTML=KAT.concat(VASES).map(v=>`<article class="card" data-id="${esc(v.id)}" data-t="${v.type}">
+  <div class="ph"><img src="${esc(v.img)}" alt="${v.type==='vase'?'Vase ':''}${esc(v.name)}" loading="lazy">${v.type==='kat'?'<span class="neu">Neu</span>':''}</div>
+  <div class="bd"><div class="nm">${esc(v.name)}</div><div class="de">${esc(v.ey)}${v.type==='vase'?' · 20 cm':''}</div><div class="pr">${eur(v.price)}</div></div></article>`).join('')}
+malVasen();
+$('vasen')&&$('vasen').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openP(c.dataset.t==='kat'?'kat':'vase',c.dataset.id)});
 
 /* Toast */
 let toastT;function toast(m){$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),1800)}
@@ -420,13 +426,16 @@ let toastT;function toast(m){$('toast').textContent=m;$('toast').classList.add('
 /* Produktansicht (Print oder Vase) */
 let cur=null,sel={};
 function openP(kind,id){
-  cur=kind==='print'?PRINTS.find(p=>p.id===id):VASES.find(v=>v.id===id);if(!cur)return;
+  cur=kind==='print'?PRINTS.find(p=>p.id===id):kind==='kat'?KAT.find(v=>v.id===id):VASES.find(v=>v.id===id);if(!cur)return;
   const w=$('pvImgWrap');$('pvImg').src=cur.img;$('pvImg').alt=cur.name;$('pvName').textContent=cur.name;$('pvEy').textContent=cur.ey;
   if(kind==='print'){
     sel={size:1,paper:0,frame:0,qty:1};ROOM='hell';
     w.className='pvimg';$('pvDesc').textContent='Fine-Art-Print dieser Aufnahme, auf Bestellung für dich gedruckt.';
     $('pvOpts').innerHTML=optBlock('Größe','size',SIZES,false,1)+optBlock('Papier','paper',PAPER)+optBlock('Rahmen','frame',FRAME);
     $('pvSpec').innerHTML='<dt>Druck</dt><dd>Fine-Art, Hahnemühle-Papier, sehr hohe Auflösung</dd><dt>Groß</dt><dd>70 × 100 und 80 × 110 cm: ungerahmt, randlos, mit Klemmen</dd><dt>Auflage</dt><dd>signiert, offen</dd><dt>Versand</dt><dd>flach & geschützt</dd>';
+  }else if(kind==='kat'){
+    sel={qty:1};w.className='pvimg vase';$('pvDesc').textContent=cur.desc;$('pvOpts').innerHTML='';
+    $('pvSpec').innerHTML='<dt>Verfahren</dt><dd>3D-Druck, nach Bestellung</dd><dt>Material</dt><dd>PLA</dd><dt>Versand</dt><dd>2–4 Werktage</dd>';
   }else{
     sel={color:0,mat:0,qty:1};
     w.className='pvimg vase';$('pvDesc').textContent=cur.desc;
@@ -441,7 +450,7 @@ function optBlock(label,key,arr,swatch,start){start=start||0;
 }
 $('pvOpts').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const key=b.closest('.chips').dataset.key;
   sel[key]=+b.dataset.i;[...b.closest('.chips').children].forEach((x,i)=>x.setAttribute('aria-pressed',i===sel[key]));updatePrice();applyFrame()});
-function unit(){if(cur.type==='print')return SIZES[sel.size][1]+PAPER[sel.paper][1]+FRAME[sel.frame][1];return cur.price+VMATS[sel.mat][1]}
+function unit(){if(cur.type==='kat')return cur.price;if(cur.type==='print')return SIZES[sel.size][1]+PAPER[sel.paper][1]+FRAME[sel.frame][1];return cur.price+VMATS[sel.mat][1]}
 function updatePrice(){if(cur&&cur.type==='print'){const gross=sel.size>=2;const fb=document.querySelector('[data-key=frame]');if(fb){fb.closest('.opt').style.display=gross?'none':'';if(gross)sel.frame=0}}$('pvPrice').textContent=eur(unit())}
 function applyFrame(){$('pvImgWrap').classList.toggle('frame',cur.type==='print'&&sel.frame===1&&!ROOM);drawRoom()}
 /* Print an der Wand: Größe im richtigen Verhältnis zu einer 2,6 m breiten Wand */
@@ -503,6 +512,7 @@ let cart=[];try{cart=JSON.parse(localStorage.getItem('pof_cart2')||'[]')}catch(e
 function addToCart(){
   const it=cur.type==='print'
     ? {k:'print',id:cur.id,name:cur.name,img:cur.thumb,qty:sel.qty,unit:unit(),size:sel.size,paper:sel.paper,frame:sel.frame,opts:[SIZES[sel.size][0].split(' · ')[0],PAPER[sel.paper][0],FRAME[sel.frame][0]].join(' · ')}
+    : cur.type==='kat'?{k:'katalog',id:cur.id,name:cur.name,img:cur.img,qty:sel.qty,unit:unit(),opts:'PLA · nach Bestellung'}
     : {k:'vase',id:cur.id,name:cur.name,img:cur.img,qty:sel.qty,unit:unit(),color:sel.color,mat:sel.mat,opts:[VCOLORS[sel.color][0],VMATS[sel.mat][0]].join(' · ')};
   cart.push(it);save();toast(cur.name+' hinzugefügt');renderCart();
 }

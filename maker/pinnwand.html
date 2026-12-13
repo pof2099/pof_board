@@ -36,7 +36,8 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 .pbtn svg{width:34px;height:28px}
 .list{display:flex;flex-direction:column;gap:6px}
 .litem{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:13px;cursor:pointer}
-.litem.sel{border-color:var(--red);background:#241a18}
+.litem.sel{border-color:var(--red);background:#241a18;color:#f3efe8}
+[data-theme=light] .litem.sel{background:#fbe9e4;color:#1b1a18}
 .litem .nm{flex:1}
 .litem .del{color:var(--faint);border:0;background:none;font-size:16px;cursor:pointer;padding:0 4px}
 .litem .del:hover{color:var(--red)}
@@ -50,7 +51,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 .muted{color:var(--faint);font-size:11.5px;line-height:1.4}
 #empty{color:var(--faint);font-size:12.5px}
 .badge{display:inline-block;background:#241a18;color:var(--red);border:1px solid var(--red);border-radius:20px;padding:2px 9px;font-size:11px}
-.topbar a{color:#222!important;background:rgba(255,255,255,.8)!important;border-color:#ccc!important}.topbar .brand{color:#111!important}
+.topbar a{color:#222!important;background:rgba(255,255,255,.8)!important;border-color:#ccc!important}.topbar .brand{color:var(--ink,#111)!important}
 .pg{grid-column:1/-1;font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.08em;margin:8px 0 2px}
 
 /* Handy: 3D oben, Einstellungen darunter (scrollbar), keine leere Fläche */

@@ -43,6 +43,7 @@ body.vb.vbs .rbp{display:none}
 .rbp .rec{display:flex;gap:7px;align-items:center}.rbp .rec i{width:11px;height:11px;border-radius:50%;background:#e5483a;flex:none}.rbp .rec.an{background:#e5483a}.rbp .rec.an i{background:#fff;border-radius:2px;animation:rbBl 1s infinite}
 @keyframes rbBl{50%{opacity:.3}}
 @media(max-width:520px){.rbp input[type=range]{order:5;flex:1 1 100%}}
+html[data-theme=light] .node{background:var(--card,#fff)}html[data-theme=light] li.cur{background:rgba(0,0,0,.06)}
 </style><script>/* Geteilte Roboter-Einstellung übernehmen (#s=...) – vor allem anderen */
 (function(){var m=location.hash.match(/[#&]s=([A-Za-z0-9_-]+)/);if(!m)return;try{var t=m[1].replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';var d=JSON.parse(decodeURIComponent(escape(atob(t))));
  if(d.robot)localStorage.setItem('pofRobot',JSON.stringify(d.robot));if(d.z)localStorage.setItem('pofRobotVerlauf',JSON.stringify({l:[{t:'Geteilt',z:d.z,ts:Date.now()}],i:0}));window.__pofGeteilt=1}catch(e){}try{history.replaceState(null,'',location.pathname)}catch(e){}})();</script>
