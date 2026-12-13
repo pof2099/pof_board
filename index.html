@@ -1736,7 +1736,9 @@ window.pofOeffneAufgabe=function(id){window.pofCloseWeb&&pofCloseWeb();window.po
 /* Neu auf dem Board: was andere (Claude, Gäste) seit deinem letzten Besuch dazugelegt oder geändert haben */
 const seenK=id=>'pofSeen_'+id;
 function neuIn(t,id){if(!t)return [];id=id||t.id;let seen=0;try{seen=+localStorage.getItem(seenK(id))||0;if(!seen&&id){localStorage.setItem(seenK(id),String(Date.now()));return []}}catch(e){}if(!seen)return [];const me=isOwner?'pof':'gast';
-  return (t.items||[]).filter(i=>{const when=Math.max(+i.edAt||0,+i.at||0,+i.ts||0);if(when<=seen)return false;const who=(+i.edAt||0)>=(+i.at||0)&&i.ed?i.ed:i.by;return who&&who!==me})}
+  /* auch Claudes Antworten an deinen Zetteln (ansAt) und Einträge anderer Gäste zählen als neu */
+  const myName=(window.pofWho&&pofWho().name)||'';
+  return (t.items||[]).filter(i=>{const when=Math.max(+i.edAt||0,+i.at||0,+i.ts||0,+i.ansAt||0);if(when<=seen)return false;if((+i.ansAt||0)>seen&&(i.answer||'').trim())return true;const who=(+i.edAt||0)>=(+i.at||0)&&i.ed?i.ed:i.by;if(!who)return false;if(who==='gast'&&me==='gast'){const nm=(+i.edAt||0)>=(+i.at||0)&&i.ed?i.edName:i.name;return !!nm&&nm!==myName}return who!==me})}
 function neuBanner(){let b=document.getElementById('neuB');const t=tasks.get(cur),L=neuIn(t,cur);
   if(!b){b=document.createElement('div');b.id='neuB';b.style.cssText='position:absolute;left:50%;top:56px;transform:translateX(-50%);z-index:7;background:#c5452b;color:#fff;border-radius:99px;padding:8px 8px 8px 14px;font-size:13.5px;display:flex;gap:8px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25)';board.appendChild(b)}
   b.hidden=!L.length;if(!L.length)return;const cl=L.filter(i=>(i.ed||i.by)==='claude').length;

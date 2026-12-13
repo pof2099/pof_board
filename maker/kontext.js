@@ -50,16 +50,41 @@ html[data-theme=dunkel] .kx-bar{background:rgba(20,20,20,.78);border-color:#333}
     o.onChange&&o.onChange(cur);
     /* weiches Licht: Schattenkanten weicher, warmes Fülllicht in den Umgebungen */
     if(o.light&&o.light.shadow){o.light.shadow.radius=cur==='cube'?1:5;o.light.shadow.blurSamples=16}
-    if(cur!=='cube'){const h=new THREE.HemisphereLight(0xfff4e6,0x8a8378,.35);grp.add(h)}
+    hK=null;if(cur!=='cube'){hK=new THREE.HemisphereLight(0xfff4e6,0x8a8378,.35);grp.add(hK)}nl=null;
     zeit(ZT);
   }
-  /* Tageszeit: Morgen (kühl, flach), Mittag, Abend (warm, tief) */
+  /* Tageszeit: Morgen = warme, tiefe Sonne mit langen Schatten · Mittag = hell, neutral, Sonne hoch, kurze Schatten ·
+     Abend = draußen dunkelblau, kaum Himmelslicht, warme Zimmerlampe an. Gilt für alle Räume außer White Cube und Lampen-Abend. */
   let ZT='mittag';try{ZT=localStorage.getItem('pofTageszeit')||'mittag'}catch(e){}
-  function zeit(k){ZT=k;const L=o.light;if(!L)return;if(!L.__z)L.__z={c:L.color.clone(),i:L.intensity,p:L.position.clone()};const z=L.__z;
-    if(k==='mittag'||cur==='cube'||cur==='abend'){L.color.copy(z.c);L.intensity=z.i;L.position.copy(z.p)}
-    else if(k==='morgen'){L.color.set(0xdfe9ff);L.intensity=z.i*.85;L.position.set(z.p.x*1.6,z.p.y*1.6,z.p.z*.55)}
-    else{L.color.set(0xffc58a);L.intensity=z.i*.9;L.position.set(-z.p.x*1.8,z.p.y*1.2,z.p.z*.4)}
-    const zb=bar.querySelector('.kx-z');if(zb){zb.textContent={morgen:'☀︎ Morgen',mittag:'☀︎ Mittag',abend:'☀︎ Abend'}[k];zb.hidden=cur==='cube'||cur==='abend'}}
+  const ZP={
+    morgen:{sc:0xffa95e,si:1.3,az:[-.85,-.5],el:13,amb:.6,ac:null,hs:0xffd9b3,hg:0x7a6656,hi:.42,bg:0xf3d9bd,him:0xffcf9e,env:1,lampe:0},
+    mittag:{sc:0xfffcf5,si:1.45,az:[-.3,-.55],el:68,amb:1.05,ac:null,hs:0xf4f7ff,hg:0x8a8378,hi:.45,bg:null,him:0xffffff,env:1,lampe:0},
+    abend:{sc:0x8fa6e6,si:.1,az:[.6,-.55],el:35,amb:.1,ac:0x9fb2e6,hs:0x34446f,hg:0x111318,hi:.2,bg:0x141b2b,him:0x1f2b4a,env:0,lampe:1}};
+  let hK=null,nl=null,base=null;   // base: Lichtwerte vor der Tageszeit (+ was wir gesetzt haben, b.s)
+  function zurueck(){if(!base)return;base.forEach(b=>{const x=b.L,s=b.s;if(!s)return;if(x.intensity===s.i)x.intensity=b.i;if(x.color.getHex()===s.c)x.color.copy(b.c);if(b.p&&x.position.equals(s.p))x.position.copy(b.p)});
+    if(base.envWeg&&o.scene.environment===null&&!(S[cur]&&S[cur].lampe))o.scene.environment=base.env;base=null}
+  function zeit(k){ZT=ZP[k]?k:'mittag';k=ZT;const L=o.light,sc=S[cur]||{};
+    const zb=bar.querySelector('.kx-z');if(zb){zb.textContent={morgen:'☀︎ Morgen',mittag:'☀︎ Mittag',abend:'☾ Abend'}[k];zb.hidden=cur==='cube'||!!sc.lampe}
+    if(nl){grp.remove(nl);nl=null}
+    if(!L||cur==='cube'||sc.lampe){zurueck();return}
+    if(!base){base=[L,...o.scene.children.filter(c=>c.isLight&&c!==L&&(c.isHemisphereLight||c.isDirectionalLight||c.isAmbientLight))].map(x=>({L:x,i:x.intensity,c:x.color.clone(),p:x===L?x.position.clone():null}));base.env=o.scene.environment}
+    const P=ZP[k],e=P.el*Math.PI/180,h=Math.hypot(P.az[0],P.az[1]);
+    /* Sonnenrichtung (Z oben, vorne = -y). Fensterbank: Sonne kommt von draußen durchs Fenster (hinten). Pinnwand: Y oben. */
+    const v=new THREE.Vector3(P.az[0]/h*Math.cos(e),P.az[1]/h*Math.cos(e)*(sc.sonne==='hinten'?-1:1),Math.sin(e));if(o.mode==='wand')v.set(v.x,v.z,-v.y);
+    base.forEach(b=>{const x=b.L;if(x===L){x.color.setHex(P.sc);x.intensity=b.i*P.si;x.position.copy(v).multiplyScalar(2600)}else{x.intensity=b.i*P.amb;if(P.ac)x.color.setHex(P.ac);else x.color.copy(b.c)}
+      b.s={i:x.intensity,c:x.color.getHex(),p:x.position.clone()}});
+    base.envWeg=!P.env;o.scene.environment=P.env?base.env:null;
+    if(hK){hK.color.setHex(P.hs);hK.groundColor.setHex(P.hg);hK.intensity=P.hi}
+    if(o.scene.background&&o.scene.background.isColor){const b0=new THREE.Color(sc.bg||0xe9e5de);o.scene.background.copy(P.bg==null?b0:k==='morgen'?b0.lerp(new THREE.Color(P.bg),.7):new THREE.Color(P.bg))}
+    /* Himmel im Fenster, Oberlicht im Atelier, Lampenschirme: leuchten je nach Tageszeit */
+    grp.traverse(m=>{const M=m.material;if(!M||!M.name)return;
+      if(M.name==='himmel'){if(M.userData.ei==null)M.userData.ei=M.emissiveIntensity||0;M.color.setHex(P.him);if(M.emissive){M.emissive.setHex(k==='abend'?0x0c1426:P.him===0xffffff?0xcfe2ee:0xf0b98a);M.emissiveIntensity=k==='abend'?.4:M.userData.ei}}
+      if(M.name==='leuchte'){M.emissive.setHex(0xffb05a);M.emissiveIntensity=P.lampe?1.6:0}});
+    /* Abends: warme Zimmerlampe (im Schirm, falls die Szene eine hat) */
+    if(P.lampe){const s=o.size?o.size():{w:100,d:100,h:100},p=sc.licht?new THREE.Vector3(...sc.licht):o.mode==='wand'?new THREE.Vector3(-700,500,900):new THREE.Vector3(-650,-550,Math.max(700,s.h+500));
+      nl=new THREE.PointLight(0xffb468,0,0,1);nl.position.copy(p);nl.intensity=1.6*p.length();nl.castShadow=true;nl.shadow.mapSize.set(512,512);nl.shadow.bias=-0.003;nl.shadow.camera.near=20;nl.shadow.camera.far=8000;grp.add(nl)}}
+  /* falls das Werkzeug selbst Licht umstellt (Optik an/aus …): neue Grundwerte übernehmen und Tageszeit neu anwenden */
+  setInterval(()=>{if(!base||document.hidden)return;let neu=0;base.forEach(b=>{const x=b.L;if(!b.s)return;if(x.intensity!==b.s.i){b.i=x.intensity;neu=1}if(x.color.getHex()!==b.s.c){b.c=x.color.clone();neu=1}});if(neu)zeit(ZT)},700);
   if(o.__md==null){o.__md=o.ctl.maxDistance;o.__mp=o.ctl.maxPolarAngle}
   function frame(){const s=o.size?o.size():{w:100,d:100,h:100};const big=Math.max(s.w,s.d,s.h);
     if(cur==='cube'){o.ctl.maxDistance=o.__md;o.ctl.maxPolarAngle=o.__mp;if(camSaved){o.cam.position.copy(camSaved.p);o.ctl.target.copy(camSaved.t);camSaved=null}o.ctl.update();return}
@@ -69,7 +94,11 @@ html[data-theme=dunkel] .kx-bar{background:rgba(20,20,20,.78);border-color:#333}
     o.ctl.target.copy(t);o.cam.position.copy(t.clone().add(dir.multiplyScalar(dist)));if(o.cam.far<dist*6){o.cam.far=dist*6;o.cam.updateProjectionMatrix()}
     /* nicht aus dem Raum heraus zoomen und nicht unter den Boden schauen */o.ctl.maxDistance=dist*1.35;if(o.mode!=='wand')o.ctl.maxPolarAngle=Math.PI*0.52;o.ctl.update()}
   /* Objekt wächst (z. B. Stapel höher) → Umgebung passt sich an, nichts geht mehr durchs Regal */
-  let sz0='';setInterval(()=>{if(cur==='cube'||document.hidden)return;const s=JSON.stringify(o.size?o.size():{});if(sz0&&s!==sz0)build();sz0=s},700);
+  /* (Ruckeln behoben: früher wurde der ganze Raum bei jeder kleinen Größenänderung alle 0,7 s neu gebaut, also ständig beim Ziehen am Regler.
+     Jetzt nur, wenn sich die Größe um mehr als 15 % geändert hat und der Regler kurz still steht.) */
+  let szBau=null,szAlt='',ruhig=0;const gross=s=>Math.max(s.w||0,s.d||0,s.h||0)||1;
+  setInterval(()=>{if(cur==='cube'||document.hidden)return;const z=o.size?o.size():{w:100,d:100,h:100},k=JSON.stringify(z);ruhig=k===szAlt?ruhig+1:0;szAlt=k;
+    if(!szBau){szBau=z;return}if(ruhig<1)return;const r=gross(z)/gross(szBau);if(r>1.15||r<0.87){szBau=z;build()}},600);
   /* Fürs Regal: Foto nur vom Objekt, ohne Umgebung */
   window.pofOhneUmgebung=async function(fn){if(cur==='cube')return fn();const alt=cur;cur='cube';build();frame();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r))));let k=null;try{k=fn()}finally{cur=alt;build();frame()}return k};
   bar.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;cur=b.dataset.k;try{localStorage.setItem(key,cur)}catch(x){}build();frame()};
@@ -134,18 +163,36 @@ const STAND={
     for(const x of[-560,560])for(const y of[-300,300]){T.cyl(135,120,14,x,y,7,WHITE,.35);T.cyl(36,30,120,x+(x<0?150:-150),y*0.82,60,0xdfe8ea,.1,0,32)}
     for(const x of[-560,560])for(const y of[-640,640]){T.box(450,440,45,x,y,-300,WALNUT,.7);T.box(450,40,430,x,y+(y<0?-200:200),-120,WALNUT,.7);for(const lx of[-195,195])for(const ly of[-190,190])T.box(36,36,438,x+lx,y+ly,-541,WALNUT,.7)}
     T.cyl(110,110,55,-Math.max(s.w/2+170,220),40,28,0xe6dccb,.8);for(let i=0;i<5;i++)T.sph(34,-Math.max(s.w/2+170,220)+((i*37)%50-25),40+((i*23)%40-20),70+(i%2)*20,[0xe0a33a,0xb5452f,0x8fae4f][i%3],.6)}},
-  fenster:{n:'Fensterbank',t:'Auf der Fensterbank vor dem Fenster',bg:0xe8eef2,dist:3.0,f(T,s){const W=Math.max(1200,s.w*2.2),TH=30,OF=Math.max(0,s.d/2+30-110);
-    T.box(W+300,260+OF,TH,0,-40+OF/2,-TH/2,0xd9d6cf,.45);
-    // Wand mit Fensteröffnung
-    T.box(3000,200,1400,0,220+OF,-700-TH,PLASTER,1);T.box(1000,200,1600,-W/2-500-0,220+OF,800,PLASTER,1);T.box(1000,200,1600,W/2+500,220+OF,800,PLASTER,1);T.box(W,200,800,0,220+OF,1300+300,PLASTER,1);
-    const fr=0xf6f6f4;T.box(W,70,60,0,150+OF,30,fr,.5);T.box(W,70,60,0,150+OF,1170,fr,.5);T.box(60,70,1200,-W/2+30,150+OF,600,fr,.5);T.box(60,70,1200,W/2-30,150+OF,600,fr,.5);T.box(50,60,1140,0,150+OF,600,fr,.5);
-    const sky=new T.THREE.MeshStandardMaterial({color:0xcfe3ef,emissive:0xb7d4e6,emissiveIntensity:.9,roughness:1});T.box(W-60,6,1140,0,190+OF,600,sky);
+  /* Fensterbank als geschlossenes Zimmer: Wand rundum zu (nur die Fensteröffnung), Laibung, Rahmen mit Glas, Boden, Decke,
+     Seitenwände, Heizkörper; draußen ein Himmel mit Bäumen statt Leere. Sonne kommt von draußen durchs Fenster. */
+  fenster:{n:'Fensterbank',t:'Auf der Fensterbank im Zimmer',bg:0xe8eef2,dist:3.2,sonne:'hinten',licht:[-900,-1300,1300],f(T,s){const TH=30,OF=Math.max(0,s.d/2+30-110),W=Math.max(1200,s.w*2.2),WH=Math.max(1250,s.h+500),
+      FL=-900,CE=Math.max(1750,WH+450),RW=Math.max(5000,W+2400),RD=4600,WD=220,YW=220+OF,yi=YW-WD/2,yf=YW-25,TR=T.THREE;
+    // Fensterbank reicht bis an den Rahmen
+    const sy0=-170;T.box(W+300,yf-35-sy0,TH,0,(sy0+yf-35)/2,-TH/2,0xd9d6cf,.45);
+    // Wand: unten, links, rechts, oben – nur das Fenster ist offen
+    T.box(RW,WD,-TH-FL,0,YW,(FL-TH)/2,PLASTER,1);
+    for(const sx of[-1,1]){const bw=(RW-W)/2;T.box(bw,WD,CE+TH,sx*(W/2+bw/2),YW,(CE-TH)/2,PLASTER,1)}
+    T.box(W,WD,CE-WH,0,YW,(WH+CE)/2,PLASTER,1);
+    // Zimmer: Boden, Decke, Seitenwände, Wand gegenüber, Sockelleiste
+    T.box(RW,RD,20,0,yi-RD/2,FL-10,OAK,.7);T.box(RW,RD,20,0,yi-RD/2,CE+10,WHITE,1);
+    for(const sx of[-1,1])T.box(20,RD,CE-FL,sx*(RW/2+10),yi-RD/2,(CE+FL)/2,PLASTER,1);
+    T.box(RW,20,CE-FL,0,yi-RD-10,(CE+FL)/2,PLASTER,1);T.box(RW,14,70,0,yi-7,FL+35,WHITE,.6);
+    // Heizkörper unter dem Fenster
+    const hw=Math.min(W-100,1000);T.box(hw,70,480,0,yi-75,FL+170+240,WHITE,.45);for(let x=-hw/2+40;x<hw/2;x+=80)T.box(30,10,460,x,yi-115,FL+170+240,0xeeeeec,.45);
+    // Fensterrahmen in der Laibung (+ Mittelpfosten), Glas wirft keinen Schatten
+    const fr=0xf6f6f4;T.box(W,70,60,0,yf,30,fr,.5);T.box(W,70,60,0,yf,WH-30,fr,.5);for(const sx of[-1,1])T.box(60,70,WH,sx*(W/2-30),yf,WH/2,fr,.5);T.box(50,64,WH-120,0,yf,WH/2,fr,.5);
+    const gl=T.box(W-120,4,WH-120,0,yf,WH/2,new TR.MeshStandardMaterial({color:0xe6f1f6,transparent:true,opacity:.1,roughness:.05,depthWrite:false}));gl.castShadow=false;
+    // draußen: Himmel mit Horizont und Bäumen (leuchtet selbst, Farbe je nach Tageszeit)
+    const c=document.createElement('canvas');c.width=64;c.height=256;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#8fbde3');gr.addColorStop(.58,'#e4eef3');gr.addColorStop(.6,'#9fb092');gr.addColorStop(1,'#7c8c70');g.fillStyle=gr;g.fillRect(0,0,64,256);
+    g.fillStyle='#6f8566';for(let i=0;i<9;i++){g.beginPath();g.arc(i*8,150+(i%3)*4,6+(i*7)%6,0,7);g.fill()}
+    const tx=new TR.CanvasTexture(c);tx.colorSpace=TR.SRGBColorSpace||tx.colorSpace;tx.wrapS=TR.RepeatWrapping;tx.repeat.set(6,1);
+    const sky=new TR.Mesh(new TR.PlaneGeometry(14000,9000),new TR.MeshBasicMaterial({map:tx,name:'himmel'}));sky.rotation.x=Math.PI/2;sky.position.set(0,YW+3000,FL-200+.08*9000);T.grp.add(sky);
     plant(T,-Math.max(s.w/2+200,260),-40,0,.9);T.box(120,90,10,Math.max(s.w/2+160,220),-40,5,0x8a6a4a,.8)}},
-  sideboard:{n:'Sideboard',t:'Auf dem Sideboard, Bild an der Wand',bg:0xe9e4dc,dist:3.4,f(T,s){const OF=Math.max(0,s.d/2+30-250);
-    T.box(5000,20,2600,0,260+OF,600,0xece6dc,1);T.box(1600,420+OF,40,0,40+OF/2,-20,WALNUT,.55);T.box(1580,400+OF,640,0,40+OF/2,-360,WALNUT,.6);
+  sideboard:{n:'Sideboard',t:'Auf dem Sideboard, Bild an der Wand',bg:0xe9e4dc,dist:4.8,licht:[-560,60,520],f(T,s){const OF=Math.max(0,s.d/2+30-250);
+    T.box(5000,20,2600,0,260+OF,600,0xece6dc,1);T.box(6000,5000,10,0,250+OF-2500,-705,0xb8ad9e,.9);T.box(1600,420+OF,40,0,40+OF/2,-20,WALNUT,.55);T.box(1580,400+OF,640,0,40+OF/2,-360,WALNUT,.6);
     for(const x of[-395,0,395])T.box(4,6,600,x,-162,-360,0x3a2818,.8);T.box(1000,6,10,0,250,-700,0x222222,.5);
     T.box(620,30,780,180,240+OF,620,0xf5f3ef,.7);T.box(540,6,700,180,224+OF,620,0x3e5468,.85);
-    T.cyl(70,70,360,-560,60,180,0xd9cdbb,.6);T.cyl(10,10,120,-560,60,420,0x333333,.4,.5);T.cyl(150,40,170,-560,60,540,0xf3e9d6,.9,0,40);
+    T.cyl(70,70,360,-560,60,180,0xd9cdbb,.6);T.cyl(10,10,120,-560,60,420,0x333333,.4,.5);T.cyl(150,40,170,-560,60,540,T.mat(0xf3e9d6,.9,0,{name:'leuchte'}),.9,0,40).castShadow=false;
     books(T,Math.max(s.w/2+120,180),60,0,5,1,220);T.box(260,190,32,Math.max(s.w/2+250,320),60,16,0x2f4a6d,.8);T.box(240,175,26,Math.max(s.w/2+250,320),60,45,0xd8c9a8,.8)}},
   abend:{lampe:1,n:'Abend (Lampe)',t:'Hängt über dem Esstisch, abends, Licht an',bg:0x15120f,dist:5.2,f(T,s){const fl=-1350,tz=-620,ce=s.h+820;
     const fM=T.mat(0x3a2a1f,.8),wM=T.mat(0x2a2622,1),tM=T.mat(0x6e4a33,.55);
@@ -160,7 +207,7 @@ const STAND={
   atelier:{n:'Atelier',t:'Auf einem Sockel im hellen Atelier, Betonboden',bg:0xdedbd5,dist:3.4,f(T,s){const SH=Math.max(160,s.w*0.9),SO=420;
     const fl=new T.THREE.Mesh(new T.THREE.PlaneGeometry(8000,8000),T.mat(0x9d9a94,.92));fl.position.set(0,0,-SO);fl.receiveShadow=true;T.grp.add(fl);
     T.box(SH*1.6,SH*1.6,SO,0,0,-SO/2,0xf2f0ec,.85);
-    T.box(6000,30,3000,0,1400,-SO+1500,0xeeebe5,1);const glas=new T.THREE.MeshStandardMaterial({color:0xdfeaf2,emissive:0xcfe2ee,emissiveIntensity:.8,roughness:1});T.box(1600,8,1800,-700,1380,-SO+1300,glas);
+    T.box(6000,30,3000,0,1400,-SO+1500,0xeeebe5,1);const glas=new T.THREE.MeshStandardMaterial({color:0xdfeaf2,emissive:0xcfe2ee,emissiveIntensity:.8,roughness:1,name:'himmel'});T.box(1600,8,1800,-700,1380,-SO+1300,glas);
     for(const x of[-1500,-700,100])T.box(40,40,1800,x,1370,-SO+1300,0x2b2b2b,.5,.3);T.box(1640,40,40,-700,1370,-SO+400,0x2b2b2b,.5,.3);T.box(1640,40,40,-700,1370,-SO+2200,0x2b2b2b,.5,.3);
     plant(T,Math.max(s.w/2+SH,500),300,-SO,1.3)}},
   couch:{lampe:1,n:'Couchtisch',t:'Auf dem runden Couchtisch',bg:0xe6e1d8,dist:3.8,f(T,s){

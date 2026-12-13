@@ -52,7 +52,7 @@ body.embed #stage>*:not(canvas),body.embed>*:not(#app),body.embed #panel,body.em
   <aside id="panel">
     <div>
       <h1>Vasen <span class="badge" data-ver="vase">v3</span></h1>
-      <p class="sub">Form und Muster wählen, Größe einstellen, in 3D drehen. Druck im Vasenmodus, ohne Stützen, als STL für A1 oder X2D.</p>
+      <p class="sub">Form und Muster wählen, Größe einstellen, in 3D drehen. Druck im Vasenmodus, ohne Stützen, als STL für deinen Drucker.</p>
     </div>
     <div class="grp"><h2>1 · Form</h2><div class="seg" id="form"></div>
       <div id="bk" hidden style="margin-top:12px"><p class="muted" style="margin:0 0 8px">Baukasten wie in Grasshopper: Abschnitte von unten nach oben stapeln. Jeder Abschnitt hat eine Art, einen Anteil an der Höhe und eine Breite am oberen Ende.</p>
@@ -224,6 +224,7 @@ const hals=new THREE.Mesh(new THREE.CylinderGeometry(14,18,26,24),birneM);hals.r
 const fassM=new THREE.MeshStandardMaterial({color:0x1c1c1c,roughness:.5,metalness:.3});
 const fass=new THREE.Mesh(new THREE.CylinderGeometry(20,20,52,28),fassM);fass.rotation.x=Math.PI/2;lampG.add(fass);
 const ring=new THREE.Mesh(new THREE.TorusGeometry(26,4,10,36),fassM);lampG.add(ring);
+const speichen=[0,1,2].map(()=>{const sp=new THREE.Mesh(new THREE.BoxGeometry(4,1,3),fassM);lampG.add(sp);return sp});
 const kabel=new THREE.Mesh(new THREE.CylinderGeometry(3,3,1,10),fassM);kabel.rotation.x=Math.PI/2;lampG.add(kabel);
 const kegel=new THREE.SpotLight(0xffc98f,0,0,0.62,0.8,0);kegel.target.position.set(0,0,-2000);lampG.add(kegel,kegel.target);
 let vorLampe=null;
@@ -233,7 +234,11 @@ function lichtFarbe(k){P.kelvin=+k||2700;const c=KF[P.kelvin]||KF[2700];lampLich
   /* v166 passende Birne: E27-LED, nicht wärmer als ~50 °C am Schirm */
   try{const B={2200:'E27 LED Filament „Amber“, 2200 K, 4 W, ca. 250 lm – sehr gemütlich',2700:'E27 LED Filament, 2700 K, 5–6 W, ca. 470–600 lm – Wohnzimmer',3000:'E27 LED, 3000 K, 6 W, ca. 600 lm – Esstisch, Lesen',4000:'E27 LED, 4000 K, 7 W, ca. 800 lm – Arbeitsplatz'};$('lBirne').textContent='Passende Birne: '+B[P.kelvin]+'. Immer LED, max. 8 W (PLA wird ab ca. 55 °C weich).'}catch(e){}}
 function schatten(){const on=!!P.lampe&&P.schatten!==false;lampLicht.castShadow=on;if(on){lampLicht.shadow.mapSize.set(1024,1024);lampLicht.shadow.bias=-0.002;lampLicht.shadow.radius=3}kegel.castShadow=on;try{$('lSchatten').checked=P.schatten!==false}catch(e){}}
-function lampeStellen(){const h=P.h,zb=Math.max(40,h*0.55);birne.position.set(0,0,zb);hals.position.set(0,0,zb+30);fass.position.set(0,0,h+4);ring.position.set(0,0,h+2);
+/* Birne steckt in der Fassung, drei Speichen verbinden Fassung und Schirmrand – nichts schwebt mehr */
+function lampeStellen(){const h=P.h,fz=h+4,fb=fz-26,rO=Math.max(22,(P.oben||60)/2);
+  fass.position.set(0,0,fz);hals.position.set(0,0,fb-7);const zb=fb-42;birne.position.set(0,0,zb);
+  ring.geometry.dispose();ring.geometry=new THREE.TorusGeometry(rO,3,10,48);ring.position.set(0,0,h);
+  speichen.forEach((sp,i)=>{const a=i*Math.PI*2/3,L=Math.max(1,rO-20);sp.scale.set(1,L,1);sp.position.set(Math.cos(a)*(20+L/2),Math.sin(a)*(20+L/2),h);sp.rotation.set(0,0,a+Math.PI/2)});
   const kl=820;kabel.scale.set(1,kl,1);kabel.position.set(0,0,h+30+kl/2);kegel.position.set(0,0,zb);lampLicht.position.set(0,0,zb)}
 function nutz(){const L=!!P.lampe;[...$('nutz').children].forEach(x=>x.classList.toggle('on',(x.dataset.n==='lampe')===L));$('lpInfo').hidden=!L;
   if(L&&P.oben<42){P.oben=42;const i=$('p_oben');if(i){i.value=42;$('v_oben').textContent='42 mm'}}const io=$('p_oben');if(io)io.min=L?42:20;
@@ -247,7 +252,7 @@ setTimeout(()=>{try{lichtFarbe(P.kelvin||2700);schatten()}catch(e){}},50);
 $('nutz').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.lampe=b.dataset.n==='lampe';nutz();schatten();rebuild();save();try{kx.refresh();kx.set(kx.get())}catch(x){}};
 $('gedruckt').onclick=()=>window.pofGedruckt&&pofGedruckt({snap:()=>{R.render(scene,cam);return canvas.toDataURL('image/jpeg',.88)},titel:'Vase '+P.form+' · '+P.muster+' · '+P.h+' mm',art:'vase',daten:JSON.parse(JSON.stringify(P))});
 {const _rb=rebuild;rebuild=function(){_rb.apply(this,arguments);clearTimeout(window.__dk);window.__dk=setTimeout(()=>{try{const c=build(160,Math.max(20,Math.round(P.h*.8)));window.pofDruck&&pofDruck(document.getElementById('druckInfo'),c.V,c.F,'vase')}catch(e){}},250)};setTimeout(()=>rebuild(),400)}
-$('expAsk').onclick=async()=>{const m=`Vase: Form ${FORMS[P.form]}, Muster ${P.muster}, Höhe ${P.h}, unten ${P.d}, Öffnung ${P.oben}, Tiefe ${P.tiefe}, ${P.cols} rundum, Verdrehung ${P.dreh}°, Farbe #${P.fil.toString(16)}, Drucker ${P.drucker==='a1'?'A1':'X2D'}. Bitte G-Code (Spiralvase) machen.`;
+$('expAsk').onclick=async()=>{const m=`Vase: Form ${FORMS[P.form]}, Muster ${P.muster}, Höhe ${P.h}, unten ${P.d}, Öffnung ${P.oben}, Tiefe ${P.tiefe}, ${P.cols} rundum, Verdrehung ${P.dreh}°, Farbe #${P.fil.toString(16)}, Drucker ${(((window.pofDruckerWahl&&(pofDruckerWahl.liste()[pofDruckerWahl.get()]||{}).n)||(P.drucker==='a1'?'A1':'X2D')))}. Bitte G-Code (Spiralvase) machen.`;
   try{const db=await window.parent.claude.use('db');const d=db.doc('tasks/allgemein');const s=await d.get();const items=(s.exists&&s.data().items)||[];items.push({id:'va'+Date.now().toString(36),type:'note',by:'pof',at:Date.now(),x:0,y:0,w:240,h:160,text:m});await d.set({...(s.data()||{}),items});$('askMsg').textContent='An Claude geschickt (Chat).'}
   catch(e){try{navigator.clipboard.writeText(m)}catch(_){}$('askMsg').textContent='Nicht verbunden. Text kopiert, schick ihn Claude im Chat.'}};
 function save(){if(window.__pofEmbed)return;try{localStorage.setItem('pofVase3',JSON.stringify({...P,optik:$('optik').checked}))}catch(e){}}

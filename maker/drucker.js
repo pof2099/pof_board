@@ -67,6 +67,19 @@
         if(a.stufe==='laeuft'||a.stufe==='fertig'){go.textContent=a.stufe==='laeuft'?'Druckt ✓':'Fertig';return}}};
   }
   window.pofDrucker={drucken,status:()=>doc('drucker/status')};
+  /* Druckerauswahl im Werkzeug (#printer): statt nur A1/X2D die ganze Liste aus druck.js + „Eigener Drucker“ (Name, Bauraum x/y/z).
+     Die alten Knöpfe bleiben versteckt da, damit das Werkzeug weiter P.drucker bekommt (a1, x2d, p1s …). Gespeichert in localStorage „pofDrucker“ / „pofDruckerEigen“ (+ Cloud). */
+  function druckerWahl(){const seg=document.getElementById('printer'),W=window.pofDruckerWahl;if(!seg||!W||seg.__pdw)return;seg.__pdw=1;
+    if(!document.getElementById('pdwCss')){const c=document.createElement('style');c.id='pdwCss';c.textContent='.pdr-sel{width:100%;border:1px solid var(--line,#ccc);background:transparent;color:var(--ink,inherit);border-radius:8px;padding:8px;font:inherit;font-size:12.5px;cursor:pointer}.pdr-sel option{color:#111}';document.head.appendChild(c)}
+    const sel=document.createElement('select');sel.className='pdr-sel';sel.title='Drucker';seg.hidden=true;seg.style.display='none';seg.insertAdjacentElement('afterend',sel);
+    let inf=document.getElementById('prInfo');if(!inf){inf=document.createElement('p');inf.className='muted';inf.id='prInfo';sel.insertAdjacentElement('afterend',inf)}
+    const zeig=()=>{const k=W.get(),d=W.liste()[k];sel.innerHTML=W.optionen(k,true);
+      let b=seg.querySelector(`[data-p="${k.toLowerCase()}"]`);if(!b){b=document.createElement('button');b.type='button';b.dataset.p=k.toLowerCase();b.textContent=d.n;seg.appendChild(b)}
+      if(!b.classList.contains('on'))b.click();
+      inf.textContent=`${d.n}: Bauraum ${d.b.join(' × ')} mm (B × T × H). Düse 0,4, 0,2 mm Schichten.`};
+    sel.onchange=()=>{const v=sel.value;if(v==='+')W.eigenDialog(zeig);else if(v==='~')W.bearbeiten(W.get(),zeig);else W.set(v)};
+    window.addEventListener('pofdrucker',zeig);zeig()}
+  {const los=()=>setTimeout(druckerWahl,300);document.readyState==='complete'?los():addEventListener('load',los)}
   /* Knopf neben den STL-Export setzen */
   window.pofDruckKnopf=function(nach,o){const ziel=typeof nach==='string'?document.getElementById(nach):nach;if(!ziel||document.getElementById('pdrBtn'))return;
     const b=document.createElement('button');b.id='pdrBtn';b.className='btn pdr-b';b.textContent='🖨 Jetzt drucken (X2D)';b.onclick=()=>drucken(typeof o==='function'?o():o);ziel.insertAdjacentElement('afterend',b);return b};

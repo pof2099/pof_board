@@ -166,7 +166,7 @@
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var NAT = function () { return window.pofNative && typeof window.pofNative.dictate === 'function'; };
   function status(t, on) { sx.textContent = t || ''; dot.classList.toggle('on', !!on); micB.classList.toggle('on', !!on); orb.classList.toggle('rec', !!on); }
-  function setText(t) { ta.value = t; sendB.disabled = !ta.value.trim(); grow(); }
+  function setText(t) { ta.value = t; sendB.disabled = !ta.value.trim(); grow(); try { if (t) localStorage.setItem('pofOrbEntwurf', t); else localStorage.removeItem('pofOrbEntwurf'); } catch (e) {} }
   function grow() { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, innerHeight * 0.38) + 'px'; }
   function startRec() {
     basis = ta.value ? ta.value.replace(/\s*$/, ' ') : '';
@@ -211,7 +211,8 @@
     P.style.right = ''; P.style.bottom = ''; P.style.left = Math.max(12, left) + 'px'; P.style.top = top + 'px';
   }
   function openPanel() {
-    kontext(); ziel = C.task ? 'board' : 'chat'; zeigeZiel(); setText(''); status('', false);
+    var entwurf = ''; try { entwurf = localStorage.getItem('pofOrbEntwurf') || ''; } catch (e) {}
+    kontext(); ziel = C.task ? 'board' : 'chat'; zeigeZiel(); setText(entwurf); status(entwurf ? 'Dein Entwurf ist noch da – weitersprechen oder senden.' : '', false);
     offen = true; P.classList.add('on'); placePanel(); orb.classList.remove('idle'); haptic('light');
     var touch = matchMedia('(pointer:coarse)').matches, iosApp = navigator.standalone === true;
     if (NAT()) { startRec(); return; }
@@ -220,7 +221,10 @@
     else if (touch) status('Tippe unten auf der Tastatur auf das Mikrofon und sprich.', false);
     else ta.focus();
   }
-  function closePanel(still) { if (!offen) return; stopRec(); offen = false; P.classList.remove('on'); orb.classList.add('idle'); if (!still) haptic('light'); }
+  /* Nichts darf verloren gehen: wer die Karte schließt (X, Esc, Bereich wechselt), schickt den Text automatisch ab */
+  var imSenden = false;
+  function closePanel(still) { if (!offen) return; stopRec();
+    if (!imSenden && ta.value.trim()) { sendB.click(); if (offen && ta.value.trim()) { try { localStorage.setItem('pofOrbEntwurf', ta.value); } catch (e) {} } else return; } offen = false; P.classList.remove('on'); orb.classList.add('idle'); if (!still) haptic('light'); }
   function gast() { return B.classList.contains('guest'); }
   /* Vollbild in einer Unterseite: das pof-Logo ist dann der Einstellungen-Knopf; lang drücken = sprechen */
   var vbQuelle = null;
@@ -234,10 +238,11 @@
     if (vbQuelle && !offen) { if (lang) return; try { vbQuelle.postMessage({ pofEinst: 1 }, '*'); haptic('light'); } catch (e) { vbQuelle = null; } return; }
     offen ? closePanel() : openPanel(); }
   P.querySelector('.x').onclick = function () { closePanel(); };
-  ta.addEventListener('input', function () { sendB.disabled = !ta.value.trim(); grow(); });
+  ta.addEventListener('input', function () { sendB.disabled = !ta.value.trim(); grow(); try { localStorage.setItem('pofOrbEntwurf', ta.value); } catch (e) {} });
   ta.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanel(); if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) sendB.click(); });
   D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && offen) closePanel(); });
-  D.addEventListener('pointerdown', function (e) { if (offen && !P.contains(e.target) && !orb.contains(e.target)) closePanel(); }, true);
+  /* Tippen außerhalb schließt nur, wenn noch nichts gesagt wurde – sonst läuft das Diktat weiter (vorher ging die Notiz dabei verloren) */
+  D.addEventListener('pointerdown', function (e) { if (offen && !P.contains(e.target) && !orb.contains(e.target) && !recOn && !ta.value.trim()) closePanel(); }, true);
   if (window.visualViewport) visualViewport.addEventListener('resize', function () { if (offen) placePanel(); });
 
   function toast(t) { T.textContent = t; T.classList.add('on'); clearTimeout(T._h); T._h = setTimeout(function () { T.classList.remove('on'); }, 2200); }
@@ -255,7 +260,8 @@
     return null;
   }
   sendB.onclick = function () {
-    var text = ta.value.trim(); if (!text) return; stopRec();
+    var text = ta.value.trim(); if (!text || imSenden) return; imSenden = true; try { senden(text); } finally { imSenden = false; } };
+  function senden(text) { stopRec();
     var b = befehl(text); if (b) { closePanel(true); setText(''); toast(b); haptic('success'); return; }
     var api = window.pofOrbApi; if (!api) { toast('Noch nicht bereit, gleich nochmal.'); return; }
     var ctx = { wo: C.wo, mode: C.mode, seite: C.web || '', aufgabe: C.task ? C.task.num : null, markiert: C.sel ? C.sel.id : null, zeit: Date.now() };
