@@ -117,6 +117,9 @@ $('tabs').onclick=function(e){var b=e.target.closest('[data-t]');if(b){tab=b.dat
 $('fl').addEventListener('click',function(e){var b=e.target.closest('[data-af]');if(b){auf=b.dataset.af;draw()}});
 $('fl').onclick=function(e){var b=e.target.closest('[data-f]');if(b){fach=b.dataset.f;draw()}};
 draw();window.__newsSet=function(d){F=d;draw()};window.__wbSet=function(d){W=d;draw()};
+/* Gäste (Beta-Tester) und Besucher ohne App lesen den Newsletter über eine öffentliche Lese-Schnittstelle */
+async function oeffentlich(){try{var r=await fetch('https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/news');var j=await r.json();if(j.feed&&!(F&&F.ts)){F=j.feed}if(j.wettbewerbe&&!(W&&(W.list||[]).length)){W=j.wettbewerbe}draw()}catch(e){}}
+(function(){try{var P=window.parent,who=P&&P!==window&&P.pofWho&&P.pofWho();if(!P||P===window||!P.claude||(who&&who.role!=='pof'))oeffentlich()}catch(e){oeffentlich()}})();
 (async function(){try{var P=window.parent;if(!P||P===window||!P.claude)throw 0;var db=await P.claude.use('db');db.doc('news/feed').onSnapshot(function(d){if(d.exists){F=d.data();draw()}});db.doc('uni/wettbewerbe').onSnapshot(function(d){if(d.exists){W=d.data();draw()}})}catch(e){}})();
 setInterval(draw,60000);
 })();

@@ -1,0 +1,74 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lernen</title>
+<style>
+:root{color-scheme:dark;--line:#222;--line2:#2f2f2f;--ink:#ededed;--mute:#8a8a8a;--card:#101010;--red:#c5452b;--ok:#3fd68a}
+*{box-sizing:border-box}html,body{margin:0;background:#000;color:var(--ink);font:15px/1.45 "Geist",-apple-system,system-ui,sans-serif}
+.w{max-width:980px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 90px}
+h1{font-size:30px;font-weight:600;margin:48px 0 4px;letter-spacing:-.02em}p.s{color:var(--mute);margin:0 0 18px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.pill{border:1px solid var(--line2);background:none;color:var(--mute);font:inherit;font-size:13.5px;padding:7px 13px;border-radius:99px;cursor:pointer}.pill.on{background:#fff;color:#000;border-color:#fff}
+.big{border:0;border-radius:16px;background:var(--red);color:#fff;font:inherit;font-weight:600;padding:16px;width:100%;cursor:pointer;font-size:16px;text-align:left}.big small{display:block;font-weight:400;opacity:.85;font-size:13px;margin-top:2px}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:14px 0 26px}.fotos figure{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}.fotos img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}.fotos figcaption{font-size:12px;color:var(--mute);padding:6px 8px}
+.karte{perspective:1200px;margin:10px auto 12px;max-width:520px;height:280px;cursor:pointer}.karte .in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}.karte.um .in{transform:rotateY(180deg)}
+.karte .f,.karte .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:20px;border:1px solid var(--line2);background:var(--card);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:20px;line-height:1.35}.karte .b{transform:rotateY(180deg);background:#151515;font-size:17px}
+.kk{display:flex;gap:8px;justify-content:center}.kk button{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:99px;padding:10px 18px;font:inherit;cursor:pointer}.kk .ok{background:var(--ok);color:#000;border-color:var(--ok);font-weight:600}
+.leer{color:var(--mute);border:1px dashed var(--line2);border-radius:14px;padding:18px;text-align:center}
+.mot{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 16px;background:var(--card)}.mot b{font-size:22px}.mot span{color:var(--mute);font-size:13px}
+h2{font-size:17px;margin:22px 0 6px}
+select,input{background:transparent;color:inherit;border:1px solid var(--line2);border-radius:10px;padding:8px 10px;font:inherit}
+</style><script src="../theme.js"></script></head><body><div class="w">
+<h1>Lernen <small class="ver" data-ver="lern" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
+<p class="s">Notizen fotografieren – Claude sortiert sie in Fächer und macht daraus Karteikarten. Jeden Tag ein paar Karten, dein Fortschritt bleibt sichtbar.</p>
+<div class="row" id="wer"></div>
+<div class="mot" id="mot"></div>
+<div class="row" id="faecher"></div>
+<button class="big" id="foto">📷 Notizen fotografieren<small>Mehrere Seiten auf einmal gehen. Fach oben wählen oder „Neues Fach“.</small></button>
+<input type="file" id="datei" accept="image/*" capture="environment" multiple hidden>
+<h2>Karteikarten</h2>
+<div id="lernen"></div>
+<h2>Deine Notizen</h2>
+<div class="fotos" id="fotos"></div>
+</div>
+<script src="../versions.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+document.querySelectorAll('[data-ver]').forEach(function(e){var t=window.pofVer&&pofVer(e.dataset.ver);if(t)e.textContent=t});
+var P=window.parent,db=null,assets=null,who={role:'pof'},tasks=[],cur=null,T=null,fach='Alle',urls={},karte=null,um=false;
+var ST=function(){try{return JSON.parse(localStorage.getItem('pofLernStand')||'{}')}catch(e){return {}}},stSet=function(s){try{localStorage.setItem('pofLernStand',JSON.stringify(s))}catch(e){}};
+function items(){return (T&&T.items)||[]}
+function faecher(){var f={};items().forEach(function(i){if(i.fach)f[i.fach]=1});return Object.keys(f).sort()}
+function karten(){return items().filter(function(i){return i.kind==='karte'&&(fach==='Alle'||i.fach===fach)})}
+function malWer(){if(who.role!=='pof'){$('wer').innerHTML='';return}
+  $('wer').innerHTML=tasks.map(function(t){return '<button class="pill'+(t.id===cur?' on':'')+'" data-t="'+esc(t.id)+'">'+esc(t.title.replace(/^Lernen · /,''))+'</button>'}).join('')+'<button class="pill" id="neuL">＋ Lernbereich für jemanden</button>';
+  $('wer').onclick=function(e){var b=e.target.closest('[data-t]');if(b){cur=b.dataset.t;laden();return}if(e.target.id==='neuL')neuL()}}
+async function neuL(){var n=prompt('Für wen? (Name, z. B. deine Schwester)');if(!n)return;var id='lern_'+n.toLowerCase().replace(/[^a-z0-9äöüß]+/g,'-').slice(0,20);
+  await db.doc('tasks/'+id).set({num:Date.now()%1000+200,title:'Lernen · '+n,brief:'Lernbereich: Notizen-Fotos, Fächer und Karteikarten. Claude macht aus neuen Fotos Karteikarten.',area:'Lernen',status:'offen',archived:false,order:98,lernen:true,items:[],todos:[]});
+  alert('Angelegt. Teile „Lernen · '+n+'“ unter Leute mit der Person, dann sieht sie nur diesen Bereich.');cur=id;await liste();laden()}
+function malMot(){var s=ST(),heute=new Date().toISOString().slice(0,10),h=(s.tage||{})[heute]||0,streak=0;for(var d=new Date();;d.setDate(d.getDate()-1)){var k=d.toISOString().slice(0,10);if((s.tage||{})[k])streak++;else if(k!==heute)break;if(streak>365)break}
+  var alle=karten().length,gekonnt=karten().filter(function(k){return (s.box||{})[k.id]>=3}).length;
+  $('mot').innerHTML='<b>🔥 '+streak+'</b><span>Tage am Stück</span><b style="margin-left:14px">'+h+'</b><span>Karten heute</span><b style="margin-left:14px">'+gekonnt+'/'+alle+'</b><span>sicher gekonnt</span>'}
+function malFaecher(){var F=faecher();$('faecher').innerHTML=['Alle'].concat(F).map(function(f){return '<button class="pill'+(f===fach?' on':'')+'" data-f="'+esc(f)+'">'+esc(f)+'</button>'}).join('')+'<button class="pill" data-f="+">＋ Neues Fach</button>';
+  $('faecher').onclick=function(e){var b=e.target.closest('[data-f]');if(!b)return;if(b.dataset.f==='+'){var n=prompt('Name des Fachs (z. B. Bio, Mathe, Geschichte):');if(!n)return;fach=n.trim()}else fach=b.dataset.f;karte=null;alles()}}
+function naechste(){var s=ST(),L=karten();if(!L.length)return null;L.sort(function(a,b){return ((s.box||{})[a.id]||0)-((s.box||{})[b.id]||0)||((s.zeit||{})[a.id]||0)-((s.zeit||{})[b.id]||0)});return L[0]}
+function malLernen(){if(!karte)karte=naechste();if(!karte){$('lernen').innerHTML='<div class="leer">Noch keine Karteikarten'+(fach!=='Alle'?' für '+esc(fach):'')+'. Fotografier deine Notizen – Claude macht daraus Karten (meist bei seiner nächsten Runde).</div>';return}
+  $('lernen').innerHTML='<div class="karte'+(um?' um':'')+'" id="kt"><div class="in"><div class="f">'+esc(karte.q)+'</div><div class="b">'+esc(karte.a)+'</div></div></div><div class="kk">'+(um?'<button data-k="0">Nochmal</button><button class="ok" data-k="1">Gewusst</button>':'<button data-k="u">Umdrehen</button>')+'</div>';
+  $('kt').onclick=function(){um=!um;malLernen()};
+  $('lernen').querySelector('.kk').onclick=function(e){var b=e.target.closest('[data-k]');if(!b)return;if(b.dataset.k==='u'){um=true;malLernen();return}var s=ST();s.box=s.box||{};s.zeit=s.zeit||{};s.tage=s.tage||{};var h=new Date().toISOString().slice(0,10);
+    s.box[karte.id]=b.dataset.k==='1'?Math.min(5,(s.box[karte.id]||0)+1):0;s.zeit[karte.id]=Date.now();s.tage[h]=(s.tage[h]||0)+1;stSet(s);karte=null;um=false;malMot();malLernen()}}
+async function malFotos(){var F=items().filter(function(i){return i.kind==='lernfoto'&&(fach==='Alle'||i.fach===fach)}).sort(function(a,b){return (b.at||0)-(a.at||0)});
+  if(!F.length){$('fotos').innerHTML='<div class="leer" style="grid-column:1/-1">Noch keine Fotos.</div>';return}
+  var fehl=F.map(function(i){return i.asset}).filter(function(a){return a&&!urls[a]});if(fehl.length&&P.pofApi){try{var r=await P.pofApi('sign',{ids:fehl});Object.assign(urls,r.urls||{})}catch(e){}}
+  $('fotos').innerHTML=F.map(function(i){return '<figure><img loading="lazy" alt="" src="'+esc(urls[i.asset]||'')+'"><figcaption>'+esc(i.fach||'ohne Fach')+' · '+new Date(i.at).toLocaleDateString('de-DE')+(i.karten?' · '+i.karten+' Karten':' · Claude macht Karten')+'</figcaption></figure>'}).join('')}
+function alles(){malWer();malFaecher();malMot();malLernen();malFotos()}
+$('foto').onclick=function(){if(!T){alert(who.role==='pof'?'Erst oben einen Lernbereich wählen oder anlegen.':'Dein Lernbereich ist noch nicht freigegeben – frag pof.');return}if(fach==='Alle'){var n=prompt('Für welches Fach sind die Notizen?',faecher()[0]||'');if(!n)return;fach=n.trim()}$('datei').click()};
+$('datei').onchange=async function(){var fs=[].slice.call(this.files||[]);this.value='';if(!fs.length)return;$('foto').firstChild.textContent='⏳ Lade '+fs.length+' Foto(s) hoch …';
+  try{var neu=[];for(var k=0;k<fs.length;k++){var r=await assets.upload(fs[k]);neu.push({id:'lf'+Date.now().toString(36)+k,type:'image',kind:'lernfoto',asset:r.id,fach:fach,w:300,h:400,x:k*320,y:-500,at:Date.now()})}
+    neu.push({id:'ln'+Date.now().toString(36),type:'note',kind:'lernauftrag',text:'[Lernen] '+fs.length+' neue Notiz-Fotos in „'+fach+'“ – Claude: bitte Karteikarten daraus machen (kind:"karte", q/a, fach).',x:0,y:-640,w:320,h:120,at:Date.now(),color:'#d7ecff'});
+    var d=await db.doc('tasks/'+cur).get(),D=d.data();D.items=(D.items||[]).concat(neu);await db.doc('tasks/'+cur).set(D);T=D;$('foto').firstChild.textContent='✓ Hochgeladen – Claude macht Karten daraus';alles()}
+  catch(e){$('foto').firstChild.textContent='Ging nicht – nochmal versuchen'}setTimeout(function(){$('foto').firstChild.textContent='📷 Notizen fotografieren'},4000)};
+async function liste(){var L=[];await new Promise(function(res){var fertig=false,off=null;try{off=db.collection('tasks').onSnapshot(function(q){if(fertig)return;fertig=true;try{q.docChanges().forEach(function(c){var x=c.doc.data();if(x&&x.lernen&&!x.archived)L.push({id:c.doc.id,title:x.title||'Lernen'})})}catch(e){}setTimeout(function(){try{off&&off()}catch(e){}},0);res()})}catch(e){res()}setTimeout(function(){if(!fertig){fertig=true;res()}},5000)});
+  tasks=L;if(!cur&&L.length)cur=L[0].id}
+var off=null;function laden(){if(off)try{off()}catch(e){}if(!cur){T=null;alles();return}off=db.doc('tasks/'+cur).onSnapshot(function(d){T=d.exists?d.data():null;alles()})}
+(async function(){try{if(!P||P===window||!P.claude)throw 0;db=await P.claude.use('db');assets=await P.claude.use('assets');who=(P.pofWho&&P.pofWho())||who;await liste();laden()}catch(e){$('lernen').innerHTML='<div class="leer">Lernen funktioniert in der pof-App.</div>'}alles()})();
+})();
+</script></body></html>

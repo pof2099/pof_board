@@ -32,7 +32,7 @@ small.m{color:var(--mute)}
 .mock.tt{background:#000;color:#fff;position:relative}.mock.tt img{aspect-ratio:9/16}.mock.tt .ov{position:absolute;left:0;right:44px;bottom:0;padding:12px;background:linear-gradient(transparent,rgba(0,0,0,.7));white-space:pre-wrap}.mock.tt .rs{position:absolute;right:8px;bottom:60px;display:grid;gap:14px;font-size:20px;text-align:center}
 .mock.x{border-radius:16px}.mock.x img{border-radius:14px;margin:0 11px;width:calc(100% - 22px);aspect-ratio:16/10}
 .mock.pin img{aspect-ratio:2/3;border-radius:16px}
-.vor .akt{display:flex;gap:8px;margin-top:10px}.vor .akt button{flex:1;border:1px solid var(--line2);background:none;color:var(--ink);border-radius:99px;padding:9px;font:inherit;cursor:pointer}.vor .akt .go{background:#c5452b;border-color:#c5452b;color:#fff;font-weight:600}
+.vor .akt{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.vor .akt button{flex:1;border:1px solid var(--line2);background:none;color:var(--ink);border-radius:99px;padding:9px;font:inherit;cursor:pointer}.vor .akt .go{background:#c5452b;border-color:#c5452b;color:#fff;font-weight:600}
 </style><script src="../theme.js"></script></head><body><div class="w">
 <h1>Post-Planer <small class="ver" data-ver="insta" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
 <p class="s">Einmal planen, überall posten: Instagram, TikTok, X, Threads, Pinterest. Dein @studio_pof-Raster vorher sehen: Bilder aus Website, Shop und Regal setzen, ziehen zum Umsortieren, Text und Datum dazu. Oben links = nächster Post.</p>
@@ -73,7 +73,21 @@ function oeffne(i){var s=D.slots[i];var h='<b>Post '+(i+1)+'</b>';
 /* Überall posten: ein Text, angepasst je Plattform. Konten verbindet pof selbst; bis dahin macht „Alles fertig“ Text + Bild bereit */
 var PL=[['ig','Instagram',2200],['tt','TikTok',2200],['x','X',280],['th','Threads',500],['pin','Pinterest',500]];
 D.konten=D.konten||{};
-function kan(){$('kan').innerHTML='<span style="border:0;padding-left:0">Kanäle:</span>'+PL.map(function(p){return'<span class="'+(D.konten[p[0]]?'on':'')+'">'+p[1]+(D.konten[p[0]]?' ✓':' · nicht verbunden')+'</span>'}).join('')}
+/* Konten: Link zu jedem Profil; ohne Konto führt der Knopf zur Anmeldung. Handle tippst du einmal ein (✎). */
+var PROF={ig:['https://www.instagram.com/','https://www.instagram.com/accounts/emailsignup/'],tt:['https://www.tiktok.com/@','https://www.tiktok.com/signup'],x:['https://x.com/','https://x.com/i/flow/signup'],th:['https://www.threads.net/@','https://www.threads.net/'],pin:['https://www.pinterest.com/','https://www.pinterest.com/business/create/']};
+if(D.konten.ig===undefined)D.konten.ig='studio_pof';
+function kan(){$('kan').innerHTML='<span style="border:0;padding-left:0">Konten:</span>'+PL.map(function(p){var h=D.konten[p[0]],h2=typeof h==='string'?h:'';
+  return '<span class="'+(h?'on':'')+'">'+(h2?'<a href="'+PROF[p[0]][0]+encodeURIComponent(h2)+'" target="_blank" rel="noopener" style="color:inherit">'+p[1]+' @'+esc(h2)+' ↗</a>':'<a href="'+PROF[p[0]][1]+'" target="_blank" rel="noopener" style="color:inherit">'+p[1]+' · Konto anlegen ↗</a>')+' <button data-kh="'+p[0]+'" title="Name eintragen" style="border:0;background:none;color:inherit;cursor:pointer;padding:0 2px">✎</button></span>'}).join('');
+  $('kan').querySelectorAll('[data-kh]').forEach(function(b){b.onclick=function(){var k=b.dataset.kh,v=prompt('Dein Name bei '+PL.find(function(p){return p[0]===k})[1]+' (ohne @, leer = kein Konto):',typeof D.konten[k]==='string'?D.konten[k]:'');if(v==null)return;v=v.replace(/^@/,'').trim();D.konten[k]=v||false;save();kan()}})}
+/* Jetzt posten: Handy → Teilen-Menü mit Bild + Text (Instagram, TikTok … auswählen); Rechner → Text kopiert, Bild geladen, Seite der Plattform öffnet */
+var NEU={ig:'https://www.instagram.com/',tt:'https://www.tiktok.com/upload',x:'https://x.com/intent/post?text=',th:'https://www.threads.net/intent/post?text=',pin:'https://www.pinterest.com/pin-builder/?media='};
+async function jetztPosten(v,k){var text=typeof fassung==='function'?fassung(v.text||'',k):(v.text||'');
+  try{var bl=await (await fetch(v.bild)).blob();var f=new File([bl],'pof_post.jpg',{type:bl.type||'image/jpeg'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.clipboard.writeText(text)}catch(e){}await navigator.share({files:[f],text:text});return 'geteilt'}
+    var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='pof_post.jpg';document.body.appendChild(a);a.click();a.remove()}catch(e){}
+  try{await navigator.clipboard.writeText(text)}catch(e){}
+  var u=NEU[k]||NEU.ig;if(k==='x'||k==='th')u+=encodeURIComponent(text);if(k==='pin')u+=encodeURIComponent(v.bild)+'&description='+encodeURIComponent(text)+'&url='+encodeURIComponent('https://pof2099.github.io/pof_board/store/');
+  window.open(u,'_blank','noopener');return 'geoeffnet'}
 function fassung(text,p){var t=String(text||''),tags=(t.match(/#[\wäöüß]+/gi)||[]);var ohne=t.replace(/#[\wäöüß]+/gi,'').replace(/\n{3,}/g,'\n\n').trim();
   if(p[0]==='x'){var k=tags.slice(0,2).join(' ');var max=280-(k?k.length+1:0);return(ohne.length>max?ohne.slice(0,max-1)+'…':ohne)+(k?' '+k:'')}
   if(p[0]==='th')return(ohne.length>480?ohne.slice(0,479)+'…':ohne)+(tags.length?' '+tags.slice(0,3).join(' '):'');
@@ -105,12 +119,13 @@ function vorMal(){var L=(D.vor||[]).filter(function(v){return !v.weg&&!v.drin});
   box.innerHTML='<p style="margin:0 0 8px"><b>Von Claude geplant</b> <small class="m">'+L.length+' zum Prüfen</small></p>'+L.map(function(v){var k=PTK[v.id]||'ig';
    return '<div class="vor" data-v="'+esc(v.id)+'"><h3>'+esc(v.titel)+'</h3><div class="wann">'+(v.d?new Date(v.d).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}):'')+(v.zeit?' · '+esc(v.zeit):'')+(v.warum?' · '+esc(v.warum):'')+'</div>'+
    '<div class="pt">'+(v.pl||['ig','tt','x','th','pin']).map(function(p){return '<button data-p="'+p+'" class="'+(p===k?'on':'')+'">'+PT[p]+'</button>'}).join('')+'</div>'+mock(v,k)+
-   '<div class="akt"><button data-a="weg">Nicht so</button><button data-a="text">Text ändern</button><button class="go" data-a="post">Posten</button></div></div>'}).join('')}
+   '<div class="akt"><button data-a="weg">Nicht so</button><button data-a="text">Text ändern</button><button data-a="post">Einplanen</button><button class="go" data-a="jetzt">Jetzt posten</button></div></div>'}).join('')}
 document.addEventListener('click',function(e){var c=e.target.closest('.vor');if(!c)return;var v=(D.vor||[]).find(function(x){return x.id===c.dataset.v});if(!v)return;
   var p=e.target.closest('[data-p]');if(p){PTK[v.id]=p.dataset.p;vorMal();return}
   var a=e.target.closest('[data-a]');if(!a)return;a=a.dataset.a;
   if(a==='weg'){v.weg=1;save();vorMal();return}
   if(a==='text'){var t=prompt('Text für diesen Post:',v.text||'');if(t!=null){v.text=t;save();vorMal()}return}
+  if(a==='jetzt'){var k=PTK[v.id]||'ig';jetztPosten(v,k).then(function(r){v.gepostet=(v.gepostet||{});v.gepostet[k]=Date.now();save();var t=document.createElement('div');t.textContent=r==='geteilt'?'Teilen-Menü offen – '+PT[k]+' wählen, Text ist kopiert':'Text kopiert, Bild geladen – bei '+PT[k]+' einfügen';t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:99px;z-index:99;font-size:14px';document.body.appendChild(t);setTimeout(function(){t.remove()},3500)});return}
   if(a==='post'){var i=D.slots.indexOf(null);if(i<0){D.slots.push(null);i=D.slots.length-1}D.slots[i]={u:v.bild,hi:v.bild,t:v.titel,text:v.text,d:v.d,pl:v.pl||['ig','tt','x','th','pin']};v.drin=1;save();draw();vorMal();
     try{if(typeof ueberall==='function'){oeffne(i);ueberall(i)}}catch(_){}}});
 $('mehr').onclick=function(){D.slots.push(null,null,null);save();draw()};
