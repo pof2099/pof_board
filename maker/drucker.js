@@ -28,7 +28,7 @@
   function statusText(st){if(!st)return{ok:false,t:'Der Mac mit der Drucker-Brücke hat sich noch nie gemeldet.'};const alt=Date.now()-(st.zeit||0);
     if(alt>3*60e3)return{ok:false,t:`Mac „${st.mac||'?'}“ zuletzt vor ${Math.round(alt/60e3)} Min. gesehen – ist er an und im Hotspot?`};
     if(!st.online)return{ok:false,t:'Mac ist da, aber der Drucker antwortet nicht: '+(st.grund||'')};
-    const d=st.druck||{};return{ok:true,t:`X2D bereit · ${({IDLE:'wartet',FINISH:'fertig',RUNNING:'druckt '+(d.mc_percent||0)+' %',PREPARE:'bereitet vor',PAUSE:'pausiert',FAILED:'Fehler'})[d.gcode_state]||d.gcode_state||'verbunden'}`}}
+    const d=st.druck||{};return{ok:true,t:`X2D bereit · ${({IDLE:'wartet',FINISH:'fertig',RUNNING:'druckt '+(d.mc_percent||0)+' %',PREPARE:'bereitet vor',PAUSE:'pausiert',FAILED:'letzter Druck abgebrochen'})[d.gcode_state]||d.gcode_state||'verbunden'}`}}
 
   async function drucken(o){
     if(!TOP.pofFn){modal(`<h3>🖨 Drucken</h3><p>Öffne den Maker Space in deiner pof App, dann geht „Drucken“ von überall – auch vom iPhone.</p><div class="pdr-r"><button data-x>OK</button></div>`).querySelector('[data-x]').onclick=e=>e.target.closest('.pdr-m').remove();return}

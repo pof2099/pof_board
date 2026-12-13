@@ -60,12 +60,12 @@ const fn=(op,b)=>TOP.pofFn?TOP.pofFn('drucker?op='+op,b):Promise.reject(new Erro
 async function doc(p){try{const db=await TOP.claude.use('db');const d=await db.doc(p).get();return d.exists?d.data():null}catch(e){return null}}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmtMin=m=>{m=Math.round(m||0);return m<60?m+' Min.':Math.floor(m/60)+' Std. '+(m%60?m%60+' Min.':'')};
-const NAMEN={IDLE:'Bereit',FINISH:'Fertig',RUNNING:'Druckt',PREPARE:'Bereitet vor',PAUSE:'Pausiert',FAILED:'Abgebrochen',SLICING:'Bereitet vor'};
+const NAMEN={IDLE:'Bereit',FINISH:'Fertig',RUNNING:'Druckt',PREPARE:'Bereitet vor',PAUSE:'Pausiert',FAILED:'Bereit · letzter Druck abgebrochen',SLICING:'Bereitet vor'};
 const STUFE={wartet:['wartet auf den Mac','on'],abgeholt:['Mac lädt','on'],projekt:['wird vorbereitet','on'],slicen:['wird geslict','on'],hochladen:['geht an den Drucker','on'],starten:['startet','on'],laeuft:['gestartet','ok'],fertig:['fertig','ok'],fehler:['Fehler','bad']};
 let ST=null;
 function zeigeStatus(st){ST=st;const d=(st&&st.druck)||{};const alt=st?Date.now()-(st.zeit||0):1e12;const da=alt<3*60e3;
   const gs=d.gcode_state||'';const lauf=['RUNNING','PREPARE','PAUSE'].includes(gs);
-  let t,c;if(!st){t='Drucker-Brücke noch nicht verbunden';c='bad'}else if(!da){t='Mac offline (zuletzt vor '+fmtMin(alt/60e3)+')';c='warn'}else if(!st.online){t='Drucker nicht erreichbar';c='bad'}else{t=NAMEN[gs]||gs||'Verbunden';c=gs==='FAILED'?'bad':'ok'}
+  let t,c;if(!st){t='Drucker-Brücke noch nicht verbunden';c='bad'}else if(!da){t='Mac offline (zuletzt vor '+fmtMin(alt/60e3)+')';c='warn'}else if(!st.online){t='Drucker nicht erreichbar';c='bad'}else{t=NAMEN[gs]||gs||'Verbunden';c='ok'}
   $('stT').textContent=t;$('dot').className='dot '+c;
   const p=lauf||gs==='FINISH'?(+d.mc_percent||0):0;$('pz').textContent=lauf||gs==='FINISH'?p+' %':'–';$('pzS').textContent=lauf?(gs==='PAUSE'?'pausiert':'gedruckt'):gs==='FINISH'?'fertig':'kein Druck';
   $('rg').style.strokeDashoffset=326.7*(1-p/100);
