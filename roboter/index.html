@@ -46,7 +46,7 @@ body.vb.vbs .rbp{display:none}
 </style><script>/* Geteilte Roboter-Einstellung übernehmen (#s=...) – vor allem anderen */
 (function(){var m=location.hash.match(/[#&]s=([A-Za-z0-9_-]+)/);if(!m)return;try{var t=m[1].replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';var d=JSON.parse(decodeURIComponent(escape(atob(t))));
  if(d.robot)localStorage.setItem('pofRobot',JSON.stringify(d.robot));if(d.z)localStorage.setItem('pofRobotVerlauf',JSON.stringify({l:[{t:'Geteilt',z:d.z,ts:Date.now()}],i:0}));window.__pofGeteilt=1}catch(e){}try{history.replaceState(null,'',location.pathname)}catch(e){}})();</script>
-<script src="../hand.js"></script></head><body><div class="w">
+<script src="../theme.js"></script></head><body><div class="w">
 <h1>Roboter <small class="ver" data-ver="robot"></small> <button type="button" id="rTeilen" class="tb">Teilen</button></h1><p class="s">Oben siehst du, was der Roboter macht. Darunter: was gedruckt wird (Vase oder STL), Einstellungen, Verbindung. Quelle: dein Skript Robot_Script_reworked (UR, Ton-Extruder).</p>
 
 <div class="sec">Was der Roboter macht</div>

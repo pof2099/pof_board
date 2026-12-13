@@ -18,6 +18,7 @@
  var mq=window.matchMedia&&matchMedia('(prefers-color-scheme: light)');
  function apply(){var t=get('pofTheme','auto');var light=t==='hell'||(t==='auto'&&mq&&mq.matches);d.setAttribute('data-theme',light?'light':'dark');
    d.setAttribute('data-board',get('pofBoardBg','punkte'));var c=get('pofBoardCol','');if(c)d.style.setProperty('--bbg',c);else d.style.removeProperty('--bbg');
+   var g=parseFloat(get('pofGroesse','1'))||1;d.style.zoom=g===1?'':String(g);d.setAttribute('data-gross',g>1?'1':'0');
    var m=document.querySelector('meta[name=theme-color]');if(m)m.content=light?'#f4f3f0':'#000000'}
  apply();if(mq&&mq.addEventListener)mq.addEventListener('change',apply);
  window.pofTheme={apply:apply,set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}apply();try{document.querySelectorAll('iframe').forEach(function(f){f.contentWindow.pofTheme&&f.contentWindow.pofTheme.apply()})}catch(e){}}};
@@ -66,7 +67,8 @@ button{cursor:pointer}
 #zitS canvas{width:100%;border-radius:8px;background:#f4f1ea}#zitS .zi small{display:block;color:var(--mute,#888);font-size:12.5px;margin:2px 0 6px}#zitS .zn{font-size:13px;margin-bottom:6px}
 #zitS textarea{width:100%;box-sizing:border-box;border:1px solid rgba(127,127,127,.3);border-radius:10px;padding:8px 10px;font:14px/1.4 inherit;font-family:inherit;background:transparent;color:inherit;resize:vertical}#zitS .zb{display:flex;gap:8px;margin-top:8px}
 
-#hStil .hst::after{content:'klar'}html.hand #hStil .hst::after{content:'handgezeichnet'}
+body.guest #cPill,body.guest #hLive,body.guest #hConn,body.guest .live{display:none!important}
+#hStil .hst::after{content:'klar'}html.hand #hStil .hst::after{content:'Fineliner'}
 
 /* Fristen-Ampel (v98): rot unter 14 Tagen, gelb unter 30, sonst grau */
 #hFrist i.amp{display:inline-block;width:9px;height:9px;border-radius:50%;background:#777;font-style:normal;flex:none;align-self:center}#hFrist .amp-rot i.amp{background:#e5483a;box-shadow:0 0 0 4px rgba(229,72,58,.18)}#hFrist .amp-gelb i.amp{background:#e8b931}
@@ -1701,7 +1703,9 @@ const board=$('board'),world=$('world'),itemsEl=$('items'),arrowsEl=$('arrows');
 const applyView=()=>{world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.z})`;$('zLab').textContent=Math.round(view.z*100)+' %';board.style.backgroundPosition=`${view.x}px ${view.y}px`;board.style.backgroundSize=`${22*view.z}px ${22*view.z}px`};
 const toWorld=(cx,cy)=>{const r=board.getBoundingClientRect();return{x:(cx-r.left-view.x)/view.z,y:(cy-r.top-view.y)/view.z}};
 const center=()=>{const r=board.getBoundingClientRect();return toWorld(r.left+r.width/2,r.top+r.height/2)};
-const items=()=>tasks.get(cur)?.items||[];
+const items=()=>{const t=tasks.get(cur);if(!t)return[];const L=t.items||[];
+  // Beta-Feedback: Tester sehen standardmäßig nur ihre eigenen Zettel (und pofs/Claudes Antworten)
+  if(!isOwner&&cur==='betafeedback'&&!t.offen)return L.filter(i=>i.by==='pof'||i.by==='claude'||(me&&i.uid===me));return L};
 const itemById=id=>items().find(i=>i.id===id);
 const zoomAt=(f,cx,cy)=>{const r=board.getBoundingClientRect();cx??=r.left+r.width/2;cy??=r.top+r.height/2;const p=toWorld(cx,cy);view.z=Math.min(3,Math.max(.15,view.z*f));view.x=cx-r.left-p.x*view.z;view.y=cy-r.top-p.y*view.z;applyView()};
 $('zIn').onclick=()=>zoomAt(1.2);$('zOut').onclick=()=>zoomAt(1/1.2);
@@ -3135,8 +3139,8 @@ body.guest #newTask,body.guest #cPill,body.guest #archT,body.guest #delB,body.gu
 <div class="pp" id="pp" role="dialog" aria-modal="true" aria-labelledby="ppT"><div class="ppb">
   <h2 id="ppT">Leute</h2>
   <p class="sub">Nur wer von dir eingeladen wird, kommt rein. Jede Person sieht nur die Bereiche, Aufgaben und Rhino-Dateien, die du ihr freigibst.</p>
-  <button class="xbtn dark" type="button" id="ppFb" style="margin:4px 0 6px">Beta-Feedback öffnen</button>
-  <div class="pph">Zugang auf einen Blick</div><div id="ppU" class="ppu"></div>
+  <button class="xbtn dark" type="button" id="ppFb" style="margin:4px 0 6px">Beta-Feedback öffnen</button><label class="achip" style="margin:0 0 8px 6px"><input type="checkbox" id="ppFbOffen"><span>Tester sehen das Feedback der anderen</span></label>
+  <div class="pph">Zugang auf einen Blick <span id="ppZahl" style="font-weight:400;color:var(--mute)"></span></div><input id="ppQ" type="search" placeholder="Person suchen …" style="width:100%;box-sizing:border-box;margin:4px 0 8px;padding:9px 12px;border-radius:12px;border:1px solid var(--line2);background:transparent;color:inherit;font:inherit"><div id="ppU" class="ppu"></div>
   <div class="pph">Neue Person einladen</div>
   <form id="ppF"><input type="text" id="ppN" placeholder="Name der Person" aria-label="Name der Person" maxlength="40"><button class="xbtn dark" type="submit">Einladen</button></form>
   <div class="al" style="margin:8px 0 4px;color:var(--mute);font-size:12.5px">Darf benutzen (kannst du später ändern):</div><div class="ach" id="ppFF"></div>
@@ -3170,28 +3174,37 @@ const LOCKED=['Chat','Fragen','Bibliothek','Übersicht','Letzter Stand','Bildsch
 async function loadAccess(){try{const j=await api('list',{});AT=(j.docs||[]).filter(d=>d.col==='tasks'&&!d.deleted&&d.doc_id!=='allgemein'&&d.doc_id!=='zugriff'&&d.data&&d.data.title&&!d.data.archived).map(d=>({id:d.doc_id,t:d.data.title,sh:new Set(d.data.shared||[])}))}catch(e){AT=[]}
   try{const j=await api('list',{});const z=(j.docs||[]).find(d=>d.path==='tasks/zugriff'&&!d.deleted);ZG={features:(z&&z.data&&z.data.features)||{},pending:(z&&z.data&&z.data.pending)||{}}}catch(e){}
   try{const j=await api('rhino_list',{});AF=(j.files||[]).map(f=>({id:f.id,t:f.project+' / '+f.name+'.3dm',sh:new Set(f.shared||[])}))}catch(e){AF=[]}}
-function drawAccess(){
-  $('ppAs').textContent=M.length?'Jede Person sieht nur, was hier angehakt ist. Alles andere ist für sie gesperrt, auch auf dem Server.':'';
-  $('ppA').innerHTML=M.length?M.map(m=>{const ts=AT.filter(x=>x.sh.has(m.id)),fs=AF.filter(x=>x.sh.has(m.id));
+function drawAccess(){const q=(($('ppQ')||{}).value||'').trim().toLowerCase(),MS=q?M.filter(m=>String(m.name).toLowerCase().includes(q)):M;
+  $('ppAs').textContent=MS.length?'Jede Person sieht nur, was hier angehakt ist. Alles andere ist für sie gesperrt, auch auf dem Server.':'';
+  $('ppA').innerHTML=MS.length?MS.map(m=>{const ts=AT.filter(x=>x.sh.has(m.id)),fs=AF.filter(x=>x.sh.has(m.id));
     const chip=(k,x)=>`<label class="achip"><input type="checkbox" data-ak="${k}" data-ai="${esc(x.id)}" data-am="${esc(m.id)}" ${x.sh.has(m.id)?'checked':''}><span>${esc(x.t)}</span></label>`;
-    return `<div class="acc"><b>${esc(m.name)}</b><div class="al">Aufgaben ${ts.length}/${AT.length} · Rhino-Dateien ${fs.length}/${AF.length}</div>
+    return `<details class="acc"${MS.length<=3?' open':''}><summary><b>${esc(m.name)}</b> <span class="al" style="display:inline">· ${(ZG.features[m.id]||[]).length} Bereiche · Aufgaben ${ts.length}/${AT.length}</span></summary><div class="al">Aufgaben ${ts.length}/${AT.length} · Rhino-Dateien ${fs.length}/${AF.length}</div>
     <div class="ach">${AT.map(x=>chip('t',x)).join('')||'<span class="ppempty">Keine Aufgaben.</span>'}${AF.map(x=>chip('f',x)).join('')}</div>
     <div class="al" style="margin-top:10px">Bereiche</div><div class="ach">${FEATX.map(([k,l])=>`<label class="achip"><input type="checkbox" data-fk="${k}" data-am="${esc(m.id)}" ${(ZG.features[m.id]||[]).includes(k)?'checked':''}><span>${esc(l)}</span></label>`).join('')}</div>
     <div class="alock">Immer gesperrt für ${esc(m.name)}: Chat, Fragen, Bibliothek, Übersicht, Letzter Stand, Bildschirm, Mails, To-do.</div>
-    <button class="xbtn" type="button" data-pv="${esc(m.id)}" style="margin-top:8px">So sieht ${esc(m.name)} die App</button></div>`}).join(''):'<div class="ppempty">Sobald jemand dabei ist, siehst du hier genau, was die Person sehen darf.</div>'}
+    <button class="xbtn" type="button" data-pv="${esc(m.id)}" style="margin-top:8px">So sieht ${esc(m.name)} die App</button></details>`}).join(''):'<div class="ppempty">Sobald jemand dabei ist, siehst du hier genau, was die Person sehen darf.</div>'}
 let KEYS=[];
-function drawU(){const F=ZG.features||{},P=ZG.pending||{};const cols=FEATX;
+function drawU(){const F=ZG.features||{},P=ZG.pending||{};const cols=FEATX;const q=(($('ppQ')||{}).value||'').trim().toLowerCase(),MS=q?M.filter(m=>String(m.name).toLowerCase().includes(q)):M,IS=q?I.filter(i=>String(i.name).toLowerCase().includes(q)):I;try{$('ppZahl').textContent='· '+M.length+' dabei, '+I.length+' eingeladen'}catch(e){}
   const cell=(on)=>on?'<td class="ja">✓</td>':'<td class="nein">–</td>';
   const head='<tr><th>Wer</th>'+cols.map(([,l])=>`<th>${esc(l)}</th>`).join('')+'<th>Aufgaben</th><th>Rhino</th><th>zuletzt</th></tr>';
   const all=`<tr><td><b>pof</b><small>Besitzer</small></td>${cols.map(()=>'<td class="alle">alles</td>').join('')}<td class="alle">alle</td><td class="alle">alle</td><td>–</td></tr>`;
   const keys=KEYS.map(k=>`<tr><td><b>${esc(k.name)}</b><small>${k.role==='claude'?'Claude (Schlüssel)':k.role==='geraet'?'Gerät: nur Bildschirmfotos':esc(k.role)}</small></td>${cols.map(()=>k.role==='claude'?'<td class="alle">alles</td>':'<td class="nein">–</td>').join('')}<td>${k.role==='claude'?'alle':'–'}</td><td>${k.role==='claude'?'alle':'–'}</td><td>–</td></tr>`).join('');
-  const mem=M.map(m=>{const f=F[m.id]||[];const ts=AT.filter(x=>x.sh.has(m.id)).length,fs=AF.filter(x=>x.sh.has(m.id)).length;
+  const mem=MS.map(m=>{const f=F[m.id]||[];const ts=AT.filter(x=>x.sh.has(m.id)).length,fs=AF.filter(x=>x.sh.has(m.id)).length;
     return `<tr><td><b>${esc(m.name)}</b><small>Mitglied</small></td>${cols.map(([k])=>cell(f.includes(k))).join('')}<td>${ts}</td><td>${fs}</td><td>${esc(when(m.last_seen))}</td></tr>`}).join('');
-  const inv=I.map(i=>{const f=i.features&&i.features.length?i.features:(P[String(i.name).toLowerCase()]||[]);
+  const inv=IS.map(i=>{const f=i.features&&i.features.length?i.features:(P[String(i.name).toLowerCase()]||[]);
     return `<tr><td><b>${esc(i.name)}</b><small>eingeladen<span class="tag">noch nicht da</span></small></td>${cols.map(([k])=>cell(f.includes(k))).join('')}<td>0</td><td>0</td><td>–</td></tr>`}).join('');
   $('ppU').innerHTML='<table>'+head+all+keys+mem+inv+'</table>'+(M.length||I.length?'':'<div class="ppempty">Noch niemand eingeladen. Unten Namen eingeben, Bereiche anhaken, Link schicken.</div>')}
-async function openPeople(){$('ppL').classList.remove('on');$('pp').classList.add('on');await load();drawPeople();await loadAccess();drawAccess();drawU();setTimeout(()=>$('ppN').focus(),50)}
+async function openPeople(){$('ppL').classList.remove('on');$('pp').classList.add('on');await load();drawPeople();try{$('ppFbOffen').checked=!!(tasks.get('betafeedback')||{}).offen;localStorage.setItem('pofLeuteGesehen',Date.now())}catch(e){}await loadAccess();drawAccess();drawU();setTimeout(()=>$('ppN').focus(),50)}
 window.pofPeople=openPeople;
+/* Neue Leute im Board: Hinweis auf der Startseite (nur für pof) */
+async function checkLeute(){try{if(document.body.classList.contains('guest'))return;const j=await api('members_list');const L=(j.members||[]),ids=L.map(m=>m.id);
+  let bek=null;try{bek=JSON.parse(localStorage.getItem('pofLeuteBekannt')||'null')}catch(e){}
+  if(!bek){localStorage.setItem('pofLeuteBekannt',JSON.stringify(ids));return}
+  const neu=L.filter(m=>!bek.includes(m.id));const b=$('hLeute');if(!b)return;b.hidden=!neu.length;
+  if(neu.length)$('hLeuteT').textContent=(neu.length===1?'Neu im Board: ':neu.length+' neu im Board: ')+neu.slice(0,4).map(m=>m.name).join(', ')+(neu.length>4?' …':'');
+  b.onclick=()=>{localStorage.setItem('pofLeuteBekannt',JSON.stringify(ids));b.hidden=true;openPeople()}}catch(e){}}
+setTimeout(checkLeute,4000);setInterval(checkLeute,10*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkLeute()});
+$('ppQ').addEventListener('input',()=>{drawU();drawAccess()});
 let link='';
 /* Bereiche schon beim Einladen wählen (Standard: Maker Space + Profil) */
 const FEATX=FEAT.concat([['prof','Profil']]);let FF=new Set(['maker','prof']);try{const v=JSON.parse(localStorage.getItem('pofInvFeat')||'null');if(Array.isArray(v))FF=new Set(v)}catch(e){}
@@ -3231,6 +3244,8 @@ $('ppA').addEventListener('change',async e=>{const c=e.target.closest('[data-fk]
   try{await zgSave();drawU()}catch(err){alert('Konnte nicht speichern.')}});
 $('ppA').addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b)return;const m=M.find(x=>x.id===b.dataset.pv);if(!m)return;$('pp').classList.remove('on');window.pofVorschauAls&&pofVorschauAls(m.name,ZG.features[m.id]||[],[...AT.filter(x=>x.sh.has(m.id)).map(x=>x.id)])});
 $('ppClose').onclick=()=>$('pp').classList.remove('on');
+(async()=>{try{const t=tasks.get('betafeedback');$('ppFbOffen').checked=!!(t&&t.offen)}catch(e){}})();
+$('ppFbOffen').onchange=async e=>{try{const t=tasks.get('betafeedback');if(t){t.offen=e.target.checked;touch('betafeedback')}else{const d=await (await window.claude.use('db')).doc('tasks/betafeedback').get();if(d.exists)await (await window.claude.use('db')).doc('tasks/betafeedback').set(Object.assign({},d.data(),{offen:e.target.checked}))}}catch(x){}};
 $('ppFb').onclick=()=>{$('pp').classList.remove('on');document.body.classList.remove('is-home');if(window.pofOpenTask&&window.pofOpenTask('betafeedback')){if(window.innerWidth<=760)document.body.classList.remove('listv')}};
 
 /* Teilen: Aufgabe oder Rhino-Datei */
@@ -4188,6 +4203,7 @@ body.guest .hpage [data-g="no"],body.guest .rail [data-g="no"]{display:none!impo
   <div class="hhead"><span class="hlogo pof-logo">pof</span><span class="hdate" id="hDate"></span></div>
   <button class="hsuche" type="button" data-g="no" onclick="window.pofSuche&&pofSuche()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Suchen: Aufgaben, Notizen, Bücher, Projekte</span><kbd>⌘K</kbd></button>
   <div class="hconn" id="hConn" hidden role="alert"><b id="hConnT">Claude ist nicht verbunden</b><span id="hConnS"></span><div class="hconnb"><button id="hConnC" data-g="no">Starter-Satz für Claude kopieren</button><button id="hConnL" data-g="no" class="hcalt">Anleitung lesen</button></div></div>
+  <button class="hlive" id="hLeute" hidden style="border-color:#d2462f"><i style="background:#d2462f"></i><span id="hLeuteT"></span><em>Zugang prüfen →</em></button>
   <button class="hlive" id="hLive" data-g="no"><i></i><span id="hLiveT">Claude: –</span><em id="hLiveW"></em></button>
   <div class="hgast" id="hGast" hidden></div>
   <div class="htoday" id="hToday" aria-label="Heute"><div class="ht-h">Heute</div><div class="ht-r sk"></div><div class="ht-r sk"></div><div class="ht-r sk"></div></div>
@@ -4566,6 +4582,7 @@ html[data-theme=light] .rstage{background:radial-gradient(ellipse at center,#fff
 html[data-theme=light] .vprev{background:#fff}
 html[data-theme=light] .img{box-shadow:0 8px 24px rgba(0,0,0,.12)}
 html[data-theme=light] .navb{background:none!important}html[data-theme=light] .navb::before{background:linear-gradient(to bottom,rgba(244,243,240,.95) 0,rgba(244,243,240,.85) calc(100% - 28px),rgba(244,243,240,0) 100%)!important}
+html[data-gross='1'] .wov .back,.wov .back{height:44px!important;padding:0 18px 0 10px!important;font-size:16px!important}.wov .back svg{width:22px;height:22px}
 html[data-theme=light] .wov .back{background:rgba(255,255,255,.75);color:#111;border-color:rgba(0,0,0,.12)}
 html[data-theme=light] .bibcont button{background:rgba(255,255,255,.9)}
 html[data-theme=light] .chatq{background:rgba(196,134,18,.07)}html[data-theme=light] .cq-a input{background:#fff}html[data-theme=light] .cq-a button{background:#151515;color:#fff}

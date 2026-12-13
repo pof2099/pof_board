@@ -304,7 +304,7 @@ window.__stView=(x,y,z)=>{cam.position.set(x,y,z);ctl.update()};
 window.__stLoad=load;window.__stGeo=geoOf;window.__stS=()=>S;
 (function loop(){meshes.forEach(m=>{if(drag&&m.userData.i===drag.i)return;const d=m.userData.tz-m.position.z;if(Math.abs(d)>0.05)m.position.z+=d*0.25;else m.position.z=m.userData.tz});ctl.update();R.render(scene,cam);requestAnimationFrame(loop)})();
 </script>
-<script src="druck.js"></script>
+<script src="druck.js"></script><script src="filament.js"></script>
 <script src="drucke.js"></script>
 <script src="../vollbild.js" data-stage="#stage" data-panel="#panel"></script>
 </body>

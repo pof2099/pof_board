@@ -24,6 +24,7 @@
     + '@keyframes pofRing{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.4);opacity:0}}'
     + '#pofOrb.pop{transition:left .9s cubic-bezier(.3,1.3,.4,1),top .9s cubic-bezier(.3,1.3,.4,1),transform .9s cubic-bezier(.3,1.3,.4,1)}'
     + 'html:not([data-theme=light]) #pofOrb{color:#f2f0ea}html:not([data-theme=light]) #pofOrb .in{filter:drop-shadow(0 0 1.2px rgba(0,0,0,.9)) drop-shadow(0 5px 8px rgba(0,0,0,.5))}'
+    + '#pofOrb.dunkel{color:#f2f0ea!important}#pofOrb.dunkel .in{filter:drop-shadow(0 0 1.2px rgba(0,0,0,.9)) drop-shadow(0 5px 8px rgba(0,0,0,.5))!important}#pofOrb.hellgrund{color:#151515!important}#pofOrb.hellgrund .in{filter:drop-shadow(0 0 1.2px rgba(255,255,255,.95)) drop-shadow(0 0 1.2px rgba(255,255,255,.95)) drop-shadow(0 5px 7px rgba(0,0,0,.28))!important}'
     + '#pofOrb.hide{opacity:0;pointer-events:none;transform:scale(.6)}'
     + (RM ? '#pofOrb.idle .in,#pofOrb.rec::after{animation:none!important}' : '')
     /* Sprech-Karte */
@@ -89,6 +90,19 @@
     orb.style.transition = 'none'; orb.style.left = (r.left + r.width / 2 - SIZE / 2) + 'px'; orb.style.top = (r.top + r.height / 2 - SIZE / 2) + 'px'; orb.style.transform = 'scale(1.6)'; orb.offsetWidth;
     setTimeout(function () { orb.classList.add('pop'); orb.style.transition = ''; orb.style.transform = ''; place(true); setTimeout(function () { orb.classList.remove('pop'); }, 950); }, 700);
   })();
+  /* Kontrast: Farbe unter der Kugel messen (auch in geöffneten Seiten) und Logo hell oder dunkel machen */
+  function grundHell() {
+    var r = orb.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, el = null, win = window;
+    orb.style.pointerEvents = 'none'; try { el = D.elementFromPoint(x, y); } catch (e) {} orb.style.pointerEvents = '';
+    for (var n = 0; n < 3 && el && el.tagName === 'IFRAME'; n++) { try { var fr = el.getBoundingClientRect(), dd = el.contentDocument; if (!dd) break; win = el.contentWindow; x -= fr.left; y -= fr.top; el = dd.elementFromPoint(x, y); } catch (e) { break; } }
+    while (el && el.nodeType === 1) { var cs = win.getComputedStyle(el); if (el.tagName === 'CANVAS' || el.tagName === 'VIDEO' || el.tagName === 'IMG') return null;
+      var m = (cs.backgroundColor || '').match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/); if (m && (m[4] === undefined || +m[4] > .5)) return (.299 * m[1] + .587 * m[2] + .114 * m[3]) > 140;
+      if (cs.backgroundImage && cs.backgroundImage !== 'none' && /gradient/.test(cs.backgroundImage)) { var g = cs.backgroundImage.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/); if (g) return (.299 * g[1] + .587 * g[2] + .114 * g[3]) > 140; }
+      el = el.parentElement; }
+    return null;
+  }
+  function kontrast() { var h = grundHell(); orb.classList.toggle('dunkel', h === false); orb.classList.toggle('hellgrund', h === true); }
+  setInterval(kontrast, 1200); setTimeout(kontrast, 400);
   addEventListener('resize', function () { place(false); });
   if (window.visualViewport) visualViewport.addEventListener('resize', function () { place(true); });
 

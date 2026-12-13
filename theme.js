@@ -16,9 +16,10 @@
    +'html[data-theme=light]::before{background:linear-gradient(to bottom,#f4f3f0 0,#f4f3f0 env(safe-area-inset-top),rgba(244,243,240,.72) calc(env(safe-area-inset-top) + 12px),rgba(244,243,240,0) 100%)}'
    +'@media(min-width:761px){html::before{display:none}}';
   var st=document.createElement('style');st.id='pofThemeSub';st.textContent=css;(document.head||d).appendChild(st);
-  function apply(){var t=get('pofTheme','auto');var light=t==='hell'||(t==='auto'&&mq&&mq.matches);d.setAttribute('data-theme',light?'light':'dark')}
+  function apply(){var t=get('pofTheme','auto');var light=t==='hell'||(t==='auto'&&mq&&mq.matches);d.setAttribute('data-theme',light?'light':'dark');
+    var g=parseFloat(get('pofGroesse','1'))||1;var top=true;try{top=window.parent===window}catch(e){}d.style.zoom=(top||g===1)?(top&&g!==1?String(g):''):String(g)}
   apply();if(mq&&mq.addEventListener)mq.addEventListener('change',apply);
-  addEventListener('storage',function(e){if(e.key==='pofTheme')apply()});
+  addEventListener('storage',function(e){if(e.key==='pofTheme'||e.key==='pofGroesse')apply()});
   window.pofTheme={apply:apply};
 })();
 /* Handgezeichneter Stil (hand.js) für alle App-Unterseiten */

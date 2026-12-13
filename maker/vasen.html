@@ -240,7 +240,7 @@ nutz();
 (function loop(){if($('dreh').checked&&mesh)mesh.rotation.z+=0.004;ctl.update();R.render(scene,cam);requestAnimationFrame(loop)})();
 document.querySelectorAll('[data-ver]').forEach(e=>{const v=window.POF_VERS&&POF_VERS[e.dataset.ver];if(v)e.textContent='v'+v.v});
 </script>
-<script src="druck.js"></script>
+<script src="druck.js"></script><script src="filament.js"></script>
 <script src="drucke.js"></script>
 <script src="../vollbild.js" data-stage="#stage" data-panel="#panel"></script>
 </body>

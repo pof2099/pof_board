@@ -174,7 +174,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;margin:0
 .rou::-webkit-scrollbar{display:none}
 .rou .print{flex:none;width:min(72vw,600px);scroll-snap-align:center;border:0;background:none;padding:0;cursor:pointer;color:inherit;font:inherit;text-align:left;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s;transform-origin:50% 50%}
 .rou .print .ph{border-radius:6px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.45);background:#e9e5de}
-.rou .print img{display:block;width:100%;height:min(62vh,560px);object-fit:cover}
+.rou{align-items:center}.rou .print .ph{display:flex;align-items:center;justify-content:center;height:auto;max-height:min(62vh,560px);background:transparent!important;box-shadow:none!important}.rou .print img{display:block;width:auto;height:auto;max-width:100%;max-height:min(62vh,560px);object-fit:contain;border-radius:4px;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
 .rou .print .cap{display:flex;justify-content:space-between;align-items:baseline;padding:12px 2px 0}.rou .print .cap .t{font-size:clamp(17px,2vw,22px);font-weight:600;letter-spacing:-.01em}.rou .print .cap .m{color:var(--mute,#888);font-size:13px}
 .rou .print.side{transform:scale(.88);opacity:.45}
 .rouc{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:6px}.rouc button{border:1px solid var(--line);background:none;color:inherit;border-radius:99px;height:40px;min-width:40px;padding:0 14px;font:inherit;cursor:pointer}
@@ -349,7 +349,7 @@ function renderPrints(){
     <div class="ph"><img src="${p.thumb}" data-full="${p.img}" alt="${esc(p.name)}"></div>
     <div class="cap"><span class="t">${esc(p.name)}</span><span class="m">${esc(p.ey||'')}</span></div></button>`).join('');
   $('rouDots').innerHTML=PRINTS.map(()=>'<i></i>').join('');rouMark();
-  $('prints').querySelectorAll('img[data-full]').forEach(im=>{const f=new Image();f.onload=()=>{im.src=f.src};f.src=im.dataset.full});
+  $('prints').querySelectorAll('img[data-full]').forEach(im=>{const da=()=>im.classList.add('in');im.addEventListener('load',da);if(im.complete&&im.naturalWidth)da();setTimeout(da,2500);const f=new Image();f.onload=()=>{im.src=f.src};f.src=im.dataset.full});
 }
 function rouIdx(){const R=$('prints'),c=R.scrollLeft+R.clientWidth/2;let best=0,bd=1e9;[...R.children].forEach((el,i)=>{const d=Math.abs(el.offsetLeft+el.offsetWidth/2-c);if(d<bd){bd=d;best=i}});return best}
 function rouMark(){const k=rouIdx();[...$('prints').children].forEach((el,i)=>el.classList.toggle('side',i!==k));[...$('rouDots').children].forEach((d,i)=>d.classList.toggle('on',i===k))}

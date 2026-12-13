@@ -21,7 +21,7 @@
   // Regal
   function eintraege() {
     var L = REG.slice(); var ids = {}; L.forEach(function (r) { ids[r.id] = 1; });
-    DRU.forEach(function (d) { L.push({ id: 'd' + d.id, wz: 'druck', name: d.titel || 'Druck', bild: d.bild, ts: d.ts || d.at || 0 }); });
+    DRU.forEach(function (d) { L.push({ id: 'd' + d.id, wz: 'druck', art: d.art, name: d.titel || 'Druck', bild: d.bild, daten: d.daten ? JSON.stringify(d.daten) : null, ts: d.ts || d.at || 0 }); });
     if (!REG.length) { var a = letzte(); Object.keys(a).forEach(function (k) { if (WZ[k]) L.push({ id: 'l' + k, wz: k, name: WZ[k][0] + ' (zuletzt)', bild: a[k].bild, bildUrl: a[k].bildUrl, daten: a[k].daten, ts: a[k].ts, letzte: 1 }); }); }
     return L.filter(function (x) { return !fil || x.wz === fil; }).sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
   }
@@ -73,6 +73,7 @@
         else h += '<div class="obj leer" style="visibility:hidden"></div>'; }
       h += '<i class="bd"></i>' + (r === 0 ? '<span class="mass" style="height:100%">' + [0,5,10,15,20,25,30].map(function (c) { return '<i style="bottom:' + (c / 30 * 100) + '%"></i>' + (c % 10 === 0 && c ? '<b style="bottom:' + (c / 30 * 100) + '%;position:absolute">' + c + ' cm</b>' : ''); }).join('') + '</span>' : '') + '</div>'; }
     $('rin').innerHTML = h + '</div>'; $('rin')._L = L;
+    if (window.__vitrine) { try { window.__vitrine.bauen(L, breit, document.getElementById('regal').dataset.m || 'eiche'); } catch (e) {} }
     $('rin').querySelectorAll('.obj[data-i]').forEach(function (o) { var x = L[+o.dataset.i], img = o.querySelector('img');
       quelle(x, function (src) { freistellen(src, function (f) { if (f) { img.src = f.url; } else { img.src = src; o.classList.add('foto'); o.querySelector('.sch').remove(); } }); }); });
     tiefe();
@@ -85,10 +86,14 @@
   addEventListener('resize', function () { clearTimeout(window.__rz); window.__rz = setTimeout(zeichne, 200); });
   // Antippen: groß ansehen, weiterbauen, aus dem Regal nehmen
   var akt = null;
+  window.pofRegalOeffne = function (i) { var o = $('rin').querySelector('.obj[data-i="' + i + '"]'); if (o) o.click(); };
+  window.pofRegalApi = { oeffne: function (i) { window.pofRegalOeffne(i); }, breit: function () { return innerWidth < 520 ? 3 : innerWidth < 900 ? 4 : 5; }, hoehe: function (x) { return groesse(x); },
+    bild: function (x, cb) { quelle(x, function (src) { freistellen(src, function (f) { if (f) cb(f.url, f.ar); else cb(src, 1); }); }); }, neu: function () { zeichne(); } };
   $('rin').onclick = function (e) { var o = e.target.closest('.obj[data-i]'); if (!o) o = [].find.call($('rin').querySelectorAll('.obj[data-i]'), function (x) { var r = x.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; }); if (!o) return; akt = $('rin')._L[+o.dataset.i]; $('rsImg').removeAttribute('src'); bild($('rsImg'), akt);
-    $('rsT').textContent = akt.name; $('rsSt').innerHTML = akt.letzte || akt.wz === 'druck' ? '' : Object.keys(ST).map(function (k) { return '<button data-st="' + k + '" class="' + ((STATUS[akt.id] || 'idee') === k ? 'on' : '') + '">' + ST[k] + '</button>'; }).join(''); $('rsS').textContent = (WZ[akt.wz] ? WZ[akt.wz][0] : '') + ' · ' + datum(akt.ts); $('rsGo').hidden = !(WZ[akt.wz] && WZ[akt.wz][1]); $('rsDel').hidden = !!akt.letzte || akt.wz === 'druck'; $('rs').hidden = false; };
+    $('rsT').textContent = akt.name; $('rsSt').innerHTML = akt.letzte || akt.wz === 'druck' ? '' : Object.keys(ST).map(function (k) { return '<button data-st="' + k + '" class="' + ((STATUS[akt.id] || 'idee') === k ? 'on' : '') + '">' + ST[k] + '</button>'; }).join(''); $('rsS').textContent = (WZ[akt.wz] ? WZ[akt.wz][0] : '') + ' · ' + datum(akt.ts); $('rsGo').hidden = !(akt.wz === 'druck' ? akt.daten : (WZ[akt.wz] && WZ[akt.wz][1])); $('rsDel').hidden = !!akt.letzte || akt.wz === 'druck'; $('rs').hidden = false; };
   $('rsX').onclick = function () { $('rs').hidden = true; }; $('rs').onclick = function (e) { if (e.target === $('rs')) $('rs').hidden = true; };
-  $('rsGo').onclick = function () { var w = WZ[akt.wz]; if (akt.daten) try { localStorage.setItem(w[2], akt.daten); } catch (e) {} location.href = w[1]; };
+  var ART = { vase: 'vasen', vasen: 'vasen', feuerzeug: 'feuerzeug', stapel: 'stapel', pinnwand: 'pinnwand', desk: 'desk' };
+  $('rsGo').onclick = function () { var w = WZ[akt.wz === 'druck' ? ART[akt.art] || 'vasen' : akt.wz]; if (akt.daten) try { localStorage.setItem(w[2], akt.daten); } catch (e) {} location.href = w[1]; };
   $('rsDel').onclick = async function () { REG = REG.filter(function (r) { return r.id !== akt.id; }); try { localStorage.setItem('pofRegal', JSON.stringify(REG)); } catch (e) {} $('rs').hidden = true; zeichne();
     if (P) try { var db = await P.claude.use('db'), d = await db.doc('maker/regal').get(); if (d.exists) { var D = d.data(); D.list = (D.list || []).filter(function (r) { return r.id !== akt.id; }); await db.doc('maker/regal').set(D); } } catch (e) {} };
   letzte(); zeichne();

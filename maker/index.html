@@ -41,10 +41,10 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
 .zimg{background:#eceae6;min-height:220px}.zimg img{width:100%;height:100%;object-fit:cover;display:block;max-height:340px}
 .zbd{padding:20px;display:flex;flex-direction:column;gap:6px;justify-content:center}.zey{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}.zbd b{font-size:22px;letter-spacing:-.02em}.zbd small{color:var(--mute)}
 .zgo{align-self:flex-start;margin-top:10px;background:var(--ink);color:var(--bg);text-decoration:none;border-radius:99px;padding:10px 18px;font-weight:600;font-size:14px}
-.tools{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.tools::-webkit-scrollbar{display:none}
-.tool{flex:none;display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:99px;padding:5px 16px 5px 5px;color:var(--ink);text-decoration:none;background:transparent;transition:border-color .15s}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
+.tool{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:8px 12px 8px 8px;min-width:0;color:var(--ink);text-decoration:none;background:transparent;transition:border-color .15s}
 .tool:hover{border-color:#444}.tool .ti{width:38px;height:38px;border-radius:50%;overflow:hidden;background:#eceae6;display:grid;place-items:center;color:#555;font-size:18px;flex:none}.tool .ti img{width:100%;height:100%;object-fit:cover}
-.tool .tn{font-size:14px;font-weight:500;white-space:nowrap}.tool .tn small{display:block;font-size:11px;color:var(--mute);font-weight:400}
+.tool .tn{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.tool .tn small{display:block;font-size:11px;color:var(--mute);font-weight:400}
 .rh span{color:var(--faint);text-transform:none;letter-spacing:0;margin-left:6px}
 .rfil{display:flex;gap:6px;flex-wrap:wrap;margin:-6px 0 12px}.rfil button{border:1px solid var(--line);background:none;color:var(--mute);border-radius:99px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer}.rfil button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .regal{position:relative;perspective:1600px;perspective-origin:50% 40%;margin:0 -4px;padding:8px 0 0}
@@ -73,6 +73,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
 .rst{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.rst button{border:1px solid var(--line);background:none;color:var(--mute);border-radius:99px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer}.rst button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 @media(max-width:520px){.mass{display:none}}.mass{position:absolute;right:-30px;bottom:0;width:22px;font-size:9px;color:var(--faint);pointer-events:none}.mass i{position:absolute;right:0;width:8px;border-top:1px solid var(--faint)}.mass i:nth-child(5n+1){width:14px}.mass b{position:absolute;right:16px;font-weight:400;transform:translateY(-50%)}
 .wandR{border-left-width:3px;border-right-width:3px;padding-top:24px;padding-bottom:40px}
+.vitrine{position:relative;width:100%;min-height:200px;border-radius:14px;overflow:hidden}.vitrine:empty{display:none}body.v3d .regal{display:none}
 .rhint{color:var(--faint);font-size:13px;margin:10px 2px 0}
 .rsheet{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}.rsheet[hidden]{display:none}
 .rsp{background:#111;border:1px solid var(--line);border-radius:18px;overflow:hidden;width:min(560px,100%)}.rsp img{display:block;width:100%;max-height:60vh;object-fit:contain;background:#eceae6}
@@ -101,12 +102,13 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
   <h2 class="rh">Regal <span id="rgN"></span></h2>
   <div class="rtools"><span class="seg2" id="rMat"><button data-m="eiche">Eiche</button><button data-m="weiss">Weiß</button><button data-m="stahl">Stahl</button><button data-m="beton">Beton</button></span><button class="rbtn" id="rBild">Brett als Bild</button></div>
   <div class="rfil" id="rfil"></div>
+  <div class="vitrine" id="vitrine"></div>
   <div class="regal" id="regal"><div class="rin" id="rin"></div></div>
   <p class="rhint" id="rhint">Im Werkzeug auf „Ins Regal“ tippen – dann steht dein Entwurf hier. Bis dahin siehst du, was du zuletzt gebaut hast.</p>
   <div class="rsheet" id="rs" hidden><div class="rsp"><img id="rsImg" alt=""><div class="rsb"><b id="rsT"></b><small id="rsS"></small><div class="rst" id="rsSt"></div><div id="rsEtsy"></div><div class="rsa"><button id="rsGo" class="y">Weiterbauen</button><button id="rsDel">Aus dem Regal</button><button id="rsX">Schließen</button></div></div></div></div>
 
   <div id="pfW" hidden><h2>Von anderen zurückgeschickt</h2><p class="pfh">Leute, denen du einen Link geteilt hast, haben dir ihre Version geschickt.</p><div class="grid" id="pf"></div></div>
-  <div id="drW" hidden><h2>Meine Drucke</h2>
+  <div id="drW" hidden style="display:none!important"><h2>Meine Drucke</h2>
   <div class="grid dr" id="dr"></div></div>
 
   <h2>Als Nächstes</h2>
@@ -117,6 +119,14 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
   </div>
 </div>
 <script src="../versions.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
+<script type="module">
+import {mountVitrine} from './vitrine.js';
+const host=document.getElementById('vitrine');
+function los(){if(!window.pofRegalApi){setTimeout(los,200);return}const v=mountVitrine(host,window.pofRegalApi);if(!v)return;window.__vitrine=v;document.body.classList.add('v3d');window.pofRegalApi.neu();
+  document.getElementById('rMat').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setTimeout(()=>v.material(b.dataset.m),30)})}
+los();
+</script>
 <script src="regal-ansicht.js"></script>
 <script>
 (function(){

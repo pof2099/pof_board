@@ -2,11 +2,15 @@
 <style>
 :root{color-scheme:dark;--line:#222;--line2:#2f2f2f;--ink:#ededed;--mute:#8a8a8a;--faint:#5c5c5c;--card:#101010;--ok:#3fd68a;--red:#d2462f}
 *{box-sizing:border-box}html,body{margin:0;background:#000;color:var(--ink);font:15px/1.45 "Geist",-apple-system,system-ui,sans-serif}
-.w{max-width:640px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 80px}
+.w{max-width:1040px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 80px}
 h1{font-size:30px;font-weight:600;margin:48px 0 4px;letter-spacing:-.02em}p.s{color:var(--mute);margin:0 0 20px;font-size:14px}
 .fl{display:flex;gap:6px;margin:0 0 16px;overflow-x:auto}.fl button{background:none;border:1px solid var(--line2);color:var(--mute);font:inherit;font-size:13px;padding:6px 12px;border-radius:99px;cursor:pointer;white-space:nowrap}.fl button.on{color:#000;background:#fff;border-color:#fff}
 .fl button i{font-style:normal;opacity:.6;margin-left:4px}
-.v{border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:start}
+.v{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 12px;background:var(--card);display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:start}
+@media(min-width:760px){#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;align-items:start}#list .v{margin:0}#list .empty{grid-column:1/-1}}
+.v .bild{grid-column:1/-1;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:10px;margin:0 0 8px;background:rgba(127,127,127,.12);display:block;cursor:zoom-in}
+.v .bild.gross{aspect-ratio:auto;object-fit:contain;cursor:zoom-out}
+#mGo{background:var(--ink);color:var(--bg,#000);border:0;border-radius:12px;padding:0 16px;font:inherit;font-weight:600;cursor:pointer}
 .v .t{font-size:16px;font-weight:600;letter-spacing:-.01em;cursor:pointer}.v .k{font-size:12px;color:var(--faint);margin-left:6px;font-weight:400}
 .v .q{grid-column:1;color:var(--mute);font-size:14px}
 .v .more{grid-column:1/-1;font-size:14px;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:6px}
@@ -43,7 +47,7 @@ function draw(){
   [].forEach.call($('fl').children,function(x){var n=cnt[x.dataset.f]||0;x.innerHTML=x.textContent.replace(/\s*\d+$/,'')+(n?'<i>'+n+'</i>':'')});
   var L=(D.list||[]).filter(function(v){return stOf(v)===f}).sort(function(a,b){return (b.prio||0)-(a.prio||0)||(b.ts||0)-(a.ts||0)});
   $('list').innerHTML=L.length?L.map(function(v){var s=stOf(v),offen=s==='neu';
-    return '<div class="v" data-id="'+esc(v.id)+'" data-i="'+D.list.indexOf(v)+'"><div class="t" data-a="mehr">'+esc(v.titel)+'<span class="k">'+esc(v.bereich||'')+'</span></div>'
+    return '<div class="v" data-id="'+esc(v.id)+'" data-i="'+D.list.indexOf(v)+'">'+(v.bild?'<img class="bild" loading="lazy" alt="" src="'+esc(v.bild)+'" data-a="bild">':'')+'<div class="t" data-a="mehr">'+esc(v.titel)+'<span class="k">'+esc(v.bereich||'')+'</span></div>'
     +(offen?'<div class="act"><button class="y" data-a="ja" aria-label="Ja, mach das">✓</button><button data-a="anders" aria-label="Anders">✎</button><button data-a="nein" aria-label="Nein">✕</button></div>':'')
     +'<div class="q">'+esc(v.kurz||short(v.vorschlag,90))+'</div>'
     +(more===v.id?'<div class="more"><b>Warum</b>'+esc(v.warum)+'<b>Vorschlag</b>'+esc(v.vorschlag)+'</div>':'')
@@ -55,7 +59,7 @@ function draw(){
 }
 $('fl').onclick=function(e){var b=e.target.closest('[data-f]');if(!b)return;f=b.dataset.f;[].forEach.call($('fl').children,function(x){x.classList.toggle('on',x===b)});draw()};
 $('list').onclick=async function(e){var b=e.target.closest('[data-a]');if(!b)return;var card=b.closest('[data-id]'),id=card.dataset.id,v=(D.list||[])[+card.dataset.i];if(!v||v.id!==id)v=(D.list||[]).find(function(x){return x.id===id});if(!v)return;
-  var a=b.dataset.a;if(a==='mehr'){more=more===id?null:id;draw();return}if(a==='anders'){open=open===id?null:id;draw();var t=card.parentNode.querySelector('[data-id="'+id+'"] textarea');t&&t.focus();return}
+  var a=b.dataset.a;if(a==='bild'){b.classList.toggle('gross');return}if(a==='mehr'){more=more===id?null:id;draw();return}if(a==='anders'){open=open===id?null:id;draw();var t=card.parentNode.querySelector('[data-id="'+id+'"] textarea');t&&t.focus();return}
   if(a==='senden'){var t=card.querySelector('textarea');v.antwort=(t&&t.value||'').trim();if(!v.antwort)return;v.status='anders';delete v.claude;open=null}
   else{v.status=a}
   v.at=Date.now();draw();try{db&&await db.doc('claude/vorschlaege').set(D)}catch(err){}};

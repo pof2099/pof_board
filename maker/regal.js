@@ -54,7 +54,8 @@
     var au = mk('pofAuftragB', '＋ Als Auftrag');
     au.onclick = async function () {
       var sch = window.pofSchaetzung || {}; var name = prompt('Auftrag (z. B. Etsy-Bestellnummer oder Name):', K[2] + (sch.g ? ' · ' + sch.g + ' g' : '')); if (name === null) return;
-      var a = { id: Date.now().toString(36), w: name || K[2], k: '', p: 0, fil: '', g: sch.g || 0, min: sch.min || 0, dr: 'Bambu A1', bis: '', st: 'offen', at: Date.now(), wz: K[0], daten: (stand() || '').length < 20000 ? stand() : null };
+      var fv = null; try { var js = JSON.parse(stand() || '{}'); fv = js.fil !== undefined ? js.fil : (js.c || js.farbe); } catch (e) {} var rolle = window.pofRolleFuer && fv !== undefined && fv !== null ? window.pofRolleFuer(fv) : null;
+      var a = { id: Date.now().toString(36), w: name || K[2], k: '', p: 0, fil: rolle ? rolle.id : '', g: sch.g || 0, min: sch.min || 0, dr: 'Bambu A1', bis: '', st: 'offen', at: Date.now(), wz: K[0], daten: (stand() || '').length < 20000 ? stand() : null };
       var D = { auf: [], lager: [] }; try { D = JSON.parse(localStorage.getItem('pofAuftraege') || 'null') || D; } catch (e) {}
       if (P) try { var db = await P.claude.use('db'), d = await db.doc('maker/auftraege').get(); if (d.exists) D = d.data(); D.auf = D.auf || []; D.lager = D.lager || []; D.auf.push(a); D.ts = Date.now(); await db.doc('maker/auftraege').set(D); } catch (e) { D.auf.push(a); } else D.auf.push(a);
       try { localStorage.setItem('pofAuftraege', JSON.stringify(D)); } catch (e) {}
