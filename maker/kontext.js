@@ -24,6 +24,7 @@ export function mountKontext(THREE,o){
   const bar=document.createElement('div');bar.className='kx-bar';
   bar.innerHTML='<span class="kx-l">Umgebung</span>'+Object.entries(S).map(([k,v])=>`<button data-k="${k}" title="${v.t}">${v.n}</button>`).join('');
   o.stage.appendChild(bar);
+  {const zb=document.createElement('button');zb.className='kx-z';zb.title='Tageszeit';zb.onclick=e=>{e.stopPropagation();const n={morgen:'mittag',mittag:'abend',abend:'morgen'}[ZT||'mittag'];try{localStorage.setItem('pofTageszeit',n)}catch(x){}zeit(n)};bar.appendChild(zb)}
   const dbar=document.createElement('div');dbar.className='kx-bar kx-d';o.stage.appendChild(dbar);mountDarstellung(THREE,{scene:o.scene,stage:o.stage,bar:dbar,key:o.key||o.mode});
   const lage=()=>{if(matchMedia('(max-width:760px)').matches){dbar.style.top='';return}dbar.style.top=(bar.offsetTop+bar.offsetHeight+6)+'px'};setTimeout(lage,50);addEventListener('resize',lage);new ResizeObserver(lage).observe(bar);
   if(!document.getElementById('kxCss')){const st=document.createElement('style');st.id='kxCss';st.textContent=`
@@ -45,12 +46,23 @@ html[data-theme=dunkel] .kx-bar{background:rgba(20,20,20,.78);border-color:#333}
     if(o.light&&o.light.shadow){const c=o.light.shadow.camera;if(!o.__sh)o.__sh={l:c.left,r:c.right,t:c.top,b:c.bottom,f:c.far};const big=cur==='cube'?null:1600;
       if(big){c.left=-big;c.right=big;c.top=big;c.bottom=-big;c.far=Math.max(o.__sh.f,5000)}else{c.left=o.__sh.l;c.right=o.__sh.r;c.top=o.__sh.t;c.bottom=o.__sh.b;c.far=o.__sh.f}c.updateProjectionMatrix()}
     o.onChange&&o.onChange(cur);
+    /* weiches Licht: Schattenkanten weicher, warmes Fülllicht in den Umgebungen */
+    if(o.light&&o.light.shadow){o.light.shadow.radius=cur==='cube'?1:5;o.light.shadow.blurSamples=16}
+    if(cur!=='cube'){const h=new THREE.HemisphereLight(0xfff4e6,0x8a8378,.35);grp.add(h)}
+    zeit(ZT);
   }
+  /* Tageszeit: Morgen (kühl, flach), Mittag, Abend (warm, tief) */
+  let ZT='mittag';try{ZT=localStorage.getItem('pofTageszeit')||'mittag'}catch(e){}
+  function zeit(k){ZT=k;const L=o.light;if(!L)return;if(!L.__z)L.__z={c:L.color.clone(),i:L.intensity,p:L.position.clone()};const z=L.__z;
+    if(k==='mittag'||cur==='cube'||cur==='abend'){L.color.copy(z.c);L.intensity=z.i;L.position.copy(z.p)}
+    else if(k==='morgen'){L.color.set(0xdfe9ff);L.intensity=z.i*.85;L.position.set(z.p.x*1.6,z.p.y*1.6,z.p.z*.55)}
+    else{L.color.set(0xffc58a);L.intensity=z.i*.9;L.position.set(-z.p.x*1.8,z.p.y*1.2,z.p.z*.4)}
+    const zb=bar.querySelector('.kx-z');if(zb){zb.textContent={morgen:'☀︎ Morgen',mittag:'☀︎ Mittag',abend:'☀︎ Abend'}[k];zb.hidden=cur==='cube'||cur==='abend'}}
   if(o.__md==null){o.__md=o.ctl.maxDistance;o.__mp=o.ctl.maxPolarAngle}
   function frame(){const s=o.size?o.size():{w:100,d:100,h:100};const big=Math.max(s.w,s.d,s.h);
     if(cur==='cube'){o.ctl.maxDistance=o.__md;o.ctl.maxPolarAngle=o.__mp;if(camSaved){o.cam.position.copy(camSaved.p);o.ctl.target.copy(camSaved.t);camSaved=null}o.ctl.update();return}
     if(!camSaved)camSaved={p:o.cam.position.clone(),t:o.ctl.target.clone()};
-    const dir=cur==='abend'?new THREE.Vector3(.38,-1,.02).normalize():camSaved.p.clone().sub(camSaved.t).normalize();const dist=(S[cur].dist||4)*Math.max(big,o.minView||(o.mode==='wand'?500:260))*(o.mode==='wand'?1:1.5);
+    const dir=cur==='abend'?new THREE.Vector3(.38,-1,.02).normalize():o.mode==='wand'?camSaved.p.clone().sub(camSaved.t).normalize():new THREE.Vector3(Math.sin(.6)*Math.cos(.32),-Math.cos(.6)*Math.cos(.32),Math.sin(.32)).normalize();const dist=(S[cur].dist||4)*Math.max(big,o.minView||(o.mode==='wand'?500:260))*(o.mode==='wand'?1:1.5);
     const t=o.mode==='wand'?new THREE.Vector3(0,-(S[cur].ty||0)*s.h,0):new THREE.Vector3(0,0,cur==='abend'?s.h*0.1-120:s.h*0.45);
     o.ctl.target.copy(t);o.cam.position.copy(t.clone().add(dir.multiplyScalar(dist)));if(o.cam.far<dist*6){o.cam.far=dist*6;o.cam.updateProjectionMatrix()}
     /* nicht aus dem Raum heraus zoomen und nicht unter den Boden schauen */o.ctl.maxDistance=dist*1.35;if(o.mode!=='wand')o.ctl.maxPolarAngle=Math.PI*0.52;o.ctl.update()}
@@ -69,8 +81,16 @@ html[data-theme=dunkel] .kx-bar{background:rgba(20,20,20,.78);border-color:#333}
       o.ctl.target.copy(T);o.ctl.update();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r))));
       const k=document.createElement('canvas'),sz=Math.min(cv.width,cv.height);k.width=k.height=2000;const g=k.getContext('2d');g.fillStyle='#f4f3f0';g.fillRect(0,0,2000,2000);g.drawImage(cv,(cv.width-sz)/2,(cv.height-sz)/2,sz,sz,0,0,2000,2000);
       out.push(await new Promise(r=>k.toBlob(r,'image/jpeg',.92)))}
-    o.cam.position.copy(p0);o.ctl.target.copy(t0);o.ctl.autoRotate=ar0;o.ctl.update();if(alt!=='cube'){cur=alt;build()}
-    const files=out.map((b,i)=>new File([b],'pof_'+(o.key||'objekt')+'_'+['vorne','schraeg','oben'][i]+'.jpg',{type:'image/jpeg'}));
+    /* dazu: ein Bild im Raum (gewählte Umgebung oder Regal) und bei Lampen Tag/Nacht nebeneinander */
+    const snap=async()=>{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r))));const k=document.createElement('canvas'),sz=Math.min(cv.width,cv.height);k.width=k.height=2000;k.getContext('2d').drawImage(cv,(cv.width-sz)/2,(cv.height-sz)/2,sz,sz,0,0,2000,2000);return k};
+    const namen=['vorne','schraeg','oben'];
+    try{const raum=alt!=='cube'&&S[alt]&&!S[alt].lampe?alt:(o.mode==='wand'?'flur':'regal');if(S[raum]){cur=raum;build();camSaved=null;frame();const k=await snap();out.push(await new Promise(r=>k.toBlob(r,'image/jpeg',.9)));namen.push('im_raum')}}catch(e){}
+    try{if(o.istLampe&&o.istLampe()&&S.abend){cur='cube';build();frame();o.cam.position.set(T.x+D*.6,T.y-D*.8,T.z+D*.2);o.ctl.target.copy(T);o.ctl.update();const tag=await snap();cur='abend';build();camSaved=null;frame();const nacht=await snap();
+      const k=document.createElement('canvas');k.width=2000;k.height=1000;const g=k.getContext('2d');g.drawImage(tag,0,0,2000,2000,0,0,1000,1000);g.drawImage(nacht,0,0,2000,2000,1000,0,1000,1000);g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,930,2000,70);g.fillStyle='#fff';g.font='600 34px -apple-system,system-ui,sans-serif';g.fillText('Tag',40,978);g.fillText('Abend · Licht an',1040,978);
+      out.push(await new Promise(r=>k.toBlob(r,'image/jpeg',.9)));namen.push('tag_nacht')}}catch(e){}
+    cur='cube';build();camSaved=null;
+    o.cam.position.copy(p0);o.ctl.target.copy(t0);o.ctl.autoRotate=ar0;o.ctl.update();if(alt!=='cube'){cur=alt;build();frame()}
+    const files=out.map((b,i)=>new File([b],'pof_'+(o.key||'objekt')+'_'+(namen[i]||i)+'.jpg',{type:'image/jpeg'}));
     if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,title:'Fotos für Etsy'});return files.length}catch(e){}}
     files.forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()},i*400));return files.length};
   // Reel: 6 s, 9:16, Objekt dreht sich einmal, pof-Logo unten. MP4 wenn der Browser kann, sonst WebM.
@@ -135,6 +155,12 @@ const STAND={
     /* Teller, Gläser, Kerze für Maßstab */
     [[-420,-120],[420,140]].forEach(([x,y])=>T.cyl(130,110,14,x,y,tz+7,0xf2efe8,.4));T.cyl(38,30,120,140,-260,tz+60,0xdfe6e8,.1);plant(T,-80,300,tz,0.7);
     /* Bild an der Wand */T.box(560,20,400,-760,890,tz+700,0x1b1b1b,.6);T.box(500,22,340,-760,888,tz+700,0x4a4034,.9)}},
+  atelier:{n:'Atelier',t:'Auf einem Sockel im hellen Atelier, Betonboden',bg:0xdedbd5,dist:3.4,f(T,s){const SH=Math.max(160,s.w*0.9),SO=420;
+    const fl=new T.THREE.Mesh(new T.THREE.PlaneGeometry(8000,8000),T.mat(0x9d9a94,.92));fl.position.set(0,0,-SO);fl.receiveShadow=true;T.grp.add(fl);
+    T.box(SH*1.6,SH*1.6,SO,0,0,-SO/2,0xf2f0ec,.85);
+    T.box(6000,30,3000,0,1400,-SO+1500,0xeeebe5,1);const glas=new T.THREE.MeshStandardMaterial({color:0xdfeaf2,emissive:0xcfe2ee,emissiveIntensity:.8,roughness:1});T.box(1600,8,1800,-700,1380,-SO+1300,glas);
+    for(const x of[-1500,-700,100])T.box(40,40,1800,x,1370,-SO+1300,0x2b2b2b,.5,.3);T.box(1640,40,40,-700,1370,-SO+400,0x2b2b2b,.5,.3);T.box(1640,40,40,-700,1370,-SO+2200,0x2b2b2b,.5,.3);
+    plant(T,Math.max(s.w/2+SH,500),300,-SO,1.3)}},
   couch:{lampe:1,n:'Couchtisch',t:'Auf dem runden Couchtisch',bg:0xe6e1d8,dist:3.8,f(T,s){
     T.box(8000,8000,10,0,0,-410,0xa89f92,.95);T.box(2400,1600,8,0,0,-404,0xd9d2c4,1);
     T.cyl(450,450,30,0,0,-15,0xf0ece4,.5,0,72);T.cyl(60,90,380,0,0,-215,0xf0ece4,.5);

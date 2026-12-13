@@ -165,8 +165,12 @@ function slice(){if(!GEO)return;const st=S();const lh=Number($('lhS').value)||st
  {const e=$('estR');if(e)e.textContent=`· ca. ${Math.floor(min/60)} h ${Math.round(min%60)} min · Ton ${(vol/1000).toFixed(2)} l`}
  const r=REACH[st.sys]||1000;const far=Math.max(...PTS.map(p=>Math.hypot(p.x,p.y+450)));$('reachW').hidden=!(far>r);$('reachW').textContent=`Achtung: Teile des Drucks liegen ${Math.round(far)} mm vom Roboter-Sockel entfernt, Reichweite ${st.sys} ca. ${r} mm.`;
  idx=0;$('exp').disabled=!PTS.length;$('ghExp')&&($('ghExp').disabled=!PTS.length);$('playB').disabled=!PTS.length}
+/* Schichtfarben + Absack-Warnung: jede Schicht abwechselnd hell/dunkel (Ton-Töne), ab der Einsturz-Schicht rot, zwei Schichten davor orange */
+let FALLZ=null;function faerben(fz,lh){FALLZ=fz;if(!pathLine)return;const a=pathLine.geometry.getAttribute('color');if(!a)return;const L=Math.max(1,lh||+($('lhS')&&$('lhS').value)||5),H=Math.max(1,...PTS.map(p=>p.z));
+  PTS.forEach((p,i)=>{const k=Math.floor(p.z/L),t=p.z/H,hell=k%2?0.82:1;let r=(.55+.35*t)*hell,g=(.38+.2*t)*hell,b=.27*hell;
+    if(fz!=null&&p.z>=fz){r=1;g=.25;b=.25}else if(fz!=null&&p.z>=fz-2*L){r=1;g=.6;b=.2}a.setXYZ(i,r,g,b)});a.needsUpdate=true;pathLine.material.opacity=fz!=null?.75:.45}
 function drawPath(){if(pathLine)scene.remove(pathLine);if(donePath)scene.remove(donePath);const g=new THREE.BufferGeometry().setFromPoints(PTS.map(p=>new THREE.Vector3(p.x,p.y,p.z)));const c=new Float32Array(PTS.length*3);const H=Math.max(1,...PTS.map(p=>p.z));PTS.forEach((p,i)=>{const t=p.z/H;c[3*i]=.35+.5*t;c[3*i+1]=.3+.25*t;c[3*i+2]=.25});g.setAttribute('color',new THREE.BufferAttribute(c,3));pathLine=new THREE.Line(g,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.35}));scene.add(pathLine);
- donePath=new THREE.Line(new THREE.BufferGeometry().setFromPoints(PTS.map(p=>new THREE.Vector3(p.x,p.y,p.z))),new THREE.LineBasicMaterial({color:0xffb27a}));donePath.geometry.setDrawRange(0,0);scene.add(donePath);pathLine.visible=donePath.visible=zeigBahn;const bh=ZB();pathLine.position.z=donePath.position.z=bh}
+ donePath=new THREE.Line(new THREE.BufferGeometry().setFromPoints(PTS.map(p=>new THREE.Vector3(p.x,p.y,p.z))),new THREE.LineBasicMaterial({color:0xffb27a}));donePath.geometry.setDrawRange(0,0);scene.add(donePath);pathLine.visible=donePath.visible=zeigBahn;const bh=ZB();pathLine.position.z=donePath.position.z=bh;try{faerben(FALLZ)}catch(e){}}
 ['lhS','alle','spir','bw'].forEach(id=>$(id).addEventListener('change',slice));
 $('lhS').value=S().lh;
 // --- Simulation abspielen
@@ -269,7 +273,7 @@ function physik(){const st=S(),v=Number(st.sp)||40,lh=Number($('lhS').value)||5,
   const wTxt=w<soll*0.8?'<span style="color:#f3b544">zu dünn (Lücken, wenig Halt)</span>':w>soll*1.3?'<span style="color:#f3b544">zu dick (quillt, wird ungenau)</span>':'<span style="color:#3fd68a">passt</span>';
   const tipp=fall?(w<soll*0.8?'Mehr Druck oder größere Düse.':grund.includes('Überhang')?'Form steiler machen oder Wulst breiter.':'Langsamer drucken, Pause pro Schicht, festerer Ton oder niedriger bauen.'):'';
   $('phys').innerHTML=`Wulst <b>${w.toFixed(1)} mm</b> breit · ${wTxt}<br>Ton-Fluss ${(Q/1000).toFixed(2)} ml/s · ${L.length} Schichten · Druckzeit ${Math.round(L[L.length-1].t/60)} min<br>`+
-    (fall?`<b style="color:#ff5a5f">Fällt bei Schicht ${fall.j+1} zusammen (${fall.z.toFixed(0)} mm hoch).</b> ${grund} <i>${tipp}</i>`:'<b style="color:#3fd68a">Steht.</b> Reserve bis oben ausreichend.')}
+    (fall?`<b style="color:#ff5a5f">Fällt bei Schicht ${fall.j+1} zusammen (${fall.z.toFixed(0)} mm hoch).</b> ${grund} <i>${tipp}</i>`:'<b style="color:#3fd68a">Steht.</b> Reserve bis oben ausreichend.');try{faerben(fall?fall.z:null,lh)}catch(e){}}
 ['druck','dd','ton','pause','bw','lhS','sp'].forEach(k=>$(k).addEventListener('input',()=>setTimeout(physik,30)));['ton','spir','alle'].forEach(k=>$(k).addEventListener('change',()=>setTimeout(physik,60)));
 const _slice=slice;
 // Einsturz zeigen: wenn die Simulation die Einsturz-Schicht erreicht, sackt der Druck zusammen

@@ -82,7 +82,7 @@ export function mountKnoten(host,o){
   const N=()=>o.nodes()||[];
   function emit(full){o.set(N());o.onChange&&o.onChange();if(full)draw();else wires()}
   function draw(){const nodes=N();
-    el.innerHTML=`<div class="kn-top"><b>${o.title||'Knoten'}</b><button data-a="zufall">🎲 Überrasch mich</button><button data-a="leer">Leeren</button></div>
+    el.innerHTML=`<div class="kn-top"><b>${o.title||'Knoten'}</b><button data-a="zufall">🎲 Überrasch mich</button><button data-a="merk" title="Diese Kette für alle Werkzeuge merken">☆ Merken</button>${favs().length?`<select data-a="fav" style="border-radius:99px;padding:5px 8px;font:inherit;font-size:12.5px"><option value="">Gemerkte Ketten …</option>${favs().map((f,i)=>`<option value="${i}">${f.n}</option>`).join('')}</select>`:''}<button data-a="leer">Leeren</button></div>
       ${pal?`<div class="kn-pal">${Object.entries(defs).map(([k,d])=>`<button data-add="${k}"><span class="ic">${d.i}</span><span>${d.n}<small>${d.d}</small></span></button>`).join('')}</div>`:''}
       ${nodes.length?'':`<div class="kn-empty">${o.empty||'Tippe auf +, um einen Baustein anzuhängen. Jeder Baustein verändert, was von links kommt.'}</div>`}
       <div class="kn-row"><svg class="w"></svg><div class="kn-n io" data-io="a">${o.srcIcon||''}<span>${o.src||'Start'}</span><i class="pt r"></i></div>
@@ -99,7 +99,11 @@ export function mountKnoten(host,o){
     for(let k=0;k<cards.length-1;k++){const a=cards[k].getBoundingClientRect(),b=cards[k+1].getBoundingClientRect();const x1=a.right-rb.left+row.scrollLeft,y1=a.top+a.height/2-rb.top,x2=b.left-rb.left+row.scrollLeft,y2=b.top+b.height/2-rb.top;const m=(x2-x1)/2;d+=`M${x1} ${y1}C${x1+m} ${y1} ${x2-m} ${y2} ${x2} ${y2}`}
     svg.innerHTML=`<path d="${d}" stroke="#d2462f" stroke-width="2.5" fill="none" stroke-linecap="round"/>`}
   el.addEventListener('input',e=>{const r=e.target;if(r.type!=='range')return;const c=r.closest('[data-i]');const n=N()[+c.dataset.i];n.p[r.dataset.k]=+r.value;const d=defs[n.t].p.find(x=>x[0]===r.dataset.k);c.querySelector(`[data-v="${r.dataset.k}"]`).textContent=fmt(+r.value)+(d[6]?' '+d[6]:'');clearTimeout(el._t);el._t=setTimeout(()=>emit(false),30)});
+  /* Lieblings-Ketten: gespeichert für alle Werkzeuge; nur Bausteine, die es im Werkzeug gibt, werden übernommen */
+  function favs(){try{return JSON.parse(localStorage.getItem('pofKnFav')||'[]')}catch(e){return []}}
+  el.addEventListener('change',e=>{const sl=e.target.closest('select[data-a="fav"]');if(!sl||sl.value==='')return;const f=favs()[+sl.value];if(!f)return;const ok=f.nodes.filter(n=>defs[n.t]).map(n=>JSON.parse(JSON.stringify(n)));if(!ok.length){alert('Diese Kette passt nicht zu diesem Werkzeug.');return}const nodes=N();nodes.push(...ok);o.set(nodes);emit(true)});
   el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const nodes=N();const c=b.closest('[data-i]');const a=b.dataset.a;
+    if(a==='merk'){const nodes=N();if(!nodes.length){alert('Erst Bausteine anhängen.');return}const n=prompt('Name für diese Kette:',nodes.map(x=>defs[x.t]?defs[x.t].n:x.t).join(' → ').slice(0,40));if(!n)return;const F=favs();F.unshift({n:n.slice(0,40),nodes:JSON.parse(JSON.stringify(nodes))});try{localStorage.setItem('pofKnFav',JSON.stringify(F.slice(0,20)))}catch(x){}draw();return}
     if(b.dataset.add){nodes.push(newNode(defs,b.dataset.add));pal=false;o.set(nodes);emit(true);return}
     if(a==='pal'){pal=!pal;draw();return}
     if(a==='zufall'){o.set(randomChain(defs,o.randomK||3));emit(true);return}
