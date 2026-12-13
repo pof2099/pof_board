@@ -1,6 +1,24 @@
 /* pof Board installieren: Wer einen Link aus der App öffnet (Einladung, geteilte Seite, Maker Space …), bekommt sofort ein Fenster,
    um die App mit einem Tipp auf Handy oder Mac zu holen. Browser erlauben kein Installieren ohne Tipp – deshalb ein großer Knopf
    (Android, Chrome, Edge: echte Installation) bzw. zwei klare Schritte (iPhone/iPad Safari, Mac Safari). */
+/* Gerät erkennen: iPhone, iPad, Android, Mac, Windows … – Klasse am <html> für Anpassungen, Installationen werden gemeldet */
+(function () {
+  var ua = navigator.userAgent, p = 'andere';
+  if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) p = 'ipados'; else if (/iPhone|iPod/.test(ua)) p = 'ios';
+  else if (/Android/.test(ua)) p = 'android'; else if (/CrOS/.test(ua)) p = 'chromeos'; else if (/Windows/.test(ua)) p = 'windows'; else if (/Macintosh/.test(ua)) p = 'mac'; else if (/Linux/.test(ua)) p = 'linux';
+  var br = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'Browser';
+  window.pofGeraet = { plattform: p, browser: br }; try { document.documentElement.classList.add('os-' + p) } catch (e) {}
+  function melden(art) {
+    try {
+      var id = localStorage.getItem('pofGeraetId'); if (!id) { id = 'g' + Math.random().toString(36).slice(2, 12); localStorage.setItem('pofGeraetId', id) }
+      if (localStorage.getItem('pofGemeldet_' + art)) return; localStorage.setItem('pofGemeldet_' + art, '1');
+      var wer = localStorage.getItem('pof_name') || (localStorage.getItem('pof_key') ? 'pof' : '');
+      fetch('https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/geraet', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: id, plattform: p, browser: br, art: art, wer: wer }) }).catch(function () {});
+    } catch (e) {}
+  }
+  addEventListener('appinstalled', function () { melden('installiert') });
+  if (window.top === window && (matchMedia('(display-mode: standalone)').matches || navigator.standalone || window.pofNative)) setTimeout(function () { melden('geoeffnet') }, 3000);
+})();
 (function () {
   if (window.top !== window) return;                                         // nicht in der App selbst (Rahmen)
   var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
@@ -18,6 +36,8 @@
     if (ios && safari) return '<ol><li>Unten auf <b>Teilen</b> tippen <span class="pi-ic">⬆︎</span></li><li><b>„Zum Home-Bildschirm“</b> wählen – fertig.</li></ol>';
     if (ios) return '<ol><li>Diesen Link in <b>Safari</b> öffnen (oben „Öffnen in Safari“).</li><li>Teilen <span class="pi-ic">⬆︎</span> → <b>„Zum Home-Bildschirm“</b>.</li></ol>';
     if (mac && safari) return '<ol><li>Oben im Menü <b>Ablage → „Zum Dock hinzufügen …“</b></li><li>Die App liegt dann im Dock und unter Programme.</li></ol>';
+    if (/Windows/.test(ua) && !deferred) return '<ol><li>In Edge oder Chrome oben rechts auf <b>⋯</b> tippen.</li><li><b>„Apps → Diese Website als App installieren“</b> – sie liegt dann im Startmenü und in der Taskleiste.</li></ol>';
+    if (/Android/.test(ua) && /Firefox/.test(ua)) return '<ol><li>Menü <b>⋮</b> öffnen.</li><li><b>„Installieren“</b> bzw. „Zum Startbildschirm hinzufügen“.</li></ol>';
     return '<p class="pi-s">Ein Tipp – die App landet auf deinem Startbildschirm bzw. im Dock und öffnet ohne Browser.</p>';
   }
   function zeig() {

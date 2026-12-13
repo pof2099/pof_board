@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head>
+<head><meta property="og:title" content="pof Board"><meta property="og:description" content="Aufgaben, Maker Space, Shop und mehr – öffne die Einladung und hol dir die App."><meta property="og:image" content="https://pof2099.github.io/pof_board/icon-512-v3.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
@@ -102,6 +102,7 @@ body.guest #hToday,body.guest #hMain,body.guest .hgr.leer{display:none!important
 #aufPop li button{margin-left:8px;border:1px solid var(--line2);background:none;color:inherit;border-radius:99px;padding:2px 10px;font:inherit;font-size:12px;cursor:pointer}
 #aufPop .rw{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#aufPop .rw button{border:1px solid var(--line2);background:none;color:inherit;border-radius:99px;padding:9px 14px;font:inherit;font-size:14px;cursor:pointer}#aufPop .rw .d{background:var(--ink);color:var(--bg);border-color:transparent}
 #aufPop textarea{width:100%;box-sizing:border-box;margin-top:8px;border:1px solid var(--line2);background:transparent;color:inherit;border-radius:12px;padding:10px;font:inherit;font-size:14px}
+.it.neuIt{outline:2px solid #c5452b;outline-offset:3px;border-radius:6px}.it.neuIt::after{content:'neu';position:absolute;top:-10px;right:-6px;background:#c5452b;color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px}.ti .neuN{display:inline-block;margin-left:6px;background:#c5452b;color:#fff;font-size:10.5px;min-width:17px;text-align:center;padding:0 5px;border-radius:99px;line-height:17px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -1524,6 +1525,7 @@ function taskRow(t,depth){
   const g=document.createElement('span');g.className='grip';g.textContent='⋮⋮';g.title='Ziehen zum Sortieren oder in einen Ordner';
   const tt=document.createElement('span');tt.className='tt';const n=document.createElement('span');n.className='tn';n.textContent='#'+t.num;tt.append(n,document.createTextNode((t.allgemein?'Allgemein · Chat-Board':(t.title||'Ohne Titel'))+(colOf.get(t.id)==='gtasks'?' · geteilt':'')));
   const dot=document.createElement('span');dot.className='dot st-'+(t.status||'offen');dot.title=STATUS[t.status||'offen'];
+  try{const nN=t.id!==cur?neuIn(t,t.id).length:0;if(nN){const nb=document.createElement('b');nb.className='neuN';nb.textContent=nN;nb.title=nN+' neu seit deinem letzten Besuch';tt.append(nb)}}catch(e){}
   const m=document.createElement('div');m.className='tm';
   const sl=document.createElement('span');sl.textContent=STATUS[t.status||'offen'];m.append(sl);
   if(showArchive&&taskFolder(t)){const a=document.createElement('span');a.className='area';a.textContent=fPath(t.folder);m.append(a)}
@@ -1716,15 +1718,27 @@ window.pofTaskByNum=function(n){for(const [k,t] of tasks)if(t&&t.num===n)return 
 window.pofTodoNeu=async function(text){try{const d=await claude.use('db');const x=await d.doc('todo/liste').get();const L=(x.exists&&x.data().items)||[];L.push({id:'k'+Date.now().toString(36),g:'du',t:text,prio:2,done:false,at:Date.now(),via:'kugel'});await d.doc('todo/liste').set(Object.assign({},x.exists?x.data():{},{items:L,ts:Date.now()}))}catch(e){}};
 window.pofOeffneAufgabe=function(id){window.pofCloseWeb&&pofCloseWeb();window.pofHome&&pofHome.go('auf');open(id)};
 
+
+/* Neu auf dem Board: was andere (Claude, Gäste) seit deinem letzten Besuch dazugelegt oder geändert haben */
+const seenK=id=>'pofSeen_'+id;
+function neuIn(t,id){if(!t)return [];id=id||t.id;let seen=0;try{seen=+localStorage.getItem(seenK(id))||0;if(!seen&&id){localStorage.setItem(seenK(id),String(Date.now()));return []}}catch(e){}if(!seen)return [];const me=isOwner?'pof':'gast';
+  return (t.items||[]).filter(i=>{const when=Math.max(+i.edAt||0,+i.at||0,+i.ts||0);if(when<=seen)return false;const who=(+i.edAt||0)>=(+i.at||0)&&i.ed?i.ed:i.by;return who&&who!==me})}
+function neuBanner(){let b=document.getElementById('neuB');const t=tasks.get(cur),L=neuIn(t,cur);
+  if(!b){b=document.createElement('div');b.id='neuB';b.style.cssText='position:absolute;left:50%;top:56px;transform:translateX(-50%);z-index:7;background:#c5452b;color:#fff;border-radius:99px;padding:8px 8px 8px 14px;font-size:13.5px;display:flex;gap:8px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25)';board.appendChild(b)}
+  b.hidden=!L.length;if(!L.length)return;const cl=L.filter(i=>(i.ed||i.by)==='claude').length;
+  b.innerHTML=`<span>🔔 ${L.length} neu seit deinem letzten Besuch${cl?` · ${cl} von Claude`:''}</span><button type="button" style="border:0;border-radius:99px;background:#fff;color:#c5452b;font:inherit;font-weight:600;padding:4px 10px;cursor:pointer">Zeigen</button><button type="button" aria-label="Gesehen" style="border:0;background:none;color:#fff;font-size:16px;cursor:pointer">×</button>`;
+  const [z,x]=b.querySelectorAll('button');let k=0;z.onclick=()=>{const it=L[k++%L.length];selId=it.id;const r=board.getBoundingClientRect();view.x=r.width/2-((it.x||0)+(it.w||200)/2)*view.z;view.y=r.height/2-((it.y||0)+(it.h||120)/2)*view.z;applyView();renderBoard()};
+  x.onclick=()=>{try{localStorage.setItem(seenK(cur),String(Date.now()))}catch(e){}b.hidden=true;renderBoard();renderList()}}
 /* ---------- Kopf ---------- */
 function open(id){
   if(cur&&cur!==id){views[cur]={...view};if(document.activeElement&&itemsEl.contains(document.activeElement))document.activeElement.blur();flushAll()}
+  if(cur&&cur!==id){try{localStorage.setItem(seenK(cur),String(Date.now()))}catch(e){}}
   cur=id;selId=null;editing=false;editingId=null;
-  const t=tasks.get(id);
+  const t=tasks.get(id);try{if(t&&!localStorage.getItem(seenK(id)))localStorage.setItem(seenK(id),String(Date.now()-864e5))}catch(e){}
   $('nosel').hidden=!!t;$('thead').hidden=!t;$('work').hidden=!t;
   renderList();if(!t)return;
   view=views[id]?{...views[id]}:{x:80,y:60,z:1};
-  fillHead();renderBoard();renderChecks();applyView();
+  fillHead();renderBoard();renderChecks();applyView();try{neuBanner()}catch(e){}
   try{localStorage.setItem('pof_tasks_cur',id)}catch(e){}
 }
 function fillHead(){
@@ -1793,7 +1807,8 @@ function fit(){const its=items();const r=board.getBoundingClientRect();if(!its.l
 const bbox=i=>i.type==='path'?(()=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const[x,y]of i.pts){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}return{x:a,y:b,w:c-a,h:d-b}})():i.type==='arrow'?{x:Math.min(i.x1,i.x2),y:Math.min(i.y1,i.y2),w:Math.abs(i.x2-i.x1),h:Math.abs(i.y2-i.y1)}:{x:i.x,y:i.y,w:i.w||200,h:i.h||60};
 
 function fbVorlage(){const r=board.getBoundingClientRect();const c=toWorld(r.left+r.width/2,r.top+r.height/2);addItem({type:'note',x:Math.round(c.x-140),y:Math.round(c.y-110),w:280,h:230,text:'🐞 Fehler\nBereich: \nWas ich gemacht habe: \nWas passiert ist: \nWas ich erwartet habe: \nGerät / Browser: ',color:'#ffd6cc',at:Date.now()})}
-function renderBoard(){{let b=document.getElementById('fbTpl');if(!b&&typeof board!=='undefined'&&board){b=document.createElement('button');b.id='fbTpl';b.type='button';b.className='xbtn';b.textContent='🐞 Fehler melden';b.title='Vorlage: Bereich, was passiert, was erwartet';b.style.cssText='position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:6;border-radius:99px;padding:7px 14px';b.onclick=fbVorlage;board.appendChild(b)}if(b)b.hidden=cur!=='betafeedback'}
+let neuSet=null;
+function renderBoard(){try{neuSet=new Set(neuIn(tasks.get(cur),cur).map(i=>i.id));neuBanner()}catch(e){neuSet=null}{let b=document.getElementById('fbTpl');if(!b&&typeof board!=='undefined'&&board){b=document.createElement('button');b.id='fbTpl';b.type='button';b.className='xbtn';b.textContent='🐞 Fehler melden';b.title='Vorlage: Bereich, was passiert, was erwartet';b.style.cssText='position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:6;border-radius:99px;padding:7px 14px';b.onclick=fbVorlage;board.appendChild(b)}if(b)b.hidden=cur!=='betafeedback'}
   try{if(window.pofBList)pofBList()}catch(e){}
   const its=items();
   const keep=editingId||(document.activeElement&&itemsEl.contains(document.activeElement)?document.activeElement.closest('.it')?.dataset.id:null);
@@ -1854,7 +1869,7 @@ function todoCount(el,it){const d=it.list.filter(x=>x.done).length;el.querySelec
 function rebuildTodo(el,it,focusK,atEnd){const ul=el.querySelector('ul');ul.replaceChildren(...it.list.map((r,k)=>todoRow(el,it,k)));todoCount(el,it);
   if(focusK!=null){const s=ul.children[focusK]?.querySelector('span');if(s){s.focus();const rg=document.createRange();rg.selectNodeContents(s);rg.collapse(!!atEnd?false:false);const sel=getSelection();sel.removeAllRanges();sel.addRange(rg)}}}
 function makeEl(it){
-  const el=document.createElement('div');el.className='it';el.dataset.id=it.id;el.dataset.type=it.type;
+  const el=document.createElement('div');el.className='it';el.dataset.id=it.id;el.dataset.type=it.type;try{if(neuSet&&neuSet.has(it.id))el.classList.add('neuIt')}catch(e){}
   if(it.type==='note'){el.classList.add('note');
     if(it.by==='claude'){el.classList.add('claude');const w=document.createElement('div');w.className='who';el.append(w)}
     else{const au=document.createElement('div');au.className='auth';el.append(au);if(it.by==='gast')el.classList.add('gast')}
@@ -3240,6 +3255,7 @@ body.guest #newTask,body.guest #cPill,body.guest #archT,body.guest #delB,body.gu
   <div class="al" style="margin:8px 0 4px;color:var(--mute);font-size:12.5px">Darf benutzen (kannst du später ändern):</div><div class="ach" id="ppFF"></div>
   <div class="pplink" id="ppL" role="status"><span id="ppLt"></span><code id="ppLc"></code><div id="ppQr" style="background:#fff;padding:10px;border-radius:12px;width:max-content;margin:8px 0" hidden></div><small id="ppQrT" style="display:block;opacity:.7;margin-bottom:6px" hidden>Handy-Kamera draufhalten – öffnet die Einladung und bietet gleich die App an.</small><div class="row"><button class="xbtn dark" id="ppShare" type="button">Link senden</button><button class="xbtn" id="ppCopy" type="button">Kopieren</button></div></div>
   <div class="pph">Dabei</div><div id="ppM"></div>
+  <div class="pph">Geräte mit der App</div><div id="ppG" style="font-size:13px;color:var(--mute,#8a8a8a);line-height:1.6">–</div>
   <div class="pph">Offene Einladungen</div><div id="ppI"></div>
   <div class="pph">Wer darf was</div><p class="sub" id="ppAs"></p><div id="ppA"></div>
   <div class="ppx"><button class="xbtn" id="ppClose" type="button">Fertig</button></div>
@@ -3258,7 +3274,10 @@ const when=t=>{if(!t)return'noch nie';const d=new Date(t);return d.toLocaleStrin
 let M=[],I=[];
 const isPof=()=>window.pofWho&&window.pofWho().role==='pof';
 async function load(){try{const j=await api('members_list');M=j.members||[];I=j.invites||[];KEYS=j.keys||[]}catch(e){M=[];I=[]}}
-function drawPeople(){
+async function drawGeraete(){const eG=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));try{const db=await window.claude.use('db');const d=await db.doc('claude/geraete').get();const L=(d.exists&&d.data().list)||[];const N={ios:'iPhone',ipados:'iPad',android:'Android',mac:'Mac',windows:'Windows',linux:'Linux',chromeos:'Chromebook',andere:'Unbekannt'};
+  const m=new Map();L.forEach(g=>{const k=(g.wer||'Gast')+'|'+g.plattform;if(!m.has(k))m.set(k,g)});
+  $('ppG').innerHTML=m.size?[...m.values()].map(g=>`<div>${eG(g.wer||'Jemand ohne Anmeldung')} · ${N[g.plattform]||g.plattform} · ${eG(g.browser||'')} · <span title="${new Date(g.at).toLocaleString('de-DE')}">${g.art==='installiert'?'installiert':'nutzt die App'} ${new Date(g.at).toLocaleDateString('de-DE')}</span></div>`).join(''):'Noch keine Installation gemeldet. Jedes Gerät meldet sich, sobald die App installiert ist.'}catch(e){}}
+function drawPeople(){try{drawGeraete()}catch(e){}
   $('ppM').innerHTML=M.length?M.map(m=>`<div class="ppr"><div class="n"><b>${esc(m.name)}</b><span>zuletzt da: ${esc(when(m.last_seen))}</span></div><button class="xbtn" data-rm="${esc(m.id)}">Entfernen</button></div>`).join(''):'<div class="ppempty">Noch niemand.</div>';
   $('ppI').innerHTML=I.length?I.map(i=>`<div class="ppr"><div class="n"><b>${esc(i.name)}</b><span>gültig bis ${esc(when(i.expires_at))}</span></div><button class="xbtn" data-rv="${esc(i.id)}">Zurückziehen</button></div>`).join(''):'<div class="ppempty">Keine.</div>'}
 let AT=[],AF=[],ZG={features:{}};

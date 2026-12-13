@@ -7,6 +7,7 @@
    +'html[data-theme=light] .ok{color:#1f8f57!important}html[data-theme=light] .chk{color:#a8741a}html[data-theme=light] .hconn b{color:#c0392b!important}html[data-theme=light] .seg button:not(.on),html[data-theme=light] #printer button:not(.on){color:#5d5953!important}'
    +'html[data-theme=light]{color-scheme:light;--bg:#f4f3f0;--panel:#ffffff;--line:#e2e0db;--line2:#d3d0c9;--ink:#151515;--ink2:#3b3b3b;--mute:#6e6a63;--faint:#807b72;--card:#ffffff;--card2:#f7f6f3}'
    +'html[data-theme=light],html[data-theme=light] body{background:var(--bg)!important;color:var(--ink)}'
+   +'html.os-windows *{scrollbar-width:thin;scrollbar-color:rgba(128,128,128,.45) transparent}html.os-windows body{font-family:"Geist","Segoe UI Variable","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}html.os-windows ::-webkit-scrollbar{width:8px;height:8px}html.os-windows ::-webkit-scrollbar-thumb{background:rgba(128,128,128,.45);border-radius:8px}html.os-windows ::-webkit-scrollbar-track{background:transparent}'
    +'html[data-theme=light] .btn.primary,html[data-theme=light] .row button.y,html[data-theme=light] button.y,html[data-theme=light] .send,html[data-theme=light] .sugg button,html[data-theme=light] .fl button.on,html[data-theme=light] .seg button.on,html[data-theme=light] .act button.y,html[data-theme=light] .pre button.on{background:#151515!important;color:#fff!important;border-color:#151515!important}'
    +'html[data-theme=light] input,html[data-theme=light] textarea,html[data-theme=light] select{background:#fff!important;color:#151515!important;border-color:var(--line2)!important}'
    +'html[data-theme=light] .card,html[data-theme=light] .st,html[data-theme=light] .v,html[data-theme=light] .u,html[data-theme=light] .more,html[data-theme=light] .soon,html[data-theme=light] .dk,html[data-theme=light] .seg{background:var(--card)}'
@@ -28,3 +29,5 @@
 
 /* Geteilte Seiten (außer Shop): Einladung zum Installieren der App */
 (function(){try{if(window.top!==window||/\/store\//.test(location.pathname))return;var src=(document.currentScript&&document.currentScript.src)||'';if(!src)return;var sc=document.createElement('script');sc.src=src.replace(/theme\.js.*$/,'install.js');sc.defer=true;document.head.appendChild(sc)}catch(e){}})();
+
+(function(){try{var u=navigator.userAgent;if(/Windows/.test(u))document.documentElement.classList.add('os-windows');else if(/Android/.test(u))document.documentElement.classList.add('os-android')}catch(e){}})();
