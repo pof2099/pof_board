@@ -10,7 +10,7 @@ import json, os, sys, ssl, socket, struct, threading, time, zipfile, subprocess,
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '2026.12.13.5'
+VERSION = '2026.12.13.6'
 PORT = 8788
 WOLKE = 'https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/drucker'
 APIKEY = 'sb_publishable_Ni3cuJH-V8UmzQKZoGkfFw_9uvDAm-L'
@@ -159,20 +159,38 @@ class ImplizitFTPS(ftplib.FTP_TLS):
         return conn, size
 
 def hochladen(ip, code, pfad, name):
-    ctx = ssl.create_default_context(); ctx.check_hostname = False; ctx.verify_mode = ssl.CERT_NONE
-    f = ImplizitFTPS(context=ctx, timeout=30)
-    f.connect(ip, 990); f.login('bblp', code); f.prot_p()
-    conn = f.transfercmd('STOR ' + name)
-    with open(pfad, 'rb') as d:
-        while True:
-            b = d.read(65536)
-            if not b: break
-            conn.sendall(b)
-    conn.close()            # kein unwrap(): der Bambu-Server hängt sonst
-    try: f.voidresp()
-    except Exception as e: log('FTP Antwort:', e)
-    try: f.quit()
-    except Exception: pass
+    """Lädt die Datei per FTPS hoch, schließt die TLS-Verbindung sauber ab und prüft danach die Größe."""
+    groesse = os.path.getsize(pfad)
+    for versuch in (1, 2, 3):
+        ctx = ssl.create_default_context(); ctx.check_hostname = False; ctx.verify_mode = ssl.CERT_NONE
+        f = ImplizitFTPS(context=ctx, timeout=60)
+        try:
+            f.connect(ip, 990); f.login('bblp', code); f.prot_p(); f.voidcmd('TYPE I')
+            conn = f.transfercmd('STOR ' + name)
+            with open(pfad, 'rb') as d:
+                while True:
+                    b = d.read(65536)
+                    if not b: break
+                    conn.sendall(b)
+            try:
+                conn.settimeout(15); conn.unwrap()      # TLS sauber beenden, sonst meldet der Drucker 426
+            except Exception as e: log('TLS-Abschluss:', e)
+            conn.close()
+            try: antwort = f.voidresp(); log('FTP:', antwort)
+            except Exception as e: log('FTP Antwort:', e)
+            try: dort = f.size(name)
+            except Exception as e: dort = None; log('SIZE ging nicht:', e)
+            try: f.quit()
+            except Exception: pass
+            if dort is None or int(dort) == groesse:
+                log('Upload ok (%s Bytes, Versuch %d)' % (groesse, versuch)); return
+            log('Upload unvollständig: %s von %s Bytes, Versuch %d' % (dort, groesse, versuch))
+        except Exception as e:
+            log('Upload-Fehler Versuch %d: %s' % (versuch, e))
+            try: f.close()
+            except Exception: pass
+        time.sleep(3)
+    raise RuntimeError('Datei kam nicht vollständig beim Drucker an')
 
 # ---------------------------------------------------------------- STL -> 3MF-Projekt mit deinem X2D-Profil
 def stl_lesen(b):
@@ -291,15 +309,16 @@ def slicen(projekt, ziel):
     except Exception: pass
     return {'sekunden': int(pred.group(1)) if pred else None, 'gramm': float(gew.group(1)) if gew else None}
 
-def druck_starten(c, name, url_art=0):
+def druck_starten(c, name, url_art=0, md5=''):
     m = Mqtt(c['ip'], c['code'], c['serial'])
     try:
         url = ('ftp://%s' if url_art == 0 else 'file:///sdcard/%s') % name
         cmd = {'print': {'sequence_id': str(int(time.time()) % 100000), 'command': 'project_file', 'param': 'Metadata/plate_1.gcode',
                          'project_id': '0', 'profile_id': '0', 'task_id': '0', 'subtask_id': '0', 'subtask_name': name.replace('.gcode.3mf', ''),
-                         'url': url, 'md5': '', 'timelapse': False, 'bed_type': 'auto', 'bed_levelling': True, 'flow_cali': False,
+                         'url': url, 'md5': md5, 'timelapse': False, 'bed_type': 'auto', 'bed_levelling': True, 'flow_cali': False,
                          'vibration_cali': False, 'layer_inspect': False, 'use_ams': bool(c.get('ams', True)),
-                         'ams_mapping': [int(c.get('slot', 1)) - 1] if c.get('ams', True) else []}}
+                         'ams_mapping': [int(c.get('slot', 1)) - 1] if c.get('ams', True) else [],
+                         'ams_mapping2': [{'ams_id': 0, 'slot_id': int(c.get('slot', 1)) - 1}] if c.get('ams', True) else []}}
         m.senden(cmd); log('Druckbefehl gesendet:', url)
         time.sleep(8)
         return m.bericht(8)
@@ -332,10 +351,13 @@ def auftrag(teile, modus, filament, name, slot=None, wolke_id=None):
         stufe(stufe='hochladen', text='An den Drucker schicken …')
         hochladen(c['ip'], c['code'], fertig, stamm + '.gcode.3mf')
         stufe(stufe='starten', text='Druck starten …')
-        st = druck_starten(c, stamm + '.gcode.3mf', 0)
+        import hashlib
+        with zipfile.ZipFile(fertig) as z:
+            md5 = z.read('Metadata/plate_1.gcode.md5').decode().strip() if 'Metadata/plate_1.gcode.md5' in z.namelist() else hashlib.md5(z.read('Metadata/plate_1.gcode')).hexdigest().upper()
+        st = druck_starten(c, stamm + '.gcode.3mf', 0, md5)
         if str(st.get('gcode_state', '')).upper() in ('IDLE', 'FINISH', 'FAILED', '') or st.get('print_error'):
             log('Start mit ftp:// nicht erkannt (%s), zweiter Versuch mit file:///sdcard/' % st.get('gcode_state'))
-            st = druck_starten(c, stamm + '.gcode.3mf', 1)
+            st = druck_starten(c, stamm + '.gcode.3mf', 1, md5)
         z = str(st.get('gcode_state', '')).upper()
         if z in ('PREPARE', 'RUNNING', 'SLICING', 'PAUSE'):
             stufe(stufe='laeuft', text='Druck läuft ✓', status=st)
