@@ -60,6 +60,18 @@ body.embed #stage>*:not(canvas),body.embed>*:not(#app),body.embed #panel,body.em
         <div class="seg" id="segAdd" style="margin-top:8px"><button data-a="bauch">+ Bauch</button><button data-a="zylinder">+ Gerade</button><button data-a="kegel">+ Schräg</button><button data-a="einzug">+ Einzug</button><button data-a="welle">+ Welle</button><button data-a="kante">+ Kante</button></div></div></div>
     <div class="grp" id="knGrp"><h2>Knoten · wie Grasshopper</h2><p class="muted" style="margin:0 0 6px">Bausteine an die Form hängen: Verdrehen, Wellen, Ecken, Spirale … Jeder verändert, was links davon kommt. Am Rechner unten über der 3D-Ansicht.</p></div>
     <div class="grp"><h2>2 · Muster</h2><div class="seg" id="mus"><button data-m="rippe" class="on">Rippe</button><button data-m="kapsel">Kapsel</button><button data-m="schuppe">Schuppe</button><button data-m="stachel">Stacheln</button><button data-m="glatt">Glatt</button></div></div>
+    <div class="grp" id="tonGrp"><h2>Ton-Look (wie Ton-Drucker)</h2>
+      <label class="tog"><input type="checkbox" id="tonAn"> Ton-Look an: dicke Wülste, die Linie selbst wird zum Muster</label>
+      <div id="tonBox" style="margin-top:8px">
+        <div class="slider"><label>Wulst-Dicke</label><input type="range" id="ton_w" min="1.6" max="4" step="0.1"><span class="v" id="tv_w"></span></div>
+        <div class="seg" id="tonLf" style="margin:6px 0"><button data-l="glatt">Glatt</button><button data-l="welle">Welle</button><button data-l="zickzack">Zickzack</button><button data-l="schlaufe">Schlaufe</button></div>
+        <div class="slider"><label>Ausschlag</label><input type="range" id="ton_a" min="0" max="6" step="0.1"><span class="v" id="tv_a"></span></div>
+        <div class="slider"><label>Wellen rundum</label><input type="range" id="ton_n" min="6" max="60" step="1"><span class="v" id="tv_n"></span></div>
+        <div class="slider"><label>Versatz je Wulst</label><input type="range" id="ton_v" min="0" max="0.5" step="0.01"><span class="v" id="tv_v"></span></div>
+        <div class="slider"><label>Wulst zieht nach</label><input type="range" id="ton_s" min="0" max="1" step="0.05"><span class="v" id="tv_s"></span></div>
+        <button type="button" id="tonSeed" style="border:1px solid var(--line);background:none;color:inherit;border-radius:99px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer">↻ Handarbeit neu würfeln</button></div>
+      <button type="button" class="btn" id="tonSchale">Kleine Schale (Ton-Look)</button>
+      <p class="muted" id="tonInfo" style="margin:8px 0 0"></p></div>
     <div class="grp"><h2>3 · Anpassen</h2><div id="params"></div></div>
     <div class="grp" id="lochGrp"><h2>Öffnungen oben</h2><div class="seg" id="loch"><button data-l="1">1 · offen</button><button data-l="2">2</button><button data-l="3">3</button><button data-l="4">4</button><button data-l="5">5</button><button data-l="6">6</button></div>
       <button type="button" id="lochNeu" style="margin-top:8px;border:1px solid var(--line);background:none;color:inherit;border-radius:99px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer">↻ Hälse neu verteilen</button>
@@ -111,6 +123,8 @@ function prof(f){const r0=P.d/2,r1=P.oben/2,s=f;if(P.form==='eigen')return Math.
   if(P.form==='kegel')return r0+(r1-r0)*Math.pow(s,0.9);
   if(P.form==='tulpe')return r0*0.85+(r1-r0*0.85)*s+r0*0.22*Math.sin(Math.PI*Math.min(1,s*1.15));
   /* Schale wie vom Ton-Drucker: flacher Fuß, weit ausladend, oben leicht eingezogen – eine Linie, die nach außen wandert */
+  /* Kleine Schale (Ton-Look): Fuß = Durchmesser unten, Rand = Öffnung, sanft ausladend, Rand leicht eingezogen */
+  if(P.form==='schale'&&P.schaleKlein)return r0+(r1-r0)*s*(1.2-0.2*s)-r1*0.025*Math.pow(s,8);
   if(P.form==='schale'){const top=Math.max(r1,r0*1.9);const k=P.sanft?s*(1+0.15*(1-s)):1-Math.pow(1-s,2.2);return r0*0.55+(top-r0*0.55)*k-top*0.04*Math.pow(s,6)}
   if(P.form==='flasche'){const neck=Math.min(1,Math.max(0,(s-0.55)/0.25));const sm=neck*neck*(3-2*neck);return r0*(1+0.12*Math.sin(Math.PI*Math.min(1,s/0.55)))*(1-sm)+r1*sm}
   return r0*(1+0.28*Math.sin(Math.PI*Math.min(1,s*1.05)))*(1-s)+r1*s+r0*0.05*s;}
@@ -149,9 +163,47 @@ function deckel(V,F,NT,ring,z0,W,inner,L){const rim=[];for(let j=0;j<NT;j++){con
     const M=loop.length;for(let s=0;s<S-1;s++){const a=rows[s],b=rows[s+1];for(let i=0;i<M;i++){const i1=(i+1)%M;if(inner)F.push(a[i],b[i1],b[i],a[i],a[i1],b[i1]);else F.push(a[i],b[i],b[i1],a[i],b[i1],a[i1])}}
     holes.push(rows[0])}
   return {holes,Rm,zf}}
-function build(NT,NZ,open=false){const V=[],F=[],H=P.h,LO=lochCfg(),hollow=open||!!LO;
-  for(let i=0;i<NZ;i++){const f=i/(NZ-1),z=f*H,FL=Math.max(4,P.tiefe*1.6),fade=Math.min(1,z/FL)*Math.min(1,(H-z)/FL),r=prof(f);
-    for(let j=0;j<NT;j++){const u=j/NT,t=u*2*Math.PI,st=nodesAt(r,u,f),rr=Math.max(3,st.r+P.tiefe*pat(st.u,f)*fade);V.push(rr*Math.cos(t),rr*Math.sin(t),z)}}
+/* ---------- Ton-Look (wie Ton-Drucker, z. B. WASP / Potterbot / Eazao) ----------
+   Ton-Drucker drucken kein Infill: eine dicke Wurst (Düse 1,5–4 mm) läuft als EINE Spirale nach oben. Struktur entsteht, indem
+   die Linie selbst ins Wackeln gebracht wird (Zickzack-/Wellenwand). Hier: die Außenwand pendelt um den Umriss, jede Wulst ist
+   rund gewölbt. Alles steckt in der Form – der FDM-Drucker fährt sie trotzdem als Spiralvase in feinen Schichten.
+   Sicherheiten: Ausschlag so begrenzt, dass die Linie nicht knickt; Versatz/Wülste so, dass kein Überhang > ~40° entsteht. */
+const TON0={on:false,w:2.6,lf:'zickzack',a:2.4,n:28,v:0,s:0.35,seed:7},TX={};
+function tonCfg(){const T=P.ton;return T&&T.on?T:null}
+function tonNb(){return Math.max(2,Math.round(P.h/Math.min(4,Math.max(1.6,+P.ton.w||2.6))))}
+const TK={welle:2*Math.PI,zickzack:4.45,schlaufe:2*Math.PI,glatt:0};
+function tonWelle(lf,s){s-=Math.floor(s);if(lf==='welle')return Math.sin(2*Math.PI*s);if(lf==='zickzack')return Math.asin(0.985*Math.sin(2*Math.PI*s))/Math.asin(0.985);
+  if(lf==='schlaufe')return 2*Math.abs(Math.sin(Math.PI*s))-1;return 0}
+function tonPrep(T){let Rmin=1e9;for(let i=0;i<=24;i++)for(let j=0;j<48;j++)Rmin=Math.min(Rmin,rAt(j/48,i/24));
+  const K=TK[T.lf]||0,nb=tonNb(),w=P.h/nb,a0=Math.max(0,+T.a||0),n=Math.max(1,T.n|0);
+  const aMax=K?1.6*2*Math.PI*Math.max(3,Rmin)/(K*n):0,a=K?Math.min(a0,aMax,Rmin*0.35):0;
+  const vMax=a>0?0.4*w/(a*K):1,v=Math.min(+T.v||0,vMax);
+  Object.assign(TX,{nb,w,a,v,n,K,limA:a0>a+0.05&&K>0,limV:(+T.v||0)>v+0.005,sagA:(+T.s||0)*Math.min(0.9,0.22*w),wob:(+T.s||0)*0.12,Rmin})}
+function tonNoise(u,k,sd){let s=0;for(const m of [2,3,5])s+=Math.cos(2*Math.PI*(m*u+h01(k*13+m,sd)))/m;return s/1.2}
+function tonOff(u,f){const T=P.ton,zb=f*TX.nb;let o=TX.a*tonWelle(T.lf,TX.n*u+TX.v*zb),x=zb;
+  if(TX.sagA>0){const zc=zb-0.5,k=Math.floor(zc),q=zc-k,sm=q*q*(3-2*q),sd=(T.seed|0)||1;
+    o+=TX.sagA*(tonNoise(u,k,sd)*(1-sm)+tonNoise(u,k+1,sd)*sm);x+=TX.wob*(tonNoise(u,k,sd+50)*(1-sm)+tonNoise(u,k+1,sd+50)*sm)*Math.min(1,zb,TX.nb-zb)}
+  return [o,x]}
+/* Radien-Raster (NZ Reihen × NT Punkte) inkl. Ton-Look. Wulst-Querschnitt: gewölbt, bei schräger Wand schief (wie nachgezogener Ton),
+   Tiefe je Wulst so, dass Wand+Wulst höchstens ~40° überhängen. */
+function radGrid(NT,NZ){const T=tonCfg(),G=[],XS=[];if(T)tonPrep(T);
+  for(let i=0;i<NZ;i++){const f=i/(NZ-1),row=new Float32Array(NT),xr=T?new Float32Array(NT):null;
+    for(let j=0;j<NT;j++){let r=rAt(j/NT,f);if(T){const q=tonOff(j/NT,f);r+=q[0];xr[j]=q[1]}row[j]=Math.max(3,r)}G.push(row);XS.push(xr)}
+  if(!T)return G;
+  const dz=P.h/(NZ-1),w=TX.w,Dm=0.22*w,bud=0.8/(1+0.3*(+T.s||0)),nb=TX.nb;let nFlach=0,nGes=0;
+  for(let j=0;j<NT;j++){let i=0;while(i<NZ){const k=Math.min(nb-1,Math.max(0,Math.floor(XS[i][j])));let e=i;while(e+1<NZ&&Math.min(nb-1,Math.max(0,Math.floor(XS[e+1][j])))===k)e++;
+      let smax=-9,smin=9;for(let q=Math.max(0,i-1);q<=Math.min(NZ-1,e+1);q++){const a=G[Math.max(0,q-1)][j],b=G[Math.min(NZ-1,q+1)][j],s=(b-a)/(dz*(Math.min(NZ-1,q+1)-Math.max(0,q-1)));smax=Math.max(smax,s);smin=Math.min(smin,s)}
+      const A=bud-smax,B=bud+smin;let d=0,p=0.5;if(A>0&&B>0){p=B/(A+B);d=Math.min(Dm,A*B/(A+B)*w/2)}nGes++;if(d<Dm*0.4)nFlach++;
+      for(let q=i;q<=e;q++){const t=Math.min(1,Math.max(0,XS[q][j]-k)),tt=t<p?t/(2*p):0.5+(t-p)/(2*(1-p));G[q][j]+=d*4*tt*(1-tt)}
+      i=e+1}}
+  TX.flach=nFlach/Math.max(1,nGes);return G}
+function nzFor(NT,NZ){if(!tonCfg())return NZ;const nb=tonNb(),spb=NT>=360?Math.max(5,Math.min(10,Math.floor((lochCfg()?2.2e5:3.5e5)/(NT*nb)))):NT>=200?6:4;return nb*spb+1}
+function prevNT(){const T=tonCfg();if(!T||T.lf==='glatt')return 220;const n=Math.max(1,T.n|0);return n*Math.max(6,Math.round(240/n))}
+function stlNT(){const T=tonCfg();if(!T||T.lf==='glatt')return 480;const n=Math.max(1,T.n|0);return n*Math.max(10,Math.ceil(480/n))}
+function tonLW(){return Math.min(1.2,Math.max(0.8,Math.round((0.55+0.17*(+P.ton.w||2.6))*10)/10))}
+function build(NT,NZ,open=false){const V=[],F=[],H=P.h,LO=lochCfg(),hollow=open||!!LO;NZ=nzFor(NT,NZ);const GR=radGrid(NT,NZ);
+  for(let i=0;i<NZ;i++){const f=i/(NZ-1),z=f*H;
+    for(let j=0;j<NT;j++){const t=j/NT*2*Math.PI,rr=GR[i][j];V.push(rr*Math.cos(t),rr*Math.sin(t),z)}}
   const id=(i,j)=>i*NT+(j%NT);
   for(let i=0;i<NZ-1;i++)for(let j=0;j<NT;j++){const A=id(i,j),B=id(i,j+1),C=id(i+1,j+1),D=id(i+1,j);F.push(A,B,C,A,C,D)}
   const GM=(!open&&!P.lampe&&P.gravur)?gravurMaske(P.gravur,prof(0)*0.62):null;
@@ -176,7 +228,7 @@ function build(NT,NZ,open=false){const V=[],F=[],H=P.h,LO=lochCfg(),hollow=open|
     else for(let j=0;j<NT;j++){const A=id(0,j),B=id(0,j+1),C=iid(0,j+1),D=iid(0,j);F.push(A,B,C,A,C,D)}}
   return {V:new Float32Array(V),F:new Uint32Array(F)}}
 function seg(el,items,get,set){el.innerHTML=items.map(([k,l])=>`<button data-k="${k}" class="${get()===k?'on':''}">${l}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.k);[...el.children].forEach(x=>x.classList.toggle('on',x===b))}}
-seg($('form'),Object.entries(FORMS),()=>P.form,k=>{P.form=k;if(k==='schale'&&P.h>110){P.h=80;P.d=Math.max(P.d,120);P.oben=Math.max(P.oben,180);try{buildParams()}catch(e){}}bk();rebuild()});
+seg($('form'),Object.entries(FORMS),()=>P.form,k=>{P.form=k;P.schaleKlein=false;if(k==='schale'&&P.h>110){P.h=80;P.d=Math.max(P.d,120);P.oben=Math.max(P.oben,180);try{buildParams()}catch(e){}}bk();rebuild()});
 function bk(){$('bk').hidden=P.form!=='eigen';if(P.form!=='eigen')return;if(!P.segs||!P.segs.length)P.segs=[{k:'bauch',a:2,w:0.9},{k:'einzug',a:1,w:0.55},{k:'bauch',a:1.4,w:0.75}];
   $('segs').innerHTML=P.segs.map((g,i)=>`<div style="border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px"><div style="display:flex;align-items:center;gap:6px;font-size:13px"><b style="flex:1">${P.segs.length-i>0?'':''}${i+1}. ${SEGN[g.k]}</b><button data-s="${i}" data-m="up" style="background:none;border:0;color:var(--mute);cursor:pointer">↑</button><button data-s="${i}" data-m="down" style="background:none;border:0;color:var(--mute);cursor:pointer">↓</button><button data-s="${i}" data-m="dup" style="background:none;border:0;color:var(--mute);cursor:pointer">⧉</button><button data-s="${i}" data-m="del" style="background:none;border:0;color:var(--mute);cursor:pointer">✕</button></div>
     <div class="slider"><label>Höhe-Anteil</label><input type="range" min="0.2" max="4" step="0.1" value="${g.a}" data-s="${i}" data-f="a"><span class="v">${g.a}</span></div>
@@ -214,7 +266,7 @@ const mat=new THREE.MeshPhysicalMaterial({side:THREE.DoubleSide,color:P.fil,roug
 const SCHICHT=(()=>{const c=document.createElement('canvas');c.width=4;c.height=64;const g=c.getContext('2d');for(let y=0;y<64;y++){const v=128+Math.round(110*Math.sin(y/8*Math.PI*2));g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(0,y,4,1)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})();
 const MATS={pla:{roughness:0.55,metalness:0,clearcoat:0.1,clearcoatRoughness:0.6,sheen:0.3},silk:{roughness:0.2,metalness:0.38,clearcoat:0.9,clearcoatRoughness:0.12,sheen:0},petg:{roughness:0.28,metalness:0,clearcoat:0.65,clearcoatRoughness:0.2,sheen:0.1}};
 function material(m){P.mat=MATS[m]?m:'pla';Object.assign(mat,MATS[P.mat]);mat.needsUpdate=true;const el=document.getElementById('matSel');if(el)[...el.children].forEach(x=>x.classList.toggle('on',x.dataset.m===P.mat))}
-function schicht(on){P.schicht=on!==false;mat.bumpMap=P.schicht?SCHICHT:null;mat.bumpScale=0.35;SCHICHT.repeat.set(1,Math.max(20,P.h/8));mat.needsUpdate=true}
+function schicht(on){P.schicht=on!==false;/* Ton-Look: die Wülste sind schon echte Geometrie, keine Extra-Rillen */const nb=P.schicht&&!tonCfg();if(!!mat.bumpMap!==nb){mat.bumpMap=nb?SCHICHT:null;mat.needsUpdate=true}if(!nb)return;mat.bumpScale=0.35;SCHICHT.repeat.set(1,Math.max(20,P.h/8));mat.needsUpdate=true}
 let mesh=null;
 function optik(){const on=$('optik').checked;scene.environment=on?envTex:null;key.castShadow=on;ground.visible=on;mat.roughness=on?0.42:0.7;mat.clearcoat=on?0.25:0;hemi.intensity=on?0.5:1.1;mat.needsUpdate=true}
 $('optik').onchange=()=>{optik();nutz();save()};
@@ -223,17 +275,17 @@ $('varianten').onclick=async()=>{const b=$('varianten');if(!window.pofRegalAdd){
   for(const [c,name] of F6){P.fil=parseInt(c,16);mat.color.setHex(P.fil);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));b.textContent='Variante '+(++n)+' von 6 …';
     await window.pofRegalAdd(FORMS[P.form]+' · '+name,JSON.stringify(Object.assign({},base,{fil:P.fil})))}
   P.fil=alt;mat.color.setHex(alt);b.disabled=false;b.textContent='6 Varianten liegen im Regal ✓'};
-function rebuild(){const r=build(220,Math.round(P.h*1.2),true);try{lampeStellen()}catch(e){}
+function rebuild(){const r=build(prevNT(),Math.round(P.h*1.2),true);try{tonInfo()}catch(e){}try{lampeStellen()}catch(e){}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(r.V,3));g.setIndex(new THREE.BufferAttribute(r.F,1));g.computeVertexNormals();
   {const V=r.V,uv=new Float32Array(V.length/3*2);for(let i=0,j=0;i<V.length;i+=3,j+=2){uv[j]=Math.atan2(V[i+1],V[i])/(2*Math.PI);uv[j+1]=V[i+2]/Math.max(1,P.h)}g.setAttribute('uv',new THREE.BufferAttribute(uv,2));try{schicht(P.schicht)}catch(e){}}
   if(mesh){scene.remove(mesh);mesh.geometry.dispose()}mesh=new THREE.Mesh(g,mat);mesh.castShadow=true;scene.add(mesh);ctl.target.set(0,0,(P.h+lochExtra())*0.45);
   let mx=0;for(let i=0;i<r.V.length;i+=3)mx=Math.max(mx,Math.hypot(r.V[i],r.V[i+1]));
   const area=(()=>{let a=0;const N=60;for(let i=0;i<N;i++){const f=(i+.5)/N;a+=2*Math.PI*prof(f)*P.h/N}return a})();
   const hx=lochExtra();$('stats').textContent=`${P.h+hx} × ${(2*mx).toFixed(0)} mm · ${hx?P.loch+' Hälse':'Öffnung '+P.oben+' mm'} · ca. ${(area*0.45*1.24/1000).toFixed(0)} g PLA (0,45 mm Wand)`+(P.h+hx>256?' · zu hoch für den Drucker':'');save()}
-function stl(){const r=build(480,Math.round(P.h*3));const nF=r.F.length/3,buf=new ArrayBuffer(84+nF*50),dv=new DataView(buf);dv.setUint32(80,nF,true);let o=84;const V=r.V;
+function stl(){const r=build(stlNT(),Math.round(P.h*3));const nF=r.F.length/3,buf=new ArrayBuffer(84+nF*50),dv=new DataView(buf);dv.setUint32(80,nF,true);let o=84;const V=r.V;
   for(let f=0;f<nF;f++){const a=r.F[f*3]*3,b=r.F[f*3+1]*3,c=r.F[f*3+2]*3;const ux=V[b]-V[a],uy=V[b+1]-V[a+1],uz=V[b+2]-V[a+2],vx=V[c]-V[a],vy=V[c+1]-V[a+1],vz=V[c+2]-V[a+2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;
     dv.setFloat32(o,nx/l,true);dv.setFloat32(o+4,ny/l,true);dv.setFloat32(o+8,nz/l,true);o+=12;for(const q of [a,b,c]){dv.setFloat32(o,V[q],true);dv.setFloat32(o+4,V[q+1],true);dv.setFloat32(o+8,V[q+2],true);o+=12}o+=2}
-  const bl=new Blob([buf],{type:'model/stl'}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=`pof_${P.lampe?'lampe':'vase'}${lochCfg()?'_'+P.loch+'haelse_normal':''}${P.gravur&&!P.lampe?'_gravur':''}_${P.form}_${P.muster}_${P.h}mm.stl`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),800)}
+  const bl=new Blob([buf],{type:'model/stl'}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=`pof_${P.lampe?'lampe':'vase'}${lochCfg()?'_'+P.loch+'haelse_normal':''}${P.gravur&&!P.lampe?'_gravur':''}${tonCfg()?'_tonlook_'+P.ton.lf:''}_${P.form}_${P.muster}_${P.h}mm.stl`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),800)}
 $('expStl').onclick=stl;
 $('gravT').value=P.gravur||'';$('gravT').oninput=()=>{P.gravur=$('gravT').value.trim();$('gravInfo').textContent=P.gravur?(P.lampe?'Beim Lampenschirm gibt es keinen Boden – Gravur wird weggelassen.':'„'+P.gravur+'“ kommt in den Boden (0,6 mm tief, von unten lesbar).'):'Wird 0,6 mm in den Boden vertieft und ist von unten lesbar.';save()};
 /* Fassungs-Ring (Vorschlag v84): steckt oben in die Öffnung, Kragen liegt auf, Loch für E27-Gewinde (40,5 mm). Normal drucken, nicht Spiralvase. */
@@ -298,11 +350,11 @@ setTimeout(()=>{try{lichtFarbe(P.kelvin||2700);schatten()}catch(e){}},50);
 $('nutz').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.lampe=b.dataset.n==='lampe';nutz();schatten();rebuild();save();try{kx.refresh();kx.set(kx.get())}catch(x){}};
 $('gedruckt').onclick=()=>window.pofGedruckt&&pofGedruckt({snap:()=>{R.render(scene,cam);return canvas.toDataURL('image/jpeg',.88)},titel:'Vase '+P.form+' · '+P.muster+' · '+P.h+' mm',art:'vase',daten:JSON.parse(JSON.stringify(P))});
 {const _rb=rebuild;rebuild=function(){_rb.apply(this,arguments);clearTimeout(window.__dk);window.__dk=setTimeout(()=>{try{const c=build(160,Math.max(20,Math.round(P.h*.8)));window.pofDruck&&pofDruck(document.getElementById('druckInfo'),c.V,c.F,lochCfg()?'normal':'vase')}catch(e){}},250)};setTimeout(()=>rebuild(),400)}
-$('expAsk').onclick=async()=>{const m=`Vase: Form ${FORMS[P.form]}, Muster ${P.muster}, Höhe ${P.h}, unten ${P.d}, Öffnung ${P.oben}, Tiefe ${P.tiefe}, ${P.cols} rundum, Verdrehung ${P.dreh}°, Farbe #${P.fil.toString(16)}, Drucker ${(((window.pofDruckerWahl&&(pofDruckerWahl.liste()[pofDruckerWahl.get()]||{}).n)||(P.drucker==='a1'?'A1':'X2D')))}. Bitte G-Code (Spiralvase) machen.`;
+$('expAsk').onclick=async()=>{const m=`Vase: Form ${FORMS[P.form]}, Muster ${P.muster}, Höhe ${P.h}, unten ${P.d}, Öffnung ${P.oben}, Tiefe ${P.tiefe}, ${P.cols} rundum, Verdrehung ${P.dreh}°${tonCfg()?`, Ton-Look ${P.ton.lf} (Wulst ${P.ton.w} mm, Ausschlag ${P.ton.a} mm, ${P.ton.n} rundum, Versatz ${P.ton.v}, nachziehen ${P.ton.s})`:''}${P.schaleKlein?' (kleine Schale)':''}, Farbe #${P.fil.toString(16)}, Drucker ${(((window.pofDruckerWahl&&(pofDruckerWahl.liste()[pofDruckerWahl.get()]||{}).n)||(P.drucker==='a1'?'A1':'X2D')))}. Bitte G-Code (Spiralvase) machen.`;
   try{const db=await window.parent.claude.use('db');const d=db.doc('tasks/allgemein');const s=await d.get();const items=(s.exists&&s.data().items)||[];items.push({id:'va'+Date.now().toString(36),type:'note',by:'pof',at:Date.now(),x:0,y:0,w:240,h:160,text:m});await d.set({...(s.data()||{}),items});$('askMsg').textContent='An Claude geschickt (Chat).'}
   catch(e){try{navigator.clipboard.writeText(m)}catch(_){}$('askMsg').textContent='Nicht verbunden. Text kopiert, schick ihn Claude im Chat.'}};
 function save(){if(window.__pofEmbed)return;try{localStorage.setItem('pofVase3',JSON.stringify({...P,optik:$('optik').checked}))}catch(e){}}
-try{const s=JSON.parse(localStorage.getItem('pofVase3')||'null');if(s){Object.assign(P,s);$('optik').checked=s.optik!==false;seg($('form'),Object.entries(FORMS),()=>P.form,k=>{P.form=k;rebuild()});[...$('mus').children].forEach(x=>x.classList.toggle('on',x.dataset.m===P.muster));[...$('fil').children].forEach(x=>x.classList.toggle('on',parseInt(x.dataset.c,16)===P.fil));mat.color.setHex(P.fil)}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('pofVase3')||'null');if(s){Object.assign(P,s);$('optik').checked=s.optik!==false;seg($('form'),Object.entries(FORMS),()=>P.form,k=>{P.form=k;P.schaleKlein=false;try{bk()}catch(e){}rebuild()});[...$('mus').children].forEach(x=>x.classList.toggle('on',x.dataset.m===P.muster));[...$('fil').children].forEach(x=>x.classList.toggle('on',parseInt(x.dataset.c,16)===P.fil));mat.color.setHex(P.fil)}}catch(e){}
 try{bk()}catch(e){}try{lochUi()}catch(e){}
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);
@@ -312,8 +364,8 @@ window.__vaView=(x,y,z)=>{cam.position.set(x,y,z);ctl.update()};window.__vaBuild
    Spiralvase, Düse 0,4, Linie 0,45 mm, Schicht 0,2 mm. Regeln: Wand darf pro Schicht höchstens ~45° nach außen/innen kippen,
    Spitzen brauchen einen Mindestradius (sonst reißt die Linie auf), keine Sägezahn-Wand, Bauraum 256 mm. */
 function rAt(u,f){const H=P.h,z=f*H,FL=Math.max(4,P.tiefe*1.6),fade=Math.min(1,z/FL)*Math.min(1,(H-z)/FL),st=nodesAt(prof(f),u,f);return Math.max(3,st.r+P.tiefe*pat(st.u,f)*fade)}
-function druckCheck(grob){const NT=grob?120:240,NZ=Math.max(40,Math.round(P.h/(grob?2:0.8))),H=P.h,dz=H/(NZ-1),LW=0.45;let prev=null,maxA=0,maxAz=0,nRot=0,nGelb=0,nPkt=0,spitz=0,spitzZ=0,zick=0,zickZ=0,rmax=0,bruchZ=-1;
-  for(let i=0;i<NZ;i++){const f=i/(NZ-1),row=new Float32Array(NT);for(let j=0;j<NT;j++){row[j]=rAt(j/NT,f);rmax=Math.max(rmax,row[j])}
+function druckCheck(grob){const NT=grob?120:(tonCfg()?160:240),NZ=tonCfg()?tonNb()*(grob?4:6)+1:Math.max(40,Math.round(P.h/(grob?2:0.8))),GR=radGrid(NT,NZ),H=P.h,dz=H/(NZ-1),LW=0.45;let prev=null,maxA=0,maxAz=0,nRot=0,nGelb=0,nPkt=0,spitz=0,spitzZ=0,zick=0,zickZ=0,rmax=0,bruchZ=-1;
+  for(let i=0;i<NZ;i++){const f=i/(NZ-1),row=GR[i];for(let j=0;j<NT;j++)rmax=Math.max(rmax,row[j]);
     if(prev){let rotHier=0;for(let j=0;j<NT;j++){const a=Math.atan(Math.abs(row[j]-prev[j])/dz)*180/Math.PI;nPkt++;if(a>maxA){maxA=a;maxAz=f*H}if(a>50){nRot++;rotHier++}else if(a>42)nGelb++}
       if(rotHier>NT*0.25&&bruchZ<0)bruchZ=f*H}
     if(i>2&&i<NZ-3)for(let j=0;j<NT;j++){const a=row[(j+NT-1)%NT],b=row[j],c=row[(j+1)%NT],sArc=2*Math.PI*b/NT,sl=Math.abs(c-a)/(2*sArc);
@@ -330,13 +382,17 @@ function druckCheck(grob){const NT=grob?120:240,NZ=Math.max(40,Math.round(P.h/(g
   if(zick>NT*2)I.push(['g','Wand macht starke Sägezähne (ab '+Math.round(zickZ)+' mm): Düse muss ständig hin und her – Druck wird rau']);
   if(P.h/(prof(0)*2)>4.2&&!P.lampe)I.push(['g','Sehr schmaler Fuß für die Höhe – kippt leicht um']);
   if(!hx&&Math.min(prof(1),prof(0.98))<6)I.push(['g','Öffnung oben sehr eng (< 12 mm) – letzte Schichten kühlen kaum ab']);
+  if(tonCfg()){I.push(['i','Ton-Look: eine durchgehende Linie (Spiralvase). Düse 0,8 mm empfohlen (0,6–1,2), Linienbreite ca. '+tonLW().toFixed(1).replace('.',',')+' mm, Schicht 0,3–0,4 mm']);
+    if(TX.limA)I.push(['i','Ausschlag auf '+TX.a.toFixed(1).replace('.',',')+' mm begrenzt – sonst knickt die Linie an der engsten Stelle']);
+    if(TX.limV)I.push(['i','Versatz je Wulst begrenzt – sonst hängt die Wand über 40° über']);
+    if(TX.flach>0.25)I.push(['i','Wand hier schon schräg: Wülste werden an '+Math.round(TX.flach*100)+' % der Stellen flacher, damit nichts über 40° hängt'])}
   const st=I.some(x=>x[0]==='r')?'r':I.filter(x=>x[0]!=='i').length?'g':'o';return{st,I,maxA,maxAz}}
 let DC_ORIG=null,DC_LOCK=false;
 function dcZeigen(c){const el=$('dc');if(!el)return;const F={o:['#2fbf71','Druckbar'],g:['#e5a50a','Druckbar mit Vorsicht'],r:['#d2462f','So nicht druckbar']}[c.st];
-  el.innerHTML='<div class="amp"><i style="background:'+F[0]+'"></i>'+F[1]+'</div><small>Steilste Stelle '+Math.round(c.maxA)+'° bei '+Math.round(c.maxAz)+' mm · '+(lochCfg()?'normal (keine Spiralvase)':'Spiralvase')+', 0,4er Düse, 0,2 mm Schichten</small>'+(c.I.length?'<ul>'+c.I.map(x=>'<li class="'+x[0]+'">'+x[1]+'</li>').join('')+'</ul>':'');
+  el.innerHTML='<div class="amp"><i style="background:'+F[0]+'"></i>'+F[1]+'</div><small>Steilste Stelle '+Math.round(c.maxA)+'° bei '+Math.round(c.maxAz)+' mm · '+(lochCfg()?'normal (keine Spiralvase)':'Spiralvase')+(tonCfg()?', Ton-Look: 0,8er Düse':', 0,4er Düse, 0,2 mm Schichten')+'</small>'+(c.I.length?'<ul>'+c.I.map(x=>'<li class="'+x[0]+'">'+x[1]+'</li>').join('')+'</ul>':'');
   $('dcFix').disabled=c.st==='o';$('dcUndo').hidden=!DC_ORIG}
 function dcFarben(){if(!mesh)return;const g=mesh.geometry,on=$('dcZeig')&&$('dcZeig').checked;if(!on){if(g.getAttribute('color'))g.deleteAttribute('color');mat.vertexColors=false;mat.color.setHex(P.fil);mat.needsUpdate=true;return}
-  const V=g.getAttribute('position').array,NT=220,NZ=Math.round(P.h*1.2),dz=P.h/(NZ-1),col=new Float32Array(V.length),base=new THREE.Color(P.fil);
+  const V=g.getAttribute('position').array,NT=prevNT(),NZ=nzFor(NT,Math.round(P.h*1.2)),dz=P.h/(NZ-1),col=new Float32Array(V.length),base=new THREE.Color(P.fil);
   for(let k=0;k<V.length/3;k++){col[k*3]=base.r;col[k*3+1]=base.g;col[k*3+2]=base.b}
   for(let i=0;i<NZ-1;i++)for(let j=0;j<NT;j++){const a=(i*NT+j)*3,b=((i+1)*NT+j)*3;const r1=Math.hypot(V[a],V[a+1]),r2=Math.hypot(V[b],V[b+1]),ang=Math.atan(Math.abs(r2-r1)/dz)*180/Math.PI;
     if(ang>42){const c=ang>50?[0.95,0.12,0.08]:[1,0.65,0.05];for(const q of[a,b]){col[q]=c[0];col[q+1]=c[1];col[q+2]=c[2]}}}
@@ -357,7 +413,8 @@ function druckbarMachen(){if(!DC_ORIG)DC_ORIG=JSON.stringify(P);DC_LOCK=true;
     if(hatSpitz||c.maxA>44){if(P.tiefe>(c.maxA>50?0.3:0.8))P.tiefe=Math.round(P.tiefe*0.85*10)/10}
     if(P.muster==='stachel'&&hatSpitz&&P.cols>12)P.cols=Math.max(12,P.cols-2);
     const t=P.tiefe;P.tiefe=0;const c0=druckCheck();P.tiefe=t;
-    if(c0.maxA>44){if(P.form==='schale'){P.sanft=true;const top=Math.max(P.oben/2,P.d/2*1.9),rb=P.d/2*0.55,need=Math.ceil(1.15*(top-rb)/0.75);if(P.h<need)P.h=Math.min(256,need);else P.oben=Math.max(P.d,Math.round(P.oben*0.95))}else{P.oben=Math.round(P.oben+(P.d-P.oben)*0.2);if(P.h<240)P.h=Math.min(256,Math.round(P.h*1.05))}}
+    if(c0.maxA>44&&tonCfg()&&P.ton.v>0)P.ton.v=+(P.ton.v*0.6).toFixed(2);
+    if(c0.maxA>44){if(P.form==='schale'&&P.schaleKlein){P.oben=Math.max(P.d,Math.round(P.oben*0.95));if(P.h<240)P.h=Math.min(256,Math.round(P.h*1.05))}else if(P.form==='schale'){P.sanft=true;const top=Math.max(P.oben/2,P.d/2*1.9),rb=P.d/2*0.55,need=Math.ceil(1.15*(top-rb)/0.75);if(P.h<need)P.h=Math.min(256,need);else P.oben=Math.max(P.d,Math.round(P.oben*0.95))}else{P.oben=Math.round(P.oben+(P.d-P.oben)*0.2);if(P.h<240)P.h=Math.min(256,Math.round(P.h*1.05))}}
     if(P.h>256)P.h=256;const hx=lochExtra();if(P.h+hx>256)P.h=Math.max(80,256-hx);}
   DC_LOCK=false;buildParams();rebuild()}
 $('dcFix').onclick=()=>{druckbarMachen();const b=$('dcFix');b.textContent='Angepasst ✓';setTimeout(()=>b.textContent='Druckbar machen',1600)};
@@ -365,9 +422,35 @@ $('dcUndo').onclick=()=>{if(!DC_ORIG)return;Object.assign(P,JSON.parse(DC_ORIG))
 $('dcZeig').onchange=dcFarben;
 $('dcNur').onchange=()=>{try{localStorage.setItem('pofNurDruckbar',$('dcNur').checked?'1':'0')}catch(e){}if($('dcNur').checked)druckbarMachen()};
 try{$('dcNur').checked=localStorage.getItem('pofNurDruckbar')==='1'}catch(e){}
-{const _rb=rebuild;let tm=0;rebuild=function(){_rb();clearTimeout(tm);if(window.__pofEmbed)return;tm=setTimeout(()=>{try{if($('dcNur').checked&&!DC_LOCK){const c=druckCheck();if(c.st==='r'){druckbarMachen();return}}dcZeigen(druckCheck());dcFarben()}catch(e){console.warn(e)}},120)}}
+{const _rb=rebuild;let tm=0;rebuild=function(){_rb();clearTimeout(tm);if(window.__pofEmbed)return;tm=setTimeout(()=>{try{if(($('dcNur').checked||tonCfg())&&!DC_LOCK){const c=druckCheck();/* Ton-Look: Überhang wird automatisch begrenzt (einmal je Stand, kein Endlos-Nachbessern) */const sig=JSON.stringify(P);if(c.st==='r'&&sig!==window.__dcSig){druckbarMachen();window.__dcSig=JSON.stringify(P);return}}dcZeigen(druckCheck());dcFarben()}catch(e){console.warn(e)}},120)}}
 window.pofDruckCheck=druckCheck;window.pofDruckbar=druckbarMachen;
 
+/* Ton-Look: Bedienung */
+const TONU={w:[' mm',1],a:[' mm',1],n:['',0],v:[' %',-1],s:[' %',-1]};
+function tonFmt(k,v){const [u,d]=TONU[k];return (d<0?Math.round(v*100):(+v).toFixed(d).replace('.',','))+u}
+function tonUi(){P.ton=Object.assign({},TON0,P.ton||{});const T=P.ton;$('tonAn').checked=!!T.on;$('tonBox').hidden=!T.on;
+  for(const k in TONU){const el=$('ton_'+k);el.value=T[k];$('tv_'+k).textContent=tonFmt(k,T[k])}
+  [...$('tonLf').children].forEach(b=>b.classList.toggle('on',b.dataset.l===T.lf));tonInfo()}
+function tonInfo(){const el=$('tonInfo');if(!el)return;const T=tonCfg();if(!T){el.innerHTML='Wie bei Ton-Druckern: kein Infill, eine einzige Linie läuft als Spirale nach oben – und ihr Zickzack ist das Muster.';return}
+  if(!TX.nb)tonPrep(T);const lw=tonLW().toFixed(1).replace('.',','),b=[];
+  b.push(`${TX.nb} Wülste à ${TX.w.toFixed(1).replace('.',',')} mm · eine Linie (Spiralvase), Überhang je Schicht automatisch ≤ 40°.`);
+  if(TX.limA)b.push(`<b>Ausschlag auf ${TX.a.toFixed(1).replace('.',',')} mm begrenzt</b> (engste Stelle Ø ${Math.round(TX.Rmin*2)} mm, sonst knickt die Linie).`);
+  if(TX.limV)b.push('<b>Versatz begrenzt</b>, damit die Wülste aufeinander liegen.');
+  b.push(`Drucken: Düse 0,8 mm (0,6–1,2), Linienbreite ca. ${lw} mm, Schicht 0,3–0,4 mm, Spiralvase an. Das ist ein <b>Look auf dem FDM-Drucker</b> – die Wülste stecken in der Form, echter Ton ist es nicht.`);
+  el.innerHTML=b.join('<br>')}
+$('tonAn').onchange=e=>{P.ton=Object.assign({},TON0,P.ton||{},{on:e.target.checked});if(P.ton.on&&P.tiefe>1.5&&P.muster!=='glatt'){P.tiefe=1.2;buildParams()}tonUi();rebuild();save()};
+for(const k in TONU)$('ton_'+k).oninput=e=>{P.ton[k]=+e.target.value;$('tv_'+k).textContent=tonFmt(k,P.ton[k]);clearTimeout(window.__tn);window.__tn=setTimeout(()=>{rebuild();save()},30)};
+$('tonLf').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;P.ton.lf=b.dataset.l;tonUi();rebuild();save()};
+$('tonSeed').onclick=()=>{P.ton.seed=1+Math.floor(Math.random()*997);if(!(P.ton.s>0)){P.ton.s=0.35;tonUi()}rebuild();save()};
+function kamNah(){const Ht=P.h+lochExtra(),Wd=Math.max(P.d,P.oben),t=new THREE.Vector3(0,0,Ht*0.45),d=cam.position.clone().sub(ctl.target).normalize();ctl.target.copy(t);cam.position.copy(t).addScaledVector(d,Math.max(300,Ht*3.6,Wd*2.6));ctl.update()}
+/* Kleine Schale (Ton-Look): Ø 120–160 mm, 50–80 mm hoch, weit offen, sanft ausladend (druckt ohne Stützen). Nochmal tippen = andere Maße. */
+$('tonSchale').onclick=()=>{const R=Math.random,ri=(a,b)=>Math.round(a+R()*(b-a));const ob=ri(120,160);
+  Object.assign(P,{form:'schale',schaleKlein:true,sanft:false,oben:ob,d:Math.round(ob*(0.68+R()*0.1)),h:ri(50,80),muster:'glatt',tiefe:0,dreh:0,nodes:[],loch:1});
+  P.ton=Object.assign({},TON0,P.ton||{},{on:true});if(P.ton.lf==='glatt')P.ton.lf='zickzack';if(!(P.ton.a>0.5))P.ton.a=2.4;
+  if(P.lampe){P.lampe=false;nutz();schatten()}
+  [...$('form').children].forEach(x=>x.classList.toggle('on',x.dataset.k===P.form));[...$('mus').children].forEach(x=>x.classList.toggle('on',x.dataset.m===P.muster));
+  DC_ORIG=null;bk();buildParams();lochUi();tonUi();try{window.__knApi&&window.__knApi.redraw&&window.__knApi.redraw()}catch(e){}rebuild();save();kamNah()};
+try{tonUi()}catch(e){console.warn(e)}
 buildParams();info();optik();nutz();$('gravT').value=P.gravur||'';resize();rebuild();
 if(!P.nodes)P.nodes=[];
 /* Überrasch mich (v2): würfelt Form, Muster, Maße, Farbe, Hälse und k Knoten (0 = selbst entscheiden). Nie zweimal dieselbe Form+Muster-Kombi hintereinander.
@@ -379,12 +462,15 @@ function ueberrasch(k){const R=Math.random,pick=a=>a[Math.floor(R()*a.length)],r
     const Q={form:f,muster:m,sanft:false,d:ri(60,170),tiefe:+(0.6+R()*3.6).toFixed(1),cols:ri(6,40),dreh:R()<.45?0:ri(10,180,5),nodes:randomChain(FORM_NODES,n)};
     if(f==='schale'){Q.h=ri(60,140);Q.d=ri(90,150);Q.oben=ri(150,190)}else{Q.h=ri(90,240);Q.oben=ri(30,Math.min(180,Q.d+40))}
     if(f==='eigen'){const K=Object.keys(SEGN);Q.segs=Array.from({length:ri(2,5)},()=>({k:pick(K),a:+(0.5+R()*2.5).toFixed(1),w:+(0.45+R()*0.95).toFixed(2)}))}
+    if(R()<.3){Q.ton={on:true,w:+(1.8+R()*2).toFixed(1),lf:pick(['welle','zickzack','zickzack','schlaufe','glatt']),a:+(1+R()*3).toFixed(1),n:ri(10,48),v:R()<.6?0:+(R()*0.4).toFixed(2),s:+(R()*0.6).toFixed(2),seed:ri(1,999)};
+      if(R()<.6)Q.muster='glatt';Q.tiefe=Math.min(Q.tiefe,1.2);Q.nodes=Q.nodes.slice(0,2);if(f==='schale'&&R()<.6){Q.schaleKlein=true;Q.oben=ri(120,170);Q.d=Math.round(Q.oben*0.72);Q.h=ri(50,85)}}
+    else Q.ton=Object.assign({},TON0,P.ton||{},{on:false});if(!Q.schaleKlein)Q.schaleKlein=false;
     Q.loch=!P.lampe&&R()<.4?ri(2,6):1;Q.lochSeed=1+Math.floor(R()*997);if(Q.loch>1)Q.oben=Math.max(Q.oben,lochMin(Q.loch));
-    Object.assign(P,Q);let c=druckCheck(1);for(let z=0;z<5&&c.st==='r';z++){/* zu wild: Ausschläge der Knoten und Muster dämpfen */P.nodes.forEach(nd=>{for(const key of ['a','grad'])if(key in nd.p)nd.p[key]=+(nd.p[key]*0.6).toFixed(1)});P.tiefe=+(P.tiefe*0.75).toFixed(1);P.dreh=Math.round(P.dreh*0.6/5)*5;c=druckCheck(1)}Q.tiefe=P.tiefe;Q.dreh=P.dreh;const sc=(c.st==='r'?100:c.st==='g'?10:0)+c.maxA/10;
+    Object.assign(P,Q);let c=druckCheck(1);for(let z=0;z<5&&c.st==='r';z++){/* zu wild: Ausschläge der Knoten und Muster dämpfen */P.nodes.forEach(nd=>{for(const key of ['a','grad'])if(key in nd.p)nd.p[key]=+(nd.p[key]*0.6).toFixed(1)});P.tiefe=+(P.tiefe*0.75).toFixed(1);P.dreh=Math.round(P.dreh*0.6/5)*5;if(P.ton&&P.ton.on){P.ton.v=+(P.ton.v*0.5).toFixed(2);P.ton.a=+(P.ton.a*0.8).toFixed(1)}c=druckCheck(1)}Q.tiefe=P.tiefe;Q.dreh=P.dreh;const sc=(c.st==='r'?100:c.st==='g'?10:0)+c.maxA/10;
     if(!best||sc<best.sc)best={sc,kombi:f+'|'+m,Q:JSON.parse(JSON.stringify(Q))};if(c.st!=='r'&&(c.st==='o'||v>5))break}
   Object.assign(P,best.Q);P.fil=parseInt(pick(FIL)[0],16);mat.color.setHex(P.fil);DC_ORIG=null;lastKombi=P.form+'|'+P.muster;
   [...$('form').children].forEach(x=>x.classList.toggle('on',x.dataset.k===P.form));[...$('mus').children].forEach(x=>x.classList.toggle('on',x.dataset.m===P.muster));[...$('fil').children].forEach(x=>x.classList.toggle('on',parseInt(x.dataset.c,16)===P.fil));
-  bk();buildParams();lochUi();if(best.sc>=100||druckCheck().st==='r')druckbarMachen();else rebuild();DC_ORIG=null;save();
+  bk();buildParams();lochUi();try{tonUi()}catch(e){}if(best.sc>=100||druckCheck().st==='r')druckbarMachen();else rebuild();DC_ORIG=null;save();
   /* Kamera passend: hohe Vasen mit Hälsen ganz im Bild */{const Ht=P.h+lochExtra(),t=new THREE.Vector3(0,0,Ht*0.45),d=cam.position.clone().sub(ctl.target).normalize();ctl.target.copy(t);cam.position.copy(t).addScaledVector(d,Math.max(520,Ht*3.6));ctl.update()}}
 window.__vaUeberrasch=ueberrasch;window.__vaP=P;
 window.__knApi=mountKnoten(knotenDock(stage,$('knGrp'),'Knoten'),{defs:FORM_NODES,title:'Knoten (wie Grasshopper)',src:'Form',out:'Vase',nodes:()=>P.nodes,set:n=>{P.nodes=n},surprise:ueberrasch,onChange:()=>{clearTimeout(window.__kn);window.__kn=setTimeout(()=>{rebuild()},25)},
@@ -397,6 +483,7 @@ document.getElementById('schicht').onchange=e=>{schicht(e.target.checked);save()
 material(P.mat||'pla');document.getElementById('schicht').checked=P.schicht!==false;schicht(P.schicht!==false);
 /* Einbetten (Shop-Vorschau): ?embed=1&form=bauch&muster=rippe&fil=d2462f&mat=silk – Farbe/Material live per postMessage */
 {const q=new URLSearchParams(location.search);if(q.get('embed')){document.body.classList.add('embed');window.__pofEmbed=1;
+  if(P.ton)P.ton.on=false;P.schaleKlein=false;
   if(q.get('form')&&FORMS[q.get('form')])P.form=q.get('form');if(P.form==='schale'){P.d=120;P.oben=190}if(q.get('muster'))P.muster=q.get('muster');if(q.get('fil'))P.fil=parseInt(q.get('fil'),16);
   P.h=P.form==='schale'?80:200;P.dreh=+(q.get('dreh')||0);mat.color.setHex(P.fil);material(q.get('mat')||'pla');schicht(true);$('dreh').checked=true;try{kx&&kx.set&&kx.set('weiss')}catch(e){}rebuild();
   setTimeout(()=>{try{R.setSize(stage.clientWidth,stage.clientHeight,false);cam.aspect=stage.clientWidth/stage.clientHeight;cam.updateProjectionMatrix()}catch(e){}},60);
