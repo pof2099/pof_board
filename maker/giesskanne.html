@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>pof Gießkanne</title>
+<style>
+:root{--bg:#0d0d0f;--panel:#161618;--line:#2a2a2e;--ink:#f4f2ee;--mute:#9a968e;--faint:#67635c;--red:#d2462f;--card:#1b1b1e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#app{display:grid;grid-template-columns:320px 1fr;height:100%}
+#stage{position:relative;min-width:0;min-height:0;background:#fff}
+#c{display:block;width:100%;height:100%;touch-action:none}
+.topbar{position:absolute;left:12px;top:12px;display:flex;gap:8px;align-items:center;z-index:5}
+.topbar a{color:#222;text-decoration:none;font-size:13px;border:1px solid #ccc;padding:6px 10px;border-radius:9px;background:rgba(255,255,255,.85)}
+.brand{font-weight:600;color:#111}
+.hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(0,0,0,.5);color:#fff;font-size:11px;padding:5px 12px;border-radius:20px;z-index:5;pointer-events:none;white-space:nowrap}
+#panel{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:19px;margin:0;font-weight:600;letter-spacing:-.02em}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 8px}
+.sub{color:var(--mute);font-size:12.5px;line-height:1.45;margin:4px 0 0}
+.grp{border-top:1px solid var(--line);padding-top:14px}
+.slider{display:flex;align-items:center;gap:8px;margin:7px 0}
+.slider label{flex:0 0 92px;font-size:13px;color:var(--mute)}
+.slider input[type=range]{flex:1;accent-color:var(--red);min-width:0}
+.slider .v{flex:0 0 64px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:70px;border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:8px;padding:8px;font-size:12.5px;cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);border-color:var(--red)}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:11px;font-size:14px;cursor:pointer;text-align:center;width:100%;margin-top:8px}
+.btn.primary{background:var(--ink);color:#111;border-color:var(--ink);font-weight:600}
+.btn:disabled{opacity:.6;cursor:wait}
+.muted{color:var(--faint);font-size:11.5px;line-height:1.45}
+.badge{display:inline-block;background:#241a18;color:var(--red);border:1px solid var(--red);border-radius:20px;padding:2px 9px;font-size:11px;vertical-align:middle}
+.info{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:30px;height:30px;border-radius:50%;border:2px solid #333;cursor:pointer}.sw button.on{border-color:#fff}
+.tog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}.tog input{accent-color:var(--red);width:18px;height:18px}
+.gew{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gew div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.gew small{display:block;color:var(--mute);font-size:11.5px}.gew b{font-size:20px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.dc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45}.dc .amp{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin-bottom:4px}.dc .amp i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.dc ul{margin:6px 0 0;padding-left:18px}.dc li{margin:3px 0}.dc li.r{color:#e0624c}.dc li.g{color:#d9a03a}.dc li.o{color:#5cc48a}.dc li.i{color:var(--mute)}
+.ueb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1px dashed var(--red);background:transparent;color:var(--ink);border-radius:10px;padding:9px;font:inherit;font-size:13.5px;cursor:pointer}
+/* Handy: 3D oben, Einstellungen darunter (scrollbar) */
+@media(max-width:760px){html,body{height:100%}#app{grid-template-columns:1fr!important;grid-template-rows:minmax(0,46%) minmax(0,54%)!important;height:100dvh!important}#stage{order:1;min-height:0}#panel{order:2;max-height:none!important;min-height:0;border-right:0!important;border-top:1px solid var(--line)}}
+@media(max-width:520px){.brand{display:none}}
+</style>
+<script src="../theme.js"></script>
+<script src="regal.js"></script><script src="teilen.js"></script>
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <div>
+      <h1>Gießkanne <span class="badge" data-ver="giesskanne">v1</span></h1>
+      <p class="sub">Volumen wählen, Form und Muster dazu. Wand, Griff und Ausguss-Ansatz werden passend zum Gewicht mit Wasser dimensioniert. Als STL für deinen Drucker.</p>
+    </div>
+    <button class="ueb" id="ueb" type="button">🎲 Überrasch mich</button>
+    <div class="grp"><h2>Gewicht voll</h2>
+      <div class="gew"><div><small>Leer (PLA/PETG)</small><b id="gLeer">–</b></div><div><small>Mit Wasser voll</small><b id="gVoll">–</b></div></div>
+      <p class="muted" id="gInfo" style="margin:8px 0 0"></p></div>
+    <div class="grp"><h2>1 · Volumen &amp; Form</h2><div id="pVol"></div>
+      <div class="seg" id="form"></div>
+      <div class="seg" id="oben" style="margin-top:8px"><button data-k="offen">Oben offen</button><button data-k="schulter">Schulter + Einfüllöffnung</button></div>
+      <div id="pForm" style="margin-top:6px"></div></div>
+    <div class="grp"><h2>2 · Muster</h2><div class="seg" id="mus"><button data-k="glatt">Glatt</button><button data-k="rippe">Rippe</button><button data-k="welle">Welle</button><button data-k="spirale">Spirale</button></div><div id="pMus"></div></div>
+    <div class="grp" id="knGrp"><h2>Knoten · wie Grasshopper</h2><p class="muted" style="margin:0">Bausteine an den Körper hängen. Sie formen nur nach außen, die Wand bleibt immer mindestens so dick wie eingestellt.</p></div>
+    <div class="grp"><h2>3 · Ausguss</h2><div id="pAus"></div>
+      <div class="seg" id="aus"><button data-k="fest">Angeformt</button><button data-k="separat">Separat (steckbar)</button></div>
+      <label class="tog" style="margin-top:8px"><input type="checkbox" id="steg"> Stützsteg unter dem Ausguss</label>
+      <p class="muted" id="ausInfo" style="margin:8px 0 0"></p></div>
+    <div class="grp"><h2>4 · Griff</h2><div class="seg" id="griff"><button data-k="hinten">Hinten (Henkel)</button><button data-k="oben">Oben (Bügel)</button><button data-k="beide">Beide</button></div>
+      <div id="pGriff" style="margin-top:6px"></div><p class="muted" id="griffInfo" style="margin:6px 0 0"></p></div>
+    <div class="grp"><h2>5 · Wand</h2><div id="pWand"></div><p class="muted" id="wandInfo" style="margin:4px 0 0"></p></div>
+    <div class="grp"><h2>Farbe (Filament)</h2><div class="sw" id="fil"></div></div>
+    <div class="grp"><h2>Druck- &amp; Festigkeits-Check</h2><div id="dc" class="dc"></div>
+      <button class="btn" id="dcFix" type="button">Passend machen</button></div>
+    <div class="grp"><h2>6 · Export</h2><div class="info" id="stats"></div>
+      <button class="btn primary" id="expStl">STL herunterladen</button>
+      <button class="btn" id="expAus" hidden>STL Ausguss (separat)</button>
+      <div id="druckInfo"></div>
+      <button class="btn" id="gedruckt" style="margin-top:8px">Gedruckt ✓ (in Meine Drucke)</button>
+      <button class="btn" id="expAsk">G-Code von Claude machen lassen</button>
+      <p class="muted" id="askMsg">Normal drucken, <b>keine Spiralvase</b>. Für Wasser: PETG empfohlen (PLA geht, wird aber in praller Sonne weich). 4 Wände, 0,2 mm Schichten, 100 % Fluss – dann ist sie dicht. Nicht für Trinkwasser.</p></div>
+  </aside>
+  <main id="stage">
+    <div class="topbar"><a href="./">‹ Maker Space</a><span class="brand">Gießkanne</span></div>
+    <canvas id="c"></canvas>
+    <div class="hint">Ziehen = drehen · Rad / zwei Finger = zoomen</div>
+  </main>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
+<script src="../versions.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {mountKontext} from './kontext.js';
+import {FORM_NODES,runForm,mountKnoten,knotenDock,dockVersatz,randomChain} from './knoten.js';
+const $=id=>document.getElementById(id);
+
+/* ---------- Parameter ---------- */
+const FORMS={zylinder:'Zylinder',bauchig:'Bauchig',konisch:'Konisch',tonne:'Tonne'};
+const MF={zylinder:f=>1-0.05*f,bauchig:f=>0.8+0.2*Math.sin(Math.PI*Math.min(1,f*1.1)),konisch:f=>1-0.3*f,tonne:f=>0.88+0.12*Math.sin(Math.PI*f)};
+const FIL=[['3f9a5c','Grün'],['d2462f','Rot'],['f2f0ea','Weiß'],['1f1f21','Schwarz'],['8a8d92','Grau'],['d8c2a0','Beige'],['e9a3b5','Rosa'],['2f6fd0','Blau'],['f2c633','Gelb'],['f08a24','Orange'],['c9b8e8','Lila'],['8a5a3c','Braun']];
+const P={vol:1.0,form:'bauchig',schlank:1.0,oben:'offen',muster:'rippe',tiefe:0.8,cols:24,winkel:55,laenge:115,dm:24,aus:'fest',steg:true,griff:'hinten',gt:20,gb:16,wand:2.6,fil:0x3f9a5c,nodes:[]};
+const PV=[['vol','Volumen',0.5,2,0.1,'l']], PF=[['schlank','Höhe : Breite',0.7,1.6,0.05,'']], PM=[['tiefe','Mustertiefe',0,2,0.1,'mm'],['cols','Muster rundum',8,48,1,'']],
+  PA=[['laenge','Länge',60,240,1,'mm'],['winkel','Winkel',30,70,1,'°'],['dm','Ø am Ansatz',18,34,1,'mm']],
+  PG=[['gt','Griffdicke',14,34,1,'mm'],['gb','Griffbreite',12,26,1,'mm']], PW=[['wand','Wandstärke',2.4,4,0.1,'mm']];
+const SIGMA=18; /* MPa: PLA/PETG quer zu den Schichten, vorsichtig angesetzt */
+const LAST=2.5; /* Schwung beim Gießen und Abstellen */
+
+/* ---------- Profil + Volumen ---------- */
+function profil(R){const sh=P.oben==='schulter',Hb=P.schlank*2*R*(sh?0.8:1),m=MF[P.form],pts=[],N=48;
+  for(let i=0;i<=N;i++){const f=i/N;pts.push([R*m(f),f*Hb,'o'])}
+  let Htot=Hb,rTop=R*m(1),zFill;
+  if(sh){const rn=Math.max(28,rTop*0.42),hs=rTop-rn;for(let k=1;k<=12;k++)pts.push([rTop-hs*k/12,Hb+hs*k/12,'s']);Htot=Hb+hs+12;pts.push([rn,Htot,'s']);zFill=Hb+hs-2;rTop=rn}
+  else zFill=Htot-12;
+  return {pts,Hb,Htot,rTop,zFill}}
+function innen(pr,w,fl){/* Innenwand: Außenlinie um w nach innen versetzt (senkrecht zur Wand) */const A=pr.pts,n=A.length,I=[];
+  const nrm=(a,b)=>{const dr=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dr,dz)||1;return [dz/l,-dr/l]};
+  for(let i=0;i<n;i++){const n1=i>0?nrm(A[i-1],A[i]):nrm(A[i],A[i+1]),n2=i<n-1?nrm(A[i],A[i+1]):n1;let nx=n1[0]+n2[0],nz=n1[1]+n2[1];const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;const k=1/Math.max(0.5,nx*n1[0]+nz*n1[1]);I.push([A[i][0]-w*nx*k,A[i][1]-w*nz*k])}
+  I[n-1]=[A[n-1][0]-w,pr.Htot];
+  const at=z=>{for(let i=0;i<n-1;i++)if(z>=I[i][1]&&z<=I[i+1][1]){const q=(z-I[i][1])/((I[i+1][1]-I[i][1])||1);return I[i][0]+(I[i+1][0]-I[i][0])*q}return I[z<I[0][1]?0:n-1][0]};
+  const z0=fl+3,body=[[at(z0)-3,fl],[at(z0),z0],...I.filter(p=>p[1]>z0+0.5)];return {pts:body,at}}
+function outAt(pr,z){const A=pr.pts;for(let i=0;i<A.length-1;i++)if(z>=A[i][1]&&z<=A[i+1][1]){const q=(z-A[i][1])/((A[i+1][1]-A[i][1])||1);return A[i][0]+(A[i+1][0]-A[i][0])*q}return A[z<=0?0:A.length-1][0]}
+function volumen(pr,inn,fl){let v=0;const N=200;for(let i=0;i<N;i++){const z=fl+(pr.zFill-fl)*(i+.5)/N,r=inn.at(z);v+=Math.PI*r*r*(pr.zFill-fl)/N}return v/1e6}
+function planR(){const w=P.wand,fl=w+0.8;let a=20,b=160;for(let k=0;k<40;k++){const R=(a+b)/2,pr=profil(R);if(volumen(pr,innen(pr,w,fl),fl)<P.vol)a=R;else b=R}return (a+b)/2}
+
+/* ---------- Muster (nur außen, nie dünner als die Wand) ---------- */
+function pat(u,f){const ph=2*Math.PI*P.cols*u;
+  if(P.muster==='glatt')return 0;if(P.muster==='rippe')return Math.pow(Math.abs(Math.cos(ph/2)),0.6);
+  if(P.muster==='welle')return 0.5+0.5*Math.sin(2*Math.PI*f*Math.max(2,Math.round(P.cols/5)));
+  return Math.pow(Math.max(0,Math.cos(ph+2*Math.PI*f*2.2)),2)}
+
+/* ---------- Mesh-Bausteine (alle geschlossen, für CSG und STL) ---------- */
+function orient(V,F){let v=0;for(let f=0;f<F.length;f+=3){const a=F[f]*3,b=F[f+1]*3,c=F[f+2]*3;v+=V[a]*(V[b+1]*V[c+2]-V[b+2]*V[c+1])-V[a+1]*(V[b]*V[c+2]-V[b+2]*V[c])+V[a+2]*(V[b]*V[c+1]-V[b+1]*V[c])}
+  if(v<0)for(let f=0;f<F.length;f+=3){const t=F[f+1];F[f+1]=F[f+2];F[f+2]=t}return Math.abs(v)/6}
+/* Polygon (r,z) um die z-Achse drehen; Punkte auf der Achse werden Fächer */
+function revolve(poly,NT,rf){const V=[],F=[],id=[];
+  for(const [r,z,tag] of poly){if(r<1e-6){id.push({ax:V.length/3});V.push(0,0,z)}else{const b=V.length/3;for(let j=0;j<NT;j++){const t=j/NT*2*Math.PI,rr=rf?rf(r,z,t,tag):r;V.push(rr*Math.cos(t),rr*Math.sin(t),z)}id.push({b})}}
+  const n=poly.length;for(let i=0;i<n;i++){const A=id[i],B=id[(i+1)%n];if(A.ax!=null&&B.ax!=null)continue;
+    for(let j=0;j<NT;j++){const j1=(j+1)%NT;if(A.ax!=null)F.push(A.ax,B.b+j1,B.b+j);else if(B.ax!=null)F.push(A.b+j,A.b+j1,B.ax);else F.push(A.b+j,A.b+j1,B.b+j1,A.b+j,B.b+j1,B.b+j)}}
+  const vol=orient(V,F);return {V,F,vol}}
+/* lokal (z = Achse) → Welt: Achse in der xz-Ebene, Winkel th zur Waagrechten, Start O */
+function axisXf(g,O,th){const c=Math.cos(th),s=Math.sin(th),V=g.V;for(let i=0;i<V.length;i+=3){const x=V[i],y=V[i+1],z=V[i+2];V[i]=O[0]+x*s+z*c;V[i+1]=y;V[i+2]=O[2]-x*c+z*s}return g}
+/* Rohr entlang eines Pfads in der xz-Ebene, Querschnitt Ellipse t (in der Ebene) × b(s) (quer) */
+function sweep(path,t,bf,NS=28){const V=[],F=[],n=path.length,L=[0];for(let i=1;i<n;i++)L.push(L[i-1]+Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]));
+  for(let i=0;i<n;i++){const a=path[Math.max(0,i-1)],b=path[Math.min(n-1,i+1)];let tx=b[0]-a[0],tz=b[1]-a[1];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;const nx=tz,nz=-tx,bb=bf(L[i],L[n-1]);
+    for(let k=0;k<NS;k++){const ph=k/NS*2*Math.PI;V.push(path[i][0]+nx*t/2*Math.cos(ph),bb/2*Math.sin(ph),path[i][1]+nz*t/2*Math.cos(ph))}}
+  for(let i=0;i<n-1;i++)for(let k=0;k<NS;k++){const k1=(k+1)%NS,A=i*NS+k,B=i*NS+k1,C=(i+1)*NS+k1,D=(i+1)*NS+k;F.push(A,B,C,A,C,D)}
+  const c0=V.length/3;V.push(path[0][0],0,path[0][1]);const c1=V.length/3;V.push(path[n-1][0],0,path[n-1][1]);
+  for(let k=0;k<NS;k++){const k1=(k+1)%NS;F.push(c0,k1,k);F.push(c1,(n-1)*NS+k,(n-1)*NS+k1)}
+  const vol=orient(V,F);return {V,F,vol}}
+/* Polylinie mit runden Ecken */
+function rund(pts,rad,nA=10){const o=[pts[0]];for(let i=1;i<pts.length-1;i++){const p=pts[i],a=pts[i-1],b=pts[i+1];const u1=[p[0]-a[0],p[1]-a[1]],u2=[b[0]-p[0],b[1]-p[1]],l1=Math.hypot(...u1),l2=Math.hypot(...u2);
+    const d=Math.min(rad,l1*0.45,l2*0.45),A=[p[0]-u1[0]/l1*d,p[1]-u1[1]/l1*d],B=[p[0]+u2[0]/l2*d,p[1]+u2[1]/l2*d];
+    for(let k=0;k<=nA;k++){const q=k/nA,m=1-q;o.push([m*m*A[0]+2*m*q*p[0]+q*q*B[0],m*m*A[1]+2*m*q*p[1]+q*q*B[1]])}}
+  o.push(pts[pts.length-1]);const D=[o[0]];for(let i=1;i<o.length;i++){const s=D[D.length-1],e=o[i],l=Math.hypot(e[0]-s[0],e[1]-s[1]),n=Math.max(1,Math.ceil(l/4));for(let k=1;k<=n;k++)D.push([s[0]+(e[0]-s[0])*k/n,s[1]+(e[1]-s[1])*k/n])}return D}
+/* Dreieck in der xz-Ebene, Dicke d in y */
+function prisma(tri,d){const V=[],F=[];for(const y of[-d/2,d/2])for(const p of tri)V.push(p[0],y,p[1]);F.push(0,2,1,3,4,5);for(let i=0;i<3;i++){const j=(i+1)%3;F.push(i,j,3+j,i,3+j,3+i)}const vol=orient(V,F);return {V,F,vol}}
+
+/* ---------- Plan: alle Maße aus den Parametern ---------- */
+let PL=null;
+function plan(){const w=P.wand,fl=+(w+0.8).toFixed(2),R=planR(),pr=profil(R),inn=innen(pr,w,fl),th=P.winkel*Math.PI/180,Vl=P.vol,c=Math.cos(th),s=Math.sin(th),d=[c,s];
+  const rB=P.dm/2,ws=Math.max(2.4,w*0.9),rT=Math.max(ws+3.2,rB*0.55),col=3+1.5*Vl;
+  let zA=fl+rB/Math.max(0.35,c)*0.9+5;for(let k=0;k<3;k++){const low=zA-(w+3)*s-(rB+col)*c;if(low<1)zA+=1-low}
+  const ro=outAt(pr,zA),S=[ro,0,zA],sSurf=w+3,O=[S[0]-c*sSurf,0,zA-s*sSurf],sTip=sSurf+P.laenge,ax=q=>[O[0]+c*q,O[2]+s*q];
+  const sColEnd=sSurf+2+col*4,sStub=sColEnd+12;
+  const tip=ax(sTip),tipBore=tip[1]-(rT-ws)*c;
+  /* Füllen: Wasser steht im Ausguss so hoch wie in der Kanne */
+  const fuell=Math.min(pr.zFill,tipBore-3),mVoll=Vl*Math.min(1,Math.max(0,(fuell-fl)/(pr.zFill-fl)));
+  /* Griff hinten (Henkel): Arme 45°, Griffstück senkrecht – druckt ohne Stützen */
+  const t=P.gt,gap=34,H=pr.Htot,zmin=fl+t/2+3;let rMax=0;for(let z=0;z<=pr.Hb;z+=2)rMax=Math.max(rMax,outAt(pr,z));
+  const xg=-(rMax+P.tiefe+gap+t/2);const hz=z=>Math.abs(xg)-outAt(pr,z);
+  let Lg=Math.max(50,Math.min(100,H*0.55)),z3=zmin,P2z=z3+hz(z3),P1z=P2z+Lg;const pref=H-t/2;
+  if(P1z<pref){const k=pref-P1z;z3+=k;P2z+=k;P1z+=k}const pmax=H+Math.max(18,H*0.3);if(P1z>pmax){Lg=Math.max(40,Lg-(P1z-pmax));P1z=P2z+Lg}
+  let z0=P1z-hz(P1z);for(let k=0;k<6;k++)z0=P1z-hz(z0);z0=Math.min(z0,H-t/2-2);z0=Math.max(z0,P1z-hz(z0)*2.2);
+  const hint=[[-(outAt(pr,z0)-w*0.5),z0],[xg,P1z],[xg,P2z],[-(outAt(pr,z3)-w*0.5),z3]];
+  /* Bügel oben: Spitzbogen, Schenkel mind. 45° */
+  const rr=pr.rTop-w/2,zb=H-Math.min(8,t*0.4),half=rr,hA=Math.max(half,42+t/2),bug=[[-rr,zb],[0,zb+hA],[rr,zb]];
+  /* Festigkeit: Biegung am Griffansatz */
+  const mLeer=0,F=(Vl+0.35)*9.81*LAST;const Wq=Math.PI*(P.gb/2)*Math.pow(t/2,2)/4;
+  const hebH=(Math.abs(xg)-rMax)*0.6,hebO=0.35*half,heb=P.griff==='oben'?hebO:P.griff==='beide'?Math.min(hebH,hebO):hebH;
+  const sig=F*heb/Wq,sich=SIGMA/sig;const tMin=Math.ceil(2*Math.sqrt(4*(F*heb*3/SIGMA)/(Math.PI*P.gb/2)));
+  return PL={w,fl,R,pr,inn,th,c,s,rB,ws,rT,col,zA,S,O,sSurf,sTip,sColEnd,sStub,ax,tip,tipBore,fuell,mVoll,t,xg,Lg,hint,bug,hA,sich,tMin,F,heb,wEmpf:+(2.4+0.4*Math.max(0,Vl-1)).toFixed(1)}}
+
+/* ---------- Teile bauen ---------- */
+function rfBody(L){const Hb=L.pr.Hb,H=L.pr.Htot,nodes=P.nodes&&P.nodes.length;return (r,z,t,tag)=>{if(tag!=='o')return r;const f=z/Hb,u=t/(2*Math.PI),fade=Math.min(1,z/6)*Math.min(1,(Hb-z)/6+(P.oben==='offen'?0:0))*Math.min(1,(H-z)/6);
+  let rr=r,uu=u;if(nodes){const st=runForm(P.nodes,{r,u,f,H:Hb});rr=Math.max(r,st.r);uu=st.u}return rr+P.tiefe*pat(((uu%1)+1)%1,f)*Math.max(0,fade)}}
+function teile(NT,exakt){const L=PL,pr=L.pr,w=L.w,fl=L.fl,c=1.0,o=pr.pts,T={};
+  const outer=[[0,0],[o[0][0]-c,0],[o[0][0],c,'o'],...o.slice(1)];
+  if(exakt){T.aussen=revolve([...outer,[0,pr.Htot]],NT,rfBody(L));T.hohl=revolve([[0,fl],...L.inn.pts,[L.inn.pts[L.inn.pts.length-1][0],pr.Htot+6],[0,pr.Htot+6]],NT)}
+  else T.koerper=revolve([...outer,...L.inn.pts.slice().reverse(),[0,fl]],NT,rfBody(L));
+  /* Ausguss */const nA=Math.max(32,NT/3|0),aus=[];const k1=L.sColEnd;
+  const taper=(s0,s1,r0,r1,n)=>{const a=[];for(let i=0;i<=n;i++){const q=i/n;a.push([r0+(r1-r0)*q,s0+(s1-s0)*q])}return a};
+  if(P.aus==='fest'){T.ausAussen=axisXf(revolve([[0,0],[L.rB+L.col,0],[L.rB+L.col,L.sSurf+2],...taper(k1,L.sTip,L.rB,L.rT,6),[0,L.sTip]],nA),L.O,L.th);
+    T.ausBohr=axisXf(revolve([[0,-8],[L.rB-L.ws,-8],[L.rB-L.ws,k1],[L.rT-L.ws,L.sTip+4],[0,L.sTip+4]],nA),L.O,L.th);
+    if(!exakt)T.ausVor=axisXf(revolve([[L.rB-L.ws,L.sSurf-w],[L.rB+L.col,L.sSurf-w],[L.rB+L.col,L.sSurf+2],...taper(k1,L.sTip,L.rB,L.rT,6),[L.rT-L.ws,L.sTip],[L.rB-L.ws,k1]],nA),L.O,L.th)}
+  else{T.ausAussen=axisXf(revolve([[0,0],[L.rB+L.col,0],[L.rB+L.col,L.sSurf+2],[L.rB,k1],[L.rB,L.sStub],[0,L.sStub]],nA),L.O,L.th);
+    T.ausBohr=axisXf(revolve([[0,-8],[L.rB-L.ws,-8],[L.rB-L.ws,L.sStub+4],[0,L.sStub+4]],nA),L.O,L.th);
+    if(!exakt)T.ausVor=axisXf(revolve([[L.rB-L.ws,L.sSurf-w],[L.rB+L.col,L.sSurf-w],[L.rB+L.col,L.sSurf+2],[L.rB,k1],[L.rB,L.sStub],[L.rB-L.ws,L.sStub]],nA),L.O,L.th);
+    const sp=ausguss(nA),base=L.sStub-12;T.ausTeil=axisXf({V:sp.V.slice().map((v,i)=>i%3===2?v+base:v),F:sp.F,vol:sp.vol},L.O,L.th)}
+  /* Stützsteg */
+  if(P.aus==='fest'&&P.steg&&P.laenge>70){const sB=L.sSurf+P.laenge*0.5,a=L.ax(sB),rb=L.rB+(L.rT-L.rB)*Math.max(0,(sB-k1)/(L.sTip-k1)),B=[a[0]+L.s*rb*0.8,a[1]-L.c*rb*0.8];
+    let zC=B[1]-(B[0]-outAt(pr,B[1]))*Math.tan(55*Math.PI/180);for(let k=0;k<3;k++)zC=B[1]-(B[0]-outAt(pr,zC))*Math.tan(55*Math.PI/180);zC=Math.max(fl+2,zC);
+    const A=L.ax(L.sSurf-1),C=[outAt(pr,zC)-w*0.5,zC];T.steg=prisma([C,A,B],Math.max(3,w*1.25))}
+  /* Griffe: Breite am Ansatz größer (seitlich, also ohne Überhang) – je schwerer, desto breiter */
+  const bf=(s,Lt)=>{const d=Math.min(s,Lt-s),k=Math.max(0,1-d/18);return P.gb*(1+(0.35+0.15*P.vol)*k*k)};
+  if(P.griff!=='oben')T.henkel=sweep(rund(L.hint,L.t/2+5),L.t,bf);
+  if(P.griff!=='hinten')T.buegel=sweep(rund(L.bug,L.t/2+2),L.t,bf);
+  return T}
+/* Ausguss als eigenes Teil: steht senkrecht auf der Muffe, 0,25 mm Spiel, Innenkante 45° (ohne Stützen) */
+function ausguss(nA){const L=PL,sp=0.25,rS=L.rB+sp,rSo=rS+L.ws,Ls=L.sTip-(L.sStub-12),rb=L.rB-L.ws;
+  return revolve([[rS,0],[rSo,0],[rSo,14],[L.rT,Ls],[L.rT-L.ws,Ls],[rb,12+(rS-rb)],[rS,12]],nA)}
+
+/* ---------- three ---------- */
+const canvas=$('c'),stage=$('stage');
+const R3=new THREE.WebGLRenderer({canvas,antialias:true});R3.setPixelRatio(Math.min(devicePixelRatio,2));R3.toneMapping=THREE.ACESFilmicToneMapping;R3.shadowMap.enabled=true;R3.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xf4f3f0);{const pm=new THREE.PMREMGenerator(R3);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture}
+const cam=new THREE.PerspectiveCamera(32,1,1,5000);cam.up.set(0,0,1);cam.position.set(260,-640,330);
+const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0xd8d6d0,0.6));
+const key=new THREE.DirectionalLight(0xffffff,1.5);key.position.set(-260,-220,420);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-300,right:300,top:300,bottom:-300,near:10,far:1500});key.shadow.radius=6;key.shadow.bias=-0.0006;scene.add(key);
+const fill=new THREE.DirectionalLight(0xffffff,0.45);fill.position.set(300,-80,150);scene.add(fill);
+const ground=new THREE.Mesh(new THREE.CircleGeometry(1400,64),new THREE.ShadowMaterial({opacity:0.18}));ground.receiveShadow=true;scene.add(ground);
+const mat=new THREE.MeshPhysicalMaterial({color:P.fil,roughness:0.45,metalness:0,clearcoat:0.3,clearcoatRoughness:0.45,side:THREE.DoubleSide});
+const matTeil=new THREE.MeshPhysicalMaterial({color:P.fil,roughness:0.45,clearcoat:0.3});
+const wasserM=new THREE.MeshPhysicalMaterial({color:0x7fb8e6,transparent:true,opacity:0.35,roughness:0.1,depthWrite:false});
+const grp=new THREE.Group();scene.add(grp);let wasser=null;
+function toGeo(g){const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(g.V,3));G.setIndex(g.F);G.computeVertexNormals();return G}
+let VOR=null;
+function rebuild(){plan();const T=teile(160,false);VOR=T;grp.children.slice().forEach(m=>{grp.remove(m);m.geometry.dispose()});
+  for(const k of ['koerper','ausVor','steg','henkel','buegel','ausTeil']){if(!T[k])continue;const m=new THREE.Mesh(toGeo(T[k]),k==='ausTeil'?matTeil:mat);m.castShadow=true;m.receiveShadow=true;grp.add(m)}
+  /* Wasserstand zeigen */if(wasser){scene.remove(wasser);wasser.geometry.dispose()}const L=PL;const ri=L.inn.at(L.fuell)-0.5;wasser=new THREE.Mesh(new THREE.CylinderGeometry(ri,ri,0.6,64),wasserM);wasser.rotation.x=Math.PI/2;wasser.position.z=L.fuell;wasser.visible=$('wasserZ')?$('wasserZ').checked:true;scene.add(wasser);
+  anzeigen(T);save();exaktSpaeter();clearTimeout(window.__dk);window.__dk=setTimeout(()=>{try{const m=merge(T,['koerper','ausVor','steg','henkel','buegel']);window.pofDruck&&pofDruck($('druckInfo'),m.V,m.F,'normal')}catch(e){}},250)}
+/* Nach dem Ziehen: exakte Form (mit Bohrung, Innenraum, Ansätzen) statt der schnellen Teile-Vorschau */
+let exT=0,exN=0;function exaktSpaeter(){clearTimeout(exT);const n=++exN;exT=setTimeout(async()=>{try{const g=await exakt(160);if(n!==exN)return;
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(g.pos,3));G.setIndex(new THREE.BufferAttribute(g.idx,1));G.computeVertexNormals();
+  grp.children.slice().forEach(m=>{if(m.material===mat){grp.remove(m);m.geometry.dispose()}});const m=new THREE.Mesh(G,mat);m.castShadow=true;m.receiveShadow=true;grp.add(m);window.__gkExaktOk=(window.__gkExaktOk||0)+1}catch(e){console.warn('exakt',e)}},650)}
+function merge(T,keys){let V=[],F=[];for(const k of keys){const g=T[k];if(!g)continue;const o=V.length/3;V=V.concat(g.V);for(const f of g.F)F.push(f+o)}return {V:new Float32Array(V),F:new Uint32Array(F)}}
+function bbox(T,ohne){let a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];for(const k in T){if(['hohl','ausBohr','aussen','ausAussen',ohne].includes(k))continue;const V=T[k].V;for(let i=0;i<V.length;i+=3)for(let j=0;j<3;j++){a[j]=Math.min(a[j],V[i+j]);b[j]=Math.max(b[j],V[i+j])}}return {a,b}}
+function drucker(){try{const W=window.pofDruckerWahl;const d=W.liste()[W.get()];return d}catch(e){return {n:'Bambu A1',b:[256,256,256]}}}
+const kg=g=>(g/1000).toFixed(2).replace('.',',');
+function anzeigen(T){const L=PL;const dichte=1.24,leer=(['koerper','ausVor','steg','henkel','buegel','ausTeil'].reduce((t,k)=>t+(T[k]?T[k].vol:0),0))/1000*dichte;
+  const voll=leer+L.mVoll*1000;$('gLeer').textContent=Math.round(leer)+' g';$('gVoll').textContent=kg(voll)+' kg';
+  $('gInfo').textContent=`Fasst ${P.vol.toFixed(1).replace('.',',')} l bis ${Math.round(L.pr.zFill)} mm Höhe`+(L.fuell<L.pr.zFill-1?` – wegen des Ausgusses nur ${L.mVoll.toFixed(2).replace('.',',')} l.`:'.')+` Griff und Ansätze sind für ${kg(voll*LAST)} kg Schwung ausgelegt (×${LAST}).`;
+  const bb=bbox(T),pd=drucker(),sx=bb.b[0]-bb.a[0],sy=bb.b[1]-bb.a[1],sz=bb.b[2];window.__gkBox={sx,sy,sz};const bk=bbox(T,'ausTeil'),kx=bk.b[0]-bk.a[0],ky=bk.b[1]-bk.a[1],kz=bk.b[2];
+  $('stats').textContent=`${Math.round(sx)} × ${Math.round(sy)} × ${Math.round(sz)} mm · Ø ${Math.round(2*L.R)} mm · Wand ${P.wand.toFixed(1).replace('.',',')} mm · Ausguss ${P.laenge} mm, ${P.winkel}°`;
+  $('ausInfo').innerHTML=P.aus==='fest'?(P.winkel>=45?'Ausguss ab 45°: druckt <b>ohne Stützen</b>, Ansatz ist verdickt.':'Unter 45° hängt der Ausguss über – Stützen nötig, oder „Separat“ wählen (dann steht er senkrecht).'):'Körper bekommt einen kurzen Stutzen, der Ausguss wird senkrecht gedruckt und mit 0,25 mm Spiel aufgesteckt. Mit PETG-tauglichem Kleber oder Sekundenkleber abdichten.';
+  $('steg').disabled=P.aus!=='fest';$('expAus').hidden=P.aus!=='separat';
+  $('griffInfo').innerHTML=`Griff ${P.gt} × ${P.gb} mm, Ansätze seitlich verbreitert. Rechnerisch <b>${L.sich.toFixed(1).replace('.',',')}-fache Sicherheit</b> bei voller Kanne mit Schwung (mind. ${L.tMin} mm Dicke für 3-fach).`+(P.griff!=='oben'&&L.Lg<70?' Kanne ist niedrig: Henkel steht etwas über.':'');
+  $('wandInfo').innerHTML=`Empfohlen für ${P.vol.toFixed(1).replace('.',',')} l: mind. <b>${L.wEmpf.toFixed(1).replace('.',',')} mm</b> (6 Linien à 0,4 mm sind dicht und steif). Boden ${L.fl.toFixed(1).replace('.',',')} mm.`;
+  /* Check */const I=[];const bz=pd.b[2],bx=Math.min(pd.b[0],pd.b[1]);
+  if(kz>bz)I.push(['r',`Zu hoch für ${pd.n}: ${Math.round(kz)} mm (max. ${bz})`]);
+  if(Math.max(kx,ky)>bx)I.push(['r',`Zu breit für ${pd.n}: ${Math.round(Math.max(kx,ky))} mm (Platte ${bx} mm)`+(P.aus==='fest'?' – Ausguss separat drucken oder kürzer':'')]);
+  if(P.aus==='separat'&&P.laenge+2>bz)I.push(['r','Ausguss-Teil zu lang zum Stehend-Drucken']);
+  if(L.tipBore<L.pr.zFill-1)I.push(['r',`Ausguss-Spitze ${Math.round(L.pr.zFill-L.tipBore)} mm unter dem Wasserstand – läuft beim Füllen aus. Länger oder steiler machen.`]);
+  else I.push(['o',`Spitze ${Math.round(L.tipBore-L.pr.zFill)} mm über dem Wasserstand`]);
+  if(P.aus==='fest'&&P.winkel<45)I.push(['g','Ausguss flacher als 45°: braucht Stützen']);
+  if(P.wand<L.wEmpf)I.push(['g',`Wand ${P.wand.toFixed(1).replace('.',',')} mm – für ${P.vol.toFixed(1).replace('.',',')} l lieber ${L.wEmpf.toFixed(1).replace('.',',')} mm`]);
+  if(L.sich<2)I.push(['r','Griff zu dünn für das Gewicht (unter 2-fach)']);else if(L.sich<3)I.push(['g','Griff knapp (unter 3-fach Sicherheit)']);else I.push(['o','Griff hält das Gewicht']);
+  if(P.aus==='fest'&&P.laenge>150&&!P.steg)I.push(['g','Langer Ausguss ohne Stützsteg – bricht leichter ab']);
+  I.push(['i','Henkel-Arme 45°, Bügel als Spitzbogen: kein Griff braucht Stützen. 4 Wände, 25 % Gyroid.']);
+  const st=I.some(x=>x[0]==='r')?'r':I.some(x=>x[0]==='g')?'g':'o',FB={o:['#2fbf71','Druckbar und stabil'],g:['#e5a50a','Geht, mit Vorsicht'],r:['#d2462f','So nicht gut']}[st];
+  $('dc').innerHTML=`<div class="amp"><i style="background:${FB[0]}"></i>${FB[1]}</div><ul>${I.map(x=>`<li class="${x[0]}">${x[1]}</li>`).join('')}</ul>`;$('dcFix').disabled=st==='o';window.__gkCheck={st,I}}
+/* Passend machen: Wand, Griff, Ausguss so lange anpassen, bis alles grün/gelb ist */
+function passend(){for(let n=0;n<30;n++){plan();const L=PL;let ch=false;
+    if(P.wand<L.wEmpf){P.wand=L.wEmpf;ch=true}
+    if(L.sich<3&&P.gt<34){P.gt=Math.min(34,Math.max(P.gt+1,L.tMin));ch=true}
+    if(L.tipBore<L.pr.zFill+3){if(P.winkel<60){P.winkel+=2}else P.laenge=Math.min(240,P.laenge+6);ch=true}
+    if(P.aus==='fest'&&P.winkel<45){P.winkel=45;ch=true}
+    const T=teile(48,false),bb=bbox(T,'ausTeil'),pd=drucker(),bx=Math.min(pd.b[0],pd.b[1]);
+    if(Math.max(bb.b[0]-bb.a[0],bb.b[1]-bb.a[1])>bx&&P.aus==='fest'){P.aus='separat';ch=true}
+    if(bb.b[2]>pd.b[2]&&P.schlank>0.75){P.schlank=+(P.schlank-0.05).toFixed(2);ch=true}
+    if(!ch)break}
+  ui();rebuild()}
+$('dcFix').onclick=passend;
+
+/* ---------- Export (exakt, mit Boolean: Körper ∪ Ausguss ∪ Steg − Innenraum − Bohrung ∪ Griffe) ---------- */
+/* manifold-3d (WASM) rechnet die Booleschen Operationen garantiert dicht (wasserdicht + 2-mannigfaltig) */
+let MF3=null;async function mf(){if(MF3)return MF3;const M=(await import('https://cdn.jsdelivr.net/npm/manifold-3d@2.5.1/manifold.js')).default;const w=await M();w.setup();return MF3=w}
+async function exakt(NT=220){plan();const T=teile(NT,true);const w=await mf(),tmp=[];
+  const B=g=>{const m=new w.Mesh({numProp:3,vertProperties:new Float32Array(g.V),triVerts:new Uint32Array(g.F)});m.merge();const x=new w.Manifold(m);tmp.push(x);return x};
+  const op=(a,b,k)=>{const r=k?a.add(b):a.subtract(b);tmp.push(r);return r};
+  let r=B(T.aussen);r=op(r,B(T.ausAussen),1);if(T.steg)r=op(r,B(T.steg),1);
+  r=op(r,B(T.hohl),0);r=op(r,B(T.ausBohr),0);
+  if(T.henkel)r=op(r,B(T.henkel),1);if(T.buegel)r=op(r,B(T.buegel),1);
+  const m=r.getMesh(),np=m.numProp,vp=m.vertProperties,pos=new Float32Array(vp.length/np*3);for(let i=0,j=0;i<vp.length;i+=np,j+=3){pos[j]=vp[i];pos[j+1]=vp[i+1];pos[j+2]=vp[i+2]}
+  const out={pos,idx:new Uint32Array(m.triVerts),vol:r.getProperties?r.getProperties().volume:null,status:r.status?r.status():null};tmp.forEach(x=>{try{x.delete()}catch(e){}});return out}
+function stlBlob(pos,idx){const nF=(idx?idx.length:pos.length/3)/3,buf=new ArrayBuffer(84+nF*50),dv=new DataView(buf);const h='pof giesskanne';for(let i=0;i<h.length;i++)dv.setUint8(i,h.charCodeAt(i));dv.setUint32(80,nF,true);let o=84;
+  for(let f=0;f<nF;f++){const q=[0,1,2].map(k=>(idx?idx[f*3+k]:f*3+k)*3),[a,b,c]=q;const ux=pos[b]-pos[a],uy=pos[b+1]-pos[a+1],uz=pos[b+2]-pos[a+2],vx=pos[c]-pos[a],vy=pos[c+1]-pos[a+1],vz=pos[c+2]-pos[a+2];
+    let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;dv.setFloat32(o,nx/l,true);dv.setFloat32(o+4,ny/l,true);dv.setFloat32(o+8,nz/l,true);o+=12;
+    for(const p of q){dv.setFloat32(o,pos[p],true);dv.setFloat32(o+4,pos[p+1],true);dv.setFloat32(o+8,pos[p+2],true);o+=12}o+=2}return new Blob([buf],{type:'model/stl'})}
+function laden(bl,name){const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000)}
+const dname=()=>`pof_giesskanne_${P.vol.toFixed(1).replace('.','-')}l_${P.form}_${P.muster}`;
+$('expStl').onclick=async()=>{const b=$('expStl'),t0=b.textContent;b.disabled=true;b.textContent='Rechne die STL …';
+  try{await new Promise(r=>setTimeout(r,30));const g=await exakt();laden(stlBlob(g.pos,g.idx),dname()+(P.aus==='separat'?'_koerper':'')+'.stl');b.textContent='STL fertig ✓'}
+  catch(e){console.error(e);/* Notfall: Teile einzeln (Slicer vereint überlappende Körper) */const T=teile(220,false),m=merge(T,['koerper','ausVor','steg','henkel','buegel']);laden(stlBlob(m.V,m.F),dname()+'_teile.stl');b.textContent='STL (Teile) ✓'}
+  setTimeout(()=>{b.disabled=false;b.textContent=t0},1800)};
+$('expAus').onclick=()=>{plan();const g=ausguss(96);laden(stlBlob(new Float32Array(g.V),new Uint32Array(g.F)),dname()+'_ausguss.stl')};
+window.__gkExakt=exakt;window.__gkSet=o=>{Object.assign(P,o);ui();rebuild();kamera()};window.__gkP=P;window.__gkPlan=()=>PL;
+
+/* ---------- UI ---------- */
+function sl(host,defs){$(host).innerHTML=defs.map(([k,l,mn,mx,st,u])=>`<div class="slider"><label>${l}</label><input type="range" id="p_${k}" min="${mn}" max="${mx}" step="${st}" value="${P[k]}"><span class="v" id="v_${k}"></span></div>`).join('');
+  defs.forEach(([k,l,mn,mx,st,u])=>{const fmt=()=>{$('v_'+k).textContent=(st<1?(+P[k]).toFixed(st<0.1?2:1).replace('.',','):P[k])+(u?' '+u:'')};fmt();$('p_'+k).oninput=e=>{P[k]=+e.target.value;fmt();clearTimeout(window.__rb);window.__rb=setTimeout(rebuild,16)}})}
+function segUI(id,get,set){const el=$(id);[...el.children].forEach(b=>b.classList.toggle('on',b.dataset.k===get()));el.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;set(b.dataset.k);[...el.children].forEach(x=>x.classList.toggle('on',x===b));rebuild()}}
+$('form').innerHTML=Object.entries(FORMS).map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('');
+$('fil').innerHTML=FIL.map(([c,n])=>`<button title="${n}" data-c="${c}" style="background:#${c}"></button>`).join('');
+$('fil').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.fil=parseInt(b.dataset.c,16);farbe();save()};
+function farbe(){mat.color.setHex(P.fil);matTeil.color.setHex(P.fil).offsetHSL(0,0,-0.06);[...$('fil').children].forEach(x=>x.classList.toggle('on',parseInt(x.dataset.c,16)===P.fil))}
+$('steg').onchange=e=>{P.steg=e.target.checked;rebuild()};
+function ui(){sl('pVol',PV);sl('pForm',PF);sl('pMus',PM);sl('pAus',PA);sl('pGriff',PG);sl('pWand',PW);
+  segUI('form',()=>P.form,k=>P.form=k);segUI('oben',()=>P.oben,k=>P.oben=k);segUI('mus',()=>P.muster,k=>P.muster=k);segUI('aus',()=>P.aus,k=>P.aus=k);segUI('griff',()=>P.griff,k=>P.griff=k);
+  $('steg').checked=!!P.steg;farbe()}
+{const lab=document.createElement('label');lab.className='tog';lab.style.marginTop='8px';lab.innerHTML='<input type="checkbox" id="wasserZ" checked> Wasserstand zeigen';$('pForm').after(lab);$('wasserZ').onchange=e=>{if(wasser)wasser.visible=e.target.checked}}
+function save(){try{localStorage.setItem('pofGiesskanne',JSON.stringify(P))}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem('pofGiesskanne')||'null');if(s&&s.vol)Object.assign(P,s)}catch(e){}
+if(!Array.isArray(P.nodes))P.nodes=[];
+
+/* ---------- Überrasch mich: Volumen, Form, Muster, Ausguss, Griff, Farbe, Knoten – danach „Passend machen“ ---------- */
+function ueberrasch(k){const R=Math.random,pick=a=>a[Math.floor(R()*a.length)],ri=(a,b,st=1)=>Math.round((a+R()*(b-a))/st)*st;
+  Object.assign(P,{vol:+(0.5+R()*1.5).toFixed(1),form:pick(Object.keys(FORMS)),schlank:+(0.8+R()*0.6).toFixed(2),oben:R()<.4?'schulter':'offen',muster:pick(['glatt','rippe','rippe','welle','spirale']),tiefe:+(0.4+R()*1.4).toFixed(1),cols:ri(12,40),
+    winkel:ri(45,65),laenge:ri(100,200),dm:ri(20,30),steg:R()<.7,griff:pick(['hinten','hinten','oben','beide']),gb:ri(14,20),gt:ri(18,26),fil:parseInt(pick(FIL)[0],16),aus:'fest'});
+  P.nodes=R()<.5?randomChain(FORM_NODES,k||1+Math.floor(R()*2)).map(nd=>{for(const q of['a'])if(q in nd.p)nd.p[q]=Math.abs(nd.p[q])*0.5;return nd}):[];
+  plan();P.wand=Math.max(PL.wEmpf,+(2.4+R()*0.8).toFixed(1));passend();
+  try{window.__knApi&&window.__knApi.redraw&&window.__knApi.redraw()}catch(e){}kamera()}
+$('ueb').onclick=()=>ueberrasch(0);window.__gkUeberrasch=ueberrasch;
+
+/* ---------- Druck-Infos, Claude, Gedruckt ---------- */
+$('gedruckt').onclick=()=>window.pofGedruckt&&pofGedruckt({snap:()=>{R3.render(scene,cam);return canvas.toDataURL('image/jpeg',.88)},titel:'Gießkanne '+P.vol.toFixed(1)+' l · '+FORMS[P.form],art:'giesskanne',daten:JSON.parse(JSON.stringify(P))});
+$('expAsk').onclick=async()=>{const m=`Gießkanne: ${P.vol} l, Form ${FORMS[P.form]}, ${P.oben}, Muster ${P.muster}, Wand ${P.wand} mm, Ausguss ${P.laenge} mm / ${P.winkel}° (${P.aus}), Griff ${P.griff} ${P.gt}×${P.gb} mm. Bitte G-Code machen (normal, 4 Wände, PETG).`;
+  try{const db=await (window.parent&&window.parent.claude?window.parent.claude:window.claude).use('db');const d=db.doc('tasks/allgemein');const s=await d.get();const items=(s.exists&&s.data().items)||[];
+    items.push({id:'gk'+Date.now().toString(36),type:'note',by:'pof',at:Date.now(),x:0,y:0,w:240,h:160,text:m});await d.set({...(s.data()||{}),items});$('askMsg').textContent='An Claude geschickt.'}
+  catch(e){try{navigator.clipboard.writeText(m)}catch(_){}$('askMsg').textContent='Nicht verbunden. Text kopiert, schick ihn Claude im Chat: '+m}};
+
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;R3.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);
+function kamera(){const b=window.__gkBox||{sx:250,sz:200};const t=new THREE.Vector3(0,0,b.sz*0.45),d=cam.position.clone().sub(ctl.target).normalize();ctl.target.copy(t);cam.position.copy(t).addScaledVector(d,Math.max(420,Math.max(b.sx,b.sz)*2.6));ctl.update()}
+ui();resize();rebuild();ctl.target.set(0,0,PL.pr.Htot*0.45);kamera();
+window.__knApi=mountKnoten(knotenDock(stage,$('knGrp'),'Knoten'),{defs:FORM_NODES,title:'Knoten (wie Grasshopper)',src:'Kanne',out:'Gießkanne',nodes:()=>P.nodes,set:n=>{P.nodes=n},surprise:ueberrasch,onChange:()=>{clearTimeout(window.__kn);window.__kn=setTimeout(rebuild,30)},
+  empty:'Tippe auf + und häng z. B. „Welle“ oder „Ecken“ an den Körper. Oder 🎲 für eine ganz neue Kanne.'});
+let vMax=120;mountKontext(THREE,{scene,cam,ctl,stage,hide:[ground],light:key,mode:'stand',key:'giesskanne',size:()=>{const b=window.__gkBox||{sx:240,sy:120,sz:180};return {w:b.sx,d:Math.max(b.sy,2*PL.R),h:b.sz}}});
+(function loop(){ctl.update();R3.render(scene,cam);requestAnimationFrame(loop)})();
+try{pofDruckKnopf('expStl',()=>({name:dname(),titel:'Gießkanne',modus:'normal',export:()=>$('expStl').click()}))}catch(e){}
+try{dockVersatz(stage,cam)}catch(e){}
+/* ?ueberrasch=1 aus dem Maker Space: gleich eine neue Kanne würfeln */
+if(new URLSearchParams(location.search).has('ueberrasch')){setTimeout(()=>ueberrasch(0),60);try{const u=new URL(location.href);u.searchParams.delete('ueberrasch');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}}
+</script>
+<script>
+(function(){if(!window.POF_VERS)return;document.querySelectorAll('[data-ver]').forEach(function(e){var v=POF_VERS[e.dataset.ver];if(v)e.textContent='v'+v.v})})();
+</script>
+<script src="druck.js"></script><script src="filament.js"></script>
+<script src="drucke.js"></script>
+<script src="../vollbild.js" data-stage="#stage" data-panel="#panel"></script>
+<script src="drucker.js"></script>
+</body>
+</html>

@@ -3819,7 +3819,7 @@ function leer(){try{const d=wf.contentDocument;if(!d||d.readyState!=='complete')
 function waechter(){if(wov.classList.contains('on')&&leer()&&wstack.length){loading(true);try{wf.contentWindow.location.replace(wstack[wstack.length-1].u)}catch(e){wf.src=wstack[wstack.length-1].u}}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(waechter,400)});
 function openWeb(path){webOpenedAt=Date.now();setTimeout(()=>placeBack(),30);const u=new URL(path,location.href);u.searchParams.set('v',Date.now());wstack=[];goingBack=false;
-  loading(true,u.href);setSrc(u.href);wov.classList.add('on');wov.setAttribute('aria-hidden','false');if(!(history.state&&history.state.wov))history.pushState({wov:1},'',location.href);label()}
+  wov.dataset.p=path;loading(true,u.href);setSrc(u.href);wov.classList.add('on');wov.setAttribute('aria-hidden','false');if(!(history.state&&history.state.wov))history.pushState({wov:1},'',location.href);label()}
 function closeWeb(fromPop){if(!wov.classList.contains('on'))return;wov.classList.remove('on');wov.setAttribute('aria-hidden','true');wstack=[];loading(false);wf.style.transform='';
   /* App darunter nie leer lassen: ohne sichtbaren Bereich zurück auf die Startseite */
   try{if(!document.body.classList.contains('is-home')&&!document.querySelector('.main:not([hidden])'))window.pofHome&&pofHome.go('home')}catch(e){}
@@ -3845,7 +3845,7 @@ wf.addEventListener('load',()=>{let h='';try{h=clean(wf.contentWindow.location.h
 const SNAPS={tl:[0,0],tc:[.5,0],tr:[1,0],ml:[0,.5],mr:[1,.5],bl:[0,1],bc:[.5,1],br:[1,1]};
 const bkKind=()=>{try{return /\/(web|store)\//.test(wf.contentWindow.location.pathname)?'web':'app'}catch(e){return 'app'}};
 function placeBack(pos){const b=$('wovBack');pos=pos||(()=>{try{return localStorage.getItem('pofBackPos_'+bkKind())}catch(e){return null}})()||'bl';
-  const [fx,fy]=SNAPS[pos]||SNAPS.tl;const m=12,W=innerWidth,H=innerHeight,bw=b.offsetWidth||90,bh=b.offsetHeight||36;
+  const [fx,fy]=SNAPS[pos]||SNAPS.tl;const m=12,W=wov.clientWidth||innerWidth,H=innerHeight,bw=b.offsetWidth||90,bh=b.offsetHeight||36;
   b.style.left=Math.round(m+(W-bw-2*m)*fx)+'px';b.style.top=Math.round(Math.max(m,(fy===0?m+((window.visualViewport&&0)||0):0)+(H-bh-2*m)*fy+(fy===0?0:m*0))+(fy===0?0:0))+'px';
   b.style.top=(fy===0?'calc(10px + var(--sat))':fy===1?'calc(100% - '+(bh+14)+'px - var(--sab))':'calc(50% - '+(bh/2)+'px)');b.dataset.pos=pos}
 {const b=$('wovBack');let st=null,moved=false;
@@ -4209,6 +4209,8 @@ html.offline .side::before{background:var(--red)}
 .wov iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
 .wov .back{position:absolute;z-index:2;left:calc(10px + env(safe-area-inset-left));top:calc(10px + var(--sat));transform:none;width:auto;height:36px;padding:0 14px 0 8px;gap:4px;font:500 14px -apple-system,system-ui,sans-serif;color:#fff;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(30,30,30,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:inline-flex;align-items:center;color:#fff;cursor:pointer}
 .wov .back{touch-action:none;transition:left .25s var(--ease),top .25s var(--ease),opacity .2s}.wov .back.drag{transition:none;opacity:.85;cursor:grabbing}
+/* Icon-Leiste bleibt auch neben Website/Shop/Maker Space & Co. sichtbar (Rechner/Tablet); im Vollbild der Unterseite verschwindet sie */
+@media(min-width:761px){.wov{left:var(--rail)}body.wov-vb .wov{left:0}body.wov-vb .rail{display:none}}
 .wov .back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
 /* ==========================================================================
@@ -4490,7 +4492,20 @@ const rail=$('rail');
 const RAIL=['auf','chat','todo','mail','frag','vor','fb','zeit','bib','stat','rh','ls','maker','drucker','uni','lern','news','karte','screen','modellbau','robot','|','web','shop','geld','insta','~','prof','people','out'];
 rail.innerHTML='<button class="rlogo pof-logo" data-k="home" title="Start">pof</button>'+RAIL.map(k=>k==='|'?'<span class="rsep"></span>':k==='~'?'<span class="rgrow"></span>':
   `<button class="ri" data-k="${k}" title="${AREAS[k][0]}" ${['auf','chat','rh','out'].includes(k)?'':'data-g="no"'}>${ico(AREAS[k][1])}<span>${AREAS[k][0]}</span>${k==='frag'?'<b class="bdg" hidden></b>':''}</button>`).join('');
-rail.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)go(b.dataset.k)});
+/* Bereich → Unterseite im Fenster (für Markierung in der Leiste) */
+const WEBK={web:'web',store:'shop',maker:'maker',uni:'uni',roboter:'robot',drucker:'drucker',karte:'karte',desktop:'screen',modellbau:'modellbau',news:'news',mail:'mail',finanzen:'geld',instagram:'insta',todo:'todo',vorschlaege:'vor',feedback:'fb',verlauf:'zeit',lernen:'lern',profil:'prof'};
+const wovOn=()=>{const w=$('wov');return !!(w&&w.classList.contains('on'))};
+function webKey(){if(!wovOn())return null;const w=$('wov');let p=w.dataset.p||'';
+  const base=new URL('.',location.href).pathname;if(p.startsWith(base))p=p.slice(base.length);
+  try{const cp=$('wovF').contentWindow.location.pathname;if(cp&&cp.startsWith(base)&&cp!==base)p=cp.slice(base.length)}catch(e){}
+  return WEBK[(p.replace(/^\.?\//,'').split(/[\/?#]/)[0])]||null}
+/* Leiste auch im Fenster: App-Bereich wählen schließt das Fenster, Unterseiten wechseln direkt */
+rail.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+  const intoWeb=k!=='home'&&!AREAS[k][2]&&!['people','out'].includes(k);
+  go(k);if(wovOn()&&!intoWeb)window.pofCloseWeb&&pofCloseWeb()});
+/* Vollbild in einer Unterseite (vollbild.js meldet pofVollbild): Leiste ausblenden, Fenster nimmt die ganze Breite */
+addEventListener('message',e=>{const d=e.data;if(!d||typeof d.pofVollbild!=='boolean'||e.origin!==location.origin)return;
+  let fromWov=false;try{fromWov=e.source===$('wovF').contentWindow}catch(x){}if(fromWov)B.classList.toggle('wov-vb',d.pofVollbild&&wovOn())});
 /* Freigegebene Bereiche für Gäste sichtbar machen; Vorschau „so sieht X die App“ für dich */
 window.pofGastBereiche=function(keys){document.querySelectorAll('[data-k][data-g]').forEach(b=>{if(keys.includes(b.dataset.k))b.setAttribute('data-g','frei');else if(b.getAttribute('data-g')==='frei')b.setAttribute('data-g','no')});
   /* leere Rubriken ausblenden, Willkommen für Gäste */
@@ -4624,8 +4639,8 @@ setInterval(renderHome,30e3);setInterval(()=>{try{renderPill()}catch(e){}},30e3)
 const sh=document.querySelector('.shead');let stt=null;if(sh&&!sh.querySelector('.stitle')){stt=document.createElement('span');stt.className='stitle';stt.textContent='Aufgaben';sh.prepend(stt)}
 /* ---- Zustand spiegeln: aktiver Bereich, Titel, Knöpfe ---- */
 function sync(){
-  const m=curMode();
-  rail.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-current',b.dataset.k===m));
+  const m=curMode(),wk=webKey();
+  rail.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-current',b.dataset.k===(wk||m)));
   const taskOpen=m==='auf'&&!B.classList.contains('listv')&&!$('thead').hidden;
   {const tt=m==='home'?'':m==='auf'?(taskOpen?'Aufgabe':'Aufgaben'):(AREAS[m]?AREAS[m][0]:'');const vv=(!taskOpen&&window.pofVer&&m!=='home')?pofVer(m):'';$('navT').innerHTML=esc(tt)+(vv?' <span data-ver="'+m+'"></span>':'');window.pofInfoScan&&pofInfoScan()}
   const r=$('navR');
@@ -4641,6 +4656,8 @@ new MutationObserver(later).observe($('thead'),{attributes:true,attributeFilter:
 ['dnav','vnav'].forEach(id=>{const n=$(id);n&&n.addEventListener('click',()=>{if(mob())setTimeout(()=>B.classList.remove('drawer'),50)})});
 /* Start: Übersicht zuerst (wie bei Super-Apps) */
 B.classList.add('is-home');renderHome();sync();
+/* Fenster auf/zu oder neue Unterseite: Markierung in der Leiste nachziehen; Vollbild endet mit dem Fenster */
+{const w=$('wov'),f=$('wovF');if(w){new MutationObserver(()=>{if(!w.classList.contains('on'))B.classList.remove('wov-vb');later()}).observe(w,{attributes:true,attributeFilter:['class']});f&&f.addEventListener('load',later)}}
 /* Was ist neu seit gestern: Claudes Log der letzten 24 Stunden, mit Sprung zum Board */
 window.pofNeu=function(woche){let S=$('neuS');if(!S){S=document.createElement('div');S.id='neuS';S.innerHTML='<div class="p" role="dialog" aria-label="Neu seit gestern"><button class="x">Schließen</button><h3></h3><div class="nseg"><button data-w="0">24 Stunden</button><button data-w="1">Diese Woche</button></div><p></p><div class="nwk"></div><ul></ul></div>';document.body.appendChild(S);
     S.querySelector('.nseg').onclick=e=>{const b=e.target.closest('[data-w]');if(b)window.pofNeu(b.dataset.w==='1')};

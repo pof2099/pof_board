@@ -24,14 +24,22 @@ small.m{color:var(--mute)}
 .pl{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.pl label{border:1px solid var(--line2);border-radius:99px;padding:5px 10px;font-size:13px;display:flex;gap:6px;align-items:center}
 .vers{border:1px solid var(--line2);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13px;white-space:pre-wrap}.vers b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:3px}
 .schritte{display:flex;gap:6px;margin:6px 0 14px;font-size:12.5px;color:var(--mute)}.schritte span{flex:1;border:1px solid var(--line2);border-radius:10px;padding:7px 9px}.schritte b{color:var(--ink);display:block;font-size:13px}
-.vor{border:1px solid var(--line2);border-radius:16px;padding:12px;margin:0 0 12px;background:var(--card)}.vor h3{margin:0 0 2px;font-size:15px}.vor .wann{font-size:12.5px;color:var(--mute)}
+.vor{border:1px solid var(--line2);border-radius:16px;padding:10px;margin:0 0 14px;background:var(--card)}.vor h3{margin:0 0 2px;font-size:15px}.vor .art{font-size:11px;border:1px solid var(--line2);border-radius:99px;padding:1px 7px;margin-left:6px;color:var(--mute);font-weight:400;vertical-align:2px}
+@media(max-width:520px){.w{padding-left:12px;padding-right:12px}.vor .mock.mock{border-radius:0;border-left:0;border-right:0;max-width:none}.vor{margin:0 -12px 16px;border-radius:0;border-left:0;border-right:0;padding:10px 0}.vor h3,.vor .wann,.vor .pt,.vor .akt,.vor details{margin-left:12px;margin-right:12px}.vor .mock{border-radius:0;border-left:0;border-right:0;max-width:none}}.vor .wann{font-size:12.5px;color:var(--mute)}
 .pt{display:flex;gap:4px;margin:10px 0 8px;flex-wrap:wrap}.pt button{border:1px solid var(--line2);background:none;color:var(--mute);border-radius:99px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer}.pt button.on{color:var(--ink);border-color:var(--ink)}
-.mock{margin:0 auto;max-width:330px;border-radius:22px;border:1px solid var(--line2);overflow:hidden;background:#fff;color:#111;font-size:12.5px}
+.mock{margin:0 auto;max-width:440px;border-radius:14px;border:1px solid var(--line2);overflow:hidden;background:#fff;color:#111;font-size:13.5px;position:relative}
 .mock .kopf{display:flex;align-items:center;gap:8px;padding:9px 11px}.mock .kopf i{width:26px;height:26px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-style:normal;font-size:10px}
-.mock img{width:100%;display:block;object-fit:cover}.mock .fuss{padding:8px 11px 12px;white-space:pre-wrap;line-height:1.4}.mock .ic{display:flex;gap:12px;padding:8px 11px 0;font-size:16px}
-.mock.tt{background:#000;color:#fff;position:relative}.mock.tt img{aspect-ratio:9/16}.mock.tt .ov{position:absolute;left:0;right:44px;bottom:0;padding:12px;background:linear-gradient(transparent,rgba(0,0,0,.7));white-space:pre-wrap}.mock.tt .rs{position:absolute;right:8px;bottom:60px;display:grid;gap:14px;font-size:20px;text-align:center}
-.mock.x{border-radius:16px}.mock.x img{border-radius:14px;margin:0 11px;width:calc(100% - 22px);aspect-ratio:16/10}
-.mock.pin img{aspect-ratio:2/3;border-radius:16px}
+.mock img{width:100%;display:block;object-fit:cover}.mock .fuss{padding:2px 10px 4px;white-space:pre-wrap;line-height:1.38}.mock .ic{display:flex;gap:14px;align-items:center;padding:9px 10px 4px;font-size:16px}.mock .ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.mock .lk{padding:2px 10px;font-weight:600}.mock .zt{padding:2px 10px 11px;color:#8e8e8e;font-size:11px}
+.mock .kopf b{font-size:13.5px}.mock .kopf small{display:block;font-size:11px;color:#555;font-weight:400}.mock .kopf .dd{margin-left:auto;letter-spacing:1px;color:#111}.mock .kopf i,.mock.rl .ab i{background:linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7);padding:2px}.mock .kopf i span,.mock.rl .ab i span{width:100%;height:100%;border-radius:50%;background:#111;border:2px solid #fff;display:grid;place-items:center}
+.kar{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}.kar::-webkit-scrollbar{display:none}.kar>*{flex:0 0 100%;scroll-snap-align:start;position:relative}.kar img{aspect-ratio:4/5}
+canvas.obj{display:block;width:100%;aspect-ratio:4/5;background:#ebe7e0}.mock .zahl{position:absolute;right:10px;top:10px;background:rgba(26,26,26,.72);color:#fff;border-radius:99px;padding:3px 8px;font-size:11.5px;z-index:2}.mock .pf{position:absolute;top:50%;transform:translateY(-50%);border:0;border-radius:50%;width:28px;height:28px;background:rgba(255,255,255,.85);cursor:pointer;z-index:2;font-size:15px;color:#333}.mock .snd{position:absolute;right:10px;bottom:10px;width:26px;height:26px;border-radius:50%;background:rgba(26,26,26,.72);display:grid;place-items:center;z-index:2}.mock .snd svg{width:13px;height:13px;fill:#fff}
+.mock .pk{display:flex;justify-content:center;gap:4px;flex:1;margin-right:62px}.mock .pk i{width:6px;height:6px;border-radius:50%;background:#c7c7c7}.mock .pk i.on{background:#0095f6}
+.mock.rl{background:#000;color:#fff;max-width:360px;border-radius:14px}.mock.rl canvas.obj{aspect-ratio:9/16}.mock.rl .ob{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:12px 14px;font-weight:700;font-size:20px;text-shadow:0 1px 4px rgba(0,0,0,.25)}.mock.rl svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 3px rgba(0,0,0,.45))}
+.mock.rl .rs{position:absolute;right:8px;bottom:70px;display:grid;gap:16px;text-align:center;font-size:11.5px;font-weight:600;text-shadow:0 0 4px rgba(0,0,0,.6)}.mock.rl .ob span{text-shadow:0 0 6px rgba(0,0,0,.35)}.mock.rl .ab{position:absolute;left:0;right:52px;bottom:0;padding:44px 12px 16px;background:linear-gradient(transparent,rgba(0,0,0,.55))}.mock.rl .ab .wer{display:flex;align-items:center;gap:8px;font-weight:600}.mock.rl .ab i{width:30px;height:30px;border-radius:50%;font-style:normal;font-size:10px}.mock.rl .ab .fo{border:1px solid rgba(255,255,255,.8);border-radius:8px;padding:2px 9px;font-size:12px}.mock.rl .ab p{margin:7px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mock.rl .ab small{font-size:12px;opacity:.9}.mock.rl .bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.3)}.mock.rl .bar b{display:block;height:100%;background:#fff;animation:rlb 6.5s linear infinite}@keyframes rlb{from{width:0}to{width:100%}}
+.mock.tt{background:#000;color:#fff;position:relative;max-width:360px}.mock.tt img,.mock.tt canvas.obj{aspect-ratio:9/16}.mock.tt .ov{position:absolute;left:0;right:44px;bottom:0;padding:12px;background:linear-gradient(transparent,rgba(0,0,0,.7));white-space:pre-wrap}.mock.tt .rs{position:absolute;right:8px;bottom:60px;display:grid;gap:14px;font-size:20px;text-align:center}
+.mock.x{border-radius:16px}.mock.x img,.mock.x canvas.obj{border-radius:14px;margin:0 11px;width:calc(100% - 22px);aspect-ratio:1}
+.mock.pin img,.mock.pin canvas.obj{aspect-ratio:2/3;border-radius:16px}
+.sl canvas.obj{width:100%;height:100%;aspect-ratio:auto;pointer-events:none}.prev.obj{aspect-ratio:4/5}
 .vor .akt{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.vor .akt button{flex:1;border:1px solid var(--line2);background:none;color:var(--ink);border-radius:99px;padding:9px;font:inherit;cursor:pointer}.vor .akt .go{background:#c5452b;border-color:#c5452b;color:#fff;font-weight:600}
 </style><script src="../theme.js"></script></head><body><div class="w">
 <h1>Post-Planer <small class="ver" data-ver="insta" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
@@ -46,6 +54,7 @@ small.m{color:var(--mute)}
 </div>
 <div class="sheet" id="sh"><div class="sp" id="sp"></div></div>
 <script src="../versions.js"></script>
+<script type="module" src="objekte.js"></script>
 <script>
 (function(){
 document.querySelectorAll('[data-ver]').forEach(function(e){var t=window.pofVer&&pofVer(e.dataset.ver);if(t)e.textContent=t});
@@ -55,7 +64,9 @@ while(D.slots.length<9)D.slots.push(null);
 function save(){D.ts=Date.now();try{localStorage.setItem('pofInsta',JSON.stringify(D))}catch(e){}if(db)db.doc('insta/plan').set(D).catch(function(){})}
 fetch('../web/projects.json').then(function(r){return r.json()}).then(function(P){P.forEach(function(p){(p.i||[]).slice(0,4).forEach(function(x){BILD.push({u:'../web/t/'+x[0]+'.jpg',hi:'../web/img/'+x[0]+'.jpg',t:p.t,k:p.k})})})});
 function draw(){try{vorMal()}catch(e){}var n=D.slots.filter(Boolean).length;$('cnt').textContent=n+' geplant';
-  $('grid').innerHTML=D.slots.map(function(s,i){return s?'<div class="sl" data-i="'+i+'"><img src="'+esc(s.u)+'" alt=""><span class="n">'+(i+1)+'</span>'+(s.d?'<span class="t">'+new Date(s.d).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+'</span>':'')+'</div>':'<div class="sl leer" data-i="'+i+'">+</div>'}).join('')}
+  $('grid').innerHTML=D.slots.map(function(s,i){return s?'<div class="sl" data-i="'+i+'">'+(s.obj?OC(s.obj,'still'):'<img src="'+esc(s.u)+'" alt="">')+'<span class="n">'+(i+1)+'</span>'+(s.d?'<span class="t">'+new Date(s.d).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+'</span>':'')+'</div>':'<div class="sl leer" data-i="'+i+'">+</div>'}).join('');scan()}
+function OC(o,m,cl){return '<canvas class="obj'+(cl?' '+cl:'')+'" data-m="'+m+'" data-o="'+esc(JSON.stringify(o))+'"></canvas>'}
+function scan(){if(window.pofObj)pofObj.scan()}
 // Ziehen zum Tauschen
 var dr=null;
 $('grid').addEventListener('pointerdown',function(e){var el=e.target.closest('.sl');if(!el)return;dr={i:+el.dataset.i,x:e.clientX,y:e.clientY,el:el,mv:false};el.setPointerCapture(e.pointerId)});
@@ -64,10 +75,10 @@ $('grid').addEventListener('pointermove',function(e){if(!dr)return;if(!dr.mv&&Ma
 $('grid').addEventListener('pointerup',function(e){if(!dr)return;var d=dr;dr=null;d.el.classList.remove('drag');var z=document.querySelector('.sl.ziel');document.querySelectorAll('.sl.ziel').forEach(function(x){x.classList.remove('ziel')});
   if(d.mv&&z){var j=+z.dataset.i,a=D.slots[d.i];D.slots[d.i]=D.slots[j];D.slots[j]=a;save();draw();return}if(!d.mv)oeffne(d.i)});
 function oeffne(i){var s=D.slots[i];var h='<b>Post '+(i+1)+'</b>';
-  if(s)h+='<img class="prev" src="'+esc(s.hi||s.u)+'" alt=""><p style="margin:10px 0 4px"><small class="m">'+esc(s.t||'')+'</small></p><label><small class="m">Text</small></label><textarea id="tx">'+esc(s.text||'')+'</textarea><label><small class="m">Etsy-Link (dann „Link in Bio“ in den Text)</small></label><input id="el" style="width:100%;background:transparent;color:inherit;border:1px solid var(--line2);border-radius:10px;padding:8px;font:inherit" placeholder="https://www.etsy.com/listing/…" value="'+esc(s.etsy||'')+'"><div class="row"><input type="date" id="dt" value="'+(s.d||'')+'"><button id="ok">Fertig</button><button id="gepostet">Gepostet ✓</button><button id="weg">Entfernen</button></div><small class="m">Anderes Bild:</small>';
+  if(s)h+=(s.obj?OC(s.obj,'titel','prev'):'<img class="prev" src="'+esc(s.hi||s.u)+'" alt="">')+'<p style="margin:10px 0 4px"><small class="m">'+esc(s.t||'')+'</small></p><label><small class="m">Text</small></label><textarea id="tx">'+esc(s.text||'')+'</textarea><label><small class="m">Etsy-Link (dann „Link in Bio“ in den Text)</small></label><input id="el" style="width:100%;background:transparent;color:inherit;border:1px solid var(--line2);border-radius:10px;padding:8px;font:inherit" placeholder="https://www.etsy.com/listing/…" value="'+esc(s.etsy||'')+'"><div class="row"><input type="date" id="dt" value="'+(s.d||'')+'"><button id="ok">Fertig</button><button id="gepostet">Gepostet ✓</button><button id="weg">Entfernen</button></div><small class="m">Anderes Bild:</small>';
   h+='<div class="pick" id="pick">'+BILD.map(function(b,k){return '<img loading="lazy" data-k="'+k+'" src="'+esc(b.u)+'" alt="">'}).join('')+'</div>';
-  $('sp').innerHTML=h;$('sh').classList.add('on');
-  $('pick').onclick=function(e){var im=e.target.closest('[data-k]');if(!im)return;var b=BILD[+im.dataset.k];D.slots[i]=Object.assign({},D.slots[i]||{},{u:b.u,hi:b.hi,t:b.t});save();draw();oeffne(i)};
+  $('sp').innerHTML=h;$('sh').classList.add('on');scan();
+  $('pick').onclick=function(e){var im=e.target.closest('[data-k]');if(!im)return;var b=BILD[+im.dataset.k];D.slots[i]=Object.assign({},D.slots[i]||{},{u:b.u,hi:b.hi,t:b.t,obj:null});save();draw();oeffne(i)};
   if(s){$('ok').onclick=function(){s.text=$('tx').value;s.etsy=$('el').value.trim();if(s.etsy&&!/link in bio/i.test(s.text))s.text=(s.text?s.text+'\n\n':'')+'→ Link in Bio';s.d=$('dt').value;save();draw();zu()};$('weg').onclick=function(){D.slots[i]=null;save();draw();zu()};
     $('gepostet').onclick=function(){D.slots.splice(i,1);D.slots.push(null);D.gepostet=(D.gepostet||0)+1;save();draw();zu()}}}
 /* Überall posten: ein Text, angepasst je Plattform. Konten verbindet pof selbst; bis dahin macht „Alles fertig“ Text + Bild bereit */
@@ -81,14 +92,20 @@ function kan(){$('kan').innerHTML='<span style="border:0;padding-left:0">Konten:
   $('kan').querySelectorAll('[data-kh]').forEach(function(b){b.onclick=function(){var k=b.dataset.kh,v=prompt('Dein Name bei '+PL.find(function(p){return p[0]===k})[1]+' (ohne @, leer = kein Konto):',typeof D.konten[k]==='string'?D.konten[k]:'');if(v==null)return;v=v.replace(/^@/,'').trim();D.konten[k]=v||false;save();kan()}})}
 /* Jetzt posten: Handy → Teilen-Menü mit Bild + Text (Instagram, TikTok … auswählen); Rechner → Text kopiert, Bild geladen, Seite der Plattform öffnet */
 var NEU={ig:'https://www.instagram.com/',tt:'https://www.tiktok.com/upload',x:'https://x.com/intent/post?text=',th:'https://www.threads.net/intent/post?text=',pin:'https://www.pinterest.com/pin-builder/?media='};
+function laden(f){var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()}
+async function medien(v,k){var fs=[],o=objVon(v);if(o&&window.pofObj){var n='studio_pof_'+(v.titel||'post').replace(/[^\wäöü]+/gi,'_').toLowerCase();
+    var vid=function(w,h){return pofObj.video(o,w,h).then(function(b){return new File([b],n+(b.type.indexOf('mp4')>0?'.mp4':'.webm'),{type:b.type})})};
+    if(k==='rl'||k==='tt')fs.push(await vid(1080,1920));else{fs.push(new File([await pofObj.still(o,1080,1350,true)],n+'_1.jpg',{type:'image/jpeg'}));if(k==='ig')fs.push(await vid(1080,1350))}
+    if(v.obj)return fs}
+  var urls=[v.bild||v.hi||v.u].concat(k==='ig'||k==='tt'?(v.bilder||[]):[]);for(var q=0;q<urls.length;q++){if(!urls[q])continue;var b0=await (await fetch(urls[q])).blob();fs.push(new File([b0],'pof_post_'+(q+1)+'.jpg',{type:b0.type||'image/jpeg'}))}return fs}
 async function jetztPosten(v,k){var text=typeof fassung==='function'?fassung(v.text||'',k):(v.text||'');
-  try{var urls=[v.bild].concat(k==='ig'||k==='tt'?(v.bilder||[]):[]),fs=[];for(var q=0;q<urls.length;q++){var b0=await (await fetch(urls[q])).blob();fs.push(new File([b0],'pof_post_'+(q+1)+'.jpg',{type:b0.type||'image/jpeg'}))}var bl=await (await fetch(v.bild)).blob();var f=fs[0];
-    if(navigator.canShare&&navigator.canShare({files:fs})){try{await navigator.clipboard.writeText(text)}catch(e){}await navigator.share({files:fs,text:text});return 'geteilt'}
-    var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='pof_post.jpg';document.body.appendChild(a);a.click();a.remove()}catch(e){}
+  try{var fs=await medien(v,k);
+    if(navigator.canShare&&navigator.canShare({files:fs})){try{await navigator.clipboard.writeText(text)}catch(e){}try{await navigator.share({files:fs,text:text});return 'geteilt'}catch(e){}}
+    fs.forEach(laden)}catch(e){}
   try{await navigator.clipboard.writeText(text)}catch(e){}
-  var u=NEU[k]||NEU.ig;if(k==='x'||k==='th')u+=encodeURIComponent(text);if(k==='pin')u+=encodeURIComponent(v.bild)+'&description='+encodeURIComponent(text)+'&url='+encodeURIComponent('https://pof2099.github.io/pof_board/store/');
+  var u=NEU[k==='rl'?'ig':k]||NEU.ig;if(k==='x'||k==='th')u+=encodeURIComponent(text);if(k==='pin')u+=encodeURIComponent(v.bild||'')+'&description='+encodeURIComponent(text)+'&url='+encodeURIComponent('https://pof2099.github.io/pof_board/store/');
   window.open(u,'_blank','noopener');return 'geoeffnet'}
-function fassung(text,p){var t=String(text||''),tags=(t.match(/#[\wäöüß]+/gi)||[]);var ohne=t.replace(/#[\wäöüß]+/gi,'').replace(/\n{3,}/g,'\n\n').trim();
+function fassung(text,p){if(typeof p==='string')p=[p==='rl'?'ig':p];var t=String(text||''),tags=(t.match(/#[\wäöüß]+/gi)||[]);var ohne=t.replace(/#[\wäöüß]+/gi,'').replace(/\n{3,}/g,'\n\n').trim();
   if(p[0]==='x'){var k=tags.slice(0,2).join(' ');var max=280-(k?k.length+1:0);return(ohne.length>max?ohne.slice(0,max-1)+'…':ohne)+(k?' '+k:'')}
   if(p[0]==='th')return(ohne.length>480?ohne.slice(0,479)+'…':ohne)+(tags.length?' '+tags.slice(0,3).join(' '):'');
   if(p[0]==='pin')return ohne.split('\n')[0].slice(0,100)+'\n'+ohne.slice(0,400);
@@ -100,42 +117,65 @@ function ueberall(i){var s=D.slots[i];if(!s)return;var box=document.createElemen
   vs();if($('tx'))$('tx').addEventListener('input',vs);
   box.querySelector('.pl').onchange=function(e){var c=e.target.closest('[data-pl]');if(!c)return;var k=c.dataset.pl;s.pl=s.pl.filter(function(x){return x!==k});if(c.checked)s.pl.push(k);save();vs()};
   $('alle').onclick=async function(){var t=$('tx')?$('tx').value:s.text;s.text=t;save();var verb=PL.filter(function(p){return s.pl.indexOf(p[0])>=0&&D.konten[p[0]]});
-    try{await navigator.clipboard.writeText(t)}catch(e){}var a=document.createElement('a');a.href=s.hi||s.u;a.download='studio_pof_post_'+(i+1)+'.jpg';document.body.appendChild(a);a.click();a.remove();
+    try{await navigator.clipboard.writeText(t)}catch(e){}if(s.obj){$('am').textContent='Video wird gedreht …';(await medien(s,s.art==='reel'?'rl':'ig')).forEach(laden)}else{var a=document.createElement('a');a.href=s.hi||s.u;a.download='studio_pof_post_'+(i+1)+'.jpg';document.body.appendChild(a);a.click();a.remove()}
     $('am').textContent=verb.length?'Wird an '+verb.length+' verbundene Kanäle geschickt.':'Bild geladen, Text kopiert. Automatisch posten geht, sobald die Konten verbunden sind.'}}
 var _oeffne=oeffne;oeffne=function(i){_oeffne(i);ueberall(i)};
 kan();
 function zu(){$('sh').classList.remove('on')}
 $('sh').onclick=function(e){if(e.target===$('sh'))zu()};
 
-/* Claudes geplante Posts: D.vor = [{id,bild,titel,text,d,pl}] – du prüfst, „Posten" übernimmt ihn in den Plan und macht alles fertig */
-var PT={ig:'Instagram',tt:'TikTok',x:'X',th:'Threads',pin:'Pinterest'},PTK={};
+/* Claudes geplante Posts: D.vor = [{id,titel,text,d,zeit,warum,pl, obj:{typ,seed}, art:'karussell'|'reel'}] (alt: bild/bilder statt obj).
+   obj = Objekt aus dem Maker Space (vase|lampe|stapel|feuerzeug|pinnwand|desk|klemme), objekte.js zeichnet es als 3D-Drehteller.
+   Dazu würfelt die Seite selbst Vorschläge (GEN, jedes Mal ein anderes Objekt); erst wenn du etwas damit machst, landen sie in D.vor. */
+var PT={ig:'Instagram',rl:'Reel',tt:'TikTok',x:'X',th:'Threads',pin:'Pinterest'},PTK={},KAR={},GEN=[];
+var IC={h:'<svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.6 8 3.6 4.5 7 4.5c2.1 0 3.4 1.2 5 3 1.6-1.8 2.9-3 5-3 3.4 0 5.4 3.5 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg>',
+  c:'<svg viewBox="0 0 24 24"><path d="M20.7 16.5A9.5 9.5 0 1 0 17 20.3l4.2 1.1z"/></svg>',s:'<svg viewBox="0 0 24 24"><path d="M22 3 9.2 10.1M22 3l-7 18-4.8-10.9L2 6.6z"/></svg>',
+  b:'<svg viewBox="0 0 24 24"><path d="M19 21l-7-6-7 6V3h14z"/></svg>',m:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zM16 9l5 6m0-6-5 6" stroke="#fff" stroke-width="2"/></svg>',cam:'<svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.8"/></svg>',d:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1" fill="#fff"/><circle cx="12" cy="12" r="1" fill="#fff"/><circle cx="19" cy="12" r="1" fill="#fff"/></svg>'};
+function objVon(v){if(v.obj)return v.obj;var m=/vor\/(stachel|rippe|kapsel|schuppe)/.exec(v.bild||v.u||'');return m?{typ:'vase',seed:m[1].length*13+7,muster:m[1]}:null}
+function zahl(n){return n>999?(n/1000).toFixed(1).replace('.',',')+' Tsd.':n}
+function kopf(sub){return '<div class="kopf"><i><span>pof</span></i><div><b>studio_pof</b>'+(sub?'<small>'+sub+'</small>':'')+'</div><span class="dd">•••</span></div>'}
 function mock(v,k){var t=esc(v.text||'');if(typeof fassung==='function'){try{t=esc(fassung(v.text||'',k))}catch(e){}}
-  if(k==='tt')return '<div class="mock tt"><img src="'+esc(v.bild)+'" alt=""><div class="rs">♡<br>💬<br>↗</div><div class="ov"><b>@studio_pof</b>\n'+t+'</div></div>';
-  if(k==='x'||k==='th')return '<div class="mock x"><div class="kopf"><i>pof</i><b>pof studio</b> <span style="color:#777">@studio_pof · jetzt</span></div><div class="fuss" style="padding-top:0">'+t+'</div><img src="'+esc(v.bild)+'" alt=""><div class="ic" style="padding-bottom:10px;color:#777">💬 ⟲ ♡ ↗</div></div>';
-  if(k==='pin')return '<div class="mock pin" style="padding:10px"><img src="'+esc(v.bild)+'" alt=""><div class="fuss"><b>'+esc(v.titel||'')+'</b>\n'+t.slice(0,140)+'</div></div>';
-  var B=[v.bild].concat(v.bilder||[]),k0=(KAR[v.id]||0)%B.length;
-  return '<div class="mock"><div class="kopf"><i>pof</i><b>studio_pof</b>'+(B.length>1?'<span style="margin-left:auto;color:#777">'+(k0+1)+'/'+B.length+'</span>':'')+'</div><div style="position:relative"><img src="'+esc(B[k0])+'" alt="" style="aspect-ratio:4/5">'+(B.length>1?'<button data-kar="'+esc(v.id)+'" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;border-radius:50%;width:30px;height:30px;background:rgba(255,255,255,.85);cursor:pointer">›</button>':'')+'</div>'+(B.length>1?'<div style="text-align:center;padding-top:6px">'+B.map(function(_,i){return '<i style="display:inline-block;width:6px;height:6px;border-radius:50%;margin:0 2px;background:'+(i===k0?'#0095f6':'#ccc')+'"></i>'}).join('')+'</div>':'')+'<div class="ic">♡ 💬 ↗</div><div class="fuss"><b>studio_pof</b> '+t+'</div></div>'}
-var KAR={};
-function vorMal(){var L=(D.vor||[]).filter(function(v){return !v.weg&&!v.drin});var box=$('vorL');if(!box)return;
+  var o=objVon(v),still=function(){return o?OC(o,'still'):'<img src="'+esc(v.bild)+'" alt="">'},lk=60+((o&&o.seed)||7)%240;
+  if(k==='rl'||k==='tt'){var med=o?OC(o,'turn'):'<img src="'+esc(v.bild)+'" alt="">';
+    if(k==='tt')return '<div class="mock tt">'+med+'<div class="rs">♡<br>💬<br>↗</div><div class="ov"><b>@studio_pof</b>\n'+t+'</div></div>';
+    return '<div class="mock rl">'+med+'<div class="ob"><span>Reels</span>'+IC.cam+'</div><div class="rs"><div>'+IC.h+'<br>'+zahl(lk*9)+'</div><div>'+IC.c+'<br>'+Math.round(lk/6)+'</div><div>'+IC.s+'<br>'+Math.round(lk/3)+'</div><div>'+IC.d+'</div></div>'+
+      '<div class="ab"><div class="wer"><i><span>pof</span></i>studio_pof <span class="fo">Folgen</span></div><p>'+t.split('\n')[0]+'</p><small>♫ studio_pof · Originalton</small></div><div class="bar"><b></b></div></div>'}
+  if(k==='x'||k==='th')return '<div class="mock x"><div class="kopf"><i><span>pof</span></i><b>pof studio</b> <span style="color:#777">@studio_pof · jetzt</span></div><div class="fuss" style="padding-top:0">'+t+'</div>'+still()+'<div class="ic" style="padding-bottom:10px;color:#777">💬 ⟲ ♡ ↗</div></div>';
+  if(k==='pin')return '<div class="mock pin" style="padding:10px">'+still()+'<div class="fuss"><b>'+esc(v.titel||'')+'</b>\n'+t.slice(0,140)+'</div></div>';
+  /* Instagram-Feed: Folie 1 Titelbild, Folie 2 das Objekt dreht sich (Video im Post), alte Posts: ihre Bilder + Drehung */
+  var S=o&&v.obj?[OC(o,'titel'),OC(o,'turn')+'<span class="snd">'+IC.m+'</span>']:[v.bild].concat(v.bilder||[]).filter(Boolean).map(function(u){return '<img src="'+esc(u)+'" alt="">'});
+  if(o&&!v.obj)S.splice(1,0,OC(o,'turn')+'<span class="snd">'+IC.m+'</span>');var n=S.length,k0=Math.min(KAR[v.id]||0,n-1);
+  return '<div class="mock ig">'+kopf(o&&v.obj?'Originalton · studio_pof':'')+'<div style="position:relative">'+(n>1?'<span class="zahl">'+(k0+1)+'/'+n+'</span><button class="pf" data-kar="-1" style="left:8px">‹</button><button class="pf" data-kar="1" style="right:8px">›</button>':'')+'<div class="kar" data-k0="'+k0+'">'+S.map(function(x){return '<div>'+x+'</div>'}).join('')+'</div></div>'+
+    '<div class="ic">'+IC.h+IC.c+IC.s+(n>1?'<span class="pk">'+S.map(function(_,i){return '<i class="'+(i===k0?'on':'')+'"></i>'}).join('')+'</span>':'<span style="flex:1"></span>')+IC.b+'</div><div class="lk">Gefällt '+zahl(lk*3)+' Mal</div><div class="fuss"><b>studio_pof</b> '+t+'</div><div class="zt">'+(v.d?new Date(v.d).toLocaleDateString('de-DE',{day:'numeric',month:'long'}).toUpperCase():'GERADE EBEN')+'</div></div>'}
+function liste(){var L=(D.vor||[]).filter(function(v){return !v.weg&&!v.drin}),ids={};(D.vor||[]).forEach(function(v){ids[v.id]=1});return GEN.filter(function(v){return !ids[v.id]}).concat(L)}
+function wuerfel(neu){if(!window.pofObj)return;var s0=+(localStorage.getItem('pofInstaGen')||0);if(neu||!s0){s0=1+Math.floor(Math.random()*1e6);try{localStorage.setItem('pofInstaGen',s0)}catch(e){}}
+  GEN=[];for(var k=0;k<6;k++)GEN.push(pofObj.gen(s0+k*101,k,s0%7))}
+function vorMal(){var L=liste();var box=$('vorL');if(!box)return;
   if(!L.length){box.innerHTML='<p style="color:var(--mute);font-size:13.5px;margin:0 0 12px">Claude plant gerade neue Posts – sie erscheinen hier zum Prüfen.</p>';return}
-  box.innerHTML='<p style="margin:0 0 8px"><b>Von Claude geplant</b> <small class="m">'+L.length+' zum Prüfen</small></p>'+L.map(function(v){var k=PTK[v.id]||'ig';
-   return '<div class="vor" data-v="'+esc(v.id)+'"><h3>'+esc(v.titel)+'</h3><div class="wann">'+(v.d?new Date(v.d).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}):'')+(v.zeit?' · '+esc(v.zeit):'')+(v.warum?' · '+esc(v.warum):'')+'</div>'+
-   '<div class="pt">'+(v.pl||['ig','tt','x','th','pin']).map(function(p){return '<button data-p="'+p+'" class="'+(p===k?'on':'')+'">'+PT[p]+'</button>'}).join('')+'</div>'+mock(v,k)+
-   (v.reel?'<details style="margin-top:8px;font-size:13.5px"><summary style="cursor:pointer">🎬 Reel-Skript (15 s)</summary><pre style="white-space:pre-wrap;font:inherit;color:var(--mute);margin:6px 0 0">'+esc(v.reel)+'</pre></details>':'')+'<div class="akt"><button data-a="weg">Nicht so</button><button data-a="text">Text ändern</button><button data-a="reel">🎬 Skript</button><button data-a="post">Einplanen</button><button class="go" data-a="jetzt">Jetzt posten</button></div></div>'}).join('')}
-document.addEventListener('click',function(e){var c=e.target.closest('.vor');if(!c)return;var v=(D.vor||[]).find(function(x){return x.id===c.dataset.v});if(!v)return;
-  var kb=e.target.closest('[data-kar]');if(kb){KAR[v.id]=(KAR[v.id]||0)+1;vorMal();return}
+  box.innerHTML='<p style="margin:0 0 8px;display:flex;align-items:baseline;gap:8px"><b>Von Claude geplant</b> <small class="m">'+L.length+' zum Prüfen</small><button id="neuW" style="margin-left:auto;border:1px solid var(--line2);background:none;color:var(--ink);border-radius:99px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer">🎲 Neue Ideen</button></p>'+L.map(function(v){var k=PTK[v.id]||(v.art==='reel'?'rl':'ig'),pl=v.pl||['ig','tt','x','th','pin'];if(objVon(v)&&pl.indexOf('rl')<0)pl=['ig','rl'].concat(pl.slice(1));
+   return '<div class="vor" data-v="'+esc(v.id)+'"><h3>'+esc(v.titel)+(v.obj?'<span class="art">'+(v.art==='reel'?'Reel':'Karussell')+'</span>':'')+'</h3><div class="wann">'+(v.d?new Date(v.d).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}):'')+(v.zeit?' · '+esc(v.zeit):'')+(v.warum?' · '+esc(v.warum):'')+'</div>'+
+   '<div class="pt">'+pl.map(function(p){return '<button data-p="'+p+'" class="'+(p===k?'on':'')+'">'+PT[p]+'</button>'}).join('')+'</div>'+mock(v,k)+
+   (v.reel?'<details style="margin-top:8px;font-size:13.5px"><summary style="cursor:pointer">🎬 Reel-Skript</summary><pre style="white-space:pre-wrap;font:inherit;color:var(--mute);margin:6px 0 0">'+esc(v.reel)+'</pre></details>':'')+'<div class="akt"><button data-a="weg">Nicht so</button><button data-a="text">Text ändern</button><button data-a="reel">🎬 Skript</button><button data-a="post">Einplanen</button><button class="go" data-a="jetzt">Jetzt posten</button></div></div>'}).join('');
+  box.querySelectorAll('.kar').forEach(function(c){var k0=+c.dataset.k0;if(k0)c.scrollLeft=k0*c.clientWidth;c.addEventListener('scroll',function(){var i=Math.round(c.scrollLeft/Math.max(1,c.clientWidth)),m=c.closest('.mock'),id=c.closest('.vor').dataset.v;if(KAR[id]===i)return;KAR[id]=i;
+    var z=m.querySelector('.zahl');if(z)z.textContent=(i+1)+'/'+c.children.length;m.querySelectorAll('.pk i').forEach(function(d,j){d.classList.toggle('on',j===i)})},{passive:true})});
+  var nw=$('neuW');if(nw)nw.onclick=function(){wuerfel(true);vorMal()};scan()}
+function toast(x){var t=document.createElement('div');t.textContent=x;t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:99px;z-index:99;font-size:14px;max-width:90vw;text-align:center';document.body.appendChild(t);setTimeout(function(){t.remove()},3500);return t}
+document.addEventListener('click',function(e){var c=e.target.closest('.vor');if(!c)return;var v=(D.vor||[]).find(function(x){return x.id===c.dataset.v})||GEN.find(function(x){return x.id===c.dataset.v});if(!v)return;
+  var kb=e.target.closest('[data-kar]');if(kb){var kr=c.querySelector('.kar');kr.scrollBy({left:+kb.dataset.kar*kr.clientWidth,behavior:'smooth'});return}
   var p=e.target.closest('[data-p]');if(p){PTK[v.id]=p.dataset.p;vorMal();return}
-  if(e.target.closest('[data-a="reel"]')){var r=prompt('Reel-Skript (Szenen mit Sekunden):',v.reel||'');if(r!=null){v.reel=r;save();vorMal()}return}
   var a=e.target.closest('[data-a]');if(!a)return;a=a.dataset.a;
+  if(v.gen&&!(D.vor||[]).some(function(x){return x.id===v.id})){D.vor=D.vor||[];D.vor.push(v)}
+  if(a==='reel'){var r=prompt('Reel-Skript (Szenen mit Sekunden):',v.reel||'');if(r!=null){v.reel=r;save();vorMal()}return}
   if(a==='weg'){v.weg=1;save();vorMal();return}
   if(a==='text'){var t=prompt('Text für diesen Post:',v.text||'');if(t!=null){v.text=t;save();vorMal()}return}
-  if(a==='jetzt'){var k=PTK[v.id]||'ig';jetztPosten(v,k).then(function(r){v.gepostet=(v.gepostet||{});v.gepostet[k]=Date.now();save();var t=document.createElement('div');t.textContent=r==='geteilt'?'Teilen-Menü offen – '+PT[k]+' wählen, Text ist kopiert':'Text kopiert, Bild geladen – bei '+PT[k]+' einfügen';t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:99px;z-index:99;font-size:14px';document.body.appendChild(t);setTimeout(function(){t.remove()},3500)});return}
-  if(a==='post'){var i=D.slots.indexOf(null);if(i<0){D.slots.push(null);i=D.slots.length-1}D.slots[i]={u:v.bild,hi:v.bild,t:v.titel,text:v.text,d:v.d,pl:v.pl||['ig','tt','x','th','pin']};v.drin=1;save();draw();vorMal();
-    try{if(typeof ueberall==='function'){oeffne(i);ueberall(i)}}catch(_){}}});
+  if(a==='jetzt'){var k=PTK[v.id]||(v.art==='reel'?'rl':'ig'),tw=objVon(v)?toast(k==='rl'||k==='tt'||k==='ig'?'Video wird gedreht …':'Bild wird gerendert …'):null;jetztPosten(v,k).then(function(r){if(tw)tw.remove();v.gepostet=(v.gepostet||{});v.gepostet[k]=Date.now();save();toast(r==='geteilt'?'Teilen-Menü offen – '+PT[k]+' wählen, Text ist kopiert':'Text kopiert, '+(objVon(v)?'Bild/Video':'Bild')+' geladen – bei '+PT[k]+' einfügen')});return}
+  if(a==='post'){var i=D.slots.indexOf(null);if(i<0){D.slots.push(null);i=D.slots.length-1}D.slots[i]={u:v.bild||'',hi:v.bild||'',obj:v.obj||null,art:v.art||null,t:v.titel,text:v.text,d:v.d,pl:v.pl||['ig','tt','x','th','pin']};v.drin=1;save();draw();vorMal();
+    try{if(typeof ueberall==='function'){oeffne(i)}}catch(_){}}});
 $('mehr').onclick=function(){D.slots.push(null,null,null);save();draw()};
 $('texte').onclick=async function(){if(!db){this.textContent='Nur in der App';return}var b=this;b.disabled=true;try{var d=await db.doc('tasks/allgemein').get(),nd=d.data(),it=(nd.items||[]).slice();
   it.push({id:'ig'+Date.now().toString(36),type:'note',by:'pof',text:'[Post-Planer] Bitte für die geplanten Posts (insta/plan) kurze Texte im Stil von @studio_pof schreiben (Deutsch/Englisch, wenige Hashtags) und in slots[].text eintragen.',x:2400,y:640,w:280,h:150,ts:Date.now(),via:'insta'});
   await db.doc('tasks/allgemein').set(Object.assign({},nd,{items:it}));b.textContent='Bei Claude angefragt'}catch(e){b.textContent='Ging nicht'}b.disabled=false};
+function los(){wuerfel();draw()}if(window.pofObj)los();else addEventListener('pofobj',los);
 draw();
 (async function(){try{var P=window.parent;if(!P||P===window||!P.claude)throw 0;db=await P.claude.use('db');db.doc('insta/plan').onSnapshot(function(d){if(d.exists&&(d.data().ts||0)>=(D.ts||0)){D=d.data();while(D.slots.length<9)D.slots.push(null);draw()}})}catch(e){}})();
 })();

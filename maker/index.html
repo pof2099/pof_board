@@ -79,6 +79,9 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
 .rsheet{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}.rsheet[hidden]{display:none}
 .rsp{background:#111;border:1px solid var(--line);border-radius:18px;overflow:hidden;width:min(560px,100%)}.rsp img{display:block;width:100%;max-height:60vh;object-fit:contain;background:#eceae6}
 [hidden]{display:none!important}
+.wuerfel{display:flex;align-items:center;gap:14px;width:100%;margin-top:var(--s3);border:1px solid var(--red);background:linear-gradient(135deg,rgba(210,70,47,.16),rgba(210,70,47,.04));color:var(--ink);border-radius:18px;padding:14px 16px;font:inherit;text-align:left;cursor:pointer;transition:transform .12s,border-color .15s}
+.wuerfel:hover{border-color:#ff6a50}.wuerfel:active{transform:scale(.985)}.wuerfel .wz{font-size:34px;line-height:1;flex:none;display:inline-block;transition:transform .5s cubic-bezier(.2,.8,.2,1)}.wuerfel.los .wz{transform:rotate(720deg) scale(1.15)}
+.wuerfel b{display:block;font-size:17px;font-weight:600;letter-spacing:-.01em}.wuerfel small{display:block;color:var(--mute);font-size:12.5px;line-height:1.4;margin-top:2px}
 .rlab{font-size:12px;color:var(--faint);min-width:64px}.seg2{flex-wrap:wrap}.rbtn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .rumg{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border:1px solid #5a2418;border-radius:12px;font-size:13px;color:var(--mute)}.rumg button{border:1px solid var(--ink);background:none;color:var(--ink);border-radius:99px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer}
 .rord{margin:0 0 14px}.rohint{color:var(--faint);font-size:12.5px;margin:0 0 8px}.rol{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
@@ -98,6 +101,8 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
   <h1>Maker Space <span class="badge" data-ver="maker">v3</span></h1>
   <p class="lead">Alles, was du selbst druckst und baust.</p>
 
+  <button class="wuerfel" id="wuerfel" type="button"><span class="wz">🎲</span><span><b id="wTitel">Überrasch mich</b><small id="wSub">Vase, Lampe, Gießkanne, Feuerzeug-Hülle oder Schalter-Abdeckung – du musst nichts auswählen, einfach tippen.</small></span></button>
+
   <div class="zuletzt" id="zl" hidden><div class="zimg"><img id="zlImg" alt=""></div><div class="zbd"><span class="zey">Zuletzt gebaut</span><b id="zlT"></b><small id="zlS"></small><a class="zgo" id="zlGo" href="#">Weiterbauen →</a></div></div>
 
   <h2>Werkzeuge</h2>
@@ -105,6 +110,8 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
     <a class="tool" href="vasen.html" data-wz="vasen"><span class="ti"><img src="img/va-rippe.jpg" alt=""></span><span class="tn">Vasen &amp; Lampen<small data-ver="vase"></small></span></a>
     <a class="tool" href="stapel.html" data-wz="stapel"><span class="ti"><img src="img/st-totem.jpg" alt=""></span><span class="tn">Stapel-Studio<small data-ver="stapel"></small></span></a>
     <a class="tool" href="pinnwand.html" data-wz="pinnwand"><span class="ti"><img src="img/pinnwand.jpg" alt=""></span><span class="tn">Pinnwand<small>mit Klemmen</small></span></a>
+    <a class="tool" href="giesskanne.html" data-wz="giesskanne"><span class="ti"><img src="img/gk.jpg" alt="" onerror="this.remove()"></span><span class="tn">Gießkanne<small>robust für volles Wasser</small></span></a>
+    <a class="tool" href="schalter.html" data-wz="schalter"><span class="ti"><img src="img/sw.jpg" alt="" onerror="this.remove()"></span><span class="tn">Schalter-Abdeckung<small>zum Drüberstecken</small></span></a>
     <a class="tool" href="feuerzeug.html" data-wz="feuerzeug"><span class="ti"><img src="img/fz-rippe.jpg" alt="" onerror="this.remove()"></span><span class="tn">Feuerzeug-Hüllen<small data-ver="feuerzeug"></small></span></a>
     <a class="tool" href="auftraege.html"><span class="ti ph">☰</span><span class="tn">Aufträge & Lager<small>Etsy · Filament</small></span></a>
     <a class="tool" href="desk.html" data-wz="desk"><span class="ti ph">▦</span><span class="tn">Desk Organizer<small data-ver="dorg"></small></span></a>
@@ -157,7 +164,7 @@ los();
   /* Meine Drucke: gerenderte Bilder deiner gedruckten Teile */
   (async function(){try{var P=window.parent;if(!P||P===window||!P.claude)return;var db=await P.claude.use('db');
     var esc=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
-    var PF={list:[]},SEITE={vasen:'vasen.html',stapel:'stapel.html',feuerzeug:'feuerzeug.html',pinnwand:'pinnwand.html',desk:'desk.html',roboter:'../roboter/'},KEY={vasen:'pofVase3',stapel:'pofStapel',feuerzeug:'pofFz',pinnwand:'pofPinnwandEntwurf',desk:'pofDesk',roboter:'pofRobot'},NAME={vasen:'Vase',stapel:'Stapel',feuerzeug:'Feuerzeug-Hülle',pinnwand:'Pinnwand',desk:'Desk Organizer',roboter:'Roboter-Einstellung'};
+    var PF={list:[]},SEITE={giesskanne:'giesskanne.html',schalter:'schalter.html',vasen:'vasen.html',stapel:'stapel.html',feuerzeug:'feuerzeug.html',pinnwand:'pinnwand.html',desk:'desk.html',roboter:'../roboter/'},KEY={giesskanne:'pofGiesskanne',schalter:'pofSchalter',vasen:'pofVase3',stapel:'pofStapel',feuerzeug:'pofFz',pinnwand:'pofPinnwandEntwurf',desk:'pofDesk',roboter:'pofRobot'},NAME={giesskanne:'Gießkanne',schalter:'Schalter-Abdeckung',vasen:'Vase',stapel:'Stapel',feuerzeug:'Feuerzeug-Hülle',pinnwand:'Pinnwand',desk:'Desk Organizer',roboter:'Roboter-Einstellung'};
     db.doc('maker/postfach').onSnapshot(function(d){PF=(d.exists&&d.data())||{list:[]};var L=PF.list||[];document.getElementById('pfW').hidden=!L.length;
       document.getElementById('pf').innerHTML=L.map(function(x){return '<div class="card pfc"><div class="body"><b>'+esc(NAME[x.werkzeug]||x.werkzeug)+' von '+esc(x.name)+(x.neu?' <span class="tag new">neu</span>':'')+'</b><p>'+new Date(x.at).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</p><button class="tag pfo" data-pf="'+esc(x.id)+'">Öffnen</button> <button class="tag pfx" data-pfx="'+esc(x.id)+'">Löschen</button></div></div>'}).join('')});
     document.getElementById('pf').addEventListener('click',async function(e){var o=e.target.closest('[data-pf]'),x=e.target.closest('[data-pfx]');var L=PF.list||[];
@@ -173,10 +180,28 @@ los();
 })();
 </script>
 <script>
+/* 🎲 Überrasch mich (Wunsch Beta-Test): würfelt das Werkzeug UND die Parameter. Werkzeuge mit eigenem Würfel bekommen ?ueberrasch=…,
+   die Feuerzeug-Hülle bekommt zufällige Werte vorab in ihren Speicher (der alte Stand wird als pofFz_vorUeberrasch gesichert). */
+(function(){var b=document.getElementById('wuerfel');if(!b)return;
+  var R=Math.random,pick=function(a){return a[Math.floor(R()*a.length)]},ri=function(a,c,st){st=st||1;return Math.round((a+R()*(c-a))/st)*st};
+  var FIL=[0xd2462f,0xf2f0ea,0x1f1f21,0x2f6fd0,0xf2c633,0xe9a3b5,0x3f9a5c,0xf08a24,0xc9b8e8,0xd8c2a0];
+  function feuerzeug(){var T={maxi:62,slim:58,mini:45,clip:60,clipm:50,zippo:36},typ=pick(Object.keys(T)),n=[];
+    if(R()<.6)n.push({t:'verdrehen',p:{grad:pick([-1,1])*ri(40,220,10)},id:'u'+ri(100,999)});if(R()<.4)n.push({t:'welle',p:{n:ri(1,4),a:ri(1,3)},id:'u'+ri(100,999)});
+    var P={typ:typ,muster:pick(['rippe','kapsel','schuppe','stachel','glatt']),spiel:0.25,wand:+(1.8+R()*0.8).toFixed(1),tiefe:+(0.8+R()*1.4).toFixed(1),h:T[typ]-2,cols:ri(8,20),drucker:'a1',fil:pick(FIL),nodes:n,zeigen:true};
+    try{var alt=localStorage.getItem('pofFz');if(alt)localStorage.setItem('pofFz_vorUeberrasch',alt);localStorage.setItem('pofFz',JSON.stringify(P))}catch(e){}return 'feuerzeug.html'}
+  var ZIEL=[['Vase',function(){return 'vasen.html?ueberrasch=1'}],['Lampe',function(){return 'vasen.html?ueberrasch=lampe'}],['Gießkanne',function(){return 'giesskanne.html?ueberrasch=1'}],
+    ['Feuerzeug-Hülle',feuerzeug],['Schalter-Abdeckung',function(){return 'schalter.html?ueberrasch=1'}]];
+  b.onclick=function(){if(b.classList.contains('los'))return;var letzte='';try{letzte=sessionStorage.getItem('pofUebLetzt')||''}catch(e){}
+    var z;do{z=pick(ZIEL)}while(z[0]===letzte&&R()<.85);try{sessionStorage.setItem('pofUebLetzt',z[0])}catch(e){}
+    b.classList.add('los');document.getElementById('wTitel').textContent='Gewürfelt: '+z[0]+' …';document.getElementById('wSub').textContent='Form, Muster, Maße und Farbe werden gleich zufällig gewählt – alles druckbar.';
+    var url=z[1]();var q=location.search&&/app=1/.test(location.search)?(url.indexOf('?')>0?'&':'?')+'app=1':'';setTimeout(function(){location.href=url+q},750)};
+  window.pofMakerUeberrasch=function(){b.click()}})();
+</script>
+<script>
 /* Einführung beim ersten Besuch (v1.19): einmal kurz zeigen, was alles geht. „?“ oben öffnet sie wieder. */
 (function(){var K='pofMakerTour2',S=[
  ['Willkommen im Maker Space','Hier entwirfst du Dinge für den 3D-Drucker – alles live in 3D, ohne CAD-Kenntnisse. Ich zeige dir kurz die wichtigsten Stellen.',null],
- ['Hier sind die Werkzeuge','Vasen & Lampen, Stapel-Studio, Pinnwand, Feuerzeug-Hüllen, Desk Organizer. Probier es aus: Tippe nach der Einführung auf „Vasen“ und zieh am Regler „Höhe“.','#tools'],
+ ['Hier sind die Werkzeuge','Vasen & Lampen, Gießkanne, Schalter-Abdeckung, Stapel-Studio, Pinnwand, Feuerzeug-Hüllen, Desk Organizer. Keine Idee? „🎲 Überrasch mich“ oben würfelt dir ein fertiges Teil.','#tools'],
  ['Zuletzt gebaut','Hier oben steht immer, woran du zuletzt gearbeitet hast. „Weiterbauen“ bringt dich genau dorthin zurück.','#zl'],
  ['Dein Regal','Alles, was du mit „Ins Regal“ speicherst, steht hier in 3D – nur das Objekt, ohne Umgebung. Oben wählst du das Material und wie sortiert wird; mit „Ordnen & löschen“ ziehst du Dinge an einen anderen Platz oder nimmst sie raus.','#vitrine'],
  ['Was du einstellen kannst','Im Profil: Schriftgröße (Normal, Groß, Sehr groß), Tag/Nacht, Board-Hintergrund und Farbe. Im Regal: Material und Hintergrundbild.','#rMat'],

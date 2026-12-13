@@ -2,7 +2,7 @@
 (function () {
   var $ = function (i) { return document.getElementById(i); };
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var WZ = { vasen: ['Vase', 'vasen.html', 'pofVase3'], stapel: ['Stapel', 'stapel.html', 'pofStapel'], feuerzeug: ['Feuerzeug-Hülle', 'feuerzeug.html', 'pofFz'], pinnwand: ['Pinnwand', 'pinnwand.html', 'pofPinnwandEntwurf'], desk: ['Desk Organizer', 'desk.html', 'pofDesk'], druck: ['Gedruckt', '', ''] };
+  var WZ = { giesskanne: ['Gießkanne', 'giesskanne.html', 'pofGiesskanne'], schalter: ['Schalter-Abdeckung', 'schalter.html', 'pofSchalter'], vasen: ['Vase', 'vasen.html', 'pofVase3'], stapel: ['Stapel', 'stapel.html', 'pofStapel'], feuerzeug: ['Feuerzeug-Hülle', 'feuerzeug.html', 'pofFz'], pinnwand: ['Pinnwand', 'pinnwand.html', 'pofPinnwandEntwurf'], desk: ['Desk Organizer', 'desk.html', 'pofDesk'], druck: ['Gedruckt', '', ''] };
   var P = null; try { if (window.parent !== window && window.parent.claude) P = window.parent; } catch (e) {}
   var LOC = {}, LET = {}, REG = [], DRU = [], fil = '';
   try { LOC = JSON.parse(localStorage.getItem('pofMakerLetzte') || '{}'); } catch (e) {}
@@ -107,7 +107,7 @@
   $('rin').onclick = function (e) { var o = e.target.closest('.obj[data-i]'); if (!o) o = [].find.call($('rin').querySelectorAll('.obj[data-i]'), function (x) { var r = x.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; }); if (!o) return; akt = $('rin')._L[+o.dataset.i]; $('rsImg').removeAttribute('src'); bild($('rsImg'), akt);
     $('rsT').textContent = akt.name; $('rsSt').innerHTML = akt.letzte || akt.wz === 'druck' ? '' : Object.keys(ST).map(function (k) { return '<button data-st="' + k + '" class="' + ((STATUS[akt.id] || 'idee') === k ? 'on' : '') + '">' + ST[k] + '</button>'; }).join(''); $('rsS').textContent = (WZ[akt.wz] ? WZ[akt.wz][0] : '') + ' · ' + datum(akt.ts); $('rsGo').hidden = !(akt.wz === 'druck' ? akt.daten : (WZ[akt.wz] && WZ[akt.wz][1])); $('rsDel').hidden = akt.wz === 'druck'; $('rsDel').textContent = akt.letzte ? 'Ausblenden' : 'Löschen'; $('rs').hidden = false; blatt(akt); };
   $('rsX').onclick = function () { $('rs').hidden = true; }; $('rs').onclick = function (e) { if (e.target === $('rs')) $('rs').hidden = true; };
-  var ART = { vase: 'vasen', vasen: 'vasen', feuerzeug: 'feuerzeug', stapel: 'stapel', pinnwand: 'pinnwand', desk: 'desk' };
+  var ART = { giesskanne: 'giesskanne', schalter: 'schalter', vase: 'vasen', vasen: 'vasen', feuerzeug: 'feuerzeug', stapel: 'stapel', pinnwand: 'pinnwand', desk: 'desk' };
   $('rsGo').onclick = function () { var w = WZ[akt.wz === 'druck' ? ART[akt.art] || 'vasen' : akt.wz]; if (akt.daten) try { localStorage.setItem(w[2], akt.daten); } catch (e) {} location.href = w[1]; };
   // Speichern (Gerät + alle Geräte). Reihenfolge von REG = „Eigene Reihenfolge“.
   async function speichern() { try { localStorage.setItem('pofRegal', JSON.stringify(REG)); } catch (e) { try { localStorage.setItem('pofRegal', JSON.stringify(REG.map(function (r, i) { if (i > 8 && r.bild) { r = Object.assign({}, r); delete r.bildUrl; } return r; }))); } catch (x) {} }

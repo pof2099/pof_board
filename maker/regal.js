@@ -2,7 +2,7 @@
    legst du einen Entwurf dauerhaft in deine Sammlung. Die Maker-Space-Übersicht zeigt beides.
    Muss VOR dem Werkzeug-Code geladen werden (damit das 3D-Bild abfotografiert werden kann). */
 (function () {
-  var KEYS = { 'vasen.html': ['vasen', 'pofVase3', 'Vase'], 'stapel.html': ['stapel', 'pofStapel', 'Stapel'], 'feuerzeug.html': ['feuerzeug', 'pofFz', 'Feuerzeug-Hülle'], 'pinnwand.html': ['pinnwand', 'pofPinnwandEntwurf', 'Pinnwand'], 'desk.html': ['desk', 'pofDesk', 'Desk Organizer'] };
+  var KEYS = { 'giesskanne.html': ['giesskanne', 'pofGiesskanne', 'Gießkanne'], 'schalter.html': ['schalter', 'pofSchalter', 'Schalter-Abdeckung'], 'vasen.html': ['vasen', 'pofVase3', 'Vase'], 'stapel.html': ['stapel', 'pofStapel', 'Stapel'], 'feuerzeug.html': ['feuerzeug', 'pofFz', 'Feuerzeug-Hülle'], 'pinnwand.html': ['pinnwand', 'pofPinnwandEntwurf', 'Pinnwand'], 'desk.html': ['desk', 'pofDesk', 'Desk Organizer'] };
   var page = (location.pathname.split('/').pop() || '').toLowerCase(), K = KEYS[page];
   if (!K) return;
   // 3D-Bild behalten, damit es sich abfotografieren lässt

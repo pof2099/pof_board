@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>pof Schalter-Abdeckung</title>
+<style>
+:root{--bg:#0d0d0f;--panel:#161618;--line:#2a2a2e;--ink:#f4f2ee;--mute:#9a968e;--faint:#67635c;--red:#d2462f;--card:#1b1b1e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#app{display:grid;grid-template-columns:320px 1fr;height:100%}
+#stage{position:relative;min-width:0;min-height:0;background:#fff}
+#c{display:block;width:100%;height:100%;touch-action:none}
+.topbar{position:absolute;left:12px;top:12px;display:flex;gap:8px;align-items:center;z-index:5}
+.topbar a{color:#222;text-decoration:none;font-size:13px;border:1px solid #ccc;padding:6px 10px;border-radius:9px;background:rgba(255,255,255,.85)}
+.brand{font-weight:600;color:#111}
+.hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(0,0,0,.5);color:#fff;font-size:11px;padding:5px 12px;border-radius:20px;z-index:5;pointer-events:none;white-space:nowrap}
+#panel{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:19px;margin:0;font-weight:600;letter-spacing:-.02em}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 8px}
+.sub{color:var(--mute);font-size:12.5px;line-height:1.45;margin:4px 0 0}
+.grp{border-top:1px solid var(--line);padding-top:14px}
+.slider{display:flex;align-items:center;gap:8px;margin:7px 0}
+.slider label{flex:0 0 100px;font-size:13px;color:var(--mute)}
+.slider input[type=range]{flex:1;accent-color:var(--red);min-width:0}
+.slider .v{flex:0 0 64px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:70px;border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:8px;padding:8px;font-size:12.5px;cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);border-color:var(--red)}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:11px;font-size:14px;cursor:pointer;text-align:center;width:100%;margin-top:8px}
+.btn.primary{background:var(--ink);color:#111;border-color:var(--ink);font-weight:600}
+.btn.klein{padding:8px;font-size:13px}
+.muted{color:var(--faint);font-size:11.5px;line-height:1.45}
+.badge{display:inline-block;background:#241a18;color:var(--red);border:1px solid var(--red);border-radius:20px;padding:2px 9px;font-size:11px;vertical-align:middle}
+.info{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:30px;height:30px;border-radius:50%;border:2px solid #333;cursor:pointer}.sw button.on{border-color:#fff}
+.tog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}.tog input{accent-color:var(--red);width:18px;height:18px}
+.warn{border:1.5px solid #e5a50a;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.5;color:var(--ink);background:rgba(229,165,10,.08)}
+.warn b{display:block;font-size:13.5px;margin-bottom:2px}
+.dc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45}.dc .amp{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin-bottom:4px}.dc .amp i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.dc ul{margin:6px 0 0;padding-left:18px}.dc li{margin:3px 0}.dc li.r{color:#e0624c}.dc li.g{color:#d9a03a}.dc li.o{color:#5cc48a}.dc li.i{color:var(--mute)}
+.ueb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1px dashed var(--red);background:transparent;color:var(--ink);border-radius:10px;padding:9px;font:inherit;font-size:13.5px;cursor:pointer}
+#lade{position:absolute;inset:0;display:grid;place-items:center;color:#555;font-size:14px;z-index:4;pointer-events:none}
+@media(max-width:760px){html,body{height:100%}#app{grid-template-columns:1fr!important;grid-template-rows:minmax(0,46%) minmax(0,54%)!important;height:100dvh!important}#stage{order:1;min-height:0}#panel{order:2;max-height:none!important;min-height:0;border-right:0!important;border-top:1px solid var(--line)}}
+@media(max-width:520px){.brand{display:none}}
+</style>
+<script src="../theme.js"></script>
+<script src="regal.js"></script><script src="teilen.js"></script>
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <div>
+      <h1>Schalter-Abdeckung <span class="badge" data-ver="schalter">v1</span></h1>
+      <p class="sub">Ein Überzug für deinen vorhandenen Lichtschalter: Rahmen-Überzug zum Drüberstecken und eine Kappe für die Wippe. Passt auf das übliche 55er-System (Gira, Busch-Jaeger, Jung …). Als STL für deinen Drucker.</p>
+    </div>
+    <div class="warn"><b>⚡ Nur aufstecken – nichts aufschrauben</b>Das ist reine Deko. Der Überzug wird nur über den vorhandenen Abdeckrahmen gesteckt, die Kappe auf die Wippe. Nichts abschrauben, keine Arbeiten an Strom führenden Teilen, Strom nicht berühren. Wackelt der Schalter oder ist er beschädigt: Elektrofachkraft fragen.</div>
+    <button class="ueb" id="ueb" type="button">🎲 Überrasch mich</button>
+    <div class="grp"><h2>1 · Passt auf</h2>
+      <div class="seg" id="preset"><button data-k="std55">55er-System (Gira, Busch-Jaeger, Jung …)</button><button data-k="eigen">Eigene Maße</button></div>
+      <p class="muted" id="presetInfo" style="margin:8px 0 0"></p>
+      <div class="seg" id="fach" style="margin-top:10px"><button data-k="1">1-fach</button><button data-k="2v">2-fach senkrecht</button><button data-k="2h">2-fach waagrecht</button></div>
+      <div id="pMass" style="margin-top:6px"></div></div>
+    <div class="grp"><h2>2 · Form</h2><div class="seg" id="form"><button data-k="eckig">Eckig</button><button data-k="rund">Runde Ecken</button><button data-k="kissen">Kissen</button><button data-k="achteck">Achteck</button><button data-k="kreis">Rund</button></div><div id="pForm" style="margin-top:6px"></div></div>
+    <div class="grp"><h2>3 · Muster</h2><div class="seg" id="mus"><button data-k="glatt">Glatt</button><button data-k="rillen">Rillen</button><button data-k="wellen">Wellen</button><button data-k="punkte">Punkte</button><button data-k="ringe">Ringe</button><button data-k="rauten">Rauten</button></div><div id="pMus" style="margin-top:6px"></div>
+      <p class="muted" style="margin:6px 0 0">Das Muster wird 0,6 mm in die Sichtseite vertieft. Gedruckt wird mit der Sichtseite nach unten – so wird sie glatt und braucht keine Stützen.</p></div>
+    <div class="grp"><h2>4 · Wippen-Kappe</h2><div class="seg" id="kappe"><button data-k="clip">Zum Aufclipsen</button><button data-k="kleben">Zum Aufkleben</button><button data-k="keine">Keine</button></div>
+      <label class="tog" style="margin-top:8px"><input type="checkbox" id="geteilt"> Wippe geteilt (Serienschalter)</label>
+      <p class="muted" id="kappeInfo" style="margin:8px 0 0"></p></div>
+    <div class="grp"><h2>Farbe (Filament)</h2><div class="sw" id="fil"></div></div>
+    <div class="grp"><h2>Ansicht</h2><label class="tog"><input type="checkbox" id="orig" checked> Alten Schalter zeigen</label><label class="tog" style="margin-top:8px"><input type="checkbox" id="explo"> Auseinander zeigen</label></div>
+    <div class="grp"><h2>Check</h2><div id="dc" class="dc"></div></div>
+    <div class="grp"><h2>5 · Export</h2><div class="info" id="stats">Lade 3D-Rechner …</div>
+      <button class="btn primary" id="expStl">STL herunterladen (alle Teile)</button>
+      <div style="display:flex;gap:8px"><button class="btn klein" id="expRahmen">Nur Rahmen</button><button class="btn klein" id="expKappe">Nur Kappe(n)</button></div>
+      <div id="druckInfo"></div>
+      <button class="btn" id="gedruckt" style="margin-top:8px">Gedruckt ✓ (in Meine Drucke)</button>
+      <button class="btn" id="expAsk">G-Code von Claude machen lassen</button>
+      <p class="muted" id="askMsg">Sichtseite nach unten drucken, keine Stützen. PLA oder PETG, 0,2 mm (Kappe 0,12 mm für feine Clips). Erst einen Probedruck nur vom Rahmen machen und das Spiel anpassen.</p></div>
+  </aside>
+  <main id="stage">
+    <div class="topbar"><a href="./">‹ Maker Space</a><span class="brand">Schalter-Abdeckung</span></div>
+    <canvas id="c"></canvas><div id="lade">Lade 3D-Rechner …</div>
+    <div class="hint">Ziehen = drehen · Rad / zwei Finger = zoomen</div>
+  </main>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
+<script src="../versions.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {mountKontext} from './kontext.js';
+const $=id=>document.getElementById(id);
+
+/* Maße 55er-System: Rahmen ca. 80,7 × 80,7 mm, Fenster/Wippe ca. 55 mm, 2-fach mit 71 mm Dosenabstand.
+   Werte sind übliche Richtwerte – Hersteller und Serien weichen ab, darum alles nachmessbar. */
+const PRESET={std55:{fw:80.7,fh:80.7,tief:9,rf:3,ww:54.5,wh:54.5,ueber:3}};
+const FIL=[['f2f0ea','Weiß'],['1f1f21','Schwarz'],['d2462f','Rot'],['8a8d92','Grau'],['d8c2a0','Beige'],['e9a3b5','Rosa'],['3f9a5c','Grün'],['2f6fd0','Blau'],['f2c633','Gelb'],['f08a24','Orange'],['c9b8e8','Lila'],['8a5a3c','Braun']];
+const P={preset:'std55',fach:'1',form:'rund',muster:'rillen',rand:6,ecke:8,pitch:4,tp:2,spiel:0.3,kappe:'clip',geteilt:false,fil:0xd2462f,...PRESET.std55};
+const PM=[['fw','Rahmen Breite',60,100,0.1,'mm'],['fh','Rahmen Höhe',60,100,0.1,'mm'],['tief','Rahmen-Tiefe',4,16,0.5,'mm'],['rf','Rahmen-Ecken',0,10,0.5,'mm'],['ww','Wippe Breite',30,70,0.5,'mm'],['wh','Wippe Höhe',30,70,0.5,'mm'],['ueber','Wippe steht vor',0,8,0.5,'mm'],['spiel','Spiel',0.1,0.8,0.05,'mm']];
+const PF=[['rand','Rand',2,20,0.5,'mm'],['ecke','Ecken-Radius',1,30,0.5,'mm'],['tp','Deckplatte',1.6,3.2,0.1,'mm']];
+const PP=[['pitch','Muster-Abstand',2.5,10,0.1,'mm']];
+const ABST=71,TIEF_MUSTER=0.6,LIPPE=1.2,TC=1.6;
+
+/* ---------- 2D-Bausteine ---------- */
+function rrPoly(w,h,r,cx=0,cy=0,n=10){r=Math.max(0,Math.min(r,w/2-0.01,h/2-0.01));const o=[],C=[[w/2-r,h/2-r,0],[-w/2+r,h/2-r,1],[-w/2+r,-h/2+r,2],[w/2-r,-h/2+r,3]];
+  for(const [x,y,q] of C)for(let i=0;i<=n;i++){const a=(q+i/n)*Math.PI/2;o.push([cx+x+r*Math.cos(a),cy+y+r*Math.sin(a)])}return o}
+function einheiten(){/* Mitten der Schalter (Druck-Koordinaten) und Gesamtgröße des alten Rahmens */const f=P.fach;
+  if(f==='2v')return {U:[[0,ABST/2],[0,-ABST/2]],FW:P.fw,FH:P.fh+ABST};if(f==='2h')return {U:[[-ABST/2,0],[ABST/2,0]],FW:P.fw+ABST,FH:P.fh};return {U:[[0,0]],FW:P.fw,FH:P.fh}}
+function kappeMass(){const clip=P.kappe==='clip';return clip?{w:P.ww+2*(LIPPE+0.15),h:P.wh+2*(LIPPE+0.15)}:{w:P.ww-0.6,h:P.wh-0.6}}
+function clipTiefe(){return Math.max(0,Math.min(2.5,P.ueber-1))}
+
+/* ---------- Geometrie mit manifold-3d (dicht und 2-mannigfaltig) ---------- */
+let W=null;const G=[];const k=x=>{G.push(x);return x};const frei=()=>G.splice(0).forEach(x=>{try{x.delete()}catch(e){}});
+const CS=polys=>k(new W.CrossSection(polys,'NonZero'));
+function umriss(E){/* äußere Form: enthält den alten Rahmen plus Wand */const s=P.spiel,a0=E.FW/2+s,b0=E.FH/2+s,rf=P.rf+s,wand=2,a=a0+P.rand,b=b0+P.rand;
+  if(P.form==='eckig')return {cs:CS([rrPoly(2*a,2*b,0.8)]),a,b};
+  if(P.form==='rund')return {cs:CS([rrPoly(2*a,2*b,Math.max(rf+P.rand,Math.min(P.ecke,Math.min(a,b)-1)))]),a,b};
+  if(P.form==='kissen'){const n=4.5,cx=a0-rf+rf/Math.SQRT2,cy=b0-rf+rf/Math.SQRT2;let sc=1;for(let i=0;i<40;i++){const A=a*sc-wand,B=b*sc-wand;if(Math.pow(cx/A,n)+Math.pow(cy/B,n)<=1)break;sc*=1.02}
+    const A=a*sc,B=b*sc,o=[];for(let i=0;i<160;i++){const t=i/160*2*Math.PI,c=Math.cos(t),si=Math.sin(t);o.push([A*Math.sign(c)*Math.pow(Math.abs(c),2/n),B*Math.sign(si)*Math.pow(Math.abs(si),2/n)])}return {cs:CS([o]),a:A,b:B}}
+  if(P.form==='achteck'){let c=a+b-(a0+b0-2*rf+rf*Math.SQRT2)-2*Math.SQRT2;c=Math.max(0,Math.min(c,Math.min(a,b)*0.55));return {cs:CS([[[a-c,-b],[a,-b+c],[a,b-c],[a-c,b],[-a+c,b],[-a,b-c],[-a,-b+c],[-a+c,-b]]]),a,b}}
+  /* Rund: Kreis (1-fach) bzw. Langloch (2-fach) */const cx=a0-rf+rf/Math.SQRT2,cy=b0-rf+rf/Math.SQRT2;
+  if(P.fach==='1'){const r=Math.max(Math.hypot(cx,cy)+wand,Math.max(a,b));const o=[];for(let i=0;i<160;i++){const t=i/160*2*Math.PI;o.push([r*Math.cos(t),r*Math.sin(t)])}return {cs:CS([o]),a:r,b:r}}
+  const lang=E.FW>E.FH,ra=Math.max(Math.hypot(P.fw/2+s,P.fh/2+s)+wand,(lang?b:a)),L=(lang?E.FW-P.fw:E.FH-P.fh)/2,o=[];
+  for(let i=0;i<=40;i++){const t=-Math.PI/2+i/40*Math.PI;o.push(lang?[L+ra*Math.cos(t),ra*Math.sin(t)]:[ra*Math.sin(-t),L+ra*Math.cos(t)])}
+  for(let i=0;i<=40;i++){const t=Math.PI/2+i/40*Math.PI;o.push(lang?[-L+ra*Math.cos(t),ra*Math.sin(t)]:[ra*Math.sin(-t),-L+ra*Math.cos(t)])}return {cs:CS([o]),a:lang?L+ra:ra,b:lang?ra:L+ra}}
+function muster(a,b){/* Muster als 2D-Fläche in Druck-Koordinaten (Sichtseite) */const p=P.pitch,w=Math.min(1.2,p*0.45),L=[];
+  if(P.muster==='rillen')for(let x=-Math.ceil(a/p)*p;x<=a;x+=p)L.push([[x-w/2,-b],[x+w/2,-b],[x+w/2,b],[x-w/2,b]]);
+  else if(P.muster==='wellen')for(let y=-Math.ceil(b/(p*1.3))*p*1.3;y<=b;y+=p*1.3){const o=[],u=[];for(let x=-a-2;x<=a+2;x+=1.5){const yy=y+p*0.45*Math.sin(x/(p*2.2)*Math.PI);o.push([x,yy+w/2]);u.unshift([x,yy-w/2])}L.push(o.concat(u))}
+  else if(P.muster==='punkte'){const r=Math.min(1.3,p*0.32),dy=p*0.87;for(let y=-Math.ceil(b/dy)*dy;y<=b;y+=dy){const row=Math.round(y/dy);for(let x=-Math.ceil(a/p)*p+(((row%2)+2)%2)*p/2;x<=a;x+=p){const o=[];for(let i=0;i<12;i++){const t=i/12*2*Math.PI;o.push([x+r*Math.cos(t),y+r*Math.sin(t)])}L.push(o)}}}
+  else if(P.muster==='rauten'){const m=Math.max(a,b)*2;for(let d=-Math.ceil(2*m/(p*1.6))*p*1.6;d<=2*m;d+=p*1.6){L.push([[d-w/2-m,-m],[d+w/2-m,-m],[d+w/2+m,m],[d-w/2+m,m]]);L.push([[d-w/2+m,-m],[d+w/2+m,-m],[d+w/2-m,m],[d-w/2-m,m]])}}
+  if(!L.length)return null;return k(W.CrossSection.union(L.map(q=>CS([q]))))}
+function ringe(out){const p=P.pitch,w=Math.min(1.2,p*0.45),R=[];for(let d=2.6;d<60;d+=p){const A=k(out.offset(-d,'Round')),B=k(out.offset(-d-w,'Round'));if(A.isEmpty())break;R.push(k(A.subtract(B)))}return R.length?k(W.CrossSection.union(R)):null}
+function rahmen(){/* Rahmen-Überzug, Sichtseite bei z=0 (liegt auf der Druckplatte) */const E=einheiten(),O=umriss(E),out=O.cs,s=P.spiel,H=P.tp+P.tief;
+  let body=k(k(k(out.offset(-0.5,'Round')).extrude(0.5)).add(k(k(out.extrude(H-0.5)).translate([0,0,0.5]))));
+  const tasche=k(k(CS([rrPoly(E.FW+2*s,E.FH+2*s,P.rf+s)]).extrude(P.tief+1)).translate([0,0,P.tp]));body=k(body.subtract(tasche));
+  const km=kappeMass(),fw=P.kappe==='clip'?km.w+1.6:P.ww+1.0,fh=P.kappe==='clip'?km.h+1.6:P.wh+1.0;
+  const fen=k(W.CrossSection.union(E.U.map(([x,y])=>CS([rrPoly(fw,fh,2.5,x,y)]))));body=k(body.subtract(k(k(fen.extrude(H+2)).translate([0,0,-1]))));
+  /* Klemmnasen: 0,5 mm nach innen, an der Wandseite – halten den Überzug auf dem alten Rahmen */
+  const nz=H-1.6,ny=E.FH/2*0.5,nx=E.FW/2*0.5,nasen=[];for(const sx of[-1,1])for(const sy of[-1,1]){nasen.push(k(k(W.Manifold.cube([1,12,1.2],true)).translate([sx*(E.FW/2+s),sy*ny,nz+0.6])));nasen.push(k(k(W.Manifold.cube([12,1,1.2],true)).translate([sx*nx,sy*(E.FH/2+s),nz+0.6])))}
+  body=k(body.add(k(W.Manifold.union(nasen))));
+  /* Muster */const pm=P.muster==='ringe'?ringe(out):muster(O.a,O.b);
+  if(pm){const reg=k(k(out.offset(-2.2,'Round')).subtract(k(fen.offset(1.8,'Round'))));const m=k(pm.intersect(reg));if(!m.isEmpty())body=k(body.subtract(k(k(m.extrude(TIEF_MUSTER+1)).translate([0,0,-1]))))}
+  return {m:body,E,O,H}}
+function kappen(E){/* Wippen-Kappe(n), Sichtseite unten. Muster läuft vom Rahmen durch (gleiche Koordinaten). */if(P.kappe==='keine')return [];const km=kappeMass(),out=[],clip=P.kappe==='clip',ct=clipTiefe();
+  for(const [x,y] of E.U){const umr=CS([rrPoly(km.w,km.h,clip?2.5:2)]);let c=k(umr.extrude(TC));
+    if(clip&&ct>0.4){const lip=k(umr.subtract(CS([rrPoly(P.ww+0.3,P.wh+0.3,1.5)])));c=k(c.add(k(k(lip.extrude(ct)).translate([0,0,TC]))));
+      /* kleine Rastnasen oben und unten */const nn=[];for(const sy of[-1,1])nn.push(k(k(W.Manifold.cube([P.ww*0.4,0.8,0.8],true)).translate([0,sy*(P.wh/2+0.15),TC+ct-0.45])));c=k(c.add(k(W.Manifold.union(nn))))}
+    if(P.geteilt)c=k(c.subtract(k(W.Manifold.cube([1.2,km.h+10,20],true))));
+    const pm=P.muster==='ringe'?ringe(umr):muster(km.w/2+80,km.h/2+80);
+    if(pm){const reg=k(umr.offset(-1.8,'Round'));const mm=k((P.muster==='ringe'?pm:k(pm.translate([-x,-y]))).intersect(reg));if(!mm.isEmpty())c=k(c.subtract(k(k(mm.extrude(TIEF_MUSTER+1)).translate([0,0,-1]))))}
+    out.push({m:c,x,y})}return out}
+function meshArr(m){const g=m.getMesh(),np=g.numProp,vp=g.vertProperties,V=new Float32Array(vp.length/np*3);for(let i=0,j=0;i<vp.length;i+=np,j+=3){V[j]=vp[i];V[j+1]=vp[i+1];V[j+2]=vp[i+2]}return {V,F:new Uint32Array(g.triVerts)}}
+function toGeo(a){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a.V,3));g.setIndex(new THREE.BufferAttribute(a.F,1));g.computeVertexNormals();return g}
+
+/* ---------- three (Y oben, Wand bei z=0) ---------- */
+const canvas=$('c'),stage=$('stage');
+const R3=new THREE.WebGLRenderer({canvas,antialias:true});R3.setPixelRatio(Math.min(devicePixelRatio,2));R3.toneMapping=THREE.ACESFilmicToneMapping;R3.shadowMap.enabled=true;R3.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xf4f3f0);{const pm=new THREE.PMREMGenerator(R3);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture}
+const cam=new THREE.PerspectiveCamera(32,1,1,8000);cam.position.set(150,90,360);
+const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.target.set(0,0,10);
+scene.add(new THREE.HemisphereLight(0xffffff,0xd8d6d0,0.7));
+const key=new THREE.DirectionalLight(0xffffff,1.4);key.position.set(-160,220,300);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-200,right:200,top:200,bottom:-200,near:10,far:1200});key.shadow.bias=-0.0006;key.shadow.radius=5;scene.add(key);
+const wall=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),new THREE.MeshStandardMaterial({color:0xf3f1ec,roughness:.95}));wall.position.z=-0.2;wall.receiveShadow=true;scene.add(wall);
+const mat=new THREE.MeshPhysicalMaterial({color:P.fil,roughness:0.5,clearcoat:0.2,clearcoatRoughness:0.5});
+const altM=new THREE.MeshStandardMaterial({color:0xf7f7f4,roughness:.35});
+const orig=new THREE.Group(),teilG=new THREE.Group();scene.add(orig,teilG);
+let LAST=null;
+function box(w,h,d,r){const s=new THREE.Shape(rrPoly(w,h,r).map(([x,y])=>new THREE.Vector2(x,y)));const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelThickness:0.6,bevelSize:0.6,bevelSegments:2});return g}
+function rebuild(){if(!W)return;frei();const t0=performance.now();const R=rahmen(),C=kappen(R.E),E=R.E;
+  orig.clear();teilG.children.slice().forEach(m=>{teilG.remove(m);m.geometry.dispose()});
+  /* alter Schalter */const ofr=new THREE.Mesh(box(E.FW-1.2,E.FH-1.2,P.tief-0.6,P.rf),altM);ofr.castShadow=true;ofr.receiveShadow=true;orig.add(ofr);
+  for(const [x,y] of E.U){const wp=new THREE.Mesh(box(P.ww-1.2,P.wh-1.2,P.tief+P.ueber-0.6,2),altM);wp.position.set(-x,y,0);wp.rotation.x=0.03;wp.castShadow=true;orig.add(wp)}
+  orig.visible=$('orig').checked;const ex=$('explo').checked;
+  const ra=meshArr(R.m),rm=new THREE.Mesh(toGeo(ra),mat);rm.rotation.y=Math.PI;rm.position.z=R.H+(ex?28:0);rm.castShadow=true;rm.receiveShadow=true;teilG.add(rm);
+  const ka=C.map(c=>{const a=meshArr(c.m),m=new THREE.Mesh(toGeo(a),mat);m.rotation.y=Math.PI;m.position.set(-c.x,c.y,P.tief+P.ueber+TC+(ex?55:0));m.castShadow=true;teilG.add(m);return a});
+  LAST={R,C,ra,ka};anzeigen(R,C,performance.now()-t0);save();{const sig=Math.round(kxSize.w/10)+'_'+Math.round(kxSize.h/10);if(sig!==window.__swSig){window.__swSig=sig;passen()}}
+  clearTimeout(window.__dk);window.__dk=setTimeout(()=>{try{const p=platte();window.pofDruck&&pofDruck($('druckInfo'),p.V,p.F,'normal')}catch(e){}},250)}
+/* Druckplatte: Rahmen in der Mitte, Kappen daneben (alle mit der Sichtseite nach unten) */
+function platte(nur){const L=LAST,parts=[];if(nur!=='kappe')parts.push({a:L.ra,dx:0,dy:0});
+  if(nur!=='rahmen'){const km=kappeMass(),x0=(nur==='kappe'?0:L.R.O.a+8+km.w/2);L.ka.forEach((a,i)=>parts.push({a,dx:x0,dy:(i-(L.ka.length-1)/2)*(km.h+6)}))}
+  let n=0,m=0;parts.forEach(p=>{n+=p.a.V.length;m+=p.a.F.length});const V=new Float32Array(n),F=new Uint32Array(m);let o=0,q=0;
+  parts.forEach(p=>{const b=o/3;for(let i=0;i<p.a.V.length;i+=3){V[o++]=p.a.V[i]+p.dx;V[o++]=p.a.V[i+1]+p.dy;V[o++]=p.a.V[i+2]}for(const f of p.a.F)F[q++]=f+b});return {V,F}}
+function drucker(){try{const D=window.pofDruckerWahl;return D.liste()[D.get()]}catch(e){return {n:'Bambu A1',b:[256,256,256]}}}
+const mm=v=>(+v).toFixed(1).replace('.',',');
+function anzeigen(R,C,ms){const E=R.E,km=kappeMass(),ct=clipTiefe(),pd=drucker();
+  const sx=2*R.O.a+(C.length?8+km.w:0),sy=Math.max(2*R.O.b,C.length*(km.h+6));
+  $('stats').textContent=`Überzug ${Math.round(2*R.O.a)} × ${Math.round(2*R.O.b)} × ${mm(R.H)} mm`+(C.length?` · ${C.length} Kappe${C.length>1?'n':''} ${mm(km.w)} × ${mm(km.h)} mm`:'')+` · Platte ${Math.round(sx)} × ${Math.round(sy)} mm`;
+  $('presetInfo').textContent=P.preset==='std55'?'Richtwerte: Rahmen ca. 80,7 × 80,7 mm, Wippe ca. 55 mm, 2-fach mit 71 mm Abstand. Bitte einmal mit dem Lineal nachmessen – Serien weichen um 1–2 mm ab. Ein Probedruck nur vom Rahmen kostet ca. 15 Minuten.':'Eigene Maße: Rahmen außen, Tiefe (wie weit er von der Wand absteht), Wippe und wie weit sie über den Rahmen ragt.';
+  $('kappeInfo').innerHTML=P.kappe==='clip'?(ct>0.4?`Kappe greift ${mm(ct)} mm über die Wippen-Kante, mit kleinen Rastnasen oben und unten. Sie bleibt 1 mm über dem Rahmen, damit die Wippe frei kippt.`:'Die Wippe steht zu wenig vor – die Kappe kann nicht greifen. Nimm „Zum Aufkleben“ (dünnes doppelseitiges Klebeband).'):P.kappe==='kleben'?'Flache Kappe, 0,3 mm kleiner als die Wippe. Mit dünnem doppelseitigem Klebeband aufkleben – lässt sich rückstandsfrei wieder lösen.':'Nur der Rahmen-Überzug.';
+  const I=[];if(Math.max(sx,sy)>Math.min(pd.b[0],pd.b[1]))I.push(['g',`Alle Teile zusammen passen nicht auf ${pd.n} – einzeln exportieren`]);else I.push(['o',`Passt auf ${pd.n} (${Math.round(sx)} × ${Math.round(sy)} mm)`]);
+  if(P.kappe==='clip'&&ct<=0.4)I.push(['r','Clip-Kappe greift nicht (Wippe steht unter 1,5 mm vor)']);
+  if(P.tp>P.ueber&&P.kappe==='keine')I.push(['g','Deckplatte ist dicker als der Wippen-Überstand: die Wippe liegt etwas tiefer als der Überzug']);
+  if(P.rand<3&&P.form==='eckig')I.push(['g','Sehr schmaler Rand: Seitenwand nur '+mm(P.rand)+' mm']);
+  I.push(['i','Überzug klemmt mit 4 × 2 kleinen Nasen am alten Rahmen. Sitzt er zu stramm: Spiel +0,1 mm.']);
+  I.push(['i','Nur Deko, kein Ersatz für den Abdeckrahmen. Kein leitfähiges Filament, nichts Metallisches.']);
+  const st=I.some(x=>x[0]==='r')?'r':I.some(x=>x[0]==='g')?'g':'o',FB={o:['#2fbf71','Passt'],g:['#e5a50a','Passt mit Hinweis'],r:['#d2462f','So nicht']}[st];
+  $('dc').innerHTML=`<div class="amp"><i style="background:${FB[0]}"></i>${FB[1]}</div><ul>${I.map(x=>`<li class="${x[0]}">${x[1]}</li>`).join('')}</ul>`;
+  $('geteilt').checked=!!P.geteilt;$('geteilt').disabled=P.kappe==='keine';window.__swCheck={st,I,ms:Math.round(ms)};kxSize={w:2*R.O.a,h:2*R.O.b,d:R.H}}
+let kxSize={w:120,h:120,d:12};
+/* Kamera so weit weg, dass alles drauf ist */
+function passen(){const b=kxSize,d=Math.max(260,Math.max(b.w,b.h*1.3)*2.5),v=cam.position.clone().sub(ctl.target).normalize();ctl.target.set(0,0,10);cam.position.copy(ctl.target).addScaledVector(v,d);ctl.update()}
+
+/* ---------- STL ---------- */
+function stlBlob(V,F){const nF=F.length/3,buf=new ArrayBuffer(84+nF*50),dv=new DataView(buf);const h='pof schalter';for(let i=0;i<h.length;i++)dv.setUint8(i,h.charCodeAt(i));dv.setUint32(80,nF,true);let o=84;
+  for(let f=0;f<nF;f++){const a=F[f*3]*3,b=F[f*3+1]*3,c=F[f*3+2]*3;const ux=V[b]-V[a],uy=V[b+1]-V[a+1],uz=V[b+2]-V[a+2],vx=V[c]-V[a],vy=V[c+1]-V[a+1],vz=V[c+2]-V[a+2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;
+    dv.setFloat32(o,nx/l,true);dv.setFloat32(o+4,ny/l,true);dv.setFloat32(o+8,nz/l,true);o+=12;for(const q of[a,b,c]){dv.setFloat32(o,V[q],true);dv.setFloat32(o+4,V[q+1],true);dv.setFloat32(o+8,V[q+2],true);o+=12}o+=2}return new Blob([buf],{type:'model/stl'})}
+function laden(nur){if(!LAST)return;const p=platte(nur),a=document.createElement('a');a.href=URL.createObjectURL(stlBlob(p.V,p.F));a.download=`pof_schalter_${P.fach}fach_${P.form}_${P.muster}${nur?'_'+nur:''}.stl`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000)}
+$('expStl').onclick=()=>laden();$('expRahmen').onclick=()=>laden('rahmen');$('expKappe').onclick=()=>laden('kappe');
+
+/* ---------- UI ---------- */
+function sl(host,defs){$(host).innerHTML=defs.map(([k,l,mn,mx,st,u])=>`<div class="slider"><label>${l}</label><input type="range" id="p_${k}" min="${mn}" max="${mx}" step="${st}" value="${P[k]}"><span class="v" id="v_${k}"></span></div>`).join('');
+  defs.forEach(([k,l,mn,mx,st,u])=>{const fmt=()=>{$('v_'+k).textContent=(st<1?(+P[k]).toFixed(st<0.1?2:1).replace('.',','):P[k])+(u?' '+u:'')};fmt();$('p_'+k).oninput=e=>{P[k]=+e.target.value;if(defs===PM)P.preset='eigen';fmt();segOn();clearTimeout(window.__rb);window.__rb=setTimeout(rebuild,40)}})}
+const SEGS={preset:'preset',fach:'fach',form:'form',mus:'muster',kappe:'kappe'};
+function segOn(){for(const id in SEGS)[...$(id).children].forEach(b=>b.classList.toggle('on',b.dataset.k===String(P[SEGS[id]])));$('pForm').querySelector('#p_ecke').closest('.slider').style.display=P.form==='rund'?'':'none';$('pMus').style.display=P.muster==='glatt'?'none':''}
+for(const id in SEGS)$(id).onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const f=SEGS[id];P[f]=b.dataset.k;if(f==='preset'&&PRESET[P.preset])Object.assign(P,PRESET[P.preset]);if(f==='preset')sl('pMass',PM);segOn();rebuild()};
+$('fil').innerHTML=FIL.map(([c,n])=>`<button title="${n}" data-c="${c}" style="background:#${c}"></button>`).join('');
+$('fil').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.fil=parseInt(b.dataset.c,16);farbe();save()};
+function farbe(){mat.color.setHex(P.fil);[...$('fil').children].forEach(x=>x.classList.toggle('on',parseInt(x.dataset.c,16)===P.fil))}
+$('geteilt').onchange=e=>{P.geteilt=e.target.checked;rebuild()};$('orig').onchange=()=>{orig.visible=$('orig').checked};$('explo').onchange=rebuild;
+function ui(){sl('pMass',PM);sl('pForm',PF);sl('pMus',PP);segOn();farbe()}
+function save(){try{localStorage.setItem('pofSchalter',JSON.stringify(P))}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem('pofSchalter')||'null');if(s&&s.fw)Object.assign(P,s)}catch(e){}
+
+/* ---------- Überrasch mich ---------- */
+function ueberrasch(){const R=Math.random,pick=a=>a[Math.floor(R()*a.length)];
+  Object.assign(P,{fach:pick(['1','1','2v','2h']),form:pick(['eckig','rund','rund','kissen','achteck','kreis']),muster:pick(['rillen','wellen','punkte','ringe','rauten','glatt']),rand:+(3+R()*10).toFixed(1),ecke:+(4+R()*16).toFixed(1),pitch:+(3+R()*5).toFixed(1),
+    kappe:P.ueber>=1.5?pick(['clip','clip','kleben']):'kleben',geteilt:R()<.25,fil:parseInt(pick(FIL)[0],16)});ui();rebuild();passen()}
+$('ueb').onclick=ueberrasch;window.__swUeberrasch=ueberrasch;window.__swP=P;window.__swSet=o=>{Object.assign(P,o);ui();rebuild()};
+
+$('gedruckt').onclick=()=>window.pofGedruckt&&pofGedruckt({snap:()=>{R3.render(scene,cam);return canvas.toDataURL('image/jpeg',.88)},titel:'Schalter-Abdeckung '+P.form+' · '+P.muster,art:'schalter',daten:JSON.parse(JSON.stringify(P))});
+$('expAsk').onclick=async()=>{const m=`Schalter-Abdeckung: ${P.fach}-fach, Form ${P.form}, Muster ${P.muster}, Rahmen ${P.fw}×${P.fh}×${P.tief} mm, Wippe ${P.ww}×${P.wh} (+${P.ueber}), Kappe ${P.kappe}${P.geteilt?' geteilt':''}. Bitte G-Code machen (Sichtseite unten).`;
+  try{const db=await (window.parent&&window.parent.claude?window.parent.claude:window.claude).use('db');const d=db.doc('tasks/allgemein');const s=await d.get();const items=(s.exists&&s.data().items)||[];
+    items.push({id:'sw'+Date.now().toString(36),type:'note',by:'pof',at:Date.now(),x:0,y:0,w:240,h:160,text:m});await d.set({...(s.data()||{}),items});$('askMsg').textContent='An Claude geschickt.'}
+  catch(e){try{navigator.clipboard.writeText(m)}catch(_){}$('askMsg').textContent='Nicht verbunden. Text kopiert, schick ihn Claude im Chat: '+m}};
+
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;R3.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);
+ui();resize();
+mountKontext(THREE,{scene,cam,ctl,stage,hide:[wall],light:key,mode:'wand',key:'schalter',minView:220,size:()=>kxSize,wallZ:()=>0});
+(function loop(){ctl.update();R3.render(scene,cam);requestAnimationFrame(loop)})();
+try{pofDruckKnopf('expStl',()=>({name:`pof_schalter_${P.fach}fach_${P.form}`,titel:'Schalter-Abdeckung',modus:'normal',export:()=>$('expStl').click()}))}catch(e){}
+(async()=>{try{const M=(await import('https://cdn.jsdelivr.net/npm/manifold-3d@2.5.1/manifold.js')).default;W=await M();W.setup();$('lade').remove();rebuild();
+  if(new URLSearchParams(location.search).has('ueberrasch')){ueberrasch();try{const u=new URL(location.href);u.searchParams.delete('ueberrasch');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}}}catch(e){console.error(e);$('lade').textContent='3D-Rechner lädt nicht – bitte Seite neu laden.'}})();
+</script>
+<script>
+(function(){if(!window.POF_VERS)return;document.querySelectorAll('[data-ver]').forEach(function(e){var v=POF_VERS[e.dataset.ver];if(v)e.textContent='v'+v.v})})();
+</script>
+<script src="druck.js"></script><script src="filament.js"></script>
+<script src="drucke.js"></script>
+<script src="../vollbild.js" data-stage="#stage" data-panel="#panel"></script>
+<script src="drucker.js"></script>
+</body>
+</html>
