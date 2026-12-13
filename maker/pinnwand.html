@@ -221,7 +221,8 @@ const matSk=new THREE.MeshStandardMaterial({color:0xf3f2ef,roughness:.75,metalne
 const matSilo=new THREE.MeshPhysicalMaterial({color:0xd2462f,roughness:.35,clearcoat:.4,clearcoatRoughness:.3});
 function mergeGeos(gs){let n=0,ni=0;gs.forEach(g=>{g=g.index?g:g;n+=g.attributes.position.count;ni+=(g.index?g.index.count:g.attributes.position.count)});const P=new Float32Array(n*3),N=new Float32Array(n*3),I=[];let o=0;gs.forEach(g=>{const ps=g.attributes.position.array,ns=g.attributes.normal?g.attributes.normal.array:null;P.set(ps,o*3);if(ns)N.set(ns,o*3);if(g.index){for(const k of g.index.array)I.push(k+o)}else{for(let k=0;k<g.attributes.position.count;k++)I.push(k+o)}o+=g.attributes.position.count});const r=new THREE.BufferGeometry();r.setAttribute('position',new THREE.BufferAttribute(P,3));r.setAttribute('normal',new THREE.BufferAttribute(N,3));r.setIndex(I);return r}
 function rrShape(w,h,r){const s=new THREE.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);return s}
-function skSlots(w,h,cb){for(let row=-Math.floor((h/2-40)/20);row*20<=h/2-40;row++){const off=20*(Math.abs(row)%2);for(let k=-20;k<=20;k++){const x=k*40+off;if(Math.abs(x)>w/2-28)continue;cb(x,row*20)}}}
+/* Raster über die ganze Fläche: Spaltenzahl aus der Gesamtbreite (früher fest ±20 Spalten = ±820 mm → bei 3–4 Platten nebeneinander hatten die äußeren nur am Rand Löcher) */
+function skSlots(w,h,cb){const K=Math.ceil(w/80)+1;for(let row=-Math.floor((h/2-40)/20);row*20<=h/2-40;row++){const off=20*(Math.abs(row)%2);for(let k=-K;k<=K;k++){const x=k*40+off;if(Math.abs(x)>w/2-28)continue;cb(x,row*20)}}}
 function buildBoard(){
   const {w,h,t}=boardDims();
   if(boardMesh){boardGrp.remove(boardMesh);boardMesh.geometry.dispose();}

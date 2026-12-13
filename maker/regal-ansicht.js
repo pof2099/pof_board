@@ -9,22 +9,37 @@
   try { REG = JSON.parse(localStorage.getItem('pofRegal') || '[]'); if (!Array.isArray(REG)) REG = []; } catch (e) {}
   function bild(img, x) { if (x.bildUrl) img.src = x.bildUrl; else if (x.bild && P) (P.pofThumb || P.pofBlob)(x.bild, img); }
   function datum(t) { return t ? new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit' }) : ''; }
-  // Zuletzt gebaut + Werkzeug-Bilder
+  // Zuletzt gebaut + Werkzeug-Bilder: pro Werkzeug das neueste Bild OHNE Umgebung (Regal-Eintrag oder „zuletzt“ im White Cube),
+  // freigestellt, damit man in der Kachel wirklich den Gegenstand sieht. Nur wenn es gar nichts Sauberes gibt, das alte Bild.
   function letzte() {
     var all = {}; Object.keys(LET).forEach(function (k) { all[k] = LET[k]; });
-    Object.keys(LOC).forEach(function (k) { if (!all[k] || (LOC[k].ts || 0) >= (all[k].ts || 0)) all[k] = { bildUrl: LOC[k].bild, ts: LOC[k].ts, daten: all[k] && all[k].daten }; });
+    Object.keys(LOC).forEach(function (k) { if (!all[k] || (LOC[k].ts || 0) >= (all[k].ts || 0)) all[k] = { bildUrl: LOC[k].bild, ts: LOC[k].ts, rein: LOC[k].rein, daten: all[k] && all[k].daten }; });
+    var vor = {}; Object.keys(WZ).forEach(function (k) { var a = all[k], r = REG.filter(function (x) { return x.wz === k && (x.bild || x.bildUrl); }).sort(function (x, y) { return (y.ts || 0) - (x.ts || 0); })[0];
+      var c = [a && a.rein ? a : null, r].filter(Boolean).sort(function (x, y) { return (y.ts || 0) - (x.ts || 0); })[0] || a; if (c) vor[k] = c; });
     var best = null; Object.keys(all).forEach(function (k) { if (WZ[k] && (!best || all[k].ts > all[best].ts)) best = k; });
-    document.querySelectorAll('.tool[data-wz]').forEach(function (a) { var x = all[a.dataset.wz]; if (!x) return; var i = a.querySelector('.ti'); i.classList.remove('ph'); i.innerHTML = '<img alt="">'; bild(i.firstChild, x); });
-    if (best) { $('zl').hidden = false; bild($('zlImg'), all[best]); $('zlT').textContent = WZ[best][0]; $('zlS').textContent = 'zuletzt am ' + datum(all[best].ts) + ', ' + new Date(all[best].ts).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); $('zlGo').href = WZ[best][1]; }
+    document.querySelectorAll('.tool[data-wz]').forEach(function (a) { var x = vor[a.dataset.wz]; if (!x) return; var i = a.querySelector('.ti'); i.classList.remove('ph'); i.classList.add('echt');
+      if (i._x === x) return; i._x = x; var im = i.querySelector('img') || (i.innerHTML = '<img alt="">', i.firstChild); frei(im, x); });
+    if (best) { $('zl').hidden = false; frei($('zlImg'), vor[best] || all[best]); $('zlT').textContent = WZ[best][0]; $('zlS').textContent = 'zuletzt am ' + datum(all[best].ts) + ', ' + new Date(all[best].ts).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); $('zlGo').href = WZ[best][1]; }
     return all;
   }
+  function frei(img, x) { quelle(x, function (src) { freistellen(src, function (f) { img.src = f ? f.url : src; img.classList.toggle('frei', !!f); }); }); }
   // Regal
+  var SORT = 'neu'; try { SORT = localStorage.getItem('pofRegalSort') || 'neu'; } catch (e) {}
+  function farbwert(x) { var v = null; try { v = x.daten ? JSON.parse(x.daten) : null; } catch (e) {} if (!v) return 9999; var f = v.fil !== undefined ? v.fil : v.farbe !== undefined ? v.farbe : v.c;
+    if (f === undefined || f === null) return 9999; var n = typeof f === 'number' ? f : parseInt(String(f).replace('#', ''), 16); if (isNaN(n)) return 9999;
+    var r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, h = 0;
+    if (d < .08) return 1000 + (1 - mx) * 100;   // Weiß, Grau, Schwarz ans Ende
+    h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return (h * 60 + 360) % 360; }
+  var SORTF = { neu: function (a, b) { return (b.ts || 0) - (a.ts || 0); }, alt: function (a, b) { return (a.ts || 0) - (b.ts || 0); }, name: function (a, b) { return String(a.name).localeCompare(String(b.name), 'de'); },
+    art: function (a, b) { return String(WZ[a.wz] ? WZ[a.wz][0] : a.wz).localeCompare(String(WZ[b.wz] ? WZ[b.wz][0] : b.wz), 'de') || (b.ts || 0) - (a.ts || 0); }, farbe: function (a, b) { return farbwert(a) - farbwert(b) || (b.ts || 0) - (a.ts || 0); } };
   function eintraege() {
     var L = REG.slice(); var ids = {}; L.forEach(function (r) { ids[r.id] = 1; });
     DRU.forEach(function (d) { L.push({ id: 'd' + d.id, wz: 'druck', art: d.art, name: d.titel || 'Druck', bild: d.bild, daten: d.daten ? JSON.stringify(d.daten) : null, ts: d.ts || d.at || 0 }); });
-    if (!REG.length) { var a = letzte(); Object.keys(a).forEach(function (k) { if (WZ[k]) L.push({ id: 'l' + k, wz: k, name: WZ[k][0] + ' (zuletzt)', bild: a[k].bild, bildUrl: a[k].bildUrl, daten: a[k].daten, ts: a[k].ts, letzte: 1 }); }); }
-    return L.filter(function (x) { return !fil || x.wz === fil; }).sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+    if (!REG.length) { var a = letzte(); Object.keys(a).forEach(function (k) { if (WZ[k] && !(VERST[k] && VERST[k] >= (a[k].ts || 0))) L.push({ id: 'l' + k, wz: k, name: WZ[k][0] + ' (zuletzt)', bild: a[k].bild, bildUrl: a[k].bildUrl, daten: a[k].daten, ts: a[k].ts, rein: a[k].rein, letzte: 1 }); }); }
+    L = L.filter(function (x) { return !fil || x.wz === fil; });
+    return SORTF[SORT] ? L.sort(SORTF[SORT]) : L;   // „eigen“: Reihenfolge, wie du sie gezogen hast
   }
+  var VERST = {}; try { VERST = JSON.parse(localStorage.getItem('pofRegalVersteckt') || '{}'); } catch (e) {}
   // Freistellen: Hintergrund (vom Rand aus gleichfarbig) und Bodenschatten werden durchsichtig, Objekt wird zugeschnitten
   var FREI = {};
   function freistellen(src, fertig) {
@@ -72,7 +87,7 @@
         else if (i === n) h += '<div class="obj leer"><a class="fig" href="vasen.html" title="Etwas Neues bauen">+</a><span class="cap">Platz für das Nächste</span></div>';
         else h += '<div class="obj leer" style="visibility:hidden"></div>'; }
       h += '<i class="bd"></i>' + (r === 0 ? '<span class="mass" style="height:100%">' + [0,5,10,15,20,25,30].map(function (c) { return '<i style="bottom:' + (c / 30 * 100) + '%"></i>' + (c % 10 === 0 && c ? '<b style="bottom:' + (c / 30 * 100) + '%;position:absolute">' + c + ' cm</b>' : ''); }).join('') + '</span>' : '') + '</div>'; }
-    $('rin').innerHTML = h + '</div>'; $('rin')._L = L;
+    $('rin').innerHTML = h + '</div>'; $('rin')._L = L; if (window.__regalExtras) window.__regalExtras();
     if (window.__vitrine) { try { window.__vitrine.bauen(L, breit, document.getElementById('regal').dataset.m || 'eiche'); } catch (e) {} }
     $('rin').querySelectorAll('.obj[data-i]').forEach(function (o) { var x = L[+o.dataset.i], img = o.querySelector('img');
       quelle(x, function (src) { freistellen(src, function (f) { if (f) { img.src = f.url; } else { img.src = src; o.classList.add('foto'); o.querySelector('.sch').remove(); } }); }); });
@@ -88,14 +103,66 @@
   var akt = null;
   window.pofRegalOeffne = function (i) { var o = $('rin').querySelector('.obj[data-i="' + i + '"]'); if (o) o.click(); };
   window.pofRegalApi = { oeffne: function (i) { window.pofRegalOeffne(i); }, breit: function () { return innerWidth < 520 ? 3 : innerWidth < 900 ? 4 : 5; }, hoehe: function (x) { return groesse(x); },
-    bild: function (x, cb) { quelle(x, function (src) { freistellen(src, function (f) { if (f) cb(f.url, f.ar); else cb(src, 1); }); }); }, neu: function () { zeichne(); } };
+    bild: function (x, cb) { quelle(x, function (src) { var t = new Image(); t.onload = function () { freistellen(src, function (f) { if (f) cb(f.url, f.ar, true); else cb(src, t.naturalWidth / Math.max(1, t.naturalHeight), false); }); }; t.onerror = function () { cb(src, 1, false); }; t.src = src; }); }, neu: function () { zeichne(); } };
   $('rin').onclick = function (e) { var o = e.target.closest('.obj[data-i]'); if (!o) o = [].find.call($('rin').querySelectorAll('.obj[data-i]'), function (x) { var r = x.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; }); if (!o) return; akt = $('rin')._L[+o.dataset.i]; $('rsImg').removeAttribute('src'); bild($('rsImg'), akt);
-    $('rsT').textContent = akt.name; $('rsSt').innerHTML = akt.letzte || akt.wz === 'druck' ? '' : Object.keys(ST).map(function (k) { return '<button data-st="' + k + '" class="' + ((STATUS[akt.id] || 'idee') === k ? 'on' : '') + '">' + ST[k] + '</button>'; }).join(''); $('rsS').textContent = (WZ[akt.wz] ? WZ[akt.wz][0] : '') + ' · ' + datum(akt.ts); $('rsGo').hidden = !(akt.wz === 'druck' ? akt.daten : (WZ[akt.wz] && WZ[akt.wz][1])); $('rsDel').hidden = !!akt.letzte || akt.wz === 'druck'; $('rs').hidden = false; };
+    $('rsT').textContent = akt.name; $('rsSt').innerHTML = akt.letzte || akt.wz === 'druck' ? '' : Object.keys(ST).map(function (k) { return '<button data-st="' + k + '" class="' + ((STATUS[akt.id] || 'idee') === k ? 'on' : '') + '">' + ST[k] + '</button>'; }).join(''); $('rsS').textContent = (WZ[akt.wz] ? WZ[akt.wz][0] : '') + ' · ' + datum(akt.ts); $('rsGo').hidden = !(akt.wz === 'druck' ? akt.daten : (WZ[akt.wz] && WZ[akt.wz][1])); $('rsDel').hidden = akt.wz === 'druck'; $('rsDel').textContent = akt.letzte ? 'Ausblenden' : 'Löschen'; $('rs').hidden = false; blatt(akt); };
   $('rsX').onclick = function () { $('rs').hidden = true; }; $('rs').onclick = function (e) { if (e.target === $('rs')) $('rs').hidden = true; };
   var ART = { vase: 'vasen', vasen: 'vasen', feuerzeug: 'feuerzeug', stapel: 'stapel', pinnwand: 'pinnwand', desk: 'desk' };
   $('rsGo').onclick = function () { var w = WZ[akt.wz === 'druck' ? ART[akt.art] || 'vasen' : akt.wz]; if (akt.daten) try { localStorage.setItem(w[2], akt.daten); } catch (e) {} location.href = w[1]; };
-  $('rsDel').onclick = async function () { REG = REG.filter(function (r) { return r.id !== akt.id; }); try { localStorage.setItem('pofRegal', JSON.stringify(REG)); } catch (e) {} $('rs').hidden = true; zeichne();
-    if (P) try { var db = await P.claude.use('db'), d = await db.doc('maker/regal').get(); if (d.exists) { var D = d.data(); D.list = (D.list || []).filter(function (r) { return r.id !== akt.id; }); await db.doc('maker/regal').set(D); } } catch (e) {} };
+  // Speichern (Gerät + alle Geräte). Reihenfolge von REG = „Eigene Reihenfolge“.
+  async function speichern() { try { localStorage.setItem('pofRegal', JSON.stringify(REG)); } catch (e) { try { localStorage.setItem('pofRegal', JSON.stringify(REG.map(function (r, i) { if (i > 8 && r.bild) { r = Object.assign({}, r); delete r.bildUrl; } return r; }))); } catch (x) {} }
+    if (P) try { var db = await P.claude.use('db'); await db.doc('maker/regal').set({ list: REG.map(function (r) { r = Object.assign({}, r); delete r.bildUrl; return r; }), ts: Date.now() }); } catch (e) {} }
+  // Löschen mit Rückfrage und „Rückgängig“
+  function toast(t, knopf, fn) { var el = $('rToast'); clearTimeout(el._t); el.innerHTML = '<span>' + esc(t) + '</span>' + (knopf ? '<button type="button">' + esc(knopf) + '</button>' : ''); el.hidden = false;
+    if (knopf) el.querySelector('button').onclick = function () { el.hidden = true; fn(); }; el._t = setTimeout(function () { el.hidden = true; }, 7000); }
+  function loeschen(x) { if (!x) return;
+    if (x.letzte) { if (!confirm('„' + x.name.replace(/ \(zuletzt\)$/, '') + '“ im Regal ausblenden?')) return; VERST[x.wz] = x.ts || Date.now(); try { localStorage.setItem('pofRegalVersteckt', JSON.stringify(VERST)); } catch (e) {} $('rs').hidden = true; zeichne();
+      toast('Ausgeblendet', 'Rückgängig', function () { delete VERST[x.wz]; try { localStorage.setItem('pofRegalVersteckt', JSON.stringify(VERST)); } catch (e) {} zeichne(); }); return; }
+    if (!confirm('„' + x.name + '“ wirklich aus dem Regal löschen?')) return;
+    var pos = REG.findIndex(function (r) { return r.id === x.id; }); if (pos < 0) return; var weg = REG[pos]; REG.splice(pos, 1); $('rs').hidden = true; zeichne(); speichern();
+    toast('„' + weg.name + '“ gelöscht', 'Rückgängig', function () { if (!REG.some(function (r) { return r.id === weg.id; })) REG.splice(Math.min(pos, REG.length), 0, weg); zeichne(); speichern(); }); }
+  $('rsDel').onclick = function () { loeschen(akt); };
+  // Sortieren
+  function sortUi() { [].forEach.call($('rSort').querySelectorAll('[data-s]'), function (b) { b.classList.toggle('on', b.dataset.s === SORT); }); }
+  $('rSort').onclick = function (e) { var b = e.target.closest('[data-s]'); if (!b) return; SORT = b.dataset.s; try { localStorage.setItem('pofRegalSort', SORT); } catch (x) {} sortUi(); zeichne(); };
+  // Ordnen & löschen: Liste zum Ziehen (Maus überall, Finger am Griff ⠿), × löscht
+  var ordnen = false;
+  $('rEdit').onclick = function () { ordnen = !ordnen; this.classList.toggle('on', ordnen); this.textContent = ordnen ? 'Fertig' : 'Ordnen & löschen'; liste(); };
+  function liste() { var box = $('rOrd'); box.hidden = !ordnen; if (!ordnen) return;
+    if (!REG.length) { box.innerHTML = '<p class="rhint" style="margin:0">Noch nichts im Regal. Im Werkzeug auf „Ins Regal“ tippen.</p>'; return; }
+    var L = SORT === 'eigen' ? REG.slice() : REG.slice().sort(SORTF[SORT] || SORTF.neu);
+    box.innerHTML = '<p class="rohint">Zum Umsortieren ziehen' + (SORT !== 'eigen' ? ' – dann gilt „Eigene“ Reihenfolge' : '') + '.</p><div class="rol">' + L.map(function (x) { return '<div class="rk" data-id="' + esc(x.id) + '"><span class="rg" title="Ziehen">⠿</span><span class="rki"><img alt=""></span><span class="rkn"><b>' + esc(x.name) + '</b><small>' + esc(WZ[x.wz] ? WZ[x.wz][0] : x.wz) + ' · ' + datum(x.ts) + '</small></span><button type="button" class="rkx" title="Löschen" aria-label="Löschen">×</button></div>'; }).join('') + '</div>';
+    [].forEach.call(box.querySelectorAll('.rk'), function (el) { var x = REG.find(function (r) { return r.id === el.dataset.id; }); if (x) frei(el.querySelector('img'), x); }); }
+  $('rOrd').addEventListener('click', function (e) { var b = e.target.closest('.rkx'); if (!b) return; var id = b.closest('.rk').dataset.id; loeschen(REG.find(function (r) { return r.id === id; })); });
+  (function () { var zug = null;
+    $('rOrd').addEventListener('pointerdown', function (e) { var el = e.target.closest('.rk'); if (!el || e.target.closest('.rkx') || (e.pointerType !== 'mouse' && !e.target.closest('.rg'))) return; e.preventDefault(); zug = { el: el, y: e.clientY }; el.classList.add('zieh'); el.setPointerCapture(e.pointerId); });
+    $('rOrd').addEventListener('pointermove', function (e) { if (!zug) return; var u = document.elementFromPoint(e.clientX, e.clientY), t = u && u.closest('.rk'); if (!t || t === zug.el || t.parentNode !== zug.el.parentNode) return;
+      var r = t.getBoundingClientRect(), nach = (e.clientY - r.top) / r.height > .5 || ((e.clientX - r.left) / r.width > .5 && Math.abs(e.clientY - (r.top + r.height / 2)) < r.height / 2); t.parentNode.insertBefore(zug.el, nach ? t.nextSibling : t); });
+    function ende() { if (!zug) return; zug.el.classList.remove('zieh'); var ids = [].map.call($('rOrd').querySelectorAll('.rk'), function (el) { return el.dataset.id; }); zug = null;
+      var neu = ids.map(function (id) { return REG.find(function (r) { return r.id === id; }); }).filter(Boolean); REG.forEach(function (r) { if (neu.indexOf(r) < 0) neu.push(r); });
+      var anders = neu.some(function (r, i) { return r !== REG[i]; }); REG = neu; if (SORT !== 'eigen' || anders) { SORT = 'eigen'; try { localStorage.setItem('pofRegalSort', SORT); } catch (x) {} sortUi(); zeichne(); speichern(); } }
+    $('rOrd').addEventListener('pointerup', ende); $('rOrd').addEventListener('pointercancel', ende); })();
+  // Noch mit Umgebung fotografiert? → neu fotografieren (öffnet das Werkzeug kurz, macht das Bild im White Cube, kommt zurück)
+  function umgebungCheck() { var alt = REG.filter(function (x) { return !x.rein && x.daten && WZ[x.wz] && WZ[x.wz][1]; }), offen = alt.length;
+    if (!offen) { $('rUmg').hidden = true; return; }
+    /* ältere Fotos (vor „ohne Umgebung“) erkennt man nicht sicher am Bild → alle älteren anbieten */
+    $('rUmg').hidden = false; $('rUmg').querySelector('span').textContent = offen === 1 ? '1 älteres Foto im Regal zeigt evtl. noch die Umgebung.' : offen + ' ältere Fotos im Regal zeigen evtl. noch die Umgebung.'; $('rUmg')._ids = alt.map(function (x) { return x.id; }); }
+  function neuFoto(ids) { if (!ids || !ids.length) return; speichern(); var alt = {}; try { alt = JSON.parse(sessionStorage.getItem('pofFotoAlt') || 'null') || {}; } catch (e) {}
+    ids.forEach(function (id) { var x = REG.find(function (r) { return r.id === id; }); if (x && WZ[x.wz] && !(WZ[x.wz][2] in alt)) try { alt[WZ[x.wz][2]] = localStorage.getItem(WZ[x.wz][2]); } catch (e) {} });
+    try { sessionStorage.setItem('pofFotoAlt', JSON.stringify(alt)); sessionStorage.setItem('pofFotoQ', JSON.stringify(ids)); } catch (e) {} weiterFoto(); }
+  function weiterFoto() { var Q = []; try { Q = JSON.parse(sessionStorage.getItem('pofFotoQ') || '[]'); } catch (e) {}
+    while (Q.length) { var id = Q.shift(), x = REG.find(function (r) { return r.id === id; }); try { sessionStorage.setItem('pofFotoQ', JSON.stringify(Q)); } catch (e) {}
+      if (x && x.daten && WZ[x.wz] && WZ[x.wz][1]) { try { localStorage.setItem(WZ[x.wz][2], x.daten); } catch (e) {} location.href = WZ[x.wz][1] + location.search + '#foto=' + x.id; return true; } }
+    // fertig: deine offenen Entwürfe wiederherstellen
+    var alt = null; try { alt = JSON.parse(sessionStorage.getItem('pofFotoAlt') || 'null'); } catch (e) {}
+    if (alt) { Object.keys(alt).forEach(function (k) { try { if (alt[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, alt[k]); } catch (e) {} }); try { sessionStorage.removeItem('pofFotoAlt'); sessionStorage.removeItem('pofFotoQ'); } catch (e) {} setTimeout(function () { toast('Fotos ohne Umgebung erneuert'); }, 300); }
+    return false; }
+  $('rUmg').querySelector('button').onclick = function () { neuFoto($('rUmg')._ids); };
+  function blatt(x) { var b = $('rsFoto'); b.hidden = true; if (x.letzte || x.wz === 'druck' || !x.daten || !WZ[x.wz] || !WZ[x.wz][1]) return; if (!x.rein) { b.hidden = false; return; } quelle(x, function (src) { freistellen(src, function (f) { b.hidden = !!f; }); }); }
+  $('rsFoto').onclick = function () { $('rs').hidden = true; neuFoto([akt.id]); };
+  function extras() { sortUi(); liste(); umgebungCheck(); }
+  window.__regalExtras = extras;
+  if (weiterFoto()) return;
   letzte(); zeichne();
   (async function () { if (!P) return; try { var db = await P.claude.use('db');
     db.doc('maker/regal').onSnapshot(function (d) { if (!d.exists) return; var L = d.data().list || [], loc = {}; REG.forEach(function (r) { loc[r.id] = r; }); REG = L.map(function (r) { return loc[r.id] && loc[r.id].bildUrl && !r.bild ? Object.assign({}, r, { bildUrl: loc[r.id].bildUrl }) : r; }); zeichne(); });

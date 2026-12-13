@@ -38,13 +38,14 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
 
 .zuletzt{display:grid;grid-template-columns:1.2fr 1fr;gap:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card);margin-top:var(--s3)}
 @media(max-width:620px){.zuletzt{grid-template-columns:1fr}}
-.zimg{background:#eceae6;min-height:220px}.zimg img{width:100%;height:100%;object-fit:cover;display:block;max-height:340px}
+.zimg{background:#eceae6;min-height:220px;display:grid;place-items:center}.zimg img{width:100%;height:100%;object-fit:cover;display:block;max-height:340px}.zimg img.frei{object-fit:contain;padding:22px;height:300px}
 .zbd{padding:20px;display:flex;flex-direction:column;gap:6px;justify-content:center}.zey{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}.zbd b{font-size:22px;letter-spacing:-.02em}.zbd small{color:var(--mute)}
 .zgo{align-self:flex-start;margin-top:10px;background:var(--ink);color:var(--bg);text-decoration:none;border-radius:99px;padding:10px 18px;font-weight:600;font-size:14px}
-.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.tools .tool .tn{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25}.tool .ti img{width:100%;height:100%;object-fit:cover}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.tools .tool .tn{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25}.tool .ti img{width:100%;height:100%;object-fit:cover}.tool .ti.echt img{object-fit:contain;padding:4px}.tool .ti.echt img.frei{padding:5px}
 .tool{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:8px 12px 8px 8px;min-width:0;color:var(--ink);text-decoration:none;background:transparent;transition:border-color .15s}
-.tool:hover{border-color:#444}.tool .ti{width:38px;height:38px;border-radius:50%;overflow:hidden;background:#eceae6;display:grid;place-items:center;color:#555;font-size:18px;flex:none}.tool .ti img{width:100%;height:100%;object-fit:cover}
+.tool:hover{border-color:#444}.tool .ti{width:64px;height:64px;border-radius:12px;overflow:hidden;background:#eceae6;display:grid;place-items:center;color:#555;font-size:18px;flex:none}.tool .ti img{width:100%;height:100%;object-fit:cover}.tool .ti.echt img{object-fit:contain;padding:4px}.tool .ti.echt img.frei{padding:5px}
 .tool .tn{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.tool .tn small{display:block;font-size:11px;color:var(--mute);font-weight:400}
+.tool .ti.echt img{width:64px;height:64px;object-fit:contain;padding:5px;box-sizing:border-box}
 .rh span{color:var(--faint);text-transform:none;letter-spacing:0;margin-left:6px}
 .rfil{display:flex;gap:6px;flex-wrap:wrap;margin:-6px 0 12px}.rfil button{border:1px solid var(--line);background:none;color:var(--mute);border-radius:99px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer}.rfil button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .regal{position:relative;perspective:1600px;perspective-origin:50% 40%;margin:0 -4px;padding:8px 0 0}
@@ -77,6 +78,16 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
 .rhint{color:var(--faint);font-size:13px;margin:10px 2px 0}
 .rsheet{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}.rsheet[hidden]{display:none}
 .rsp{background:#111;border:1px solid var(--line);border-radius:18px;overflow:hidden;width:min(560px,100%)}.rsp img{display:block;width:100%;max-height:60vh;object-fit:contain;background:#eceae6}
+[hidden]{display:none!important}
+.rlab{font-size:12px;color:var(--faint);min-width:64px}.seg2{flex-wrap:wrap}.rbtn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rumg{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border:1px solid #5a2418;border-radius:12px;font-size:13px;color:var(--mute)}.rumg button{border:1px solid var(--ink);background:none;color:var(--ink);border-radius:99px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer}
+.rord{margin:0 0 14px}.rohint{color:var(--faint);font-size:12.5px;margin:0 0 8px}.rol{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.rk{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:6px 8px;background:var(--card);cursor:grab;user-select:none;-webkit-user-select:none}.rk.zieh{opacity:.6;border-color:var(--ink);cursor:grabbing}
+.rg{color:var(--faint);font-size:18px;touch-action:none;padding:4px 2px;cursor:grab}.rki{width:44px;height:44px;border-radius:8px;background:#eceae6;flex:none;display:grid;place-items:center;overflow:hidden}.rki img{width:44px;height:44px;object-fit:contain;padding:3px;box-sizing:border-box}
+.rkn{flex:1;min-width:0;font-size:13px}.rkn b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rkn small{color:var(--mute);font-size:11.5px}
+.rkx{border:1px solid var(--line);background:none;color:var(--mute);width:30px;height:30px;border-radius:50%;font-size:17px;line-height:1;cursor:pointer;flex:none}.rkx:hover{color:var(--red);border-color:var(--red)}
+.rsa .del{color:var(--red);border-color:#5a2418}
+.rtoast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--bg);border-radius:99px;padding:10px 12px 10px 18px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.3)}.rtoast button{border:0;background:var(--bg);color:var(--ink);border-radius:99px;padding:6px 12px;font:inherit;font-weight:600;cursor:pointer}
 .rsb{padding:16px}.rsb b{font-size:18px}.rsb small{display:block;color:var(--mute);margin-top:2px}.rsa{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.rsa button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:99px;padding:9px 15px;font:inherit;font-size:14px;cursor:pointer}.rsa .y{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 </style>
 <script src="../theme.js"></script>
@@ -100,13 +111,17 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
   </div>
 
   <h2 class="rh">Regal <span id="rgN"></span></h2>
-  <div class="rtools"><span class="seg2" id="rMat"><button data-m="eiche">Eiche</button><button data-m="weiss">Weiß</button><button data-m="stahl">Stahl</button><button data-m="beton">Beton</button></span><button class="rbtn" id="rBild">Brett als Bild</button></div>
+  <div class="rtools"><span class="rlab">Material</span><span class="seg2" id="rMat"><button data-m="eiche">Eiche</button><button data-m="weiss">Weiß</button><button data-m="stahl">Stahl</button><button data-m="beton">Beton</button></span><button class="rbtn" id="rBild">Brett als Bild</button></div>
+  <div class="rtools"><span class="rlab">Sortieren</span><span class="seg2" id="rSort"><button data-s="neu">Neueste</button><button data-s="alt">Älteste</button><button data-s="name">Name</button><button data-s="art">Art</button><button data-s="farbe">Farbe</button><button data-s="eigen">Eigene</button></span><button class="rbtn" id="rEdit">Ordnen &amp; löschen</button></div>
+  <div class="rumg" id="rUmg" hidden><span></span><button type="button">Ohne Umgebung neu fotografieren</button></div>
+  <div class="rord" id="rOrd" hidden></div>
   <div class="rfil" id="rfil"></div>
   <div class="vitrine" id="vitrine"></div>
   <div class="regal" id="regal"><div class="rin" id="rin"></div></div>
   <p class="rhint" id="rhint">Im Werkzeug auf „Ins Regal“ tippen – dann steht dein Entwurf hier. Bis dahin siehst du, was du zuletzt gebaut hast.</p>
-  <div class="rsheet" id="rs" hidden><div class="rsp"><img id="rsImg" alt=""><div class="rsb"><b id="rsT"></b><small id="rsS"></small><div class="rst" id="rsSt"></div><div id="rsEtsy"></div><div class="rsa"><button id="rsGo" class="y">Weiterbauen</button><button id="rsDel">Aus dem Regal</button><button id="rsX">Schließen</button></div></div></div></div>
+  <div class="rsheet" id="rs" hidden><div class="rsp"><img id="rsImg" alt=""><div class="rsb"><b id="rsT"></b><small id="rsS"></small><div class="rst" id="rsSt"></div><div id="rsEtsy"></div><div class="rsa"><button id="rsGo" class="y">Weiterbauen</button><button id="rsFoto" hidden>Ohne Umgebung neu fotografieren</button><button id="rsDel" class="del">Löschen</button><button id="rsX">Schließen</button></div></div></div></div>
 
+  <div class="rtoast" id="rToast" hidden></div>
   <div id="pfW" hidden><h2>Von anderen zurückgeschickt</h2><p class="pfh">Leute, denen du einen Link geteilt hast, haben dir ihre Version geschickt.</p><div class="grid" id="pf"></div></div>
   <div id="drW" hidden style="display:none!important"><h2>Meine Drucke</h2>
   <div class="grid dr" id="dr"></div></div>
@@ -163,7 +178,7 @@ los();
  ['Willkommen im Maker Space','Hier entwirfst du Dinge für den 3D-Drucker – alles live in 3D, ohne CAD-Kenntnisse. Ich zeige dir kurz die wichtigsten Stellen.',null],
  ['Hier sind die Werkzeuge','Vasen & Lampen, Stapel-Studio, Pinnwand, Feuerzeug-Hüllen, Desk Organizer. Probier es aus: Tippe nach der Einführung auf „Vasen“ und zieh am Regler „Höhe“.','#tools'],
  ['Zuletzt gebaut','Hier oben steht immer, woran du zuletzt gearbeitet hast. „Weiterbauen“ bringt dich genau dorthin zurück.','#zl'],
- ['Dein Regal','Alles, was du mit „Ins Regal“ speicherst, steht hier in 3D. Zieh zum Drehen, tippe ein Objekt an, um es zu öffnen, zu ändern oder als Datei zu laden.','#vitrine'],
+ ['Dein Regal','Alles, was du mit „Ins Regal“ speicherst, steht hier in 3D – nur das Objekt, ohne Umgebung. Oben wählst du das Material und wie sortiert wird; mit „Ordnen & löschen“ ziehst du Dinge an einen anderen Platz oder nimmst sie raus.','#vitrine'],
  ['Was du einstellen kannst','Im Profil: Schriftgröße (Normal, Groß, Sehr groß), Tag/Nacht, Board-Hintergrund und Farbe. Im Regal: Material und Hintergrundbild.','#rMat'],
  ['Drucken','In jedem Werkzeug: „STL herunterladen“ für deinen Slicer (z. B. Bambu Studio). Unter Export steht, welche Einstellung passt, wie viel Filament und Zeit es braucht.',null],
  ['Alles, was dich stört: sag es','Du bist Beta-Tester. Jede Kleinigkeit, die hakt, unklar ist oder fehlt, hilft. Tippe auf die schwebende pof-Kugel, sprich oder schreib es – mit Screenshot, wenn du magst. Es landet direkt bei pof und wird meist am selben Tag gebaut.',null]];

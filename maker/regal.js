@@ -16,29 +16,42 @@
   }
   function stand() { try { return localStorage.getItem(K[1]); } catch (e) { return null; } }
   async function hoch(k) { if (!P) return null; try { var b = await new Promise(function (r) { k.toBlob(r, 'image/jpeg', .84); }); var a = await P.claude.use('assets'); var r = await a.upload(new File([b], 'regal.jpg', { type: 'image/jpeg' })); return r && r.id; } catch (e) { return null; } }
-  // Zuletzt gebaut: beim Verlassen und alle 30 s, wenn sich etwas geändert hat
+  // Welche Umgebung ist gerade an? (White Cube = nur das Objekt)
+  function umg() { var b = document.querySelector('.kx-bar:not(.kx-d) button.on'); return b ? b.dataset.k : 'cube'; }
+  function sauber() { return window.pofOhneUmgebung ? window.pofOhneUmgebung(function () { return foto(520); }) : Promise.resolve(foto(520)); }
+  var fotoModus = /[#&]foto=/.test(location.hash);
+  // Zuletzt gebaut: nur Bilder OHNE Umgebung (für die Vorschau im Maker Space). Im White Cube alle 30 s und beim Verlassen,
+  // in einer Umgebung kurz vor dem Umschalten bzw. beim Zurück-Knopf (dann kurz ohne Umgebung abfotografiert).
   var letzterStand = null, letzteZeit = 0;
-  async function merkLetzte(sofort) {
-    var s = stand(); if (!s || s === letzterStand) return; var k = foto(360); if (!k) return;
+  async function merkLetzte(sofort, k0) {
+    if (fotoModus) return; var s = stand(); if (!s || (s === letzterStand && !k0)) return;
+    var k = k0 || (umg() === 'cube' ? foto(360) : null); if (!k) return;
     letzterStand = s; var L = {}; try { L = JSON.parse(localStorage.getItem('pofMakerLetzte') || '{}'); } catch (e) {}
-    L[K[0]] = { bild: k.toDataURL('image/jpeg', .78), ts: Date.now() }; try { localStorage.setItem('pofMakerLetzte', JSON.stringify(L)); } catch (e) {}
+    L[K[0]] = { bild: k.toDataURL('image/jpeg', .8), ts: Date.now(), rein: 1 }; try { localStorage.setItem('pofMakerLetzte', JSON.stringify(L)); } catch (e) {}
     if (P && (sofort || Date.now() - letzteZeit > 120000)) { letzteZeit = Date.now(); var id = await hoch(k);
-      if (id) try { var db = await P.claude.use('db'), d = await db.doc('maker/letzte').get(), D = d.exists ? d.data() : {}; D[K[0]] = { bild: id, ts: Date.now(), daten: s.length < 20000 ? s : null }; await db.doc('maker/letzte').set(D); } catch (e) {} }
+      if (id) try { var db = await P.claude.use('db'), d = await db.doc('maker/letzte').get(), D = d.exists ? d.data() : {}; D[K[0]] = { bild: id, ts: Date.now(), rein: 1, daten: s.length < 20000 ? s : null }; await db.doc('maker/letzte').set(D); } catch (e) {} }
   }
   addEventListener('pagehide', function () { merkLetzte(true); });
   document.addEventListener('visibilitychange', function () { if (document.hidden) merkLetzte(true); });
   setInterval(function () { merkLetzte(false); }, 30000);
   setTimeout(function () { letzterStand = null; merkLetzte(false); }, 6000);
+  // Umgebung umschalten: vorher noch schnell das saubere Bild merken; zurück im White Cube gleich neu
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.kx-bar [data-k]'); if (!b) return;
+    if (umg() === 'cube' && b.dataset.k !== 'cube') { letzterStand = null; merkLetzte(false); } else if (b.dataset.k === 'cube') setTimeout(function () { letzterStand = null; merkLetzte(false); }, 400); }, true);
+  // Zurück zum Maker Space aus einer Umgebung: erst ohne Umgebung fotografieren, dann gehen
+  document.addEventListener('click', async function (e) { var a = e.target.closest && e.target.closest('a[href="./"],a[href="index.html"]'); if (!a || fotoModus || umg() === 'cube' || !stand() || !window.pofOhneUmgebung) return;
+    e.preventDefault(); var k = null; try { k = await Promise.race([sauber(), new Promise(function (r) { setTimeout(r, 1500); })]); } catch (x) {}
+    if (k) { letzterStand = null; await Promise.race([merkLetzte(true, k), new Promise(function (r) { setTimeout(r, 2500); })]); } location.href = a.href; }, true);
   // Gemeinsamer Weg ins Regal (auch für Varianten und Werkzeuge)
   async function insRegal(name, daten, k) {
-    var e = { id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4), wz: K[0], name: String(name).slice(0, 60), ts: Date.now(), daten: daten && daten.length < 20000 ? daten : null };
+    var e = { id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4), wz: K[0], rein: 1, name: String(name).slice(0, 60), ts: Date.now(), daten: daten && daten.length < 20000 ? daten : null };
     var R = []; try { R = JSON.parse(localStorage.getItem('pofRegal') || '[]'); } catch (x) {}
     var id = await hoch(k); if (id) e.bild = id; else e.bildUrl = k.toDataURL('image/jpeg', .8);
     R.unshift(Object.assign({}, e)); try { localStorage.setItem('pofRegal', JSON.stringify(R.slice(0, 40))); } catch (x) { R.forEach(function (r, i) { if (i > 8) delete r.bildUrl; }); try { localStorage.setItem('pofRegal', JSON.stringify(R.slice(0, 40))); } catch (y) {} }
     if (P) try { var db = await P.claude.use('db'), d = await db.doc('maker/regal').get(), L = (d.exists && d.data().list) || []; delete e.bildUrl; L.unshift(e); await db.doc('maker/regal').set({ list: L.slice(0, 120), ts: Date.now() }); } catch (x) {}
     return e;
   }
-  window.pofRegalAdd = async function (name, daten) { var k = window.pofOhneUmgebung ? await window.pofOhneUmgebung(function () { return foto(520); }) : foto(520); if (!k) return null; return insRegal(name, daten, k); };
+  window.pofRegalAdd = async function (name, daten) { var k = await sauber(); if (!k) return null; return insRegal(name, daten, k); };
   window.pofFoto = foto;
   // Ins Regal
   function knopf() {
@@ -62,7 +75,7 @@
       au.firstChild.textContent = 'In Aufträgen ✓'; setTimeout(function () { au.firstChild.textContent = '＋ Als Auftrag'; }, 2200);
     };
     b.onclick = async function () {
-      var s = stand(), k = window.pofOhneUmgebung ? await window.pofOhneUmgebung(function () { return foto(520); }) : foto(520); if (!s || !k) { b.lastChild.textContent = 'Noch nichts gebaut'; return; }
+      var s = stand(), k = await sauber(); if (!s || !k) { b.lastChild.textContent = 'Noch nichts gebaut'; return; }
       var name = prompt('Name für dein Regal:', K[2] + ' ' + new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })); if (name === null) return;
       b.disabled = true; b.lastChild.textContent = 'Lege ins Regal …';
       await insRegal(name, s, k);
@@ -72,5 +85,16 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', knopf); else knopf();
   // Aus dem Regal öffnen: #r=<id> lädt den Entwurf
   var m = location.hash.match(/[#&]r=([A-Za-z0-9]+)/);
+  // Neu fotografieren (aus dem Maker Space): #foto=<id> → Entwurf ist schon geladen, Bild ohne Umgebung machen, Eintrag ersetzen, zurück
+  var fm = location.hash.match(/[#&]foto=([A-Za-z0-9]+)/);
+  if (fm) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    var ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(0,0,0,.35);color:#fff;font:600 16px -apple-system,system-ui,sans-serif;pointer-events:none'; ov.textContent = 'Fotografiere ohne Umgebung …';
+    (function warte(n) { if (!document.body) { setTimeout(function () { warte(n); }, 100); return; } if (!ov.isConnected) document.body.appendChild(ov);
+      if ((!window.pofOhneUmgebung || !foto(64)) && n < 40) { setTimeout(function () { warte(n + 1); }, 250); return; }
+      setTimeout(async function () { var k = null; ov.style.visibility = 'hidden'; try { k = await sauber(); } catch (e) {} ov.style.visibility = ''; ov.textContent = 'Lege ins Regal …';
+        if (k) { var id = await hoch(k), url = id ? null : k.toDataURL('image/jpeg', .8), upd = function (r) { if (r.id !== fm[1]) return r; r = Object.assign({}, r, { rein: 1, ts2: Date.now() }); if (id) { r.bild = id; delete r.bildUrl; } else { r.bildUrl = url; delete r.bild; } return r; };
+          try { var R = JSON.parse(localStorage.getItem('pofRegal') || '[]'); localStorage.setItem('pofRegal', JSON.stringify(R.map(upd))); } catch (e) {}
+          if (P) try { var db = await P.claude.use('db'), d = await db.doc('maker/regal').get(); if (d.exists) { var D = d.data(); D.list = (D.list || []).map(function (r) { r = upd(r); delete r.bildUrl; return r; }); D.ts = Date.now(); await db.doc('maker/regal').set(D); } } catch (e) {} }
+        location.replace('./' + location.search); }, 1800); })(0); }
   if (m) { try { var R = JSON.parse(localStorage.getItem('pofRegal') || '[]'), x = R.find(function (r) { return r.id === m[1]; }); if (x && x.daten) localStorage.setItem(K[1], x.daten); } catch (e) {} try { history.replaceState(null, '', location.pathname); } catch (e) {} }
 })();

@@ -50,7 +50,14 @@ export const LAYOUT_NODES={
 export function runForm(nodes,st){if(nodes)for(const n of nodes){if(n.off)continue;const d=FORM_NODES[n.t];if(d)d.f(st,n.p)}return st}
 export function runLayout(nodes,ctx){let L=[{dx:0,dy:0,s:1,c:-1,i:0}];if(nodes)for(const n of nodes){if(n.off)continue;const d=LAYOUT_NODES[n.t];if(d)L=d.f(L,n.p,ctx)}return L}
 export function newNode(defs,t){const d=defs[t];const p={};d.p.forEach(x=>p[x[0]]=x[5]);return {t,p,id:Math.random().toString(36).slice(2,7)}}
-export function randomChain(defs,k=3){const ks=Object.keys(defs);const out=[];const n=k+Math.floor(Math.random()*2);for(let i=0;i<n;i++){const t=ks[Math.floor(Math.random()*ks.length)];const nd=newNode(defs,t);defs[t].p.forEach(([key,l,mn,mx,st])=>{nd.p[key]=+(mn+Math.round(Math.random()*(mx-mn)/st)*st).toFixed(3)});out.push(nd)}return out}
+export const KN_MAX=20;
+/* Zufallskette: k>0 = genau k Bausteine, sonst ein paar (k0 … k0+3). Typen reihum aus einer gemischten Liste, damit möglichst alle mal drankommen.
+   Bei vielen Bausteinen werden Stärken gedämpft, sonst wird es nur Matsch. */
+export function randomChain(defs,k=3,auto=false){const ks=Object.keys(defs);const n=Math.min(KN_MAX,auto?k+Math.floor(Math.random()*4):k);const out=[];let bag=[];const R=Math.random,damp=n>3?Math.sqrt(3/n):1;
+  for(let i=0;i<n;i++){if(!bag.length)bag=ks.slice().sort(()=>R()-.5);const t=bag.pop();const nd=newNode(defs,t);
+    defs[t].p.forEach(([key,l,mn,mx,st])=>{let v=mn+R()*(mx-mn);if(key==='a'||key==='grad')v*=damp;nd.p[key]=+(Math.min(mx,Math.max(mn,Math.round(v/st)*st))).toFixed(3)});out.push(nd)}return out}
+/* Wie viele Bausteine „Überrasch mich“ nimmt: 0 = selbst entscheiden, 1 … 20 fest. Gilt für alle Werkzeuge. */
+export function knAnz(v){try{if(v!=null)localStorage.setItem('pofKnAnz',String(v));return Math.max(0,Math.min(KN_MAX,+(localStorage.getItem('pofKnAnz')||0)||0))}catch(e){return v!=null?+v:0}}
 
 /* UI: Kette mit Drähten */
 export function mountKnoten(host,o){
@@ -59,6 +66,8 @@ export function mountKnoten(host,o){
 .kn{position:relative;font:12.5px/1.3 system-ui,-apple-system,sans-serif;color:var(--ink,#111)}
 .kn-top{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
 .kn-top b{font-size:13px;margin-right:auto}
+.kn-top select{border:1px solid var(--line,#ddd);background:var(--card,#fff);color:inherit;border-radius:9px;padding:5px 6px;font:inherit;cursor:pointer}
+.kn-top .anz{font-size:11.5px;color:var(--mute,#777)}
 .kn-top button{border:1px solid var(--line,#ddd);background:var(--card,#fff);color:inherit;border-radius:9px;padding:6px 10px;cursor:pointer;font:inherit}
 .kn-row{display:flex;align-items:stretch;gap:22px;overflow-x:auto;padding:6px 4px 12px;position:relative;scrollbar-width:thin}
 .kn-row svg.w{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
@@ -66,13 +75,14 @@ export function mountKnoten(host,o){
 .kn-n.io{width:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:transparent;border-style:dashed;color:var(--mute,#777)}
 .kn-n.off{opacity:.45}.kn-n.drag{box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:3;cursor:grabbing}
 .kn-n .h{display:flex;align-items:center;gap:6px;cursor:grab;user-select:none}
-.kn-n .h .ic{color:#d2462f;display:flex}.kn-n .h b{flex:1;font-size:13px}
+.kn-n .h .ic{color:#d2462f;display:flex}.kn-n .h b{flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kn-n .h button{border:0;background:none;color:var(--mute,#888);cursor:pointer;padding:2px 3px;font-size:13px}
 .kn-n .d{color:var(--mute,#888);font-size:11px;margin:2px 0 6px}
 .kn-n label{display:flex;justify-content:space-between;font-size:11px;color:var(--mute,#777);margin-top:4px}
 .kn-n input[type=range]{width:100%;accent-color:#d2462f;margin:2px 0}
 .kn-n .pt{position:absolute;top:50%;width:10px;height:10px;border-radius:50%;background:#d2462f;border:2px solid var(--card,#fff);transform:translateY(-50%)}
 .kn-n .pt.l{left:-6px}.kn-n .pt.r{right:-6px}
+.kn-add[disabled]{opacity:.35;cursor:default}
 .kn-add{flex:none;width:70px;border:1.5px dashed var(--line,#ccc);border-radius:14px;background:var(--card,#fff);position:relative;z-index:1;font-weight:300;color:var(--mute,#777);font-size:26px;cursor:pointer}
 .kn-pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;margin:4px 0 10px}
 .kn-pal button{display:flex;gap:8px;align-items:center;text-align:left;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:inherit;border-radius:11px;padding:7px 8px;cursor:pointer;font:inherit}
@@ -82,14 +92,14 @@ export function mountKnoten(host,o){
   const N=()=>o.nodes()||[];
   function emit(full){o.set(N());o.onChange&&o.onChange();if(full)draw();else wires()}
   function draw(){const nodes=N();
-    el.innerHTML=`<div class="kn-top"><b>${o.title||'Knoten'}</b><button data-a="zufall">🎲 Überrasch mich</button><button data-a="merk" title="Diese Kette für alle Werkzeuge merken">☆ Merken</button>${favs().length?`<select data-a="fav" style="border-radius:99px;padding:5px 8px;font:inherit;font-size:12.5px"><option value="">Gemerkte Ketten …</option>${favs().map((f,i)=>`<option value="${i}">${f.n}</option>`).join('')}</select>`:''}<button data-a="leer">Leeren</button></div>
+    el.innerHTML=`<div class="kn-top"><b>${o.title||'Knoten'}</b><button data-a="zufall">🎲 Überrasch mich</button><select data-a="anz" title="Mit wie vielen Bausteinen er überrascht">${[0,...Array.from({length:KN_MAX},(_,i)=>i+1)].map(v=>`<option value="${v}" ${v===knAnz()?'selected':''}>${v?v+(v===1?' Knoten':' Knoten'):'Anzahl: Zufall'}</option>`).join('')}</select><button data-a="merk" title="Diese Kette für alle Werkzeuge merken">☆ Merken</button>${favs().length?`<select data-a="fav" style="border-radius:99px;padding:5px 8px;font:inherit;font-size:12.5px"><option value="">Gemerkte Ketten …</option>${favs().map((f,i)=>`<option value="${i}">${f.n}</option>`).join('')}</select>`:''}<button data-a="leer">Leeren</button></div>
       ${pal?`<div class="kn-pal">${Object.entries(defs).map(([k,d])=>`<button data-add="${k}"><span class="ic">${d.i}</span><span>${d.n}<small>${d.d}</small></span></button>`).join('')}</div>`:''}
-      ${nodes.length?'':`<div class="kn-empty">${o.empty||'Tippe auf +, um einen Baustein anzuhängen. Jeder Baustein verändert, was von links kommt.'}</div>`}
+      ${nodes.length?(nodes.length>4?`<div class="kn-empty">${nodes.length} von ${KN_MAX} Bausteinen · seitlich scrollen</div>`:''):`<div class="kn-empty">${o.empty||'Tippe auf +, um einen Baustein anzuhängen. Jeder Baustein verändert, was von links kommt.'}</div>`}
       <div class="kn-row"><svg class="w"></svg><div class="kn-n io" data-io="a">${o.srcIcon||''}<span>${o.src||'Start'}</span><i class="pt r"></i></div>
       ${nodes.map((n,i)=>{const d=defs[n.t];if(!d)return'';return `<div class="kn-n ${n.off?'off':''}" data-i="${i}"><i class="pt l"></i><i class="pt r"></i>
         <div class="h"><span class="ic">${d.i}</span><b>${d.n}</b><button data-a="off" title="an/aus">${n.off?'○':'●'}</button><button data-a="del" title="weg">✕</button></div><div class="d">${d.d}</div>
         ${d.p.map(([k,l,mn,mx,st,df,u])=>`<label><span>${l}</span><span data-v="${k}">${fmt(n.p[k])}${u?' '+u:''}</span></label><input type="range" min="${mn}" max="${mx}" step="${st}" value="${n.p[k]}" data-k="${k}">`).join('')}</div>`}).join('')}
-      <button class="kn-add" data-a="pal" title="Baustein anhängen">${pal?'×':'+'}</button>
+      <button class="kn-add" data-a="pal" title="${nodes.length>=KN_MAX?'Höchstens '+KN_MAX+' Bausteine':'Baustein anhängen ('+nodes.length+'/'+KN_MAX+')'}" ${nodes.length>=KN_MAX&&!pal?'disabled':''}>${pal?'×':'+'}</button>
       <div class="kn-n io" data-io="b"><i class="pt l"></i>${o.outIcon||''}<span>${o.out||'Ergebnis'}</span></div></div>`;
     requestAnimationFrame(wires)}
   const fmt=v=>Math.abs(v)<10&&v%1?(+v).toFixed(2).replace(/0$/,''):Math.round(v);
@@ -101,12 +111,13 @@ export function mountKnoten(host,o){
   el.addEventListener('input',e=>{const r=e.target;if(r.type!=='range')return;const c=r.closest('[data-i]');const n=N()[+c.dataset.i];n.p[r.dataset.k]=+r.value;const d=defs[n.t].p.find(x=>x[0]===r.dataset.k);c.querySelector(`[data-v="${r.dataset.k}"]`).textContent=fmt(+r.value)+(d[6]?' '+d[6]:'');clearTimeout(el._t);el._t=setTimeout(()=>emit(false),30)});
   /* Lieblings-Ketten: gespeichert für alle Werkzeuge; nur Bausteine, die es im Werkzeug gibt, werden übernommen */
   function favs(){try{return JSON.parse(localStorage.getItem('pofKnFav')||'[]')}catch(e){return []}}
-  el.addEventListener('change',e=>{const sl=e.target.closest('select[data-a="fav"]');if(!sl||sl.value==='')return;const f=favs()[+sl.value];if(!f)return;const ok=f.nodes.filter(n=>defs[n.t]).map(n=>JSON.parse(JSON.stringify(n)));if(!ok.length){alert('Diese Kette passt nicht zu diesem Werkzeug.');return}const nodes=N();nodes.push(...ok);o.set(nodes);emit(true)});
+  el.addEventListener('change',e=>{if(e.target.matches('select[data-a="anz"]')){knAnz(+e.target.value);return}const sl=e.target.closest('select[data-a="fav"]');if(!sl||sl.value==='')return;const f=favs()[+sl.value];if(!f)return;const ok=f.nodes.filter(n=>defs[n.t]).map(n=>JSON.parse(JSON.stringify(n)));if(!ok.length){alert('Diese Kette passt nicht zu diesem Werkzeug.');return}const nodes=N();nodes.push(...ok.slice(0,Math.max(0,KN_MAX-nodes.length)));o.set(nodes);emit(true)});
   el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const nodes=N();const c=b.closest('[data-i]');const a=b.dataset.a;
     if(a==='merk'){const nodes=N();if(!nodes.length){alert('Erst Bausteine anhängen.');return}const n=prompt('Name für diese Kette:',nodes.map(x=>defs[x.t]?defs[x.t].n:x.t).join(' → ').slice(0,40));if(!n)return;const F=favs();F.unshift({n:n.slice(0,40),nodes:JSON.parse(JSON.stringify(nodes))});try{localStorage.setItem('pofKnFav',JSON.stringify(F.slice(0,20)))}catch(x){}draw();return}
-    if(b.dataset.add){nodes.push(newNode(defs,b.dataset.add));pal=false;o.set(nodes);emit(true);return}
+    if(b.dataset.add){if(nodes.length>=KN_MAX){pal=false;draw();return}nodes.push(newNode(defs,b.dataset.add));pal=false;o.set(nodes);emit(true);return}
     if(a==='pal'){pal=!pal;draw();return}
-    if(a==='zufall'){o.set(randomChain(defs,o.randomK||3));emit(true);return}
+    if(a==='zufall'){const k=knAnz();if(o.surprise){o.surprise(k);draw();return}o.set(randomChain(defs,k||o.randomK||3,!k));emit(true);
+      const row=el.querySelector('.kn-row');if(row)row.scrollLeft=0;return}
     if(a==='leer'){o.set([]);emit(true);return}
     if(c&&a==='del'){nodes.splice(+c.dataset.i,1);emit(true);return}
     if(c&&a==='off'){const n=nodes[+c.dataset.i];n.off=!n.off;emit(true)}});

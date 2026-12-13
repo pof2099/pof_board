@@ -61,6 +61,9 @@ body.embed #stage>*:not(canvas),body.embed>*:not(#app),body.embed #panel,body.em
     <div class="grp" id="knGrp"><h2>Knoten · wie Grasshopper</h2><p class="muted" style="margin:0 0 6px">Bausteine an die Form hängen: Verdrehen, Wellen, Ecken, Spirale … Jeder verändert, was links davon kommt. Am Rechner unten über der 3D-Ansicht.</p></div>
     <div class="grp"><h2>2 · Muster</h2><div class="seg" id="mus"><button data-m="rippe" class="on">Rippe</button><button data-m="kapsel">Kapsel</button><button data-m="schuppe">Schuppe</button><button data-m="stachel">Stacheln</button><button data-m="glatt">Glatt</button></div></div>
     <div class="grp"><h2>3 · Anpassen</h2><div id="params"></div></div>
+    <div class="grp" id="lochGrp"><h2>Öffnungen oben</h2><div class="seg" id="loch"><button data-l="1">1 · offen</button><button data-l="2">2</button><button data-l="3">3</button><button data-l="4">4</button><button data-l="5">5</button><button data-l="6">6</button></div>
+      <button type="button" id="lochNeu" style="margin-top:8px;border:1px solid var(--line);background:none;color:inherit;border-radius:99px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer">↻ Hälse neu verteilen</button>
+      <p class="muted" id="lochInfo" style="margin:8px 0 0"></p></div>
     <div class="grp"><h2>Farbe (Filament)</h2><div class="sw" id="fil"></div></div>
     <div class="grp"><h2>Ansicht</h2>
       <label class="tog"><input type="checkbox" id="optik" checked> Optik-Modus (weiches Licht, Schatten, Glanz)</label>
@@ -91,7 +94,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {mountKontext} from './kontext.js';
-import {FORM_NODES,runForm,mountKnoten,knotenDock,dockVersatz} from './knoten.js';
+import {FORM_NODES,runForm,mountKnoten,knotenDock,dockVersatz,randomChain} from './knoten.js';
 const $=id=>document.getElementById(id);
 const FORMS={bauch:'Bauch',zylinder:'Zylinder',kegel:'Kegel',tulpe:'Tulpe',flasche:'Flasche',schale:'Schale',eigen:'Baukasten'};
 const SEGN={bauch:'Bauch',zylinder:'Gerade',kegel:'Schräg',einzug:'Einzug',welle:'Welle',kante:'Kante'};
@@ -123,7 +126,30 @@ function gravurMaske(txt,R){const N=480,c=document.createElement('canvas');c.wid
   g.font='700 '+fs+'px Helvetica,Arial,sans-serif';while(Math.max(...Z.map(t=>g.measureText(t).width))>N*0.86&&fs>20){fs-=4;g.font='700 '+fs+'px Helvetica,Arial,sans-serif'}
   Z.forEach((t,i)=>g.fillText(t,N/2,N/2+(i-(Z.length-1)/2)*fs*1.05));const d=g.getImageData(0,0,N,N).data;
   return (x,y)=>{const u=Math.round((x/R*0.5+0.5)*N),v=Math.round((0.5-y/R*0.5)*N);if(u<0||v<0||u>=N||v>=N)return false;return d[(v*N+u)*4]>127}}
-function build(NT,NZ,open=false){const V=[],F=[],H=P.h;
+/* Mehrere Öffnungen (Wunsch Beta-Test): oben zu wie ein flacher Kegel (max. 45°, druckt innen ohne Stützen), darauf n Hälse,
+   alle senkrecht nach oben – nichts zeigt zur Seite, das Wasser bleibt im geschlossenen Bauch. Höhen und Lage je Würfeln anders. */
+const KS=1,h01=(i,s)=>{const x=Math.sin(i*127.1+s*311.7)*43758.5453;return x-Math.floor(x)};
+function lochCfg(){return !P.lampe&&P.loch>1?{n:Math.min(6,P.loch|0),s:P.lochSeed||1}:null}
+function lochMin(n){return n>1?30+10*n:20}
+/* Hälse planen: Rmin = kleinster Radius oben; liefert je Hals Winkel, Abstand zur Mitte, Radius, Höhe über dem Kegel */
+function lochPlan(LO,Rmin,NT){const n=LO.n,r=i=>h01(i+1,LO.s),j0=Math.round(r(0)*NT),J=[],L=[];for(let k=0;k<=n;k++)J.push(j0+Math.round(k*NT/n));
+  for(let k=0;k<n;k++){const a0=J[k]/NT*2*Math.PI,a1=J[k+1]/NT*2*Math.PI,da=a1-a0,am=a0+da*(0.5+(r(10+k)-.5)*0.35),rho=Rmin*(0.36+0.26*r(20+k)),
+    side=Math.min(am-a0,a1-am)<Math.PI/2?rho*Math.sin(Math.min(am-a0,a1-am)):rho,rh=Math.max(3.2,Math.min(9,0.5*Math.min(side,Rmin-rho)));
+    L.push({j0:J[k],j1:J[k+1],cx:rho*Math.cos(am),cy:rho*Math.sin(am),rh,ht:6+r(30+k)*(n>1?34:0)})}
+  const zmax=Math.max(...L.map(q=>q.ht));if(P.h+KS*Rmin+zmax>256){const f=Math.max(0,256-P.h-KS*Rmin-5)/Math.max(1,zmax-5);L.forEach(q=>q.ht=5+(q.ht-5)*Math.min(1,f))}return L}
+function lochExtra(){const LO=lochCfg();if(!LO)return 0;let m=1e9;for(let j=0;j<120;j++)m=Math.min(m,rAt(j/120,1));return Math.round(KS*m+Math.max(...lochPlan(LO,m,120).map(q=>q.ht)))}
+/* Deckel mit Löchern: Kegel in n Keile geteilt, jeder Keil wird von seinem Loch aus nach außen vernetzt (Ränder teilen die Punkte = dicht) */
+function deckel(V,F,NT,ring,z0,W,inner,L){const rim=[];for(let j=0;j<NT;j++){const a=ring(j)*3;rim.push(Math.hypot(V[a],V[a+1]))}const Rm=Math.min(...rim);
+  const rimAt=t=>{let x=(t/(2*Math.PI))*NT;x=((x%NT)+NT)%NT;const j=Math.floor(x),q=x-j;return rim[j%NT]*(1-q)+rim[(j+1)%NT]*q};
+  const zf=(x,y)=>{const rho=Math.hypot(x,y);return z0+KS*Rm*Math.max(0,1-rho/rimAt(Math.atan2(y,x)))};
+  const add=(x,y,z)=>{V.push(x,y,z);return V.length/3-1};const O=add(0,0,z0+KS*Rm),m=24,S=6,lines={},holes=[];
+  const line=j=>{const jj=((j%NT)+NT)%NT;if(lines[jj])return lines[jj];const t=jj/NT*2*Math.PI,a=[O];for(let i=1;i<m;i++){const r=rim[jj]*i/m,x=r*Math.cos(t),y=r*Math.sin(t);a.push(add(x,y,zf(x,y)))}a.push(ring(jj));return lines[jj]=a};
+  for(const q of L){const A=line(q.j0),B=line(q.j1),loop=[...A.slice(0,m)];for(let j=q.j0;j<=q.j1;j++)loop.push(ring(((j%NT)+NT)%NT));for(let i=m-1;i>=1;i--)loop.push(B[i]);
+    const hr=inner?q.rh-W:q.rh,rows=[];for(let s=0;s<S;s++){const f=s/(S-1),row=[];for(const b of loop){if(s===S-1){row.push(b);continue}const bx=V[b*3],by=V[b*3+1],dx=bx-q.cx,dy=by-q.cy,d=Math.hypot(dx,dy)||1,rr=hr+(d-hr)*Math.pow(f,1.3),x=q.cx+dx/d*rr,y=q.cy+dy/d*rr;row.push(add(x,y,zf(x,y)))}rows.push(row)}
+    const M=loop.length;for(let s=0;s<S-1;s++){const a=rows[s],b=rows[s+1];for(let i=0;i<M;i++){const i1=(i+1)%M;if(inner)F.push(a[i],b[i1],b[i],a[i],a[i1],b[i1]);else F.push(a[i],b[i],b[i1],a[i],b[i1],a[i1])}}
+    holes.push(rows[0])}
+  return {holes,Rm,zf}}
+function build(NT,NZ,open=false){const V=[],F=[],H=P.h,LO=lochCfg(),hollow=open||!!LO;
   for(let i=0;i<NZ;i++){const f=i/(NZ-1),z=f*H,FL=Math.max(4,P.tiefe*1.6),fade=Math.min(1,z/FL)*Math.min(1,(H-z)/FL),r=prof(f);
     for(let j=0;j<NT;j++){const u=j/NT,t=u*2*Math.PI,st=nodesAt(r,u,f),rr=Math.max(3,st.r+P.tiefe*pat(st.u,f)*fade);V.push(rr*Math.cos(t),rr*Math.sin(t),z)}}
   const id=(i,j)=>i*NT+(j%NT);
@@ -135,13 +161,18 @@ function build(NT,NZ,open=false){const V=[],F=[],H=P.h;
     for(let j=0;j<NT;j++)F.push(cb,rid(1,j+1),rid(1,j));
     for(let k=1;k<NR;k++)for(let j=0;j<NT;j++){const A=rid(k,j),B=rid(k,j+1),C=rid(k+1,j+1),D=rid(k+1,j);F.push(A,C,B,A,D,C)}}
   else{const cb=V.length/3;V.push(0,0,0);if(!(open&&P.lampe))for(let j=0;j<NT;j++)F.push(cb,id(0,j+1),id(0,j));}
-  if(!open){const ct=V.length/3;V.push(0,0,H);for(let j=0;j<NT;j++)F.push(ct,id(NZ-1,j),id(NZ-1,j+1));}
-  else{/* Vorschau: offene Vase mit sichtbarer Wand (so wie gedruckt) */const W=1.2,base=V.length/3;
-    for(let i=0;i<NZ;i++){const f=i/(NZ-1),z=Math.max(1.2,f*H);for(let j=0;j<NT;j++){const t=j/NT*2*Math.PI,a=id(i,j)*3,ro=Math.hypot(V[a],V[a+1]),r=Math.max(Math.min(2,ro*0.5),ro-W);V.push(r*Math.cos(t),r*Math.sin(t),z)}}
+  if(!hollow){const ct=V.length/3;V.push(0,0,H);for(let j=0;j<NT;j++)F.push(ct,id(NZ-1,j),id(NZ-1,j+1));}
+  else{/* Vorschau: offene Vase mit sichtbarer Wand (so wie gedruckt). Mit Hälsen ist auch die STL hohl (normal drucken). */const W=LO?1.6:1.2,fl=LO?2:1.2,eT=LO?W:0,base=V.length/3;
+    for(let i=0;i<NZ;i++){const f=i/(NZ-1),z=Math.max(fl,f*(H-eT));for(let j=0;j<NT;j++){const t=j/NT*2*Math.PI,a=id(i,j)*3,ro=Math.hypot(V[a],V[a+1]),r=Math.max(Math.min(2,ro*0.5),ro-W);V.push(r*Math.cos(t),r*Math.sin(t),z)}}
     const iid=(i,j)=>base+i*NT+(j%NT);
     for(let i=0;i<NZ-1;i++)for(let j=0;j<NT;j++){const A=iid(i,j),B=iid(i,j+1),C=iid(i+1,j+1),D=iid(i+1,j);F.push(A,C,B,A,D,C)}
-    for(let j=0;j<NT;j++){const A=id(NZ-1,j),B=id(NZ-1,j+1),C=iid(NZ-1,j+1),D=iid(NZ-1,j);F.push(A,C,B,A,D,C)}
-    const cf=V.length/3;V.push(0,0,1.2);if(!P.lampe)for(let j=0;j<NT;j++)F.push(cf,iid(0,j),iid(0,j+1));
+    if(!LO)for(let j=0;j<NT;j++){const A=id(NZ-1,j),B=id(NZ-1,j+1),C=iid(NZ-1,j+1),D=iid(NZ-1,j);F.push(A,C,B,A,D,C)}
+    else{let Rmin=1e9;for(let j=0;j<NT;j++){const a=id(NZ-1,j)*3;Rmin=Math.min(Rmin,Math.hypot(V[a],V[a+1]))}const L=lochPlan(LO,Rmin,NT);
+      const o=deckel(V,F,NT,j=>id(NZ-1,j),H,W,false,L),u=deckel(V,F,NT,j=>iid(NZ-1,j),H-eT,W,true,L);
+      /* Hals: außen senkrecht hoch, oben ein Ring, innen wieder runter bis in den Bauch */
+      L.forEach((q,k)=>{const a=o.holes[k],b=u.holes[k],M=a.length,zt=H+KS*o.Rm+q.ht,ta=a.map(i=>{V.push(V[i*3],V[i*3+1],zt);return V.length/3-1}),tb=b.map(i=>{V.push(V[i*3],V[i*3+1],zt);return V.length/3-1});
+        for(let i=0;i<M;i++){const i1=(i+1)%M;F.push(a[i],a[i1],ta[i1],a[i],ta[i1],ta[i]);F.push(b[i],tb[i1],b[i1],b[i],tb[i],tb[i1]);F.push(tb[i],ta[i],ta[i1],tb[i],ta[i1],tb[i1])}})}
+    const cf=V.length/3;V.push(0,0,fl);if(!P.lampe)for(let j=0;j<NT;j++)F.push(cf,iid(0,j),iid(0,j+1));
     else for(let j=0;j<NT;j++){const A=id(0,j),B=id(0,j+1),C=iid(0,j+1),D=iid(0,j);F.push(A,B,C,A,C,D)}}
   return {V:new Float32Array(V),F:new Uint32Array(F)}}
 function seg(el,items,get,set){el.innerHTML=items.map(([k,l])=>`<button data-k="${k}" class="${get()===k?'on':''}">${l}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.k);[...el.children].forEach(x=>x.classList.toggle('on',x===b))}}
@@ -158,6 +189,12 @@ $('mus').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.muster=b.
 $('fil').innerHTML=FIL.map(([c,n])=>`<button title="${n}" data-c="${c}" style="background:#${c}" class="${parseInt(c,16)===P.fil?'on':''}"></button>`).join('');
 $('fil').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.fil=parseInt(b.dataset.c,16);mat.color.setHex(P.fil);[...$('fil').children].forEach(x=>x.classList.toggle('on',x===b));save()};
 $('printer').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.drucker=b.dataset.p;[...$('printer').children].forEach(x=>x.classList.toggle('on',x===b));info()};
+/* Öffnungen: 1 = klassisch offen (Spiralvase). Ab 2 Hälse auf einem geschlossenen Kegel, alle nach oben. */
+function lochUi(){const n=P.lampe?1:Math.max(1,P.loch|0);$('lochGrp').hidden=!!P.lampe;[...$('loch').children].forEach(b=>b.classList.toggle('on',+b.dataset.l===n));$('lochNeu').hidden=n<2;
+  $('lochInfo').innerHTML=n<2?'Eine große Öffnung oben, druckt als Spiralvase.':`${n} Hälse für einzelne Stiele, jeder anders hoch. Alle zeigen senkrecht nach oben, der Bauch darunter ist rundum zu – Wasser bis zum Kegel füllen, nichts läuft aus. Kegel max. 45°, also ohne Stützen. <b>Normal drucken (keine Spiralvase)</b>, 3 Wände, dann ist sie dicht. Öffnung mind. ${lochMin(n)} mm.`}
+function lochSetz(n){P.loch=n;P.lochSeed=1+Math.floor(Math.random()*997);if(n>1&&P.oben<lochMin(n)){P.oben=lochMin(n);const i=$('p_oben');if(i){i.value=P.oben;$('v_oben').textContent=P.oben+' mm'}}lochUi()}
+$('loch').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;lochSetz(+b.dataset.l);rebuild();save()};
+$('lochNeu').onclick=()=>{P.lochSeed=1+Math.floor(Math.random()*997);rebuild();save()};
 function buildParams(){$('params').innerHTML=PAR.map(([k,l,mn,mx,st,u])=>`<div class="slider"><label>${l}</label><input type="range" id="p_${k}" min="${mn}" max="${mx}" step="${st}" value="${P[k]}"><span class="v" id="v_${k}">${P[k]}${u?' '+u:''}</span></div>`).join('');
   PAR.forEach(([k,l,mn,mx,st,u])=>{$('p_'+k).oninput=e=>{P[k]=+e.target.value;$('v_'+k).textContent=P[k]+(u?' '+u:'');rebuild()}})}
 function info(){$('prInfo').textContent=P.drucker==='a1'?'A1: Bauraum 256 mm hoch. Düse 0,4, Spiralvase, 0,2 mm Schichten.':'X2D: Bauraum 256 mm hoch, gleiche Werte.'}
@@ -189,14 +226,14 @@ $('varianten').onclick=async()=>{const b=$('varianten');if(!window.pofRegalAdd){
 function rebuild(){const r=build(220,Math.round(P.h*1.2),true);try{lampeStellen()}catch(e){}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(r.V,3));g.setIndex(new THREE.BufferAttribute(r.F,1));g.computeVertexNormals();
   {const V=r.V,uv=new Float32Array(V.length/3*2);for(let i=0,j=0;i<V.length;i+=3,j+=2){uv[j]=Math.atan2(V[i+1],V[i])/(2*Math.PI);uv[j+1]=V[i+2]/Math.max(1,P.h)}g.setAttribute('uv',new THREE.BufferAttribute(uv,2));try{schicht(P.schicht)}catch(e){}}
-  if(mesh){scene.remove(mesh);mesh.geometry.dispose()}mesh=new THREE.Mesh(g,mat);mesh.castShadow=true;scene.add(mesh);ctl.target.set(0,0,P.h*0.45);
+  if(mesh){scene.remove(mesh);mesh.geometry.dispose()}mesh=new THREE.Mesh(g,mat);mesh.castShadow=true;scene.add(mesh);ctl.target.set(0,0,(P.h+lochExtra())*0.45);
   let mx=0;for(let i=0;i<r.V.length;i+=3)mx=Math.max(mx,Math.hypot(r.V[i],r.V[i+1]));
   const area=(()=>{let a=0;const N=60;for(let i=0;i<N;i++){const f=(i+.5)/N;a+=2*Math.PI*prof(f)*P.h/N}return a})();
-  $('stats').textContent=`${P.h} × ${(2*mx).toFixed(0)} mm · Öffnung ${P.oben} mm · ca. ${(area*0.45*1.24/1000).toFixed(0)} g PLA (0,45 mm Wand)`+(P.h>256?' · zu hoch für den Drucker':'');save()}
+  const hx=lochExtra();$('stats').textContent=`${P.h+hx} × ${(2*mx).toFixed(0)} mm · ${hx?P.loch+' Hälse':'Öffnung '+P.oben+' mm'} · ca. ${(area*0.45*1.24/1000).toFixed(0)} g PLA (0,45 mm Wand)`+(P.h+hx>256?' · zu hoch für den Drucker':'');save()}
 function stl(){const r=build(480,Math.round(P.h*3));const nF=r.F.length/3,buf=new ArrayBuffer(84+nF*50),dv=new DataView(buf);dv.setUint32(80,nF,true);let o=84;const V=r.V;
   for(let f=0;f<nF;f++){const a=r.F[f*3]*3,b=r.F[f*3+1]*3,c=r.F[f*3+2]*3;const ux=V[b]-V[a],uy=V[b+1]-V[a+1],uz=V[b+2]-V[a+2],vx=V[c]-V[a],vy=V[c+1]-V[a+1],vz=V[c+2]-V[a+2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;
     dv.setFloat32(o,nx/l,true);dv.setFloat32(o+4,ny/l,true);dv.setFloat32(o+8,nz/l,true);o+=12;for(const q of [a,b,c]){dv.setFloat32(o,V[q],true);dv.setFloat32(o+4,V[q+1],true);dv.setFloat32(o+8,V[q+2],true);o+=12}o+=2}
-  const bl=new Blob([buf],{type:'model/stl'}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=`pof_${P.lampe?'lampe':'vase'}${P.gravur&&!P.lampe?'_gravur':''}_${P.form}_${P.muster}_${P.h}mm.stl`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),800)}
+  const bl=new Blob([buf],{type:'model/stl'}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=`pof_${P.lampe?'lampe':'vase'}${lochCfg()?'_'+P.loch+'haelse_normal':''}${P.gravur&&!P.lampe?'_gravur':''}_${P.form}_${P.muster}_${P.h}mm.stl`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),800)}
 $('expStl').onclick=stl;
 $('gravT').value=P.gravur||'';$('gravT').oninput=()=>{P.gravur=$('gravT').value.trim();$('gravInfo').textContent=P.gravur?(P.lampe?'Beim Lampenschirm gibt es keinen Boden – Gravur wird weggelassen.':'„'+P.gravur+'“ kommt in den Boden (0,6 mm tief, von unten lesbar).'):'Wird 0,6 mm in den Boden vertieft und ist von unten lesbar.';save()};
 /* Fassungs-Ring (Vorschlag v84): steckt oben in die Öffnung, Kragen liegt auf, Loch für E27-Gewinde (40,5 mm). Normal drucken, nicht Spiralvase. */
@@ -240,7 +277,7 @@ function lampeStellen(){const h=P.h,fz=h+4,fb=fz-26,rO=Math.max(22,(P.oben||60)/
   ring.geometry.dispose();ring.geometry=new THREE.TorusGeometry(rO,3,10,48);ring.position.set(0,0,h);
   speichen.forEach((sp,i)=>{const a=i*Math.PI*2/3,L=Math.max(1,rO-20);sp.scale.set(1,L,1);sp.position.set(Math.cos(a)*(20+L/2),Math.sin(a)*(20+L/2),h);sp.rotation.set(0,0,a+Math.PI/2)});
   const kl=820;kabel.scale.set(1,kl,1);kabel.position.set(0,0,h+30+kl/2);kegel.position.set(0,0,zb);lampLicht.position.set(0,0,zb)}
-function nutz(){const L=!!P.lampe;[...$('nutz').children].forEach(x=>x.classList.toggle('on',(x.dataset.n==='lampe')===L));$('lpInfo').hidden=!L;
+function nutz(){const L=!!P.lampe;try{lochUi()}catch(e){}[...$('nutz').children].forEach(x=>x.classList.toggle('on',(x.dataset.n==='lampe')===L));$('lpInfo').hidden=!L;
   if(L&&P.oben<42){P.oben=42;const i=$('p_oben');if(i){i.value=42;$('v_oben').textContent='42 mm'}}const io=$('p_oben');if(io)io.min=L?42:20;
   lampLicht.intensity=L?1.6:0;kegel.intensity=L?5:0;lampG.visible=L;lampeStellen();mat.emissive&&mat.emissive.setHex(L?0x5a3410:0);mat.side=L?THREE.DoubleSide:THREE.FrontSide;mat.transmission=L?0.55:0;mat.thickness=L?1.2:0;mat.needsUpdate=true;
   /* Abendlicht: Raumlicht runter, Lampe ist die Hauptquelle */
@@ -251,13 +288,13 @@ $('lSchatten').onchange=e=>{P.schatten=e.target.checked;schatten();save()};
 setTimeout(()=>{try{lichtFarbe(P.kelvin||2700);schatten()}catch(e){}},50);
 $('nutz').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.lampe=b.dataset.n==='lampe';nutz();schatten();rebuild();save();try{kx.refresh();kx.set(kx.get())}catch(x){}};
 $('gedruckt').onclick=()=>window.pofGedruckt&&pofGedruckt({snap:()=>{R.render(scene,cam);return canvas.toDataURL('image/jpeg',.88)},titel:'Vase '+P.form+' · '+P.muster+' · '+P.h+' mm',art:'vase',daten:JSON.parse(JSON.stringify(P))});
-{const _rb=rebuild;rebuild=function(){_rb.apply(this,arguments);clearTimeout(window.__dk);window.__dk=setTimeout(()=>{try{const c=build(160,Math.max(20,Math.round(P.h*.8)));window.pofDruck&&pofDruck(document.getElementById('druckInfo'),c.V,c.F,'vase')}catch(e){}},250)};setTimeout(()=>rebuild(),400)}
+{const _rb=rebuild;rebuild=function(){_rb.apply(this,arguments);clearTimeout(window.__dk);window.__dk=setTimeout(()=>{try{const c=build(160,Math.max(20,Math.round(P.h*.8)));window.pofDruck&&pofDruck(document.getElementById('druckInfo'),c.V,c.F,lochCfg()?'normal':'vase')}catch(e){}},250)};setTimeout(()=>rebuild(),400)}
 $('expAsk').onclick=async()=>{const m=`Vase: Form ${FORMS[P.form]}, Muster ${P.muster}, Höhe ${P.h}, unten ${P.d}, Öffnung ${P.oben}, Tiefe ${P.tiefe}, ${P.cols} rundum, Verdrehung ${P.dreh}°, Farbe #${P.fil.toString(16)}, Drucker ${(((window.pofDruckerWahl&&(pofDruckerWahl.liste()[pofDruckerWahl.get()]||{}).n)||(P.drucker==='a1'?'A1':'X2D')))}. Bitte G-Code (Spiralvase) machen.`;
   try{const db=await window.parent.claude.use('db');const d=db.doc('tasks/allgemein');const s=await d.get();const items=(s.exists&&s.data().items)||[];items.push({id:'va'+Date.now().toString(36),type:'note',by:'pof',at:Date.now(),x:0,y:0,w:240,h:160,text:m});await d.set({...(s.data()||{}),items});$('askMsg').textContent='An Claude geschickt (Chat).'}
   catch(e){try{navigator.clipboard.writeText(m)}catch(_){}$('askMsg').textContent='Nicht verbunden. Text kopiert, schick ihn Claude im Chat.'}};
 function save(){if(window.__pofEmbed)return;try{localStorage.setItem('pofVase3',JSON.stringify({...P,optik:$('optik').checked}))}catch(e){}}
 try{const s=JSON.parse(localStorage.getItem('pofVase3')||'null');if(s){Object.assign(P,s);$('optik').checked=s.optik!==false;seg($('form'),Object.entries(FORMS),()=>P.form,k=>{P.form=k;rebuild()});[...$('mus').children].forEach(x=>x.classList.toggle('on',x.dataset.m===P.muster));[...$('fil').children].forEach(x=>x.classList.toggle('on',parseInt(x.dataset.c,16)===P.fil));mat.color.setHex(P.fil)}}catch(e){}
-try{bk()}catch(e){}
+try{bk()}catch(e){}try{lochUi()}catch(e){}
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);
 window.__vaView=(x,y,z)=>{cam.position.set(x,y,z);ctl.update()};window.__vaBuild=build;window.__vaMask=gravurMaske;
@@ -266,7 +303,7 @@ window.__vaView=(x,y,z)=>{cam.position.set(x,y,z);ctl.update()};window.__vaBuild
    Spiralvase, Düse 0,4, Linie 0,45 mm, Schicht 0,2 mm. Regeln: Wand darf pro Schicht höchstens ~45° nach außen/innen kippen,
    Spitzen brauchen einen Mindestradius (sonst reißt die Linie auf), keine Sägezahn-Wand, Bauraum 256 mm. */
 function rAt(u,f){const H=P.h,z=f*H,FL=Math.max(4,P.tiefe*1.6),fade=Math.min(1,z/FL)*Math.min(1,(H-z)/FL),st=nodesAt(prof(f),u,f);return Math.max(3,st.r+P.tiefe*pat(st.u,f)*fade)}
-function druckCheck(){const NT=240,NZ=Math.max(40,Math.round(P.h/0.8)),H=P.h,dz=H/(NZ-1),LW=0.45;let prev=null,maxA=0,maxAz=0,nRot=0,nGelb=0,nPkt=0,spitz=0,spitzZ=0,zick=0,zickZ=0,rmax=0,bruchZ=-1;
+function druckCheck(grob){const NT=grob?120:240,NZ=Math.max(40,Math.round(P.h/(grob?2:0.8))),H=P.h,dz=H/(NZ-1),LW=0.45;let prev=null,maxA=0,maxAz=0,nRot=0,nGelb=0,nPkt=0,spitz=0,spitzZ=0,zick=0,zickZ=0,rmax=0,bruchZ=-1;
   for(let i=0;i<NZ;i++){const f=i/(NZ-1),row=new Float32Array(NT);for(let j=0;j<NT;j++){row[j]=rAt(j/NT,f);rmax=Math.max(rmax,row[j])}
     if(prev){let rotHier=0;for(let j=0;j<NT;j++){const a=Math.atan(Math.abs(row[j]-prev[j])/dz)*180/Math.PI;nPkt++;if(a>maxA){maxA=a;maxAz=f*H}if(a>50){nRot++;rotHier++}else if(a>42)nGelb++}
       if(rotHier>NT*0.25&&bruchZ<0)bruchZ=f*H}
@@ -275,18 +312,19 @@ function druckCheck(){const NT=240,NZ=Math.max(40,Math.round(P.h/0.8)),H=P.h,dz=
       if(b>a&&b>=c){const k=(a-2*b+c)/(sArc*sArc),amp=b-Math.min(a,c);if(k<0&&1/(-k)<LW*1.3&&P.tiefe>1.2){spitz++;if(!spitzZ)spitzZ=f*H}}}
     prev=row}
   const I=[],rf=nRot/Math.max(1,nPkt),gf=nGelb/Math.max(1,nPkt);
-  if(P.h>256)I.push(['r','Zu hoch für den Drucker (max. 256 mm)']);if(rmax*2>250)I.push(['r','Zu breit für das Druckbett (max. 250 mm)']);
+  const hx=lochExtra();if(P.h+hx>256)I.push(['r','Zu hoch für den Drucker (max. 256 mm'+(hx?', mit Hälsen '+(P.h+hx)+' mm':'')+')']);
+  if(hx)I.push(['i',P.loch+' Hälse: normal drucken (keine Spiralvase), 3 Wände – nur so ist der geschlossene Kegel dicht']);if(rmax*2>250)I.push(['r','Zu breit für das Druckbett (max. 250 mm)']);
   if(bruchZ>=0)I.push(['r','Ab '+Math.round(bruchZ)+' mm kippt die Wand rundum über 50° – dort fällt der Druck zusammen (wie bei deiner Stachel-Vase oben)']);
   else if(rf>0.004)I.push(['r',Math.round(rf*1000)/10+' % der Wand hängen über 50° (stärkste Stelle bei '+Math.round(maxAz)+' mm, '+Math.round(maxA)+'°) – dort entstehen Fäden']);
   if(gf>0.03)I.push(['g',Math.round(gf*100)+' % hängen 42–50° über – geht meist, aber mit Lüfter auf 100 % und langsam']);
   if(spitz>NT*0.5)I.push(['g','Sehr scharfe Spitzen (ab '+Math.round(spitzZ)+' mm): die Linie reißt dort leicht auf – wie die kleinen Löcher in den Stacheln auf deinen Fotos']);
   if(zick>NT*2)I.push(['g','Wand macht starke Sägezähne (ab '+Math.round(zickZ)+' mm): Düse muss ständig hin und her – Druck wird rau']);
   if(P.h/(prof(0)*2)>4.2&&!P.lampe)I.push(['g','Sehr schmaler Fuß für die Höhe – kippt leicht um']);
-  if(Math.min(prof(1),prof(0.98))<6)I.push(['g','Öffnung oben sehr eng (< 12 mm) – letzte Schichten kühlen kaum ab']);
-  const st=I.some(x=>x[0]==='r')?'r':I.length?'g':'o';return{st,I,maxA,maxAz}}
+  if(!hx&&Math.min(prof(1),prof(0.98))<6)I.push(['g','Öffnung oben sehr eng (< 12 mm) – letzte Schichten kühlen kaum ab']);
+  const st=I.some(x=>x[0]==='r')?'r':I.filter(x=>x[0]!=='i').length?'g':'o';return{st,I,maxA,maxAz}}
 let DC_ORIG=null,DC_LOCK=false;
 function dcZeigen(c){const el=$('dc');if(!el)return;const F={o:['#2fbf71','Druckbar'],g:['#e5a50a','Druckbar mit Vorsicht'],r:['#d2462f','So nicht druckbar']}[c.st];
-  el.innerHTML='<div class="amp"><i style="background:'+F[0]+'"></i>'+F[1]+'</div><small>Steilste Stelle '+Math.round(c.maxA)+'° bei '+Math.round(c.maxAz)+' mm · Spiralvase, 0,4er Düse, 0,2 mm Schichten</small>'+(c.I.length?'<ul>'+c.I.map(x=>'<li class="'+x[0]+'">'+x[1]+'</li>').join('')+'</ul>':'');
+  el.innerHTML='<div class="amp"><i style="background:'+F[0]+'"></i>'+F[1]+'</div><small>Steilste Stelle '+Math.round(c.maxA)+'° bei '+Math.round(c.maxAz)+' mm · '+(lochCfg()?'normal (keine Spiralvase)':'Spiralvase')+', 0,4er Düse, 0,2 mm Schichten</small>'+(c.I.length?'<ul>'+c.I.map(x=>'<li class="'+x[0]+'">'+x[1]+'</li>').join('')+'</ul>':'');
   $('dcFix').disabled=c.st==='o';$('dcUndo').hidden=!DC_ORIG}
 function dcFarben(){if(!mesh)return;const g=mesh.geometry,on=$('dcZeig')&&$('dcZeig').checked;if(!on){if(g.getAttribute('color'))g.deleteAttribute('color');mat.vertexColors=false;mat.color.setHex(P.fil);mat.needsUpdate=true;return}
   const V=g.getAttribute('position').array,NT=220,NZ=Math.round(P.h*1.2),dz=P.h/(NZ-1),col=new Float32Array(V.length),base=new THREE.Color(P.fil);
@@ -311,7 +349,7 @@ function druckbarMachen(){if(!DC_ORIG)DC_ORIG=JSON.stringify(P);DC_LOCK=true;
     if(P.muster==='stachel'&&hatSpitz&&P.cols>12)P.cols=Math.max(12,P.cols-2);
     const t=P.tiefe;P.tiefe=0;const c0=druckCheck();P.tiefe=t;
     if(c0.maxA>44){if(P.form==='schale'){P.sanft=true;const top=Math.max(P.oben/2,P.d/2*1.9),rb=P.d/2*0.55,need=Math.ceil(1.15*(top-rb)/0.75);if(P.h<need)P.h=Math.min(256,need);else P.oben=Math.max(P.d,Math.round(P.oben*0.95))}else{P.oben=Math.round(P.oben+(P.d-P.oben)*0.2);if(P.h<240)P.h=Math.min(256,Math.round(P.h*1.05))}}
-    if(P.h>256)P.h=256;}
+    if(P.h>256)P.h=256;const hx=lochExtra();if(P.h+hx>256)P.h=Math.max(80,256-hx);}
   DC_LOCK=false;buildParams();rebuild()}
 $('dcFix').onclick=()=>{druckbarMachen();const b=$('dcFix');b.textContent='Angepasst ✓';setTimeout(()=>b.textContent='Druckbar machen',1600)};
 $('dcUndo').onclick=()=>{if(!DC_ORIG)return;Object.assign(P,JSON.parse(DC_ORIG));DC_ORIG=null;buildParams();rebuild()};
@@ -323,7 +361,24 @@ window.pofDruckCheck=druckCheck;window.pofDruckbar=druckbarMachen;
 
 buildParams();info();optik();nutz();$('gravT').value=P.gravur||'';resize();rebuild();
 if(!P.nodes)P.nodes=[];
-window.__knApi=mountKnoten(knotenDock(stage,$('knGrp'),'Knoten'),{defs:FORM_NODES,title:'Knoten (wie Grasshopper)',src:'Form',out:'Vase',nodes:()=>P.nodes,set:n=>{P.nodes=n},onChange:()=>{clearTimeout(window.__kn);window.__kn=setTimeout(()=>{rebuild()},25)},
+/* Überrasch mich (v2): würfelt Form, Muster, Maße, Farbe, Hälse und k Knoten (0 = selbst entscheiden). Nie zweimal dieselbe Form+Muster-Kombi hintereinander.
+   Bis zu 14 Versuche, der erste ohne rotes Druck-Check-Ergebnis gewinnt; sonst „Druckbar machen“. */
+const MUS=['rippe','kapsel','schuppe','stachel','glatt'];let lastKombi=P.form+'|'+P.muster;
+function ueberrasch(k){const R=Math.random,pick=a=>a[Math.floor(R()*a.length)],ri=(a,b,st=1)=>Math.round((a+R()*(b-a))/st)*st,FK=Object.keys(FORMS),alt=lastKombi;let best=null;
+  for(let v=0;v<14;v++){let f,m;do{f=pick(FK);m=pick(MUS)}while(f+'|'+m===alt||(best&&f+'|'+m===best.kombi&&R()<.7));
+    const n=k||Math.round(2+R()*R()*10);
+    const Q={form:f,muster:m,sanft:false,d:ri(60,170),tiefe:+(0.6+R()*3.6).toFixed(1),cols:ri(6,40),dreh:R()<.45?0:ri(10,180,5),nodes:randomChain(FORM_NODES,n)};
+    if(f==='schale'){Q.h=ri(60,140);Q.d=ri(90,150);Q.oben=ri(150,190)}else{Q.h=ri(90,240);Q.oben=ri(30,Math.min(180,Q.d+40))}
+    if(f==='eigen'){const K=Object.keys(SEGN);Q.segs=Array.from({length:ri(2,5)},()=>({k:pick(K),a:+(0.5+R()*2.5).toFixed(1),w:+(0.45+R()*0.95).toFixed(2)}))}
+    Q.loch=!P.lampe&&R()<.4?ri(2,6):1;Q.lochSeed=1+Math.floor(R()*997);if(Q.loch>1)Q.oben=Math.max(Q.oben,lochMin(Q.loch));
+    Object.assign(P,Q);let c=druckCheck(1);for(let z=0;z<5&&c.st==='r';z++){/* zu wild: Ausschläge der Knoten und Muster dämpfen */P.nodes.forEach(nd=>{for(const key of ['a','grad'])if(key in nd.p)nd.p[key]=+(nd.p[key]*0.6).toFixed(1)});P.tiefe=+(P.tiefe*0.75).toFixed(1);P.dreh=Math.round(P.dreh*0.6/5)*5;c=druckCheck(1)}Q.tiefe=P.tiefe;Q.dreh=P.dreh;const sc=(c.st==='r'?100:c.st==='g'?10:0)+c.maxA/10;
+    if(!best||sc<best.sc)best={sc,kombi:f+'|'+m,Q:JSON.parse(JSON.stringify(Q))};if(c.st!=='r'&&(c.st==='o'||v>5))break}
+  Object.assign(P,best.Q);P.fil=parseInt(pick(FIL)[0],16);mat.color.setHex(P.fil);DC_ORIG=null;lastKombi=P.form+'|'+P.muster;
+  [...$('form').children].forEach(x=>x.classList.toggle('on',x.dataset.k===P.form));[...$('mus').children].forEach(x=>x.classList.toggle('on',x.dataset.m===P.muster));[...$('fil').children].forEach(x=>x.classList.toggle('on',parseInt(x.dataset.c,16)===P.fil));
+  bk();buildParams();lochUi();if(best.sc>=100||druckCheck().st==='r')druckbarMachen();else rebuild();DC_ORIG=null;save();
+  /* Kamera passend: hohe Vasen mit Hälsen ganz im Bild */{const Ht=P.h+lochExtra(),t=new THREE.Vector3(0,0,Ht*0.45),d=cam.position.clone().sub(ctl.target).normalize();ctl.target.copy(t);cam.position.copy(t).addScaledVector(d,Math.max(520,Ht*3.6));ctl.update()}}
+window.__vaUeberrasch=ueberrasch;window.__vaP=P;
+window.__knApi=mountKnoten(knotenDock(stage,$('knGrp'),'Knoten'),{defs:FORM_NODES,title:'Knoten (wie Grasshopper)',src:'Form',out:'Vase',nodes:()=>P.nodes,set:n=>{P.nodes=n},surprise:ueberrasch,onChange:()=>{clearTimeout(window.__kn);window.__kn=setTimeout(()=>{rebuild()},25)},
   empty:'Noch keine Bausteine. Tippe auf + und häng z. B. „Verdrehen“ und „Ecken“ an. Oder 🎲 für etwas Verrücktes.'});
 let vMax=60;{const _r=rebuild;rebuild=function(){_r.apply(this,arguments);try{let m=0;const a=mesh.geometry.attributes.position.array;for(let i=0;i<a.length;i+=9)m=Math.max(m,Math.hypot(a[i],a[i+1]));const sig=Math.round(m/15)+'_'+Math.round(P.h/15);if(sig!==window.__ksig){window.__ksig=sig;vMax=m;kx&&kx.refresh()}else vMax=m}catch(e){}}}
 const kx=mountKontext(THREE,{scene,cam,ctl,stage,hide:[ground],light:key,mode:'stand',key:'vase',istLampe:()=>!!P.lampe,size:()=>({w:2*vMax,d:2*vMax,h:P.h})});
@@ -342,7 +397,7 @@ material(P.mat||'pla');document.getElementById('schicht').checked=P.schicht!==fa
   vorher={p:cam.position.clone(),t:ctl.target.clone(),g:ground.visible};ground.visible=false;try{kx.set('cube')}catch(e){}ctl.target.set(0,0,0);cam.position.set(0.01,-P.d*0.4,-Math.max(220,P.d*2.4));ctl.update();this.textContent='↺ Zurück zur Ansicht'}}
 (function loop(){if($('dreh').checked&&mesh)mesh.rotation.z+=0.004;ctl.update();R.render(scene,cam);requestAnimationFrame(loop)})();
 document.querySelectorAll('[data-ver]').forEach(e=>{const v=window.POF_VERS&&POF_VERS[e.dataset.ver];if(v)e.textContent='v'+v.v});
-try{pofDruckKnopf('expStl',()=>({name:'pof_'+(P.lampe?'lampe':'vase')+'_'+P.form+'_'+P.muster,titel:P.lampe?'Lampenschirm':'Vase',modus:'vase',export:()=>$('expStl').click()}))}catch(e){}
+try{pofDruckKnopf('expStl',()=>({name:'pof_'+(P.lampe?'lampe':'vase')+'_'+P.form+'_'+P.muster,titel:P.lampe?'Lampenschirm':'Vase',modus:lochCfg()?'normal':'vase',export:()=>$('expStl').click()}))}catch(e){}
 try{dockVersatz(stage,cam)}catch(e){}
 </script>
 <script src="druck.js"></script><script src="filament.js"></script>
