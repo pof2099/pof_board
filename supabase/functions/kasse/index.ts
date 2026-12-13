@@ -1,5 +1,6 @@
 // pof Shop-Kasse: Stripe Checkout mit Preisen vom Server (nie vom Browser) + Webhook -> Auftrag in der App.
 // Braucht zwei Secrets, die pof selbst im Supabase-Dashboard einträgt: STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET.
+// Optional fuer E-Mails: RESEND_API_KEY (+ SHOP_MAIL_FROM, SHOP_MAIL_TO).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type", "access-control-allow-methods": "POST, OPTIONS" };
@@ -10,7 +11,7 @@ const SIZES = [["A3 · 30 × 42 cm", 4500], ["A2 · 42 × 60 cm", 7500], ["70 ×
 const PAPER = ["Matt (Hahnemühle)", "Seidenglanz"];
 const FRAME = [["Ohne Rahmen", 0], ["Eiche-Rahmen", 3500]];
 const VASES: Record<string, [string, number]> = { rippe: ["Vase Rippe", 2900], kapsel: ["Vase Kapsel", 3200], schuppe: ["Vase Schuppe", 3000], stachel: ["Vase Stachel", 3200] };
-const VCOLORS = ["Terrakotta", "Salbei", "Rauchblau", "Sand", "Anthrazit", "Weiß"];
+const VCOLORS = ["Rot", "Weiß", "Schwarz", "Grau", "Beige", "Rosa", "Grün", "Blau", "Gelb", "Orange", "Lila", "Braun"];
 const VMATS = [["PLA", 0], ["PLA Silk (glänzend)", 300], ["PETG (wasserfest)", 400]];
 const VERSAND = 590;
 const SHOP = "https://pof2099.github.io/pof_board/store/";
@@ -34,6 +35,29 @@ function zeile(it: any, KAT: any[] = []) {
     return { q, cent: Math.round(x.preis * 100), name: String(x.name).slice(0, 80), desc: "3D-gedruckt in Braunschweig", meta: `katalog:${x.id}` };
   }
   return null;
+}
+
+
+const sauber = (v: unknown, n: number) => String(v ?? "").replace(/[\u0000-\u0008\u000b-\u001f<>]/g, "").trim().slice(0, n);
+const mailOk = (m: string) => /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i.test(m);
+async function mail(to: string, betreff: string, text: string) {
+  const key = Deno.env.get("RESEND_API_KEY"), from = Deno.env.get("SHOP_MAIL_FROM") || "pof Studio <onboarding@resend.dev>";
+  if (!key) return false;
+  const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: "Bearer " + key, "content-type": "application/json" }, body: JSON.stringify({ from, to: [to], subject: betreff, text }) });
+  return r.ok;
+}
+async function eingang(db: any, art: string, d: any) {
+  const { data: a } = await db.from("docs").select("data,version").eq("path", "shop/anfragen").maybeSingle();
+  const A = a?.data || { list: [] }; const jetzt = Date.now();
+  if ((A.list || []).filter((x: any) => jetzt - x.at < 3600e3).length >= 30) return null;
+  const e = { id: art[0] + jetzt.toString(36), art, at: jetzt, ...d, erledigt: false };
+  A.list = [e, ...(A.list || [])].slice(0, 500);
+  await db.from("docs").upsert({ path: "shop/anfragen", col: "shop", doc_id: "anfragen", data: A, version: (a?.version || 0) + 1, deleted: false, updated_at: new Date().toISOString() }, { onConflict: "path" });
+  const { data: t } = await db.from("docs").select("data,version").eq("path", "todo/liste").maybeSingle();
+  const T = t?.data || { items: [] };
+  T.items = [...(T.items || []), { id: "anf_" + e.id, g: "du", q: "Shop", t: art === "widerruf" ? `WIDERRUF von ${d.name}: ${d.bestellung} – Geld zurück innerhalb 14 Tagen` : `Shop-Frage von ${d.name} (${d.mail}): ${String(d.text).slice(0, 140)}`, prio: 1, done: false, at: jetzt }];
+  await db.from("docs").upsert({ path: "todo/liste", col: "todo", doc_id: "liste", data: T, version: (t?.version || 0) + 1, deleted: false, updated_at: new Date().toISOString() }, { onConflict: "path" });
+  return e;
 }
 
 async function katalog(db: any) {
@@ -67,7 +91,25 @@ Deno.serve(async (req) => {
     return j({ items: K.map((x: any) => ({ id: x.id, name: x.name, preis: x.preis, art: x.art, bild: x.bild })) });
   }
 
-  if (op === "status") return j({ bereit: !!Deno.env.get("STRIPE_SECRET_KEY") && !!Deno.env.get("STRIPE_WEBHOOK_SECRET") });
+
+  if (op === "kontakt" || op === "widerruf") {
+    const b = await req.json().catch(() => ({}));
+    if (b.web) return j({ ok: true });
+    const d: any = { name: sauber(b.name, 80), mail: sauber(b.mail, 120) };
+    if (op === "kontakt") d.text = sauber(b.text, 2000); else d.bestellung = sauber(b.bestellung, 200);
+    if (d.name.length < 2 || !mailOk(d.mail) || (op === "kontakt" ? d.text.length < 3 : d.bestellung.length < 2)) return j({ fehler: "felder" }, 400);
+    const e = await eingang(db, op, d);
+    if (!e) return j({ fehler: "zuviel" }, 429);
+    const zeit = new Date(e.at).toLocaleString("de-DE", { timeZone: "Europe/Berlin" });
+    const shop = Deno.env.get("SHOP_MAIL_TO") || "peer.friedrich06@gmail.com";
+    if (op === "widerruf") {
+      await mail(d.mail, "Bestätigung deines Widerrufs – pof Studio", `Hallo ${d.name},\n\nwir haben deinen Widerruf am ${zeit} erhalten.\n\nInhalt: Widerruf des Vertrags über: ${d.bestellung}\nName: ${d.name}\nE-Mail: ${d.mail}\n\nWir melden uns mit den nächsten Schritten zur Rücksendung und erstatten den Betrag innerhalb von 14 Tagen.\n\npof Studio · Peer Otto Friedrich · Steinbrecherstraße 23 · 38106 Braunschweig`);
+    }
+    await mail(shop, (op === "widerruf" ? "WIDERRUF: " : "Shop-Frage: ") + d.name, JSON.stringify(d, null, 2) + "\n\nEingang: " + zeit);
+    return j({ ok: true, at: e.at, mail: !!Deno.env.get("RESEND_API_KEY") });
+  }
+
+  if (op === "status") return j({ bereit: !!Deno.env.get("STRIPE_SECRET_KEY") && !!Deno.env.get("STRIPE_WEBHOOK_SECRET"), mail: !!Deno.env.get("RESEND_API_KEY") });
 
   if (op === "checkout") {
     if (!Deno.env.get("STRIPE_SECRET_KEY")) return j({ fehler: "nicht_eingerichtet" }, 503);
@@ -77,7 +119,7 @@ Deno.serve(async (req) => {
     if (!items.length || items.some((x: any) => !x)) return j({ fehler: "warenkorb_ungueltig" }, 400);
     const f = new URLSearchParams();
     f.set("mode", "payment");
-    f.set("locale", "de");
+    f.set("locale", body.lang === "en" ? "en" : "de");
     f.set("allow_promotion_codes", "true");
     f.set("success_url", SHOP + "?danke=1");
     f.set("cancel_url", SHOP + "?abbruch=1");

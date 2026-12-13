@@ -8,6 +8,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317150f'/%3E%3Ctext x='16' y='22' font-family='Georgia' font-style='italic' font-size='15' fill='%23fff' text-anchor='middle'%3Ep%3C/text%3E%3C/svg%3E">
 <style>/* Schrift liegt bei uns (keine Verbindung zu Google) */@font-face{font-family:'Geist';font-style:normal;font-weight:300;font-display:swap;src:url(fonts/geist-300.woff2) format('woff2')}@font-face{font-family:'Geist';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/geist-400.woff2) format('woff2')}@font-face{font-family:'Geist';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/geist-500.woff2) format('woff2')}@font-face{font-family:'Geist';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/geist-600.woff2) format('woff2')}@font-face{font-family:'Geist Mono';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/geist-mono-400.woff2) format('woff2')}@font-face{font-family:'Geist Mono';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/geist-mono-500.woff2) format('woff2')}.foot .legal a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .card .neu{position:absolute;top:10px;left:10px;background:#c5452b;color:#fff;font-size:11px;letter-spacing:.04em;padding:3px 8px;border-radius:99px}
+.faq details{border-bottom:1px solid var(--line);padding:12px 2px}.faq summary{cursor:pointer;font-size:15.5px;list-style:none}.faq summary::after{content:"+";float:right;color:var(--mute)}.faq details[open] summary::after{content:"–"}.faq p{color:var(--mute);margin:8px 0 2px;font-size:14.5px;line-height:1.55}
+.kform{display:grid;gap:8px}.kform input,.kform textarea{background:transparent;color:inherit;border:1px solid var(--line2,#333);border-radius:12px;padding:11px 13px;font:inherit}.kform textarea{min-height:110px;resize:vertical}.kform button{justify-self:start;border:0;border-radius:99px;padding:11px 18px;background:#c5452b;color:#fff;font:inherit;font-weight:600;cursor:pointer}.kform .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}.kmsg{font-size:14px;color:var(--mute);margin:2px 0 0}
+[hidden]{display:none!important}
 </style>
 <style>
 :root{
@@ -126,6 +129,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;margin:0
 .buy .addbig:hover{opacity:.9}
 .spec{margin-top:24px;border-top:1px solid var(--line);padding-top:18px;display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:14px}
 .spec dt{color:var(--mute)}.spec dd{margin:0}
+
 
 /* Warenkorb */
 .cart{position:fixed;inset:0;z-index:50;pointer-events:none}
@@ -258,6 +262,7 @@ h1,h2,h3{font-family:var(--ui);font-weight:300;letter-spacing:-.03em}
 .banner{background:#0d0d0d;color:var(--mute);border-bottom:1px solid var(--line)}
 .citem .rm:hover{color:#ff5b4a}
 </style>
+<script src="sprache.js"></script>
 </head>
 <body>
 <div class="banner">Vorschau-Shop · Prints aus pof-Fotografien</div>
@@ -268,6 +273,8 @@ h1,h2,h3{font-family:var(--ui);font-weight:300;letter-spacing:-.03em}
     <button class="t" data-view="vasen">Vasen</button>
     <button class="t" data-view="objekte">Eigenes Objekt</button>
     <button class="t" data-view="about">Über</button>
+    <button class="t" data-view="faq">FAQ</button>
+    <button class="t" id="langB" aria-label="Sprache / language" style="font-weight:600">EN</button>
     <span id="openCart" class="cartb" role="button" tabindex="0" aria-label="Warenkorb"><svg viewBox="0 0 24 24"><path d="M5.5 8h13l-1 12h-11z"/><path d="M9 8V6.8a3 3 0 0 1 6 0V8"/></svg><b id="cartN">0</b></span>
   </nav>
 </header>
@@ -315,6 +322,17 @@ h1,h2,h3{font-family:var(--ui);font-weight:300;letter-spacing:-.03em}
   </section>
 </div>
 
+<div class="view" id="view-faq">
+  <section class="sec" style="max-width:760px">
+    <div class="sechead"><h2>Häufige Fragen</h2></div>
+    <div id="faqL" class="faq"></div>
+    <h2 style="margin:34px 0 8px">Frage stellen</h2>
+    <form id="kontakt" class="kform"><input name="name" placeholder="Dein Name" maxlength="80" required><input name="mail" type="email" placeholder="Deine E-Mail" maxlength="120" required><textarea name="text" placeholder="Deine Frage" maxlength="2000" required></textarea><input name="web" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit">Frage senden</button><p class="kmsg" id="kMsg"></p></form>
+    <h2 style="margin:34px 0 8px" id="widerrufen">Vertrag widerrufen</h2>
+    <p class="obl">Du kannst deine Bestellung innerhalb der Widerrufsfrist hier widerrufen. Details: <a href="widerruf.html" style="color:inherit">Widerrufsbelehrung</a>.</p>
+    <form id="widerruf" class="kform"><input name="name" placeholder="Dein Name" maxlength="80" required><input name="bestellung" placeholder="Bestellung (Datum, Artikel oder Bestellnummer)" maxlength="200" required><input name="mail" type="email" placeholder="E-Mail für die Bestätigung" maxlength="120" required><input name="web" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit">Vertrag widerrufen</button><div id="wrOk" hidden><p class="obl">Bitte prüfe deine Angaben und bestätige:</p><button type="button" id="wrConfirm">Widerruf bestätigen</button></div><p class="kmsg" id="wMsg"></p></form>
+  </section>
+</div>
 <div class="view" id="view-about">
   <section class="about">
     <h2>Über das Studio</h2>
@@ -327,7 +345,7 @@ h1,h2,h3{font-family:var(--ui);font-weight:300;letter-spacing:-.03em}
   </section>
 </div>
 
-<footer class="foot"><span>© 2026 pof · Peer Otto Friedrich</span><span class="legal"><a href="impressum.html">Impressum</a> · <a href="widerruf.html">Widerruf</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="agb.html">AGB &amp; Versand</a></span></footer>
+<footer class="foot"><span>© 2026 pof · Peer Otto Friedrich</span><span class="legal"><a href="impressum.html">Impressum</a> · <a href="widerruf.html">Widerruf</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="agb.html">AGB &amp; Versand</a> · <a href="#widerrufen" id="wLink">Vertrag widerrufen</a></span></footer>
 
 <div class="pv" id="pv" role="dialog" aria-modal="true" aria-label="Produkt">
   <div class="pvh"><button id="pvBack">← Zurück</button></div>
@@ -353,9 +371,11 @@ h1,h2,h3{font-family:var(--ui);font-weight:300;letter-spacing:-.03em}
     <div class="ch"><h3>Warenkorb</h3><button id="closeCart" aria-label="Schließen">✕</button></div>
     <div class="citems" id="citems"></div>
     <div class="cfoot">
-      <div class="row"><span>Summe</span><b id="cartTotal">0 €</b></div>
-      <button class="checkout" id="checkout">Zur Kasse</button>
-      <div class="hint">Vorschau — die Kasse verbinde ich mit Etsy, sobald der Shop startet.</div>
+      <div class="row"><span>Zwischensumme</span><span id="cartSub">0 €</span></div><div class="row"><span>Versand (DHL, Deutschland)</span><span id="cartShip">5,90 €</span></div>
+      <div class="row"><span>Gesamt</span><b id="cartTotal">0 €</b></div>
+      <p class="hint" style="margin:6px 0 10px">Gemäß § 19 UStG wird keine Umsatzsteuer berechnet. Mit der Bestellung gelten unsere <a href="agb.html" style="color:inherit">AGB</a>; du hast ein <a href="widerruf.html" style="color:inherit">Widerrufsrecht</a>. Eingaben kannst du bis zum Klick unten jederzeit ändern.</p>
+      <button class="checkout" id="checkout">Zahlungspflichtig bestellen</button>
+      <div class="hint">Bezahlen mit Karte, Apple Pay oder Google Pay – PayPal folgt bald. Du wirst zur sicheren Zahlungsseite weitergeleitet.</div>
     </div>
   </div>
 </div>
@@ -370,7 +390,8 @@ const SIZES=[['A3 · 30 × 42 cm',45],['A2 · 42 × 60 cm',75],['70 × 100 cm',1
 const DIMS=[[29.7,42],[42,59.4],[70,100],[80,110]];
 const PAPER=[['Matt (Hahnemühle)',0],['Seidenglanz',0]];
 const FRAME=[['Ohne Rahmen',0],['Eiche-Rahmen',35]];
-const VCOLORS=[['Terrakotta','#c5784e'],['Salbei','#9aa98c'],['Rauchblau','#7b8c99'],['Sand','#d9cdb8'],['Anthrazit','#3c3a37'],['Weiß','#efece6']];
+const VCOLORS=[['Rot','#d2462f'],['Weiß','#f2f0ea'],['Schwarz','#1f1f21'],['Grau','#8a8d92'],['Beige','#d8c2a0'],['Rosa','#e9a3b5'],['Grün','#3f9a5c'],['Blau','#2f6fd0'],['Gelb','#f2c633'],['Orange','#f08a24'],['Lila','#c9b8e8'],['Braun','#8a5a3c']];
+const VFORM={rippe:['bauch','rippe'],kapsel:['tulpe','kapsel'],schuppe:['flasche','schuppe'],stachel:['kegel','stachel']},VMATK=['pla','silk','petg'];
 const VMATS=[['PLA',0],['PLA Silk (glänzend)',3],['PETG (wasserfest)',4]];
 const VASES=[
   {type:'vase',id:'rippe',name:'Rippe',ey:'Geriffelte Sanduhr',price:29,img:'img/rippe.jpg',desc:'Zwei weiche Bäuche, umlaufend fein gerippt. Ein ruhiges, taktiles Objekt.'},
@@ -425,7 +446,7 @@ let toastT;function toast(m){$('toast').textContent=m;$('toast').classList.add('
 
 /* Produktansicht (Print oder Vase) */
 let cur=null,sel={};
-function openP(kind,id){
+function openP(kind,id){{const f=$('pv3d');if(f)f.remove();const h=$('pv3dH');if(h)h.remove();$('pvImg').style.visibility=''}
   cur=kind==='print'?PRINTS.find(p=>p.id===id):kind==='kat'?KAT.find(v=>v.id===id):VASES.find(v=>v.id===id);if(!cur)return;
   const w=$('pvImgWrap');$('pvImg').src=cur.img;$('pvImg').alt=cur.name;$('pvName').textContent=cur.name;$('pvEy').textContent=cur.ey;
   if(kind==='print'){
@@ -438,7 +459,7 @@ function openP(kind,id){
     $('pvSpec').innerHTML='<dt>Verfahren</dt><dd>3D-Druck, nach Bestellung</dd><dt>Material</dt><dd>PLA</dd><dt>Versand</dt><dd>2–4 Werktage</dd>';
   }else{
     sel={color:0,mat:0,qty:1};
-    w.className='pvimg vase';$('pvDesc').textContent=cur.desc;
+    w.className='pvimg vase';$('pvDesc').textContent=cur.desc;live3d();
     $('pvOpts').innerHTML=optBlock('Farbe','color',VCOLORS,true)+optBlock('Material','mat',VMATS);
     $('pvSpec').innerHTML='<dt>Höhe</dt><dd>20 cm</dd><dt>Verfahren</dt><dd>Spiral-3D-Druck</dd><dt>Material</dt><dd>PLA, auf Wunsch PETG</dd><dt>Pflege</dt><dd>Glas für Schnittblumen</dd>';
   }
@@ -449,7 +470,7 @@ function optBlock(label,key,arr,swatch,start){start=start||0;
     arr.map((o,i)=>`<button class="chip" data-i="${i}" aria-pressed="${i===start}">${swatch?`<span class="sw" style="background:${o[1]}"></span>`:''}${esc(o[0])}${(!swatch&&o[1])?(key==='size'?' · '+o[1]+' €':' +'+o[1]+' €'):''}</button>`).join('')+`</div></div>`;
 }
 $('pvOpts').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const key=b.closest('.chips').dataset.key;
-  sel[key]=+b.dataset.i;[...b.closest('.chips').children].forEach((x,i)=>x.setAttribute('aria-pressed',i===sel[key]));updatePrice();applyFrame()});
+  sel[key]=+b.dataset.i;[...b.closest('.chips').children].forEach((x,i)=>x.setAttribute('aria-pressed',i===sel[key]));updatePrice();applyFrame();liveSet()});
 function unit(){if(cur.type==='kat')return cur.price;if(cur.type==='print')return SIZES[sel.size][1]+PAPER[sel.paper][1]+FRAME[sel.frame][1];return cur.price+VMATS[sel.mat][1]}
 function updatePrice(){if(cur&&cur.type==='print'){const gross=sel.size>=2;const fb=document.querySelector('[data-key=frame]');if(fb){fb.closest('.opt').style.display=gross?'none':'';if(gross)sel.frame=0}}$('pvPrice').textContent=eur(unit())}
 function applyFrame(){$('pvImgWrap').classList.toggle('frame',cur.type==='print'&&sel.frame===1&&!ROOM);drawRoom()}
@@ -507,6 +528,37 @@ function closeP(){$('pv').classList.remove('on');if(location.hash)history.replac
 $('pvBack').onclick=closeP;
 addEventListener('keydown',e=>{if(e.key==='Escape'){if($('cart').classList.contains('on'))closeCart();else if($('pv').classList.contains('on'))closeP()}});
 
+/* Live-3D-Vorschau: die Vase kommt direkt aus dem Designer, Farbe/Material ändern sich sofort, Schichtlinien sichtbar */
+function live3d(){const w=$('pvImgWrap');let f=$('pv3d');if(f)f.remove();const fm=VFORM[cur.id];if(!fm)return;
+  f=document.createElement('iframe');f.id='pv3d';f.title='Vase in 3D';f.loading='lazy';f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .5s';
+  f.src='../maker/vasen.html?embed=1&form='+fm[0]+'&muster='+fm[1]+'&fil='+VCOLORS[sel.color][1].slice(1)+'&mat='+VMATK[sel.mat];w.style.position='relative';w.appendChild(f);
+  f.onload=()=>setTimeout(()=>{f.style.opacity=1;$('pvImg').style.visibility='hidden'},1200);
+  let hint=$('pv3dH');if(!hint){hint=document.createElement('div');hint.id='pv3dH';hint.style.cssText='position:absolute;left:12px;bottom:10px;font-size:12px;color:#555;background:rgba(255,255,255,.75);padding:3px 9px;border-radius:99px;pointer-events:none';w.appendChild(hint)}hint.textContent=T('3D · ziehen zum Drehen · Schichtlinien wie gedruckt')}
+function liveSet(){const f=$('pv3d');if(!f||!cur||cur.type!=='vase')return;try{f.contentWindow.postMessage({pof:'vase',fil:VCOLORS[sel.color][1].slice(1),mat:VMATK[sel.mat]},'*')}catch(e){}}
+const _closeP=closeP;closeP=function(){const f=$('pv3d');if(f)f.remove();const h=$('pv3dH');if(h)h.remove();$('pvImg').style.visibility='';_closeP()};$('pvBack').onclick=closeP;
+
+/* FAQ */
+const FAQ=[
+['Wie lange dauert der Versand?','How long does delivery take?','Jedes Stück wird nach deiner Bestellung gedruckt und in 2–4 Werktagen mit DHL verschickt. Prints brauchen 3–6 Tage.','Every piece is printed after you order and shipped with DHL within 2–4 working days. Prints take 3–6 days.'],
+['Was kostet der Versand?','What does shipping cost?','5,90 € innerhalb Deutschlands, egal wie viel du bestellst. Ins Ausland liefern wir gerade noch nicht.','€5.90 within Germany, no matter how much you order. We do not ship abroad yet.'],
+['Sind die Vasen wasserdicht?','Are the vases watertight?','PLA ist nicht dauerhaft wasserdicht. Für frische Blumen stell ein Glas hinein oder wähle PETG – das hält Wasser.','PLA is not permanently watertight. For fresh flowers put a glass inside or choose PETG, which holds water.'],
+['Warum sieht man feine Linien auf der Vase?','Why can I see fine lines on the vase?','Das sind die Schichtlinien vom 3D-Druck – jede Vase entsteht aus einer einzigen Linie, die sich nach oben schraubt. Sie gehören zum Material und machen jedes Stück echt.','Those are the layer lines of 3D printing – each vase is made from one single line spiralling upwards. They belong to the material and make every piece real.'],
+['Wie pflege ich die Vase?','How do I care for the vase?','Mit einem feuchten Tuch abwischen. Nicht in die Spülmaschine, nicht in die pralle Sonne ins Auto – PLA wird ab etwa 55 °C weich.','Wipe with a damp cloth. No dishwasher, no hot car – PLA softens from about 55 °C.'],
+['Was ist PLA Silk?','What is PLA Silk?','PLA mit seidigem Glanz – die Farbe schimmert metallisch. In der 3D-Vorschau siehst du den Unterschied direkt.','PLA with a silky sheen – the colour shimmers metallic. You can see the difference in the 3D preview.'],
+['Wie kann ich bezahlen?','How can I pay?','Mit Karte, Apple Pay oder Google Pay über eine sichere Zahlungsseite. PayPal kommt dazu, sobald es freigeschaltet ist.','By card, Apple Pay or Google Pay on a secure payment page. PayPal will follow once it is activated.'],
+['Kann ich zurückgeben?','Can I return an item?','Ja, du hast 14 Tage Widerrufsrecht. Ausgenommen sind Stücke, die nach deinen Wünschen gefertigt wurden (eigenes Objekt) und digitale Dateien. Widerrufen geht ganz unten mit „Vertrag widerrufen“.','Yes, you have a 14-day right of withdrawal. Items made to your own specification (custom object) and digital files are excluded. Use “Withdraw from contract” below.'],
+['Kann ich ein Geschenk verschicken lassen?','Can I send a gift?','Ja – gib einfach die Adresse der beschenkten Person als Lieferadresse an. Auf Wunsch legen wir eine Karte ohne Preis bei (schreib uns unten).','Yes – just enter the recipient as delivery address. On request we add a card without price (write to us below).'],
+['Macht ihr auch eigene Wünsche?','Do you take custom requests?','Ja, unter „Eigenes Objekt“: Idee beschreiben oder Skizze hochladen, du bekommst vorher eine Vorschau.','Yes, under “Custom object”: describe your idea or upload a sketch, you get a preview first.']];
+window.malFaq=function(){const en=window.LANG==='en';$('faqL').innerHTML=FAQ.map(f=>`<details><summary>${esc(en?f[1]:f[0])}</summary><p>${esc(en?f[3]:f[2])}</p></details>`).join('')};malFaq();
+/* Kontakt + Widerruf: landen bei pof in der App (Aufgaben + To-do) */
+async function senden(op,form,msg){const d=Object.fromEntries(new FormData(form).entries());if(d.web)return;const m=$(msg);m.textContent='…';
+  try{const r=await fetch(KASSE+'?op='+op,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});const j=await r.json();
+    if(j.ok){form.reset();m.textContent=op==='widerruf'?T('Dein Widerruf ist eingegangen')+' ('+new Date(j.at).toLocaleString('de-DE')+'). '+T('Eine Bestätigung mit Inhalt, Datum und Uhrzeit geht an deine E-Mail.'):T('Danke! Wir antworten dir per E-Mail, meist innerhalb von 1–2 Tagen.');return true}
+    m.textContent=j.fehler==='zuviel'?T('Bitte versuch es in einer Stunde nochmal.'):T('Bitte alle Felder ausfüllen.')}catch(e){m.textContent=T('Gerade nicht erreichbar – schreib uns an peer.friedrich06@gmail.com.')}}
+$('kontakt').onsubmit=e=>{e.preventDefault();senden('kontakt',e.target,'kMsg')};
+$('widerruf').onsubmit=e=>{e.preventDefault();if(!e.target.reportValidity())return;$('wrOk').hidden=false;$('wMsg').textContent=''};
+$('wrConfirm').onclick=async()=>{if(await senden('widerruf',$('widerruf'),'wMsg'))$('wrOk').hidden=true};
+$('wLink').onclick=e=>{e.preventDefault();show('faq');setTimeout(()=>$('widerrufen').scrollIntoView({behavior:'smooth'}),80)};
 /* Warenkorb */
 let cart=[];try{cart=JSON.parse(localStorage.getItem('pof_cart2')||'[]')}catch(e){}
 function addToCart(){
@@ -519,7 +571,7 @@ function addToCart(){
 function save(){try{localStorage.setItem('pof_cart2',JSON.stringify(cart))}catch(e){}$('cartN').textContent=cart.reduce((n,i)=>n+i.qty,0)}
 function renderCart(){
   $('citems').innerHTML=cart.length?cart.map((it,k)=>`<div class="citem"><img src="${it.img}" alt=""><div><div class="t">${esc(it.name)}</div><div class="m">${esc(it.opts)} · ${it.qty}×</div><button class="rm" data-k="${k}">Entfernen</button></div><div>${eur(it.unit*it.qty)}</div></div>`).join(''):'<div class="cempty">Dein Warenkorb ist leer.</div>';
-  $('cartTotal').textContent=eur(cart.reduce((s,i)=>s+i.unit*i.qty,0));$('cartN').textContent=cart.reduce((n,i)=>n+i.qty,0);
+  {const sub=cart.reduce((s,i)=>s+i.unit*i.qty,0);$('cartSub').textContent=eur(sub);$('cartShip').textContent=cart.length?'5,90 €':'–';$('cartTotal').textContent=cart.length?(sub+5.9).toLocaleString('de-DE',{style:'currency',currency:'EUR'}):eur(0)}$('cartN').textContent=cart.reduce((n,i)=>n+i.qty,0);
 }
 $('citems').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){cart.splice(+b.dataset.k,1);save();renderCart()}});
 function openCart(){renderCart();$('cart').classList.add('on')}
@@ -530,10 +582,10 @@ $('closeCart').onclick=closeCart;$('cart').addEventListener('click',e=>{if(e.tar
 const KASSE='https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse';
 $('checkout').onclick=async()=>{if(!cart.length){toast('Noch nichts im Warenkorb');return}
   const b=$('checkout');b.textContent='Kasse öffnet …';
-  try{const r=await fetch(KASSE+'?op=checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({items:cart.map(i=>({k:i.k,id:i.id,name:i.name,qty:i.qty,size:i.size??0,paper:i.paper??0,frame:i.frame??0,color:i.color??0,mat:i.mat??0}))})});
+  try{const r=await fetch(KASSE+'?op=checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lang:LANG,items:cart.map(i=>({k:i.k,id:i.id,name:i.name,qty:i.qty,size:i.size??0,paper:i.paper??0,frame:i.frame??0,color:i.color??0,mat:i.mat??0}))})});
     const d=await r.json();if(d.url){location.href=d.url;return}
     const u=ETSY._shop;if(u&&/^https:\/\/(www\.)?etsy\.com\//.test(u)){window.open(u,'_blank','noopener')}else toast(d.fehler==='warenkorb_ungueltig'?'Bitte den Artikel neu in den Warenkorb legen':'Die Kasse öffnet in Kürze – wir richten gerade die Zahlung ein')}
-  catch(e){toast('Kasse gerade nicht erreichbar')}b.textContent='Zur Kasse'};
+  catch(e){toast('Kasse gerade nicht erreichbar')}b.textContent=T('Zahlungspflichtig bestellen')};
 {const q=new URLSearchParams(location.search);if(q.get('danke')){cart=[];try{localStorage.setItem('pof_cart2','[]')}catch(e){}setTimeout(()=>toast('Danke für deine Bestellung! Wir fertigen sie und schicken sie in 2–4 Werktagen los.'),600)}if(q.get('abbruch'))setTimeout(()=>toast('Bezahlung abgebrochen – dein Warenkorb ist noch da.'),600)}
 save();
 /* Logo-Handschrift */
