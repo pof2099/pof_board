@@ -145,8 +145,14 @@
     else { var n = { stapel: 'Kerzenhalter / Totem', feuerzeug: 'Feuerzeug-Hülle', pinnwand: 'Pinnwand mit Halterungen', desk: 'Desk Organizer' }[x.wz] || 'Objekt';
       t = n + ' ' + farbe + ' · 3D-gedruckt · studio pof'; d = n + ' aus meinem Studio, 3D-gedruckt aus PLA. Entworfen von mir, gedruckt nach Bestellung.\n\n• Material: PLA\n• Nicht spülmaschinenfest';
       tags = [n.toLowerCase().split(' ')[0], '3d druck', 'design', 'geschenk', 'schreibtisch', 'minimalistisch', 'deko', 'studio pof', 'handgemacht', 'modern', 'organizer', 'farbig', 'pla']; }
+    if (v.lampe) d += '\n\nSICHERHEIT: Nur mit LED-Leuchtmittel verwenden (max. 8 W, E27). Fassung, Kabel und Leuchtmittel sind nicht enthalten. Nicht unbeaufsichtigt leuchten lassen.';
     tags = tags.map(function (g) { return g.slice(0, 20); }).slice(0, 13);
-    return 'TITEL\n' + t.replace(/\s+/g, ' ').trim() + '\n\nPREIS\n' + preis(x.wz).toLocaleString('de-DE') + ' €\n\nBESCHREIBUNG\n' + d + '\n\nTAGS (13)\n' + tags.join(', '); }
+    /* Gleicher Preis wie im Shop, Etsy-Gebühren eingerechnet (ca. 6,5 % + 4 % + 0,30 € + 0,19 € Einstellgebühr) */
+    var shopP = shopPreis(x) || preis(x.wz), etsyP = Math.ceil((shopP + 0.49) / (1 - 0.105));
+    var bilder = ['1 · Freisteller vorne (weißer Grund)', '2 · schräg von oben – zeigt das Muster', '3 · im Raum (Regal oder Esstisch) – zeigt die Größe', '4 · Detail Schichtlinien', '5 · Hand/Maßstab'];
+    var alt = bilder.map(function (b, i) { return 'Bild ' + (i + 1) + ' Alt-Text: ' + t.split(' · ')[0] + ' ' + ['von vorne auf hellem Grund', 'schräg von oben, Muster sichtbar', 'auf einem Regal im Wohnzimmer', 'Nahaufnahme der 3D-Druck-Schichten', 'in der Hand für die Größe'][i]; });
+    return 'TITEL\n' + t.replace(/\s+/g, ' ').trim() + '\n\nPREIS\n' + etsyP.toLocaleString('de-DE') + ' € (Shop: ' + shopP.toLocaleString('de-DE') + ' € – auf Etsy mit Gebühren, damit dir gleich viel bleibt)\n\nBESCHREIBUNG\n' + d + '\n\nTAGS (13)\n' + tags.join(', ') + '\n\nBILDER (Reihenfolge)\n' + bilder.join('\n') + '\n\nALT-TEXTE\n' + alt.join('\n'); }
+  function shopPreis(x) { try { var K = window.__pofKatalog || []; var y = K.find(function (k) { return k.name === x.name; }); return y ? y.preis : 0; } catch (e) { return 0; } }
   new MutationObserver(function () { var sh = $('rs'); if (sh.hidden) return; var t = $('rsT').textContent, L = $('rin')._L || [], x = L.find(function (y) { return y.name === t; }); var S = {}; try { S = JSON.parse(localStorage.getItem('pofRegalStatus') || '{}'); } catch (e) {}
     $('rsEtsy').innerHTML = x && x.wz !== 'roboter' ? '<button class="etsyb" id="etsyGo">Etsy-Angebot schreiben</button>' : ''; var b = $('etsyGo'); if (!b) return;
     b.onclick = async function () { var txt = angebot(x); var pre = document.createElement('div'); pre.className = 'etsyt'; pre.textContent = txt; $('rsEtsy').appendChild(pre); try { await navigator.clipboard.writeText(txt); b.textContent = 'Kopiert – in Etsy einfügen'; } catch (e) { b.textContent = 'Text unten markieren und kopieren'; } }; }).observe($('rs'), { attributes: true, attributeFilter: ['hidden'] });

@@ -114,6 +114,10 @@ body.mn:not(.po) .menu{transform:none}
 .zb .zx{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;z-index:2;font-size:30px;line-height:1;color:#fff;background:rgba(0,0,0,.5);border-radius:99px;width:44px;height:44px}
 .zb .zn{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);color:#aaa;font-size:13px;z-index:2;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:99px}
 .zb .zp,.zb .zq{position:absolute;top:50%;transform:translateY(-50%);z-index:2;font-size:30px;color:#fff;background:rgba(0,0,0,.35);width:44px;height:64px;border-radius:8px}.zb .zp{left:10px}.zb .zq{right:10px}
+.zbuy{position:absolute;right:16px;bottom:16px;background:#fff;color:#000;border-radius:99px;padding:10px 16px;font-size:14px;font-weight:600;text-decoration:none;z-index:3}.zbuy[hidden]{display:none}
+.shopk{position:fixed;left:14px;bottom:14px;z-index:20;display:flex;gap:10px;align-items:center;background:rgba(20,20,20,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #2a2a2a;border-radius:16px;padding:7px 12px 7px 7px;color:#eee;text-decoration:none;font-size:13px;max-width:260px}.shopk img{width:46px;height:46px;border-radius:10px;object-fit:cover;background:#f3efe8}.shopk b{display:block;font-size:13.5px}.shopk span{color:#9a958d}.shopk[hidden]{display:none}
+.nlf{position:fixed;right:14px;bottom:14px;z-index:20;background:rgba(20,20,20,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #2a2a2a;border-radius:16px;padding:10px;display:flex;gap:6px;align-items:center;color:#eee;font-size:13px}.nlf input{background:#0b0b0b;border:1px solid #333;color:#eee;border-radius:10px;padding:7px 9px;font:inherit;width:170px}.nlf button{border:0;border-radius:10px;background:#fff;color:#000;font:inherit;font-weight:600;padding:7px 10px;cursor:pointer}.nlf .x{background:none;color:#888;padding:4px}
+@media(max-width:700px){.nlf{display:none}.shopk{bottom:calc(10px + env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body class="vb">
@@ -147,7 +151,7 @@ body.mn:not(.po) .menu{transform:none}
 
 <section class="arch" id="arch" aria-label="Archiv"></section>
 
-<div class="zb" id="zb" role="dialog" aria-label="Bild ansehen"><img id="zi" alt=""><button class="zx" id="zx" aria-label="Schließen">×</button><button class="zp" id="zp" aria-label="Vorheriges Bild">‹</button><button class="zq" id="zq" aria-label="Nächstes Bild">›</button><span class="zn" id="zn"></span></div>
+<div class="zb" id="zb" role="dialog" aria-label="Bild ansehen"><img id="zi" alt=""><button class="zx" id="zx" aria-label="Schließen">×</button><button class="zp" id="zp" aria-label="Vorheriges Bild">‹</button><button class="zq" id="zq" aria-label="Nächstes Bild">›</button><span class="zn" id="zn"></span><a class="zbuy" id="zbuy" href="#" target="_top">Als Print kaufen →</a></div>
 <div class="pv" id="pv" role="dialog" aria-modal="true" aria-labelledby="pvt">
   <div class="pvh"><div><span class="t" id="pvt"></span><span class="m" id="pvm"></span></div>
     <div class="ctl"></div></div>
@@ -339,7 +343,7 @@ function zfit(){const W=innerWidth,H=innerHeight,w=zi.naturalWidth||1,h=zi.natur
 function zap(){zi.style.transform=`translate(${zx}px,${zy}px) scale(${zs})`}
 function zclamp(){const W=innerWidth,H=innerHeight,w=zi.naturalWidth*zs,h=zi.naturalHeight*zs;zx=w<=W?(W-w)/2:Math.min(0,Math.max(W-w,zx));zy=h<=H?(H-h)/2:Math.min(0,Math.max(H-h,zy))}
 function zto(f,cx,cy){const ns=Math.max(zmin,Math.min(zmin*8,zs*f));zx=cx-(cx-zx)*ns/zs;zy=cy-(cy-zy)*ns/zs;zs=ns;zclamp();zap()}
-function zopen(k){if(!ZL.length)return;zk=(k+ZL.length)%ZL.length;zi.onload=zfit;zi.src=ZL[zk];if(zi.complete)zfit();zb.classList.add('on');$('zn').textContent=(zk+1)+' / '+ZL.length+' · zwei Finger oder Doppeltipp zum Zoomen';$('zp').hidden=$('zq').hidden=ZL.length<2}
+function zopen(k){if(!ZL.length)return;zk=(k+ZL.length)%ZL.length;try{const p=P[cur],b=$('zbuy'),im=(p.skip1&&p.i.length>1?p.i.slice(1):p.i)[zk];b.hidden=!(p&&p.k==='Digital'&&im);if(im)b.href='../store/?druck='+encodeURIComponent(p.id)+'&bild='+encodeURIComponent(im[0])}catch(e){}zi.onload=zfit;zi.src=ZL[zk];if(zi.complete)zfit();zb.classList.add('on');$('zn').textContent=(zk+1)+' / '+ZL.length+' · zwei Finger oder Doppeltipp zum Zoomen';$('zp').hidden=$('zq').hidden=ZL.length<2}
 function zclose(){zb.classList.remove('on')}
 $('pvb').addEventListener('click',e=>{const im=e.target.closest('figure img');if(im){zopen(+im.dataset.k);return}if(e.target.closest('.tp .hero img'))zopen(0)});
 $('zx').onclick=zclose;$('zp').onclick=e=>{e.stopPropagation();zopen(zk-1)};$('zq').onclick=e=>{e.stopPropagation();zopen(zk+1)};
@@ -364,5 +368,22 @@ fetch('projects.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{P=d;order=P
 <script src="../autoupdate.js" defer></script>
 <script src="../intro.js"></script>
 <script>pofIntro(['.logo .pofmark'],'web');</script>
-<script src="portfolio.js" defer></script></body>
+<script src="portfolio.js" defer></script><a class="shopk" id="shopk" href="../store/?v=vasen" target="_top"><img src="../store/img/schale.jpg" alt=""><span><b id="shopkT">Neu im Shop</b><span id="shopkS">Winter-Kollektion · ab 27 €</span></span></a>
+<form class="nlf" id="nlf"><span id="nlfT">Neue Prints per Mail</span><input type="email" required placeholder="deine@mail.de" id="nlfM"><input name="web" style="position:absolute;left:-9999px" tabindex="-1"><button>OK</button><button type="button" class="x" id="nlfX" aria-label="Schließen">×</button></form>
+<script>
+(function(){var $=function(i){return document.getElementById(i)};
+ if(window.top!==window){$('shopk').hidden=true;$('nlf').hidden=true}
+ try{if(localStorage.getItem('pofNlZu'))$('nlf').hidden=true}catch(e){}
+ $('nlfX').onclick=function(){$('nlf').hidden=true;try{localStorage.setItem('pofNlZu','1')}catch(e){}};
+ $('nlf').onsubmit=async function(e){e.preventDefault();var m=$('nlfM').value.trim();try{var r=await fetch('https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse?op=newsletter',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({mail:m,von:'website'})});var j=await r.json();$('nlfT').textContent=j.ok?(EN?'Thanks!':'Danke – du bist dabei!'):(EN?'Check the address':'Adresse prüfen');if(j.ok){$('nlfM').remove();setTimeout(function(){$('nlf').hidden=true;try{localStorage.setItem('pofNlZu','1')}catch(x){}},2500)}}catch(x){}};
+ fetch('https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse?op=katalog').then(function(r){return r.json()}).then(function(d){var x=(d.items||[])[0];if(!x)return;$('shopk').querySelector('img').src=x.bild;$('shopkS').textContent=x.name+' · '+x.preis+' €'}).catch(function(){});
+ /* English */
+ var EN=(navigator.language||'de').slice(0,2)!=='de';try{var l=localStorage.getItem('pofLang');if(l)EN=l==='en'}catch(e){}
+ function sprache(){$('shopkT').textContent=EN?'New in the shop':'Neu im Shop';$('nlfT').textContent=EN?'New prints by mail':'Neue Prints per Mail';var z=$('zbuy');if(z)z.textContent=EN?'Buy as print →':'Als Print kaufen →';
+   var M={'Alle':'All','Digital':'Digital','Analog':'Analog','Architektur':'Architecture','Praktikum':'Internship','Kugel':'Sphere','Archiv':'Archive','Shop ↗':'Shop ↗'};document.querySelectorAll('#menu button,#menu a').forEach(function(b){if(!b.__de)b.__de=b.textContent.trim();var t=b.__de;b.textContent=EN&&M[t]?M[t]:t})}
+ var lb=document.createElement('button');lb.type='button';lb.textContent='DE / EN';lb.style.cssText='background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0';var g=document.querySelector('#menu .grp');if(g){var li=document.createElement('li');li.appendChild(lb);g.appendChild(li)}
+ lb.onclick=function(){EN=!EN;try{localStorage.setItem('pofLang',EN?'en':'de')}catch(e){}sprache()};sprache();
+})();
+</script>
+</body>
 </html>

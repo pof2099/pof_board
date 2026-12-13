@@ -297,6 +297,7 @@ h1,h2,h3{font-family:var(--ui);font-weight:300;letter-spacing:-.03em}
   <section class="sec">
     <div class="sechead"><h2>Vasen</h2><span class="sub">3D-gedruckt in Braunschweig · in 2–4 Werktagen bei dir</span></div>
     <div class="vgrid" id="vasen"></div>
+    <div id="bew" hidden style="margin:26px 0 6px"><h3 style="margin:0 0 10px">Was Kunden sagen</h3><div id="bewL" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px"></div></div>
     <p class="obl" style="margin-top:16px">Jede Vase wird nach deiner Bestellung gedruckt. Farbe und Material wählst du in der Ansicht. PLA ist nicht wasserdicht – für frische Blumen ein Glas hineinstellen oder PETG wählen.</p>
   </section>
 </div>
@@ -354,7 +355,7 @@ h1,h2,h3{font-family:var(--ui);font-weight:300;letter-spacing:-.03em}
     <div class="pvinfo">
       <div class="ey" id="pvEy"></div>
       <h2 id="pvName"></h2>
-      <div class="price" id="pvPrice"></div>
+      <div class="price" id="pvPrice"></div><div id="pvLief" style="color:var(--mute);font-size:13.5px;margin:-4px 0 10px"></div>
       <p class="desc" id="pvDesc"></p>
       <div id="pvOpts"></div>
       <div class="buy">
@@ -371,8 +372,8 @@ h1,h2,h3{font-family:var(--ui);font-weight:300;letter-spacing:-.03em}
     <div class="ch"><h3>Warenkorb</h3><button id="closeCart" aria-label="Schließen">✕</button></div>
     <div class="citems" id="citems"></div>
     <div class="cfoot">
-      <div class="row"><span>Zwischensumme</span><span id="cartSub">0 €</span></div><div class="row"><span>Versand (DHL, Deutschland)</span><span id="cartShip">5,90 €</span></div>
-      <div class="row"><span>Gesamt</span><b id="cartTotal">0 €</b></div>
+      <div id="cartPdz"></div><div class="row" id="cartRab" hidden><span>Set-Rabatt (Print + Objekt)</span><span>−5 €</span></div><div class="row"><span>Zwischensumme</span><span id="cartSub">0 €</span></div><div class="row"><span>Versand (DHL, Deutschland)</span><span id="cartShip">5,90 €</span></div>
+      <div class="row"><span>Gesamt</span><b id="cartTotal">0 €</b></div><div id="cartLief" style="text-align:right;color:var(--mute);font-size:13px"></div>
       <p class="hint" style="margin:6px 0 10px">Gemäß § 19 UStG wird keine Umsatzsteuer berechnet. Mit der Bestellung gelten unsere <a href="agb.html" style="color:inherit">AGB</a>; du hast ein <a href="widerruf.html" style="color:inherit">Widerrufsrecht</a>. Eingaben kannst du bis zum Klick unten jederzeit ändern.</p>
       <button class="checkout" id="checkout">Zahlungspflichtig bestellen</button>
       <div class="hint">Bezahlen mit Karte, Apple Pay oder Google Pay – PayPal folgt bald. Du wirst zur sicheren Zahlungsseite weitergeleitet.</div>
@@ -391,17 +392,20 @@ const DIMS=[[29.7,42],[42,59.4],[70,100],[80,110]];
 const PAPER=[['Matt (Hahnemühle)',0],['Seidenglanz',0]];
 const FRAME=[['Ohne Rahmen',0],['Eiche-Rahmen',35]];
 const VCOLORS=[['Rot','#d2462f'],['Weiß','#f2f0ea'],['Schwarz','#1f1f21'],['Grau','#8a8d92'],['Beige','#d8c2a0'],['Rosa','#e9a3b5'],['Grün','#3f9a5c'],['Blau','#2f6fd0'],['Gelb','#f2c633'],['Orange','#f08a24'],['Lila','#c9b8e8'],['Braun','#8a5a3c']];
-const VFORM={rippe:['bauch','rippe'],kapsel:['tulpe','kapsel'],schuppe:['flasche','schuppe'],stachel:['kegel','stachel']},VMATK=['pla','silk','petg'];
+const VFORM={rippe:['bauch','rippe'],kapsel:['tulpe','kapsel'],schuppe:['flasche','schuppe'],stachel:['kegel','stachel'],schale:['schale','rippe'],welle:['bauch','glatt'],zapfen:['tulpe','schuppe']},VMATK=['pla','silk','petg'];
 const VMATS=[['PLA',0],['PLA Silk (glänzend)',3],['PETG (wasserfest)',4]];
 const VASES=[
   {type:'vase',id:'rippe',name:'Rippe',ey:'Geriffelte Sanduhr',price:29,img:'img/rippe.jpg',desc:'Zwei weiche Bäuche, umlaufend fein gerippt. Ein ruhiges, taktiles Objekt.'},
   {type:'vase',id:'kapsel',name:'Kapsel',ey:'Versetzte Noppen',price:32,img:'img/kapsel.jpg',desc:'Versetzte, kapselförmige Noppen in klaren Reihen. Wirkt kräftig und grafisch.'},
   {type:'vase',id:'schuppe',name:'Schuppe',ey:'Verdrehte Rauten',price:30,img:'img/schuppe.jpg',desc:'Gegenläufig verdrehte Rauten bilden ein Schuppenmuster, das sich nach oben verjüngt.'},
   {type:'vase',id:'stachel',name:'Stachel',ey:'Kegel mit Noppen',price:32,img:'img/stachel.jpg',desc:'Ein schlanker Kegel, rundum mit kleinen Stacheln besetzt – fühlt sich an wie eine Kaktushaut.'},
+  {type:'vase',id:'schale',name:'Schale',ey:'Winter · flach aus einer Linie',price:27,img:'img/schale.jpg',desc:'Eine flache Schale wie vom Ton-Drucker: eine einzige Linie wandert nach außen. Für Obst, Schlüssel oder Tannenzweige.',hoch:8},
+  {type:'vase',id:'welle',name:'Welle',ey:'Winter · glatt und weich',price:29,img:'img/welle.jpg',desc:'Ganz glatt, mit weichem Bauch – in PLA Silk schimmert sie wie Glasur.'},
+  {type:'vase',id:'zapfen',name:'Zapfen',ey:'Winter · Schuppen wie ein Tannenzapfen',price:32,img:'img/zapfen.jpg',desc:'Gedrehte Schuppen auf einer Tulpenform – wie ein Tannenzapfen, passt in den Winter.'},
 ];
 /* Aus dem Maker Space: was pof dort „Im Shop anbieten“ drückt, steht hier automatisch (Preis kommt vom Server) */
-let KAT=[];
-fetch('https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse?op=katalog').then(r=>r.ok?r.json():{items:[]}).then(d=>{KAT=(d.items||[]).map(x=>({type:'kat',id:x.id,name:x.name,ey:'Neu aus dem Studio',price:x.preis,img:x.bild,desc:x.name+' – im Studio entworfen, 3D-gedruckt in Braunschweig und nach deiner Bestellung gefertigt.'}));malVasen()}).catch(()=>{});
+let KAT=[];const KASSE_URL='https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse';
+fetch('https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse?op=katalog').then(r=>r.ok?r.json():{items:[]}).then(d=>{KAT=(d.items||[]).map(x=>({type:'kat',id:x.id,name:x.name,lager:+x.lager||0,ey:x.lager>0?'Sofort lieferbar · morgen unterwegs':'Neu aus dem Studio',price:x.preis,img:x.bild,desc:x.name+' – im Studio entworfen, 3D-gedruckt in Braunschweig und nach deiner Bestellung gefertigt.'}));malVasen()}).catch(()=>{});
 let PRINTS=[],ETSY={};fetch('etsy.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ETSY=j||{}}).catch(()=>{});
 
 /* Views */
@@ -416,6 +420,10 @@ fetch('../web/projects.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
     type:'print',id:p.id,name:p.t,ey:[p.p&&p.p!==p.t?p.p:'',p.y].filter(Boolean).join(' · '),
     thumb:'../web/t/'+im[0]+'.jpg',img:'../web/img/'+im[0]+'.jpg',w:im[1],h:im[2],price:SIZES[0][1]}});
   renderPrints();
+  /* Von der Website: „Als Print kaufen“ → genau dieses Foto als Print öffnen */
+  {const q=new URLSearchParams(location.search),pid=q.get('druck');if(pid){const pr=d.find(x=>x.id===pid&&x.k==='Digital');if(pr){const bi=q.get('bild'),im=(pr.i||[]).find(x=>x[0]===bi)||pr.i[0];const id=/^[\w-]{1,60}$/.test(pr.id)?pr.id:'web';
+    if(!PRINTS.find(x=>x.id===id))PRINTS.push({type:'print',id,name:pr.t,ey:[pr.p&&pr.p!==pr.t?pr.p:'',pr.y].filter(Boolean).join(' · '),thumb:'../web/t/'+im[0]+'.jpg',img:'../web/img/'+im[0]+'.jpg',w:im[1],h:im[2],price:SIZES[0][1]});
+    setTimeout(()=>openP('print',id),200)}}}
 }).catch(()=>{$('prints').innerHTML='<div class="loading">Prints konnten nicht geladen werden.</div>'});
 function renderPrints(){
   {const now=new Date(),end=new Date(now.getFullYear(),now.getMonth()+1,1),t=Math.ceil((end-now)/864e5);$('printCount').textContent=now.toLocaleDateString('de-DE',{month:'long'})+'-Auswahl · noch '+t+(t===1?' Tag':' Tage')+' · bis 1,10 m'}
@@ -435,11 +443,13 @@ function renderFeatured(){}
 $('prints').addEventListener('click',e=>{const b=e.target.closest('.print');if(b)openP('print',b.dataset.id)});
 
 /* Vasen */
-function malVasen(){if(!$('vasen'))return;$('vasen').innerHTML=KAT.concat(VASES).map(v=>`<article class="card" data-id="${esc(v.id)}" data-t="${v.type}">
-  <div class="ph"><img src="${esc(v.img)}" alt="${v.type==='vase'?'Vase ':''}${esc(v.name)}" loading="lazy">${v.type==='kat'?'<span class="neu">Neu</span>':''}</div>
-  <div class="bd"><div class="nm">${esc(v.name)}</div><div class="de">${esc(v.ey)}${v.type==='vase'?' · 20 cm':''}</div><div class="pr">${eur(v.price)}</div></div></article>`).join('')}
+const EXTRA=[{type:'gut',id:'gutschein',name:'Geschenkgutschein',ey:'25, 50 oder 100 €',price:25,img:'img/gutschein.jpg',desc:'Für alle, die selbst Farbe und Form aussuchen wollen. Der Code kommt per E-Mail, einlösbar für alles im Shop.'},
+  {type:'ton',id:'ton',name:'Ton-Vase',ey:'Bald · vom Roboter in Ton gedruckt',price:0,img:'img/ton.jpg',desc:'Unser Roboter druckt bald echte Keramik: Ton in einer Linie, danach gebrannt und glasiert. Sag uns Bescheid, wenn du eine willst – du erfährst es als Erstes.'}];
+function malVasen(){if(!$('vasen'))return;$('vasen').innerHTML=KAT.concat(VASES,EXTRA).map(v=>`<article class="card" data-id="${esc(v.id)}" data-t="${v.type}">
+  <div class="ph"><img src="${esc(v.img)}" alt="${v.type==='vase'?'Vase ':''}${esc(v.name)}" loading="lazy">${v.type==='kat'?(v.lager>0?'<span class="neu" style="background:#1f8f57">Sofort lieferbar</span>':'<span class="neu">Neu</span>'):v.ey&&/^Winter/.test(v.ey)?'<span class="neu" style="background:#2f6fd0">Winter</span>':''}</div>
+  <div class="bd"><div class="nm">${esc(v.name)}</div><div class="de">${esc(v.ey)}${v.type==='vase'?' · '+(v.hoch||20)+' cm':''}</div><div class="pr">${v.type==='ton'?T('bald'):v.type==='gut'?T('ab')+' '+eur(v.price):eur(v.price)}</div></div></article>`).join('')}
 malVasen();
-$('vasen')&&$('vasen').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openP(c.dataset.t==='kat'?'kat':'vase',c.dataset.id)});
+$('vasen')&&$('vasen').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openP(c.dataset.t==='kat'?'kat':c.dataset.t==='gut'?'gut':c.dataset.t==='ton'?'ton':'vase',c.dataset.id)});
 
 /* Toast */
 let toastT;function toast(m){$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),1800)}
@@ -447,13 +457,18 @@ let toastT;function toast(m){$('toast').textContent=m;$('toast').classList.add('
 /* Produktansicht (Print oder Vase) */
 let cur=null,sel={};
 function openP(kind,id){{const f=$('pv3d');if(f)f.remove();const h=$('pv3dH');if(h)h.remove();$('pvImg').style.visibility=''}
-  cur=kind==='print'?PRINTS.find(p=>p.id===id):kind==='kat'?KAT.find(v=>v.id===id):VASES.find(v=>v.id===id);if(!cur)return;
+  cur=kind==='print'?PRINTS.find(p=>p.id===id):kind==='kat'?KAT.find(v=>v.id===id):(kind==='gut'||kind==='ton')?EXTRA.find(v=>v.id===id):VASES.find(v=>v.id===id);if(!cur)return;
   const w=$('pvImgWrap');$('pvImg').src=cur.img;$('pvImg').alt=cur.name;$('pvName').textContent=cur.name;$('pvEy').textContent=cur.ey;
   if(kind==='print'){
     sel={size:1,paper:0,frame:0,qty:1};ROOM='hell';
     w.className='pvimg';$('pvDesc').textContent='Fine-Art-Print dieser Aufnahme, auf Bestellung für dich gedruckt.';
     $('pvOpts').innerHTML=optBlock('Größe','size',SIZES,false,1)+optBlock('Papier','paper',PAPER)+optBlock('Rahmen','frame',FRAME);
     $('pvSpec').innerHTML='<dt>Druck</dt><dd>Fine-Art, Hahnemühle-Papier, sehr hohe Auflösung</dd><dt>Groß</dt><dd>70 × 100 und 80 × 110 cm: ungerahmt, randlos, mit Klemmen</dd><dt>Auflage</dt><dd>signiert, offen</dd><dt>Versand</dt><dd>flach & geschützt</dd>';
+  }else if(kind==='gut'){
+    sel={wert:0,qty:1};w.className='pvimg vase';$('pvDesc').textContent=cur.desc;$('pvOpts').innerHTML=optBlock('Wert','wert',GUT.map(g=>[g+' €',0]));
+    $('pvSpec').innerHTML='<dt>Zustellung</dt><dd>Code per E-Mail, meist am selben Tag</dd><dt>Gültig</dt><dd>3 Jahre, für alles im Shop</dd>';
+  }else if(kind==='ton'){
+    sel={qty:1};w.className='pvimg vase';$('pvDesc').textContent=cur.desc;$('pvOpts').innerHTML='';$('pvSpec').innerHTML='<dt>Material</dt><dd>Ton, gebrannt und glasiert</dd><dt>Verfahren</dt><dd>Roboter-Druck in einer Linie</dd><dt>Start</dt><dd>2027</dd>';
   }else if(kind==='kat'){
     sel={qty:1};w.className='pvimg vase';$('pvDesc').textContent=cur.desc;$('pvOpts').innerHTML='';
     $('pvSpec').innerHTML='<dt>Verfahren</dt><dd>3D-Druck, nach Bestellung</dd><dt>Material</dt><dd>PLA</dd><dt>Versand</dt><dd>2–4 Werktage</dd>';
@@ -461,9 +476,9 @@ function openP(kind,id){{const f=$('pv3d');if(f)f.remove();const h=$('pv3dH');if
     sel={color:0,mat:0,qty:1};
     w.className='pvimg vase';$('pvDesc').textContent=cur.desc;live3d();
     $('pvOpts').innerHTML=optBlock('Farbe','color',VCOLORS,true)+optBlock('Material','mat',VMATS);
-    $('pvSpec').innerHTML='<dt>Höhe</dt><dd>20 cm</dd><dt>Verfahren</dt><dd>Spiral-3D-Druck</dd><dt>Material</dt><dd>PLA, auf Wunsch PETG</dd><dt>Pflege</dt><dd>Glas für Schnittblumen</dd>';
+    $('pvSpec').innerHTML='<dt>Höhe</dt><dd>'+(cur.hoch||20)+' cm</dd><dt>Verfahren</dt><dd>Spiral-3D-Druck</dd><dt>Material</dt><dd>PLA, auf Wunsch PETG</dd><dt>Pflege</dt><dd>Glas für Schnittblumen</dd>';
   }
-  $('pvAdd').textContent=ETSY[cur.id]?'Auf Etsy kaufen ↗':'In den Warenkorb';if(kind!=='print')ROOM='';$('pvRooms').hidden=kind!=='print';$('pvAR').hidden=kind!=='print';$('pvEtsy').hidden=kind!=='print'||!window.POF_IN_APP;$('qVal').textContent='1';updatePrice();applyFrame();$('pv').classList.add('on');$('pv').scrollTop=0;location.hash=kind+'-'+id;
+  $('pvAdd').textContent=cur.type==='ton'?T('Bescheid geben, wenn es sie gibt'):ETSY[cur.id]?'Auf Etsy kaufen ↗':T('In den Warenkorb');{const l=$('pvLief');if(l){l.textContent=cur.type==='ton'||cur.type==='gut'?'':T('Bei dir ca.')+' '+lieferDatum()+' · '+T('Versand 5,90 €')}}if(kind!=='print')ROOM='';$('pvRooms').hidden=kind!=='print';$('pvAR').hidden=kind!=='print';$('pvEtsy').hidden=kind!=='print'||!window.POF_IN_APP;$('qVal').textContent='1';updatePrice();applyFrame();$('pv').classList.add('on');$('pv').scrollTop=0;location.hash=kind+'-'+id;
 }
 function optBlock(label,key,arr,swatch,start){start=start||0;
   return `<div class="opt"><div class="lab">${label}</div><div class="chips" data-key="${key}">`+
@@ -471,7 +486,8 @@ function optBlock(label,key,arr,swatch,start){start=start||0;
 }
 $('pvOpts').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const key=b.closest('.chips').dataset.key;
   sel[key]=+b.dataset.i;[...b.closest('.chips').children].forEach((x,i)=>x.setAttribute('aria-pressed',i===sel[key]));updatePrice();applyFrame();liveSet()});
-function unit(){if(cur.type==='kat')return cur.price;if(cur.type==='print')return SIZES[sel.size][1]+PAPER[sel.paper][1]+FRAME[sel.frame][1];return cur.price+VMATS[sel.mat][1]}
+const GUT=[25,50,100];
+function unit(){if(cur.type==='kat')return cur.price;if(cur.type==='gut')return GUT[sel.wert||0];if(cur.type==='ton')return 0;if(cur.type==='print')return SIZES[sel.size][1]+PAPER[sel.paper][1]+FRAME[sel.frame][1];return cur.price+VMATS[sel.mat][1]}
 function updatePrice(){if(cur&&cur.type==='print'){const gross=sel.size>=2;const fb=document.querySelector('[data-key=frame]');if(fb){fb.closest('.opt').style.display=gross?'none':'';if(gross)sel.frame=0}}$('pvPrice').textContent=eur(unit())}
 function applyFrame(){$('pvImgWrap').classList.toggle('frame',cur.type==='print'&&sel.frame===1&&!ROOM);drawRoom()}
 /* Print an der Wand: Größe im richtigen Verhältnis zu einer 2,6 m breiten Wand */
@@ -523,11 +539,25 @@ $('pvAR').onclick=async()=>{const b=$('pvAR');b.textContent='Lade …';
 $('pvRooms').addEventListener('click',e=>{const b=e.target.closest('[data-room]');if(!b)return;ROOM=b.dataset.room;applyFrame()});
 $('qMinus').onclick=()=>{sel.qty=Math.max(1,sel.qty-1);$('qVal').textContent=sel.qty};
 $('qPlus').onclick=()=>{sel.qty=Math.min(20,sel.qty+1);$('qVal').textContent=sel.qty};
-$('pvAdd').onclick=()=>{const u=cur&&ETSY[cur.id];if(u&&/^https:\/\/(www\.)?etsy\.com\//.test(u)){window.open(u,'_blank','noopener');return}addToCart()};
+$('pvAdd').onclick=()=>{if(cur&&cur.type==='ton'){interesse();return}const u=cur&&ETSY[cur.id];if(u&&/^https:\/\/(www\.)?etsy\.com\//.test(u)){window.open(u,'_blank','noopener');return}addToCart()};
 function closeP(){$('pv').classList.remove('on');if(location.hash)history.replaceState(null,'',location.pathname)}
 $('pvBack').onclick=closeP;
 addEventListener('keydown',e=>{if(e.key==='Escape'){if($('cart').classList.contains('on'))closeCart();else if($('pv').classList.contains('on'))closeP()}});
 
+
+
+/* Bewertungen (von pof freigegeben) */
+fetch(KASSE_URL+'?op=bewertungen').then(r=>r.ok?r.json():{list:[]}).then(d=>{const L=d.list||[];if(!L.length)return;$('bew').hidden=false;
+  $('bewL').innerHTML=L.slice(0,9).map(b=>`<div style="border:1px solid var(--line);border-radius:14px;padding:12px 14px"><div style="color:#f3b544">${'★'.repeat(b.sterne||5)}</div><p style="margin:6px 0;font-size:14px">${esc(b.text)}</p><small style="color:var(--mute)">${esc(b.name)}${b.was?' · '+esc(b.was):''}</small></div>`).join('')}).catch(()=>{});
+/* Lieferdatum: 1–2 Tage drucken + 1–2 Tage DHL, nur Werktage */
+function lieferDatum(){let d=new Date(),n=0;while(n<4){d.setDate(d.getDate()+1);if(d.getDay()!==0&&d.getDay()!==6)n++}return d.toLocaleDateString(window.LANG==='en'?'en-GB':'de-DE',{weekday:'short',day:'numeric',month:'numeric'})}
+/* Ton-Vase: Interesse sammeln */
+async function interesse(){const m=prompt(T('Deine E-Mail – wir melden uns, sobald es Ton-Vasen gibt:'));if(!m)return;try{const r=await fetch(KASSE+'?op=kontakt',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:'Interesse Ton-Vase',mail:m.trim(),text:'Möchte informiert werden, sobald es Ton-Vasen gibt.'})});const j=await r.json();toast(j.ok?T('Danke! Du bist auf der Liste.'):T('Bitte eine gültige E-Mail.'))}catch(e){toast(T('Gerade nicht erreichbar'))}}
+/* Set-Rabatt: Print + Objekt zusammen = −5 € (rechnet auch die Kasse) */
+function setRabatt(){return cart.some(i=>i.k==='print')&&cart.some(i=>i.k==='vase'||i.k==='katalog')?5:0}
+function passtDazu(){if(!cart.length)return '';const hatP=cart.some(i=>i.k==='print'),hatV=cart.some(i=>i.k==='vase'||i.k==='katalog');if(hatP&&hatV)return '';
+  const v=hatP?VASES[0]:null,p=hatV?PRINTS[0]:null,x=v||p;if(!x)return '';
+  return `<div class="pdz" style="display:flex;gap:10px;align-items:center;border:1px dashed var(--line2,#333);border-radius:12px;padding:8px;margin:8px 0"><img src="${esc(x.thumb||x.img)}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:8px"><div style="flex:1;font-size:13px"><b>${T('Passt dazu')}: ${esc(x.name)}</b><br><span style="color:var(--mute)">${T('Zusammen 5 € günstiger')}</span></div><button type="button" data-pdz="${x.type}:${esc(x.id)}" style="border:0;border-radius:99px;padding:7px 12px;background:#c5452b;color:#fff;font:inherit;cursor:pointer">${T('Ansehen')}</button></div>`}
 /* Live-3D-Vorschau: die Vase kommt direkt aus dem Designer, Farbe/Material ändern sich sofort, Schichtlinien sichtbar */
 function live3d(){const w=$('pvImgWrap');let f=$('pv3d');if(f)f.remove();const fm=VFORM[cur.id];if(!fm)return;
   f=document.createElement('iframe');f.id='pv3d';f.title='Vase in 3D';f.loading='lazy';f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .5s';
@@ -564,6 +594,7 @@ let cart=[];try{cart=JSON.parse(localStorage.getItem('pof_cart2')||'[]')}catch(e
 function addToCart(){
   const it=cur.type==='print'
     ? {k:'print',id:cur.id,name:cur.name,img:cur.thumb,qty:sel.qty,unit:unit(),size:sel.size,paper:sel.paper,frame:sel.frame,opts:[SIZES[sel.size][0].split(' · ')[0],PAPER[sel.paper][0],FRAME[sel.frame][0]].join(' · ')}
+    : cur.type==='gut'?{k:'gutschein',id:'g'+GUT[sel.wert||0],name:'Gutschein '+GUT[sel.wert||0]+' €',img:cur.img,qty:sel.qty,unit:unit(),wert:sel.wert||0,opts:'Code per E-Mail'}
     : cur.type==='kat'?{k:'katalog',id:cur.id,name:cur.name,img:cur.img,qty:sel.qty,unit:unit(),opts:'PLA · nach Bestellung'}
     : {k:'vase',id:cur.id,name:cur.name,img:cur.img,qty:sel.qty,unit:unit(),color:sel.color,mat:sel.mat,opts:[VCOLORS[sel.color][0],VMATS[sel.mat][0]].join(' · ')};
   cart.push(it);save();toast(cur.name+' hinzugefügt');renderCart();
@@ -571,8 +602,9 @@ function addToCart(){
 function save(){try{localStorage.setItem('pof_cart2',JSON.stringify(cart))}catch(e){}$('cartN').textContent=cart.reduce((n,i)=>n+i.qty,0)}
 function renderCart(){
   $('citems').innerHTML=cart.length?cart.map((it,k)=>`<div class="citem"><img src="${it.img}" alt=""><div><div class="t">${esc(it.name)}</div><div class="m">${esc(it.opts)} · ${it.qty}×</div><button class="rm" data-k="${k}">Entfernen</button></div><div>${eur(it.unit*it.qty)}</div></div>`).join(''):'<div class="cempty">Dein Warenkorb ist leer.</div>';
-  {const sub=cart.reduce((s,i)=>s+i.unit*i.qty,0);$('cartSub').textContent=eur(sub);$('cartShip').textContent=cart.length?'5,90 €':'–';$('cartTotal').textContent=cart.length?(sub+5.9).toLocaleString('de-DE',{style:'currency',currency:'EUR'}):eur(0)}$('cartN').textContent=cart.reduce((n,i)=>n+i.qty,0);
+  {const rab=setRabatt();const sub=cart.reduce((s,i)=>s+i.unit*i.qty,0)-rab;{const r=$('cartRab');if(r){r.hidden=!rab}}$('cartSub').textContent=eur(sub);{const l=$('cartLief');if(l)l.textContent=cart.length?T('Bei dir ca.')+' '+lieferDatum():''}const pd=$('cartPdz');if(pd)pd.innerHTML=passtDazu();$('cartShip').textContent=cart.length?'5,90 €':'–';$('cartTotal').textContent=cart.length?(sub+5.9).toLocaleString('de-DE',{style:'currency',currency:'EUR'}):eur(0)}$('cartN').textContent=cart.reduce((n,i)=>n+i.qty,0);
 }
+document.getElementById('cart').addEventListener('click',e=>{const pz=e.target.closest('[data-pdz]');if(pz){const [t,id]=pz.dataset.pdz.split(':');closeCart();openP(t,id)}});
 $('citems').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){cart.splice(+b.dataset.k,1);save();renderCart()}});
 function openCart(){renderCart();$('cart').classList.add('on')}
 function closeCart(){$('cart').classList.remove('on')}
@@ -582,11 +614,11 @@ $('closeCart').onclick=closeCart;$('cart').addEventListener('click',e=>{if(e.tar
 const KASSE='https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse';
 $('checkout').onclick=async()=>{if(!cart.length){toast('Noch nichts im Warenkorb');return}
   const b=$('checkout');b.textContent='Kasse öffnet …';
-  try{const r=await fetch(KASSE+'?op=checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lang:LANG,items:cart.map(i=>({k:i.k,id:i.id,name:i.name,qty:i.qty,size:i.size??0,paper:i.paper??0,frame:i.frame??0,color:i.color??0,mat:i.mat??0}))})});
+  try{const r=await fetch(KASSE+'?op=checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lang:LANG,items:cart.map(i=>({k:i.k,id:i.id,name:i.name,qty:i.qty,wert:i.wert??0,size:i.size??0,paper:i.paper??0,frame:i.frame??0,color:i.color??0,mat:i.mat??0}))})});
     const d=await r.json();if(d.url){location.href=d.url;return}
     const u=ETSY._shop;if(u&&/^https:\/\/(www\.)?etsy\.com\//.test(u)){window.open(u,'_blank','noopener')}else toast(d.fehler==='warenkorb_ungueltig'?'Bitte den Artikel neu in den Warenkorb legen':'Die Kasse öffnet in Kürze – wir richten gerade die Zahlung ein')}
   catch(e){toast('Kasse gerade nicht erreichbar')}b.textContent=T('Zahlungspflichtig bestellen')};
-{const q=new URLSearchParams(location.search);if(q.get('danke')){cart=[];try{localStorage.setItem('pof_cart2','[]')}catch(e){}setTimeout(()=>toast('Danke für deine Bestellung! Wir fertigen sie und schicken sie in 2–4 Werktagen los.'),600)}if(q.get('abbruch'))setTimeout(()=>toast('Bezahlung abgebrochen – dein Warenkorb ist noch da.'),600)}
+{const q=new URLSearchParams(location.search);if(q.get('v'))setTimeout(()=>{show(q.get('v'));const pp=q.get('p');if(pp){const x=EXTRA.find(e=>e.id===pp)||VASES.find(e=>e.id===pp);if(x)openP(x.type==='gut'?'gut':x.type==='ton'?'ton':'vase',x.id)}},300);if(q.get('danke')){cart=[];try{localStorage.setItem('pof_cart2','[]')}catch(e){}setTimeout(()=>toast('Danke für deine Bestellung! Wir fertigen sie und schicken sie in 2–4 Werktagen los.'),600)}if(q.get('abbruch'))setTimeout(()=>toast('Bezahlung abgebrochen – dein Warenkorb ist noch da.'),600)}
 save();
 /* Logo-Handschrift */
 (function(){const H=[["'Caveat',cursive",700,'-3deg'],["'Caveat',cursive",600,'-6deg'],["'Kalam',cursive",700,'-1deg'],["'Kalam',cursive",700,'-5deg']];const el=$('home');const h=H[Math.floor(Math.random()*H.length)];const paint=()=>{el.style.fontFamily=h[0];el.style.fontWeight=h[1];el.style.transform='rotate('+h[2]+')'};paint();document.fonts&&document.fonts.ready&&document.fonts.ready.then(paint)})();

@@ -1,0 +1,20 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>pof studio · Links</title>
+<meta property="og:title" content="pof studio"><meta property="og:description" content="Prints und 3D-gedruckte Vasen aus Braunschweig"><meta property="og:image" content="https://pof2099.github.io/pof_board/store/img/rippe.jpg">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0b0b;color:#f2efe9;font:16px/1.45 -apple-system,system-ui,sans-serif;display:flex;justify-content:center;padding:36px 16px 60px}
+.c{width:min(440px,100%);text-align:center}.logo{font-size:40px;font-weight:700;letter-spacing:-.04em;margin:0}.s{color:#9a958d;margin:4px 0 22px}
+.neu{display:block;border-radius:20px;overflow:hidden;position:relative;margin:0 0 14px;text-decoration:none;color:inherit;background:#161616}.neu img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.neu span{position:absolute;left:12px;bottom:12px;background:#c5452b;color:#fff;border-radius:99px;padding:6px 12px;font-size:14px;font-weight:600}
+a.l{display:block;border:1px solid #2b2b2b;border-radius:16px;padding:15px;margin:0 0 10px;text-decoration:none;color:inherit;font-weight:600;background:#121212}a.l small{display:block;font-weight:400;color:#9a958d;font-size:13px}
+a.l:active{transform:scale(.99)}footer{color:#666;font-size:12px;margin-top:20px}footer a{color:inherit}
+</style></head><body><div class="c">
+<p class="logo">pof</p><p class="s">Fotografie & 3D-gedruckte Objekte aus Braunschweig</p>
+<a class="neu" id="neu" href="./#vasen"><img src="img/schale.jpg" alt="Neu im Shop"><span id="neuT">Neu: Winter-Kollektion</span></a>
+<a class="l" href="./">Shop<small>Prints und Vasen, gedruckt nach deiner Bestellung</small></a>
+<a class="l" href="./?v=vasen">Vasen<small>12 Farben, PLA, Silk oder PETG – in 3D ansehen</small></a>
+<a class="l" href="./?v=vasen&p=gutschein">Geschenkgutschein<small>25, 50 oder 100 € – Code per E-Mail</small></a>
+<a class="l" href="../web/">Portfolio<small>Fotografie und Architektur</small></a>
+<a class="l" href="https://www.instagram.com/studio_pof/" target="_blank" rel="noopener">Instagram @studio_pof</a>
+<footer><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></footer>
+</div><script>
+fetch('https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse?op=katalog').then(function(r){return r.json()}).then(function(d){var x=(d.items||[])[0];if(!x)return;document.querySelector('#neu img').src=x.bild;document.getElementById('neuT').textContent='Neu: '+x.name+' · '+x.preis+' €'}).catch(function(){});
+</script></body></html>

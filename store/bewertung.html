@@ -1,0 +1,19 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bewertung · pof Studio</title><meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0b0b;color:#ededed;font:16px/1.5 -apple-system,system-ui,sans-serif;display:flex;justify-content:center;padding:40px 16px}
+.c{max-width:480px;width:100%}h1{font-size:26px;margin:0 0 6px}p{color:#9a958d;margin:0 0 18px}
+.st{display:flex;gap:6px;margin:0 0 14px}.st button{font-size:34px;background:none;border:0;color:#444;cursor:pointer;padding:0}.st button.on{color:#f3b544}
+input,textarea{width:100%;background:#141414;border:1px solid #2b2b2b;color:inherit;border-radius:12px;padding:12px;font:inherit;margin:0 0 10px}textarea{min-height:120px}
+button.go{border:0;border-radius:99px;background:#c5452b;color:#fff;font:inherit;font-weight:600;padding:12px 20px;cursor:pointer}small{color:#777;display:block;margin-top:12px}
+</style></head><body><div class="c">
+<h1>Wie gefällt dir dein Stück?</h1><p>Deine Bewertung hilft anderen beim Aussuchen. Sie erscheint im Shop, sobald wir sie gelesen haben.</p>
+<form id="f"><div class="st" id="st"></div><input name="name" placeholder="Vorname (wird angezeigt)" maxlength="40" required><input name="was" placeholder="Was hast du gekauft? (z. B. Vase Rippe)" maxlength="80"><textarea name="text" placeholder="Ein, zwei Sätze reichen." maxlength="800" required></textarea><input name="web" style="position:absolute;left:-9999px" tabindex="-1" autocomplete="off"><button class="go">Bewertung senden</button><p id="m" style="margin-top:12px"></p></form>
+<small>Wir zeigen nur Vorname, Sterne und Text. <a href="datenschutz.html" style="color:inherit">Datenschutz</a></small>
+</div><script>
+var s=5,st=document.getElementById('st');function mal(){st.innerHTML=[1,2,3,4,5].map(function(i){return '<button type="button" data-s="'+i+'" class="'+(i<=s?'on':'')+'" aria-label="'+i+' Sterne">★</button>'}).join('')}mal();
+st.onclick=function(e){var b=e.target.closest('[data-s]');if(b){s=+b.dataset.s;mal()}};
+var q=new URLSearchParams(location.search);if(q.get('was'))document.querySelector('[name=was]').value=q.get('was');
+document.getElementById('f').onsubmit=async function(e){e.preventDefault();var d=Object.fromEntries(new FormData(this).entries());d.sterne=s;d.bestellung=q.get('b')||'';var m=document.getElementById('m');m.textContent='…';
+  try{var r=await fetch('https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse?op=bewertung',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});var j=await r.json();
+    if(j.ok){this.innerHTML='<p style="color:#ededed;font-size:18px">Danke! ♥ Deine Bewertung ist angekommen.</p><a href="./" style="color:#c5452b">Zurück zum Shop</a>'}else m.textContent='Bitte Name und Text ausfüllen.'}catch(x){m.textContent='Gerade nicht erreichbar.'}};
+</script></body></html>

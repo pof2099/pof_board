@@ -6,11 +6,11 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type", "access-control-allow-methods": "POST, OPTIONS" };
 const j = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json" } });
 
-// Katalog – muss zu store/index.html passen (SIZES, FRAME, VASES, VMATS). Preise in Cent.
 const SIZES = [["A3 · 30 × 42 cm", 4500], ["A2 · 42 × 60 cm", 7500], ["70 × 100 cm", 19000], ["80 × 110 cm", 29000]];
 const PAPER = ["Matt (Hahnemühle)", "Seidenglanz"];
 const FRAME = [["Ohne Rahmen", 0], ["Eiche-Rahmen", 3500]];
-const VASES: Record<string, [string, number]> = { rippe: ["Vase Rippe", 2900], kapsel: ["Vase Kapsel", 3200], schuppe: ["Vase Schuppe", 3000], stachel: ["Vase Stachel", 3200] };
+const VASES: Record<string, [string, number]> = { rippe: ["Vase Rippe", 2900], kapsel: ["Vase Kapsel", 3200], schuppe: ["Vase Schuppe", 3000], stachel: ["Vase Stachel", 3200], schale: ["Schale", 2700], welle: ["Vase Welle", 2900], zapfen: ["Vase Zapfen", 3200] };
+const GUT = [2500, 5000, 10000];
 const VCOLORS = ["Rot", "Weiß", "Schwarz", "Grau", "Beige", "Rosa", "Grün", "Blau", "Gelb", "Orange", "Lila", "Braun"];
 const VMATS = [["PLA", 0], ["PLA Silk (glänzend)", 300], ["PETG (wasserfest)", 400]];
 const VERSAND = 590;
@@ -29,6 +29,11 @@ function zeile(it: any, KAT: any[] = []) {
     if (!v || !c || !m) return null;
     return { q, cent: v[1] + (m[1] as number), name: v[0], desc: `${c} · ${m[0]}`, meta: `vase:${it.id}` };
   }
+  if (it.k === "gutschein") {
+    const w = GUT[+it.wert];
+    if (!w) return null;
+    return { q, cent: w, name: `Geschenkgutschein ${w / 100} €`, desc: "Code per E-Mail, für alles im Shop", meta: `gutschein:${w}` };
+  }
   if (it.k === "katalog") {
     const x = KAT.find((y: any) => y.id === String(it.id));
     if (!x || !(x.preis >= 5 && x.preis <= 500)) return null;
@@ -42,7 +47,7 @@ const sauber = (v: unknown, n: number) => String(v ?? "").replace(/[\u0000-\u000
 const mailOk = (m: string) => /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i.test(m);
 async function mail(to: string, betreff: string, text: string) {
   const key = Deno.env.get("RESEND_API_KEY"), from = Deno.env.get("SHOP_MAIL_FROM") || "pof Studio <onboarding@resend.dev>";
-  if (!key) return false;
+  if (!key || !to) return false;
   const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: "Bearer " + key, "content-type": "application/json" }, body: JSON.stringify({ from, to: [to], subject: betreff, text }) });
   return r.ok;
 }
@@ -88,9 +93,48 @@ Deno.serve(async (req) => {
 
   if (op === "katalog") {
     const K = await katalog(db);
-    return j({ items: K.map((x: any) => ({ id: x.id, name: x.name, preis: x.preis, art: x.art, bild: x.bild })) });
+    return j({ items: K.map((x: any) => ({ id: x.id, name: x.name, preis: x.preis, art: x.art, bild: x.bild, lager: x.lager || 0 })) });
   }
 
+
+  if (op === "bewertung") {
+    const b = await req.json().catch(() => ({}));
+    if (b.web) return j({ ok: true });
+    const d = { name: sauber(b.name, 40), text: sauber(b.text, 800), was: sauber(b.was, 80), sterne: Math.max(1, Math.min(5, Math.round(+b.sterne || 5))), bestellung: sauber(b.bestellung, 40) };
+    if (d.name.length < 2 || d.text.length < 3) return j({ fehler: "felder" }, 400);
+    const { data: a } = await db.from("docs").select("data,version").eq("path", "shop/bewertungen").maybeSingle();
+    const B = a?.data || { list: [] }; const jetzt = Date.now();
+    if ((B.list || []).filter((x: any) => jetzt - x.at < 3600e3).length >= 20) return j({ fehler: "zuviel" }, 429);
+    B.list = [{ id: "b" + jetzt.toString(36), at: jetzt, frei: false, ...d }, ...(B.list || [])].slice(0, 400);
+    await db.from("docs").upsert({ path: "shop/bewertungen", col: "shop", doc_id: "bewertungen", data: B, version: (a?.version || 0) + 1, deleted: false, updated_at: new Date().toISOString() }, { onConflict: "path" });
+    return j({ ok: true });
+  }
+  if (op === "newsletter") {
+    const b = await req.json().catch(() => ({}));
+    const m = sauber(b.mail, 120);
+    if (b.web || !mailOk(m)) return j({ fehler: "mail" }, 400);
+    const { data: a } = await db.from("docs").select("data,version").eq("path", "shop/newsletter").maybeSingle();
+    const N = a?.data || { list: [] };
+    if (!(N.list || []).some((x: any) => x.mail === m.toLowerCase())) N.list = [{ mail: m.toLowerCase(), at: Date.now(), von: sauber(b.von, 20) }, ...(N.list || [])].slice(0, 5000);
+    await db.from("docs").upsert({ path: "shop/newsletter", col: "shop", doc_id: "newsletter", data: N, version: (a?.version || 0) + 1, deleted: false, updated_at: new Date().toISOString() }, { onConflict: "path" });
+    return j({ ok: true });
+  }
+  if (op === "partner") {
+    /* Gründung: der Partner trägt seine Angaben selbst ein – nur mit dem Code, den pof in Finanzen erzeugt */
+    const b = await req.json().catch(() => ({}));
+    const { data: fb } = await db.from("docs").select("data").eq("path", "finanzen/buch").maybeSingle();
+    const code = fb?.data?.partnerCode;
+    if (!code || typeof b.code !== "string" || b.code !== code) { await new Promise((r) => setTimeout(r, 600)); return j({ fehler: "code" }, 403); }
+    const d = { name: sauber(b.name, 80), adresse: sauber(b.adresse, 160), mail: sauber(b.mail, 120), anteil: sauber(b.anteil, 20), neben: sauber(b.neben, 20), einverstanden: !!b.einverstanden, at: Date.now() };
+    if (d.name.length < 3) return j({ fehler: "felder" }, 400);
+    const { data: a } = await db.from("docs").select("version").eq("path", "finanzen/partner").maybeSingle();
+    await db.from("docs").upsert({ path: "finanzen/partner", col: "finanzen", doc_id: "partner", data: d, version: (a?.version || 0) + 1, deleted: false, updated_at: new Date().toISOString() }, { onConflict: "path" });
+    return j({ ok: true });
+  }
+  if (op === "bewertungen") {
+    const { data: a } = await db.from("docs").select("data").eq("path", "shop/bewertungen").maybeSingle();
+    return j({ list: ((a?.data?.list) || []).filter((x: any) => x.frei).map((x: any) => ({ name: x.name, text: x.text, was: x.was, sterne: x.sterne, at: x.at })) });
+  }
 
   if (op === "kontakt" || op === "widerruf") {
     const b = await req.json().catch(() => ({}));
@@ -117,6 +161,12 @@ Deno.serve(async (req) => {
     const KAT = await katalog(db);
     const items = (Array.isArray(body.items) ? body.items : []).slice(0, 20).map((x: any) => zeile(x, KAT));
     if (!items.length || items.some((x: any) => !x)) return j({ fehler: "warenkorb_ungueltig" }, 400);
+    /* Set-Rabatt: Print + Objekt zusammen = 5 € weniger (vom ersten Objekt abgezogen) */
+    const obj = items.find((x: any) => /^(vase|katalog):/.test(x.meta) && x.cent > 900);
+    if (obj && items.some((x: any) => x.meta.startsWith("print:"))) {
+      if (obj.q > 1) { obj.q -= 1; items.push({ ...obj, q: 1, cent: obj.cent - 500, name: obj.name + " (Set −5 €)" }); }
+      else { obj.cent -= 500; obj.name += " (Set −5 €)"; }
+    }
     const f = new URLSearchParams();
     f.set("mode", "payment");
     f.set("locale", body.lang === "en" ? "en" : "de");
@@ -159,11 +209,23 @@ Deno.serve(async (req) => {
     const { data: a } = await db.from("docs").select("data,version").eq("path", "maker/auftraege").maybeSingle();
     const A = a?.data || { auf: [], lager: [] };
     if ((A.auf || []).some((x: any) => x.stripe === s.id)) return j({ ok: true, doppelt: true });
+    /* Gutscheine: Stripe-Gutschein + Code anlegen, Code an pof (bis der Mail-Dienst läuft) */
+    const codes: string[] = [];
+    for (const [art, , q] of korb) {
+      if (!String(art).startsWith("gutschein:")) continue;
+      for (let n = 0; n < q; n++) {
+        const cent = +String(art).split(":")[1], code = "POF" + crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase().slice(0, 6);
+        const f1 = new URLSearchParams(); f1.set("amount_off", String(cent)); f1.set("currency", "eur"); f1.set("duration", "once"); f1.set("name", `Gutschein ${cent / 100} €`);
+        const [ok1, c] = await stripe("coupons", f1);
+        if (ok1) { const f2 = new URLSearchParams(); f2.set("coupon", c.id); f2.set("code", code); f2.set("max_redemptions", "1"); f2.set("expires_at", String(Math.floor(Date.now() / 1000) + 3 * 365 * 86400)); const [ok2] = await stripe("promotion_codes", f2); if (ok2) codes.push(`${code} (${cent / 100} €)`); }
+      }
+    }
+    if (codes.length) await mail(s.customer_details?.email || "", "Dein pof-Gutschein", `Danke für deinen Kauf!\n\nDein Gutschein-Code: ${codes.join(", ")}\nEinlösbar im Shop: ${SHOP}\n\npof Studio`);
     A.auf = [...(A.auf || []), ...neu];
     await db.from("docs").upsert({ path: "maker/auftraege", col: "maker", doc_id: "auftraege", data: A, version: (a?.version || 0) + 1, deleted: false, updated_at: new Date().toISOString() }, { onConflict: "path" });
     const { data: t } = await db.from("docs").select("data,version").eq("path", "todo/liste").maybeSingle();
     const T = t?.data || { items: [] };
-    T.items = [...(T.items || []), { id: "shop_" + String(s.id).slice(-10), g: "du", t: `Shop-Bestellung von ${kunde}: ${neu.map((x) => x.w).join(", ")} – bis ${bis} verschicken`, prio: 1, done: false, at: now }];
+    T.items = [...(T.items || []), { id: "shop_" + String(s.id).slice(-10), g: "du", t: `Shop-Bestellung von ${kunde}: ${neu.map((x) => x.w).join(", ")} – bis ${bis} verschicken` + (codes.length ? ` · Gutschein-Code(s) ${codes.join(", ")} an ${s.customer_details?.email || "Kunde"} schicken, falls keine Mail rausging` : ""), prio: 1, done: false, at: now }];
     await db.from("docs").upsert({ path: "todo/liste", col: "todo", doc_id: "liste", data: T, version: (t?.version || 0) + 1, deleted: false, updated_at: new Date().toISOString() }, { onConflict: "path" });
     return j({ ok: true });
   }

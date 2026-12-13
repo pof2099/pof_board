@@ -32,7 +32,7 @@ textarea{grid-column:1/-1;width:100%;margin-top:8px;background:#000;color:var(--
 </head><body><div class="w">
 <h1>Vorschläge <small class="ver" data-ver="vor" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
 <p class="s">Ideen von Claude, als Ketten gebündelt: eine Kette = mehrere kleine Schritte zu einem Ziel. Häkchen raus bei allem, was du nicht willst, dann „Kette annehmen“. Blau markiert = kommt aus dem Feedback von Testern.</p>
-<div class="fl" id="fl"><button data-f="neu" class="on">Offen</button><button data-f="ja">In Arbeit</button><button data-f="fertig">Fertig</button><button data-f="nein">Nein</button></div>
+<div class="fl" id="fl"><button data-f="neu" class="on">Offen</button><button data-f="ja">In Arbeit</button><button data-f="wartet">Wartet auf dich</button><button data-f="fertig">Fertig</button><button data-f="nein">Nein</button></div>
 <div id="list"></div>
 <div class="mehr"><b>Mehr Vorschläge</b><p>Claude legt nach jeder Arbeitsrunde neue dazu. Willst du sofort welche – oder zu einem Thema?</p><div class="mr"><input id="mT" placeholder="Thema (optional), z. B. Shop, Roboter …"><button id="mGo">Neue holen</button></div><small id="mS"></small></div>
 </div>
@@ -44,9 +44,9 @@ var $=function(i){return document.getElementById(i)},esc=function(s){return Stri
 var D={list:[]},db=null,f='neu',open=null;
 var more=null;
 function short(t,n){t=String(t||'');return t.length>n?t.slice(0,n-1).replace(/\s+\S*$/,'')+' …':t}
-function stOf(v){var s=v.status||'neu';if(s==='anders')return v.claude?'ja':'neu';return ({neu:1,ja:1,fertig:1,nein:1})[s]?s:'neu'}
+function stOf(v){var s=v.status||'neu';if(s==='doppelt')return 'doppelt';if(s==='anders')return v.claude?'ja':'neu';return ({neu:1,ja:1,fertig:1,nein:1,wartet:1})[s]?s:'neu'}
 function draw(){
-  var cnt={neu:0,ja:0,fertig:0,nein:0};(D.list||[]).forEach(function(v){var s=stOf(v);cnt[s]=(cnt[s]||0)+1});
+  var cnt={neu:0,ja:0,fertig:0,nein:0,wartet:0};(D.list||[]).forEach(function(v){var s=stOf(v);cnt[s]=(cnt[s]||0)+1});
   [].forEach.call($('fl').children,function(x){var n=cnt[x.dataset.f]||0;x.innerHTML=x.textContent.replace(/\s*\d+$/,'')+(n?'<i>'+n+'</i>':'')});
   var L=(D.list||[]).filter(function(v){return stOf(v)===f}).sort(function(a,b){return (b.prio||0)-(a.prio||0)||(b.ts||0)-(a.ts||0)});
   /* Ketten: offene Vorschläge mit gleicher kette werden zu einer Karte */
@@ -64,7 +64,7 @@ function draw(){
     +(open===v.id?'<textarea placeholder="Wie stattdessen? Ein Satz reicht.">'+esc(v.antwort||'')+'</textarea><button class="send" data-a="senden">Senden</button>':'')
     +(v.antwort?'<div class="re">Du: <i>'+esc(short(v.antwort,160))+'</i></div>':'')
     +(v.claude?'<div class="re">Claude: <i>'+esc(v.claude)+'</i></div>':'')+(v.von?'<div class="st"><span class="von" style="margin:0">aus Feedback von '+esc(v.von)+'</span></div>':'')
-    +(!offen?'<div class="st">'+(s==='nein'?'<b class="n">Abgelehnt</b>':s==='fertig'?'<b>Fertig</b>':'<b>In Arbeit</b>')+'</div>':'')
+    +(!offen?'<div class="st">'+(s==='nein'?'<b class="n">Abgelehnt</b>':s==='fertig'?'<b>Fertig</b>':s==='wartet'?'<b style="color:#f3b544">Wartet auf dich</b>':'<b>In Arbeit</b>')+'</div>':'')
     +'</div>'}).join(''):'<div class="empty">'+(f==='neu'?'Gerade nichts offen.':'Nichts hier.')+'</div>';
 }
 $('fl').onclick=function(e){var b=e.target.closest('[data-f]');if(!b)return;f=b.dataset.f;[].forEach.call($('fl').children,function(x){x.classList.toggle('on',x===b)});draw()};
