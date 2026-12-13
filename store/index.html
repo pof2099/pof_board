@@ -95,6 +95,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;margin:0
 .pv.on{opacity:1;visibility:visible}
 .pvh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;padding:14px var(--gap);background:rgba(247,244,238,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .pvh button{border:1px solid var(--line);border-radius:999px;padding:7px 14px;background:var(--card);font-size:14px}
+.pvleft{position:sticky;top:76px;min-width:0}@media(max-width:820px){.pvleft{position:static}}
 .pvbody{max-width:1100px;margin:0 auto;padding:clamp(20px,4vw,48px) var(--gap);display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(24px,4vw,56px);align-items:start}
 @media(max-width:820px){.pvbody{grid-template-columns:1fr}}
 .pvimg{background:linear-gradient(170deg,#f1ece4,#e7e1d6);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:grid;place-items:center;min-height:300px}
@@ -106,7 +107,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;margin:0
 .room{position:absolute;inset:0;overflow:hidden}
 .room .floor{position:absolute;left:0;right:0;bottom:0;height:16%;box-shadow:0 -1px 0 rgba(0,0,0,.08)}
 .room .bench{position:absolute;left:30%;right:30%;bottom:16%;height:8%;background:linear-gradient(180deg,#3a3631,#2b2824);border-radius:3px 3px 0 0;box-shadow:0 10px 24px rgba(0,0,0,.25)}
-.room .pp{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:#fff;box-shadow:0 14px 28px -10px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.12);aspect-ratio:calc(1/var(--ar))}
+.room .pp{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:#fbfaf7;box-shadow:8px 18px 26px -12px rgba(40,30,20,.45),2px 4px 6px rgba(40,30,20,.18),inset 0 0 0 1px rgba(0,0,0,.05);aspect-ratio:calc(1/var(--ar))}.room .pp.fr{border:clamp(4px,.9vw,9px) solid #2a2520;box-shadow:10px 20px 28px -12px rgba(30,20,10,.55),2px 4px 8px rgba(30,20,10,.25)}.room .pp.gross{background:transparent}.room .pp.gross .mat{inset:0}
 .room .mat{position:absolute;inset:7%;overflow:hidden}.room .mat img{width:100%;height:100%;object-fit:cover;box-shadow:none!important;max-height:none}
 .room .scale{position:absolute;left:12px;bottom:10px;font-size:11.5px;color:rgba(255,255,255,.9);background:rgba(0,0,0,.35);padding:3px 9px;border-radius:99px}
 .rooms{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.rooms button{border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--card);font-size:13px;cursor:pointer;color:inherit}.rooms button[aria-pressed=true]{background:var(--ink);color:var(--bg,#fff);border-color:var(--ink)}
@@ -181,12 +182,18 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;margin:0
 .rou .print .ph{border-radius:6px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.45);background:#e9e5de}
 .rou{align-items:center}.rou .print .ph{display:flex;align-items:center;justify-content:center;height:auto;max-height:min(62vh,560px);background:transparent!important;box-shadow:none!important}.rou .print img{display:block;width:auto;height:auto;max-width:100%;max-height:min(62vh,560px);object-fit:contain;border-radius:4px;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
 .rou .print .cap{display:flex;justify-content:space-between;align-items:baseline;padding:12px 2px 0}.rou .print .cap .t{font-size:clamp(17px,2vw,22px);font-weight:600;letter-spacing:-.01em}.rou .print .cap .m{color:var(--mute,#888);font-size:13px}
-.rou .print.side{transform:scale(.88);opacity:.45}
+.gesch{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,4vw,54px);align-items:center;margin:clamp(34px,6vw,70px) auto 10px;max-width:1080px;padding:0 var(--gap,20px);cursor:pointer}
+.gesch .gimg{border-radius:14px;overflow:hidden;aspect-ratio:4/3;background:#e6dccd}.gesch .gimg img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}.gesch:hover .gimg img{transform:scale(1.03)}
+.gesch .gk{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute,#888)}.gesch h3{font-size:clamp(26px,3.4vw,40px);font-weight:400;letter-spacing:-.02em;margin:6px 0 10px}.gesch p{color:var(--mute,#999);line-height:1.55;margin:0 0 18px;max-width:440px}
+.gesch .gbtn{border:0;border-radius:999px;padding:12px 22px;background:#c5452b;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+@media(max-width:700px){.gesch{grid-template-columns:1fr}}
+.zlogos{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.zlogos span{border:1px solid var(--line2,#333);border-radius:6px;padding:2px 7px;font-size:11.5px;color:var(--mute)}
+.rou .print.side{transform:scale(.88);opacity:.45}.rou{cursor:grab;user-select:none}.rou.zieht{cursor:grabbing}.rou.zieht .print{transition:none}
 .rouc{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:6px}.rouc button{border:1px solid var(--line);background:none;color:inherit;border-radius:99px;height:40px;min-width:40px;padding:0 14px;font:inherit;cursor:pointer}
 #rouDots{display:flex;gap:6px}#rouDots i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.25}#rouDots i.on{opacity:.9}
 .room{background-size:cover}
 .room .lightv{position:absolute;inset:0;background:radial-gradient(120% 90% at 15% 10%,rgba(255,250,240,.55),rgba(255,250,240,0) 55%),linear-gradient(90deg,rgba(0,0,0,.05),rgba(0,0,0,0) 30%,rgba(0,0,0,.08));pointer-events:none}
-.room .floor{height:10%!important;box-shadow:inset 0 14px 18px -12px rgba(0,0,0,.35)!important}
+
 .room .base{position:absolute;left:0;right:0;bottom:10%;height:1.2%;background:rgba(255,255,255,.55);box-shadow:0 -1px 0 rgba(0,0,0,.06)}
 .room .sofa{position:absolute;bottom:10%;left:50%;transform:translateX(-50%);width:68.75%;height:31.9%}
 .room .sofa .s1{position:absolute;inset:48% 0 0 0;background:linear-gradient(180deg,#8c8478,#6f685e);border-radius:10px 10px 4px 4px;box-shadow:0 18px 30px -10px rgba(0,0,0,.45)}
@@ -291,12 +298,14 @@ h1,h2,h3{font-family:var(--ui);font-weight:300;letter-spacing:-.03em}
     <div class="rou" id="prints"><div class="loading">Lade Prints …</div></div>
     <div class="rouc"><button id="rouL" aria-label="Vorheriges">‹</button><span id="rouDots"></span><button id="rouR" aria-label="Nächstes">›</button><button id="rouSpin">Drehen</button></div>
   </section>
+  <section class="gesch" data-gut="1"><div class="gimg"><img src="img/gutschein.jpg" alt="Geschenkgutschein von studio pof" loading="lazy"></div><div class="gtx"><div class="gk">Verschenken</div><h3>Geschenkgutschein</h3><p>Für alle, die Farbe und Form selbst aussuchen wollen. 25, 50 oder 100 € – der Code kommt sofort per E-Mail, 3 Jahre gültig, für alles im Shop.</p><button class="gbtn">Gutschein wählen →</button></div></section>
 </div>
 
 <div class="view" id="view-vasen">
   <section class="sec">
     <div class="sechead"><h2>Vasen</h2><span class="sub">3D-gedruckt in Braunschweig · in 2–4 Werktagen bei dir</span></div>
     <div class="vgrid" id="vasen"></div>
+    <section class="gesch" data-gut="1"><div class="gimg"><img src="img/gutschein.jpg" alt="Geschenkgutschein von studio pof" loading="lazy"></div><div class="gtx"><div class="gk">Verschenken</div><h3>Geschenkgutschein</h3><p>Für alle, die Farbe und Form selbst aussuchen wollen. 25, 50 oder 100 € – der Code kommt sofort per E-Mail, 3 Jahre gültig, für alles im Shop.</p><button class="gbtn">Gutschein wählen →</button></div></section>
     <div id="bew" hidden style="margin:26px 0 6px"><h3 style="margin:0 0 10px">Was Kunden sagen</h3><div id="bewL" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px"></div></div>
     <p class="obl" style="margin-top:16px">Jede Vase wird nach deiner Bestellung gedruckt. Farbe und Material wählst du in der Ansicht. PLA ist nicht wasserdicht – für frische Blumen ein Glas hineinstellen oder PETG wählen.</p>
   </section>
@@ -349,9 +358,9 @@ h1,h2,h3{font-family:var(--ui);font-weight:300;letter-spacing:-.03em}
 <footer class="foot"><span>© 2026 pof · Peer Otto Friedrich</span><span class="legal"><a href="impressum.html">Impressum</a> · <a href="widerruf.html">Widerruf</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="agb.html">AGB &amp; Versand</a> · <a href="#widerrufen" id="wLink">Vertrag widerrufen</a></span></footer>
 
 <div class="pv" id="pv" role="dialog" aria-modal="true" aria-label="Produkt">
-  <div class="pvh"><button id="pvBack">← Zurück</button></div>
+  <div class="pvh"><button id="pvBack">← Zurück</button><span style="flex:1"></span><span id="pvCart" class="cartb" role="button" tabindex="0" aria-label="Warenkorb"><svg viewBox="0 0 24 24"><path d="M5.5 8h13l-1 12h-11z"/><path d="M9 8V6.8a3 3 0 0 1 6 0V8"/></svg><b id="cartN2">0</b></span></div>
   <div class="pvbody">
-    <div class="pvimg" id="pvImgWrap"><img id="pvImg" alt=""><div class="room" id="pvRoom" hidden></div></div><button class="arb" id="pvAR" hidden>An deine Wand (AR)</button><button class="arb" id="pvEtsy" hidden style="right:auto;left:12px">3 Etsy-Bilder</button><div class="rooms" id="pvRooms" hidden><button data-room="" aria-pressed="true">Foto</button><button data-room="hell">An der Wand: hell</button><button data-room="holz">Holz</button><button data-room="beton">Beton</button></div>
+    <div class="pvleft"><div class="pvimg" id="pvImgWrap"><img id="pvImg" alt=""><div class="room" id="pvRoom" hidden></div></div><div class="rooms" id="pvRooms" hidden><button data-room="" aria-pressed="true">Foto</button><button data-room="hell">An der Wand: hell</button><button data-room="holz">Warm</button><button data-room="beton">Dunkel</button></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="arb" id="pvAR" hidden>An deine Wand (AR)</button><button class="arb" id="pvEtsy" hidden>3 Etsy-Bilder</button></div></div>
     <div class="pvinfo">
       <div class="ey" id="pvEy"></div>
       <h2 id="pvName"></h2>
@@ -376,7 +385,7 @@ h1,h2,h3{font-family:var(--ui);font-weight:300;letter-spacing:-.03em}
       <div class="row"><span>Gesamt</span><b id="cartTotal">0 €</b></div><div id="cartLief" style="text-align:right;color:var(--mute);font-size:13px"></div>
       <p class="hint" style="margin:6px 0 10px">Gemäß § 19 UStG wird keine Umsatzsteuer berechnet. Mit der Bestellung gelten unsere <a href="agb.html" style="color:inherit">AGB</a>; du hast ein <a href="widerruf.html" style="color:inherit">Widerrufsrecht</a>. Eingaben kannst du bis zum Klick unten jederzeit ändern.</p>
       <button class="checkout" id="checkout">Zahlungspflichtig bestellen</button>
-      <div class="hint">Bezahlen mit Karte, Apple Pay oder Google Pay – PayPal folgt bald. Du wirst zur sicheren Zahlungsseite weitergeleitet.</div>
+      <div class="hint" id="zahlHint">Bezahlen mit Karte, Apple Pay oder Google Pay – PayPal folgt bald. Du wirst zur sicheren Zahlungsseite weitergeleitet.</div><div class="zlogos" id="zLogos"></div>
     </div>
   </div>
 </div>
@@ -395,13 +404,13 @@ const VCOLORS=[['Rot','#d2462f'],['Weiß','#f2f0ea'],['Schwarz','#1f1f21'],['Gra
 const VFORM={rippe:['bauch','rippe'],kapsel:['tulpe','kapsel'],schuppe:['flasche','schuppe'],stachel:['kegel','stachel'],schale:['schale','rippe'],welle:['bauch','glatt'],zapfen:['tulpe','schuppe']},VMATK=['pla','silk','petg'];
 const VMATS=[['PLA',0],['PLA Silk (glänzend)',3],['PETG (wasserfest)',4]];
 const VASES=[
-  {type:'vase',id:'rippe',name:'Rippe',ey:'Geriffelte Sanduhr',price:29,img:'img/rippe.jpg',desc:'Zwei weiche Bäuche, umlaufend fein gerippt. Ein ruhiges, taktiles Objekt.'},
-  {type:'vase',id:'kapsel',name:'Kapsel',ey:'Versetzte Noppen',price:32,img:'img/kapsel.jpg',desc:'Versetzte, kapselförmige Noppen in klaren Reihen. Wirkt kräftig und grafisch.'},
-  {type:'vase',id:'schuppe',name:'Schuppe',ey:'Verdrehte Rauten',price:30,img:'img/schuppe.jpg',desc:'Gegenläufig verdrehte Rauten bilden ein Schuppenmuster, das sich nach oben verjüngt.'},
-  {type:'vase',id:'stachel',name:'Stachel',ey:'Kegel mit Noppen',price:32,img:'img/stachel.jpg',desc:'Ein schlanker Kegel, rundum mit kleinen Stacheln besetzt – fühlt sich an wie eine Kaktushaut.'},
-  {type:'vase',id:'schale',name:'Schale',ey:'Winter · flach aus einer Linie',price:27,img:'img/schale.jpg',desc:'Eine flache Schale wie vom Ton-Drucker: eine einzige Linie wandert nach außen. Für Obst, Schlüssel oder Tannenzweige.',hoch:8},
-  {type:'vase',id:'welle',name:'Welle',ey:'Winter · glatt und weich',price:29,img:'img/welle.jpg',desc:'Ganz glatt, mit weichem Bauch – in PLA Silk schimmert sie wie Glasur.'},
-  {type:'vase',id:'zapfen',name:'Zapfen',ey:'Winter · Schuppen wie ein Tannenzapfen',price:32,img:'img/zapfen.jpg',desc:'Gedrehte Schuppen auf einer Tulpenform – wie ein Tannenzapfen, passt in den Winter.'},
+  {type:'vase',id:'rippe',farbe:5,name:'Rippe',ey:'Geriffelte Sanduhr',price:29,img:'img/rippe.jpg',desc:'Zwei weiche Bäuche, umlaufend fein gerippt. Ein ruhiges, taktiles Objekt.'},
+  {type:'vase',id:'kapsel',farbe:1,name:'Kapsel',ey:'Versetzte Noppen',price:32,img:'img/kapsel.jpg',desc:'Versetzte, kapselförmige Noppen in klaren Reihen. Wirkt kräftig und grafisch.'},
+  {type:'vase',id:'schuppe',farbe:3,name:'Schuppe',ey:'Verdrehte Rauten',price:30,img:'img/schuppe.jpg',desc:'Gegenläufig verdrehte Rauten bilden ein Schuppenmuster, das sich nach oben verjüngt.'},
+  {type:'vase',id:'stachel',farbe:4,name:'Stachel',ey:'Kegel mit Noppen',price:32,img:'img/stachel.jpg',desc:'Ein schlanker Kegel, rundum mit kleinen Stacheln besetzt – fühlt sich an wie eine Kaktushaut.'},
+  {type:'vase',id:'schale',farbe:4,name:'Schale',ey:'Winter · flach aus einer Linie',price:27,img:'img/schale.jpg',desc:'Eine flache Schale wie vom Ton-Drucker: eine einzige Linie wandert nach außen. Für Obst, Schlüssel oder Tannenzweige.',hoch:8},
+  {type:'vase',id:'welle',farbe:7,name:'Welle',ey:'Winter · glatt und weich',price:29,img:'img/welle.jpg',desc:'Ganz glatt, mit weichem Bauch – in PLA Silk schimmert sie wie Glasur.'},
+  {type:'vase',id:'zapfen',farbe:6,name:'Zapfen',ey:'Winter · Schuppen wie ein Tannenzapfen',price:32,img:'img/zapfen.jpg',desc:'Gedrehte Schuppen auf einer Tulpenform – wie ein Tannenzapfen, passt in den Winter.'},
 ];
 /* Aus dem Maker Space: was pof dort „Im Shop anbieten“ drückt, steht hier automatisch (Preis kommt vom Server) */
 let KAT=[];const KASSE_URL='https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse';
@@ -427,28 +436,41 @@ fetch('../web/projects.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
 }).catch(()=>{$('prints').innerHTML='<div class="loading">Prints konnten nicht geladen werden.</div>'});
 function renderPrints(){
   {const now=new Date(),end=new Date(now.getFullYear(),now.getMonth()+1,1),t=Math.ceil((end-now)/864e5);$('printCount').textContent=now.toLocaleDateString('de-DE',{month:'long'})+'-Auswahl · noch '+t+(t===1?' Tag':' Tage')+' · bis 1,10 m'}
-  $('prints').innerHTML=PRINTS.map(p=>`<button class="print" data-id="${p.id}">
-    <div class="ph"><img src="${p.thumb}" data-full="${p.img}" alt="${esc(p.name)}"></div>
+  /* Endlos-Karussell: drei Kopien hintereinander, man landet immer wieder in der Mitte – mit Maus ziehen oder wischen */
+  const N=PRINTS.length,ALL=N>1?PRINTS.concat(PRINTS,PRINTS):PRINTS;
+  $('prints').innerHTML=ALL.map((p,i)=>`<button class="print" data-id="${p.id}" data-i="${i%N}" ${i<N||i>=2*N?'aria-hidden="true" tabindex="-1"':''}>
+    <div class="ph"><img src="${p.thumb}" data-full="${p.img}" alt="${esc(p.name)}" draggable="false"></div>
     <div class="cap"><span class="t">${esc(p.name)}</span><span class="m">${esc(p.ey||'')}</span></div></button>`).join('');
-  $('rouDots').innerHTML=PRINTS.map(()=>'<i></i>').join('');rouMark();
+  $('rouDots').innerHTML=PRINTS.map(()=>'<i></i>').join('');
+  requestAnimationFrame(()=>{rouJump(N>1?N:0);rouMark()});
   $('prints').querySelectorAll('img[data-full]').forEach(im=>{const da=()=>im.classList.add('in');im.addEventListener('load',da);if(im.complete&&im.naturalWidth)da();setTimeout(da,2500);const f=new Image();f.onload=()=>{im.src=f.src};f.src=im.dataset.full});
 }
 function rouIdx(){const R=$('prints'),c=R.scrollLeft+R.clientWidth/2;let best=0,bd=1e9;[...R.children].forEach((el,i)=>{const d=Math.abs(el.offsetLeft+el.offsetWidth/2-c);if(d<bd){bd=d;best=i}});return best}
-function rouMark(){const k=rouIdx();[...$('prints').children].forEach((el,i)=>el.classList.toggle('side',i!==k));[...$('rouDots').children].forEach((d,i)=>d.classList.toggle('on',i===k))}
-function rouGo(i){const R=$('prints'),el=R.children[(i+PRINTS.length)%PRINTS.length];if(el)R.scrollTo({left:el.offsetLeft+el.offsetWidth/2-R.clientWidth/2,behavior:'smooth'})}
-$('prints').addEventListener('scroll',()=>{clearTimeout(window.__rt);window.__rt=setTimeout(rouMark,60)},{passive:true});
+function rouJump(i){const R=$('prints'),el=R.children[i];if(!el)return;const sb=R.style.scrollBehavior,ss=R.style.scrollSnapType;R.style.scrollBehavior='auto';R.style.scrollSnapType='none';R.scrollLeft=el.offsetLeft+el.offsetWidth/2-R.clientWidth/2;requestAnimationFrame(()=>{R.style.scrollSnapType=ss;R.style.scrollBehavior=sb})}
+function rouMark(){const N=PRINTS.length,k=rouIdx();[...$('prints').children].forEach((el,i)=>el.classList.toggle('side',i!==k));[...$('rouDots').children].forEach((d,i)=>d.classList.toggle('on',i===k%N))}
+function rouWrap(){const N=PRINTS.length;if(N<2)return;const k=rouIdx();if(k<N)rouJump(k+N);else if(k>=2*N)rouJump(k-N)}
+function rouGo(i){const R=$('prints'),el=R.children[Math.max(0,Math.min(R.children.length-1,i))];if(el)R.scrollTo({left:el.offsetLeft+el.offsetWidth/2-R.clientWidth/2,behavior:'smooth'})}
+$('prints').addEventListener('scroll',()=>{clearTimeout(window.__rt);window.__rt=setTimeout(()=>{rouWrap();rouMark()},120)},{passive:true});
 $('rouL').onclick=()=>rouGo(rouIdx()-1);$('rouR').onclick=()=>rouGo(rouIdx()+1);
-$('rouSpin').onclick=()=>{let n=8+Math.floor(Math.random()*PRINTS.length),k=rouIdx(),t=60;(function step(){k=(k+1)%PRINTS.length;rouGo(k);n--;t*=1.18;if(n>0)setTimeout(step,t)})()};
+$('rouSpin').onclick=()=>{let n=8+Math.floor(Math.random()*PRINTS.length),k=rouIdx(),t=60;(function step(){k=k+1;rouGo(k);n--;t*=1.18;if(n>0)setTimeout(step,t);else setTimeout(rouWrap,700)})()};
+/* Mit der Maus ziehen (Touch kann das von selbst) */
+{const R=$('prints');let dn=null,moved=0;
+  R.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;dn={x:e.clientX,l:R.scrollLeft,k:rouIdx()};moved=0;R.style.scrollSnapType='none';R.style.scrollBehavior='auto';R.classList.add('zieht')});
+  addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-dn.x;moved=Math.max(moved,Math.abs(dx));R.scrollLeft=dn.l-dx});
+  addEventListener('pointerup',e=>{if(!dn)return;const dx=e.clientX-dn.x,k0=dn.k;dn=null;R.classList.remove('zieht');R.style.scrollBehavior='';setTimeout(()=>{R.style.scrollSnapType=''},750);
+    let k=rouIdx();if(k===k0&&Math.abs(dx)>40)k+=dx<0?1:-1;rouGo(k)});
+  R.addEventListener('click',e=>{if(moved>6){e.stopPropagation();e.preventDefault();moved=0}},true)}
 function renderFeatured(){}
 $('prints').addEventListener('click',e=>{const b=e.target.closest('.print');if(b)openP('print',b.dataset.id)});
 
 /* Vasen */
 const EXTRA=[{type:'gut',id:'gutschein',name:'Geschenkgutschein',ey:'25, 50 oder 100 €',price:25,img:'img/gutschein.jpg',desc:'Für alle, die selbst Farbe und Form aussuchen wollen. Der Code kommt per E-Mail, einlösbar für alles im Shop.'},
   {type:'ton',id:'ton',name:'Ton-Vase',ey:'Bald · vom Roboter in Ton gedruckt',price:0,img:'img/ton.jpg',desc:'Unser Roboter druckt bald echte Keramik: Ton in einer Linie, danach gebrannt und glasiert. Sag uns Bescheid, wenn du eine willst – du erfährst es als Erstes.'}];
-function malVasen(){if(!$('vasen'))return;$('vasen').innerHTML=KAT.concat(VASES,EXTRA).map(v=>`<article class="card" data-id="${esc(v.id)}" data-t="${v.type}">
+function malVasen(){if(!$('vasen'))return;$('vasen').innerHTML=KAT.concat(VASES,EXTRA.filter(x=>x.type!=='gut')).map(v=>`<article class="card" data-id="${esc(v.id)}" data-t="${v.type}">
   <div class="ph"><img src="${esc(v.img)}" alt="${v.type==='vase'?'Vase ':''}${esc(v.name)}" loading="lazy">${v.type==='kat'?(v.lager>0?'<span class="neu" style="background:#1f8f57">Sofort lieferbar</span>':'<span class="neu">Neu</span>'):v.ey&&/^Winter/.test(v.ey)?'<span class="neu" style="background:#2f6fd0">Winter</span>':''}</div>
   <div class="bd"><div class="nm">${esc(v.name)}</div><div class="de">${esc(v.ey)}${v.type==='vase'?' · '+(v.hoch||20)+' cm':''}</div><div class="pr">${v.type==='ton'?T('bald'):v.type==='gut'?T('ab')+' '+eur(v.price):eur(v.price)}</div></div></article>`).join('')}
 malVasen();
+document.querySelectorAll('[data-gut]').forEach(g=>g.addEventListener('click',()=>openP('gut','gutschein')));
 $('vasen')&&$('vasen').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openP(c.dataset.t==='kat'?'kat':c.dataset.t==='gut'?'gut':c.dataset.t==='ton'?'ton':'vase',c.dataset.id)});
 
 /* Toast */
@@ -465,7 +487,7 @@ function openP(kind,id){{const f=$('pv3d');if(f)f.remove();const h=$('pv3dH');if
     $('pvOpts').innerHTML=optBlock('Größe','size',SIZES,false,1)+optBlock('Papier','paper',PAPER)+optBlock('Rahmen','frame',FRAME);
     $('pvSpec').innerHTML='<dt>Druck</dt><dd>Fine-Art, Hahnemühle-Papier, sehr hohe Auflösung</dd><dt>Groß</dt><dd>70 × 100 und 80 × 110 cm: ungerahmt, randlos, mit Klemmen</dd><dt>Auflage</dt><dd>signiert, offen</dd><dt>Versand</dt><dd>flach & geschützt</dd>';
   }else if(kind==='gut'){
-    sel={wert:0,qty:1};w.className='pvimg vase';$('pvDesc').textContent=cur.desc;$('pvOpts').innerHTML=optBlock('Wert','wert',GUT.map(g=>[g+' €',0]));
+    sel={wert:0,qty:1};w.className='pvimg';$('pvDesc').textContent=cur.desc;$('pvOpts').innerHTML=optBlock('Wert','wert',GUT.map(g=>[g+' €',0]));
     $('pvSpec').innerHTML='<dt>Zustellung</dt><dd>Code per E-Mail, meist am selben Tag</dd><dt>Gültig</dt><dd>3 Jahre, für alles im Shop</dd>';
   }else if(kind==='ton'){
     sel={qty:1};w.className='pvimg vase';$('pvDesc').textContent=cur.desc;$('pvOpts').innerHTML='';$('pvSpec').innerHTML='<dt>Material</dt><dd>Ton, gebrannt und glasiert</dd><dt>Verfahren</dt><dd>Roboter-Druck in einer Linie</dd><dt>Start</dt><dd>2027</dd>';
@@ -473,9 +495,9 @@ function openP(kind,id){{const f=$('pv3d');if(f)f.remove();const h=$('pv3dH');if
     sel={qty:1};w.className='pvimg vase';$('pvDesc').textContent=cur.desc;$('pvOpts').innerHTML='';
     $('pvSpec').innerHTML='<dt>Verfahren</dt><dd>3D-Druck, nach Bestellung</dd><dt>Material</dt><dd>PLA</dd><dt>Versand</dt><dd>2–4 Werktage</dd>';
   }else{
-    sel={color:0,mat:0,qty:1};
+    sel={color:cur.farbe||0,mat:0,qty:1};
     w.className='pvimg vase';$('pvDesc').textContent=cur.desc;live3d();
-    $('pvOpts').innerHTML=optBlock('Farbe','color',VCOLORS,true)+optBlock('Material','mat',VMATS);
+    $('pvOpts').innerHTML=optBlock('Farbe','color',VCOLORS,true,cur.farbe||0)+optBlock('Material','mat',VMATS);
     $('pvSpec').innerHTML='<dt>Höhe</dt><dd>'+(cur.hoch||20)+' cm</dd><dt>Verfahren</dt><dd>Spiral-3D-Druck</dd><dt>Material</dt><dd>PLA, auf Wunsch PETG</dd><dt>Pflege</dt><dd>Glas für Schnittblumen</dd>';
   }
   $('pvAdd').textContent=cur.type==='ton'?T('Bescheid geben, wenn es sie gibt'):ETSY[cur.id]?'Auf Etsy kaufen ↗':T('In den Warenkorb');{const l=$('pvLief');if(l){l.textContent=cur.type==='ton'||cur.type==='gut'?'':T('Bei dir ca.')+' '+lieferDatum()+' · '+T('Versand 5,90 €')}}if(kind!=='print')ROOM='';$('pvRooms').hidden=kind!=='print';$('pvAR').hidden=kind!=='print';$('pvEtsy').hidden=kind!=='print'||!window.POF_IN_APP;$('qVal').textContent='1';updatePrice();applyFrame();$('pv').classList.add('on');$('pv').scrollTop=0;location.hash=kind+'-'+id;
@@ -500,11 +522,12 @@ function drawRoom(){const r=$('pvRoom'),im=$('pvImg');[...$('pvRooms').children]
   const dims=DIMS[sel.size];const land=(cur.w||3)>(cur.h||2);const wcm=land?dims[1]:dims[0],hcm=land?dims[0]:dims[1];
   const W=320,pw=wcm/W*100,ph=hcm/W*100; // Prozent der Wandbreite
   const fr=sel.frame===1;
-  r.style.background=WALLS[ROOM];const gross=sel.size>=2,top=100-(10+150/240*90);
-  r.innerHTML=`<div class="floor" style="background:${FLOOR[ROOM]}"></div><div class="base"></div>
-   <div class="pp${gross?' gross':''}" style="width:${pw}%;top:${top}%;--ar:${hcm/wcm};${fr?'border:clamp(4px,1vw,9px) solid #b58a5a;':gross?'':'border:1px solid rgba(0,0,0,.08);'}"><div class="mat"><img src="${esc(cur.img)}" alt="${esc(cur.name)} an der Wand"></div>${gross?'<i class="clip l"></i><i class="clip r"></i>':''}</div>
-   <div class="sofa"><div class="s2"></div><div class="s1"></div><i class="s3"></i><i class="s3 r"></i></div><div class="plant"><b></b><i></i></div><div class="person" title="1,75 m"></div><div class="lightv"></div>
-   <div class="scale">Wand 3,2 m · Sofa 2,2 m · Mensch 1,75 m · Print ${String(wcm).replace('.',',')} × ${String(hcm).replace('.',',')} cm</div>`}
+  /* Raum ist ein echtes 3D-Rendering (Wand 3,2 m breit sichtbar, Oberkante 2,2 m, Sideboard 1,8 m) – der Print hängt mittig auf 1,45 m */
+  const RIMG={hell:'img/raum_hell.jpg',holz:'img/raum_warm.jpg',beton:'img/raum_dunkel.jpg'}[ROOM]||'img/raum_hell.jpg';
+  const gross=sel.size>=2,mitte=(2.2-1.45)/2.4*100;
+  r.style.background='#ddd url('+RIMG+') center/cover no-repeat';
+  r.innerHTML=`<div class="pp${gross?' gross':''}${fr?' fr':''}" style="width:${pw}%;top:${mitte}%;--ar:${hcm/wcm}"><div class="mat"><img src="${esc(cur.img)}" alt="${esc(cur.name)} an der Wand"></div>${gross?'<i class="clip l"></i><i class="clip r"></i>':''}</div>
+   <div class="scale">${T('Wand 3,2 m breit · Sideboard 1,8 m')} · Print ${String(wcm).replace('.',',')} × ${String(hcm).replace('.',',')} cm</div>`}
 /* Etsy-Bilder (nur in der pof-App): im Raum, gerahmt, Detail – je 2000 × 2000 px */
 window.POF_IN_APP=(()=>{try{return window.parent!==window&&!!window.parent.claude}catch(e){return false}})();
 $('pvEtsy').onclick=async()=>{const b=$('pvEtsy');b.textContent='Baue …';try{
@@ -567,6 +590,10 @@ function live3d(){const w=$('pvImgWrap');let f=$('pv3d');if(f)f.remove();const f
 function liveSet(){const f=$('pv3d');if(!f||!cur||cur.type!=='vase')return;try{f.contentWindow.postMessage({pof:'vase',fil:VCOLORS[sel.color][1].slice(1),mat:VMATK[sel.mat]},'*')}catch(e){}}
 const _closeP=closeP;closeP=function(){const f=$('pv3d');if(f)f.remove();const h=$('pv3dH');if(h)h.remove();$('pvImg').style.visibility='';_closeP()};$('pvBack').onclick=closeP;
 
+/* Zahlarten live aus Stripe: sobald PayPal eingeschaltet ist, steht es hier – ohne dass jemand den Shop anfassen muss */
+fetch(KASSE_URL+'?op=status').then(r=>r.json()).then(d=>{const z=d.zahlarten;if(!z)return;const N=[['karte','Karte'],['paypal','PayPal'],['apple','Apple Pay'],['google','Google Pay'],['klarna','Klarna']].filter(x=>z[x[0]]).map(x=>x[1]);
+  if(!N.length)return;const t=(window.LANG==='en'?'Pay with ':'Bezahlen mit ')+N.slice(0,-1).join(', ')+(N.length>1?(window.LANG==='en'?' or ':' oder ')+N[N.length-1]:N[0])+(window.LANG==='en'?'. You will be taken to a secure payment page.':'. Du wirst zur sicheren Zahlungsseite weitergeleitet.');
+  const h=$('zahlHint');if(h)h.textContent=t;const L=$('zLogos');if(L)L.innerHTML=N.map(n=>'<span>'+n+'</span>').join('');window.__pofZahl=N}).catch(()=>{});
 /* FAQ */
 const FAQ=[
 ['Wie lange dauert der Versand?','How long does delivery take?','Jedes Stück wird nach deiner Bestellung gedruckt und in 2–4 Werktagen mit DHL verschickt. Prints brauchen 3–6 Tage.','Every piece is printed after you order and shipped with DHL within 2–4 working days. Prints take 3–6 days.'],
@@ -597,9 +624,9 @@ function addToCart(){
     : cur.type==='gut'?{k:'gutschein',id:'g'+GUT[sel.wert||0],name:'Gutschein '+GUT[sel.wert||0]+' €',img:cur.img,qty:sel.qty,unit:unit(),wert:sel.wert||0,opts:'Code per E-Mail'}
     : cur.type==='kat'?{k:'katalog',id:cur.id,name:cur.name,img:cur.img,qty:sel.qty,unit:unit(),opts:'PLA · nach Bestellung'}
     : {k:'vase',id:cur.id,name:cur.name,img:cur.img,qty:sel.qty,unit:unit(),color:sel.color,mat:sel.mat,opts:[VCOLORS[sel.color][0],VMATS[sel.mat][0]].join(' · ')};
-  cart.push(it);save();toast(cur.name+' hinzugefügt');renderCart();
+  cart.push(it);save();renderCart();toast(cur.name+' '+T('im Warenkorb ✓'));setTimeout(openCart,250);
 }
-function save(){try{localStorage.setItem('pof_cart2',JSON.stringify(cart))}catch(e){}$('cartN').textContent=cart.reduce((n,i)=>n+i.qty,0)}
+function save(){try{localStorage.setItem('pof_cart2',JSON.stringify(cart))}catch(e){}{const n=cart.reduce((n,i)=>n+i.qty,0);$('cartN').textContent=n;const n2=$('cartN2');if(n2)n2.textContent=n}}
 function renderCart(){
   $('citems').innerHTML=cart.length?cart.map((it,k)=>`<div class="citem"><img src="${it.img}" alt=""><div><div class="t">${esc(it.name)}</div><div class="m">${esc(it.opts)} · ${it.qty}×</div><button class="rm" data-k="${k}">Entfernen</button></div><div>${eur(it.unit*it.qty)}</div></div>`).join(''):'<div class="cempty">Dein Warenkorb ist leer.</div>';
   {const rab=setRabatt();const sub=cart.reduce((s,i)=>s+i.unit*i.qty,0)-rab;{const r=$('cartRab');if(r){r.hidden=!rab}}$('cartSub').textContent=eur(sub);{const l=$('cartLief');if(l)l.textContent=cart.length?T('Bei dir ca.')+' '+lieferDatum():''}const pd=$('cartPdz');if(pd)pd.innerHTML=passtDazu();$('cartShip').textContent=cart.length?'5,90 €':'–';$('cartTotal').textContent=cart.length?(sub+5.9).toLocaleString('de-DE',{style:'currency',currency:'EUR'}):eur(0)}$('cartN').textContent=cart.reduce((n,i)=>n+i.qty,0);
@@ -608,7 +635,7 @@ document.getElementById('cart').addEventListener('click',e=>{const pz=e.target.c
 $('citems').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){cart.splice(+b.dataset.k,1);save();renderCart()}});
 function openCart(){renderCart();$('cart').classList.add('on')}
 function closeCart(){$('cart').classList.remove('on')}
-$('openCart').onclick=openCart;$('openCart').onkeydown=e=>{if(e.key==='Enter')openCart()};
+$('openCart').onclick=openCart;{const pc=$('pvCart');if(pc){pc.onclick=openCart;pc.onkeydown=e=>{if(e.key==='Enter')openCart()}}}save();$('openCart').onkeydown=e=>{if(e.key==='Enter')openCart()};
 $('closeCart').onclick=closeCart;$('cart').addEventListener('click',e=>{if(e.target===$('cart'))closeCart()});
 /* Kasse: Stripe Checkout über unsere Funktion – Preise rechnet der Server, Bestellung landet automatisch als Auftrag in der App */
 const KASSE='https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse';

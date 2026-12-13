@@ -1,6 +1,7 @@
 /* Shop zweisprachig: Deutsch / English. Umschalter oben rechts, gemerkt pro Gerät. Texte ohne Übersetzung bleiben deutsch. */
 (function(){
 var EN={
+'im Warenkorb ✓':'in your cart ✓','Wand 3,2 m breit · Sideboard 1,8 m':'Wall 3.2 m wide · sideboard 1.8 m','Warm':'Warm','Dunkel':'Dark','Geschenkgutschein':'Gift card','Gutschein wählen →':'Choose a gift card →','Für alle, die Farbe und Form selbst aussuchen wollen. 25, 50 oder 100 € – der Code kommt sofort per E-Mail, 3 Jahre gültig, für alles im Shop.':'For anyone who wants to pick colour and shape themselves. €25, €50 or €100 – the code arrives instantly by email, valid for 3 years, for everything in the shop.','Verschenken':'Give as a gift','Entfernen':'Remove','Geschenk':'Gift','Verschenken':'Give as a gift','Zum Warenkorb':'View cart','Ziehen zum Blättern':'Drag to browse',
 'Vorschau-Shop · Prints aus pof-Fotografien':'Studio pof · prints and 3D-printed objects','Prints':'Prints','Vasen':'Vases','Eigenes Objekt':'Custom object','Über':'About','FAQ':'FAQ',
 'Studio pof · Fine-Art-Prints':'Studio pof · fine-art prints','Meine Fotografien,':'My photographs,','als':'as a','Print':'print','an deiner Wand.':'on your wall.',
 'Fünf neue Aufnahmen, nicht das ganze Archiv. Sehr hoch aufgelöst – gedruckt bis 1,10 m. Tippe ein Bild an für Größen und Preise.':'Five new photographs, not the whole archive. Very high resolution – printed up to 1.10 m. Tap an image for sizes and prices.',

@@ -37,10 +37,17 @@ input,select{width:100%;background:transparent;color:var(--ink);border:1px solid
 <p class="s">Etsy, Shop und Maker Space: was reinkommt, was rausgeht, was übrig bleibt – und was du für Steuern zurücklegst. Keine Steuerberatung, aber eine ehrliche Übersicht.</p>
 <div class="tabs" id="tabs"><button data-v="ueb" class="on">Übersicht</button><button data-v="buch">Buchungen</button><button data-v="rech">Preisrechner</button><button data-v="start">Gründung</button><button data-v="wissen">So funktioniert's</button></div>
 
+<style>.sttest{font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:#e5a50a;color:#000;border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+#stripe .sk{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:620px){#stripe .sk{grid-template-columns:1fr 1fr}}#stripe .sk b{display:block;font-size:20px;font-weight:600}#stripe .sk span{font-size:12.5px;color:var(--mute)}
+#stripe .bars{display:flex;align-items:flex-end;gap:2px;height:70px;margin:14px 0 4px}#stripe .bars i{flex:1;background:var(--ok);border-radius:2px 2px 0 0;min-height:2px;opacity:.85}#stripe .bars i.z{background:var(--line);opacity:1}
+#stripe .za{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}#stripe .za span{border:1px solid var(--line2);border-radius:99px;padding:3px 10px;font-size:12.5px}#stripe .za span.an{border-color:var(--ok);color:var(--ok)}#stripe .za span.aus{color:var(--mute)}
+#stripe table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}#stripe td{padding:7px 4px;border-top:1px solid var(--line)}#stripe td:last-child{text-align:right;font-variant-numeric:tabular-nums}#stripe .hin{font-size:13px;color:var(--mute);margin-top:10px}#stripe a{color:inherit}</style>
 <div class="view on" id="v-ueb">
   <div class="card" id="mabs" hidden style="margin-bottom:12px;border-color:var(--warn)"></div>
   <div class="row" style="margin:0 0 12px"><span style="color:var(--mute);font-size:13px">Jahr</span><select id="jahr" style="width:auto"></select></div>
   <div class="kz"><div><b id="kU">0 €</b><span>Umsatz</span></div><div><b id="kA">0 €</b><span>Ausgaben</span></div><div><b id="kG">0 €</b><span>Gewinn</span></div><div><b id="kR">0 €</b><span>Rücklage für Steuern</span></div></div>
+  <div class="sec">Shop-Zahlungen (Stripe) <span id="stTest" class="sttest" hidden>Testmodus</span></div>
+  <div class="card" id="stripe"><div style="color:var(--mute);font-size:14px">Lade Zahlen von Stripe …</div></div>
   <div class="sec">Grenzen im Blick</div>
   <div class="card" id="grenzen"></div>
   <div class="sec">Monate</div>
@@ -297,5 +304,27 @@ setTimeout(function(){if(location.hash==='#start'){var b=document.querySelector(
     return '<button data-th="'+e(T.id)+'"><i class="'+st[0]+'">'+st[1]+'</i><span><b>'+e(T.titel)+'</b><small>'+e(st[2])+'</small></span><span style="flex:none;color:var(--mute)">›</span></button>'}).join('')}
   document.addEventListener('click',function(ev){var b=ev.target.closest('#einrL [data-th]');if(!b)return;var P=window.parent;if(P&&P!==window&&P.pofThemaFragen)P.pofThemaFragen(b.dataset.th);else alert('Bitte in der pof App öffnen.')});
   mal();(async function(){try{var P=window.parent;if(!P||P===window||!P.claude)return;var db=await P.claude.use('db');db.doc('tasks/allgemein').onSnapshot(function(d){B=(d.exists&&d.data().items)||[];mal()})}catch(x){}})()})();
+</script>
+<script>
+/* Stripe-Zahlen: kommen über die Kasse (nur für pof, mit deiner Anmeldung) – Guthaben, Umsatz, Gebühren, Zahlarten, letzte Zahlungen */
+(function(){var KASSE='https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse';function e(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  var eu=function(c){return (c/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'})};
+  async function laden(){var box=document.getElementById('stripe');if(!box)return;var key='';try{key=(window.parent!==window?window.parent.localStorage:localStorage).getItem('pof_key')||''}catch(x){}
+    try{var r=await fetch(KASSE+'?op=statistik',{headers:{'x-board-key':key}});var d=await r.json();
+      if(d.fehler==='nur_pof'){box.innerHTML='<div class="hin">Nur für pof sichtbar – bitte in der App angemeldet öffnen.</div>';return}
+      if(d.fehler){box.innerHTML='<div class="hin">Stripe ist noch nicht verbunden (Finanzen → Gründung → Einrichten).</div>';return}
+      document.getElementById('stTest').hidden=!d.test;
+      var Z=d.zahlungen||[],ok=Z.filter(function(z){return z.bezahlt&&z.status==='succeeded'}),t30=Date.now()-30*864e5,u30=ok.filter(function(z){return z.at>=t30}).reduce(function(s,z){return s+z.betrag-z.erstattet},0);
+      var h='<div class="sk"><div><b>'+eu(d.verfuegbar)+'</b><span>verfügbar</span></div><div><b>'+eu(d.ausstehend)+'</b><span>unterwegs zu dir</span></div><div><b>'+eu(u30)+'</b><span>Umsatz 30 Tage · '+ok.filter(function(z){return z.at>=t30}).length+' Zahlungen</span></div><div><b>'+eu(d.gebuehren90)+'</b><span>Stripe-Gebühren 90 Tage</span></div></div>';
+      var T=d.tage||{},mx=1,arr=[];for(var i=29;i>=0;i--){var k=new Date(Date.now()-i*864e5).toISOString().slice(0,10),v=(T[k]||{}).umsatz||0;arr.push([k,v]);mx=Math.max(mx,v)}
+      h+='<div class="bars" title="Umsatz pro Tag, letzte 30 Tage">'+arr.map(function(a){return '<i class="'+(a[1]?'':'z')+'" style="height:'+Math.max(3,Math.round(a[1]/mx*100))+'%" title="'+a[0]+': '+eu(a[1])+'"></i>'}).join('')+'</div><div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute)"><span>vor 30 Tagen</span><span>heute</span></div>';
+      var za=d.zahlarten||{},N={karte:'Karte',paypal:'PayPal',apple:'Apple Pay',google:'Google Pay',klarna:'Klarna'};h+='<div class="za">'+Object.keys(N).map(function(k){return '<span class="'+(za[k]?'an':'aus')+'">'+(za[k]?'✓ ':'○ ')+N[k]+'</span>'}).join('')+'</div>';
+      if(!za.paypal)h+='<div class="hin">PayPal ist in Stripe noch aus: <a href="https://dashboard.stripe.com/'+(d.test?'test/':'')+'settings/payment_methods" target="_blank" rel="noopener">Stripe → Zahlungsmethoden → PayPal einschalten ↗</a></div>';
+      if(Z.length)h+='<table>'+Z.slice(0,8).map(function(z){return '<tr><td>'+new Date(z.at).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+'</td><td>'+e(z.name||'Kunde')+'</td><td>'+e(z.art==='card'?(z.marke||'Karte'):z.art)+'</td><td>'+(z.status==='succeeded'?(z.erstattet?'erstattet':'bezahlt'):e(z.status))+'</td><td>'+eu(z.betrag)+'</td></tr>'}).join('')+'</table>';
+      else h+='<div class="hin">Noch keine Zahlungen'+(d.test?' – mach einen Testkauf im Shop mit der Karte 4242 4242 4242 4242.':'.')+'</div>';
+      var P=d.auszahlungen||[];if(P.length)h+='<div class="hin">Letzte Auszahlung: '+eu(P[0].betrag)+' am '+new Date(P[0].ankunft).toLocaleDateString('de-DE')+' ('+e(P[0].status)+')</div>';
+      h+='<div class="hin">Stand '+new Date(d.stand).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' · <a href="https://dashboard.stripe.com/'+(d.test?'test/':'')+'payments" target="_blank" rel="noopener">Alle Zahlungen in Stripe ↗</a></div>';
+      box.innerHTML=h}catch(x){box.innerHTML='<div class="hin">Stripe gerade nicht erreichbar.</div>'}}
+  laden();setInterval(function(){if(!document.hidden)laden()},120000)})();
 </script>
 </body></html>

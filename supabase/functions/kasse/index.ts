@@ -3,7 +3,7 @@
 // Optional fuer E-Mails: RESEND_API_KEY (+ SHOP_MAIL_FROM, SHOP_MAIL_TO).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
-const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type", "access-control-allow-methods": "POST, OPTIONS" };
+const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type, x-board-key", "access-control-allow-methods": "GET, POST, OPTIONS" };
 const j = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json" } });
 
 const SIZES = [["A3 · 30 × 42 cm", 4500], ["A2 · 42 × 60 cm", 7500], ["70 × 100 cm", 19000], ["80 × 110 cm", 29000]];
@@ -74,6 +74,28 @@ async function stripe(path: string, form: URLSearchParams) {
   const key = Deno.env.get("STRIPE_SECRET_KEY");
   const r = await fetch("https://api.stripe.com/v1/" + path, { method: "POST", headers: { authorization: "Bearer " + key, "content-type": "application/x-www-form-urlencoded" }, body: form });
   return [r.ok, await r.json()] as const;
+}
+
+async function stripeGet(path: string) {
+  const r = await fetch("https://api.stripe.com/v1/" + path, { headers: { authorization: "Bearer " + Deno.env.get("STRIPE_SECRET_KEY") } });
+  return [r.ok, await r.json()] as const;
+}
+const shaHex = async (s: string) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+// Nur pof (Besitzer): Board-Passwort oder Besitzer-Sitzung "o.<token>" – wie in der board-Funktion
+async function istBesitzer(req: Request, db: any) {
+  const k = req.headers.get("x-board-key") || "", KEY = Deno.env.get("BOARD_KEY") || "";
+  if (KEY && k.length === KEY.length) { let r = 0; for (let i = 0; i < k.length; i++) r |= k.charCodeAt(i) ^ KEY.charCodeAt(i); if (r === 0) return true; }
+  if (/^o\.[0-9a-f]{64}$/.test(k)) { const { data } = await db.from("owner_sessions").select("last_seen").eq("token_sha256", await shaHex(k.slice(2))).maybeSingle(); return !!data && Date.now() - new Date(data.last_seen).getTime() < 180 * 864e5; }
+  return false;
+}
+let PM_CACHE: { t: number; v: any } = { t: 0, v: null };
+async function zahlarten() {
+  if (Date.now() - PM_CACHE.t < 10 * 60e3 && PM_CACHE.v) return PM_CACHE.v;
+  const [ok, d] = await stripeGet("payment_method_configurations?limit=10");
+  const c = ok ? (d.data || []).find((x: any) => x.is_default) || (d.data || [])[0] : null;
+  const an = (k: string) => !!(c && c[k] && c[k].available);
+  const v = { paypal: an("paypal"), karte: an("card"), apple: an("apple_pay"), google: an("google_pay"), klarna: an("klarna") };
+  PM_CACHE = { t: Date.now(), v }; return v;
 }
 
 async function signaturOk(raw: string, kopf: string, secret: string) {
@@ -153,7 +175,26 @@ Deno.serve(async (req) => {
     return j({ ok: true, at: e.at, mail: !!Deno.env.get("RESEND_API_KEY") });
   }
 
-  if (op === "status") return j({ bereit: !!Deno.env.get("STRIPE_SECRET_KEY") && !!Deno.env.get("STRIPE_WEBHOOK_SECRET"), mail: !!Deno.env.get("RESEND_API_KEY") });
+  if (op === "status") {
+    const sk = Deno.env.get("STRIPE_SECRET_KEY") || "";
+    let za: any = null; if (sk) { try { za = await zahlarten(); } catch (_) { za = null; } }
+    return j({ bereit: !!sk && !!Deno.env.get("STRIPE_WEBHOOK_SECRET"), schluessel: !!sk, webhook: !!Deno.env.get("STRIPE_WEBHOOK_SECRET"), test: sk.startsWith("sk_test"), mail: !!Deno.env.get("RESEND_API_KEY"), zahlarten: za });
+  }
+  if (op === "statistik") {
+    if (!(await istBesitzer(req, db))) return j({ fehler: "nur_pof" }, 403);
+    if (!Deno.env.get("STRIPE_SECRET_KEY")) return j({ fehler: "nicht_eingerichtet" }, 503);
+    const seit = Math.floor(Date.now() / 1000) - 90 * 86400;
+    const [[b1, bal], [b2, ch], [b3, po], [b4, bt]] = await Promise.all([stripeGet("balance"), stripeGet("charges?limit=100&created[gte]=" + seit), stripeGet("payouts?limit=10"), stripeGet("balance_transactions?limit=100&created[gte]=" + seit)]);
+    if (!b1) return j({ fehler: "stripe", text: bal?.error?.message || "" }, 502);
+    const eur = (a: any[]) => (a || []).filter((x: any) => x.currency === "eur").reduce((s: number, x: any) => s + x.amount, 0);
+    const zahl = (b2 ? ch.data : []).map((c: any) => ({ id: c.id, at: c.created * 1000, betrag: c.amount, erstattet: c.amount_refunded, status: c.status, bezahlt: c.paid, art: c.payment_method_details?.type || "", marke: c.payment_method_details?.card?.brand || "", name: String(c.billing_details?.name || "").split(" ")[0], land: c.billing_details?.address?.country || "" }));
+    const tage: Record<string, { umsatz: number; n: number }> = {};
+    for (const c of zahl) if (c.bezahlt && c.status === "succeeded") { const d = new Date(c.at).toISOString().slice(0, 10); tage[d] = tage[d] || { umsatz: 0, n: 0 }; tage[d].umsatz += c.betrag - c.erstattet; tage[d].n++; }
+    const gebuehren = (b4 ? bt.data : []).reduce((s: number, x: any) => s + (x.fee || 0), 0);
+    let za: any = null; try { za = await zahlarten(); } catch (_) { za = null; }
+    return j({ test: (Deno.env.get("STRIPE_SECRET_KEY") || "").startsWith("sk_test"), verfuegbar: eur(bal.available), ausstehend: eur(bal.pending), zahlungen: zahl, tage, gebuehren90: gebuehren,
+      auszahlungen: (b3 ? po.data : []).map((x: any) => ({ at: x.created * 1000, ankunft: x.arrival_date * 1000, betrag: x.amount, status: x.status })), zahlarten: za, stand: Date.now() });
+  }
 
   if (op === "checkout") {
     if (!Deno.env.get("STRIPE_SECRET_KEY")) return j({ fehler: "nicht_eingerichtet" }, 503);
@@ -227,6 +268,16 @@ Deno.serve(async (req) => {
     const T = t?.data || { items: [] };
     T.items = [...(T.items || []), { id: "shop_" + String(s.id).slice(-10), g: "du", t: `Shop-Bestellung von ${kunde}: ${neu.map((x) => x.w).join(", ")} – bis ${bis} verschicken` + (codes.length ? ` · Gutschein-Code(s) ${codes.join(", ")} an ${s.customer_details?.email || "Kunde"} schicken, falls keine Mail rausging` : ""), prio: 1, done: false, at: now }];
     await db.from("docs").upsert({ path: "todo/liste", col: "todo", doc_id: "liste", data: T, version: (t?.version || 0) + 1, deleted: false, updated_at: new Date().toISOString() }, { onConflict: "path" });
+    /* Echte Zahlungen (nicht Testmodus) automatisch als Einnahme in Finanzen buchen */
+    if (s.livemode) {
+      const { data: fb } = await db.from("docs").select("data,version").eq("path", "finanzen/buch").maybeSingle();
+      const F = fb?.data || { buch: [] };
+      if (!(F.buch || []).some((x: any) => x.stripe === s.id)) {
+        F.buch = [...(F.buch || []), { id: "s" + String(s.id).slice(-10), d: new Date(now).toISOString().slice(0, 10), t: "Shop: " + neu.map((x) => x.w).join(", ").slice(0, 120), k: "shop", b: (s.amount_total || 0) / 100, stripe: s.id, at: now }];
+        F.ts = now;
+        await db.from("docs").upsert({ path: "finanzen/buch", col: "finanzen", doc_id: "buch", data: F, version: (fb?.version || 0) + 1, deleted: false, updated_at: new Date().toISOString() }, { onConflict: "path" });
+      }
+    }
     return j({ ok: true });
   }
   return j({ fehler: "op" }, 400);
