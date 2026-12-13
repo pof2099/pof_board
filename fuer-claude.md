@@ -167,3 +167,8 @@ Geteilte Werkzeuge haben für Gäste „An pof senden“ → landet in docs 'mak
 - **Fehlersuche Handy**: Gesten (Wischen, Zurück) mit `/tmp/backtest.py`-Art Tests in Playwright (CDP-Touch) prüfen, nicht nur Klicks. Selbsttest allein findet Gesten-Fehler nicht.
 - **Beta-Tester (App 1.27)**: Einladen in Leute mit Bereichen (`invite_create` + `tasks/zugriff.pending[name_klein]`). pofs App schaltet sie beim Beitritt frei (`features[mid]`) und teilt `tasks/zugriff` + `tasks/betafeedback` mit allen Mitgliedern. Gäste speichern maker/, profil/ usw. nur lokal (`pofGast_…` im Browser), weil der Server Gästen nur geteilte Aufgaben erlaubt. Rückmeldungen von Testern stehen auf dem Board „Beta-Feedback“.
 - Ein vorbereitetes Server-Update (eigene Ablage `u_<mitglied>` für Gäste, Freischalten direkt beim Beitritt) wartet auf pofs Freigabe.
+
+
+## Vorschläge anlegen (wichtig)
+- Neue id = höchste vorhandene Nummer in claude/vorschlaege + 1 (vorher nachsehen, es arbeiten manchmal zwei Claude-Sitzungen gleichzeitig). Nie eine id doppelt.
+- status ist immer genau 'neu' (nicht 'offen'), sonst kann pof sie nicht annehmen.

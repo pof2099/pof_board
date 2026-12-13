@@ -37,12 +37,13 @@ var $=function(i){return document.getElementById(i)},esc=function(s){return Stri
 var D={list:[]},db=null,f='neu',open=null;
 var more=null;
 function short(t,n){t=String(t||'');return t.length>n?t.slice(0,n-1).replace(/\s+\S*$/,'')+' …':t}
+function stOf(v){var s=v.status||'neu';if(s==='anders')return v.claude?'ja':'neu';return ({neu:1,ja:1,fertig:1,nein:1})[s]?s:'neu'}
 function draw(){
-  var cnt={neu:0,ja:0,fertig:0,nein:0};(D.list||[]).forEach(function(v){var s=v.status||'neu';if(s==='anders')s=v.claude?'ja':'neu';cnt[s]=(cnt[s]||0)+1});
+  var cnt={neu:0,ja:0,fertig:0,nein:0};(D.list||[]).forEach(function(v){var s=stOf(v);cnt[s]=(cnt[s]||0)+1});
   [].forEach.call($('fl').children,function(x){var n=cnt[x.dataset.f]||0;x.innerHTML=x.textContent.replace(/\s*\d+$/,'')+(n?'<i>'+n+'</i>':'')});
-  var L=(D.list||[]).filter(function(v){var s=v.status||'neu';if(s==='anders')s=v.claude?'ja':'neu';return s===f}).sort(function(a,b){return (b.prio||0)-(a.prio||0)||(b.ts||0)-(a.ts||0)});
-  $('list').innerHTML=L.length?L.map(function(v){var s=v.status||'neu',offen=s==='neu'||(s==='anders'&&!v.claude);
-    return '<div class="v" data-id="'+esc(v.id)+'"><div class="t" data-a="mehr">'+esc(v.titel)+'<span class="k">'+esc(v.bereich||'')+'</span></div>'
+  var L=(D.list||[]).filter(function(v){return stOf(v)===f}).sort(function(a,b){return (b.prio||0)-(a.prio||0)||(b.ts||0)-(a.ts||0)});
+  $('list').innerHTML=L.length?L.map(function(v){var s=stOf(v),offen=s==='neu';
+    return '<div class="v" data-id="'+esc(v.id)+'" data-i="'+D.list.indexOf(v)+'"><div class="t" data-a="mehr">'+esc(v.titel)+'<span class="k">'+esc(v.bereich||'')+'</span></div>'
     +(offen?'<div class="act"><button class="y" data-a="ja" aria-label="Ja, mach das">✓</button><button data-a="anders" aria-label="Anders">✎</button><button data-a="nein" aria-label="Nein">✕</button></div>':'')
     +'<div class="q">'+esc(v.kurz||short(v.vorschlag,90))+'</div>'
     +(more===v.id?'<div class="more"><b>Warum</b>'+esc(v.warum)+'<b>Vorschlag</b>'+esc(v.vorschlag)+'</div>':'')
@@ -53,7 +54,7 @@ function draw(){
     +'</div>'}).join(''):'<div class="empty">'+(f==='neu'?'Gerade nichts offen.':'Nichts hier.')+'</div>';
 }
 $('fl').onclick=function(e){var b=e.target.closest('[data-f]');if(!b)return;f=b.dataset.f;[].forEach.call($('fl').children,function(x){x.classList.toggle('on',x===b)});draw()};
-$('list').onclick=async function(e){var b=e.target.closest('[data-a]');if(!b)return;var card=b.closest('[data-id]'),id=card.dataset.id,v=(D.list||[]).find(function(x){return x.id===id});if(!v)return;
+$('list').onclick=async function(e){var b=e.target.closest('[data-a]');if(!b)return;var card=b.closest('[data-id]'),id=card.dataset.id,v=(D.list||[])[+card.dataset.i];if(!v||v.id!==id)v=(D.list||[]).find(function(x){return x.id===id});if(!v)return;
   var a=b.dataset.a;if(a==='mehr'){more=more===id?null:id;draw();return}if(a==='anders'){open=open===id?null:id;draw();var t=card.parentNode.querySelector('[data-id="'+id+'"] textarea');t&&t.focus();return}
   if(a==='senden'){var t=card.querySelector('textarea');v.antwort=(t&&t.value||'').trim();if(!v.antwort)return;v.status='anders';delete v.claude;open=null}
   else{v.status=a}
