@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>pof Gießkanne</title>
+<script>/* Vollbild war an: bis vollbild.js übernimmt nichts zeigen (kein Zwischenstand), und der App sofort Bescheid geben */try{if(localStorage.getItem('pofVollbild_'+location.pathname)==='1'){document.documentElement.classList.add('vb-pre');try{if(parent!==window)parent.postMessage({pofVollbild:true},'*')}catch(e){}}}catch(e){}</script><style>html.vb-pre body>*{visibility:hidden}</style>
 <style>
 :root{--bg:#0d0d0f;--panel:#161618;--line:#2a2a2e;--ink:#f4f2ee;--mute:#9a968e;--faint:#67635c;--red:#d2462f;--card:#1b1b1e}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -38,6 +39,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 .gew{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gew div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.gew small{display:block;color:var(--mute);font-size:11.5px}.gew b{font-size:20px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .dc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45}.dc .amp{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin-bottom:4px}.dc .amp i{width:12px;height:12px;border-radius:50%;display:inline-block}
 .dc ul{margin:6px 0 0;padding-left:18px}.dc li{margin:3px 0}.dc li.r{color:#e0624c}.dc li.g{color:#d9a03a}.dc li.o{color:#5cc48a}.dc li.i{color:var(--mute)}
+.lab{font-size:11.5px;color:var(--faint);margin:10px 0 5px;text-transform:none;letter-spacing:0}
 .ueb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1px dashed var(--red);background:transparent;color:var(--ink);border-radius:10px;padding:9px;font:inherit;font-size:13.5px;cursor:pointer}
 /* Handy: 3D oben, Einstellungen darunter (scrollbar) */
 @media(max-width:760px){html,body{height:100%}#app{grid-template-columns:1fr!important;grid-template-rows:minmax(0,46%) minmax(0,54%)!important;height:100dvh!important}#stage{order:1;min-height:0}#panel{order:2;max-height:none!important;min-height:0;border-right:0!important;border-top:1px solid var(--line)}}
@@ -63,11 +65,19 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
       <div id="pForm" style="margin-top:6px"></div></div>
     <div class="grp"><h2>2 · Muster</h2><div class="seg" id="mus"><button data-k="glatt">Glatt</button><button data-k="rippe">Rippe</button><button data-k="welle">Welle</button><button data-k="spirale">Spirale</button></div><div id="pMus"></div></div>
     <div class="grp" id="knGrp"><h2>Knoten · wie Grasshopper</h2><p class="muted" style="margin:0">Bausteine an den Körper hängen. Sie formen nur nach außen, die Wand bleibt immer mindestens so dick wie eingestellt.</p></div>
-    <div class="grp"><h2>3 · Ausguss</h2><div id="pAus"></div>
+    <div class="grp"><h2>3 · Ausguss</h2>
+      <div class="lab">Form</div><div class="seg" id="aform"></div>
+      <div class="lab">Querschnitt</div><div class="seg" id="aq"></div>
+      <label class="tog" style="margin:8px 0 2px"><input type="checkbox" id="brause"> Brause (Gießkopf mit Löchern)</label>
+      <div id="pAus"></div>
       <div class="seg" id="aus"><button data-k="fest">Angeformt</button><button data-k="separat">Separat (steckbar)</button></div>
       <label class="tog" style="margin-top:8px"><input type="checkbox" id="steg"> Stützsteg unter dem Ausguss</label>
       <p class="muted" id="ausInfo" style="margin:8px 0 0"></p></div>
     <div class="grp"><h2>4 · Griff</h2><div class="seg" id="griff"><button data-k="hinten">Hinten (Henkel)</button><button data-k="oben">Oben (Bügel)</button><button data-k="beide">Beide</button></div>
+      <div id="hfW"><div class="lab">Henkel hinten</div><div class="seg" id="hform"><button data-k="klassisch">Klassisch</button><button data-k="bogen">Bogen</button><button data-k="schlaufe">Schlaufe</button></div></div>
+      <div id="bfW"><div class="lab">Bügel oben</div><div class="seg" id="bform"><button data-k="spitz">Spitzbogen</button><button data-k="bogen">Hoher Bogen</button><button data-k="schlaufe">Schlaufe</button></div></div>
+      <div class="lab">Querschnitt</div><div class="seg" id="gqs"><button data-k="oval">Oval</button><button data-k="rund">Rund</button><button data-k="eckig">Eckig</button><button data-k="flach">Flach</button></div>
+      <div class="lab">Oberfläche</div><div class="seg" id="glook"><button data-k="glatt">Glatt</button><button data-k="rippe">Rippe</button><button data-k="geflochten">Geflochten</button><button data-k="koerper">Wie Körper</button></div>
       <div id="pGriff" style="margin-top:6px"></div><p class="muted" id="griffInfo" style="margin:6px 0 0"></p></div>
     <div class="grp"><h2>5 · Wand</h2><div id="pWand"></div><p class="muted" id="wandInfo" style="margin:4px 0 0"></p></div>
     <div class="grp"><h2>Farbe (Filament)</h2><div class="sw" id="fil"></div></div>
@@ -101,10 +111,10 @@ const $=id=>document.getElementById(id);
 const FORMS={zylinder:'Zylinder',bauchig:'Bauchig',konisch:'Konisch',tonne:'Tonne'};
 const MF={zylinder:f=>1-0.05*f,bauchig:f=>0.8+0.2*Math.sin(Math.PI*Math.min(1,f*1.1)),konisch:f=>1-0.3*f,tonne:f=>0.88+0.12*Math.sin(Math.PI*f)};
 const FIL=[['3f9a5c','Grün'],['d2462f','Rot'],['f2f0ea','Weiß'],['1f1f21','Schwarz'],['8a8d92','Grau'],['d8c2a0','Beige'],['e9a3b5','Rosa'],['2f6fd0','Blau'],['f2c633','Gelb'],['f08a24','Orange'],['c9b8e8','Lila'],['8a5a3c','Braun']];
-const P={vol:1.0,form:'bauchig',schlank:1.0,oben:'offen',muster:'rippe',tiefe:0.8,cols:24,winkel:55,laenge:115,dm:24,aus:'fest',steg:true,griff:'hinten',gt:20,gb:16,wand:2.6,fil:0x3f9a5c,nodes:[]};
+const P={vol:1.0,form:'bauchig',schlank:1.0,oben:'offen',muster:'rippe',tiefe:0.8,cols:24,winkel:55,laenge:115,dm:24,aus:'fest',steg:true,griff:'hinten',gt:20,gb:16,wand:2.6,fil:0x3f9a5c,nodes:[],af:'gerade',aq:'rund',brause:false,hf:'klassisch',bfo:'spitz',gq:'oval',gl:'glatt',gtw:0};
 const PV=[['vol','Volumen',0.5,2,0.1,'l']], PF=[['schlank','Höhe : Breite',0.7,1.6,0.05,'']], PM=[['tiefe','Mustertiefe',0,2,0.1,'mm'],['cols','Muster rundum',8,48,1,'']],
   PA=[['laenge','Länge',60,240,1,'mm'],['winkel','Winkel',30,70,1,'°'],['dm','Ø am Ansatz',18,34,1,'mm']],
-  PG=[['gt','Griffdicke',14,34,1,'mm'],['gb','Griffbreite',12,26,1,'mm']], PW=[['wand','Wandstärke',2.4,4,0.1,'mm']];
+  PG=[['gt','Griffdicke',14,34,1,'mm'],['gb','Griffbreite',12,26,1,'mm'],['gtw','Verdrehung',0,720,15,'°']], PW=[['wand','Wandstärke',2.4,4,0.1,'mm']];
 const SIGMA=18; /* MPa: PLA/PETG quer zu den Schichten, vorsichtig angesetzt */
 const LAST=2.5; /* Schwung beim Gießen und Abstellen */
 
@@ -152,11 +162,90 @@ function sweep(path,t,bf,NS=28){const V=[],F=[],n=path.length,L=[0];for(let i=1;
   const vol=orient(V,F);return {V,F,vol}}
 /* Polylinie mit runden Ecken */
 function rund(pts,rad,nA=10){const o=[pts[0]];for(let i=1;i<pts.length-1;i++){const p=pts[i],a=pts[i-1],b=pts[i+1];const u1=[p[0]-a[0],p[1]-a[1]],u2=[b[0]-p[0],b[1]-p[1]],l1=Math.hypot(...u1),l2=Math.hypot(...u2);
-    const d=Math.min(rad,l1*0.45,l2*0.45),A=[p[0]-u1[0]/l1*d,p[1]-u1[1]/l1*d],B=[p[0]+u2[0]/l2*d,p[1]+u2[1]/l2*d];
+    const d=Math.min(Array.isArray(rad)?rad[i-1]:rad,l1*0.45,l2*0.45),A=[p[0]-u1[0]/l1*d,p[1]-u1[1]/l1*d],B=[p[0]+u2[0]/l2*d,p[1]+u2[1]/l2*d];
     for(let k=0;k<=nA;k++){const q=k/nA,m=1-q;o.push([m*m*A[0]+2*m*q*p[0]+q*q*B[0],m*m*A[1]+2*m*q*p[1]+q*q*B[1]])}}
   o.push(pts[pts.length-1]);const D=[o[0]];for(let i=1;i<o.length;i++){const s=D[D.length-1],e=o[i],l=Math.hypot(e[0]-s[0],e[1]-s[1]),n=Math.max(1,Math.ceil(l/4));for(let k=1;k<=n;k++)D.push([s[0]+(e[0]-s[0])*k/n,s[1]+(e[1]-s[1])*k/n])}return D}
 /* Dreieck in der xz-Ebene, Dicke d in y */
 function prisma(tri,d){const V=[],F=[];for(const y of[-d/2,d/2])for(const p of tri)V.push(p[0],y,p[1]);F.push(0,2,1,3,4,5);for(let i=0;i<3;i++){const j=(i+1)%3;F.push(i,j,3+j,i,3+j,3+i)}const vol=orient(V,F);return {V,F,vol}}
+/* Rohr aus fertigen Ringen (je NS Punkte [x,y,z]); Enden mit Fächern geschlossen */
+function tubeMesh(rings){const V=[],F=[],NS=rings[0].length,n=rings.length;for(const R of rings)for(const p of R)V.push(p[0],p[1],p[2]);
+  for(let i=0;i<n-1;i++)for(let k=0;k<NS;k++){const k1=(k+1)%NS,A=i*NS+k,B=i*NS+k1,C=(i+1)*NS+k1,D=(i+1)*NS+k;F.push(A,B,C,A,C,D)}
+  const cen=R=>{let x=0,y=0,z=0;for(const p of R){x+=p[0];y+=p[1];z+=p[2]}return [x/R.length,y/R.length,z/R.length]};
+  const c0=V.length/3;V.push(...cen(rings[0]));const c1=V.length/3;V.push(...cen(rings[n-1]));
+  for(let k=0;k<NS;k++){const k1=(k+1)%NS;F.push(c0,k1,k);F.push(c1,(n-1)*NS+k,(n-1)*NS+k1)}
+  const vol=orient(V,F);return {V,F,vol}}
+/* Hohles Rohr: außen + innen (gleich viele Ringe), Anfang als Ring, Ende als Ring oder (zu=true) beidseitig geschlossen (Brause) */
+function hollowMesh(O,I,zu){const V=[],F=[],NS=O[0].length,n=O.length;for(const R of O)for(const p of R)V.push(p[0],p[1],p[2]);const b=V.length/3;for(const R of I)for(const p of R)V.push(p[0],p[1],p[2]);
+  for(let i=0;i<n-1;i++)for(let k=0;k<NS;k++){const k1=(k+1)%NS,A=i*NS+k,B=i*NS+k1,C=(i+1)*NS+k1,D=(i+1)*NS+k;F.push(A,B,C,A,C,D,b+A,b+C,b+B,b+A,b+D,b+C)}
+  const L=(n-1)*NS;for(let k=0;k<NS;k++){const k1=(k+1)%NS;F.push(k1,k,b+k,k1,b+k,b+k1);if(!zu)F.push(L+k,L+k1,b+L+k1,L+k,b+L+k1,b+L+k)}
+  if(zu){const cen=(o)=>{let x=0,y=0,z=0;for(let k=0;k<NS;k++){x+=V[(o+k)*3];y+=V[(o+k)*3+1];z+=V[(o+k)*3+2]}return [x/NS,y/NS,z/NS]};
+    const c1=V.length/3;V.push(...cen(L));const c2=V.length/3;V.push(...cen(b+L));for(let k=0;k<NS;k++){const k1=(k+1)%NS;F.push(c1,L+k,L+k1,c2,b+L+k1,b+L+k)}}
+  const vol=orient(V,F);return {V,F,vol}}
+/* Rohr entlang eines Pfads in der xz-Ebene mit beliebigem Querschnitt sec(phi,l,Lt) -> [u (in der Ebene), v (quer)] */
+function sweepS(path,sec,NS=32){const rings=[],n=path.length,L=[0];for(let i=1;i<n;i++)L.push(L[i-1]+Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]));
+  for(let i=0;i<n;i++){const a=path[Math.max(0,i-1)],b=path[Math.min(n-1,i+1)];let tx=b[0]-a[0],tz=b[1]-a[1];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;const nx=tz,nz=-tx,R=[];
+    for(let k=0;k<NS;k++){const [u,v]=sec(k/NS*2*Math.PI,L[i],L[n-1]);R.push([path[i][0]+nx*u,v,path[i][1]+nz*u])}rings.push(R)}
+  return tubeMesh(rings)}
+
+/* ---------- Ausguss-Stile: Pfad, Querschnitt, Radius. Unterkante nie flacher als 45° (auch beim Aufweiten) ---------- */
+const D2R=Math.PI/180;
+const AFORM={gerade:'Gerade',geschwungen:'Geschwungen',skurve:'S-Kurve',trompete:'Trompete',facettiert:'Facettiert'},AQ={rund:'Rund',oval:'Oval',eckig:'Eckig'};
+function aShape(r,off,s,Lt){const k=P.af==='facettiert'?'hex':P.aq,m=x=>Math.max(1.2,x);
+  if(k==='oval')return {k,a:m(0.8*r-off),b:m(1.22*r-off)};if(k==='eckig')return {k,a:m(0.9*r-off),b:m(0.9*r-off)};
+  if(k==='hex')return {k,a:m(0.95*r-off),tw:Math.max(0,s)/Math.max(1,Lt)*Math.PI/6};return {k:'rund',a:m(r-off),b:m(r-off)}}
+function shPt(sh,phi){const c=Math.cos(phi),s=Math.sin(phi);
+  if(sh.k==='eckig')return [sh.a*Math.sign(c)*Math.sqrt(Math.abs(c)),sh.b*Math.sign(s)*Math.sqrt(Math.abs(s))];
+  if(sh.k==='hex'){const k=Math.PI/3,x=(((phi-(sh.tw||0))%k)+k)%k-k/2,rho=sh.a/Math.cos(x);return [rho*c,rho*s]}
+  return [sh.a*c,sh.b*s]}
+/* Mittellinie im lokalen System (z = Ausguss-Achse am Ansatz, x zeigt in der Welt schräg nach unten-außen) */
+function spoutPlan(L){const th0=P.winkel,sep=P.aus==='separat',sty=P.af,rose=!!P.brause,k1=L.sColEnd,sT=L.sTip,sC=sep?L.sStub+2:k1;
+  const thAt=s=>{if(s<=sC)return th0;const q=Math.min(1,(s-sC)/Math.max(1,sT-sC));
+    if(sty==='geschwungen')return th0+Math.min(25,80-th0)*q*q*(3-2*q);
+    if(sty==='skurve')return Math.max(45,Math.min(85,th0+18*Math.sin(2*Math.PI*q)));return th0};
+  const thE=thAt(sT),dE=thE-th0;
+  /* Brause-Fläche: angeschrägt, damit die Decke innen nie flacher als 45° druckt */
+  const m=sep?[-Math.SQRT1_2,0,Math.SQRT1_2]:[Math.sin((th0-45)*D2R),0,Math.cos((th0-45)*D2R)];
+  const diff=Math.min(60,sep?Math.abs(45-dE):Math.abs(thE-45))*D2R,dick=2.4,Rr=Math.max(L.rT*2.1,11),Lfl=22;
+  const Lc=rose?Rr*Math.tan(diff)+dick/Math.cos(diff)+3:0,sR=sT-Lc-Lfl;
+  const n=Math.ceil((sT+8)/1.5),ds=(sT+8)/n,S=[],X=[],Z=[],TX=[],TZ=[],TH=[],R=[],RI=[];let x=0,z=-8,r=0,flach=false;
+  for(let i=0;i<=n;i++){const s=-8+i*ds,th=thAt(s),d=(th-th0)*D2R,tx=-Math.sin(d),tz=Math.cos(d);if(i){x+=tx*ds;z+=tz*ds}
+    let t;if(s<L.sSurf+2)t=L.rB+L.col;else if(s<k1)t=L.rB+L.col*(1-(s-L.sSurf-2)/Math.max(1,k1-L.sSurf-2));
+    else{const q=(s-k1)/Math.max(1,sT-k1);t=L.rB+(L.rT-L.rB)*q;
+      if(sty==="trompete"){const f=Math.max(0,(q-0.45)/0.55);t*=1+1.6*f*f*(3-2*f)}
+      if(rose&&s>sR)t=Math.max(t,L.rT+(Rr-L.rT)*Math.min(1,(s-sR)/Lfl));
+      const am=Math.max(0,Math.min(th-46,44-Math.abs(th-th0)))*D2R,lim=r+ds*Math.tan(am);if(t>lim+0.05){flach=true;t=lim}}
+    r=t;S.push(s);X.push(x);Z.push(z);TX.push(tx);TZ.push(tz);TH.push(th);R.push(r);RI.push(s<(sep?L.sStub+4:k1)?L.rB-L.ws:Math.max(1.6,r-L.ws))}
+  const N=S.length,sp={S,X,Z,TX,TZ,TH,R,RI,m,rose,dick,Lc,thE,flach,sep};
+  /* Ring an Stelle i: Radius rr, Wand-Abzug off, Mischung Kreis->Stil (bl) */
+  sp.ring=(i,rr,off,NS,bl=1)=>{const Nx=TZ[i],Nz=-TX[i],sh=aShape(rr,off,S[i],sT),cr=rr-off,o=[];
+    for(let k=0;k<NS;k++){const ph=k/NS*2*Math.PI,q=shPt(sh,ph),u=cr*Math.cos(ph)*(1-bl)+q[0]*bl,v=cr*Math.sin(ph)*(1-bl)+q[1]*bl;o.push([X[i]+Nx*u,v,Z[i]+Nz*u])}return o};
+  /* Ring aufs (Brause-)Ende projizieren: entlang der Tangente auf die Ebene */
+  sp.proj=(R,innen)=>{const i=N-1,Pc=[X[i]-m[0]*(innen?dick:0),0,Z[i]-m[2]*(innen?dick:0)],T=[TX[i],0,TZ[i]],tm=T[0]*m[0]+T[2]*m[2];
+    return R.map(p=>{const t=((Pc[0]-p[0])*m[0]+(Pc[2]-p[2])*m[2])/tm;return [p[0]+T[0]*t,p[1],p[2]+T[2]*t]})};
+  sp.idx=from=>{const a=[];for(let i=0;i<N;i++){if(S[i]<from-1e-9)continue;if(rose&&i<N-1&&S[i]>sT-Lc)continue;a.push(i)}return a};
+  /* Brause-Löcher: Ø 1,6 mm, senkrecht zur Fläche */
+  sp.holes=()=>{if(!rose)return null;const i=N-1,sh=aShape(R[i],L.ws,sT,sT),rho=Math.min(sh.a,sh.b||sh.a)-1.5,e2=[-m[2],0,m[0]],Pc=[X[i],0,Z[i]],C=[[0,0]];
+    for(let q=3;q<=rho;q+=3){const k=Math.max(6,Math.round(2*Math.PI*q/3.2));for(let j=0;j<k;j++){const a=j/k*2*Math.PI+q;C.push([q*Math.cos(a),q*Math.sin(a)])}}
+    const parts=C.map(([u,v])=>{const c=[Pc[0]+e2[0]*v,u,Pc[2]+e2[2]*v],rg=t=>{const o=[];for(let k=0;k<10;k++){const a=k/10*2*Math.PI,cx=0.8*Math.cos(a),cy=0.8*Math.sin(a);o.push([c[0]+m[0]*t+e2[0]*cx,c[1]+cy,c[2]+m[2]*t+e2[2]*cx])}return o};
+      return tubeMesh([rg(-dick-1.6),rg(1.2)])});
+    let V=[],F=[],vol=0;for(const g of parts){const o=V.length/3;V=V.concat(g.V);for(const f of g.F)F.push(f+o);vol+=g.vol}return {V,F,vol,centers:C.map(([u,v])=>[Pc[0]+e2[0]*v,u,Pc[2]+e2[2]*v])}};
+  return sp}
+/* Separates Ausguss-Teil im lokalen System: runde Muffe (0,25 mm Spiel) unten, darüber der gewählte Stil */
+function teilLokal(NS){const L=PL,sp=L.sp,s0=L.sStub-12,rS=L.rB+0.25,rSo=rS+L.ws,ids=sp.idx(s0),O=[],I=[],N=sp.S.length;
+  for(const i of ids){const d=sp.S[i]-s0,bl=Math.min(1,Math.max(0,(d-14)/10)),ro=d<=14?rSo:Math.max(sp.R[i],rSo-(d-14)),ri=d<=12?rS:Math.max(sp.RI[i],rS-(d-12));
+    let o=sp.ring(i,ro,0,NS,bl),n=sp.ring(i,ri+L.ws,L.ws,NS,bl);if(i===ids[0]){o=o.map(p=>[p[0],p[1],s0]);n=n.map(p=>[p[0],p[1],s0])}
+    if(sp.rose&&i===N-1){o=sp.proj(o,false);n=sp.proj(n,true)}O.push(o);I.push(n)}
+  return {hull:hollowMesh(O,I,sp.rose),holes:sp.holes(),s0}}
+const cp=g=>({V:g.V.slice(),F:g.F,vol:g.vol});
+/* ---------- Griff-Stile: Querschnitt, Oberfläche, Verdrehung (Oberfläche nur nach außen -> nie schwächer) ---------- */
+function gq(){const t=P.gt,b=P.gb,k=P.gq||'oval';if(k==='rund'){const d=Math.max(t,b);return {k:'oval',ta:d,ba:d}}if(k==='flach')return {k:'oval',ta:t*0.8,ba:b*1.35};if(k==='eckig')return {k:'eckig',ta:t,ba:b};return {k:'oval',ta:t,ba:b}}
+function griffSec(){const q=gq(),look=P.gl||'glatt',tw=(P.gtw||0)*D2R;let lobes=0,dep=0,extra=0,cosF=false;
+  if(look==='rippe'){lobes=10;dep=0.12}
+  else if(look==='geflochten'){lobes=3;dep=0.24;extra=2*Math.PI/28;cosF=true}
+  else if(look==='koerper'){if(P.muster==='rippe'||P.muster==='spirale'){lobes=Math.max(6,Math.min(14,Math.round(P.cols/3)));dep=0.05+0.06*P.tiefe;if(P.muster==='spirale')extra=2*Math.PI/60}else if(P.muster==='welle'){lobes=4;dep=0.05+0.05*P.tiefe;cosF=true}}
+  const f=ph=>!lobes?1:cosF?1+dep*(0.5+0.5*Math.cos(lobes*ph)):1+dep*Math.pow(Math.abs(Math.cos(lobes*ph/2)),0.6);
+  return {q,lobes,ext:Math.max(q.ta,q.ba)/2*(1+dep),fn:(ph,l,Lt,bw)=>{const p=shPt({k:q.k,a:q.ta/2,b:q.ba/2*bw},ph),ff=f(ph),a=tw*l/Math.max(1,Lt)+extra*l,u=p[0]*ff,v=p[1]*ff;
+    return [u*Math.cos(a)-v*Math.sin(a),u*Math.sin(a)+v*Math.cos(a)]}}}
 
 /* ---------- Plan: alle Maße aus den Parametern ---------- */
 let PL=null;
@@ -165,23 +254,33 @@ function plan(){const w=P.wand,fl=+(w+0.8).toFixed(2),R=planR(),pr=profil(R),inn
   let zA=fl+rB/Math.max(0.35,c)*0.9+5;for(let k=0;k<3;k++){const low=zA-(w+3)*s-(rB+col)*c;if(low<1)zA+=1-low}
   const ro=outAt(pr,zA),S=[ro,0,zA],sSurf=w+3,O=[S[0]-c*sSurf,0,zA-s*sSurf],sTip=sSurf+P.laenge,ax=q=>[O[0]+c*q,O[2]+s*q];
   const sColEnd=sSurf+2+col*4,sStub=sColEnd+12;
-  const tip=ax(sTip),tipBore=tip[1]-(rT-ws)*c;
+  /* Ausguss-Stil: Mittellinie + Radien; Spitze = tiefster Punkt der Öffnung (bzw. tiefstes Brause-Loch) */
+  const sp=spoutPlan({rB,rT,ws,col,sSurf,sColEnd,sStub,sTip});const toW=p=>[O[0]+p[0]*s+p[2]*c,p[1],O[2]-p[0]*c+p[2]*s];
+  const iE=sp.S.length-1,tip=toW([sp.X[iE],0,sp.Z[iE]]);let tipBore;
+  if(sp.rose)tipBore=Math.min(...sp.holes().centers.map(p=>toW(p)[2]))-0.8;else tipBore=Math.min(...sp.ring(iE,sp.RI[iE]+ws,ws,24).map(p=>toW(p)[2]));
   /* Füllen: Wasser steht im Ausguss so hoch wie in der Kanne */
   const fuell=Math.min(pr.zFill,tipBore-3),mVoll=Vl*Math.min(1,Math.max(0,(fuell-fl)/(pr.zFill-fl)));
   /* Griff hinten (Henkel): Arme 45°, Griffstück senkrecht – druckt ohne Stützen */
-  const t=P.gt,gap=34,H=pr.Htot,zmin=fl+t/2+3;let rMax=0;for(let z=0;z<=pr.Hb;z+=2)rMax=Math.max(rMax,outAt(pr,z));
-  const xg=-(rMax+P.tiefe+gap+t/2);const hz=z=>Math.abs(xg)-outAt(pr,z);
-  let Lg=Math.max(50,Math.min(100,H*0.55)),z3=zmin,P2z=z3+hz(z3),P1z=P2z+Lg;const pref=H-t/2;
+  const G=griffSec(),gQ=G.q,t=2*G.ext,gap=34,H=pr.Htot,zmin=fl+t/2+3;let rMax=0;for(let z=0;z<=pr.Hb;z+=2)rMax=Math.max(rMax,outAt(pr,z));
+  const xg=-(rMax+P.tiefe+gap+t/2);
+  let Lg=Math.max(50,Math.min(100,H*0.55));
+  /* Henkel-Stil: Klassisch (Ecken), Bogen (weich), Schlaufe (oben weiter draußen) – Arme immer 45°, Griffstück steiler */
+  const xTop=P.hf==='schlaufe'?xg-0.4*Lg:xg,hzT=z=>Math.abs(xTop)-outAt(pr,z),hzB=z=>Math.abs(xg)-outAt(pr,z);
+  let z3=zmin,P2z=z3+hzB(z3),P1z=P2z+Lg;const pref=H-t/2;
   if(P1z<pref){const k=pref-P1z;z3+=k;P2z+=k;P1z+=k}const pmax=H+Math.max(18,H*0.3);if(P1z>pmax){Lg=Math.max(40,Lg-(P1z-pmax));P1z=P2z+Lg}
-  let z0=P1z-hz(P1z);for(let k=0;k<6;k++)z0=P1z-hz(z0);z0=Math.min(z0,H-t/2-2);z0=Math.max(z0,P1z-hz(z0)*2.2);
-  const hint=[[-(outAt(pr,z0)-w*0.5),z0],[xg,P1z],[xg,P2z],[-(outAt(pr,z3)-w*0.5),z3]];
-  /* Bügel oben: Spitzbogen, Schenkel mind. 45° */
-  const rr=pr.rTop-w/2,zb=H-Math.min(8,t*0.4),half=rr,hA=Math.max(half,42+t/2),bug=[[-rr,zb],[0,zb+hA],[rr,zb]];
-  /* Festigkeit: Biegung am Griffansatz */
-  const mLeer=0,F=(Vl+0.35)*9.81*LAST;const Wq=Math.PI*(P.gb/2)*Math.pow(t/2,2)/4;
+  let z0=P1z-hzT(P1z);for(let k=0;k<6;k++)z0=P1z-hzT(z0);z0=Math.min(z0,H-t/2-2);z0=Math.max(z0,P1z-hzT(z0)*2.2);
+  const hint=[[-(outAt(pr,z0)-w*0.5),z0],[xTop,P1z],[xg,P2z],[-(outAt(pr,z3)-w*0.5),z3]];
+  const rk=G.ext+4,hrad=P.hf==='bogen'?[Lg*0.5,Lg*0.5]:P.hf==='schlaufe'?[Lg*0.6,rk+2]:[rk+1,rk+1];
+  /* Bügel oben: Spitzbogen / hoher Bogen / Schlaufe (nach hinten geneigt), Schenkel immer mind. 45° */
+  const rr=pr.rTop-w/2,zb=H-Math.min(8,t*0.4),half=rr,hA=Math.max(half,42+t/2);let bug,brad;
+  if(P.bfo==='bogen'){const h1=Math.max(18,0.3*hA),xs=rr*0.92;bug=[[-rr,zb],[-xs,zb+h1],[0,zb+h1+xs*1.08],[xs,zb+h1],[rr,zb]];brad=[h1*0.6,G.ext+2,h1*0.6]}
+  else if(P.bfo==='schlaufe'){bug=[[-rr,zb],[-0.35*rr,zb+Math.max(hA,1.42*rr)],[rr,zb]];brad=[G.ext+2]}
+  else{bug=[[-rr,zb],[0,zb+hA],[rr,zb]];brad=[G.ext+2]}
+  /* Festigkeit: Biegung am Griffansatz (Querschnitt ohne Oberflächen-Muster gerechnet) */
+  const F=(Vl+0.35)*9.81*LAST;const Wq=Math.PI*(gQ.ba/2)*Math.pow(gQ.ta/2,2)/4;
   const hebH=(Math.abs(xg)-rMax)*0.6,hebO=0.35*half,heb=P.griff==='oben'?hebO:P.griff==='beide'?Math.min(hebH,hebO):hebH;
-  const sig=F*heb/Wq,sich=SIGMA/sig;const tMin=Math.ceil(2*Math.sqrt(4*(F*heb*3/SIGMA)/(Math.PI*P.gb/2)));
-  return PL={w,fl,R,pr,inn,th,c,s,rB,ws,rT,col,zA,S,O,sSurf,sTip,sColEnd,sStub,ax,tip,tipBore,fuell,mVoll,t,xg,Lg,hint,bug,hA,sich,tMin,F,heb,wEmpf:+(2.4+0.4*Math.max(0,Vl-1)).toFixed(1)}}
+  const sig=F*heb/Wq,sich=SIGMA/sig;const tMin=Math.ceil(2*Math.sqrt(4*(F*heb*3/SIGMA)/(Math.PI*gQ.ba/2))/(gQ.ta/P.gt));
+  return PL={w,fl,R,pr,inn,th,c,s,rB,ws,rT,col,zA,S,O,sSurf,sTip,sColEnd,sStub,ax,sp,toW,tip,tipBore,fuell,mVoll,t,xg,Lg,hint,hrad,bug,brad,hA,sich,tMin,F,heb,wEmpf:+(2.4+0.4*Math.max(0,Vl-1)).toFixed(1)}}
 
 /* ---------- Teile bauen ---------- */
 function rfBody(L){const Hb=L.pr.Hb,H=L.pr.Htot,nodes=P.nodes&&P.nodes.length;return (r,z,t,tag)=>{if(tag!=='o')return r;const f=z/Hb,u=t/(2*Math.PI),fade=Math.min(1,z/6)*Math.min(1,(Hb-z)/6+(P.oben==='offen'?0:0))*Math.min(1,(H-z)/6);
@@ -192,25 +291,38 @@ function teile(NT,exakt){const L=PL,pr=L.pr,w=L.w,fl=L.fl,c=1.0,o=pr.pts,T={};
   else T.koerper=revolve([...outer,...L.inn.pts.slice().reverse(),[0,fl]],NT,rfBody(L));
   /* Ausguss */const nA=Math.max(32,NT/3|0),aus=[];const k1=L.sColEnd;
   const taper=(s0,s1,r0,r1,n)=>{const a=[];for(let i=0;i<=n;i++){const q=i/n;a.push([r0+(r1-r0)*q,s0+(s1-s0)*q])}return a};
-  if(P.aus==='fest'){T.ausAussen=axisXf(revolve([[0,0],[L.rB+L.col,0],[L.rB+L.col,L.sSurf+2],...taper(k1,L.sTip,L.rB,L.rT,6),[0,L.sTip]],nA),L.O,L.th);
-    T.ausBohr=axisXf(revolve([[0,-8],[L.rB-L.ws,-8],[L.rB-L.ws,k1],[L.rT-L.ws,L.sTip+4],[0,L.sTip+4]],nA),L.O,L.th);
-    if(!exakt)T.ausVor=axisXf(revolve([[L.rB-L.ws,L.sSurf-w],[L.rB+L.col,L.sSurf-w],[L.rB+L.col,L.sSurf+2],...taper(k1,L.sTip,L.rB,L.rT,6),[L.rT-L.ws,L.sTip],[L.rB-L.ws,k1]],nA),L.O,L.th)}
+  const sp=L.sp,NSa=6*Math.max(6,Math.round(nA/6)),N=sp.S.length;
+  if(P.aus==='fest'){
+    /* außen (voll) ab s=0, Bohrung ab s=-8 (reicht in den Innenraum); offenes Ende: Bohrung 4 mm länger */
+    const oR=sp.idx(0).map(i=>sp.ring(i,sp.R[i],0,NSa)),bR=sp.idx(-8).map(i=>sp.ring(i,sp.RI[i]+L.ws,L.ws,NSa));
+    if(sp.rose){oR[oR.length-1]=sp.proj(oR[oR.length-1],false);bR[bR.length-1]=sp.proj(bR[bR.length-1],true)}
+    else{const e=bR[bR.length-1],T0=[sp.TX[N-1],sp.TZ[N-1]];bR.push(e.map(p=>[p[0]+T0[0]*4,p[1],p[2]+T0[1]*4]))}
+    T.ausAussen=axisXf(tubeMesh(oR),L.O,L.th);T.ausBohr=axisXf(tubeMesh(bR),L.O,L.th);
+    if(sp.rose)T.loecher=axisXf(sp.holes(),L.O,L.th);
+    if(!exakt){const ids=sp.idx(L.sSurf-w),O2=ids.map(i=>sp.ring(i,sp.R[i],0,NSa)),I2=ids.map(i=>sp.ring(i,sp.RI[i]+L.ws,L.ws,NSa));
+      if(sp.rose){O2[O2.length-1]=sp.proj(O2[O2.length-1],false);I2[I2.length-1]=sp.proj(I2[I2.length-1],true)}
+      T.ausVor=axisXf(hollowMesh(O2,I2,sp.rose),L.O,L.th)}}
   else{T.ausAussen=axisXf(revolve([[0,0],[L.rB+L.col,0],[L.rB+L.col,L.sSurf+2],[L.rB,k1],[L.rB,L.sStub],[0,L.sStub]],nA),L.O,L.th);
     T.ausBohr=axisXf(revolve([[0,-8],[L.rB-L.ws,-8],[L.rB-L.ws,L.sStub+4],[0,L.sStub+4]],nA),L.O,L.th);
     if(!exakt)T.ausVor=axisXf(revolve([[L.rB-L.ws,L.sSurf-w],[L.rB+L.col,L.sSurf-w],[L.rB+L.col,L.sSurf+2],[L.rB,k1],[L.rB,L.sStub],[L.rB-L.ws,L.sStub]],nA),L.O,L.th);
-    const sp=ausguss(nA),base=L.sStub-12;T.ausTeil=axisXf({V:sp.V.slice().map((v,i)=>i%3===2?v+base:v),F:sp.F,vol:sp.vol},L.O,L.th)}
+    T.ausTeil=axisXf(cp(teilLokal(NSa).hull),L.O,L.th)}
   /* Stützsteg */
-  if(P.aus==='fest'&&P.steg&&P.laenge>70){const sB=L.sSurf+P.laenge*0.5,a=L.ax(sB),rb=L.rB+(L.rT-L.rB)*Math.max(0,(sB-k1)/(L.sTip-k1)),B=[a[0]+L.s*rb*0.8,a[1]-L.c*rb*0.8];
+  if(P.aus==='fest'&&P.steg&&P.laenge>70){const sB=L.sSurf+P.laenge*0.5;let iB=0;while(iB<N-1&&sp.S[iB]<sB)iB++;
+    /* Unterkante des Ausgusses an dieser Stelle (Ring-Punkt bei phi=0 liegt auf der Unterseite) */const pB=L.toW(sp.ring(iB,sp.R[iB],0,4)[0]),pC=L.toW([sp.X[iB],0,sp.Z[iB]]),B=[pC[0]+(pB[0]-pC[0])*0.8,pC[2]+(pB[2]-pC[2])*0.8];
     let zC=B[1]-(B[0]-outAt(pr,B[1]))*Math.tan(55*Math.PI/180);for(let k=0;k<3;k++)zC=B[1]-(B[0]-outAt(pr,zC))*Math.tan(55*Math.PI/180);zC=Math.max(fl+2,zC);
     const A=L.ax(L.sSurf-1),C=[outAt(pr,zC)-w*0.5,zC];T.steg=prisma([C,A,B],Math.max(3,w*1.25))}
   /* Griffe: Breite am Ansatz größer (seitlich, also ohne Überhang) – je schwerer, desto breiter */
-  const bf=(s,Lt)=>{const d=Math.min(s,Lt-s),k=Math.max(0,1-d/18);return P.gb*(1+(0.35+0.15*P.vol)*k*k)};
-  if(P.griff!=='oben')T.henkel=sweep(rund(L.hint,L.t/2+5),L.t,bf);
-  if(P.griff!=='hinten')T.buegel=sweep(rund(L.bug,L.t/2+2),L.t,bf);
+  const bw=(s,Lt)=>{const d=Math.min(s,Lt-s),k=Math.max(0,1-d/18);return 1+(0.35+0.15*P.vol)*k*k};
+  const G=griffSec(),NSg=G.lobes?Math.max(48,G.lobes*8):36,sec=(ph,l,Lt)=>G.fn(ph,l,Lt,bw(l,Lt));
+  if(P.griff!=='oben')T.henkel=sweepS(rund(L.hint,L.hrad),sec,NSg);
+  if(P.griff!=='hinten')T.buegel=sweepS(rund(L.bug,L.brad),sec,NSg);
   return T}
-/* Ausguss als eigenes Teil: steht senkrecht auf der Muffe, 0,25 mm Spiel, Innenkante 45° (ohne Stützen) */
-function ausguss(nA){const L=PL,sp=0.25,rS=L.rB+sp,rSo=rS+L.ws,Ls=L.sTip-(L.sStub-12),rb=L.rB-L.ws;
-  return revolve([[rS,0],[rSo,0],[rSo,14],[L.rT,Ls],[L.rT-L.ws,Ls],[rb,12+(rS-rb)],[rS,12]],nA)}
+/* Ausguss als eigenes Teil (teilLokal): steht senkrecht auf der Muffe, 0,25 mm Spiel, Innenkante 45° (ohne Stützen) */
+async function teilExakt(NS=96){plan();const t=teilLokal(NS);let pos,idx;
+  if(t.holes){const w=await mf(),tmp=[];const B=g=>{const m=new w.Mesh({numProp:3,vertProperties:new Float32Array(g.V),triVerts:new Uint32Array(g.F)});m.merge();const x=new w.Manifold(m);tmp.push(x);return x};
+    const r=B(t.hull).subtract(B(t.holes));tmp.push(r);const m=r.getMesh(),np=m.numProp,vp=m.vertProperties;pos=new Float32Array(vp.length/np*3);for(let i=0,j=0;i<vp.length;i+=np,j+=3){pos[j]=vp[i];pos[j+1]=vp[i+1];pos[j+2]=vp[i+2]}idx=new Uint32Array(m.triVerts);tmp.forEach(x=>{try{x.delete()}catch(e){}})}
+  else{pos=new Float32Array(t.hull.V);idx=new Uint32Array(t.hull.F)}
+  return {pos,idx,s0:t.s0}}
 
 /* ---------- three ---------- */
 const canvas=$('c'),stage=$('stage');
@@ -235,9 +347,12 @@ function rebuild(){plan();const T=teile(160,false);VOR=T;grp.children.slice().fo
 /* Nach dem Ziehen: exakte Form (mit Bohrung, Innenraum, Ansätzen) statt der schnellen Teile-Vorschau */
 let exT=0,exN=0;function exaktSpaeter(){clearTimeout(exT);const n=++exN;exT=setTimeout(async()=>{try{const g=await exakt(160);if(n!==exN)return;
   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(g.pos,3));G.setIndex(new THREE.BufferAttribute(g.idx,1));G.computeVertexNormals();
-  grp.children.slice().forEach(m=>{if(m.material===mat){grp.remove(m);m.geometry.dispose()}});const m=new THREE.Mesh(G,mat);m.castShadow=true;m.receiveShadow=true;grp.add(m);window.__gkExaktOk=(window.__gkExaktOk||0)+1}catch(e){console.warn('exakt',e)}},650)}
+  grp.children.slice().forEach(m=>{if(m.material===mat){grp.remove(m);m.geometry.dispose()}});const m=new THREE.Mesh(G,mat);m.castShadow=true;m.receiveShadow=true;grp.add(m);
+  if(P.aus==='separat'&&P.brause){const t=await teilExakt(96);if(n!==exN)return;const g2=axisXf({V:t.pos},PL.O,PL.th),G2=new THREE.BufferGeometry();G2.setAttribute('position',new THREE.BufferAttribute(g2.V,3));G2.setIndex(new THREE.BufferAttribute(t.idx,1));G2.computeVertexNormals();
+    grp.children.slice().forEach(x=>{if(x.material===matTeil){grp.remove(x);x.geometry.dispose()}});const m2=new THREE.Mesh(G2,matTeil);m2.castShadow=true;m2.receiveShadow=true;grp.add(m2)}
+  window.__gkExaktOk=(window.__gkExaktOk||0)+1}catch(e){console.warn('exakt',e)}},650)}
 function merge(T,keys){let V=[],F=[];for(const k of keys){const g=T[k];if(!g)continue;const o=V.length/3;V=V.concat(g.V);for(const f of g.F)F.push(f+o)}return {V:new Float32Array(V),F:new Uint32Array(F)}}
-function bbox(T,ohne){let a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];for(const k in T){if(['hohl','ausBohr','aussen','ausAussen',ohne].includes(k))continue;const V=T[k].V;for(let i=0;i<V.length;i+=3)for(let j=0;j<3;j++){a[j]=Math.min(a[j],V[i+j]);b[j]=Math.max(b[j],V[i+j])}}return {a,b}}
+function bbox(T,ohne){let a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];for(const k in T){if(['hohl','ausBohr','aussen','ausAussen','loecher',ohne].includes(k))continue;const V=T[k].V;for(let i=0;i<V.length;i+=3)for(let j=0;j<3;j++){a[j]=Math.min(a[j],V[i+j]);b[j]=Math.max(b[j],V[i+j])}}return {a,b}}
 function drucker(){try{const W=window.pofDruckerWahl;const d=W.liste()[W.get()];return d}catch(e){return {n:'Bambu A1',b:[256,256,256]}}}
 const kg=g=>(g/1000).toFixed(2).replace('.',',');
 function anzeigen(T){const L=PL;const dichte=1.24,leer=(['koerper','ausVor','steg','henkel','buegel','ausTeil'].reduce((t,k)=>t+(T[k]?T[k].vol:0),0))/1000*dichte;
@@ -246,8 +361,13 @@ function anzeigen(T){const L=PL;const dichte=1.24,leer=(['koerper','ausVor','ste
   const bb=bbox(T),pd=drucker(),sx=bb.b[0]-bb.a[0],sy=bb.b[1]-bb.a[1],sz=bb.b[2];window.__gkBox={sx,sy,sz};const bk=bbox(T,'ausTeil'),kx=bk.b[0]-bk.a[0],ky=bk.b[1]-bk.a[1],kz=bk.b[2];
   $('stats').textContent=`${Math.round(sx)} × ${Math.round(sy)} × ${Math.round(sz)} mm · Ø ${Math.round(2*L.R)} mm · Wand ${P.wand.toFixed(1).replace('.',',')} mm · Ausguss ${P.laenge} mm, ${P.winkel}°`;
   $('ausInfo').innerHTML=P.aus==='fest'?(P.winkel>=45?'Ausguss ab 45°: druckt <b>ohne Stützen</b>, Ansatz ist verdickt.':'Unter 45° hängt der Ausguss über – Stützen nötig, oder „Separat“ wählen (dann steht er senkrecht).'):'Körper bekommt einen kurzen Stutzen, der Ausguss wird senkrecht gedruckt und mit 0,25 mm Spiel aufgesteckt. Mit PETG-tauglichem Kleber oder Sekundenkleber abdichten.';
+  {const sp=L.sp,st=[AFORM[P.af]+(P.af==='facettiert'?' (6 Kanten)':', '+AQ[P.aq].toLowerCase())+(P.brause?', mit Brause ('+(sp.holes().centers.length)+' Löcher, Fläche 45° schräg)':'')];
+    if(P.af==='geschwungen'||P.af==='skurve')st.push('Kurve bleibt überall zwischen 45° und '+Math.round(Math.max(...sp.TH))+'°');
+    if(sp.flach)st.push('<b>Aufweitung gekürzt</b>, damit die Unterseite nicht flacher als 45° wird – steiler stellen (≥ 55°) für mehr Trompete/Brause');
+    $('ausInfo').innerHTML+='<br>Stil: '+st.join(' · ')+'.';}
+  $('hfW').style.display=P.griff==='oben'?'none':'';$('bfW').style.display=P.griff==='hinten'?'none':'';
   $('steg').disabled=P.aus!=='fest';$('expAus').hidden=P.aus!=='separat';
-  $('griffInfo').innerHTML=`Griff ${P.gt} × ${P.gb} mm, Ansätze seitlich verbreitert. Rechnerisch <b>${L.sich.toFixed(1).replace('.',',')}-fache Sicherheit</b> bei voller Kanne mit Schwung (mind. ${L.tMin} mm Dicke für 3-fach).`+(P.griff!=='oben'&&L.Lg<70?' Kanne ist niedrig: Henkel steht etwas über.':'');
+  {const q=gq();$('griffInfo').innerHTML=`Querschnitt ${Math.round(q.ta)} × ${Math.round(q.ba)} mm${P.gl!=='glatt'?' + Oberfläche (nur nach außen)':''}${P.gtw?', '+P.gtw+'° verdreht':''}, Ansätze seitlich verbreitert. Rechnerisch <b>${L.sich.toFixed(1).replace('.',',')}-fache Sicherheit</b> bei voller Kanne mit Schwung (mind. ${L.tMin} mm Dicke für 3-fach).`+(P.griff!=='oben'&&L.Lg<70?' Kanne ist niedrig: Henkel steht etwas über.':'')}
   $('wandInfo').innerHTML=`Empfohlen für ${P.vol.toFixed(1).replace('.',',')} l: mind. <b>${L.wEmpf.toFixed(1).replace('.',',')} mm</b> (6 Linien à 0,4 mm sind dicht und steif). Boden ${L.fl.toFixed(1).replace('.',',')} mm.`;
   /* Check */const I=[];const bz=pd.b[2],bx=Math.min(pd.b[0],pd.b[1]);
   if(kz>bz)I.push(['r',`Zu hoch für ${pd.n}: ${Math.round(kz)} mm (max. ${bz})`]);
@@ -259,7 +379,7 @@ function anzeigen(T){const L=PL;const dichte=1.24,leer=(['koerper','ausVor','ste
   if(P.wand<L.wEmpf)I.push(['g',`Wand ${P.wand.toFixed(1).replace('.',',')} mm – für ${P.vol.toFixed(1).replace('.',',')} l lieber ${L.wEmpf.toFixed(1).replace('.',',')} mm`]);
   if(L.sich<2)I.push(['r','Griff zu dünn für das Gewicht (unter 2-fach)']);else if(L.sich<3)I.push(['g','Griff knapp (unter 3-fach Sicherheit)']);else I.push(['o','Griff hält das Gewicht']);
   if(P.aus==='fest'&&P.laenge>150&&!P.steg)I.push(['g','Langer Ausguss ohne Stützsteg – bricht leichter ab']);
-  I.push(['i','Henkel-Arme 45°, Bügel als Spitzbogen: kein Griff braucht Stützen. 4 Wände, 25 % Gyroid.']);
+  I.push(['i','Henkel-Arme 45°, Bügel-Schenkel ≥ 45°, Ausguss-Unterseite ≥ 45°: nichts braucht Stützen. 4 Wände, 25 % Gyroid.']);
   const st=I.some(x=>x[0]==='r')?'r':I.some(x=>x[0]==='g')?'g':'o',FB={o:['#2fbf71','Druckbar und stabil'],g:['#e5a50a','Geht, mit Vorsicht'],r:['#d2462f','So nicht gut']}[st];
   $('dc').innerHTML=`<div class="amp"><i style="background:${FB[0]}"></i>${FB[1]}</div><ul>${I.map(x=>`<li class="${x[0]}">${x[1]}</li>`).join('')}</ul>`;$('dcFix').disabled=st==='o';window.__gkCheck={st,I}}
 /* Passend machen: Wand, Griff, Ausguss so lange anpassen, bis alles grün/gelb ist */
@@ -281,9 +401,10 @@ let MF3=null;async function mf(){if(MF3)return MF3;const M=(await import('https:
 async function exakt(NT=220){plan();const T=teile(NT,true);const w=await mf(),tmp=[];
   const B=g=>{const m=new w.Mesh({numProp:3,vertProperties:new Float32Array(g.V),triVerts:new Uint32Array(g.F)});m.merge();const x=new w.Manifold(m);tmp.push(x);return x};
   const op=(a,b,k)=>{const r=k?a.add(b):a.subtract(b);tmp.push(r);return r};
-  let r=B(T.aussen);r=op(r,B(T.ausAussen),1);if(T.steg)r=op(r,B(T.steg),1);
-  r=op(r,B(T.hohl),0);r=op(r,B(T.ausBohr),0);
-  if(T.henkel)r=op(r,B(T.henkel),1);if(T.buegel)r=op(r,B(T.buegel),1);
+  /* Henkel vor dem Aushöhlen dazu: sein Ende im Wandinneren wird sauber weggeschnitten */
+  let r=B(T.aussen);r=op(r,B(T.ausAussen),1);if(T.steg)r=op(r,B(T.steg),1);if(T.henkel)r=op(r,B(T.henkel),1);
+  r=op(r,B(T.hohl),0);r=op(r,B(T.ausBohr),0);if(T.loecher)r=op(r,B(T.loecher),0);
+  if(T.buegel)r=op(r,B(T.buegel),1);
   const m=r.getMesh(),np=m.numProp,vp=m.vertProperties,pos=new Float32Array(vp.length/np*3);for(let i=0,j=0;i<vp.length;i+=np,j+=3){pos[j]=vp[i];pos[j+1]=vp[i+1];pos[j+2]=vp[i+2]}
   const out={pos,idx:new Uint32Array(m.triVerts),vol:r.getProperties?r.getProperties().volume:null,status:r.status?r.status():null};tmp.forEach(x=>{try{x.delete()}catch(e){}});return out}
 function stlBlob(pos,idx){const nF=(idx?idx.length:pos.length/3)/3,buf=new ArrayBuffer(84+nF*50),dv=new DataView(buf);const h='pof giesskanne';for(let i=0;i<h.length;i++)dv.setUint8(i,h.charCodeAt(i));dv.setUint32(80,nF,true);let o=84;
@@ -296,20 +417,21 @@ $('expStl').onclick=async()=>{const b=$('expStl'),t0=b.textContent;b.disabled=tr
   try{await new Promise(r=>setTimeout(r,30));const g=await exakt();laden(stlBlob(g.pos,g.idx),dname()+(P.aus==='separat'?'_koerper':'')+'.stl');b.textContent='STL fertig ✓'}
   catch(e){console.error(e);/* Notfall: Teile einzeln (Slicer vereint überlappende Körper) */const T=teile(220,false),m=merge(T,['koerper','ausVor','steg','henkel','buegel']);laden(stlBlob(m.V,m.F),dname()+'_teile.stl');b.textContent='STL (Teile) ✓'}
   setTimeout(()=>{b.disabled=false;b.textContent=t0},1800)};
-$('expAus').onclick=()=>{plan();const g=ausguss(96);laden(stlBlob(new Float32Array(g.V),new Uint32Array(g.F)),dname()+'_ausguss.stl')};
+$('expAus').onclick=async()=>{const g=await teilExakt(120);for(let i=2;i<g.pos.length;i+=3)g.pos[i]-=g.s0;laden(stlBlob(g.pos,g.idx),dname()+'_ausguss.stl')};window.__gkTeil=teilExakt;
 window.__gkExakt=exakt;window.__gkSet=o=>{Object.assign(P,o);ui();rebuild();kamera()};window.__gkP=P;window.__gkPlan=()=>PL;
 
 /* ---------- UI ---------- */
 function sl(host,defs){$(host).innerHTML=defs.map(([k,l,mn,mx,st,u])=>`<div class="slider"><label>${l}</label><input type="range" id="p_${k}" min="${mn}" max="${mx}" step="${st}" value="${P[k]}"><span class="v" id="v_${k}"></span></div>`).join('');
   defs.forEach(([k,l,mn,mx,st,u])=>{const fmt=()=>{$('v_'+k).textContent=(st<1?(+P[k]).toFixed(st<0.1?2:1).replace('.',','):P[k])+(u?' '+u:'')};fmt();$('p_'+k).oninput=e=>{P[k]=+e.target.value;fmt();clearTimeout(window.__rb);window.__rb=setTimeout(rebuild,16)}})}
 function segUI(id,get,set){const el=$(id);[...el.children].forEach(b=>b.classList.toggle('on',b.dataset.k===get()));el.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;set(b.dataset.k);[...el.children].forEach(x=>x.classList.toggle('on',x===b));rebuild()}}
+$('aform').innerHTML=Object.entries(AFORM).map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('');$('aq').innerHTML=Object.entries(AQ).map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('');
 $('form').innerHTML=Object.entries(FORMS).map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('');
 $('fil').innerHTML=FIL.map(([c,n])=>`<button title="${n}" data-c="${c}" style="background:#${c}"></button>`).join('');
 $('fil').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.fil=parseInt(b.dataset.c,16);farbe();save()};
 function farbe(){mat.color.setHex(P.fil);matTeil.color.setHex(P.fil).offsetHSL(0,0,-0.06);[...$('fil').children].forEach(x=>x.classList.toggle('on',parseInt(x.dataset.c,16)===P.fil))}
-$('steg').onchange=e=>{P.steg=e.target.checked;rebuild()};
+$('steg').onchange=e=>{P.steg=e.target.checked;rebuild()};$('brause').onchange=e=>{P.brause=e.target.checked;rebuild()};
 function ui(){sl('pVol',PV);sl('pForm',PF);sl('pMus',PM);sl('pAus',PA);sl('pGriff',PG);sl('pWand',PW);
-  segUI('form',()=>P.form,k=>P.form=k);segUI('oben',()=>P.oben,k=>P.oben=k);segUI('mus',()=>P.muster,k=>P.muster=k);segUI('aus',()=>P.aus,k=>P.aus=k);segUI('griff',()=>P.griff,k=>P.griff=k);
+  segUI('form',()=>P.form,k=>P.form=k);segUI('oben',()=>P.oben,k=>P.oben=k);segUI('mus',()=>P.muster,k=>P.muster=k);segUI('aus',()=>P.aus,k=>P.aus=k);segUI('griff',()=>P.griff,k=>P.griff=k);segUI('aform',()=>P.af,k=>P.af=k);segUI('aq',()=>P.aq,k=>P.aq=k);segUI('hform',()=>P.hf,k=>P.hf=k);segUI('bform',()=>P.bfo,k=>P.bfo=k);segUI('gqs',()=>P.gq,k=>P.gq=k);segUI('glook',()=>P.gl,k=>P.gl=k);$('brause').checked=!!P.brause;
   $('steg').checked=!!P.steg;farbe()}
 {const lab=document.createElement('label');lab.className='tog';lab.style.marginTop='8px';lab.innerHTML='<input type="checkbox" id="wasserZ" checked> Wasserstand zeigen';$('pForm').after(lab);$('wasserZ').onchange=e=>{if(wasser)wasser.visible=e.target.checked}}
 function save(){try{localStorage.setItem('pofGiesskanne',JSON.stringify(P))}catch(e){}}
@@ -319,7 +441,10 @@ if(!Array.isArray(P.nodes))P.nodes=[];
 /* ---------- Überrasch mich: Volumen, Form, Muster, Ausguss, Griff, Farbe, Knoten – danach „Passend machen“ ---------- */
 function ueberrasch(k){const R=Math.random,pick=a=>a[Math.floor(R()*a.length)],ri=(a,b,st=1)=>Math.round((a+R()*(b-a))/st)*st;
   Object.assign(P,{vol:+(0.5+R()*1.5).toFixed(1),form:pick(Object.keys(FORMS)),schlank:+(0.8+R()*0.6).toFixed(2),oben:R()<.4?'schulter':'offen',muster:pick(['glatt','rippe','rippe','welle','spirale']),tiefe:+(0.4+R()*1.4).toFixed(1),cols:ri(12,40),
-    winkel:ri(45,65),laenge:ri(100,200),dm:ri(20,30),steg:R()<.7,griff:pick(['hinten','hinten','oben','beide']),gb:ri(14,20),gt:ri(18,26),fil:parseInt(pick(FIL)[0],16),aus:'fest'});
+    winkel:ri(45,65),laenge:ri(100,200),dm:ri(20,30),steg:R()<.7,griff:pick(['hinten','hinten','oben','beide']),gb:ri(14,20),gt:ri(18,26),fil:parseInt(pick(FIL)[0],16),aus:'fest',
+    af:pick(Object.keys(AFORM)),aq:pick(Object.keys(AQ)),brause:R()<.3,hf:pick(['klassisch','bogen','schlaufe']),bfo:pick(['spitz','bogen','schlaufe']),gq:pick(['oval','oval','rund','eckig','flach']),gl:pick(['glatt','rippe','geflochten','koerper']),gtw:R()<.4?ri(90,540,45):0});
+  /* Trompete, Brause und Kurven brauchen einen steileren Ausguss, sonst bleibt die Aufweitung klein */
+  if(P.af==='trompete'||P.brause||P.af==='skurve')P.winkel=ri(56,66);
   P.nodes=R()<.5?randomChain(FORM_NODES,k||1+Math.floor(R()*2)).map(nd=>{for(const q of['a'])if(q in nd.p)nd.p[q]=Math.abs(nd.p[q])*0.5;return nd}):[];
   plan();P.wand=Math.max(PL.wEmpf,+(2.4+R()*0.8).toFixed(1));passend();
   try{window.__knApi&&window.__knApi.redraw&&window.__knApi.redraw()}catch(e){}kamera()}

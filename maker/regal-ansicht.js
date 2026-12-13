@@ -89,16 +89,28 @@
       h += '<i class="bd"></i>' + (r === 0 ? '<span class="mass" style="height:100%">' + [0,5,10,15,20,25,30].map(function (c) { return '<i style="bottom:' + (c / 30 * 100) + '%"></i>' + (c % 10 === 0 && c ? '<b style="bottom:' + (c / 30 * 100) + '%;position:absolute">' + c + ' cm</b>' : ''); }).join('') + '</span>' : '') + '</div>'; }
     $('rin').innerHTML = h + '</div>'; $('rin')._L = L; if (window.__regalExtras) window.__regalExtras();
     if (window.__vitrine) { try { window.__vitrine.bauen(L, breit, document.getElementById('regal').dataset.m || 'eiche'); } catch (e) {} }
+    else platzhalter(n, breit);
     $('rin').querySelectorAll('.obj[data-i]').forEach(function (o) { var x = L[+o.dataset.i], img = o.querySelector('img');
       quelle(x, function (src) { freistellen(src, function (f) { if (f) { img.src = f.url; } else { img.src = src; o.classList.add('foto'); o.querySelector('.sch').remove(); } }); }); });
     tiefe();
   }
+  // Solange three.js lädt: Platz fürs 3D-Regal in der richtigen Höhe freihalten, statt erst das flache Regal zu zeigen und dann umzuspringen
+  var hostV = $('vitrine'), wartH = innerHeight, webgl = false;
+  try { var tc = document.createElement('canvas'); webgl = !!(tc.getContext('webgl2') || tc.getContext('webgl')); } catch (e) {}
+  if (webgl && hostV) {
+    var cs = document.createElement('style'); cs.textContent = '.vitrine.vwait{display:block!important;background:#f0ede7}.vitrine.vwait::after{content:"Regal wird eingeräumt …";position:absolute;inset:0;display:grid;place-items:center;color:#9a968e;font-size:13px}'; document.head.appendChild(cs);
+    hostV.classList.add('vwait'); document.body.classList.add('v3d');
+    setTimeout(function () { if (!window.__vitrine) { hostV.classList.remove('vwait'); hostV.style.height = ''; document.body.classList.remove('v3d'); } }, 12000);
+  }
+  function platzhalter(n, breit) { if (!hostV || !hostV.classList.contains('vwait')) return; var cols = Math.max(3, Math.min(breit, n)), rows = Math.max(1, Math.ceil(n / cols)), bw = cols * 270 + 276, bh = 486 + (rows - 1) * 318;
+    hostV.style.height = Math.round(Math.min(wartH * .85, Math.max(260, hostV.clientWidth * bh / bw))) + 'px'; }
   // Tiefe beim Scrollen: Bretter über und unter der Mitte kippen leicht weg, wie in einem hohen Regal
   function tiefe() { var vh = innerHeight; document.querySelectorAll('#rin .brett').forEach(function (b) { var r = b.getBoundingClientRect(), d = ((r.top + r.height / 2) - vh / 2) / vh; d = Math.max(-1, Math.min(1, d));
       b.style.transform = 'rotateX(' + (-d * 9).toFixed(2) + 'deg) translateZ(' + (-Math.abs(d) * 60).toFixed(0) + 'px)'; b.style.opacity = (1 - Math.max(0, Math.abs(d) - .55) * .9).toFixed(2); }); }
   addEventListener('scroll', function () { requestAnimationFrame(tiefe); }, { passive: true });
   $('rfil').onclick = function (e) { var b = e.target.closest('[data-f]'); if (!b) return; fil = b.dataset.f; zeichne(); };
-  addEventListener('resize', function () { clearTimeout(window.__rz); window.__rz = setTimeout(zeichne, 200); });
+  // Nur neu zeichnen, wenn sich die Breite ändert – am Handy feuert „resize“ auch beim Scrollen (Adressleiste), das ließ das Regal springen
+  var rzW = innerWidth; addEventListener('resize', function () { if (innerWidth === rzW) return; rzW = innerWidth; clearTimeout(window.__rz); window.__rz = setTimeout(zeichne, 200); });
   // Antippen: groß ansehen, weiterbauen, aus dem Regal nehmen
   var akt = null;
   window.pofRegalOeffne = function (i) { var o = $('rin').querySelector('.obj[data-i="' + i + '"]'); if (o) o.click(); };

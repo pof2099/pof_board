@@ -1956,7 +1956,11 @@ function fbVorlage(){const r=board.getBoundingClientRect();const c=toWorld(r.lef
 let neuSet=null;
 function renderBoard(){try{neuSet=new Set(neuIn(tasks.get(cur),cur).map(i=>i.id));neuBanner()}catch(e){neuSet=null}{let b=document.getElementById('fbTpl');if(!b&&typeof board!=='undefined'&&board){b=document.createElement('button');b.id='fbTpl';b.type='button';b.className='xbtn';b.textContent='🐞 Fehler melden';b.title='Vorlage: Bereich, was passiert, was erwartet';b.style.cssText='position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:6;border-radius:99px;padding:7px 14px';b.onclick=fbVorlage;board.appendChild(b)}if(b)b.hidden=cur!=='betafeedback'}
   try{if(window.pofBList)pofBList()}catch(e){}
-  const its=items();
+  /* Archiv: Erledigtes auf der Leinwand ausblenden, „Archiv (N)“ zeigt es blass wieder */
+  const ARC=window.pofArch?pofArch.ids(items(),{chat:!!(tasks.get(cur)||{}).allgemein}):new Set(),arcOn=!!(window.pofArch&&pofArch.zeig.board);
+  {let a=document.getElementById('arcBT');if(!a&&typeof board!=='undefined'&&board){a=document.createElement('button');a.id='arcBT';a.type='button';a.className='xbtn arcBT';a.onclick=()=>{pofArch.zeig.board=!pofArch.zeig.board;selId=null;renderBoard()};board.appendChild(a)}
+   if(a){a.hidden=!ARC.size&&!arcOn;a.textContent='Archiv ('+ARC.size+')';a.setAttribute('aria-pressed',arcOn);a.title='Erledigte Einträge '+(arcOn?'ausblenden':'zeigen')}}
+  const its=items().filter(i=>arcOn||!ARC.has(i.id));
   const keep=editingId||(document.activeElement&&itemsEl.contains(document.activeElement)?document.activeElement.closest('.it')?.dataset.id:null);
   // HTML-Elemente
   const existing=new Map([...itemsEl.children].map(el=>[el.dataset.id,el]));
@@ -1967,7 +1971,7 @@ function renderBoard(){try{neuSet=new Set(neuIn(tasks.get(cur),cur).map(i=>i.id)
     if(!el||el.dataset.type!==it.type){if(el)el.remove();el=makeEl(it);itemsEl.append(el)}
     if(it.id!==keep)updateEl(el,it);else positionEl(el,it);
     el.style.zIndex=(it.type==='image'?0:it.type==='rect'||it.type==='ellipse'?3000:2000)+idx+1;
-    el.classList.toggle('sel',it.id===selId);
+    el.classList.toggle('sel',it.id===selId);el.classList.toggle('arch',ARC.has(it.id));
   });
   for(const [id,el] of existing)if(!seen.has(id))el.remove();
   // Pfeile
@@ -2068,6 +2072,9 @@ function renderColors(){
   c.replaceChildren();
   const pal=s.type==='note'?NOTE_COLORS:s.type==='image'?[]:s.type==='todo'?['#3f9a5b','#2f5fd2','#d2462f','#e1a21b','#1b1a18']:s.type==='path'?PEN_COLORS:MARK_COLORS;
   pal.forEach(col=>{const b=document.createElement('button');b.className='sw';b.style.background=s.type==='note'?col:window.pofInk(col);b.setAttribute('aria-label','Farbe '+col);b.setAttribute('aria-pressed',(s.color||pal[0])===col);b.onclick=()=>{s.color=col;renderBoard();touch()};c.append(b)});
+  if(isOwner&&window.pofArch&&['note','text','image'].includes(s.type)){const arc=pofArch.ids(items(),{chat:!!(tasks.get(cur)||{}).allgemein}).has(s.id);
+    const a=document.createElement('button');a.className='del arcb';a.textContent=arc?'Zurückholen':'Archivieren';a.title=arc?'Wieder normal zeigen':'Aus dem Blick, bleibt in Suche und Archiv';
+    a.onclick=()=>{pofArch.setze(s,!arc);if(!arc&&!pofArch.zeig.board)selId=null;renderBoard();touch();toast(arc?'Zurückgeholt.':'Archiviert – unter „Archiv“ und in der Suche.')};c.append(a)}
   const d=document.createElement('button');d.className='del';d.textContent='Löschen ⌫';d.onclick=delSel;c.append(d);
   c.classList.add('on');
 }
@@ -2101,15 +2108,22 @@ window.pofOrbApi={
  const fmt=ms=>ms?new Date(ms).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
  function apply(){const on=isMob()&&listOn;bw.classList.toggle('listmode',on);T.hidden=!isMob();T.textContent=on?'Leinwand':'Liste'}
  window.pofBList=function(){apply();if(!bw.classList.contains('listmode'))return;const t=tasks.get(cur);if(!t)return;
-   const its=(t.items||[]).filter(i=>i&&(i.type==='note'||i.type==='text'||i.type==='image'||i.type==='todo'));
+   const its0=(t.items||[]).filter(i=>i&&(i.type==='note'||i.type==='text'||i.type==='image'||i.type==='todo'));
+   const ARC=window.pofArch?pofArch.ids(t.items,{chat:!!t.allgemein}):new Set(),arcOn=!!(window.pofArch&&pofArch.zeig.board);
+   const its=its0.filter(i=>!ARC.has(i.id)),arch=its0.filter(i=>ARC.has(i.id)).sort((a,b)=>pofArch.tOf(a)-pofArch.tOf(b));
    const mine=its.filter(i=>i.by!=='claude').sort((a,b)=>(a.at||a.ts||0)-(b.at||b.ts||0));
    const cl=its.filter(i=>i.by==='claude').sort((a,b)=>((b.kind==='frage'&&!(b.answer||'').trim())-(a.kind==='frage'&&!(a.answer||'').trim()))||((b.ts||b.at||0)-(a.ts||a.at||0)));
    const card=i=>{let h='';if(i.type==='image')h=`<img data-a="${esc2(i.asset||'')}" alt="Bild">`;
      else if(i.type==='todo')h=`<b>${esc2(i.title||'To-do')}</b><ul>${(i.list||[]).map(r=>`<li class="${r.done?'d':''}">${esc2(r.t)}</li>`).join('')}</ul>`;
      else{const tx=i.wollte?[['Du wolltest',i.wollte],['Problem',i.problem],['Ich brauche',i.brauche]].filter(x=>x[1]).map(x=>`<b>${x[0]}:</b> ${esc2(x[1])}`).join('<br>'):esc2(i.text||'');h=`<div class="tx">${tx}</div>`+(i.answer?`<div class="ans">Deine Antwort: ${esc2(i.answer)}</div>`:'')}
-     return `<article class="bl-c ${i.by==='claude'?'cl':'me'}${i.kind==='frage'?' q':''}" data-id="${esc2(i.id)}"><div class="bl-m">${[i.by==='claude'?'Claude':'Du',i.kind==='frage'?'Frage':'',fmt(i.ts||i.at)].filter(Boolean).join(' · ')}</div>${h}</article>`};
-   const box=L.querySelector('.bl-in');box.innerHTML=(mine.length?'<div class="bl-h">Deine Einträge</div>'+mine.map(card).join(''):'')+(cl.length?'<div class="bl-h">Von Claude</div>'+cl.map(card).join(''):'')||'<div class="bl-e">Noch leer. Schreib oben die erste Notiz.</div>';
+     const ab=isOwner&&['note','text','image'].includes(i.type)?`<button type="button" class="bl-arc" data-arc="${esc2(i.id)}">${ARC.has(i.id)?'Zurückholen':'Archivieren'}</button>`:'';
+     return `<article class="bl-c ${i.by==='claude'?'cl':'me'}${i.kind==='frage'?' q':''}${ARC.has(i.id)?' arch':''}" data-id="${esc2(i.id)}"><div class="bl-m">${[i.by==='claude'?'Claude':'Du',i.kind==='frage'?'Frage':'',fmt(i.ts||i.at)].filter(Boolean).join(' · ')}${ab}</div>${h}</article>`};
+   const box=L.querySelector('.bl-in');box.innerHTML=((mine.length?'<div class="bl-h">Deine Einträge</div>'+mine.map(card).join(''):'')+(cl.length?'<div class="bl-h">Von Claude</div>'+cl.map(card).join(''):'')||(arch.length?'<div class="bl-e">Alles erledigt.</div>':'<div class="bl-e">Noch leer. Schreib oben die erste Notiz.</div>'))
+     +(arch.length?`<button type="button" class="bl-at" aria-pressed="${arcOn}">${arcOn?'Archiv ausblenden':'Archiv'} (${arch.length})</button>`+(arcOn?'<div class="bl-h">Archiv · nach Datum</div>'+arch.map(card).join(''):''):'');
    box.querySelectorAll('img[data-a]').forEach(im=>{const a=im.dataset.a;if(a)(window.pofThumb||window.pofBlob)(a,im)})};
+ L.addEventListener('click',e=>{const at=e.target.closest('.bl-at');if(at){pofArch.zeig.board=!pofArch.zeig.board;window.pofBList();if(pofArch.zeig.board)requestAnimationFrame(()=>at.scrollIntoView({block:'start',behavior:'smooth'}));return}
+   const b=e.target.closest('[data-arc]');if(!b)return;const t=tasks.get(cur);const it=t&&(t.items||[]).find(i=>i.id===b.dataset.arc);if(!it)return;
+   const war=b.textContent==='Zurückholen';pofArch.setze(it,!war);renderBoard();touch();toast(war?'Zurückgeholt.':'Archiviert – unter „Archiv“ und in der Suche.')});
  T.onclick=()=>{listOn=!listOn;try{localStorage.setItem('pofBoardListe',listOn?'1':'0')}catch(e){}apply();window.pofBList();if(!listOn)renderBoard()};
  const ta=L.querySelector('textarea');ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,160)+'px'});
  L.querySelector('.bl-add button').onclick=()=>{const v=ta.value.trim();if(!v)return;const t=tasks.get(cur);if(!t)return;
@@ -2126,7 +2140,8 @@ window.pofOrbApi={
  async function run(){const q=norm(inp.value.trim());if(q.length<2){res.innerHTML='<div class="su-e">Mindestens 2 Buchstaben.</div>';return}
    if(projs===null){projs=[];try{projs=await (await fetch('web/projects.json')).json()}catch(e){}}
    const R=[];for(const [id,t] of tasks){if(!t||id==='zugriff')continue;if(norm(t.title).includes(q)||norm(t.brief).includes(q))R.push({k:'Aufgabe',t:'#'+t.num+' '+(t.title||'Ohne Titel'),s:snip(t.brief,q),go:()=>{(window.pofHome?pofHome.go('auf'):setMode('auf'));open(id)}});
-     for(const i of t.items||[]){const tx=[i.text,i.title,i.wollte,i.problem,i.brauche,i.answer].filter(Boolean).join(' ');if(tx&&norm(tx).includes(q))R.push({k:i.by==='claude'?'Antwort von Claude':'Notiz',t:'#'+t.num+' '+(t.title||''),s:snip(tx,q),go:()=>{(window.pofHome?pofHome.go('auf'):setMode('auf'));open(id);setTimeout(()=>{try{selId=i.id;renderBoard();const el=itemsEl.querySelector('[data-id="'+i.id+'"]');el&&el.scrollIntoView({block:'center'})}catch(e){}},300)}})}}
+     const AR=window.pofArch?pofArch.ids(t.items,{chat:!!t.allgemein}):new Set();
+     for(const i of t.items||[]){const tx=[i.text,i.title,i.wollte,i.problem,i.brauche,i.answer].filter(Boolean).join(' ');if(tx&&norm(tx).includes(q))R.push({k:(i.by==='claude'?'Antwort von Claude':'Notiz')+(AR.has(i.id)?' · Archiv':''),t:'#'+t.num+' '+(t.title||''),s:snip(tx,q),go:()=>{if(AR.has(i.id)&&window.pofArch)pofArch.zeig.board=true;(window.pofHome?pofHome.go('auf'):setMode('auf'));open(id);setTimeout(()=>{try{selId=i.id;renderBoard();const el=itemsEl.querySelector('[data-id="'+i.id+'"]');el&&el.scrollIntoView({block:'center'})}catch(e){}},300)}})}}
    books.filter(b=>norm(b.t).includes(q)).forEach(b=>R.push({k:'Buch',t:b.t,s:'',go:()=>window.pofHome&&pofHome.go('bib')}));
    (projs||[]).filter(p=>norm([p.t,p.p,p.sub,p.desc,p.inst].join(' ')).includes(q)).slice(0,8).forEach(p=>R.push({k:p.k==='Architektur'||p.k==='Praktikum'?'Projekt':'Foto',t:p.t,s:esc3([p.p,p.y].filter(Boolean).join(' · ')),go:()=>window.pofOpenWeb&&pofOpenWeb('web/#'+encodeURIComponent(p.id))}));
    todo.filter(x=>!x.done&&norm(x.t+' '+(x.tun||'')).includes(q)).forEach(x=>R.push({k:'To-do',t:x.t,s:esc3(x.tun||''),go:()=>window.pofHome&&pofHome.go('todo')}));
@@ -2191,7 +2206,7 @@ const tEnd=e=>{if(e.pointerType!=='touch')return;touches.delete(e.pointerId);
   if(pinchLock){e.stopImmediatePropagation();if(touches.size===0)pinchLock=false}};
 board.addEventListener('pointerup',tEnd,{capture:true});board.addEventListener('pointercancel',tEnd,{capture:true});
 board.addEventListener('pointerdown',e=>{
-  if(e.target.closest('.tools,.colors,.zoom'))return;
+  if(e.target.closest('.tools,.colors,.zoom,#blist,#arcBT'))return;/* Liste und Archiv-Knopf: kein Neuzeichnen beim Antippen, sonst kommt der Klick nicht an */
   if(e.target.closest('.todo input,.todo [contenteditable],.todo .tdadd,.ans .tx')&&tool==='select')return;
   if(e.button===1||space||(e.button===0&&e.target===board&&tool==='select')){ // Pan
     if(e.target===board&&!space&&e.button===0){selId=null;renderBoard();if(document.activeElement&&itemsEl.contains(document.activeElement))document.activeElement.blur()}
@@ -2421,7 +2436,35 @@ window.pofThemaFragen=async function(th){const T=(window.POF_EINRICHTEN||[]).fin
     t.items=(t.items||[]).concat([it]);t.updated=Date.now();await save('allgemein')}
   await window.pofFragenDurchklicken(it.id)};
 /* Eingang: jede Notiz/jedes Bild, das du aufs Board legst, mit Stand bei Claude (aus claude/register) – damit nichts verloren geht */
-let REG={};(async()=>{try{for(let i=0;i<40&&!db;i++)await new Promise(r=>setTimeout(r,500));db.doc('claude/register').onSnapshot(d=>{REG=(d.exists&&d.data().ids)||{};try{renderAuftraege()}catch(e){}})}catch(e){}})();
+let REG={};(async()=>{try{for(let i=0;i<40&&!db;i++)await new Promise(r=>setTimeout(r,500));db.doc('claude/register').onSnapshot(d=>{REG=(d.exists&&d.data().ids)||{};try{renderAuftraege()}catch(e){}
+  try{if(cur&&tasks.has(cur)&&!drag)renderBoard()}catch(e){}try{dispatchEvent(new Event('pofreg'))}catch(e){}})}catch(e){}})();
+/* Archiv (13.12.): Erledigtes ausblenden, nie löschen. Archiviert ist ein Eintrag von pof/Gast (Notiz, Text, Bild), dessen Stand in
+   claude/register mit „erledigt“ beginnt, eine beantwortete Claude-Frage mit a:<ID> erledigt, oder alles mit archiv:true (Knopf „Archivieren“).
+   archiv:false (Knopf „Zurückholen“) hält einen Eintrag sichtbar. Claude-Antworten gehen mit ins Archiv, wenn sie nur zu archivierten
+   Einträgen gehören (Bezug ref/re/zu/antwortAuf, im Chat: die Antwort direkt nach deinen Nachrichten). Suche findet alles. */
+window.pofArch=(()=>{const REF=['ref','re','zu','antwortAuf','bezug','reply'];
+  const st=id=>String((REG&&REG[id])||'');
+  const offeneFrage=i=>i.kind==='frage'&&!(i.answer||'').trim();
+  function auto(i){if(!i)return false;
+    if(i.by!=='claude')return ['note','text','image'].includes(i.type)&&!offeneFrage(i)&&/^erledigt/.test(st(i.id));
+    if(i.kind==='frage')return !offeneFrage(i)&&/^erledigt/.test(st('a:'+i.id));
+    return false}
+  const refs=i=>{const r=[];for(const k of REF){const v=i[k];if(typeof v==='string')r.push(v);else if(Array.isArray(v))v.forEach(x=>typeof x==='string'&&r.push(x))}return r};
+  const tOf=i=>i.at||i.ts||0;
+  /* Menge der archivierten IDs einer Liste (chat:true → Antwort-nach-Nachrichten-Regel) */
+  function ids(list,opt){list=(list||[]).filter(Boolean);const S=new Set(),byId=new Map(list.map(i=>[i.id,i]));
+    for(const i of list)if(i.archiv===true||(i.archiv!==false&&auto(i)))S.add(i.id);
+    const ok=i=>i.by==='claude'&&i.archiv!==false&&!S.has(i.id)&&!offeneFrage(i)&&i.kind!=='ergebnis';
+    for(const i of list){if(!ok(i))continue;const r=refs(i).filter(x=>byId.has(x));if(r.length&&r.every(x=>S.has(x)))S.add(i.id)}
+    if(opt&&opt.chat){let users=[],inCl=false;
+      for(const i of list.slice().sort((a,b)=>tOf(a)-tOf(b))){
+        if(i.by==='claude'){inCl=true;if(ok(i)&&!refs(i).length&&users.length&&users.every(u=>S.has(u.id)))S.add(i.id)}
+        else{if(inCl){users=[];inCl=false}if(['note','text','image'].includes(i.type))users.push(i)}}}
+    return S}
+  /* Knopf: archivieren / zurückholen – setzt nur archiv:true/false am Eintrag */
+  function setze(i,an){if(!i)return;if(an)i.archiv=true;else if(auto(i))i.archiv=false;else delete i.archiv}
+  const zeig={chat:false,board:false};
+  return {ids,auto,setze,zeig,tOf}})();
 function renderAuftraege(){const escA=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const box=$('fAuf');if(!box)return;const L=[];for(const [id,t] of tasks){if(t.archived)continue;for(const it of t.items||[]){if((it.by&&it.by!=='pof')||it.kind==='frage'||it.kind==='ergebnis')continue;if(!['note','text','image','todo'].includes(it.type))continue;if(it.type!=='image'&&!(it.text||'').trim())continue;L.push({id,t,it,st:String(REG[it.id]||'neu')})}}
   L.sort((a,b)=>(b.it.at||0)-(a.it.at||0));const ST=s=>/^erledigt/.test(s)?['ok','erledigt']:/^(arbeit|geplant|teilweise)/.test(s)?['w','in Arbeit']:/^frage|beantwortet/.test(s)?['q','Rückfrage']:['n','neu – kommt beim nächsten Mal dran'];
   const offen=L.filter(x=>!/^erledigt/.test(x.st)).length;$('fAufN').textContent='· '+offen+' offen · '+(L.length-offen)+' erledigt';
@@ -3647,6 +3690,21 @@ body.chat .chatv{display:flex}
 .bub .tm{display:block;font-size:11px;color:var(--mute);margin-top:5px;opacity:.8}
 .bub.me{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:7px}
 .bub.me .tm{color:rgba(255,255,255,.65)}
+/* Archiv (Chat, Board-Liste, Leinwand) */
+.carch{align-self:center;margin:6px 0 4px;border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:99px;padding:4px 13px;font:inherit;font-size:12.5px;cursor:pointer}
+.carch[aria-pressed=true]{color:var(--ink);border-color:var(--line2,var(--line))}
+.carch-end{align-self:stretch;text-align:center;color:var(--mute);font-size:11px;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px dashed var(--line);padding:4px 0 6px;margin:4px 0 10px}
+.bub.arch{opacity:.62}
+.bub .carc{display:none;margin:6px 0 0;border:1px solid currentColor;background:transparent;color:inherit;opacity:.7;border-radius:99px;padding:2px 10px;font:inherit;font-size:11.5px;cursor:pointer}
+.bub:hover .carc,.bub.zeig .carc,.bub.arch .carc,.bub .carc:focus-visible{display:inline-block}
+.bub.img .carc{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;border-color:transparent}
+.it.arch{opacity:.45}
+.arcBT{position:absolute;top:12px;right:12px;z-index:60;border-radius:99px;padding:6px 13px;white-space:nowrap;background:var(--card);color:var(--mute);border:1px solid var(--line2,var(--line));font:500 13px -apple-system,system-ui,sans-serif;cursor:pointer}
+.arcBT[aria-pressed=true]{background:var(--ink);color:var(--bg,#000);border-color:var(--ink)}
+@media(max-width:760px){.arcBT{top:50px;right:10px}}
+.bl-c.arch{opacity:.7}
+.bl-arc{float:right;border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:99px;padding:1px 9px;font:inherit;font-size:11px;cursor:pointer;margin:-2px 0 0 8px}
+.bl-at{display:block;margin:18px auto 6px;border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:99px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}
 .bub.cl{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:7px}
 .bub.gu{align-self:flex-start;background:#eef1f6;border:1px solid #dde3ef;border-bottom-left-radius:7px}
 .bub.q{border-left:3px solid var(--blue)}
@@ -3733,9 +3791,18 @@ function draw(){
   let _last=0;const items=(chatData.items||[]).filter(i=>i&&(i.type==='note'||i.type==='image')&&(i.text||i.asset||i.wollte)).map((i,n)=>{const r=Math.min(i.at||i.ts||0,Date.now());if(r)_last=r;return Object.assign({},i,{_t:r||_last||0,_n:n})}).sort((a,b)=>(a._t-b._t)||(a._n-b._n));
   if(!items.length){w.innerHTML='<div class="chat-empty"><span class="pof-logo"></span>Noch keine Nachrichten. Schreib mir unten, was ich machen soll – Text oder Bild. Ich antworte hier.</div>';paintLogos();return}
   const atBottom=$('chatScroll').scrollHeight-$('chatScroll').scrollTop-$('chatScroll').clientHeight<120;
+  /* Archiv: Erledigtes (Register „erledigt“ oder archiviert) nicht täglich zeigen; „Archiv (N)“ oben klappt es nach Datum auf */
+  const ARC=window.pofArch?pofArch.ids(chatData.items,{chat:true}):new Set(),arcOn=!!(window.pofArch&&pofArch.zeig.chat);
+  const akt=items.filter(i=>!ARC.has(i.id)),arc=items.filter(i=>ARC.has(i.id));
   w.innerHTML='';let lastDay='';
-  for(const it of items){const day=fmtD(tOf(it));if(day!==lastDay){lastDay=day;const c=document.createElement('div');c.className='cday';c.textContent=day;w.append(c)}
-    const b=bubble(it);if(b)w.append(b)}
+  const knopf=(it,b,an)=>{if(role!=='pof'||it.by==='claude'||!b)return;const k=document.createElement('button');k.type='button';k.className='carc';k.dataset.arc=it.id;k.textContent=an?'Zurückholen':'Archivieren';b.append(k)};
+  if(arc.length){const t=document.createElement('button');t.type='button';t.className='carch';t.setAttribute('aria-pressed',arcOn);t.textContent=(arcOn?'Archiv ausblenden':'Archiv')+' ('+arc.length+')';t.title='Erledigte Nachrichten, sortiert nach Datum';w.append(t);
+    if(arcOn){for(const it of arc){const day=fmtD(tOf(it));if(day!==lastDay){lastDay=day;const c=document.createElement('div');c.className='cday';c.textContent=day;w.append(c)}
+        const b=bubble(it);if(b){b.classList.add('arch');knopf(it,b,true);w.append(b)}}
+      const e=document.createElement('div');e.className='carch-end';e.textContent='Ende Archiv';w.append(e);lastDay=''}}
+  if(!akt.length&&arc.length){const c=document.createElement('div');c.className='chat-empty';c.textContent='Alles erledigt. Ältere Nachrichten liegen im Archiv.';w.append(c)}
+  for(const it of akt){const day=fmtD(tOf(it));if(day!==lastDay){lastDay=day;const c=document.createElement('div');c.className='cday';c.textContent=day;w.append(c)}
+    const b=bubble(it);if(b){knopf(it,b,false);w.append(b)}}
   if(atBottom||!drewOnce){drewOnce=true;requestAnimationFrame(()=>{$('chatScroll').scrollTop=$('chatScroll').scrollHeight})}
 }
 /* Offene Fragen von allen Boards oben im Chat, direkt beantworten */
@@ -3767,6 +3834,12 @@ async function init(){
   });
 }
 window.chatInit=init;
+addEventListener('pofreg',()=>{try{if(chatData)draw()}catch(e){}});
+$('chatWrap').addEventListener('click',async e=>{const t=e.target.closest('.carch');if(t){pofArch.zeig.chat=!pofArch.zeig.chat;draw();if(pofArch.zeig.chat)requestAnimationFrame(()=>requestAnimationFrame(()=>{$('chatScroll').scrollTop=0}));return}
+  const k=e.target.closest('.carc');if(!k){const b=e.target.closest('.bub');if(b&&!e.target.closest('a,button,audio'))b.classList.toggle('zeig');return}
+  if(!chatData||!chatId)return;const nd=JSON.parse(JSON.stringify(chatData));const it=(nd.items||[]).find(i=>i.id===k.dataset.arc);if(!it)return;
+  const an=k.textContent!=='Zurückholen';pofArch.setze(it,an);chatData=nd;draw();
+  try{await db.doc('tasks/'+chatId).set(nd);window.pofToast&&pofToast(an?'Archiviert – unter „Archiv“ und in der Suche.':'Zurückgeholt.')}catch(x){window.pofToast&&pofToast('Konnte nicht speichern.')}});
 /* Senden */
 const ta=$('cText');
 function grow(){ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,window.innerHeight*0.4)+'px';$('cSend').disabled=!ta.value.trim()&&!att}
@@ -4035,45 +4108,104 @@ if(host){const sec=document.createElement('section');sec.className='anf';sec.inn
 const $=id=>document.getElementById(id),B=document.body;
 /* ---- Website/Shop in der App öffnen, Zurück per Knopf oder Wisch-Geste ---- */
 const wov=$('wov'),wf=$('wovF');
-/* Zurück-System: jede Seite im Fenster merkt sich, woher du kommst.
-   Zurück geht eine Ebene hoch (z. B. Vasen → Maker Space → App), nicht gleich ganz raus. */
-let wstack=[],goingBack=false,ldT=0;
-/* v2 (13.12.): Solange das Fenster offen ist, liegt genau EIN Verlaufseintrag (sent) über der App.
-   Safari-Geste / Android-Zurück verbrauchen ihn → eine Ebene zurück → Eintrag neu setzen. Knopf und Wischen gehen direkt eine Ebene zurück.
-   Nie history.go/back aus dem Code: das konnte über die App hinaus zurückspringen (Test 13.12.). */
-/* Rahmen-Adresse ohne neuen Verlaufseintrag setzen (sonst landet Zurück im Rahmen statt in der App) */
+/* Zurück-System v3 (13.12.): ein echter Stapel, Zurück = genau EINE Ebene.
+   Solange das Fenster offen ist, liegt über der App ein Wächter-Eintrag ({wov:1}); jede Seite im Fenster
+   (Link, Weiterleitung per Skript, Leisten-Wechsel zu einem anderen Bereich, #-Zustände wie Projekt-Popups)
+   ist ein eigener Verlaufseintrag darüber und trägt ihre Tiefe im history.state (__pofD, Sitzung __pofS).
+   Zurück (Knopf, Wischen vom Rand, Safari/Android-Zurück): Tiefe > 0 → im Fenster eine Seite zurück,
+   Tiefe 0 → Fenster zu, du bist wieder im App-Bereich, aus dem du kamst.
+   Beim Schließen wird der Stapel nur anhand der Markierungen abgebaut – nie über die App hinaus. */
+let S=0,D=0,pages=[],expect=null,lastLen=0,ldT=0,docN=0,unw=0,unwinding=false,ignorePop=false,prevWeb=null;
+const appBase=new URL('./',location.href).pathname;
+/* Rahmen-Adresse ohne neuen Verlaufseintrag setzen (Öffnen, Neuladen) */
 const setSrc=u=>{try{wf.contentWindow.location.replace(u)}catch(e){wf.src=u}};
-const clean=h=>{try{const u=new URL(h);u.searchParams.delete('v');return u.href}catch(e){return h}};
-const titleOf=()=>{try{return (wf.contentDocument.title||'').replace(/^pof\s*/i,'').trim()||'Zurück'}catch(e){return 'Zurück'}};
-function label(){$('wovBackT').textContent=wstack.length>1?wstack[wstack.length-2].t:'App';$('wovBack').setAttribute('aria-label','Zurück zu '+$('wovBackT').textContent)}
+/* nur den Cache-Brecher (v=Zeitstempel) entfernen, echte Parameter wie ?v=vasen bleiben */
+const clean=h=>{try{const u=new URL(h);if(/^\d{10,}$/.test(u.searchParams.get('v')||''))u.searchParams.delete('v');return u.href}catch(e){return h}};
+/* Name für „Zurück zu …“: Startseiten der Bereiche mit festem Namen, Unterseiten mit ihrem Titel */
+const BNAME={web:'Website',store:'Shop',maker:'Maker Space',uni:'Studium',roboter:'Roboter',drucker:'Drucker',karte:'Karte',desktop:'Bildschirm',modellbau:'Modellbau',news:'Newsletter',mail:'Mails',finanzen:'Finanzen',instagram:'Post-Planer',todo:'To-do',vorschlaege:'Vorschläge',feedback:'Feedback',verlauf:'Verlauf',lernen:'Lernen',profil:'Profil'};
+const titleOf=()=>{try{const pa=wf.contentWindow.location.pathname,rel=pa.startsWith(appBase)?pa.slice(appBase.length):pa,seg=rel.split('/')[0];
+  if(BNAME[seg]&&/^[^/]+\/(index\.html)?$/.test(rel))return BNAME[seg];
+  return (wf.contentDocument.title||'').replace(/^pof\s*/i,'').replace(/^[–—·|-]\s*/,'').split(/\s[–—·|]\s/)[0].trim()||BNAME[seg]||'Zurück'}catch(e){return 'Zurück'}};
+const markOf=()=>{try{const s=wf.contentWindow.history.state;return s&&typeof s==='object'&&s.__pofS===S&&typeof s.__pofD==='number'?s.__pofD:-1}catch(e){return -1}};
+const tag=(s,d)=>{if(s==null)return{__pofS:S,__pofD:d};if(typeof s==='object'&&!Array.isArray(s))return Object.assign({},s,{__pofS:S,__pofD:d});return s};
+function label(){const p=D>0&&pages[D-1];$('wovBackT').textContent=D>0?((p&&p.t)||'Zurück'):'App';$('wovBack').setAttribute('aria-label','Zurück zu '+$('wovBackT').textContent)}
 /* Ladeanzeige statt schwarzem Bildschirm, und Wächter: lädt eine Seite nicht oder ist leer, wird sie neu geladen */
 const ld=document.createElement('div');ld.className='wld';ld.innerHTML='<span class="pof-logo">pof</span><i></i>';wov.appendChild(ld);
-function loading(on,target){clearTimeout(ldT);ld.classList.toggle('on',!!on);if(on)ldT=setTimeout(()=>{if(ld.classList.contains('on')&&wov.classList.contains('on')){try{setSrc(target||wf.src)}catch(e){}ldT=setTimeout(()=>ld.classList.remove('on'),6000)}},5000)}
+function loading(on,target){clearTimeout(ldT);ld.classList.toggle('on',!!on);if(on)ldT=setTimeout(()=>{if(ld.classList.contains('on')&&wov.classList.contains('on')){try{if(!expect)expect='replace';setSrc(target||(pages[D]&&pages[D].u)||wf.src)}catch(e){}ldT=setTimeout(()=>ld.classList.remove('on'),6000)}},5000)}
 function leer(){try{const d=wf.contentDocument;if(!d||d.readyState!=='complete')return false;const b=d.body;return !b||(!b.children.length&&!(b.textContent||'').trim())}catch(e){return false}}
-function waechter(){if(wov.classList.contains('on')&&leer()&&wstack.length){loading(true);try{wf.contentWindow.location.replace(wstack[wstack.length-1].u)}catch(e){wf.src=wstack[wstack.length-1].u}}}
+function waechter(){if(wov.classList.contains('on')&&!unwinding&&leer()&&pages[D]){loading(true);expect='replace';setSrc(pages[D].u)}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(waechter,400)});
-function openWeb(path){webOpenedAt=Date.now();setTimeout(()=>placeBack(),30);const u=new URL(path,location.href);u.searchParams.set('v',Date.now());wstack=[];goingBack=false;
-  wov.dataset.p=path;loading(true,u.href);setSrc(u.href);wov.classList.add('on');wov.setAttribute('aria-hidden','false');if(!(history.state&&history.state.wov))history.pushState({wov:1},'',location.href);label()}
-function closeWeb(fromPop){if(!wov.classList.contains('on'))return;wov.classList.remove('on');wov.setAttribute('aria-hidden','true');wstack=[];loading(false);wf.style.transform='';
+/* Öffnen: aus der App → neue Sitzung (Tiefe 0) über einem Wächter-Eintrag.
+   Ist das Fenster schon offen (z. B. Wechsel über die Leiste von Website zu Shop), wird der neue Bereich
+   eine Ebene darüber gelegt: einmal Zurück führt wieder zum vorigen Bereich. */
+let travT=0;/* Zeitpunkt, bis zu dem ein Zurück-Schritt der App noch läuft (Rahmen zieht beim Zurück nach) */
+function openWeb(path,_n){if(Date.now()<travT&&(_n||0)<12){setTimeout(()=>openWeb(path,(_n||0)+1),80);return}
+  webOpenedAt=Date.now();setTimeout(()=>placeBack(),30);const u=new URL(path,location.href);u.searchParams.set('v',Date.now());prevWeb=null;
+  wov.dataset.p=path;
+  if(wov.classList.contains('on')&&!unwinding&&pages[D]){expect='push';loading(true,u.href);try{wf.contentWindow.location.assign(u.href)}catch(e){wf.src=u.href}return}
+  unw++;unwinding=false;S++;D=0;pages=[];expect='open';
+  loading(true,u.href);setSrc(u.href);wov.classList.add('on');wov.setAttribute('aria-hidden','false');
+  if(!(history.state&&history.state.wov)&&canPush())history.pushState({wov:1},'',location.href);lastLen=history.length;label()}
+/* Chrome/Android markiert Einträge, die ohne Tipp/Klick angelegt werden, als „überspringbar“ – Zurück springt dann über die App hinaus.
+   Darum den Wächter nur mit echter Nutzer-Aktion setzen (Safari kennt das nicht). */
+function canPush(){try{const ua=navigator.userActivation;return !window.chrome||!ua||ua.isActive}catch(e){return true}}
+/* Schließen. how: 'back' (Knopf/Wischen auf Tiefe 0), 'pop' (Safari/Android-Zurück hat den Wächter schon verbraucht),
+   'rail' (Wechsel über die Leiste in einen App-Bereich: einmal Zurück öffnet die Seite wieder). */
+function closeWeb(opt){opt=(opt&&typeof opt==='object')?opt:{};if(!wov.classList.contains('on'))return;const how=opt.how||'x';
+  const cur=pages[D];
+  wov.classList.remove('on');wov.setAttribute('aria-hidden','true');loading(false);wf.style.transform='';expect=null;
   /* App darunter nie leer lassen: ohne sichtbaren Bereich zurück auf die Startseite */
   try{if(!document.body.classList.contains('is-home')&&!document.querySelector('.main:not([hidden])'))window.pofHome&&pofHome.go('home')}catch(e){}
-  setTimeout(()=>{if(!wov.classList.contains('on'))setSrc('about:blank')},420);
-  /* Kein history.back() beim Schließen: der Eintrag bleibt liegen und wird beim nächsten Öffnen wiederverwendet (keine Wettläufe). */}
-function doBack(){if(wstack.length>1){wstack.pop();goingBack=true;const t=wstack[wstack.length-1].u;loading(true,t);try{wf.contentWindow.location.replace(t)}catch(e){wf.src=t}label()}else closeWeb(true)}
-function webBack(){doBack()}
+  prevWeb=(how==='rail'&&cur)?{u:cur.u,t:cur.t}:null;
+  const my=++unw;unwinding=true;let tries=0;
+  const fin=()=>{if(my!==unw)return;unwinding=false;D=0;pages=[];setSrc('about:blank');
+    /* Wächter verbrauchen, damit das nächste Safari-Zurück nicht ins Leere geht (bleibt beim Leisten-Wechsel als „einmal zurück“) */
+    if(how!=='pop'&&how!=='rail'&&history.state&&history.state.wov){ignorePop=true;travT=Date.now()+900;history.back();setTimeout(()=>{ignorePop=false},900)}};
+  const step=()=>{if(my!==unw)return;const m=markOf();
+    if(m>0&&tries++<4){try{wf.contentWindow.history.go(-m)}catch(e){return fin()}let t=0;const iv=setInterval(()=>{t+=60;const n=markOf();if(my!==unw){clearInterval(iv);return}if((n!==m&&n!==-1)||t>2000){clearInterval(iv);step()}},60);return}
+    fin()};
+  how==='pop'?fin():step()}
+function webBack(){if(unwinding||!wov.classList.contains('on'))return;const m=markOf(),d=m>=0?m:D;
+  if(d>0){expect=null;const p=pages[d-1];if(!p||p.dn!==docN)loading(true);try{wf.contentWindow.history.back()}catch(e){closeWeb({how:'back'})}return}
+  closeWeb({how:'back'})}
+function reopenPrev(){if(!prevWeb)return false;const p=prevWeb;prevWeb=null;openWeb(p.u);return true}
 var webOpenedAt=0;
-addEventListener('popstate',()=>{if(!wov.classList.contains('on'))return;doBack();
-  setTimeout(()=>{if(wov.classList.contains('on')&&!(history.state&&history.state.wov))history.pushState({wov:1},'',location.href)},60)});
-wf.addEventListener('load',()=>{let h='';try{h=clean(wf.contentWindow.location.href)}catch(e){loading(false);return}try{window.pofDbPrune&&pofDbPrune([Function,wf.contentWindow.Function])}catch(e){}if(!h||h==='about:blank')return;loading(false);
-  if(goingBack){goingBack=false;if(wstack.length)wstack[wstack.length-1].t=titleOf()}
-  else if(!wstack.length||wstack[wstack.length-1].u!==h)wstack.push({u:h,t:titleOf()});
-  label();setTimeout(waechter,1500);
-  /* Links in der Seite: ohne Verlauf im Fenster selbst; die Ebene merkt sich die App (siehe oben) */
-  try{const d=wf.contentDocument;d.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a||a.target==='_blank'||a.hasAttribute('download'))return;
-    const u=new URL(a.getAttribute('href'),wf.contentWindow.location.href);if(u.origin!==location.origin||u.hash&&u.pathname===wf.contentWindow.location.pathname)return;
-    e.preventDefault();loading(true,u.href);wf.contentWindow.location.replace(u.href)});
-    wf.contentWindow.pofBack=webBack;
-    edgeSwipe(wf.contentWindow,webBack,()=>wf);
+/* Safari-/Android-Zurück: Seiten im Fenster gehen von selbst einen Eintrag zurück (siehe Laden unten);
+   erreicht es den Wächter, ist das Fenster auf Tiefe 0 → schließen. Nach einem Leisten-Wechsel öffnet es den vorigen Bereich wieder. */
+addEventListener('popstate',()=>{travT=Date.now()+300;if(ignorePop){ignorePop=false;return}if(unwinding)return;
+  if(wov.classList.contains('on')){closeWeb({how:'pop'});return}
+  if(prevWeb&&canPush())setTimeout(reopenPrev,320);else prevWeb=null});
+/* Jede Seite im Fenster: pushState/replaceState mitzählen; #-Zustände (Projekt-Popup) sind eigene Ebenen.
+   Schiebt eine Seite genau die Adresse, von der sie kam (Popup schließen), gehen wir stattdessen einen Schritt zurück. */
+function patchWin(cw,dn){if(!cw||cw.__pofNav)return;cw.__pofNav=1;const H=cw.history,op=H.pushState.bind(H),orp=H.replaceState.bind(H);
+  H.pushState=function(s,t,u){let to='';try{to=clean(new URL(u==null?cw.location.href:String(u),cw.location.href).href)}catch(e){}
+    const prev=pages[D-1];if(D>0&&prev&&prev.dn===dn&&to&&prev.u===to&&markOf()===D){H.back();return}
+    const r=op(tag(s,D+1),t,u);D++;pages.length=D;pages[D]={u:clean(cw.location.href),t:titleOf(),dn};lastLen=history.length;label();return r};
+  H.replaceState=function(s,t,u){const r=orp(tag(s,D),t,u);if(pages[D])pages[D].u=clean(cw.location.href);return r};
+  cw.addEventListener('popstate',()=>{const m=markOf();if(m>=0){D=m;if(pages[D])pages[D].u=clean(cw.location.href)}label()})}
+wf.addEventListener('load',()=>{let cw,h='';try{cw=wf.contentWindow;h=clean(cw.location.href)}catch(e){loading(false);return}try{window.pofDbPrune&&pofDbPrune([Function,wf.contentWindow.Function])}catch(e){}if(!h||h==='about:blank')return;
+  if(!wov.classList.contains('on')){if(!unwinding)setSrc('about:blank');return}
+  if(unwinding)return;
+  loading(false);
+  /* Tiefe bestimmen: markierter Eintrag (zurück/vor) → seine Tiefe; sonst neuer Eintrag (Link/Skript) → eine Ebene tiefer; Neuladen → gleich */
+  const m=markOf(),grew=history.length>lastLen;
+  if(m>=0)D=m;
+  else if(expect==='open')D=0;
+  else if(expect==='push')D++;
+  else if(expect==='replace'){}
+  else if(D>0&&!grew&&pages[D-1]&&pages[D-1].u===h)D--;
+  else if(grew||history.length>=50)D++;
+  expect=null;docN++;pages.length=D;pages[D]={u:h,t:titleOf(),dn:docN};
+  try{cw.history.replaceState(tag(cw.history.state,D),'')}catch(e){}
+  patchWin(cw,docN);lastLen=history.length;label();setTimeout(waechter,1500);
+  /* Links in der Seite: im Fenster bleiben (auch target=_top), jeder Link ist eine Ebene */
+  try{const d=wf.contentDocument;d.addEventListener('click',e=>{if(e.defaultPrevented)return;const a=e.target.closest&&e.target.closest('a[href]');if(!a||a.target==='_blank'||a.hasAttribute('download'))return;
+    const u=new URL(a.getAttribute('href'),cw.location.href);if(u.origin!==location.origin)return;
+    if(u.hash&&u.pathname===cw.location.pathname&&u.search===cw.location.search)return;
+    e.preventDefault();if(u.pathname===appBase){closeWeb({how:'back'});return}
+    if(clean(u.href)===h)return;expect='push';loading(true,u.href);cw.location.assign(u.href)});
+    cw.pofBack=webBack;
+    edgeSwipe(cw,webBack,()=>wf);
     if(!d.getElementById('pofInApp')){const st=d.createElement('style');st.id='pofInApp';st.textContent='.topbar,.top>a[href="../"],.top>a[href="./"]{display:none!important}#panel{padding-top:60px!important}.wrap>.top{display:none!important}.wrap{padding-top:calc(58px + env(safe-area-inset-top))!important}@media(max-width:760px){#panel{padding-top:16px!important}}';d.head.appendChild(st)}}catch(e){}});
 /* Zurück-Knopf verschiebbar: festhalten und ziehen, er rastet an Ecken und Seiten ein (je für Website/Shop und App-Seiten gemerkt) */
 const SNAPS={tl:[0,0],tc:[.5,0],tr:[1,0],ml:[0,.5],mr:[1,.5],bl:[0,1],bc:[.5,1],br:[1,1]};
@@ -4124,11 +4256,13 @@ function edgeSwipe(win,fn,moveEl){if(!win||win.__pofSwipe)return;win.__pofSwipe=
   win.addEventListener('touchend',()=>{if(s)end()},true);
   win.addEventListener('touchcancel',()=>{s=null;const el=moveEl&&moveEl();if(el){el.style.transform=''}},true)}
 window.pofEdgeSwipe=edgeSwipe;
-edgeSwipe(window,()=>{if(wov.classList.contains('on'))webBack();else{const b=document.getElementById('navBack');if(b&&!document.body.classList.contains('is-home'))b.click()}});
+edgeSwipe(window,()=>{if(wov.classList.contains('on'))webBack();else if(reopenPrev()){}else{const b=document.getElementById('navBack');if(b&&!document.body.classList.contains('is-home'))b.click()}});
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;
   const u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin||!/\/(web|store)\/?$/.test(u.pathname))return;
   e.preventDefault();e.stopPropagation();openWeb(u.pathname)},true);
-window.pofOpenWeb=openWeb;window.pofCloseWeb=closeWeb;window.__wovDbg=()=>({wl:wstack.length,h:history.length});
+window.pofOpenWeb=openWeb;window.pofCloseWeb=closeWeb;window.pofWebBack=webBack;
+window.pofWebPrev={has:()=>!!prevWeb,reopen:reopenPrev,clear:()=>{prevWeb=null}};
+window.__wovDbg=()=>({D,S,mark:markOf(),pages:pages.map(p=>p&&p.u),h:history.length,st:history.state,prev:prevWeb&&prevWeb.u,unwinding});
 /* ---- Profil-Zahlen: Zeit in der App und Downloads (auch in Unterseiten) ---- */
 (function(){const K='pofStats';const get=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return{}}};
   const put=o=>{try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}};
@@ -4707,6 +4841,7 @@ function curMode(){if(B.classList.contains('is-home'))return 'home';for(const m 
 /* Haptik: in der iPhone-App (pofNative) echte Taptic Engine */
 const tap=k=>{try{window.pofNative&&window.pofNative.haptic(k||'light')}catch(e){}};
 function go(k){
+  try{window.pofWebPrev&&pofWebPrev.clear()}catch(e){}
   try{zaehl(k)}catch(e){}/* auch Wege ohne Klick auf die Kachel (Suche, Links, Kugel) zählen */
   if(k!=='vase'&&k!=='home')window._backTo=null;
   tap(k==='new'?'medium':'light');
@@ -4754,7 +4889,10 @@ function webKey(){if(!wovOn())return null;const w=$('wov');let p=w.dataset.p||''
 /* Leiste auch im Fenster: App-Bereich wählen schließt das Fenster, Unterseiten wechseln direkt */
 rail.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
   const intoWeb=k!=='home'&&!AREAS[k][2]&&!['people','out'].includes(k);
-  go(k);if(wovOn()&&!intoWeb)window.pofCloseWeb&&pofCloseWeb()});
+  const was=wovOn()?null:curMode();
+  go(k);if(wovOn()&&!intoWeb)window.pofCloseWeb&&pofCloseWeb({how:'rail'});
+  /* Leiste startet einen neuen Weg, aber einmal Zurück führt zum vorigen Bereich (App→App hier, Fenster→App über pofWebPrev) */
+  window._railPrev=(was&&!intoWeb&&AREAS[k]&&AREAS[k][2]&&was!==k)?{k:was,at:k}:null});
 /* Vollbild in einer Unterseite (vollbild.js meldet pofVollbild): Leiste ausblenden, Fenster nimmt die ganze Breite */
 addEventListener('message',e=>{const d=e.data;if(!d||typeof d.pofVollbild!=='boolean'||e.origin!==location.origin)return;
   let fromWov=false;try{fromWov=e.source===$('wovF').contentWindow}catch(x){}if(fromWov)B.classList.toggle('wov-vb',d.pofVollbild&&wovOn())});
@@ -4780,6 +4918,8 @@ window.pofPaintLogos&&window.pofPaintLogos();
 $('navBack').innerHTML=ico('back');
 $('navBack').onclick=()=>{tap('light');const m=curMode();
   if(m==='auf'&&!B.classList.contains('listv')&&!$('thead').hidden){B.classList.add('listv');sync();return}
+  if(window.pofWebPrev&&pofWebPrev.has()){pofWebPrev.reopen();return}
+  const rp=window._railPrev;if(rp&&rp.at===m){window._railPrev=null;go(rp.k);return}
   if(window._backTo==='maker'&&m==='vase'){window._backTo=null;go('home');setTimeout(()=>window.pofOpenWeb&&window.pofOpenWeb('maker/'),120);return}
   go('home')};
 $('navR').onclick=()=>{const m=curMode();

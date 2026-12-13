@@ -218,3 +218,7 @@ pof will nicht tippen, sondern antippen. Jede Frage an pof ist eine Notiz `kind:
 - Sprachnotizen im Chat: Note mit `sprache:true`, `audio` (Asset-ID), `mime`, `dur`; die Abschrift steht in `text` – das ist, was du liest. `audioAls:'image/webp'` heißt: als Bild-Typ hochgeladen, weil die Funktion `board` noch keine Audio-Typen erlaubt.
 - `claude/nutzung`: `g:{handy,mac}` je Gerät, `z` zusammen, `seit`, `regel`, `selten` (eingeklappte Bereiche). Nichts davon löschen.
 - Newsletter: Standard-Tab ist „Heute“ – jede neue Ausgabe braucht genug Einträge mit `tabs:['heute']` und das Feld `welt` (8 Regionen), sonst sieht pof fast nichts.
+
+## Ausschneiden (Ergänzung 13.12.) und Archiv
+- Ausschnitte immer über die ganze Ausdehnung des Objekts plus ca. 6 % transparenter Rand; danach prüfen: kein deckender Pixel am Bildrand, keine hellen Säume. Fotos auf dünne weiße Randstreifen prüfen (waren an 104 Fotos).
+- Notizen mit Register `erledigt` oder `archiv:true` blendet die App ins Archiv aus. Antworten von Claude mit `ref:<ID der Notiz>` verknüpfen, dann wandern sie mit ins Archiv. Archivierte (erledigt) Einträge im Routine-Check auslassen.

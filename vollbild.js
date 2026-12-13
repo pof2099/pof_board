@@ -5,7 +5,7 @@
 (function(){
   var me=document.currentScript,SEL=me.dataset.stage,PSEL=me.dataset.panel,OBEN=me.dataset.pos==='oben';
   function start(){
-    var stage=document.querySelector(SEL),panel=document.querySelector(PSEL);if(!stage||!panel)return;
+    var stage=document.querySelector(SEL),panel=document.querySelector(PSEL);if(!stage||!panel){frei();return}
     var inApp=false;try{inApp=window.parent!==window&&!!window.parent.pofOrbApi}catch(e){}
     var css=document.createElement('style'),PX=PSEL+'.vb-panel',SX=SEL+'.vb-stage';css.textContent=
       '.vb-btn{position:absolute;left:10px;bottom:8px;z-index:30;width:34px;height:34px;border-radius:11px;border:1px solid rgba(127,127,127,.35);background:rgba(255,255,255,.78);color:#111;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:grid;place-items:center;cursor:pointer;padding:0}'
@@ -18,6 +18,7 @@
      +'@media(min-width:900px){html body.vb.vbs '+PX+',body.vb.vbs .vb-panel{top:12px!important;bottom:12px!important;left:auto!important;right:12px!important;width:400px!important;max-height:none!important;border-radius:18px!important;animation:vbIn .22s ease-out}}'
      +'@keyframes vbUp{from{transform:translateY(30px);opacity:0}}@keyframes vbIn{from{transform:translateX(30px);opacity:0}}'
      +'.vb-x,.vb-set{display:none}body.vb .vb-x{display:grid}body.vb .vb-set{display:grid;left:52px}'
+     +'@keyframes vbFade{from{opacity:0}}body.vb .vb-stage.vb-fade{animation:vbFade .28s ease-out}'
      +'.vb-close{display:none}body.vb.vbs .vb-close{display:block;position:sticky;top:-10px;margin:-6px 0 10px auto;z-index:2;border:1px solid rgba(127,127,127,.4);background:var(--card,#111);color:inherit;border-radius:99px;padding:7px 14px;font:600 13px system-ui;cursor:pointer}';
     if(OBEN)css.textContent+='.vb-btn{top:10px;bottom:auto}';document.head.appendChild(css);
     if(getComputedStyle(stage).position==='static')stage.style.position='relative';
@@ -27,17 +28,26 @@
     var c=document.createElement('button');c.className='vb-close';c.type='button';c.textContent='Fertig';panel.insertBefore(c,panel.firstChild);
     var home=document.createComment('vb'),an=false;
     function melde(){try{window.parent.postMessage({pofVollbild:an},'*')}catch(e){}}
-    function setze(on){if(on===an)return;an=on;
-      if(on){stage.parentNode.insertBefore(home,stage);document.body.appendChild(stage);stage.classList.add('vb-stage');panel.classList.add('vb-panel');document.body.classList.add('vb')}
+    /* weich: kurz einblenden statt hart umzuspringen (beim Laden und beim Umschalten) */
+    function blende(){stage.classList.remove('vb-fade');void stage.offsetWidth;stage.classList.add('vb-fade');setTimeout(function(){stage.classList.remove('vb-fade')},400)}
+    function setze(on,still){if(on===an)return;an=on;
+      if(on){stage.parentNode.insertBefore(home,stage);document.body.appendChild(stage);stage.classList.add('vb-stage');panel.classList.add('vb-panel');document.body.classList.add('vb');blende()}
       else{document.body.classList.remove('vb','vbs');home.parentNode&&home.parentNode.insertBefore(stage,home);home.remove();stage.classList.remove('vb-stage')}
       b.innerHTML=on?ico.zu:ico.auf;b.title=on?'Vollbild beenden':'Vollbild';try{localStorage.setItem('pofVollbild_'+location.pathname,on?'1':'0')}catch(e){}
-      melde();setTimeout(function(){dispatchEvent(new Event('resize'))},30);setTimeout(function(){dispatchEvent(new Event('resize'))},300)}
+      melde();dispatchEvent(new Event('resize'));setTimeout(function(){dispatchEvent(new Event('resize'))},30);setTimeout(function(){dispatchEvent(new Event('resize'))},300)}
     function einst(x){if(!an)return;var on=x==null?!document.body.classList.contains('vbs'):x;document.body.classList.toggle('vbs',on);if(on)panel.scrollTop=0;setTimeout(function(){dispatchEvent(new Event('resize'))},30)}
     b.onclick=function(){setze(!an)};s.onclick=function(){einst()};c.onclick=function(){einst(false)};
     addEventListener('message',function(e){var d=e.data||{};if(d.pofEinst)einst();if(d.pofVollbildAus)setze(false)});
     addEventListener('keydown',function(e){if(e.key==='Escape'&&an){if(document.body.classList.contains('vbs'))einst(false);else setze(false)}});
     addEventListener('pagehide',function(){if(an)try{window.parent.postMessage({pofVollbild:false},'*')}catch(e){}});
-    try{if(localStorage.getItem('pofVollbild_'+location.pathname)==='1')setTimeout(function(){setze(true)},400)}catch(e){}
+    /* Gespeichertes Vollbild sofort herstellen (vorher kam es 400 ms später – man sah erst die normale Seite, dann den Sprung).
+       Seiten können im <head> html.vb-pre setzen, dann ist bis hierher gar nichts zu sehen. */
+    try{if(localStorage.getItem('pofVollbild_'+location.pathname)==='1')setze(true)}catch(e){}
+    document.documentElement.classList.remove('vb-pre');
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+  function frei(){document.documentElement.classList.remove('vb-pre')}
+  setTimeout(frei,3000);
+  /* Sofort starten, wenn Bühne und Panel schon im DOM stehen (Script steht am Ende von <body>). DOMContentLoaded kommt erst,
+     wenn auch die three.js-Module aus dem CDN geladen sind – das war der späte Sprung ins Vollbild. */
+  if(document.readyState!=='loading'||(document.querySelector(SEL)&&document.querySelector(PSEL)))start();else document.addEventListener('DOMContentLoaded',start);
 })();
