@@ -48,18 +48,18 @@ i.neu{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e5
 document.querySelectorAll('[data-ver]').forEach(function(e){var t=window.pofVer&&pofVer(e.dataset.ver);if(t)e.textContent=t});
 var $=function(i){return document.getElementById(i)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
-var TABS=[['heute','Heute'],['stunde','Letzte Stunde'],['woche','Diese Woche'],['wettbewerbe','Wettbewerbe'],['gewinner','Gewinner'],['quellen','Quellen']];
-var FACH=['Alle','Architektur','Fotografie','Welt','Design & Technik','Wettbewerb','Allgemein'];
-var auf='alle';function aufKl(w){var a=String(w.aufwand||'').toLowerCase(),h=parseFloat(a)||0;if(/klein|gering|wenig|1 ?tag|wenige stunden/.test(a)||(h&&/std|stunde/.test(a)&&h<=8))return'klein';if(/groß|hoch|viel|wochen|monat/.test(a))return'groß';return'mittel'}
+var TABS=[['heute','Heute'],['stunde','Letzte Stunde'],['woche','Diese Woche'],['wettbewerbe','Wettbewerbe'],['gewinner','Gewinner'],['recht','Gründung & Recht'],['quellen','Quellen']];
+var FACH=['Alle','Architektur','Fotografie','Welt','Design & Technik','Wettbewerb','Gründung & Recht','Allgemein'];
+var auf='alle',nachFrist=false;try{nachFrist=localStorage.getItem('pofWbFrist')==='1'}catch(e){}function aufKl(w){var a=String(w.aufwand||'').toLowerCase(),h=parseFloat(a)||0;if(/klein|gering|wenig|1 ?tag|wenige stunden/.test(a)||(h&&/std|stunde/.test(a)&&h<=8))return'klein';if(/groß|hoch|viel|wochen|monat/.test(a))return'groß';return'mittel'}
 var tab='heute',fach='Alle',F={ts:0,items:[],quellen:[],hinweis:''},W={list:[]};
 function ago(t){if(!t)return'';var m=Math.round((Date.now()-t)/6e4);return m<2?'gerade':m<60?'vor '+m+' Min.':m<1440?'vor '+Math.round(m/60)+' Std.':'vor '+Math.round(m/1440)+' T.'}
 function draw(){
   $('tabs').innerHTML=TABS.map(function(t){return'<button data-t="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('');
   $('fl').innerHTML=(tab==='quellen')?'':FACH.map(function(f){return'<button data-f="'+f+'" class="'+(fach===f?'on':'')+'">'+f+'</button>'}).join('');
   $('stand').textContent=F.ts?'Stand: '+new Date(F.ts).toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' ('+ago(F.ts)+')':'Noch keine Ausgabe. Claude füllt den Newsletter beim nächsten Board-Check.';
-  if(tab==='wettbewerbe'){$('fl').innerHTML=['alle','klein','mittel','groß'].map(function(a){return'<button data-af="'+a+'" class="'+(auf===a?'on':'')+'">'+(a==='alle'?'Jeder Aufwand':'Aufwand '+a)+'</button>'}).join('');var WL=(W.list||[]).filter(function(w){return(!w.bis||w.bis>Date.now())&&(auf==='alle'||aufKl(w)===auf)}).sort(function(a,b){return(a.prio||3)-(b.prio||3)||(a.bis||0)-(b.bis||0)});
+  if(tab==='wettbewerbe'){$('fl').innerHTML=['alle','klein','mittel','groß'].map(function(a){return'<button data-af="'+a+'" class="'+(auf===a?'on':'')+'">'+(a==='alle'?'Jeder Aufwand':'Aufwand '+a)+'</button>'}).join('')+'<button data-nf="1" class="'+(nachFrist?'on':'')+'">⏳ Nach Frist</button>';var WL=(W.list||[]).filter(function(w){return(!w.bis||w.bis>Date.now())&&(auf==='alle'||aufKl(w)===auf)}).sort(function(a,b){return nachFrist?((a.bis||9e15)-(b.bis||9e15)):((a.prio||3)-(b.prio||3)||(a.bis||0)-(b.bis||0))});
     var EL={ja:'Bewerben',vielleicht:'Vielleicht',nein:'Eher nicht'},GR={1:'Unbedingt bewerben',2:'Lohnt sich',3:'Nur wenn Zeit ist'},lg='',hh='';
-    WL.forEach(function(w){var g=GR[w.prio||3];if(g!==lg){hh+='<div class="grp">'+g+'</div>';lg=g}var tage=w.bis?Math.ceil((w.bis-Date.now())/864e5):'';
+    WL.forEach(function(w){var td=w.bis?Math.ceil((w.bis-Date.now())/864e5):999;var g=nachFrist?(td<=7?'Diese Woche':td<=30?'In den nächsten 30 Tagen':'Später'):GR[w.prio||3];if(g!==lg){hh+='<div class="grp">'+g+'</div>';lg=g}var tage=w.bis?Math.ceil((w.bis-Date.now())/864e5):'';
       hh+='<a class="it wb" target="_blank" rel="noopener" href="'+esc(w.url||'#')+'"><div class="m" style="margin-bottom:5px"><span class="emp '+esc(w.empfehlung||'')+'">'+(EL[w.empfehlung]||'')+'</span><span class="tag">'+esc(w.fach)+'</span><span>'+esc(w.frist)+(tage!==''?' · noch '+tage+' Tage':'')+'</span></div><b>'+esc(w.name)+'</b>'+(w.aufgabe?'<div class="z">'+esc(w.aufgabe)+'</div>':'')+
       '<div class="kv"><span>Dein Projekt</span><span>'+esc(w.projekt||w.passt||'–')+(w.alt?' (oder '+esc(w.alt)+')':'')+'</span><span>Chance</span><span>'+esc(w.chance||'–')+'</span><span>Aufwand</span><span>'+esc(w.aufwand||'–')+'</span><span>Wer</span><span>'+esc(w.wer||'')+'</span></div>'+(w.warum?'<div class="w2">'+esc(w.warum)+'</div>':'')+'<span class="go">Ausschreibung ansehen ↗</span>'+(w.empfehlung!=='nein'?'<button type="button" class="prep" data-w="'+esc(w.name)+'">'+(w.aufgabe_id?'Zur Bewerbungs-Aufgabe →':'Vorbereiten')+'</button>':'')+'</a>'});
     $('list').innerHTML=hh||'<div class="empty">Gerade keine offenen Wettbewerbe.</div>';$('hint').textContent='Claude liest die Ausschreibungen und gleicht sie mit deinen Projekten ab. Sortiert nach Empfehlung, dann Frist.';return}
@@ -114,7 +114,7 @@ $('nRefresh').onclick=async function(){var b=this;b.disabled=true;b.textContent=
   var t0=F.ts||0,n=0,iv=setInterval(function(){n++;if((F.ts||0)>t0){clearInterval(iv);b.disabled=false;b.textContent='↻ Neueste suchen'}else if(n>90){clearInterval(iv);b.disabled=false;b.textContent='↻ Neueste suchen';$('hint').textContent='Claude ist gerade nicht erreichbar, die nächste Ausgabe kommt beim stündlichen Lauf.'}},2000)}catch(e){b.disabled=false;b.textContent='↻ Neueste suchen';$('hint').textContent='Geht nur in der App.'}};
 if(!prefs().gesehen)setTimeout(onboarding,600);
 $('tabs').onclick=function(e){var b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;draw()}};
-$('fl').addEventListener('click',function(e){var b=e.target.closest('[data-af]');if(b){auf=b.dataset.af;draw()}});
+$('fl').addEventListener('click',function(e){var b=e.target.closest('[data-af]');if(b){auf=b.dataset.af;draw()}var n=e.target.closest('[data-nf]');if(n){nachFrist=!nachFrist;try{localStorage.setItem('pofWbFrist',nachFrist?'1':'0')}catch(x){}draw()}});
 $('fl').onclick=function(e){var b=e.target.closest('[data-f]');if(b){fach=b.dataset.f;draw()}};
 draw();window.__newsSet=function(d){F=d;draw()};window.__wbSet=function(d){W=d;draw()};
 /* Gäste (Beta-Tester) und Besucher ohne App lesen den Newsletter über eine öffentliche Lese-Schnittstelle */

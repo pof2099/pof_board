@@ -103,6 +103,8 @@ body.guest #hToday,body.guest #hMain,body.guest .hgr.leer{display:none!important
 #aufPop .rw{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#aufPop .rw button{border:1px solid var(--line2);background:none;color:inherit;border-radius:99px;padding:9px 14px;font:inherit;font-size:14px;cursor:pointer}#aufPop .rw .d{background:var(--ink);color:var(--bg);border-color:transparent}
 #aufPop textarea{width:100%;box-sizing:border-box;margin-top:8px;border:1px solid var(--line2);background:transparent;color:inherit;border-radius:12px;padding:10px;font:inherit;font-size:14px}
 .it.neuIt{outline:2px solid #c5452b;outline-offset:3px;border-radius:6px}.it.neuIt::after{content:'neu';position:absolute;top:-10px;right:-6px;background:#c5452b;color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px}.ti .neuN{display:inline-block;margin-left:6px;background:#c5452b;color:#fff;font-size:10.5px;min-width:17px;text-align:center;padding:0 5px;border-radius:99px;line-height:17px}
+.abz{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 14px}.abz span{border:1px solid var(--line2,#333);border-radius:99px;padding:3px 10px;font-size:12.5px;color:var(--mute,#888)}.abz span.ja{border-color:#c9a227;color:var(--ink);background:rgba(201,162,39,.12)}
+.hwicht{border:1px solid var(--line2,#333);border-radius:14px;padding:10px 14px;margin:0 0 14px;font-size:13.5px;line-height:1.6;cursor:pointer}.hwicht b{margin-right:6px}.hwicht .rot{color:#d2462f}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -296,7 +298,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
       try{let key=pw;
         if(INV){const j=await call('join',{code:INV,password:pw});if(!j.ok){document.getElementById('loginMsg').textContent=j.message||'Ging nicht.';b.disabled=false;return}key=j.token}
         else if(nm){const j=await call('login',{name:nm,password:pw});if(!j.ok){document.getElementById('loginMsg').textContent=j.message||'Name oder Passwort falsch.';b.disabled=false;return}key=j.token}
-        else{const j=await call('owner_login',{password:pw,label:(navigator.platform||'Gerät').slice(0,40)}).catch(()=>null);if(j&&j.ok)key=j.token}
+        else{const j=await call('owner_login',{password:pw,label:(navigator.platform||'Gerät').slice(0,40)}).catch(()=>null);if(j&&j.ok){key=j.token;try{localStorage.setItem('pofAnmeldung',JSON.stringify({at:Date.now(),geraet:(navigator.platform||'Gerät').slice(0,40),browser:(navigator.userAgent.match(/(Edg|Chrome|Firefox|Safari)\/[\d.]+/)||['Browser'])[0].split('/')[0].replace('Edg','Edge')}))}catch(e){}}}
         KEY=key;NAME='';const j=await call('ping');ROLE=j.role||'pof';if(ROLE==='gast')NAME=j.name||'';try{localStorage.setItem('pof_key',key);localStorage.removeItem('pof_name')}catch(e){}
         document.getElementById('login').hidden=true;if(INV)history.replaceState(null,'',location.pathname);location.reload()}
       catch(err){if(err.code!=='auth'){document.getElementById('loginMsg').textContent='Keine Verbindung. Internet prüfen.';KEY=''}}
@@ -309,7 +311,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
       showLogin('');return}
     if(!KEY)showLogin('');else call('ping').then(j=>{ROLE=j.role||'pof';if(ROLE==='gast')NAME=j.name||NAME;roleReady();poll();
       /* Sicherheit: altes Besitzer-Passwort im Speicher gegen eine Sitzung tauschen – das Passwort selbst bleibt nicht mehr im Browser */
-      if(ROLE==='pof'&&!/^[mo]\./.test(KEY))call('owner_login',{password:KEY,label:(navigator.platform||'Gerät').slice(0,40)}).then(t=>{if(t&&t.ok&&t.token){KEY=t.token;try{localStorage.setItem('pof_key',t.token)}catch(e){}}}).catch(()=>{})}).catch(()=>{roleReady();poll()});
+      if(ROLE==='pof'&&!/^[mo]\./.test(KEY))call('owner_login',{password:KEY,label:(navigator.platform||'Gerät').slice(0,40)}).then(t=>{if(t&&t.ok&&t.token){KEY=t.token;try{localStorage.setItem('pof_key',t.token)}catch(e){}try{localStorage.setItem('pofAnmeldung',JSON.stringify({at:Date.now(),geraet:(navigator.platform||'Gerät').slice(0,40),browser:(navigator.userAgent.match(/(Edg|Chrome|Firefox|Safari)\/[\d.]+/)||['Browser'])[0].split('/')[0].replace('Edg','Edge')}))}catch(e){}}}).catch(()=>{})}).catch(()=>{roleReady();poll()});
     if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   });
 })();
@@ -324,6 +326,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 <script src="logos.js"></script>
 <script src="versions.js"></script>
 <script src="orb.js" defer></script>
+<script src="tasten.js" defer></script>
 <script src="autoupdate.js" defer></script>
 <script src="intro.js"></script>
 <script>try{if(localStorage.getItem('pof_key')&&!/[?&]nointro/.test(location.search))document.addEventListener('DOMContentLoaded',function(){if(matchMedia('(max-width:760px)').matches)pofIntro(['#home .hlogo .pofmark','#rail .rlogo .pofmark'],'app')})}catch(e){}</script>
@@ -1569,6 +1572,10 @@ function renderList(){
   const list=sorted().filter(t=>(!t.allgemein||!document.body.classList.contains('guest'))&&!!t.archived===showArchive).sort((a,b)=>(b.allgemein?1:0)-(a.allgemein?1:0));
   if(!loaded){L.append(Object.assign(document.createElement('li'),{className:'empty',textContent:'Lädt …'}));return}
   if(showArchive){if(!list.length)L.append(Object.assign(document.createElement('li'),{className:'empty',textContent:'Archiv ist leer.'}));list.forEach(t=>L.append(taskRow(t,0)));return}
+  /* v315 Aufräum-Hilfe: Boards, die seit 3 Wochen niemand angefasst hat, zum Archivieren anbieten (im Archiv wiederherstellbar) */
+  if(isOwner){const alt=list.filter(t=>!t.allgemein&&t.id!=='betafeedback'&&t.id!==cur&&t.updated&&Date.now()-t.updated>21*864e5&&t.status!=='offen'||(!t.allgemein&&t.updated&&Date.now()-t.updated>45*864e5&&t.id!==cur));
+    if(alt.length){const li=document.createElement('li');li.className='empty';li.style.cssText='cursor:pointer;color:var(--ink);border:1px dashed var(--line2);border-radius:10px;margin:4px 8px;padding:8px 10px;text-align:left';li.textContent='🧹 '+alt.length+' Board'+(alt.length>1?'s':'')+' lange nicht angefasst – ins Archiv?';
+      li.onclick=()=>{if(!confirm('Diese Boards ins Archiv legen? (Im Archiv jederzeit wiederherstellbar)\n\n'+alt.map(t=>'#'+t.num+' '+(t.title||'Ohne Titel')).join('\n')))return;alt.forEach(t=>{const id=[...tasks.entries()].find(([k,v])=>v===t);if(id){t.archived=true;save(id[0])}});renderList();toast(alt.length+' Boards im Archiv.')};L.append(li)}}
   const walk=(pid,d)=>kids(pid).forEach(f=>{L.append(folderRow(f,d,countIn(f.id,list)));
     if(collapsed.has(f.id))return;walk(f.id,d+1);list.filter(t=>taskFolder(t)===f.id).forEach(t=>L.append(taskRow(t,d+1)))});
   walk('',0);
@@ -3274,9 +3281,14 @@ const when=t=>{if(!t)return'noch nie';const d=new Date(t);return d.toLocaleStrin
 let M=[],I=[];
 const isPof=()=>window.pofWho&&window.pofWho().role==='pof';
 async function load(){try{const j=await api('members_list');M=j.members||[];I=j.invites||[];KEYS=j.keys||[]}catch(e){M=[];I=[]}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-anp]');if(!b)return;const [pl,br]=b.dataset.anp.split('|');try{const db=await window.claude.use('db');const d=await db.doc('tasks/allgemein').get(),D=d.data();D.items=(D.items||[]).concat([{id:'anp'+Date.now().toString(36),type:'note',by:'pof',text:`[App] Bitte die App für ${pl} (${br}) optimieren: Darstellung, Tastatur, Installation und Mitteilungen prüfen.`,x:2400,y:2000,w:280,h:140,at:Date.now(),color:'#fff1a8'}]);await db.doc('tasks/allgemein').set(D);b.textContent='an Claude ✓';b.disabled=true}catch(x){b.textContent='ging nicht'}});
+/* v312 Anmelde-Verlauf: jede neue Besitzer-Anmeldung (Zeit, Gerät, Browser) in claude/anmeldungen – sichtbar im Profil */
+(async function anmeldungSchreiben(){let a=null;try{a=JSON.parse(localStorage.getItem('pofAnmeldung')||'null')}catch(e){}if(!a)return;
+  for(let i=0;i<40&&!(window.claude&&window.claude.use);i++)await new Promise(r=>setTimeout(r,500));
+  try{const db=await window.claude.use('db');const d=await db.doc('claude/anmeldungen').get();const D=(d&&d.data())||{};D.list=[a].concat(D.list||[]).slice(0,50);await db.doc('claude/anmeldungen').set(D);localStorage.removeItem('pofAnmeldung')}catch(e){}})();
 async function drawGeraete(){const eG=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));try{const db=await window.claude.use('db');const d=await db.doc('claude/geraete').get();const L=(d.exists&&d.data().list)||[];const N={ios:'iPhone',ipados:'iPad',android:'Android',mac:'Mac',windows:'Windows',linux:'Linux',chromeos:'Chromebook',andere:'Unbekannt'};
   const m=new Map();L.forEach(g=>{const k=(g.wer||'Gast')+'|'+g.plattform;if(!m.has(k))m.set(k,g)});
-  $('ppG').innerHTML=m.size?[...m.values()].map(g=>`<div>${eG(g.wer||'Jemand ohne Anmeldung')} · ${N[g.plattform]||g.plattform} · ${eG(g.browser||'')} · <span title="${new Date(g.at).toLocaleString('de-DE')}">${g.art==='installiert'?'installiert':'nutzt die App'} ${new Date(g.at).toLocaleDateString('de-DE')}</span></div>`).join(''):'Noch keine Installation gemeldet. Jedes Gerät meldet sich, sobald die App installiert ist.'}catch(e){}}
+  $('ppG').innerHTML=m.size?[...m.values()].map(g=>`<div>${eG(g.wer||'Jemand ohne Anmeldung')} · ${N[g.plattform]||g.plattform} · ${eG(g.browser||'')} · <span title="${new Date(g.at).toLocaleString('de-DE')}">${g.art==='installiert'?'installiert':'nutzt die App'} ${new Date(g.at).toLocaleDateString('de-DE')}</span> <button type="button" data-anp="${eG(N[g.plattform]||g.plattform)}|${eG(g.browser||'')}" style="border:1px solid var(--line2,#333);background:none;color:inherit;border-radius:99px;padding:1px 8px;font:inherit;font-size:12px;cursor:pointer">für dieses Gerät anpassen</button></div>`).join(''):'Noch keine Installation gemeldet. Jedes Gerät meldet sich, sobald die App installiert ist.'}catch(e){}}
 function drawPeople(){try{drawGeraete()}catch(e){}
   $('ppM').innerHTML=M.length?M.map(m=>`<div class="ppr"><div class="n"><b>${esc(m.name)}</b><span>zuletzt da: ${esc(when(m.last_seen))}</span></div><button class="xbtn" data-rm="${esc(m.id)}">Entfernen</button></div>`).join(''):'<div class="ppempty">Noch niemand.</div>';
   $('ppI').innerHTML=I.length?I.map(i=>`<div class="ppr"><div class="n"><b>${esc(i.name)}</b><span>gültig bis ${esc(when(i.expires_at))}</span></div><button class="xbtn" data-rv="${esc(i.id)}">Zurückziehen</button></div>`).join(''):'<div class="ppempty">Keine.</div>'}
@@ -4341,6 +4353,8 @@ body.guest .hpage [data-g="no"],body.guest .rail [data-g="no"]{display:none!impo
   <p class="hzitat" id="hZitat"></p>
   <button class="hgew" id="hGew" hidden data-g="no"></button>
   <button class="hgew" id="hUms" hidden></button>
+  <div class="hwicht" id="hWicht" hidden></div>
+  <div class="abz" id="hAbz" hidden></div>
   <button class="hsuche" type="button" data-g="no" onclick="window.pofSuche&&pofSuche()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Suchen: Aufgaben, Notizen, Bücher, Projekte</span><kbd>⌘K</kbd></button>
   <div class="hconn" id="hConn" hidden role="alert"><b id="hConnT">Claude ist nicht verbunden</b><span id="hConnS"></span><div class="hconnb"><button id="hConnC" data-g="no">Starter-Satz für Claude kopieren</button><button id="hConnL" data-g="no" class="hcalt">Anleitung lesen</button></div></div>
   <button class="hlive" id="hLeute" hidden style="border-color:#d2462f"><i style="background:#d2462f"></i><span id="hLeuteT"></span><em>Zugang prüfen →</em></button>
@@ -4507,7 +4521,25 @@ function renderHome(){
   (async()=>{try{if(window.pofWho&&pofWho().role!=='pof')return;const db=await window.claude.use('db');db.doc('maker/auftraege').onSnapshot(d=>{const A=(d.exists&&d.data().auf)||[],b=$('hUms');if(!b)return;
     const jetzt=Date.now(),heute=new Date().setHours(0,0,0,0),woche=jetzt-7*864e5;let h=0,w=0,n=0;A.forEach(a=>{const t=+a.at||0,p=+a.p||0;if(t>=woche){w+=p;n++}if(t>=heute)h+=p});
     if(!A.length){b.hidden=true;return}b.hidden=false;const eu=v=>v.toLocaleString('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:0});
-    b.innerHTML=`<span>Umsatz heute <b>${eu(h)}</b> · 7 Tage <b>${eu(w)}</b> · ${n} Aufträge</span>`;b.onclick=()=>window.pofOpenWeb&&pofOpenWeb('maker/auftraege.html')})}catch(e){}})();
+    const mon=new Date();mon.setDate(1);mon.setHours(0,0,0,0);let m=0;A.forEach(a=>{if((+a.at||0)>=+mon)m+=(+a.p||0)});let ziel=300;try{ziel=+localStorage.getItem('pofUmsatzziel')||300}catch(x){}
+    const pr=Math.min(100,Math.round(m/ziel*100)),werb=m>=300?Math.round(m*0.1):0;
+    b.innerHTML=`<span>Umsatz heute <b>${eu(h)}</b> · 7 Tage <b>${eu(w)}</b> · Monat <b>${eu(m)}</b> von ${eu(ziel)}${werb?` · Werbung drin: ca. ${eu(werb)}/Monat`:''}</span><i title="Monatsziel – lange drücken zum Ändern"><em style="width:${pr}%"></em></i>`;
+    b.onclick=()=>window.pofOpenWeb&&pofOpenWeb('maker/auftraege.html');b.oncontextmenu=e=>{e.preventDefault();const z=prompt('Umsatzziel pro Monat (€):',ziel);if(z&&+z>0){try{localStorage.setItem('pofUmsatzziel',String(+z))}catch(x){}b.click&&0}}})}catch(e){}})();
+  /* Heute wichtig: eine Zeile mit Frist, offenen Aufträgen, deinen To-dos und was Claude heute gespart hat */
+  (async()=>{try{if(window.pofWho&&pofWho().role!=='pof')return;const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const db=await window.claude.use('db');let W=[],A=[],T=[],V=null;
+    const mal=()=>{const el=$('hWicht');if(!el)return;const now=Date.now(),f=W.filter(x=>x.bis&&x.bis>now-864e5&&x.empfehlung!=='nein').sort((a,b)=>a.bis-b.bis)[0];const off=A.filter(a=>a.st!=='verschickt').length,du=T.filter(t=>!t.done&&t.g==='du'&&(t.prio||2)<=1).length;
+      const parts=[];if(f){const d=Math.ceil((f.bis-now)/864e5);parts.push(`<span class="${d<14?'rot':''}">⏳ ${esc(f.name)} in ${d} T.</span>`)}if(off)parts.push(`📦 ${off} Auftrag${off>1?'e':''} offen`);if(du)parts.push(`✔︎ ${du} wichtige To-do${du>1?'s':''} für dich`);
+      if(V)parts.push(`⚡ heute mit Claude ${String(V.mitClaudeStd).replace('.',',')} h – früher ca. ${V.frueherStd} h`);el.hidden=!parts.length;el.innerHTML='<b>Heute wichtig</b> '+parts.join(' · ')};
+    db.doc('uni/wettbewerbe').onSnapshot(d=>{W=(d.exists&&d.data().list)||[];mal()});db.doc('maker/auftraege').onSnapshot(d=>{A=(d.exists&&d.data().auf)||[];mal()});db.doc('todo/liste').onSnapshot(d=>{T=(d.exists&&d.data().items)||[];mal()});
+    fetch('verlauf/verlauf.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{const h=new Date().toISOString().slice(0,10);V=(j.tage||[]).find(t=>t.tag===h)||null;mal()}).catch(()=>{});
+    $('hWicht').onclick=()=>window.pofHome&&pofHome.go&&pofHome.go('todo')}catch(e){}})();
+  /* v255 Abzeichen für Meilensteine – golden, sobald erreicht; nur für pof */
+  (async()=>{try{if(window.pofWho&&pofWho().role!=='pof')return;const db=await window.claude.use('db');const S={};
+    const mal=()=>{const el=$('hAbz');if(!el)return;const A=S.auf||[],B=(S.buch&&S.buch.buch)||[],C=(S.buch&&S.buch.chk)||{},P=S.plan||{},R=S.bew||[];
+      const posts=(+P.gepostet||0)+(P.vor||[]).filter(v=>v.gepostet&&Object.keys(v.gepostet).length).length,ums=A.reduce((t,a)=>t+(+a.p||0),0)+B.filter(b=>b.b>0).reduce((t,b)=>t+b.b,0)/2;
+      const L=[['🛍️ Erster Verkauf',A.length>0||B.some(b=>b.b>0)],['📮 10 Posts',posts>=10,posts+'/10'],['🏛️ Gewerbe angemeldet',!!C.gewerbe],['⭐ Erste Bewertung',R.some(r=>r.frei)],['💶 100 € Umsatz',ums>=100],['🏪 Etsy-Shop offen',!!C.etsy],['🎯 10 Verkäufe',A.length>=10,A.length+'/10']];
+      el.hidden=false;el.innerHTML=L.map(x=>`<span class="${x[1]?'ja':''}" title="${x[1]?'geschafft':'noch nicht'}">${x[0]}${!x[1]&&x[2]?' · '+x[2]:''}</span>`).join('')};
+    db.doc('maker/auftraege').onSnapshot(d=>{S.auf=(d.exists&&d.data().auf)||[];mal()});db.doc('finanzen/buch').onSnapshot(d=>{S.buch=d.exists?d.data():{};mal()});db.doc('insta/plan').onSnapshot(d=>{S.plan=d.exists?d.data():{};mal()});db.doc('shop/bewertungen').onSnapshot(d=>{S.bew=(d.exists&&d.data().list)||[];mal()})}catch(e){}})();
   const d=new Date();$('hDate').innerHTML=`<b>${d.toLocaleDateString('de-DE',{weekday:'long'})}</b>${d.toLocaleDateString('de-DE',{day:'numeric',month:'long'})}`;
   const all=[...T.entries()].map(([id,t])=>Object.assign({id},t)).filter(t=>!t.archived&&!t.allgemein);
   const open=all.filter(t=>t.status!=='fertig').sort((a,b)=>(a.order??99)-(b.order??99));

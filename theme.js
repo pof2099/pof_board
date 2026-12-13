@@ -31,3 +31,4 @@
 (function(){try{if(window.top!==window||/\/store\//.test(location.pathname))return;var src=(document.currentScript&&document.currentScript.src)||'';if(!src)return;var sc=document.createElement('script');sc.src=src.replace(/theme\.js.*$/,'install.js');sc.defer=true;document.head.appendChild(sc)}catch(e){}})();
 
 (function(){try{var u=navigator.userAgent;if(/Windows/.test(u))document.documentElement.classList.add('os-windows');else if(/Android/.test(u))document.documentElement.classList.add('os-android')}catch(e){}})();
+(function(){try{var sc=document.createElement('script');sc.src=(document.currentScript&&document.currentScript.src||'').replace(/theme\.js.*$/,'')+'tasten.js';document.head.appendChild(sc)}catch(e){}})();

@@ -1,0 +1,23 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gründung pof Studio – deine Angaben</title><meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0b0b;color:#ededed;font:16px/1.5 -apple-system,system-ui,sans-serif;display:flex;justify-content:center;padding:36px 16px}
+.c{max-width:500px;width:100%}h1{font-size:24px;margin:0 0 6px}p{color:#9a958d;margin:0 0 16px}label{display:block;font-size:14px;margin:12px 0 4px}
+input,select{width:100%;background:#141414;border:1px solid #2b2b2b;color:inherit;border-radius:12px;padding:11px 12px;font:inherit}
+.ck{display:flex;gap:10px;align-items:flex-start;margin:14px 0;color:#bbb;font-size:14px}.ck input{width:auto;margin-top:4px}
+button{border:0;border-radius:99px;background:#c5452b;color:#fff;font:inherit;font-weight:600;padding:12px 20px;cursor:pointer;margin-top:8px}small{color:#777}
+</style></head><body><div class="c">
+<h1>Gründung pof Studio</h1><p>Peer gründet mit dir eine GbR. Für Gewerbeanmeldung und Finanzamt braucht er ein paar Angaben von dir – dauert eine Minute.</p>
+<form id="f">
+<label>Vor- und Nachname</label><input name="name" required maxlength="80">
+<label>Adresse (Straße, PLZ, Ort)</label><input name="adresse" required maxlength="160">
+<label>E-Mail</label><input name="mail" type="email" maxlength="120">
+<label>Dein Anteil am Gewinn</label><select name="anteil"><option>50 %</option><option>40 %</option><option>60 %</option><option>anders – sprechen wir ab</option></select>
+<label>Neben Studium oder Job?</label><select name="neben"><option>nebenher</option><option>Vollzeit</option></select>
+<div class="ck"><input type="checkbox" name="einverstanden" id="ok" required><label for="ok" style="margin:0">Ich bin einverstanden, dass Peer diese Angaben für die Gewerbeanmeldung und den Steuer-Fragebogen der GbR nutzt.</label></div>
+<button>Angaben senden</button><p id="m" style="margin-top:12px"></p></form>
+<small>Die Angaben gehen nur an Peer, nicht an Dritte. Geburtsdatum und Steuer-ID trägst du später selbst im Formular beim Amt ein.</small>
+</div><script>
+document.getElementById('f').onsubmit=async function(e){e.preventDefault();var d=Object.fromEntries(new FormData(this).entries());d.einverstanden=!!d.einverstanden;d.code=location.hash.slice(1);var m=document.getElementById('m');m.textContent='…';
+  try{var r=await fetch('https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse?op=partner',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});var j=await r.json();
+    if(j.ok){this.innerHTML='<p style="color:#ededed;font-size:18px">Danke! Peer hat deine Angaben.</p>'}else m.textContent=j.fehler==='code'?'Der Link ist nicht (mehr) gültig – frag Peer nach einem neuen.':'Bitte alles ausfüllen.'}catch(x){m.textContent='Gerade nicht erreichbar.'}};
+</script></body></html>

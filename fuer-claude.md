@@ -61,7 +61,7 @@ Der Bucket `blobs` ist privat. Keine signierten Links und keine Dienst-Schlüsse
 Straße und Pappe sind eine exakte Aufteilung, keine Lücken, keine Überlappung, keine Spitzen. Straße mindestens 1,6 mm breit. Vor der Übergabe prüfen: alle Körper geschlossen und nach außen orientiert, Ansicht Schattiert, "Könnte das in echt so sein?".
 
 ## Newsletter, Wettbewerbe, Karte
-- `news/feed` {ts, items[{t,q,url,fach,prio 1-3,tabs[heute|stunde|woche|wettbewerbe|gewinner],warum,datum,at}], quellen[{n,u,f}], hinweis}
+- `news/feed` {ts, items[{t,q,url,fach,prio 1-3,tabs[heute|stunde|woche|wettbewerbe|gewinner|recht],warum,datum,at}], quellen[{n,u,f}], hinweis}
 - `uni/wettbewerbe` {ts, list[{name,fach,wer,frist,bis(ms),passt,url}]}
 - `karte/projekte` {ts, list[{id,t,y,sem,ort,lat,lng,genau,ordner,d}]}
 Nur echte, gefundene Einträge und Links eintragen. Dauer-Aufgabe "Newsletter" jede Stunde aktualisieren, Wettbewerbe wöchentlich.
@@ -98,6 +98,7 @@ Automatisch: jede Änderung, die Claude direkt in der Datenbank macht, setzt `cl
 - `url` = Link direkt zum Artikel, nie zur Startseite.
 - `img` = Titelbild des Artikels (og:image der Seite; über den Mac per curl holen, wenn WebFetch es nicht zeigt). Ohne Bild nur, wenn die Seite keins hat.
 - `z` = 1 bis 2 Sätze, worum es geht (eigene Worte). `warum` = warum das für pof wichtig ist.
+- Tab „Gründung & Recht“ (`tabs:['recht']`, `fach:'Gründung & Recht'`): neue oder geänderte Pflichten für kleine Online-Händler in Deutschland/EU (Etsy, Kleinunternehmer, Verpackungsgesetz/LUCID, Produktsicherheit GPSR, DAC7, Widerruf, Impressum, Steuerfristen). Nur echte, gefundene Quellen (Behörden, IHK, Händlerbund, Fachpresse). `warum` sagt in einem Satz, was pof konkret tun muss. Neue Pflicht mit Frist → zusätzlich ein To-do (g:'du') in `todo/liste`. Keine Rechtsberatung: im Zweifel „prüfen lassen (Händlerbund/IHK)“.
 
 ## Status „Claude arbeitet“
 - Am Ende jeder Arbeit `claude/status` auf `aktiv:false` setzen und `fertig_ts` (jetzt in ms) mitschreiben. Der Trigger `claude_puls` zählt nur Schreiben außerhalb von `claude/*` und schaltet 60 s nach `fertig_ts` nicht wieder ein.
