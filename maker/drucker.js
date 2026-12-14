@@ -40,10 +40,11 @@
     let slot=1;try{slot=+localStorage.getItem('pofDruckFach')||1}catch(e){}
     const m=modal(`<h3>🖨 ${o.titel||'Drucken'} · Bambu X2D</h3><p>${o.modus==='vase'?'Spiralvase, eine Wand, ohne Stützen.':'2 Wände, 15 % Füllung.'} Profil „pof Vase 0.20mm X2D“.</p>
       <div class="pdr-n" style="color:${s.ok?'#7bd88f':'#f3b544'}">${s.ok?'● ':'○ '}${s.t}${s.ok?'':'<br><span style="color:#aaa">Der Auftrag wartet trotzdem und startet, sobald der Mac wieder da ist.</span>'}</div>
-      <p style="margin-top:12px">Welches Fach im AMS?</p><div class="pdr-f">${[1,2,3,4].map(i=>`<button data-f="${i}" class="${i===slot?'on':''}">Fach ${i}</button>`).join('')}</div>
+      ${window.pofOberflaeche?pofOberflaeche.ui(o.modus):''}
+      <p style="margin-top:12px">${o.farben&&o.farben.length>1?'Farben aus dem AMS (Fach je Farbe)':'Welches Fach im AMS?'}</p><div class="pdr-f">${[1,2,3,4].map(i=>`<button data-f="${i}" class="${i===slot?'on':''}">Fach ${i}</button>`).join('')}</div>
       <div class="pdr-s" hidden>${STUFEN.map(([k,t])=>`<div data-s="${k}"><i>○</i>${t}</div>`).join('')}</div><div class="pdr-bar" hidden><b></b></div><p data-t></p>
       <div class="pdr-r"><button data-x>Abbrechen</button><button data-tab hidden>Drucker-Tab öffnen</button><button class="p" data-go>Jetzt drucken</button></div>`);
-    const $=q=>m.querySelector(q);
+    const $=q=>m.querySelector(q);if(window.pofOberflaeche)pofOberflaeche.binden(m);
     m.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{slot=+b.dataset.f;try{localStorage.setItem('pofDruckFach',slot)}catch(x){}m.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b))});
     $('[data-x]').onclick=()=>m.remove();
     $('[data-tab]').onclick=()=>{try{TOP.pofOpenWeb?TOP.pofOpenWeb('drucker/'):location.href='../drucker/'}catch(e){location.href='../drucker/'}m.remove()};
@@ -56,8 +57,8 @@
       const teile=fangen;fangen=null;if(!teile.length){zeig(0,'Kein Modell gefunden.');return}
       let id;try{const pf=[];for(const [i,t] of teile.entries()){zeig(0,`Lade ${teile.length>1?'Teil '+(i+1)+'/'+teile.length:'Modell'} hoch (${(t.blob.size/1e6).toFixed(1)} MB) …`);
           const u=await fn('hochladen',{name:t.name});if(!u.url)throw new Error(u.fehler||'kein Upload-Link');
-          const r=await fetch(u.url,{method:'PUT',headers:{apikey:PUB,'content-type':'application/octet-stream','x-upsert':'true'},body:t.blob});if(!r.ok)throw new Error('Upload '+r.status);pf.push({name:t.name,pfad:u.pfad})}
-        const a=await fn('auftrag',{name:o.name||teile[0].name,titel:o.titel,modus:o.modus||'normal',slot,teile:pf});if(!a.id)throw new Error(a.fehler||'Auftrag abgelehnt');id=a.id}
+          const r=await fetch(u.url,{method:'PUT',headers:{apikey:PUB,'content-type':'application/octet-stream','x-upsert':'true'},body:t.blob});if(!r.ok)throw new Error('Upload '+r.status);pf.push({name:t.name,pfad:u.pfad,...((o.meta&&o.meta[t.name])||{})})}
+        const a=await fn('auftrag',{name:o.name||teile[0].name,titel:o.titel,modus:o.modus||'normal',slot,teile:pf,opt:window.pofOberflaeche?pofOberflaeche.opt():{},trocken:!!o.trocken});if(!a.id)throw new Error(a.fehler||'Auftrag abgelehnt');id=a.id}
       catch(x){try{fn('log',{wo:'maker',text:'Upload/Auftrag: '+x.message})}catch(e){}zeig(0,'Ging nicht: '+x.message);go.disabled=false;go.textContent='Nochmal';go.onclick=()=>{m.remove();drucken(o)};return}
       zeig(1,'Wartet auf deinen Mac …');
       for(let k=0;k<900;k++){await new Promise(r=>setTimeout(r,2500));if(!document.body.contains(m))return;const A=await doc('drucker/auftraege');const a=A&&(A.list||[]).find(x=>x.id===id);if(!a)continue;

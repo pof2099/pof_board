@@ -10,7 +10,7 @@ import json, os, sys, ssl, socket, struct, threading, time, zipfile, subprocess,
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '2026.12.14.2'
+VERSION = '2026.12.14.3'
 PORT = 8788
 WOLKE = 'https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/drucker'
 APIKEY = 'sb_publishable_Ni3cuJH-V8UmzQKZoGkfFw_9uvDAm-L'
@@ -208,7 +208,7 @@ def stl_lesen(b):
             if len(cur) == 9: tris.append(tuple(cur)); cur = []
     return tris
 
-def mesh_xml(tris):
+def mesh_xml(tris, mitte=None):
     idx, V, F = {}, [], []
     for t in tris:
         f = []
@@ -220,6 +220,7 @@ def mesh_xml(tris):
         if f[0] != f[1] and f[1] != f[2] and f[0] != f[2]: F.append(f)
     xs = [v[0] for v in V]; ys = [v[1] for v in V]; zs = [v[2] for v in V]
     cx, cy, cz = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, (min(zs) + max(zs)) / 2
+    if mitte: cx, cy, cz = mitte
     h = max(zs) - min(zs)
     out = io.StringIO()
     out.write('   <mesh>\n    <vertices>\n')
@@ -231,33 +232,93 @@ def mesh_xml(tris):
 
 NS = 'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021" xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06" requiredextensions="p"'
 
-def projekt_bauen(teile, modus, filament, ziel):
-    """teile: [(name, stl_bytes)]. Baut ein Bambu-Projekt (.3mf) mit den X2D-Einstellungen aus vorlagen/."""
+# Oberflächen-Optionen aus dem Maker Space (nur diese Schlüssel, nur wenn sie im X2D-Profil vorkommen)
+OPT_ERLAUBT = {'layer_height', 'precise_outer_wall', 'wall_generator', 'wall_sequence', 'seam_position', 'seam_slope_type', 'ironing_type', 'ironing_pattern',
+               'fuzzy_skin', 'fuzzy_skin_thickness', 'fuzzy_skin_point_distance', 'top_surface_pattern', 'bottom_surface_pattern', 'top_shell_layers',
+               'outer_wall_speed', 'elefant_foot_compensation'}
+OPT_WERTE = {'wall_generator': {'classic', 'arachne'}, 'wall_sequence': {'inner wall/outer wall', 'outer wall/inner wall', 'inner-outer-inner wall'},
+             'seam_position': {'aligned', 'nearest', 'back', 'random'}, 'seam_slope_type': {'none', 'external', 'all'},
+             'ironing_type': {'no ironing', 'top surfaces', 'topmost surface', 'solid'}, 'ironing_pattern': {'zig-zag', 'concentric'},
+             'fuzzy_skin': {'none', 'external', 'all', 'allwalls'},
+             'top_surface_pattern': {'monotonic', 'monotonicline', 'rectilinear', 'alignedrectilinear', 'concentric', 'hilbertcurve', 'archimedeanchords', 'octagramspiral'},
+             'bottom_surface_pattern': {'monotonic', 'rectilinear', 'alignedrectilinear', 'concentric', 'hilbertcurve', 'archimedeanchords', 'octagramspiral'},
+             'precise_outer_wall': {'0', '1'}}
+OPT_ZAHL = {'layer_height': (0.06, 0.32), 'fuzzy_skin_thickness': (0.05, 0.6), 'fuzzy_skin_point_distance': (0.2, 2.0), 'top_shell_layers': (1, 12),
+            'outer_wall_speed': (20, 300), 'elefant_foot_compensation': (0, 0.5)}
+
+def opt_anwenden(einst, opt, modus):
+    """Übernimmt geprüfte Oberflächen-Optionen in die Projekteinstellungen. Gibt die wirklich gesetzten Schlüssel zurück."""
+    gesetzt = {}
+    for k, v in (opt or {}).items():
+        if k not in OPT_ERLAUBT or k not in einst: continue
+        v = str(v)
+        if k in OPT_WERTE and v not in OPT_WERTE[k]: continue
+        if k in OPT_ZAHL:
+            try: x = float(v)
+            except Exception: continue
+            lo, hi = OPT_ZAHL[k]
+            if not (lo <= x <= hi): continue
+        alt = einst[k]
+        einst[k] = [v] * len(alt) if isinstance(alt, list) else v
+        gesetzt[k] = v
+    if 'layer_height' in gesetzt and modus != 'vase':
+        pass
+    return gesetzt
+
+def projekt_bauen(teile, modus, filament, ziel, opt=None):
+    """teile: [(name, stl_bytes, meta)] – meta: {'slot': 1..4, 'gruppe': 'x'}. Teile mit gleicher Gruppe werden EIN Objekt aus mehreren Farbteilen.
+    Baut ein Bambu-Projekt (.3mf) mit den X2D-Einstellungen aus vorlagen/."""
     vp = os.path.join(HIER, 'vorlagen', 'x2d_einstellungen.config')
     if not os.path.exists(vp): vp = os.path.join(HIER, '..', 'vorlagen', 'x2d_einstellungen.config')
     with open(vp) as f: einst = json.load(f)
     if modus != 'vase':
         einst.update({'spiral_mode': '0', 'spiral_mode_smooth': '0', 'sparse_infill_density': '15%',
                       'top_shell_layers': '5', 'bottom_shell_layers': '3', 'wall_loops': '2', 'outer_wall_line_width': '0.42'})
-    obj_files, res, build, ms = {}, [], [], []
-    x = 0
-    breiten = []
-    for i, (name, stl) in enumerate(teile):
-        mx, h, nf, (bw, bt) = mesh_xml(stl_lesen(stl))
-        breiten.append(bw)
-        oid = i + 1; wid = 100 + i
-        obj_files['3D/Objects/object_%d.model' % oid] = ('<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" %s>\n'
-            ' <metadata name="BambuStudio:3mfVersion">1</metadata>\n <resources>\n  <object id="%d" p:UUID="%s" type="model">\n%s  </object>\n </resources>\n <build/>\n</model>\n'
-            % (NS, oid, str(uuid.uuid4()), mx))
-        res.append('  <object id="%d" p:UUID="%s" type="model">\n   <components>\n    <component p:path="/3D/Objects/object_%d.model" objectid="%d" p:UUID="%s" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>\n   </components>\n  </object>\n'
-                   % (wid, str(uuid.uuid4()), oid, oid, str(uuid.uuid4())))
-        build.append((wid, h))
-        nm = re.sub(r'[<>&"]', '', name)[:60] or 'pof'
-        ms.append('  <object id="%d">\n    <metadata key="name" value="%s"/>\n    <metadata key="extruder" value="%d"/>\n    <metadata face_count="%d"/>\n'
-                  '    <part id="1" subtype="normal_part">\n      <metadata key="name" value="%s"/>\n      <metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/>\n'
-                  '      <metadata key="source_file" value="%s.stl"/>\n      <metadata key="source_object_id" value="0"/>\n      <metadata key="source_volume_id" value="0"/>\n'
-                  '      <metadata key="source_offset_x" value="0"/>\n      <metadata key="source_offset_y" value="0"/>\n      <metadata key="source_offset_z" value="%.4f"/>\n'
-                  '    </part>\n  </object>\n' % (wid, nm, filament, nf, nm, nm, h / 2))
+    JOB['opt_gesetzt'] = opt_anwenden(einst, opt, modus)
+    # Objekte bilden: pro Gruppe eines, sonst je Teil eines
+    objekte, ordnung = {}, []
+    for i, t in enumerate(teile):
+        name, stl = t[0], t[1]; meta = t[2] if len(t) > 2 and t[2] else {}
+        g = meta.get('gruppe') or ('_einzel%d' % i)
+        if g not in objekte: objekte[g] = []; ordnung.append(g)
+        objekte[g].append((name, stl_lesen(stl), meta))
+    # Farbe -> Extruder-Nummer (in Reihenfolge des ersten Auftretens); ein Teil ohne Slot nimmt den Standard
+    extr, amsmap = {}, []
+    def extruder_fuer(slot):
+        slot = int(slot or 0) or None
+        if slot not in extr:
+            extr[slot] = len(extr) + 1; amsmap.append((slot - 1) if slot else None)
+        return extr[slot]
+    obj_files, res, build, ms, breiten, comp_id = {}, [], [], [], [], 0
+    for gi, g in enumerate(ordnung):
+        teilliste = objekte[g]
+        alle = [v for (_, tris, _) in teilliste for v in tris]
+        xs = [c for tr in alle for c in (tr[0], tr[3], tr[6])]; ys = [c for tr in alle for c in (tr[1], tr[4], tr[7])]; zs = [c for tr in alle for c in (tr[2], tr[5], tr[8])]
+        mitte = ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, (min(zs) + max(zs)) / 2)
+        h = max(zs) - min(zs); bw = max(xs) - min(xs); bt = max(ys) - min(ys)
+        wid = 100 + gi
+        comps, parts = [], []
+        for (name, tris, meta) in teilliste:
+            comp_id += 1; oid = comp_id
+            mx, _h, nf, _ = mesh_xml(tris, mitte)
+            obj_files['3D/Objects/object_%d.model' % oid] = ('<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" %s>\n'
+                ' <metadata name="BambuStudio:3mfVersion">1</metadata>\n <resources>\n  <object id="%d" p:UUID="%s" type="model">\n%s  </object>\n </resources>\n <build/>\n</model>\n'
+                % (NS, oid, str(uuid.uuid4()), mx))
+            comps.append('    <component p:path="/3D/Objects/object_%d.model" objectid="%d" p:UUID="%s" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>\n' % (oid, oid, str(uuid.uuid4())))
+            nm = re.sub(r'[<>&"]', '', name)[:60] or 'pof'
+            ex = extruder_fuer(meta.get('slot') if (meta or {}).get('slot') else None) if len(teilliste) > 1 or (meta or {}).get('slot') else extruder_fuer(None)
+            parts.append((oid, nm, nf, ex))
+        res.append('  <object id="%d" p:UUID="%s" type="model">\n   <components>\n%s   </components>\n  </object>\n' % (wid, str(uuid.uuid4()), ''.join(comps)))
+        build.append((wid, h)); breiten.append(bw)
+        onm = re.sub(r'[<>&"]', '', parts[0][1])[:60]
+        pxml = ''.join('    <part id="%d" subtype="normal_part">\n      <metadata key="name" value="%s"/>\n      <metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/>\n'
+                       '      <metadata key="extruder" value="%d"/>\n'
+                       '      <metadata key="source_file" value="%s.stl"/>\n      <metadata key="source_object_id" value="0"/>\n      <metadata key="source_volume_id" value="0"/>\n'
+                       '      <metadata key="source_offset_x" value="0"/>\n      <metadata key="source_offset_y" value="0"/>\n      <metadata key="source_offset_z" value="%.4f"/>\n'
+                       '    </part>\n' % (oid, nm, ex, nm, h / 2) for (oid, nm, nf, ex) in parts)
+        ms.append('  <object id="%d">\n    <metadata key="name" value="%s"/>\n    <metadata key="extruder" value="%d"/>\n    <metadata face_count="%d"/>\n%s  </object>\n'
+                  % (wid, onm, parts[0][3], sum(p[2] for p in parts), pxml))
+    JOB['ams_map'] = amsmap
     # nebeneinander auf die Platte legen (Bambu Studio ordnet danach noch selbst an)
     gesamt = sum(breiten) + 8 * (len(breiten) - 1); x = 128 - gesamt / 2
     items, inst = [], []
@@ -317,15 +378,15 @@ def druck_starten(c, name, url_art=0, md5=''):
                          'project_id': '0', 'profile_id': '0', 'task_id': '0', 'subtask_id': '0', 'subtask_name': name.replace('.gcode.3mf', ''),
                          'url': url, 'md5': md5, 'timelapse': False, 'bed_type': 'auto', 'bed_levelling': True, 'flow_cali': False,
                          'vibration_cali': False, 'layer_inspect': False, 'use_ams': bool(c.get('ams', True)),
-                         'ams_mapping': [int(c.get('slot', 1)) - 1] if c.get('ams', True) else [],
-                         'ams_mapping2': [{'ams_id': 0, 'slot_id': int(c.get('slot', 1)) - 1}] if c.get('ams', True) else []}}
+                         'ams_mapping': [(m if m is not None else int(c.get('slot', 1)) - 1) for m in (JOB.get('ams_map') or [None])] if c.get('ams', True) else [],
+                         'ams_mapping2': [{'ams_id': 0, 'slot_id': (m if m is not None else int(c.get('slot', 1)) - 1)} for m in (JOB.get('ams_map') or [None])] if c.get('ams', True) else []}}
         m.senden(cmd); log('Druckbefehl gesendet:', url)
         time.sleep(8)
         return m.bericht(8)
     finally:
         m.zu()
 
-def auftrag(teile, modus, filament, name, slot=None, wolke_id=None):
+def auftrag(teile, modus, filament, name, slot=None, wolke_id=None, opt=None, trocken=False):
     JOB['wolke'] = wolke_id
     c = cfg()
     if slot: c['slot'] = int(slot)
@@ -333,7 +394,7 @@ def auftrag(teile, modus, filament, name, slot=None, wolke_id=None):
         stufe(stufe='projekt', text='Projekt mit deinem X2D-Profil bauen …', fehler=None, zeit=time.time())
         stamm = re.sub(r'[^A-Za-z0-9_-]+', '_', name)[:40] or 'pof'
         stamm = time.strftime('%m%d_%H%M_') + stamm
-        projekt = projekt_bauen(teile, modus, filament, os.path.join(AUFTRAEGE, stamm + '.3mf'))
+        projekt = projekt_bauen(teile, modus, filament, os.path.join(AUFTRAEGE, stamm + '.3mf'), opt)
         stufe(stufe='slicen', text='Bambu Studio slict (1–3 Minuten) …')
         fertig = os.path.join(AUFTRAEGE, stamm + '.gcode.3mf')
         try:
@@ -344,6 +405,9 @@ def auftrag(teile, modus, filament, name, slot=None, wolke_id=None):
             stufe(stufe='fertig', text='Automatisch slicen ging nicht. Das Projekt (mit deinem X2D-Profil) ist in Bambu Studio offen: dort „Slicen“ und „Drucken“.')
             return
         stufe(datei=fertig, info=info)
+        if trocken:
+            stufe(stufe='fertig', text='Probe-Slicen ok (nicht gedruckt): %s Min., %s g, Optionen: %s, Warnungen: %s' % (round((info.get('sekunden') or 0) / 60), info.get('gramm'), JOB.get('opt_gesetzt'), (JOB.get('slice_details') or {}).get('warn')))
+            return
         if not (c.get('ip') and c.get('code') and c.get('serial')):
             subprocess.run(['open', '-a', 'BambuStudio', fertig])
             stufe(stufe='fertig', text='Druckfertig. Drucker ist noch nicht eingerichtet, deshalb in Bambu Studio geöffnet: dort auf „Drucken“.')
@@ -566,8 +630,8 @@ def wolke_schleife():
                 try:
                     teile = []
                     for i, t in enumerate(a.get('teile') or []):
-                        teile.append((t.get('name') or 'teil', laden(t['url'], os.path.join(AUFTRAEGE, 'dl_%d.stl' % i))))
-                    threading.Thread(target=auftrag, args=(teile, a.get('modus', 'normal'), 1, a.get('name', 'pof'), a.get('slot'), a['id']), daemon=True).start()
+                        teile.append((t.get('name') or 'teil', laden(t['url'], os.path.join(AUFTRAEGE, 'dl_%d.stl' % i)), {'slot': t.get('slot'), 'gruppe': t.get('gruppe')}))
+                    threading.Thread(target=auftrag, args=(teile, a.get('modus', 'normal'), 1, a.get('name', 'pof'), a.get('slot'), a['id'], a.get('opt') or {}, bool(a.get('trocken'))), daemon=True).start()
                 except Exception as e:
                     stufe(stufe='fehler', fehler=str(e), text='Modell konnte nicht geladen werden: %s' % e)
             laeuft = JOB['stufe'] in ('laeuft',) or str((WOLKE_STAND.get('druck') or {}).get('gcode_state', '')).upper() in ('RUNNING', 'PREPARE', 'PAUSE')

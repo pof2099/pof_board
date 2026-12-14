@@ -48,6 +48,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
 .tool:hover{border-color:#444}.tool .ti{width:64px;height:64px;border-radius:12px;overflow:hidden;background:#eceae6;display:grid;place-items:center;color:#555;font-size:18px;flex:none}.tool .ti img{width:100%;height:100%;object-fit:cover}.tool .ti.echt img{object-fit:contain;padding:4px}.tool .ti.echt img.frei{padding:5px}
 .tool .tn{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.tool .tn small{display:block;font-size:11px;color:var(--mute);font-weight:400}
 .tool .ti.echt img{width:64px;height:64px;object-fit:contain;padding:5px;box-sizing:border-box}
+.tool .ti.ic{background:#161616;border:1px solid var(--line);color:var(--ink)}.tool .ti.ic svg{width:30px;height:30px}.tool:hover .ti.ic{border-color:#444}
 .rh span{color:var(--faint);text-transform:none;letter-spacing:0;margin-left:6px}
 .rfil{display:flex;gap:6px;flex-wrap:wrap;margin:-6px 0 12px}.rfil button{border:1px solid var(--line);background:none;color:var(--mute);border-radius:99px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer}.rfil button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .regal{position:relative;perspective:1600px;perspective-origin:50% 40%;margin:0 -4px;padding:8px 0 0}
@@ -109,14 +110,20 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
 
   <h2>Werkzeuge</h2>
   <div class="tools" id="tools">
-    <a class="tool" href="vasen.html" data-wz="vasen"><span class="ti"><img src="img/va-rippe.jpg" alt=""></span><span class="tn">Vasen &amp; Lampen<small data-ver="vase"></small></span></a>
-    <a class="tool" href="stapel.html" data-wz="stapel"><span class="ti"><img src="img/st-totem.jpg" alt=""></span><span class="tn">Stapel-Studio<small data-ver="stapel"></small></span></a>
-    <a class="tool" href="pinnwand.html" data-wz="pinnwand"><span class="ti"><img src="img/pinnwand.jpg" alt=""></span><span class="tn">Pinnwand<small>mit Klemmen</small></span></a>
-    <a class="tool" href="giesskanne.html" data-wz="giesskanne"><span class="ti"><img src="img/gk.jpg" alt="" onerror="this.remove()"></span><span class="tn">Gießkanne<small>robust für volles Wasser</small></span></a>
-    <a class="tool" href="schalter.html" data-wz="schalter"><span class="ti"><img src="img/sw.jpg" alt="" onerror="this.remove()"></span><span class="tn">Schalter-Abdeckung<small>zum Drüberstecken</small></span></a>
-    <a class="tool" href="feuerzeug.html" data-wz="feuerzeug"><span class="ti"><img src="img/fz-rippe.jpg" alt="" onerror="this.remove()"></span><span class="tn">Feuerzeug-Hüllen<small data-ver="feuerzeug"></small></span></a>
-    <a class="tool" href="auftraege.html"><span class="ti ph">☰</span><span class="tn">Aufträge & Lager<small>Etsy · Filament</small></span></a>
-    <a class="tool" href="desk.html" data-wz="desk"><span class="ti ph">▦</span><span class="tn">Desk Organizer<small data-ver="dorg"></small></span></a>
+    <a class="tool" href="vasen.html" data-wz="vasen"><span class="ti ic" data-ico="vasen"></span><span class="tn">Vasen &amp; Lampen<small data-ver="vase"></small></span></a>
+    <a class="tool" href="stapel.html" data-wz="stapel"><span class="ti ic" data-ico="stapel"></span><span class="tn">Stapel-Studio<small data-ver="stapel"></small></span></a>
+    <a class="tool" href="schachbrett.html" data-wz="schach"><span class="ti ic" data-ico="schach"></span><span class="tn">Schachbrett<small>Brett, Schachtel, Figuren</small></span></a>
+    <a class="tool" href="pinnwand.html" data-wz="pinnwand"><span class="ti ic" data-ico="pinnwand"></span><span class="tn">Pinnwand<small>mit Klemmen</small></span></a>
+    <a class="tool" href="giesskanne.html" data-wz="giesskanne"><span class="ti ic" data-ico="giesskanne"></span><span class="tn">Gießkanne<small>robust für volles Wasser</small></span></a>
+    <a class="tool" href="schalter.html" data-wz="schalter"><span class="ti ic" data-ico="schalter"></span><span class="tn">Schalter-Abdeckung<small>zum Drüberstecken</small></span></a>
+    <a class="tool" href="feuerzeug.html" data-wz="feuerzeug"><span class="ti ic" data-ico="feuerzeug"></span><span class="tn">Feuerzeug-Hüllen<small data-ver="feuerzeug"></small></span></a>
+    <a class="tool" href="desk.html" data-wz="desk"><span class="ti ic" data-ico="desk"></span><span class="tn">Desk Organizer<small data-ver="dorg"></small></span></a>
+    <a class="tool" href="auftraege.html"><span class="ti ic" data-ico="auftraege"></span><span class="tn">Aufträge &amp; Lager<small>Etsy · Filament</small></span></a>
+  </div>
+  <h2 class="rh">Schmuck <span>neu</span></h2>
+  <div class="tools" id="schmuck">
+    <a class="tool" href="armbaender.html" data-wz="armband"><span class="ti ic" data-ico="armband"></span><span class="tn">Armbänder<small>Reif, Kette, Gelenk</small></span></a>
+    <a class="tool" href="ringe.html" data-wz="ring"><span class="ti ic" data-ico="ringe"></span><span class="tn">Ringe<small>Größe, Profil, Muster</small></span></a>
   </div>
 
   <h2 class="rh">Regal <span id="rgN"></span></h2>
@@ -151,6 +158,7 @@ function los(){if(!window.pofRegalApi){setTimeout(los,200);return}const v=mountV
   document.getElementById('rMat').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setTimeout(()=>v.material(b.dataset.m),30)})}
 los();
 </script>
+<script src="icons.js"></script><script>pofIconeSetzen()</script>
 <script src="regal-ansicht.js"></script>
 <script src="shop-link.js"></script>
 <script>
@@ -166,7 +174,7 @@ los();
   /* Meine Drucke: gerenderte Bilder deiner gedruckten Teile */
   (async function(){try{var P=window.parent;if(!P||P===window||!P.claude)return;var db=await P.claude.use('db');
     var esc=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
-    var PF={list:[]},SEITE={giesskanne:'giesskanne.html',schalter:'schalter.html',vasen:'vasen.html',stapel:'stapel.html',feuerzeug:'feuerzeug.html',pinnwand:'pinnwand.html',desk:'desk.html',roboter:'../roboter/'},KEY={giesskanne:'pofGiesskanne',schalter:'pofSchalter',vasen:'pofVase3',stapel:'pofStapel',feuerzeug:'pofFz',pinnwand:'pofPinnwandEntwurf',desk:'pofDesk',roboter:'pofRobot'},NAME={giesskanne:'Gießkanne',schalter:'Schalter-Abdeckung',vasen:'Vase',stapel:'Stapel',feuerzeug:'Feuerzeug-Hülle',pinnwand:'Pinnwand',desk:'Desk Organizer',roboter:'Roboter-Einstellung'};
+    var PF={list:[]},SEITE={giesskanne:'giesskanne.html',schalter:'schalter.html',vasen:'vasen.html',stapel:'stapel.html',feuerzeug:'feuerzeug.html',pinnwand:'pinnwand.html',desk:'desk.html',schach:'schachbrett.html',armband:'armbaender.html',ring:'ringe.html',roboter:'../roboter/'},KEY={giesskanne:'pofGiesskanne',schalter:'pofSchalter',vasen:'pofVase3',stapel:'pofStapel',feuerzeug:'pofFz',pinnwand:'pofPinnwandEntwurf',desk:'pofDesk',schach:'pofSchach',armband:'pofArmband',ring:'pofRing',roboter:'pofRobot'},NAME={giesskanne:'Gießkanne',schalter:'Schalter-Abdeckung',vasen:'Vase',stapel:'Stapel',feuerzeug:'Feuerzeug-Hülle',pinnwand:'Pinnwand',desk:'Desk Organizer',schach:'Schachbrett',armband:'Armband',ring:'Ring',roboter:'Roboter-Einstellung'};
     db.doc('maker/postfach').onSnapshot(function(d){PF=(d.exists&&d.data())||{list:[]};var L=PF.list||[];document.getElementById('pfW').hidden=!L.length;
       document.getElementById('pf').innerHTML=L.map(function(x){return '<div class="card pfc"><div class="body"><b>'+esc(NAME[x.werkzeug]||x.werkzeug)+' von '+esc(x.name)+(x.neu?' <span class="tag new">neu</span>':'')+'</b><p>'+new Date(x.at).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</p><button class="tag pfo" data-pf="'+esc(x.id)+'">Öffnen</button> <button class="tag pfx" data-pfx="'+esc(x.id)+'">Löschen</button></div></div>'}).join('')});
     document.getElementById('pf').addEventListener('click',async function(e){var o=e.target.closest('[data-pf]'),x=e.target.closest('[data-pfx]');var L=PF.list||[];

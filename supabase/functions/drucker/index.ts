@@ -20,6 +20,13 @@ async function schreib(db: any, path: string, d: any, v: number) {
 }
 const BEF = ["pause", "resume", "stop", "licht_an", "licht_aus", "foto", "update", "sicherheitscheck", "ffmpeg"];
 
+
+/* Oberflächen-Optionen aus dem Maker Space: nur kurze Text-Schlüssel/-Werte, höchstens 24 (die Brücke übernimmt zusätzlich nur Schlüssel aus ihrer Positivliste). */
+function optSauber(o: any) {
+  const r: Record<string, string> = {};
+  if (o && typeof o === "object") for (const k of Object.keys(o).slice(0, 24)) { if (/^[a-z_]{3,40}$/.test(k) && typeof o[k] !== "object") r[k] = String(o[k]).slice(0, 40); }
+  return r;
+}
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   const op = new URL(req.url).searchParams.get("op") || "";
@@ -47,12 +54,12 @@ Deno.serve(async (req) => {
       const auf = (A.d.list || []).find((x: any) => x.stufe === "wartet");
       let teile: any[] = [];
       if (auf) {
-        for (const p of auf.teile || []) { const { data } = await db.storage.from("drucker").createSignedUrl(p.pfad, 900); if (data) teile.push({ name: p.name, url: data.signedUrl }); }
+        for (const p of auf.teile || []) { const { data } = await db.storage.from("drucker").createSignedUrl(p.pfad, 900); if (data) teile.push({ name: p.name, url: data.signedUrl, slot: p.slot, gruppe: p.gruppe }); }
         auf.stufe = "abgeholt"; auf.text = "Mac hat den Auftrag"; auf.t = Date.now(); await schreib(db, "drucker/auftraege", A.d, A.v);
       }
       const bef = (B.d.list || []).filter((x: any) => !x.erledigt && Date.now() - x.at < 10 * 60e3);
       if (bef.length) { for (const x of bef) x.erledigt = Date.now(); await schreib(db, "drucker/befehle", B.d, B.v); }
-      return j({ erlaubt: true, auftrag: auf ? { id: auf.id, name: auf.name, modus: auf.modus, slot: auf.slot, teile } : null, befehle: bef.map((x: any) => x.befehl) });
+      return j({ erlaubt: true, auftrag: auf ? { id: auf.id, name: auf.name, modus: auf.modus, slot: auf.slot, opt: auf.opt || {}, trocken: !!auf.trocken, teile } : null, befehle: bef.map((x: any) => x.befehl) });
     }
     if (op === "kamera_hoch") {
       const { data, error } = await db.storage.from("drucker").createSignedUploadUrl("kamera/aktuell.jpg", { upsert: true });
@@ -90,7 +97,8 @@ Deno.serve(async (req) => {
   if (op === "auftrag") {
     const A = await lies(db, "drucker/auftraege", { list: [] });
     const a = { id: crypto.randomUUID().slice(0, 10), name: t(b.name, 80) || "pof", modus: b.modus === "vase" ? "vase" : "normal", slot: Math.min(4, Math.max(1, +b.slot || 1)),
-      teile: (b.teile || []).slice(0, 20).map((p: any) => ({ name: t(p.name, 80), pfad: t(p.pfad, 200) })), titel: t(b.titel, 60), bild: t(b.bild, 200), stufe: "wartet", text: "Wartet auf den Mac", at: Date.now(), t: Date.now() };
+      teile: (b.teile || []).slice(0, 80).map((p: any) => ({ name: t(p.name, 80), pfad: t(p.pfad, 200), slot: p.slot ? Math.min(4, Math.max(1, +p.slot || 1)) : undefined, gruppe: p.gruppe ? t(p.gruppe, 40) : undefined })), titel: t(b.titel, 60),
+      opt: optSauber(b.opt), trocken: !!b.trocken, bild: t(b.bild, 200), stufe: "wartet", text: "Wartet auf den Mac", at: Date.now(), t: Date.now() };
     if (!a.teile.length) return j({ fehler: "keine Teile" }, 400);
     A.d.list = [a, ...(A.d.list || [])].slice(0, 60); await schreib(db, "drucker/auftraege", A.d, A.v);
     return j({ ok: 1, id: a.id });

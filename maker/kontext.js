@@ -247,7 +247,7 @@ function floorY(T,y,c){const f=new T.THREE.Mesh(new T.THREE.PlaneGeometry(8000,6
 
 /* ---------- Darstellung: Farbe, Arctic (alles weiß), Technisch (weiß mit schwarzen Kanten, wie Rhino „Technisch“), S/W ---------- */
 export function mountDarstellung(THREE,o){
-  const D={farbe:'Farbe',arctic:'Arctic',technisch:'Technisch',sw:'S/W'};const key='pofDarst_'+(o.key||'x');
+  const D={farbe:'Farbe',technisch:'Technisch'}; /* Arctic und S/W sind vorerst raus (gespeicherte Wahl fällt auf Farbe zurück) */const key='pofDarst_'+(o.key||'x');
   let cur='farbe';try{cur=localStorage.getItem(key)||'farbe'}catch(e){}if(!D[cur])cur='farbe';
   const W=new THREE.MeshStandardMaterial({color:0xf6f5f2,roughness:.92,metalness:0});
   const T=new THREE.MeshBasicMaterial({color:0xffffff,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});

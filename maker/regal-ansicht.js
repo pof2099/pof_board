@@ -2,7 +2,7 @@
 (function () {
   var $ = function (i) { return document.getElementById(i); };
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var WZ = { giesskanne: ['Gießkanne', 'giesskanne.html', 'pofGiesskanne'], schalter: ['Schalter-Abdeckung', 'schalter.html', 'pofSchalter'], vasen: ['Vase', 'vasen.html', 'pofVase3'], stapel: ['Stapel', 'stapel.html', 'pofStapel'], feuerzeug: ['Feuerzeug-Hülle', 'feuerzeug.html', 'pofFz'], pinnwand: ['Pinnwand', 'pinnwand.html', 'pofPinnwandEntwurf'], desk: ['Desk Organizer', 'desk.html', 'pofDesk'], druck: ['Gedruckt', '', ''] };
+  var WZ = { giesskanne: ['Gießkanne', 'giesskanne.html', 'pofGiesskanne'], schalter: ['Schalter-Abdeckung', 'schalter.html', 'pofSchalter'], vasen: ['Vase', 'vasen.html', 'pofVase3'], stapel: ['Stapel', 'stapel.html', 'pofStapel'], feuerzeug: ['Feuerzeug-Hülle', 'feuerzeug.html', 'pofFz'], pinnwand: ['Pinnwand', 'pinnwand.html', 'pofPinnwandEntwurf'], desk: ['Desk Organizer', 'desk.html', 'pofDesk'], schach: ['Schachbrett', 'schachbrett.html', 'pofSchach'], armband: ['Armband', 'armbaender.html', 'pofArmband'], ring: ['Ring', 'ringe.html', 'pofRing'], druck: ['Gedruckt', '', ''] };
   var P = null; try { if (window.parent !== window && window.parent.claude) P = window.parent; } catch (e) {}
   var LOC = {}, LET = {}, REG = [], DRU = [], fil = '';
   try { LOC = JSON.parse(localStorage.getItem('pofMakerLetzte') || '{}'); } catch (e) {}
@@ -17,8 +17,7 @@
     var vor = {}; Object.keys(WZ).forEach(function (k) { var a = all[k], r = REG.filter(function (x) { return x.wz === k && (x.bild || x.bildUrl); }).sort(function (x, y) { return (y.ts || 0) - (x.ts || 0); })[0];
       var c = [a && a.rein ? a : null, r].filter(Boolean).sort(function (x, y) { return (y.ts || 0) - (x.ts || 0); })[0] || a; if (c) vor[k] = c; });
     var best = null; Object.keys(all).forEach(function (k) { if (WZ[k] && (!best || all[k].ts > all[best].ts)) best = k; });
-    document.querySelectorAll('.tool[data-wz]').forEach(function (a) { var x = vor[a.dataset.wz]; if (!x) return; var i = a.querySelector('.ti'); i.classList.remove('ph'); i.classList.add('echt');
-      if (i._x === x) return; i._x = x; var im = i.querySelector('img') || (i.innerHTML = '<img alt="">', i.firstChild); frei(im, x); });
+    /* Werkzeug-Kacheln behalten ihr festes Icon (icons.js) – kein wechselndes Foto mehr */
     if (best) { $('zl').hidden = false; frei($('zlImg'), vor[best] || all[best]); $('zlT').textContent = WZ[best][0]; $('zlS').textContent = 'zuletzt am ' + datum(all[best].ts) + ', ' + new Date(all[best].ts).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); $('zlGo').href = WZ[best][1]; }
     return all;
   }
