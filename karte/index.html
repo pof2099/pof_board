@@ -28,7 +28,9 @@ html,body{height:100%;margin:0;background:#fff;font:14px/1.4 "Geist",-apple-syst
 .pin{width:14px;height:14px;background:#000;border:2px solid #fff;border-radius:50%}
 .pop img{max-width:220px;display:block;margin:6px 0}
 .mbb{margin-top:6px;border:0;background:#000;color:#fff;border-radius:99px;padding:6px 12px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
-</style><script src="../hand.js"></script></head><body><div id="map"></div>
+@media(max-width:700px){.leaflet-control-zoom{display:none}.bar{left:12px;flex-wrap:wrap}.bar input{flex:1 1 100%}.bar button{flex:1 1 auto;padding:9px 10px;font-size:13px;white-space:nowrap}.ov{top:max(112px,calc(env(safe-area-inset-top) + 100px))}}
+.kaus{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:#444;z-index:500}
+</style></head><body><div id="map"></div>
 <div class="bar"><input id="q" placeholder="Ort suchen, z. B. Braunschweig" enterkeyhint="search"><button id="go">Suchen</button><button id="ovb">Projekte</button><button id="fotoB" title="Fotoprojekte von der Website als Punkte">Fotos</button><button id="mbHier" title="Modell vom Kartenausschnitt in der Mitte">Modell von hier</button></div>
 <div class="ov" id="ov"></div>
 <button class="fab" id="add">+ Entwurf</button>
@@ -39,6 +41,7 @@ html,body{height:100%;margin:0;background:#fff;font:14px/1.4 "Geist",-apple-syst
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
+if(!window.L){document.getElementById('map').innerHTML='<div class="kaus"><div><b>Karte lädt gerade nicht.</b><br>Dafür braucht es Internet. Prüf die Verbindung und öffne die Karte noch einmal.</div></div>';throw new Error('Karte: keine Verbindung')}
 const map=L.map('map',{zoomControl:true,center:[52.27,10.52],zoom:13});
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
 let E=[];try{E=JSON.parse(localStorage.getItem('pofKarte')||'[]')}catch(x){}

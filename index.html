@@ -76,7 +76,7 @@ button{cursor:pointer}
 body.guest #cPill,body.guest #hLive,body.guest #hConn,body.guest .live{display:none!important}
 /* LIVE-AUS: Claude-arbeitet-Anzeige weg (14.12., siehe archiv/entfernt/live-anzeige) */
 #cPill,#hLive{display:none!important}
-#hStil .hst::after{content:'klar'}html.hand #hStil .hst::after{content:'Fineliner'}
+
 
 /* Fristen-Ampel (v98): rot unter 14 Tagen, gelb unter 30, sonst grau */
 #hFrist i.amp{display:inline-block;width:9px;height:9px;border-radius:50%;background:#777;font-style:normal;flex:none;align-self:center}#hFrist .amp-rot i.amp{background:#e5483a;box-shadow:0 0 0 4px rgba(229,72,58,.18)}#hFrist .amp-gelb i.amp{background:#e8b931}
@@ -4247,7 +4247,9 @@ function placeBack(pos){const b=$('wovBack');pos=pos||(()=>{try{return localStor
  b.addEventListener('pointerup',e=>{if(!st)return;const was=moved;st=null;b.classList.remove('drag');
    if(was){const cx=(b.offsetLeft+b.offsetWidth/2)/innerWidth,cy=(b.offsetTop+b.offsetHeight/2)/innerHeight;let best='tl',bd=9;for(const [k,[fx,fy]] of Object.entries(SNAPS)){const d=(fx-cx)**2+(fy-cy)**2;if(d<bd){bd=d;best=k}}
      try{localStorage.setItem('pofBackPos_'+bkKind(),best)}catch(x){}placeBack(best);try{window.pofNative&&pofNative.haptic('light')}catch(x){}}
-   else webBack()});
+   else{/* Der Tipp darf nicht auf die Kachel darunter durchfallen (Geister-Klick nach dem Schließen) */
+     const bis=Date.now()+450,schluck=ev=>{if(Date.now()<bis&&ev.target!==b&&!b.contains(ev.target)){ev.stopPropagation();ev.preventDefault()}};
+     addEventListener('click',schluck,true);setTimeout(()=>removeEventListener('click',schluck,true),500);webBack()}});
  b.addEventListener('pointercancel',()=>{st=null;b.classList.remove('drag');placeBack()});
  addEventListener('resize',()=>placeBack(b.dataset.pos))}
 wf.addEventListener('load',()=>placeBack());
@@ -4823,7 +4825,7 @@ body.guest .hpage [data-g="no"],body.guest .rail [data-g="no"]{display:none!impo
     <div><div class="hsec"><h2>Offen</h2><button id="hAll">Alle Aufgaben</button></div><ol class="hlist" id="hList"></ol></div>
     <div data-g="no"><div class="hsec"><h2>Zuletzt von Claude</h2></div><ol class="hlog" id="hLog"></ol></div>
   </div>
-  <div class="hfoot"><button id="hStil" onclick="var h=document.documentElement.classList.contains('hand');window.pofStil&&pofStil(h?'klar':'hand')">Stil: <span class="hst"></span></button><button id="hPeople" data-g="no">Leute einladen</button><button id="hOut">Abmelden</button><a class="hcl" href="fuer-claude.md" target="_blank" rel="noopener" data-g="no">Für dein Claude</a><span class="v">pof · 2026</span></div>
+  <div class="hfoot"><button id="hPeople" data-g="no">Leute einladen</button><button id="hOut">Abmelden</button><a class="hcl" href="fuer-claude.md" target="_blank" rel="noopener" data-g="no">Für dein Claude</a><span class="v">pof · 2026</span></div>
 </div></section>
 <script id="pof-shell">
 {
@@ -5217,7 +5219,7 @@ $('hToday').addEventListener('click',e=>{const f=e.target.closest('[data-fb]');i
  async function rlTick(){
    if(document.hidden||!document.body.classList.contains('rh'))return;
    const d=await getDB();if(!d)return;
-   try{d.doc('rhino/watch').set({ts:Date.now()})}catch(e){} // dem Mac-Helfer sagen: wird gerade angeschaut
+   try{Promise.resolve(d.doc('rhino/watch').set({ts:Date.now()})).catch(()=>{})}catch(e){} // dem Mac-Helfer sagen: wird gerade angeschaut
    let L=null,Pu=null;try{const [s,p]=await Promise.all([d.doc('rhino/live').get(),d.doc('rhino/puls').get()]);L=s.exists?s.data():null;Pu=p.exists?p.data():null}catch(e){}
    const dot=$('rlDot'),st=$('rlStat'),img=$('rlImg'),emp=$('rlEmpty');if(!dot)return;
    const pAge=Pu&&Pu.ts?Date.now()-Pu.ts:1e12,online=pAge<25000,warm=L&&L.ts&&Date.now()-L.ts<20000;
@@ -5337,6 +5339,12 @@ html[data-theme=light] .navb{background:none!important}html[data-theme=light] .n
 html[data-gross='1'] .wov .back,.wov .back{height:44px!important;padding:0 18px 0 10px!important;font-size:16px!important}.wov .back svg{width:22px;height:22px}
 html[data-theme=light] .wov .back{background:rgba(255,255,255,.75);color:#111;border-color:rgba(0,0,0,.12)}
 html[data-theme=light] .bibcont button{background:rgba(255,255,255,.9)}
+/* Einheitlich mit den Unterseiten (Klicktest 14.12.): gleiche Überschrift, gleiche Schalter, größere Tippflächen */
+.fwrap h1,.swrap h1,.dtop h1,.xwrap h1,.vhead h1,.vlist h1{font-size:30px!important;font-weight:600!important;letter-spacing:-.02em!important;line-height:1.15!important}
+.dau li.on .sw{background:#3fd68a!important}.dau li.on .sw::after{background:#fff!important}
+html[data-theme=light] .dau .sw{background:#d5d2cb}html[data-theme=light] .dau .sw::after{background:#fff}
+@media(max-width:760px){.sfoot button,.sfoot a,.side .foot button,.side footer button{min-height:40px;padding-top:8px;padding-bottom:8px}.dau li{min-height:48px}}
+html[data-theme=light] .bibv{background:var(--bg)}html[data-theme=light] .bbook .cv{background:#e9e7e2;box-shadow:0 1px 1px rgba(0,0,0,.08),0 14px 30px -8px rgba(0,0,0,.25)}
 html[data-theme=light] .chatq{background:rgba(196,134,18,.07)}html[data-theme=light] .cq-a input{background:#fff}html[data-theme=light] .cq-a button{background:#151515;color:#fff}
 html[data-theme=light] .rann{background:#e9e8e4}html[data-theme=light] .rs-c{background:#fff;color:#151515;border-color:#ddd}html[data-theme=light] .rs-b{background:#151515;color:#fff}html[data-theme=light] .rs-b.ghost{background:transparent;color:#555}
 html[data-theme=light] .bub.gu{background:#eef1f6;border-color:#dde3ef;color:var(--ink)}html[data-theme=light] .bub.cl{background:#fff;color:var(--ink)}html[data-theme=light] .bub.me .tm{color:rgba(255,255,255,.65)}html[data-theme=light] .cday{background:#fff}

@@ -49,7 +49,7 @@
     if (!gast) return;
     var WZ = { 'giesskanne.html': 'giesskanne', 'schalter.html': 'schalter', 'vasen.html': 'vasen', 'stapel.html': 'stapel', 'feuerzeug.html': 'feuerzeug', 'pinnwand.html': 'pinnwand', 'desk.html': 'desk' }[page];
     var s = document.createElement('button'); s.type = 'button'; s.id = 'pofSenden'; s.textContent = 'An pof senden';
-    var st = document.createElement('style'); st.textContent = '#pofSenden{position:fixed;z-index:60;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));height:38px;padding:0 16px;border-radius:99px;border:0;background:#d2462f;color:#fff;font:600 14px -apple-system,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer}';
+    var st = document.createElement('style'); st.textContent = '#pofSenden{position:fixed;z-index:60;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));height:38px;padding:0 16px;border-radius:99px;border:0;background:#d2462f;color:#fff;font:600 14px -apple-system,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer}@media(max-width:700px){#panel{padding-bottom:76px!important}}';
     document.head.appendChild(st); document.body.appendChild(s);
     s.onclick = async function () {
       var raw = null; try { raw = localStorage.getItem(KEY); } catch (e) {}

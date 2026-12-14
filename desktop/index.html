@@ -14,7 +14,7 @@ h1{font-size:30px;font-weight:600;margin:48px 0 4px;letter-spacing:-.02em}p.s{co
 .scr{position:relative;border:1px solid var(--line);border-radius:14px;background:#0a0a0a;overflow:auto;-webkit-overflow-scrolling:touch;min-height:200px;display:grid;place-items:center}
 .scr img{display:block;width:100%;height:auto}.scr.zoom img{width:220%;max-width:none}
 .empty{padding:50px 20px;color:var(--mute);text-align:center;line-height:1.5}
-.hint{color:var(--mute);font-size:13px;margin-top:14px;line-height:1.5}code{background:#1a1a1a;padding:2px 6px;border-radius:6px;font-size:13px}
+.hint{color:var(--mute);font-size:13px;margin-top:14px;line-height:1.5}code{background:#1a1a1a;padding:2px 6px;border-radius:6px;font-size:13px;overflow-wrap:anywhere;word-break:break-all;white-space:normal}html[data-theme=light] code{background:#eeece7}
 .scr:fullscreen{border:0;border-radius:0;background:#000}.scr:fullscreen img{max-height:100vh;width:auto;max-width:100%}
 </style><script src="../theme.js"></script></head><body><div class="w">
 <h1>Bildschirm <small class="ver" data-ver="screen" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
@@ -50,7 +50,7 @@ $('ps').onclick=function(){ctl.pause=!ctl.pause;paint();try{db.doc('desktop/ctl'
   db.doc('desktop/live').onSnapshot(function(d){live=d.exists?d.data():null;paint()});
   db.doc('desktop/hb').onSnapshot(function(d){hb=d.exists?d.data():null;paint()});
   db.doc('desktop/ctl').onSnapshot(function(d){ctl=d.exists?d.data():{pause:false};paint()});
-  function watch(){if(document.hidden)return;try{db.doc('desktop/watch').set({ts:Date.now()})}catch(e){}}
+  function watch(){if(document.hidden)return;try{Promise.resolve(db.doc('desktop/watch').set({ts:Date.now()})).catch(function(){})}catch(e){}}
   watch();setInterval(watch,5000);setInterval(paint,5000);
 })();
 })();

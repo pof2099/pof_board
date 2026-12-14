@@ -285,6 +285,13 @@ h1,h2,h3{font-family:var(--ui);font-weight:300;letter-spacing:-.03em}
 .toast{background:var(--ink);color:#000}
 .banner{background:#0d0d0d;color:var(--mute);border-bottom:1px solid var(--line)}
 .citem .rm:hover{color:#ff5b4a}
+
+/* Handy: Kopfzeile in einer Zeile, Reiter wischen statt umbrechen; Logo bleibt lesbar */
+@media(max-width:640px){header.bar{gap:8px}header.bar .logo{flex:none;font-size:28px}header.bar .logo img,header.bar .logo svg{height:26px!important;width:auto!important;min-width:0}
+ .bar .nav{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap;gap:2px;-webkit-overflow-scrolling:touch}.bar .nav::-webkit-scrollbar{display:none}
+ .bar .nav .t{white-space:nowrap;flex:none;padding:9px 10px;font-size:14px}.bar .nav .cartb{flex:none;position:sticky;right:0;background:var(--bg)!important;margin-left:4px;padding:7px 11px}
+ footer a,.foot a{display:inline-block;padding:7px 2px}}
+
 </style>
 <script src="sprache.js"></script>
 </head>

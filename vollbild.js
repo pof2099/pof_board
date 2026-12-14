@@ -20,6 +20,8 @@
      +'.vb-x,.vb-set{display:none}body.vb .vb-x{display:grid}body.vb .vb-set{display:grid;left:52px}'
      +'@keyframes vbFade{from{opacity:0}}body.vb .vb-stage.vb-fade{animation:vbFade .28s ease-out}'
      +'.vb-close{display:none}body.vb.vbs .vb-close{display:block;position:sticky;top:-10px;margin:-6px 0 10px auto;z-index:2;border:1px solid rgba(127,127,127,.4);background:var(--card,#111);color:inherit;border-radius:99px;padding:7px 14px;font:600 13px system-ui;cursor:pointer}';
+    /* Vollbild-Knopf darf weder den Hinweis unten noch Schalter in der Leiste verdecken (Handy) */
+    css.textContent+='@media(max-width:700px){.vb-stage .hint,.hint{left:54px!important;right:10px!important;transform:none!important;white-space:normal!important;text-align:center;width:auto!important}}.v3bar{padding-left:52px}';
     if(OBEN)css.textContent+='.vb-btn{top:10px;bottom:auto}';document.head.appendChild(css);
     if(getComputedStyle(stage).position==='static')stage.style.position='relative';
     var ico={auf:'<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',zu:'<svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',set:'<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>'};
