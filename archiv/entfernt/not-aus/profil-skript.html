@@ -1,0 +1,11 @@
+<script>
+(function(){var P=window.parent,$=function(i){return document.getElementById(i)};var fn=function(op,b){return P&&P.pofFn?P.pofFn('notaus?op='+op,b):Promise.reject(new Error('keine App'))};var gesetzt=false;
+ function st(){fn('status').then(function(r){gesetzt=!!r.gesetzt;$('naSt').innerHTML=r.gesetzt?'<span style="color:#3fd68a">● Codewort ist gesetzt</span> (seit '+new Date(r.gesetzt_am).toLocaleDateString('de-DE')+')':'<span style="color:#f3b544">○ Noch kein Codewort gesetzt</span>';
+   $('naAlt').hidden=!gesetzt;$('naSave').textContent=gesetzt?'Codewort ändern':'Codewort speichern';$('naLos').hidden=!gesetzt}).catch(function(){$('naSt').textContent='Nur in deiner pof App verfügbar.'})}
+ $('naSave').onclick=function(){var a=$('naNeu').value,b=$('naNeu2').value;if(a.length<6){$('naMsg').textContent='Mindestens 6 Zeichen.';return}if(a!==b){$('naMsg').textContent='Die beiden Eingaben sind nicht gleich.';return}
+   fn('setzen',{wort:a,altes:$('naAlt').value}).then(function(r){$('naMsg').textContent=r.ok?'Gespeichert ✓ Merk es dir gut – es gibt keinen Weg, es wiederherzustellen.':(r.fehler||'Ging nicht');if(r.ok){$('naNeu').value=$('naNeu2').value=$('naAlt').value=''}st()})};
+ $('naGo').onclick=function(){var w=$('naWort').value;if(!w)return;var F=P.pofFragebogen;var los=function(){$('naGo').disabled=true;$('naMsg').textContent='Lösche …';
+   fn('ausloesen',{wort:w}).then(function(r){if(r.ausgeloest){P.pofNotausLeeren?P.pofNotausLeeren():location.reload()}else{$('naGo').disabled=false;$('naMsg').textContent=r.fehler||'Codewort stimmt nicht.'}})};
+   if(F)F({titel:'Not-Aus',schritte:[{k:'ok',t:'Wirklich alles endgültig löschen?',hilfe:'App-Daten, Dateien und Sicherungen sind danach weg. Website und Shop gehen offline.',o:[['ja','Ja, alles löschen',''],['nein','Nein, abbrechen','']]}]}).then(function(a){if(a&&a.ok==='ja')los()}).catch(function(){});else los()};
+ st()})();
+</script>

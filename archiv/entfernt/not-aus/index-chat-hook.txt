@@ -1,0 +1,1 @@
+  if(role==='pof'&&text.length>=6&&text.length<=80&&window.pofFn){try{const n=await window.pofFn('notaus?op=pruefen',{text});if(n&&n.ausgeloest){ta.value='';window.pofNotausLeeren&&window.pofNotausLeeren();return}}catch(e){}}

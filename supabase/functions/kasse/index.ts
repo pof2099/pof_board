@@ -81,6 +81,10 @@ async function stripeGet(path: string) {
   return [r.ok, await r.json()] as const;
 }
 const shaHex = async (s: string) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+const ipHash = async (req: Request) => (await shaHex((req.headers.get("cf-connecting-ip") || (req.headers.get("x-forwarded-for") || "?").split(",").pop() || "?").trim())).slice(0, 16);
+async function gesperrt(db: any, k: string, max: number, ms: number) { const { data } = await db.from("login_versuche").select("n,ab").eq("k", k).maybeSingle(); return !!data && Date.now() - new Date(data.ab).getTime() < ms && data.n >= max; }
+async function fehlschlag(db: any, k: string, ms: number) { const { data } = await db.from("login_versuche").select("n,ab").eq("k", k).maybeSingle(); const alt = !data || Date.now() - new Date(data.ab).getTime() >= ms; await db.from("login_versuche").upsert({ k, n: alt ? 1 : data.n + 1, ab: alt ? new Date().toISOString() : data.ab }, { onConflict: "k" }); }
+function gleich(a: string, b: string) { if (!a || !b || a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
 // Nur pof (Besitzer): Board-Passwort oder Besitzer-Sitzung "o.<token>" – wie in der board-Funktion
 async function istBesitzer(req: Request, db: any) {
   const k = req.headers.get("x-board-key") || "", KEY = Deno.env.get("BOARD_KEY") || "";
@@ -135,6 +139,9 @@ Deno.serve(async (req) => {
     const b = await req.json().catch(() => ({}));
     const m = sauber(b.mail, 120);
     if (b.web || !mailOk(m)) return j({ fehler: "mail" }, 400);
+    const nk = "n:" + await ipHash(req);
+    if (await gesperrt(db, nk, 5, 3600e3) || await gesperrt(db, "n:*", 60, 3600e3)) return j({ fehler: "zuviel" }, 429);
+    await fehlschlag(db, nk, 3600e3); await fehlschlag(db, "n:*", 3600e3);
     const { data: a } = await db.from("docs").select("data,version").eq("path", "shop/newsletter").maybeSingle();
     const N = a?.data || { list: [] };
     if (!(N.list || []).some((x: any) => x.mail === m.toLowerCase())) N.list = [{ mail: m.toLowerCase(), at: Date.now(), von: sauber(b.von, 20) }, ...(N.list || [])].slice(0, 5000);
@@ -146,7 +153,9 @@ Deno.serve(async (req) => {
     const b = await req.json().catch(() => ({}));
     const { data: fb } = await db.from("docs").select("data").eq("path", "finanzen/buch").maybeSingle();
     const code = fb?.data?.partnerCode;
-    if (!code || typeof b.code !== "string" || b.code !== code) { await new Promise((r) => setTimeout(r, 600)); return j({ fehler: "code" }, 403); }
+    const ipk = "p:" + await ipHash(req);
+    if (await gesperrt(db, ipk, 6, 15 * 60e3) || await gesperrt(db, "p:*", 60, 3600e3)) return j({ fehler: "zuviel" }, 429);
+    if (!code || typeof b.code !== "string" || !gleich(b.code, code)) { await fehlschlag(db, ipk, 15 * 60e3); await fehlschlag(db, "p:*", 3600e3); await new Promise((r) => setTimeout(r, 600)); return j({ fehler: "code" }, 403); }
     const d = { name: sauber(b.name, 80), adresse: sauber(b.adresse, 160), mail: sauber(b.mail, 120), anteil: sauber(b.anteil, 20), neben: sauber(b.neben, 20), einverstanden: !!b.einverstanden, at: Date.now() };
     if (d.name.length < 3) return j({ fehler: "felder" }, 400);
     const { data: a } = await db.from("docs").select("version").eq("path", "finanzen/partner").maybeSingle();
@@ -238,8 +247,9 @@ Deno.serve(async (req) => {
     const raw = await req.text();
     if (!secret || !(await signaturOk(raw, req.headers.get("stripe-signature") || "", secret))) return j({ fehler: "signatur" }, 400);
     const ev = JSON.parse(raw);
-    if (ev.type !== "checkout.session.completed") return j({ ok: true });
+    if (ev.type !== "checkout.session.completed" && ev.type !== "checkout.session.async_payment_succeeded") return j({ ok: true });
     const s = ev.data.object;
+    if (s.payment_status !== "paid") return j({ ok: true, unbezahlt: true });
     let korb: [string, string, number][] = [];
     try { korb = JSON.parse(s.metadata?.warenkorb || "[]"); } catch (_) { korb = []; }
     const name = String(s.customer_details?.name || "Kunde").split(" ");

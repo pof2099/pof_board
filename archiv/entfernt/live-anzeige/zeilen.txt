@@ -1,0 +1,5 @@
+  <button class="cpill" id="cPill" title="Was macht Claude gerade?"><i></i><span id="cPillT">Claude: –</span></button>
+
+function renderPill(){const on=isActive();const p=$('cPill');p.classList.toggle('on',on);try{window.pofNative&&pofNative.status&&pofNative.status(on?(cstat.jetzt||'…'):'',on)}catch(e){}
+
+  <button class="hlive" id="hLive" data-g="no"><i></i><span id="hLiveT">Claude: –</span><em id="hLiveW"></em></button>
