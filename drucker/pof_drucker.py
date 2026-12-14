@@ -10,7 +10,7 @@ import json, os, sys, ssl, socket, struct, threading, time, zipfile, subprocess,
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '2026.12.13.6'
+VERSION = '2026.12.14.1'
 PORT = 8788
 WOLKE = 'https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/drucker'
 APIKEY = 'sb_publishable_Ni3cuJH-V8UmzQKZoGkfFw_9uvDAm-L'
@@ -461,6 +461,64 @@ def foto():
     except Exception as e:
         KAMERA['fehler'] = 'Kamera: ' + str(e)[:160].replace(c.get('code', '-'), '***'); return False
 
+
+# ---------------------------------------------------------------- Mac-Sicherheitscheck (nur lesen, feste Befehle, keine Werte von Geheimnissen)
+MUSTER = {'supabase_secret': r'sb_secret_[A-Za-z0-9_\-]{10,}', 'service_role_jwt': r'eyJ[A-Za-z0-9_\-]{20,}\.eyJ[A-Za-z0-9_\-]{20,}\.[A-Za-z0-9_\-]{20,}',
+          'privater_schluessel': r'-----BEGIN [A-Z ]*PRIVATE KEY-----', 'stripe_live': r'sk_live_[A-Za-z0-9]{10,}', 'github_token': r'gh[pousr]_[A-Za-z0-9]{30,}',
+          'zugangscode_wort': r'(?i)(access.?code|zugangscode|passwort|password)\s*[:=]\s*\S{6,}'}
+
+def _run(cmd, t=15):
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=t)
+        return (r.stdout + r.stderr).strip()[:400]
+    except Exception as e: return 'fehler: ' + str(e)[:80]
+
+def sicherheitscheck():
+    """Liest Einstellungen aus und sucht Dateinamen mit Geheimnissen. Ändert nichts außer Dateirechten der eigenen Brücken-Daten (chmod 600)."""
+    out = {'zeit': int(time.time() * 1000), 'macos': _run(['sw_vers', '-productVersion'])}
+    out['filevault'] = _run(['fdesetup', 'status']).split('\n')[0]
+    fw = '/usr/libexec/ApplicationFirewall/socketfilterfw'
+    out['firewall'] = _run([fw, '--getglobalstate']).split('\n')[0]
+    out['tarnmodus'] = _run([fw, '--getstealthmode']).split('\n')[0]
+    out['gatekeeper'] = _run(['spctl', '--status'])
+    out['sip'] = _run(['csrutil', 'status'])
+    out['auto_login'] = _run(['defaults', 'read', '/Library/Preferences/com.apple.loginwindow', 'autoLoginUser']) or 'aus'
+    out['bildschirmsperre'] = {'askForPassword': _run(['defaults', 'read', 'com.apple.screensaver', 'askForPassword']), 'askForPasswordDelay': _run(['defaults', 'read', 'com.apple.screensaver', 'askForPasswordDelay'])}
+    out['auto_updates'] = _run(['defaults', 'read', '/Library/Preferences/com.apple.SoftwareUpdate', 'AutomaticCheckEnabled'])
+    # offene Ports (nur Prozessname und Port, von außen erreichbar = nicht 127.0.0.1)
+    lst = _run(['lsof', '-nP', '-iTCP', '-sTCP:LISTEN'], 20)
+    offen = []
+    for z in lst.splitlines()[1:]:
+        p = z.split()
+        if len(p) >= 9 and not p[8].startswith(('127.0.0.1', '[::1]', 'localhost')): offen.append(p[0] + ' ' + p[8])
+    out['offene_ports_extern'] = offen[:20]
+    out['ssh_an'] = any(x.endswith(':22') for x in offen)
+    # Rechte der Brücken-Daten
+    try:
+        os.chmod(DATEN, 0o700)
+        for n in os.listdir(DATEN):
+            pf = os.path.join(DATEN, n)
+            if os.path.isfile(pf): os.chmod(pf, 0o600)
+        out['bruecke_rechte'] = oct(os.stat(CFG_PFAD).st_mode & 0o777) if os.path.exists(CFG_PFAD) else 'keine'
+    except Exception as e: out['bruecke_rechte'] = 'fehler: ' + str(e)[:60]
+    # Geheimnis-Suche: nur Pfad + Art, nie der Wert
+    funde = []; home = os.path.expanduser('~'); n_dat = 0
+    for wurzel in ('Desktop', 'Downloads', 'Documents'):
+        for d, ds, fs in os.walk(os.path.join(home, wurzel)):
+            ds[:] = [x for x in ds if not x.startswith('.') and x not in ('node_modules', 'Library', '.git', 'venv')]
+            for fn in fs:
+                pf = os.path.join(d, fn)
+                try:
+                    if os.path.getsize(pf) > 400000 or not fn.lower().endswith(('.txt', '.md', '.py', '.js', '.json', '.env', '.html', '.ts', '.sh', '.csv', '.yml', '.yaml', '.cfg', '.ini', '.rtf', '.command')): continue
+                    n_dat += 1
+                    with open(pf, 'r', errors='ignore') as fh: t = fh.read()
+                    for art, mu in MUSTER.items():
+                        if re.search(mu, t): funde.append({'datei': pf.replace(home, '~'), 'art': art, 'rechte': oct(os.stat(pf).st_mode & 0o777)})
+                except Exception: pass
+            if n_dat > 6000: break
+    out['geheimnis_funde'] = funde[:40]; out['geprueft_dateien'] = n_dat
+    return out
+
 def selbst_update():
     try:
         r = subprocess.run(['curl', '-s', '-f', '-m', '30', UPDATE_URL + '?t=%d' % time.time()], capture_output=True, timeout=40)
@@ -495,6 +553,8 @@ def wolke_schleife():
             for b in r.get('befehle') or []:
                 if b == 'foto': threading.Thread(target=lambda: (foto(), wolke('melden', {'status': {**WOLKE_STAND.get('letzter', {}), 'kamera_zeit': KAMERA['zeit'], 'kamera_fehler': KAMERA['fehler']}})), daemon=True).start(); continue
                 if b == 'update': letztes_update = 0; continue
+                if b == 'sicherheitscheck':
+                    threading.Thread(target=lambda: wolke('melden', {'sicherheit': sicherheitscheck()}), daemon=True).start(); continue
                 try: befehl_senden(b)
                 except Exception as e: log('Befehl', b, 'ging nicht:', e)
                 letzter_status = 0

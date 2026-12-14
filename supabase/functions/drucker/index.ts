@@ -18,7 +18,7 @@ async function schreib(db: any, path: string, d: any, v: number) {
   const [col, doc_id] = path.split("/");
   await db.from("docs").upsert({ path, col, doc_id, data: d, version: v + 1, deleted: false, updated_at: new Date().toISOString() }, { onConflict: "path" });
 }
-const BEF = ["pause", "resume", "stop", "licht_an", "licht_aus", "foto", "update"];
+const BEF = ["pause", "resume", "stop", "licht_an", "licht_aus", "foto", "update", "sicherheitscheck"];
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
@@ -65,6 +65,11 @@ Deno.serve(async (req) => {
         const st = { ...b.status, mac: g.name, zeit: Date.now() };
         await schreib(db, "drucker/status", st, S.v);
       }
+      if (b.sicherheit && typeof b.sicherheit === "object") {
+        const S = await lies(db, "drucker/sicherheit", {});
+        const roh = JSON.stringify(b.sicherheit);
+        await schreib(db, "drucker/sicherheit", roh.length > 12000 ? { fehler: "zu_gross" } : b.sicherheit, S.v);
+      }
       if (b.id) {
         const A = await lies(db, "drucker/auftraege", { list: [] }); const a = (A.d.list || []).find((x: any) => x.id === b.id);
         if (a) { a.stufe = t(b.stufe, 20) || a.stufe; a.text = t(b.text, 300); if (b.info) a.info = b.info; a.t = Date.now(); await schreib(db, "drucker/auftraege", A.d, A.v); }
@@ -108,6 +113,7 @@ Deno.serve(async (req) => {
     const S = await lies(db, "drucker/status", {});
     return j({ url: data?.signedUrl || null, zeit: S.d.kamera_zeit || null, fehler: S.d.kamera_fehler || null });
   }
+  if (op === "sicherheit") { const S = await lies(db, "drucker/sicherheit", {}); return j({ s: S.d }); }
   if (op === "log") {
     const L = await lies(db, "drucker/protokoll", { list: [] });
     L.d.list = [{ at: Date.now(), text: t(b.text, 500), wo: t(b.wo, 60) }, ...(L.d.list || [])].slice(0, 60); await schreib(db, "drucker/protokoll", L.d, L.v);
