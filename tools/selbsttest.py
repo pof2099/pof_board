@@ -1,4 +1,5 @@
 """Selbsttest der pof-App: klickt alle Bereiche und Unterseiten am Handy und Rechner durch.
+Mit Argument webkit läuft derselbe Test im Safari-Motor (iPhone, Mac-App).
 Aufruf (im Repo): python3 -m http.server 8769 &  dann  python3 tools/selbsttest.py
 Ausgabe: JSON {ts, seiten, fehler, funde:[{wo,geraet,text}]} – Claude schreibt das in docs 'claude/test'."""
 import json, re, sys, time
@@ -16,11 +17,15 @@ def api(route):
     route.fulfill(json={'ok': True, 'version': 2, 'updated_at': '2026-01-01T00:00:02Z', 'data': {}})
 funde = []; n = 0
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    # Motor: chromium (Standard) oder webkit (= Safari, iPhone und die Mac-App „pof Board“). Aufruf: python3 tools/selbsttest.py webkit
+    eng = sys.argv[1] if len(sys.argv) > 1 else 'chromium'
+    b = getattr(p, eng).launch()
     for mob in (False, True):
         g = 'Handy' if mob else 'Rechner'
         c = b.new_context(viewport={'width': 390, 'height': 844} if mob else {'width': 1366, 'height': 860}, is_mobile=mob, has_touch=mob)
         c.add_init_script("try{localStorage.setItem('pof_key','selbsttest-xxxxxxxxxxxxxxxx')}catch(e){}")
+        # Mac-App nachstellen (WKWebView mit Brücke pofNative), nur im Safari-Motor am Rechner
+        if eng == 'webkit' and not mob: c.add_init_script("window.pofNative={app:'mac',haptic(){},dictate(){},spiegel(){},spiegelUrl(){},spiegelListe:null,orbRaus(){}}")
         c.route('**/functions/v1/board*', api)
         pg = c.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)[:200]))

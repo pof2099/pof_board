@@ -55,11 +55,14 @@
       fangen=[];try{o.export()}catch(x){fangen=null;try{fn('log',{wo:'maker',text:'Export: '+x.message})}catch(e){}zeig(0,'Export ging nicht: '+x.message);return}
       let n=-1;while(n!==fangen.length){n=fangen.length;await new Promise(r=>setTimeout(r,1300))}
       const teile=fangen;fangen=null;if(!teile.length){zeig(0,'Kein Modell gefunden.');return}
+      /* Wackelige Verbindung (Hotspot): Hochladen bis zu 3-mal versuchen. Der Auftrag selbst wird nie wiederholt, damit nichts doppelt gedruckt wird. */
+      const netz=x=>x instanceof TypeError||/load failed|failed to fetch|network/i.test((x&&x.message)||'');
+      const nochmal=async(f,was)=>{for(let k=1;;k++){try{return await f()}catch(x){if(!netz(x)||k>=3)throw x;zeig(0,`Verbindung hakt – ${was}, Versuch ${k+1} von 3 …`);await new Promise(r=>setTimeout(r,1500*k))}}};
       let id;try{const pf=[];for(const [i,t] of teile.entries()){zeig(0,`Lade ${teile.length>1?'Teil '+(i+1)+'/'+teile.length:'Modell'} hoch (${(t.blob.size/1e6).toFixed(1)} MB) …`);
-          const u=await fn('hochladen',{name:t.name});if(!u.url)throw new Error(u.fehler||'kein Upload-Link');
-          const r=await fetch(u.url,{method:'PUT',headers:{apikey:PUB,'content-type':'application/octet-stream','x-upsert':'true'},body:t.blob});if(!r.ok)throw new Error('Upload '+r.status);pf.push({name:t.name,pfad:u.pfad,...((o.meta&&o.meta[t.name])||{})})}
+          const u=await nochmal(()=>fn('hochladen',{name:t.name}),'Upload-Link');if(!u.url)throw new Error(u.fehler||'kein Upload-Link');
+          const r=await nochmal(()=>fetch(u.url,{method:'PUT',headers:{apikey:PUB,'content-type':'application/octet-stream','x-upsert':'true'},body:t.blob}),'Hochladen');if(!r.ok)throw new Error('Upload '+r.status);pf.push({name:t.name,pfad:u.pfad,...((o.meta&&o.meta[t.name])||{})})}
         const a=await fn('auftrag',{name:o.name||teile[0].name,titel:o.titel,modus:o.modus||'normal',slot,teile:pf,opt:window.pofOberflaeche?pofOberflaeche.opt():{},trocken:!!o.trocken});if(!a.id)throw new Error(a.fehler||'Auftrag abgelehnt');id=a.id}
-      catch(x){try{fn('log',{wo:'maker',text:'Upload/Auftrag: '+x.message})}catch(e){}zeig(0,'Ging nicht: '+x.message);go.disabled=false;go.textContent='Nochmal';go.onclick=()=>{m.remove();drucken(o)};return}
+      catch(x){try{fn('log',{wo:'maker',text:'Upload/Auftrag: '+x.message})}catch(e){}zeig(0,netz(x)?'Ging nicht: keine Verbindung zum Server (WLAN oder Hotspot prüfen). Es wurde nichts gedruckt.':'Ging nicht: '+x.message);go.disabled=false;go.textContent='Nochmal';go.onclick=()=>{m.remove();drucken(o)};return}
       zeig(1,'Wartet auf deinen Mac …');
       for(let k=0;k<900;k++){await new Promise(r=>setTimeout(r,2500));if(!document.body.contains(m))return;const A=await doc('drucker/auftraege');const a=A&&(A.list||[]).find(x=>x.id===id);if(!a)continue;
         let t=a.text||'';if(a.info&&a.info.sekunden)t+=` · ca. ${fmt(a.info.sekunden)}${a.info.gramm?', '+Math.round(a.info.gramm)+' g':''}`;

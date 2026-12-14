@@ -212,7 +212,7 @@ const bd=$('bd'),capEl=$('cap');
 let L=[],COLS=1,ROWS=2,camX=0,camY=0,z=1,vx=0,vy=0,live=new Map(),need=true,fresh=true,target=null,centerK=-1,centerKey='';
 const ZMIN=.6,ZMAX=1.9,RY=.87;
 const mod=(a,n)=>((a%n)+n)%n;
-const G=()=>(innerWidth<700?Math.min(150,innerWidth*.36):230)*z;   /* Abstand der Gitterpunkte in px */
+const G=()=>(innerWidth<700?Math.min(176,innerWidth*.42):270)*z;   /* Abstand der Gitterpunkte in px (14.12.: mehr Luft zwischen den Bildern, Kachelgröße B0 bleibt) */
 const B0=()=>(innerWidth<700?Math.min(150,innerWidth*.36)*.74:230*.7); /* Kachelgröße bei z=1 */
 let roll=false;
 function layout(){

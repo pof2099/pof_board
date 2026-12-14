@@ -4169,7 +4169,11 @@ let travT=0;/* Zeitpunkt, bis zu dem ein Zurück-Schritt der App noch läuft (Ra
 function openWeb(path,_n){if(Date.now()<travT&&(_n||0)<12){setTimeout(()=>openWeb(path,(_n||0)+1),80);return}
   webOpenedAt=Date.now();setTimeout(()=>placeBack(),30);const u=new URL(path,location.href);u.searchParams.set('v',Date.now());prevWeb=null;
   wov.dataset.p=path;
-  if(wov.classList.contains('on')&&!unwinding&&pages[D]){expect='push';loading(true,u.href);try{wf.contentWindow.location.assign(u.href)}catch(e){wf.src=u.href}return}
+  if(wov.classList.contains('on')&&!unwinding&&pages[D]){
+    /* Derselbe Bereich ist schon offen (Klick auf den aktiven Eintrag in der Leiste): nichts stapeln, nur nach oben rollen */
+    try{const pa=wf.contentWindow.location.pathname,rel=pa.startsWith(appBase)?pa.slice(appBase.length):pa;
+      if(rel===path||rel===path+'index.html'){try{wf.contentWindow.scrollTo({top:0,behavior:'smooth'})}catch(e){}return}}catch(e){}
+    expect='push';loading(true,u.href);try{wf.contentWindow.location.assign(u.href)}catch(e){wf.src=u.href}return}
   unw++;unwinding=false;S++;D=0;pages=[];expect='open';
   loading(true,u.href);setSrc(u.href);wov.classList.add('on');wov.setAttribute('aria-hidden','false');
   if(!(history.state&&history.state.wov)&&canPush())history.pushState({wov:1},'',location.href);lastLen=history.length;label()}

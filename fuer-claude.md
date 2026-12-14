@@ -222,3 +222,10 @@ pof will nicht tippen, sondern antippen. Jede Frage an pof ist eine Notiz `kind:
 ## Ausschneiden (Ergänzung 13.12.) und Archiv
 - Ausschnitte immer über die ganze Ausdehnung des Objekts plus ca. 6 % transparenter Rand; danach prüfen: kein deckender Pixel am Bildrand, keine hellen Säume. Fotos auf dünne weiße Randstreifen prüfen (waren an 104 Fotos).
 - Notizen mit Register `erledigt` oder `archiv:true` blendet die App ins Archiv aus. Antworten von Claude mit `ref:<ID der Notiz>` verknüpfen, dann wandern sie mit ins Archiv. Archivierte (erledigt) Einträge im Routine-Check auslassen.
+
+## Mac-Helfer (Stand 14.12.)
+- `Claude/6_Hintergrund_Helfer/Mac_reparieren.command` bringt alles auf einmal wieder zum Laufen: Letzter Stand (Autostart `com.pof.letzterstand`), Bildschirm live, Mac-App neu bauen, To-do-Widget (`com.pof.todowidget`). Protokoll: `reparatur.log` daneben. Löscht nichts.
+- Bildschirm live (`pof_desktop_live.py`) wird von `Letzter_Stand/snap.sh` mitgestartet, läuft also unter der Bildschirm-Erlaubnis von „pof Letzter Stand“. Die App „pof Letzter Stand“ NICHT neu kompilieren, sonst ist die Erlaubnis weg.
+- Am 12.12. hat das Aufräumen der Ordner die Anmeldeobjekte auf alte Pfade zeigen lassen: nach jedem Verschieben von Helfern die Autostarts neu setzen.
+- Claude kann auf dem Mac keine .command-Dateien selbst starten (gesperrt). Das Doppelklicken bleibt beim Menschen; im Chat sagen, welche Datei und was sie tut.
+- Selbsttest auch im Safari-Motor (iPhone, Mac-App): `python3 tools/selbsttest.py webkit`.
