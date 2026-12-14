@@ -35,6 +35,7 @@
 <label class="tog" style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin-top:10px"><input type="checkbox" id="xray"> Steckverbindung zeigen (durchsichtig)</label>
 <div class="slider"><label>Auseinander</label><input type="range" id="expl" min="0" max="60" step="1" value="0"><span class="v" id="explV">0 mm</span></div></div>
     <div class="grp"><h2>Export</h2>
+      <label class="muted" style="display:block;margin:0 0 4px">Gravur unten am ersten Teil (Name oder Datum, max. 2 Zeilen)</label><input id="gravT" maxlength="24" placeholder="z. B. Für Oma · 2026" style="width:100%;margin-bottom:8px">
       <button class="btn primary" id="expAll">Alle Teile als STL</button>
       <div id="druckInfo"></div>
       <button class="btn" id="gedruckt">Gedruckt ✓ (in Meine Drucke)</button>
@@ -115,6 +116,11 @@ function rad(p,z,t){const R=p.d/2,h=p.h,f=z/h;
   case 'wuerfel':{const n=poly(t+Math.PI/4,4);const c=Math.min(n,1.18);return R*0.8*c}
   }return R}
 /* Ein geschlossener Körper mit Löchern unten/oben (Pin, Kerze, Kabel). Einheiten mm. */
+function gravurMaske(txt,R){const N=480,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,N,N);
+  g.translate(N,0);g.scale(-1,1);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';const Z=String(txt).split('\n').slice(0,2);let fs=N*0.34;
+  g.font='700 '+fs+'px Helvetica,Arial,sans-serif';while(Math.max(...Z.map(t=>g.measureText(t).width))>N*0.86&&fs>20){fs-=4;g.font='700 '+fs+'px Helvetica,Arial,sans-serif'}
+  Z.forEach((t,i)=>g.fillText(t,N/2,N/2+(i-(Z.length-1)/2)*fs*1.05));const d=g.getImageData(0,0,N,N).data;
+  return (x,y)=>{const u=Math.round((x/R*0.5+0.5)*N),v=Math.round((0.5-y/R*0.5)*N);if(u<0||v<0||u>=N||v>=N)return false;return d[(v*N+u)*4]>127}}
 function solid(p,NT,NZ,bot,top){
   const V=[],F=[],h=p.h,minR=Math.max(bot.r,top.r)+2.2;
   const ring=(z,rf)=>{const s=V.length/3;for(let j=0;j<NT;j++){const t=j/NT*2*Math.PI;const r=rf(z,t);V.push(r*Math.cos(t),r*Math.sin(t),z)}return s};
@@ -136,7 +142,15 @@ function solid(p,NT,NZ,bot,top){
     const tri=[];const T=(a,b,c)=>tri.push(a,b,c);const O=rows[NZ],I=circ(h,top.r),J=circ(0,top.r),Ob=rows[0];
     for(let j=0;j<NT;j++){const j2=(j+1)%NT;T(O+j,O+j2,I+j2);T(O+j,I+j2,I+j);T(I+j,I+j2,J+j2);T(I+j,J+j2,J+j);T(Ob+j2,Ob+j,J+j);T(Ob+j2,J+j,J+j2)}
     F.push(...tri)}
-  else{cap(rows[NZ],h,top,1);cap(rows[0],0,bot,-1)}
+  else{cap(rows[NZ],h,top,1);
+    if(p.g&&!bot.r){/* Gravur: Boden als feines Raster, Schrift 0,6 mm vertieft, von unten lesbar (wie bei den Vasen) */
+      let mr=1e9;for(let j=0;j<NT;j++)mr=Math.min(mr,Math.hypot(V[(rows[0]+j)*3],V[(rows[0]+j)*3+1]));
+      const GM=gravurMaske(p.g,mr*0.62),NR=Math.max(24,Math.round(mr/0.45)),ring0=V.length/3;
+      for(let k=1;k<NR;k++){const fk=k/NR;for(let j=0;j<NT;j++){const a=(rows[0]+j)*3,x=V[a]*fk,y=V[a+1]*fk;V.push(x,y,GM(x,y)?0.6:0)}}
+      const rid=(k,j)=>k===NR?rows[0]+(j%NT):ring0+(k-1)*NT+(j%NT);const cb=V.length/3;V.push(0,0,GM(0,0)?0.6:0);
+      for(let j=0;j<NT;j++)F.push(cb,rid(1,j+1),rid(1,j));
+      for(let k=1;k<NR;k++)for(let j=0;j<NT;j++){const A=rid(k,j),B=rid(k,j+1),C=rid(k+1,j+1),D=rid(k+1,j);F.push(A,C,B,A,D,C)}
+    }else cap(rows[0],0,bot,-1)}
   return {V:new Float32Array(V),F:new Uint32Array(F)}}
 
 /* ---------- Zustand ---------- */
@@ -176,7 +190,7 @@ function shade(p,NT,NZ){const V=[],F=[],h=p.h,W=1.6,HR=21;const id=(i,j,o)=>o+i*
   const H0=V.length/3;for(let j=0;j<NT;j++){const t=j/NT*2*Math.PI;V.push(HR*Math.cos(t),HR*Math.sin(t),h)}const H1=V.length/3;for(let j=0;j<NT;j++){const t=j/NT*2*Math.PI;V.push(HR*Math.cos(t),HR*Math.sin(t),h-W)}
   for(let j=0;j<NT;j++){const j2=(j+1)%NT;const a=id(NZ,j,O),b=id(NZ,j2,O);F.push(a,b,H0+j2,a,H0+j2,H0+j);const A=id(NZ,j,IN),B=id(NZ,j2,IN);F.push(A,H1+j2,B,A,H1+j,H1+j2);F.push(H0+j,H0+j2,H1+j2,H0+j,H1+j2,H1+j)}
   return {V:new Float32Array(V),F:new Uint32Array(F)}}
-function geoOf(i,NT=96){const p=S.parts[i],H=holes(i);if(TYPES[p.t]&&TYPES[p.t].lamp)return shade(p,NT,Math.max(24,Math.round(p.h*.6)));if(p.t==='fassung')return solid(p,NT,16,{r:20.5,d:p.h},{r:20.5,d:p.h});const NZ=Math.max(16,Math.round(p.h*(['stachel','rippe','perlen','welle','twist'].includes(p.t)?1.4:0.7)));return solid(p,NT,NZ,H.bot,H.top)}
+function geoOf(i,NT=96){const p=S.parts[i],H=holes(i);p.g=(i===0&&S.gravur)?S.gravur:'';if(TYPES[p.t]&&TYPES[p.t].lamp)return shade(p,NT,Math.max(24,Math.round(p.h*.6)));if(p.t==='fassung')return solid(p,NT,16,{r:20.5,d:p.h},{r:20.5,d:p.h});const NZ=Math.max(16,Math.round(p.h*(['stachel','rippe','perlen','welle','twist'].includes(p.t)?1.4:0.7)));return solid(p,NT,NZ,H.bot,H.top)}
 function pinGeo(){const p={t:'pin',d:7.8,h:16};const V=[],F=[];const NT=32;const g=solid({t:'scheibe',d:7.8,h:16},NT,4,{r:0,d:0},{r:0,d:0});return g}
 
 /* ---------- three ---------- */
@@ -215,7 +229,7 @@ addEventListener('keydown',e=>{if(sTyping())return;const m=e.metaKey||e.ctrlKey,
     else{S.sel=Math.max(0,Math.min(S.parts.length-1,i+(up?1:-1)));rebuild()}return}
   if(e.key==='Tab'&&S.parts.length){e.preventDefault();S.sel=(i+(e.shiftKey?S.parts.length-1:1))%S.parts.length;rebuild()}});
 function sMsg(t){let el=document.getElementById('kbMsg');if(!el){el=document.createElement('div');el.id='kbMsg';el.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(20,20,20,.86);color:#fff;font:13px/1.2 system-ui;padding:8px 14px;border-radius:99px;z-index:99;pointer-events:none;transition:opacity .3s';document.body.appendChild(el)}el.textContent=t;el.style.opacity=1;clearTimeout(el._t);el._t=setTimeout(()=>el.style.opacity=0,1300)}
-function rebuild(){try{if(!_noPush)sPush()}catch(e){}
+function rebuild(){try{if(!_noPush)sPush()}catch(e){}try{const gi=$('gravT');if(gi&&document.activeElement!==gi)gi.value=S.gravur||''}catch(e){}
   const prevZ={};meshes.forEach(m=>{const id=S.parts[m.userData.i]&&m.userData.id;if(m.userData.id)prevZ[m.userData.id]=m.position.z});
   group.clear();extra.clear();meshes=[];let z=0,zv=0;const pins=[];
   S.parts.forEach((p,i)=>{const g=geoOf(i);const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(g.V,3));bg.setIndex(new THREE.BufferAttribute(g.F,1));bg.computeVertexNormals();
@@ -249,6 +263,7 @@ $('fil').onclick=e=>{const b=e.target.closest('[data-c]');if(!b||!S.parts[S.sel]
 $('allCol').onclick=()=>{const p=S.parts[S.sel];if(!p)return;S.parts.forEach(x=>x.c=p.c);rebuild()};
 $('randCol').onclick=()=>{const L=FIL.slice(0,12).map(f=>f[0]).sort(()=>Math.random()-.5);S.parts.forEach((x,i)=>x.c=L[i%L.length]);rebuild()};
 $('top').innerHTML=Object.entries(TOPS).map(([k,v])=>`<button data-k="${k}">${v[0]}</button>`).join('');
+$('gravT').value=S.gravur||'';$('gravT').oninput=()=>{S.gravur=$('gravT').value.trim();rebuild()};
 $('top').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;S.top=b.dataset.k;rebuild()};
 $('xray').onchange=e=>{VIEW.xray=e.target.checked;rebuild()};
 $('expl').oninput=e=>{VIEW.explode=+e.target.value;$('explV').textContent=VIEW.explode+' mm';rebuild()};
