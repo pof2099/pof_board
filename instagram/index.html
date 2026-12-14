@@ -44,9 +44,16 @@ canvas.obj{display:block;width:100%;aspect-ratio:4/5;background:#ebe7e0}.mock .z
 .mock.pin img,.mock.pin canvas.obj{aspect-ratio:2/3;border-radius:16px}
 .sl canvas.obj{width:100%;height:100%;aspect-ratio:auto;pointer-events:none}.prev.obj{aspect-ratio:4/5}
 .vor .akt{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.vor .akt button{flex:1;border:1px solid var(--line2);background:none;color:var(--ink);border-radius:99px;padding:9px;font:inherit;cursor:pointer}.vor .akt .go{background:#c5452b;border-color:#c5452b;color:#fff;font-weight:600}
+.tb{display:flex;gap:4px;border-bottom:1px solid var(--line2,#333);margin:14px 0 12px}.tb button{border:0;background:none;color:var(--mute);font:inherit;padding:9px 14px;cursor:pointer;border-bottom:2px solid transparent}.tb button.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+.ku{display:grid;gap:10px}.kc{border:1px solid var(--line2,#333);border-radius:14px;padding:12px 14px}.kc h3{margin:0 0 4px;font-size:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.kc .st{font-size:11.5px;font-weight:500;border-radius:99px;padding:2px 9px;border:1px solid var(--line2,#333);color:var(--mute)}.kc .st.ok{background:#e4f3e8;color:#1d6a37;border-color:#bfe2c9}
+.kc .z{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13.5px;color:var(--mute);margin:4px 0}.kc .z a{color:inherit}.kc .cl{display:flex;gap:6px 14px;flex-wrap:wrap;margin:8px 0}.kc .cl label{font-size:13.5px;display:flex;gap:6px;align-items:center;cursor:pointer}
+.kc .ak{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.kc .ak button,.kc .ak a{border:1px solid var(--line2,#333);background:none;color:var(--ink);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none}
+.kn{font-size:13px;color:var(--mute);margin:0 0 10px;line-height:1.5}
 </style><script src="../theme.js"></script></head><body><div class="w">
 <h1>Post-Planer <small class="ver" data-ver="insta" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
 <p class="s">Einmal planen, überall posten: Instagram, TikTok, X, Threads, Pinterest. Dein @studio_pof-Raster vorher sehen: Bilder aus Website, Shop und Regal setzen, ziehen zum Umsortieren, Text und Datum dazu. Oben links = nächster Post.</p>
+<div class="tb" id="tb"><button data-t="plan" class="on">Planer</button><button data-t="konten">Konten-Übersicht</button></div>
+<div id="uebersicht" hidden></div>
 <div class="schritte"><span><b>1 · Claude plant</b>Bild, Text, Tag</span><span><b>2 · Du prüfst</b>Vorschau je App</span><span><b>3 · Posten</b>ein Tipp</span></div>
 <div id="vorL"></div>
 <div class="prof"><div class="av">pof</div><div><b>studio_pof</b><span id="cnt">0 geplant</span></div></div>
@@ -93,6 +100,34 @@ if(D.konten.ig===undefined)D.konten.ig='studio_pof';
 function kan(){$('kan').innerHTML='<span style="border:0;padding-left:0">Konten:</span>'+PL.map(function(p){var h=D.konten[p[0]],h2=typeof h==='string'?h:'';
   return '<span class="'+(h?'on':'')+'">'+(h2?'<a href="'+PROF[p[0]][0]+encodeURIComponent(h2)+'" target="_blank" rel="noopener" style="color:inherit">'+p[1]+' @'+esc(h2)+' ↗</a>':'<a href="'+PROF[p[0]][1]+'" target="_blank" rel="noopener" style="color:inherit">'+p[1]+' · Konto anlegen ↗</a>')+' <button data-kh="'+p[0]+'" title="Name eintragen" style="border:0;background:none;color:inherit;cursor:pointer;padding:0 2px">✎</button></span>'}).join('');
   $('kan').querySelectorAll('[data-kh]').forEach(function(b){b.onclick=function(){var k=b.dataset.kh,v=prompt('Dein Name bei '+PL.find(function(p){return p[0]===k})[1]+' (ohne @, leer = kein Konto):',typeof D.konten[k]==='string'?D.konten[k]:'');if(v==null)return;v=v.replace(/^@/,'').trim();D.konten[k]=v||false;save();kan()}})}
+
+/* Konten-Übersicht: welche Konten gibt es, wie heißen sie, was fehlt noch. Passwörter und Anlegen macht nur du; hier steht nur der Name (Handle). */
+var SHOP='https://pof2099.github.io/pof_board/store/';
+var KO=[['ig','Instagram','https://www.instagram.com/','https://www.instagram.com/accounts/emailsignup/','Architektur & Fotografie · 3D-gedruckte Vasen & Prints aus Braunschweig · Shop ↓'],
+ ['tt','TikTok','https://www.tiktok.com/@','https://www.tiktok.com/signup','Entwerfen, drucken, fotografieren: pof Studio aus Braunschweig. Vasen & Prints im Shop.'],
+ ['x','X','https://x.com/','https://x.com/i/flow/signup','pof Studio · Fotografie & 3D-Druck aus Braunschweig. Vasen, Prints, Objekte.'],
+ ['th','Threads','https://www.threads.net/@','https://www.threads.net/','Fotografie, Architektur und 3D-gedruckte Vasen aus Braunschweig.'],
+ ['pin','Pinterest','https://www.pinterest.com/','https://www.pinterest.com/business/create/','pof Studio: 3D-gedruckte Vasen, Deko-Objekte und Fine-Art-Prints aus Braunschweig.'],
+ ['yt','YouTube','https://www.youtube.com/@','https://www.youtube.com/','Reels vom Entwerfen und Drucken: pof Studio, Braunschweig.'],
+ ['fb','Facebook','https://www.facebook.com/','https://www.facebook.com/pages/create','pof Studio · Fotografie & 3D-gedruckte Vasen · Braunschweig'],
+ ['etsy','Etsy-Shop','https://www.etsy.com/shop/','https://www.etsy.com/sell','3D-gedruckte Vasen und Objekte, gedruckt nach Bestellung in Braunschweig.']];
+var CK=['Profilbild','Bio','Link zum Shop','Business-/Creator-Konto'];
+D.kcheck=D.kcheck||{};D.kmail=D.kmail||{};
+function uebersicht(){var n=0,box=$('uebersicht');
+  var h='<p class="kn">Hier siehst du auf einen Blick, welche Konten es gibt und wie sie heißen. Konten anlegen, Passwörter und Bestätigungscodes machen nur du; trag danach den Namen ein (✎), dann steht er hier und im Planer. Die Bio-Texte sind fertig, du kopierst sie nur.</p><div class="ku">';
+  KO.forEach(function(p){var hd=D.konten[p[0]],has=typeof hd==='string'&&hd;if(has)n++;var c=D.kcheck[p[0]]||[];
+    h+='<div class="kc"><h3>'+p[1]+' <span class="st '+(has?'ok':'')+'">'+(has?'Konto eingetragen':'Noch kein Konto')+'</span></h3><div class="z">'+
+      (has?'<span>@'+esc(hd)+'</span><a href="'+p[2]+encodeURIComponent(hd)+'" target="_blank" rel="noopener">Profil öffnen ↗</a>':'<a href="'+p[3]+'" target="_blank" rel="noopener">Konto anlegen ↗</a>')+
+      '<span>Login-E-Mail: '+(D.kmail[p[0]]?esc(D.kmail[p[0]]):'–')+'</span>'+(PL.some(function(q){return q[0]===p[0]})?'<span>Posten: aus dem Planer (Teilen-Menü)</span>':'<span>Posten: von Hand</span>')+'</div>'+
+      '<div class="cl">'+CK.map(function(t,i){return '<label><input type="checkbox" data-kc="'+p[0]+':'+i+'"'+(c[i]?' checked':'')+'> '+t+'</label>'}).join('')+'</div>'+
+      '<div class="ak"><button data-kn="'+p[0]+'">✎ Name eintragen</button><button data-km="'+p[0]+'">✎ Login-E-Mail</button><button data-kb="'+p[0]+'">Bio kopieren</button></div></div>'});
+  box.innerHTML='<p style="margin:0 0 8px"><b>'+n+' von '+KO.length+' Konten eingetragen</b></p>'+h+'</div>';
+  box.querySelectorAll('[data-kn]').forEach(function(b){b.onclick=function(){var k=b.dataset.kn,p=KO.find(function(q){return q[0]===k}),v=prompt('Dein Name bei '+p[1]+' (ohne @, leer = kein Konto):',typeof D.konten[k]==='string'?D.konten[k]:'');if(v==null)return;v=v.replace(/^@/,'').trim();D.konten[k]=v||false;save();kan();uebersicht()}});
+  box.querySelectorAll('[data-km]').forEach(function(b){b.onclick=function(){var k=b.dataset.km,v=prompt('E-Mail-Adresse, mit der du dich dort anmeldest (kein Passwort!):',D.kmail[k]||'');if(v==null)return;D.kmail[k]=v.trim();save();uebersicht()}});
+  box.querySelectorAll('[data-kb]').forEach(function(b){b.onclick=function(){var p=KO.find(function(q){return q[0]===b.dataset.kb}),t=p[4]+'\n'+SHOP;try{navigator.clipboard.writeText(t);b.textContent='Kopiert ✓'}catch(e){prompt('Bio:',t)}}});
+  box.querySelectorAll('[data-kc]').forEach(function(i){i.onchange=function(){var a=i.dataset.kc.split(':');D.kcheck[a[0]]=D.kcheck[a[0]]||[];D.kcheck[a[0]][+a[1]]=i.checked;save()}})}
+$('tb').onclick=function(e){var b=e.target.closest('[data-t]');if(!b)return;var k=b.dataset.t==='konten';[].forEach.call($('tb').children,function(x){x.classList.toggle('on',x===b)});$('uebersicht').hidden=!k;
+  var w=document.querySelector('.w'),on=false;[].forEach.call(w.children,function(el){if(el.id==='uebersicht'){on=true;return}if(on)el.hidden=k});if(k)uebersicht()};
 /* Jetzt posten: Handy → Teilen-Menü mit Bild + Text (Instagram, TikTok … auswählen); Rechner → Text kopiert, Bild geladen, Seite der Plattform öffnet */
 var NEU={ig:'https://www.instagram.com/',tt:'https://www.tiktok.com/upload',x:'https://x.com/intent/post?text=',th:'https://www.threads.net/intent/post?text=',pin:'https://www.pinterest.com/pin-builder/?media='};
 function laden(f){var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()}

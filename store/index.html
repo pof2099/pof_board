@@ -54,6 +54,20 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;margin:0
 .sechead h2{font-size:clamp(22px,3vw,32px)}
 .sechead .sub{color:var(--mute);font-size:14px}
 .view{display:none}.view.on{display:block}
+.shop{max-width:1180px;margin:0 auto;padding:0 var(--gap)}
+.sbanner{height:clamp(120px,22vw,230px);border-radius:var(--r);background:#e9e2d4 url(img/raum_warm.jpg) center 60%/cover;margin-top:14px;box-shadow:var(--sh)}
+.sid{display:flex;gap:18px;align-items:flex-start;margin:-34px 0 6px;padding:0 6px;flex-wrap:wrap}
+.slogo{flex:none;width:92px;height:92px;border-radius:50%;background:#17150f;color:#fff;outline:1px solid var(--line);font:italic 600 54px/88px Georgia,serif;text-align:center;border:4px solid var(--bg);box-shadow:var(--sh)}
+.sinfo{flex:1 1 320px;padding-top:40px}.sinfo h1{margin:0;font:600 clamp(24px,4vw,34px)/1.1 var(--ui);letter-spacing:-.02em}
+.sloc{color:var(--mute);font-size:14px;margin:3px 0 8px}
+.sbadges{display:flex;gap:6px;flex-wrap:wrap}.sbadges span{border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:12.5px;background:var(--card)}
+.sstats{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;color:var(--mute);font-size:13.5px}.sstats b{color:var(--ink);font-weight:600}
+.sbtn{display:flex;gap:8px;padding-top:44px}.sbtn button,.sbtn a{border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:99px;padding:9px 18px;font:inherit;font-size:14px;cursor:pointer;text-decoration:none}.sbtn a{background:transparent;color:var(--ink)}
+.stabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-top:14px;overflow-x:auto}.stabs button{border:0;background:none;padding:11px 16px;font:inherit;font-size:15px;color:var(--mute);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}.stabs button.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:500}
+.schips{display:flex;gap:8px;flex-wrap:wrap;padding:14px 0 2px}.schips button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}.schips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.schips i{font-style:normal;opacity:.55;margin-left:3px}
+.shop.nochips .schips{display:none}
+@media(max-width:560px){.sbtn{padding-top:0;width:100%}.sinfo{padding-top:8px}.sid{margin-top:-30px}}
+
 
 /* Prints: Masonry */
 .masonry{columns:4 260px;column-gap:clamp(12px,1.6vw,22px)}
@@ -289,15 +303,25 @@ h1,h2,h3{font-family:var(--ui);font-weight:300;letter-spacing:-.03em}
   </nav>
 </header>
 
-<section class="hero">
-  <div class="ey">Studio pof · Fine-Art-Prints</div>
-  <h1>Meine Fotografien,<br>als <em>Print</em> an deiner Wand.</h1>
-  <p>Fünf neue Aufnahmen, nicht das ganze Archiv. Sehr hoch aufgelöst – gedruckt bis 1,10 m. Tippe ein Bild an für Größen und Preise.</p>
+<section class="shop" id="shopHead">
+  <div class="sbanner" role="img" aria-label="Wohnraum mit Vase und Print von pof Studio"></div>
+  <div class="sid">
+    <div class="slogo" aria-hidden="true">p</div>
+    <div class="sinfo">
+      <h1>pof Studio</h1>
+      <div class="sloc">Braunschweig, Deutschland</div>
+      <div class="sbadges"><span>Handgemacht</span><span>Gedruckt nach Bestellung</span><span>Neu im Shop</span></div>
+      <div class="sstats"><span><b id="shopN">–</b> Artikel</span><span><b>2–4</b> Werktage Fertigung</span><span><b>DE</b> Versand aus Braunschweig</span></div>
+    </div>
+    <div class="sbtn"><button id="shopKontakt">Kontakt</button><a href="https://www.instagram.com/studio_pof/" target="_blank" rel="noopener" id="shopFolgen">Folgen</a></div>
+  </div>
+  <div class="stabs" id="shopTabs" role="tablist"><button data-tab="prints" class="on">Artikel</button><button data-tab="bew">Bewertungen</button><button data-tab="about">Info</button><button data-tab="faq">AGB &amp; Fragen</button></div>
+  <div class="schips" id="shopChips"><button data-view="prints" class="on">Prints <i id="nPrints"></i></button><button data-view="vasen">Vasen <i id="nVasen"></i></button><button data-view="objekte">Eigenes Objekt</button><button data-gut2="1">Gutschein</button></div>
 </section>
 
 <div class="view on" id="view-prints">
   <section class="sec">
-    <div class="sechead"><h2>Diesen Monat</h2><span class="sub" id="printCount"></span></div>
+    <div class="sechead"><h2>Schaufenster</h2><span class="sub" id="printCount"></span></div>
     <div class="rou" id="prints"><div class="loading">Lade Prints …</div></div>
     <div class="rouc"><button id="rouL" aria-label="Vorheriges">‹</button><span id="rouDots"></span><button id="rouR" aria-label="Nächstes">›</button><button id="rouSpin">Drehen</button></div>
   </section>
@@ -346,6 +370,7 @@ h1,h2,h3{font-family:var(--ui);font-weight:300;letter-spacing:-.03em}
     <form id="widerruf" class="kform"><input name="name" placeholder="Dein Name" maxlength="80" required><input name="bestellung" placeholder="Bestellung (Datum, Artikel oder Bestellnummer)" maxlength="200" required><input name="mail" type="email" placeholder="E-Mail für die Bestätigung" maxlength="120" required><input name="web" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit">Vertrag widerrufen</button><div id="wrOk" hidden><p class="obl">Bitte prüfe deine Angaben und bestätige:</p><button type="button" id="wrConfirm">Widerruf bestätigen</button></div><p class="kmsg" id="wMsg"></p></form>
   </section>
 </div>
+<div class="view" id="view-bew"><section class="sec" style="max-width:900px"><div class="sechead"><h2>Bewertungen</h2></div><div id="bewMount"></div><p class="obl" id="bewLeer">Noch keine Bewertungen – der Shop ist neu. Bewertungen kommen nur von echten Käufen.</p></section></div>
 <div class="view" id="view-about">
   <section class="about">
     <h2>Über das Studio</h2>
@@ -422,8 +447,16 @@ let PRINTS=[],ETSY={};fetch('etsy.json',{cache:'no-cache'}).then(r=>r.ok?r.json(
 
 /* Views */
 function show(v){for(const el of document.querySelectorAll('.view'))el.classList.toggle('on',el.id==='view-'+v);
-  for(const b of document.querySelectorAll('.nav .t'))b.setAttribute('aria-current',b.dataset.view===v);scrollTo({top:0})}
+  for(const b of document.querySelectorAll('.nav .t'))b.setAttribute('aria-current',b.dataset.view===v);const art=['prints','vasen','objekte'].includes(v);for(const b of document.querySelectorAll('#shopTabs button'))b.classList.toggle('on',b.dataset.tab===(art?'prints':v));for(const b of document.querySelectorAll('#shopChips [data-view]'))b.classList.toggle('on',b.dataset.view===v);document.getElementById('shopHead').classList.toggle('nochips',!art);scrollTo({top:0})}
 document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)show(b.dataset.view)});
+/* Shop-Kopf nach Etsy-Vorbild: Tabs, Kategorie-Chips mit Zähler, Bewertungen */
+document.getElementById('shopTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)show(b.dataset.tab)});
+document.getElementById('shopChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.gut2){const g=document.querySelector('[data-gut] .gbtn');if(g){show('prints');g.scrollIntoView({block:'center'});g.click()}return}show(b.dataset.view)});
+document.getElementById('shopKontakt').onclick=()=>{show('faq');setTimeout(()=>{const k=document.getElementById('kontakt');k&&k.scrollIntoView({block:'center'})},60)};
+{const z=()=>{const p=document.getElementById('prints').children.length,v=document.getElementById('vasen').children.length;const ok=n=>n&&!document.querySelector('#prints .loading')?n:0;document.getElementById('nPrints').textContent=p&&!document.querySelector('#prints .loading')?p:'';document.getElementById('nVasen').textContent=v||'';document.getElementById('shopN').textContent=(ok(p)+v)||'–'};
+  new MutationObserver(z).observe(document.getElementById('prints'),{childList:true});new MutationObserver(z).observe(document.getElementById('vasen'),{childList:true});z();
+  new MutationObserver(()=>{const b=document.getElementById('bew');if(b&&!b.hidden){document.getElementById('bewMount').appendChild(b);document.getElementById('bewLeer').hidden=true}}).observe(document.getElementById('bew'),{attributes:true,attributeFilter:['hidden']})}
+
 $('home').onclick=e=>{e.preventDefault();show('prints')};
 
 /* Prints laden (aus der Website) */
