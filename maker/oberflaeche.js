@@ -62,5 +62,5 @@
     '.pof-ob-pre{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.pof-ob-pre button{border:1px solid #333;background:none;color:#aaa;border-radius:99px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}.pof-ob-pre button.on{background:#fff;color:#000;border-color:#fff}' +
     '.pof-ob-d{display:flex;flex-direction:column;gap:9px;max-height:230px;overflow:auto;padding-right:4px}.pof-ob-r{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;font-size:12.5px;color:#ccc;align-items:center}.pof-ob-r select{background:#1a1a1a;color:#eee;border:1px solid #333;border-radius:8px;padding:5px;font:inherit}.pof-ob-r small{grid-column:1/-1;color:#777;font-size:11.5px;line-height:1.35}.pof-ob-n{color:#888;font-size:12px;margin:8px 0 0}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-  window.pofOberflaeche = { ui: ui, binden: binden, opt: effektiv, presets: PRESETS, optionen: OPT };
+  window.pofOberflaeche = { waehle: function (id) { var p = PRESETS.filter(function (x) { return x.id === id; })[0]; if (!p) return; Z.preset = p.id; Z.v = Object.assign({}, p.v); speichern(); }, aktuell: function () { return Z.preset; }, ui: ui, binden: binden, opt: effektiv, presets: PRESETS, optionen: OPT };
 })();

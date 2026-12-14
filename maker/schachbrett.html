@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://bvsjsqdebwnfdqietxbd.supabase.co https://nominatim.openstreetmap.org https://de.wikipedia.org https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>pof Schachbrett</title>
+<script>/* Vollbild war an: bis vollbild.js übernimmt nichts zeigen (kein Zwischenstand), und der App sofort Bescheid geben */try{if(localStorage.getItem('pofVollbild_'+location.pathname)==='1'){document.documentElement.classList.add('vb-pre');try{if(parent!==window)parent.postMessage({pofVollbild:true},'*')}catch(e){}}}catch(e){}</script><style>html.vb-pre body>*{visibility:hidden}</style>
+<style>
+:root{--bg:#0d0d0f;--panel:#161618;--line:#2a2a2e;--ink:#f4f2ee;--mute:#9a968e;--faint:#67635c;--red:#d2462f;--card:#1b1b1e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#app{display:grid;grid-template-columns:320px 1fr;height:100%}
+@media(max-width:760px){#app{grid-template-columns:1fr;grid-template-rows:1fr auto}#panel{border-right:0!important;border-top:1px solid var(--line);max-height:50vh}}
+#stage{position:relative;min-width:0;min-height:0;background:#fff}
+#c{display:block;width:100%;height:100%;touch-action:none}
+.topbar{position:absolute;left:12px;top:12px;display:flex;gap:8px;align-items:center;z-index:5}
+.topbar a{color:#222;text-decoration:none;font-size:13px;border:1px solid #ccc;padding:6px 10px;border-radius:9px;background:rgba(255,255,255,.85)}
+.brand{font-weight:600;color:#111}
+.hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(0,0,0,.5);color:#fff;font-size:11px;padding:5px 12px;border-radius:20px;z-index:5;pointer-events:none;white-space:nowrap}
+#panel{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:19px;margin:0;font-weight:600;letter-spacing:-.02em}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 8px}
+.sub{color:var(--mute);font-size:12.5px;line-height:1.45;margin:4px 0 0}
+.grp{border-top:1px solid var(--line);padding-top:14px}
+.slider{display:flex;align-items:center;gap:8px;margin:7px 0}
+.slider label{flex:0 0 92px;font-size:13px;color:var(--mute)}
+.slider input[type=range]{flex:1;accent-color:var(--red)}
+.slider .v{flex:0 0 52px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:70px;border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:8px;padding:8px;font-size:12.5px;cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);border-color:var(--red)}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:11px;font-size:14px;cursor:pointer;text-align:center;width:100%;margin-top:8px}
+.btn.primary{background:var(--ink);color:#111;border-color:var(--ink);font-weight:600}
+.muted{color:var(--faint);font-size:11.5px;line-height:1.45}
+.badge{display:inline-block;background:#241a18;color:var(--red);border:1px solid var(--red);border-radius:20px;padding:2px 9px;font-size:11px;vertical-align:middle}
+.info{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+
+/* Handy: 3D oben, Einstellungen darunter (scrollbar), keine leere Fläche */
+@media(max-width:760px){html,body{height:100%}#app{grid-template-columns:1fr!important;grid-template-rows:minmax(0,46%) minmax(0,54%)!important;height:100dvh!important}#stage{order:1;min-height:0}#panel{order:2;max-height:none!important;min-height:0;border-right:0!important;border-top:1px solid var(--line)}}
+@media(max-width:520px){.brand{display:none}}
+
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.sw label{position:relative;width:34px;height:34px;border-radius:50%;border:2px solid var(--line);cursor:pointer;overflow:hidden;display:block}.sw label.on{border-color:var(--red);box-shadow:0 0 0 2px #0d0d0f,0 0 0 4px var(--red)}.sw input{position:absolute;inset:-6px;opacity:0;width:60px;height:60px;cursor:pointer}
+.chk{display:flex;flex-direction:column;gap:6px;margin-top:8px}.chk div{font-size:12.2px;line-height:1.4;padding:7px 9px;border-radius:9px;background:#1b1b1e;color:var(--mute)}.chk .bad{background:#2a1714;color:#f0a090}.chk .warn{background:#2a2414;color:#e8c070}.chk .ok{background:#15251a;color:#8fd3a0}
+.kv{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:12px;color:var(--mute)}.kv b{color:var(--ink);font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+.sw{align-items:center}#fh button,#fd button,#was button,#sicht button,#nf button{min-width:0;padding:7px 4px;font-size:12px}#fh button,#fd button{flex:0 0 calc(25% - 5px)}
+.row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin:8px 0}
+</style>
+<script src="leise.js"></script><script src="../theme.js"></script>
+<script src="teilen.js"></script><script src="regal.js"></script><script src="icons.js"></script>
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <div>
+      <h1><span class="ti ic" data-ico="schach" style="display:inline-block;width:22px;height:22px;vertical-align:-4px;margin-right:6px"></span>Schachbrett <span class="badge" data-ver="schach">v1</span></h1>
+      <p class="sub">Brett mit zwei Seiten (bunt und einfarbig), zugleich Schiebedeckel einer Tragebox. Die Figuren sind aus den Bausteinen des Stapel-Studios gebaut.</p>
+    </div>
+    <div class="grp"><h2>1 · Brett</h2>
+      <div class="slider"><label>Kantenlänge</label><input type="range" id="p_B" min="120" max="250" step="5"><span class="v" id="v_B"></span></div>
+      <div class="slider"><label>Rand</label><input type="range" id="p_rand" min="4" max="10" step="0.5"><span class="v" id="v_rand"></span></div>
+      <p class="muted" id="bInfo" style="margin:2px 0 0"></p>
+    </div>
+    <div class="grp"><h2>2 · Bunte Seite</h2>
+      <div class="seg" id="pal"></div>
+      <div class="sw" id="sw"></div>
+      <div class="seg" id="nf" style="margin-top:4px"></div>
+      <div class="seg" id="mus" style="margin-top:8px"></div>
+      <button class="btn" id="neu" style="margin-top:8px">🎲 Farben neu verteilen</button>
+      <div class="row">Einfarbige Rückseite in Farbe <span class="seg" id="kern" style="flex:1"></span></div>
+      <p class="muted">Insgesamt höchstens 4 Farben, so viele hat das AMS. Die einfarbige Seite nimmt eine davon, das Muster entsteht nur als Relief.</p>
+    </div>
+    <div class="grp"><h2>3 · Figuren (Stapel-System)</h2>
+      <div class="slider"><label>Maßstab</label><input type="range" id="p_massstab" min="60" max="115" step="1"><span class="v" id="v_massstab"></span></div>
+      <label class="row"><input type="checkbox" id="mindest"> Mindestgröße halten (sauberer Druck)</label>
+      <div class="chk" id="chk"></div>
+      <div class="seg" id="fh" style="margin-top:10px"></div>
+      <div class="seg" id="fd" style="margin-top:6px"></div>
+    </div>
+    <div class="grp"><h2>4 · Tragebox</h2>
+      <div class="slider"><label>Spiel Deckel</label><input type="range" id="p_tol" min="0.1" max="0.6" step="0.05"><span class="v" id="v_tol"></span></div>
+      <label class="row"><input type="checkbox" id="faecher"> Fächer für die Figuren (8 × 4)</label>
+      <p class="muted" id="boxInfo"></p>
+    </div>
+    <div class="grp"><h2>Ansicht</h2><div class="seg" id="sicht"></div></div>
+    <div class="grp"><h2>Drucker</h2><div class="seg" id="printer"><button data-p="a1" class="on">Bambu A1</button><button data-p="x2d">Bambu X2D</button></div><p class="muted" id="prInfo"></p></div>
+    <div class="grp">
+      <h2>5 · Export</h2>
+      <div class="seg" id="was"></div>
+      <div class="kv" id="stats" style="margin-top:10px"></div>
+      <button class="btn primary" id="expStl">STL herunterladen</button><div id="druckInfo"></div><button class="btn" id="gedruckt" style="margin-top:8px">Gedruckt ✓ (in Meine Drucke)</button>
+      <p class="muted" id="hinweis"></p>
+    </div>
+  </aside>
+  <main id="stage">
+    <div class="topbar"><a href="./">‹ Maker Space</a><span class="brand">Schachbrett</span></div>
+    <canvas id="c"></canvas>
+    <div class="hint">Ziehen = drehen · Rad / zwei Finger = zoomen</div>
+  </main>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
+<script src="../versions.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {mountKontext} from './kontext.js';
+import * as G from './schach-geo.js';
+const $=id=>document.getElementById(id);
+const de=(x,n=1)=>x.toFixed(n).replace('.',',');
+const PALS={eis:['Eis',['#f08aa8','#f5cf3c','#7fd1b0','#7fb0e6']],memphis:['Memphis',['#e8452c','#f6c431','#2f6fd0','#3f9a5c']],bonbon:['Bonbon',['#ee8fb0','#f08a24','#7fcf9e','#b79cf0']],klassisch:['Klassisch',['#f2f0ea','#d2462f','#1f1f21','#c9b8a0']]};
+const FILS=[['f2f0ea','Weiß'],['1f1f21','Schwarz'],['d2462f','Rot'],['2f6fd0','Blau'],['f2c633','Gelb'],['e9a3b5','Rosa'],['3f9a5c','Grün'],['f08a24','Orange']];
+const MUS=[['zufall','Zufall'],['diagonal','Diagonal'],['karo','Karo'],['streifen','Streifen'],['schach','Schach']];
+const P={B:200,rand:6,pal:'eis',farbe:PALS.eis[1].slice(),farben:4,muster:'zufall',seed:7,kern:0,massstab:100,mindest:true,uMin:18,tol:0.3,faecher:true,hell:'f2f0ea',dunkel:'1f1f21',sicht:'brett',was:'brett',drucker:'a1'};
+try{const sv=JSON.parse(localStorage.getItem('pofSchach')||'null');if(sv&&sv.farbe&&sv.farbe.length===4)Object.assign(P,sv)}catch(e){}
+const save=()=>{try{localStorage.setItem('pofSchach',JSON.stringify(P))}catch(e){}};
+function seg(el,items,get,set){el.innerHTML=items.map(([k,l])=>`<button data-k="${k}" class="${String(get())===String(k)?'on':''}">${l}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.k);[...el.children].forEach(x=>x.classList.toggle('on',x===b))}}
+/* ---------- UI ---------- */
+function slider(id,k,u,fmt){const e=$('p_'+k);e.value=P[k];const z=()=>$('v_'+k).textContent=(fmt?fmt(P[k]):P[k])+(u?' '+u:'');z();e.oninput=()=>{P[k]=+e.value;z();bauen()}}
+slider('B','B','mm');slider('rand','rand','mm',v=>de(v));slider('massstab','massstab','%');slider('tol','tol','mm',v=>de(v,2));
+$('mindest').checked=P.mindest;$('mindest').onchange=e=>{P.mindest=e.target.checked;bauen()};
+$('faecher').checked=P.faecher;$('faecher').onchange=e=>{P.faecher=e.target.checked;bauen()};
+function uiFarben(){
+  seg($('pal'),Object.entries(PALS).map(([k,v])=>[k,v[0]]),()=>P.pal,k=>{P.pal=k;P.farbe=PALS[k][1].slice();uiFarben();bauen()});
+  $('sw').innerHTML=P.farbe.map((c,i)=>`<label class="${i<P.farben?'':'off'}" style="background:${c};${i<P.farben?'':'opacity:.25'}" title="Farbe ${i+1} ändern"><input type="color" data-i="${i}" value="${c}"></label>`).join('');
+  $('sw').querySelectorAll('input').forEach(inp=>{inp.oninput=()=>{P.farbe[+inp.dataset.i]=inp.value;inp.parentElement.style.background=inp.value;P.pal='eigen';[...$('pal').children].forEach(x=>x.classList.remove('on'));bauen(true)}});
+  seg($('nf'),[[2,'2 Farben'],[3,'3 Farben'],[4,'4 Farben']],()=>P.farben,k=>{P.farben=+k;if(P.kern>=P.farben)P.kern=0;uiFarben();bauen()});
+  seg($('mus'),MUS,()=>P.muster,k=>{P.muster=k;bauen()});
+  seg($('kern'),Array.from({length:P.farben},(_,i)=>[i,String(i+1)]),()=>P.kern,k=>{P.kern=+k;bauen()});
+}
+const swatchSeg=(el,get,set,tit)=>{seg(el,FILS.map(([k,l])=>[k,l]),get,set);[...el.children].forEach(b=>{b.title=tit;b.style.cssText+=`;border-left:10px solid #${b.dataset.k}`})};
+function uiFiguren(){swatchSeg($('fh'),()=>P.hell,k=>{P.hell=k;bauen(true)},'Helle Figuren');swatchSeg($('fd'),()=>P.dunkel,k=>{P.dunkel=k;bauen(true)},'Dunkle Figuren');
+  $('fh').insertAdjacentHTML('beforebegin','<p class="muted" style="margin:10px 0 0">Farbe der hellen Figuren</p>');$('fd').insertAdjacentHTML('beforebegin','<p class="muted" style="margin:6px 0 0">Farbe der dunklen Figuren</p>')}
+seg($('sicht'),[['brett','Bunte Seite'],['rueck','Einfarbig'],['box','Tragebox'],['figuren','Figuren']],()=>P.sicht,k=>{P.sicht=k;bauen(true)});
+seg($('was'),[['brett','Brett'],['box','Box'],['hell','Figuren hell'],['dunkel','Figuren dunkel']],()=>P.was,k=>{P.was=k;info()});
+$('printer').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.drucker=b.dataset.p;[...$('printer').children].forEach(x=>x.classList.toggle('on',x===b));prInfo()};
+function prInfo(){$('prInfo').textContent=P.drucker==='a1'?'A1: Bauplatte 256 mm – Brett (205 mm) und Box passen einzeln.':'X2D: Bauplatte 256 mm. Das bunte Brett druckt mit AMS (Fach je Farbe).'}
+/* ---------- three ---------- */
+const canvas=$('c'),stage=$('stage');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.5:2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xf4f3f0);{const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture}
+const cam=new THREE.PerspectiveCamera(40,1,1,3000);cam.position.set(180,-420,300);cam.up.set(0,0,1);
+const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.target.set(0,0,10);ctl.update();
+scene.add(new THREE.HemisphereLight(0xffffff,0xdfe1e5,1.2));
+const dl=new THREE.DirectionalLight(0xffffff,1.3);dl.position.set(-250,-200,400);dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);Object.assign(dl.shadow.camera,{left:-260,right:260,top:260,bottom:-260,near:5,far:1500});dl.shadow.bias=-0.0006;dl.shadow.radius=5;scene.add(dl);
+const ground=new THREE.Mesh(new THREE.CircleGeometry(2000,64),new THREE.ShadowMaterial({opacity:0.16}));ground.receiveShadow=true;scene.add(ground);
+const root=new THREE.Group();scene.add(root);
+const mats=new Map();const matFor=h=>{h=String(h).replace('#','');if(!mats.has(h))mats.set(h,new THREE.MeshPhysicalMaterial({color:parseInt(h,16),roughness:.5,metalness:0,clearcoat:.18,clearcoatRoughness:.5}));return mats.get(h)};
+const geoCache=new WeakMap();
+const toGeo=g=>{if(geoCache.has(g))return geoCache.get(g);const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(g.V,3));bg.setIndex(new THREE.BufferAttribute(g.F,1));bg.computeVertexNormals();geoCache.set(g,bg);return bg};
+const mesh=(g,col)=>{const m=new THREE.Mesh(toGeo(g),matFor(col));m.castShadow=true;m.receiveShadow=true;return m};
+let D=null;/* aktueller Entwurf: Brett, Prüfung, Box */
+function pieceMesh(n,u,col,x,y,z,rot){const m=mesh(G.figur(n,u,{rot}),col);m.position.set(x,y,z);return m}
+function stellung(grp,zFn,u,s,rot){const x0=-P.B/2+P.rand;
+  G.REIHE.forEach((n,i)=>{[['hell',0,1],['dunkel',7,-1]].forEach(([f,r,d])=>{const x=x0+s*(i+.5),y=-P.B/2+P.rand+s*(r+.5),ro=d>0?Math.PI/2:-Math.PI/2;grp.add(pieceMesh(n,u,P[f],x,y,zFn(i,r),n==='springer'?ro:0))})});
+  for(let i=0;i<8;i++)[['hell',1],['dunkel',6]].forEach(([f,r])=>grp.add(pieceMesh('bauer',u,P[f],x0+s*(i+.5),-P.B/2+P.rand+s*(r+.5),zFn(i,r),0)))}
+function szene(){
+  root.clear();const B=D.b,{s,u}=D.pr,T=G.T_PLATTE;
+  const plate=(flip)=>{const g=new THREE.Group();g.add(mesh(B.kern,P.farbe[P.kern]));B.tiles.forEach((t,c)=>t&&g.add(mesh(t,P.farbe[c])));if(flip){g.rotation.x=Math.PI;g.position.z=T}return g};
+  if(P.sicht==='brett'){root.add(plate(true));const gp=new THREE.Group();stellung(gp,()=>T,u,s);root.add(gp)}
+  else if(P.sicht==='rueck'){root.add(plate(false));const gp=new THREE.Group();stellung(gp,(i,r)=>(i+r)%2?T-G.RELIEF:T,u,s);root.add(gp)}
+  else if(P.sicht==='box'){const bx=D.box;root.add(mesh(bx.g,P.farbe[P.kern]));
+    const pl=plate(true);pl.position.y=bx.yF+P.B/2-P.B*0.97+0.2;pl.position.z=bx.zg+0.3+T;root.add(pl);
+    const L=[...G.REIHE,...Array(8).fill('bauer')],yA=bx.yF+bx.wf,px=bx.px;
+    [['hell',0],['dunkel',2]].forEach(([f,r0])=>L.forEach((n,i)=>{const c=i%8,r=r0+Math.floor(i/8);root.add(pieceMesh(n,u,P[f],-bx.xc+px*(c+.5),yA+px*(r+.5),bx.f,n==='springer'?Math.PI/2:0))}))}
+  else{const h=D.satz(u),off=h.pitch*2+12;[['hell',-off],['dunkel',off]].forEach(([f,x])=>{const m=mesh(h.g,P[f]);m.position.x=x;root.add(m)});}
+  ctl.target.set(0,0,P.sicht==='box'?25:8);
+}
+function pruefHtml(){const p=D.pr;
+  $('chk').innerHTML=(p.w.length?p.w:[{t:'ok',m:'Figuren sehen sauber druckbar aus.'}]).map(x=>`<div class="${x.t}">${x.m}</div>`).join('')+`<div>Feld ${de(p.s)} mm · Figuren-Maßstab ${de(p.u)} mm · König ${de(p.hMax)} mm hoch, Fuß ab Ø ${de(p.fussMin)} mm. Ab ${p.bMin} mm Brett passen Figuren in Mindestgröße aufs Feld.</div>`}
+function teile(was){
+  const B=D.b,n=`schach_${P.B}`;
+  if(was==='brett'){const L=[{name:`${n}_kern`,g:B.kern,slot:P.kern+1}];B.tiles.forEach((t,c)=>t&&L.push({name:`${n}_farbe${c+1}`,g:t,slot:c+1}));return L}
+  if(was==='box')return [{name:`${n}_tragebox`,g:D.box.g}];
+  const sat=D.satz(D.pr.u);return [{name:`schach_figuren_${was}_${de(D.pr.u,0)}mm`,g:sat.g}];
+}
+function info(){
+  const L=teile(P.was),m=G.zusammen(L.map(x=>x.g)),a=G.ausmass(m),vol=L.reduce((s,x)=>s+G.volumen(x.g),0);
+  const f=P.was==='box'?0.55:P.was==='brett'?0.85:0.9,gr=vol*f*1.24/1000;
+  $('stats').innerHTML=`<span>Maße</span><b>${de(a.b,0)} × ${de(a.t,0)} × ${de(a.h,0)} mm</b><span>Teile im Auftrag</span><b>${L.length}</b><span>Filament (grob)</span><b>ca. ${Math.round(gr)} g</b><span>Zeit (grob)</span><b>ca. ${de(gr/ (P.drucker==='a1'?17:28),1)} Std.</b>`;
+  $('hinweis').textContent={brett:'Bunte Seite liegt auf dem Druckbett (glatt). Jede Farbe ist ein eigenes Teil im selben Auftrag, das AMS wechselt selbst. Probedruck: „Dry-run“ in der Brücke slict nur.',box:'Aufrecht drucken, Nut zeigt nach vorn. Der Deckel (Brett) sollte leicht, aber nicht lose gleiten; sonst „Spiel Deckel“ ändern. Das Dach der Nut ist 3,8 mm freitragend, geht ohne Stützen.',hell:'Mit „Figuren (fein)“ drucken (0,12 mm, präzise Außenwand). Beim Druck wird das Profil gesetzt, wenn du noch Standard hast.',dunkel:'Mit „Figuren (fein)“ drucken (0,12 mm, präzise Außenwand). Beim Druck wird das Profil gesetzt, wenn du noch Standard hast.'}[P.was];
+  clearTimeout(window.__dk);window.__dk=setTimeout(()=>{try{window.pofDruck&&pofDruck($('druckInfo'),m.V,m.F,'normal')}catch(e){}},300);
+}
+let tm=0;
+function bauen(leicht){clearTimeout(tm);tm=setTimeout(()=>{
+  P.rand=+P.rand;const pr=G.pruefeFiguren(P),b=G.brett(P),box=G.schachtel(P,pr.hMax);
+  D={pr,b,box,satz:u=>G.figurSatz(u,{vereinfachen:false})};
+  $('bInfo').textContent=`Felder ${de(pr.s)} × ${de(pr.s)} mm, Platte ${P.B} × ${P.B} × ${G.T_PLATTE} mm`;
+  $('boxInfo').textContent=`Box ${de(box.maße.b,0)} × ${de(box.maße.t,0)} × ${de(box.maße.h,0)} mm außen, Figuren-Raum ${de(box.Hc,0)} mm hoch, Platte läuft in einer Nut als Deckel.`;
+  pruefHtml();szene();info();save()},leicht?10:60)}
+$('neu').onclick=()=>{P.seed=Math.floor(Math.random()*1e6);bauen()};
+$('expStl').onclick=()=>{const L=teile(P.was);L.forEach((x,i)=>setTimeout(()=>{const buf=G.stl(x.g,x.name),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'model/stl'}));a.download=x.name+'.stl';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000)},i*450))};
+$('gedruckt').onclick=()=>window.pofGedruckt&&pofGedruckt({snap:()=>{renderer.render(scene,cam);return canvas.toDataURL('image/jpeg',.88)},titel:'Schachbrett '+P.B+' mm',art:'schach',daten:JSON.parse(JSON.stringify(P))});
+function resize(){pofWant();const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);
+uiFarben();uiFiguren();prInfo();resize();bauen(true);
+mountKontext(THREE,{scene,cam,ctl,stage,hide:[ground],light:dl,mode:'stand',key:'schach',minView:420,size:()=>({w:P.B,d:P.B,h:60})});
+pofLoop(()=>ctl.update(),()=>renderer.render(scene,cam));
+/* Drucken: Brett = ein Auftrag mit Farbteilen (AMS-Fach je Farbe, eine Gruppe), Box und Figuren je ein eigener Auftrag */
+try{pofDruckKnopf('expStl',()=>{const was=P.was,L=teile(was),meta={};
+  if(was==='brett')L.forEach(x=>{meta[x.name]={slot:x.slot,gruppe:'brett'}});
+  if((was==='hell'||was==='dunkel')&&window.pofOberflaeche&&pofOberflaeche.aktuell()==='std')pofOberflaeche.waehle('figuren');
+  return {name:'pof_schachbrett_'+was+'_'+P.B,titel:{brett:'Schachbrett (Platte)',box:'Schachbrett-Box',hell:'Schach-Figuren hell',dunkel:'Schach-Figuren dunkel'}[was],modus:'normal',farben:was==='brett'?P.farbe.slice(0,P.farben):null,meta,export:()=>$('expStl').click()}})}catch(e){}
+</script>
+<script>
+(function(){if(!window.POF_VERS)return;document.querySelectorAll('[data-ver]').forEach(function(e){var v=POF_VERS[e.dataset.ver];if(v)e.textContent='v'+v.v})})();
+</script>
+<script>if(window.pofIconeSetzen)pofIconeSetzen();</script>
+<script src="druck.js"></script><script src="filament.js"></script>
+<script src="drucke.js"></script>
+<script src="../vollbild.js" data-stage="#stage" data-panel="#panel"></script>
+<script src="oberflaeche.js"></script><script src="drucker.js"></script>
+</body>
+</html>
