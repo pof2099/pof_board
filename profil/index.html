@@ -47,8 +47,8 @@ button.y{background:#fff;color:#000;border:0;border-radius:99px;padding:10px 18p
   <div class="st"><b id="sD">–</b><span>Downloads</span></div>
   <div class="st"><b id="sB">–</b><span>Buch-Notizen</span></div>
 </div>
-<div class="abz" id="abz"></div>
-<details class="mehrz"><summary>Mehr Zahlen</summary><div class="stats" id="mehrZ" style="margin-top:10px"></div></details>
+<div class="abz" id="abz" hidden></div>
+<details class="mehrz" hidden><summary>Mehr Zahlen</summary><div class="stats" id="mehrZ" style="margin-top:10px"></div></details>
 <p class="note" id="since"></p>
 
 <h2>Über dich</h2>
@@ -77,6 +77,7 @@ button.y{background:#fff;color:#000;border:0;border-radius:99px;padding:10px 18p
 <p style="color:var(--mute,#888);font-size:14px;margin:0 0 8px">Handy verloren oder an einem fremden Rechner angemeldet? Hier meldest du alle anderen Geräte ab – dieses bleibt angemeldet.</p>
 <button id="alleAb" class="btn" style="border:1px solid var(--line2,#333);background:none;color:inherit;border-radius:99px;padding:9px 16px;font:inherit;cursor:pointer">Alle anderen Geräte abmelden</button> <span id="alleAbM" style="color:var(--mute,#888);font-size:13px"></span>
 <div id="anmV" style="margin-top:12px;font-size:13.5px"></div>
+<div id="naBlock" hidden>
 <h2>Not-Aus</h2>
 <p style="color:var(--mute,#888);font-size:14px;margin:0 0 8px">Mit deinem Codewort wird <b>alles endgültig gelöscht</b>: alle App-Daten, alle hochgeladenen Dateien und alle Sicherungen. Website und Shop gehen offline, alle Geräte werden abgemeldet. Auslösen: Codewort im Chat schreiben oder hier unten eingeben. Das Codewort kennst nur du – es wird nur verschlüsselt gespeichert, auch Claude sieht es nie.</p>
 <div id="naSt" style="font-size:14px;margin:6px 0 10px">Lade …</div>
@@ -89,6 +90,7 @@ button.y{background:#fff;color:#000;border:0;border-radius:99px;padding:10px 18p
 <input id="naWort" type="password" autocomplete="off" placeholder="Codewort zum Auslösen" style="padding:10px 12px;border-radius:10px;border:1px solid #5a2326;background:transparent;color:inherit;font:inherit">
 <button id="naGo" style="border:0;background:#d2462f;color:#fff;border-radius:99px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;justify-self:start">Not-Aus auslösen – alles löschen</button></div>
 <p id="naMsg" style="font-size:13.5px;min-height:1em"></p>
+</div><!-- Not-Aus ausgeblendet 12-14 auf Wunsch von pof; zurückholen: hidden entfernen -->
 
 <h2>Bald: Community</h2>
 <div class="soon"><b>Dein Profil ist gerade nur für dich sichtbar.</b><br>Später kannst du es öffentlich machen: andere sehen dann Name, Bild, Bio und Projekte, die du teilst, und können dir folgen.

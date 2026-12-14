@@ -69,6 +69,8 @@ button{cursor:pointer}
 #zitS canvas{width:100%;border-radius:8px;background:#f4f1ea}#zitS .zi small{display:block;color:var(--mute,#888);font-size:12.5px;margin:2px 0 6px}#zitS .zn{font-size:13px;margin-bottom:6px}
 #zitS textarea{width:100%;box-sizing:border-box;border:1px solid rgba(127,127,127,.3);border-radius:10px;padding:8px 10px;font:14px/1.4 inherit;font-family:inherit;background:transparent;color:inherit;resize:vertical}#zitS .zb{display:flex;gap:8px;margin-top:8px}
 
+/* 12-14: „Claude arbeitet“-Anzeige auf Wunsch aus der Oberfläche (Code bleibt; zurückholen: diese Zeile löschen) */
+#cPill,#hLive{display:none!important}
 body.guest #cPill,body.guest #hLive,body.guest #hConn,body.guest .live{display:none!important}
 #hStil .hst::after{content:'klar'}html.hand #hStil .hst::after{content:'Fineliner'}
 
@@ -4926,7 +4928,7 @@ $('navR').onclick=()=>{const m=curMode();
   if(m==='auf'&&B.classList.contains('listv')){$('newTask').click();return}
   if(m==='desk'||m==='vase'){B.classList.toggle('drawer');return}};
 /* ---- Startseite ---- */
-const MAIN=[['auf','Aufgaben'],['frag','Fragen'],['chat','Chat'],['new','Neue Aufgabe']];
+const MAIN=[['auf','Aufgaben'],['vor','Vorschläge'],['chat','Chat'],['new','Neue Aufgabe']];
 const GRID=['todo','mail','vor','fb','zeit','bib','stat','rh','ls','maker','drucker','uni','lern','news','karte','screen','modellbau','robot','web','shop','prof'];
 const GROUPS=[['Arbeit',['todo','mail','vor','fb','zeit','stat','rh']],['Studium',['uni','lern','news','bib','karte','modellbau']],['Werkstatt & Shop',['maker','drucker','robot','geld','insta']]];
 const tileB=k=>`<button class="hg" data-k="${k}" ${k!=='rh'?'data-g="no"':''}><span class="tile">${ico(AREAS[k][1])}</span><span>${AREAS[k][0]}</span></button>`;
@@ -5024,9 +5026,15 @@ function renderHome(){
    ['Wenn deine Bilder nicht gut genug sind, warst du nicht nah genug dran.','Robert Capa'],['Der Ziegel will ein Bogen sein.','Louis Kahn'],['Raum ist der Atem der Kunst.','Frank Lloyd Wright'],['Sehen ist eine Fähigkeit, die man üben muss.','Bernd Becher'],
    ['Einfachheit ist die höchste Stufe der Vollendung.','Leonardo da Vinci'],['Das Material spricht, wenn man ihm zuhört.','Peter Zumthor'],['Architektur beginnt dort, wo man zwei Ziegel sorgfältig zusammensetzt.','Ludwig Mies van der Rohe'],
    ['Die Kamera ist ein Werkzeug, um ohne Kamera sehen zu lernen.','Dorothea Lange'],['Es gibt keine Regeln für gute Fotos, es gibt nur gute Fotos.','Ansel Adams'],['Wir formen unsere Gebäude, danach formen sie uns.','Winston Churchill'],
-   ['Kreativität ist Intelligenz, die Spaß hat.','Albert Einstein'],['Fang an, wo du bist. Nutze, was du hast.','Arthur Ashe']];
+   ['Kreativität ist Intelligenz, die Spaß hat.','Albert Einstein'],['Fang an, wo du bist. Nutze, was du hast.','Arthur Ashe'],
+   ['Architektur ist die kluge, korrekte und großartige Betrachtung der Formen im Licht.','Le Corbusier'],['Der Raum ist das eigentliche Material der Architektur.','Bruno Zevi'],['Das Auge muss lernen zu hören.','Henri Cartier-Bresson'],['Fotografieren heißt den Kopf, das Auge und das Herz auf eine Linie bringen.','Henri Cartier-Bresson'],['Das beste Objektiv ist das, das man dabei hat.','Chase Jarvis'],['Ein Foto ist ein Geheimnis über ein Geheimnis.','Diane Arbus'],
+   ['Design ist nicht, wie es aussieht. Design ist, wie es funktioniert.','Steve Jobs'],['Weglassen ist die höchste Form der Gestaltung.','Dieter Rams'],['Das Einfache ist nicht immer das Beste, aber das Beste ist immer einfach.','Heinrich Tessenow'],['Gestaltung ist die Kunst, Probleme schön zu lösen.','Paul Rand'],
+   ['Man sieht nur mit dem Herzen gut. Das Wesentliche ist für die Augen unsichtbar.','Antoine de Saint-Exupéry'],['Es ist nicht genug zu wissen, man muss auch anwenden.','Johann Wolfgang von Goethe'],['Der Weg ist das Ziel.','Konfuzius'],
+   ['Wir sind, was wir wiederholt tun. Vortrefflichkeit ist daher keine Handlung, sondern eine Gewohnheit.','Will Durant'],['Die Kunst ist eine Lüge, die uns die Wahrheit begreifen lässt.','Pablo Picasso'],['Jedes Kind ist ein Künstler. Die Schwierigkeit ist, einer zu bleiben.','Pablo Picasso'],
+   ['Ein Weg entsteht, indem man ihn geht.','Antonio Machado'],['Perfektion ist erreicht, nicht wenn es nichts mehr hinzuzufügen gibt, sondern wenn man nichts mehr wegnehmen kann.','Antoine de Saint-Exupéry'],['Das Ganze ist mehr als die Summe seiner Teile.','Aristoteles'],['Zeichnen heißt, eine Linie spazieren zu führen.','Paul Klee'],['Kunst gibt nicht das Sichtbare wieder, sondern macht sichtbar.','Paul Klee'],['Fehler sind die Tore zur Entdeckung.','James Joyce'],['Die Straße ist das Wohnzimmer der Stadt.','Jane Jacobs'],
+   ['Erst das Leben, dann die Räume, dann die Gebäude.','Jan Gehl'],['Das Schöne ist nichts als des Schrecklichen Anfang.','Rainer Maria Rilke']];
    const W={'Ludwig Mies van der Rohe':'Neue Nationalgalerie, Berlin','Louis Sullivan':'Wainwright Building, St. Louis','Louis Kahn':'Salk Institute, La Jolla','Le Corbusier':'Villa Savoye, Poissy','Frank Lloyd Wright':'Fallingwater, Pennsylvania','Peter Zumthor':'Therme Vals','Dieter Rams':'Braun SK 4','Johann Wolfgang von Goethe':'Gartenhaus, Weimar','Leonardo da Vinci':'Vitruvianischer Mensch','Ansel Adams':'Moonrise, Hernandez','Dorothea Lange':'Migrant Mother','Robert Capa':'Omaha Beach, 1944','Bernd Becher':'Wassertürme (mit Hilla Becher)','Aaron Siskind':'Chicago 1949','Winston Churchill':'House of Commons, London','Albert Einstein':'Einsteinturm, Potsdam (Erich Mendelsohn)','Arthur Ashe':'Arthur Ashe Stadium, New York'};
-   const n=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/864e5);const q=Z[n%Z.length];const el=$('hZitat');
+   const n=Math.floor(Date.now()/36e5);const q=Z[(n*7)%Z.length];const el=$('hZitat');
    if(el){const w=W[q[1]];el.innerHTML=`„${esc(q[0])}“ <span>— ${esc(q[1])}</span>`+(w?` <a class="zw" href="https://de.wikipedia.org/w/index.php?search=${encodeURIComponent(w)}" target="_blank" rel="noopener">Werk: ${esc(w)} ↗</a>`:'')}}
   /* v192 Gründungs-Fortschritt, bis alle Schritte erledigt sind */
   (async()=>{try{const db=await window.claude.use('db');db.doc('finanzen/buch').onSnapshot(d=>{const c=(d.exists&&d.data().chk)||{},n=Object.values(c).filter(Boolean).length,N=14,b=$('hGew');if(!b)return;if(n>=N){b.hidden=true;return}
@@ -5058,9 +5066,9 @@ function renderHome(){
   const open=all.filter(t=>t.status!=='fertig').sort((a,b)=>(a.order??99)-(b.order??99));
   const q=openQ(),working=open.filter(t=>t.status==='arbeit').length;
   const last=(()=>{const c=T.get('allgemein');const it=(c&&c.items||[]).filter(i=>i.text).slice(-1)[0];return it?it.text.split('\n')[0]:'Schreib Claude'})();
-  const sub={auf:`${open.length} offen${working?` · ${working} in Arbeit`:''}`,frag:q?`${q} warten auf dich`:'Alles beantwortet',chat:last,new:'Auftrag an Claude'};
-  const num={auf:open.length,frag:q};
-  $('hMain').innerHTML=MAIN.map(([k,l])=>`<button class="hk${k==='new'?' inv':''}" data-k="${k}" ${k==='frag'||k==='new'?'data-g="no"':''}>${ico(k==='new'?'plus':AREAS[k][1])}${k in num?`<span class="num${k==='frag'&&q?' alert':''}">${num[k]}</span>`:''}<span><b>${l}</b><small>${esc(sub[k])}</small></span></button>`).join('');
+  const sub={auf:`${open.length} offen${working?` · ${working} in Arbeit`:''}`,vor:q?`${q} Fragen warten auf dich`:'Ideen und Fragen von Claude',chat:last,new:'Auftrag an Claude'};
+  const num={auf:open.length,vor:q};
+  $('hMain').innerHTML=MAIN.map(([k,l])=>`<button class="hk${k==='new'?' inv':''}" data-k="${k}" ${k==='vor'||k==='new'?'data-g="no"':''}>${ico(k==='new'?'plus':AREAS[k][1])}${k in num?`<span class="num${k==='vor'&&q?' alert':''}">${num[k]}</span>`:''}<span><b>${l}</b><small>${esc(sub[k])}</small></span></button>`).join('');
   $('hList').innerHTML=open.length?open.slice(0,6).map(t=>`<li><button class="hrow" data-task="${esc(t.id)}"><span class="n">#${esc(t.num)}</span><b>${esc(t.title||'Ohne Titel')}</b><span class="chev">${ico('chev')}</span><span class="m"><span class="dot st-${esc(t.status||'offen')}"></span>${esc(STL[t.status||'offen']||'')}${t.due?` · fällig ${esc(new Date(t.due).toLocaleDateString('de-DE',{day:'numeric',month:'short'}))}`:''}</span></button></li>`).join(''):'<li class="hempty">Nichts offen.</li>';
   const live=$('hLive'),on=!!(ST&&ST.aktiv&&Date.now()-(ST.ts||0)<20*60e3);live.classList.toggle('on',on);
   $('hLiveT').textContent=ST?(on?'Claude arbeitet · '+(ST.jetzt||'…'):'Claude pausiert · zuletzt: '+(ST.jetzt||'')):'Claude: noch keine Meldung';$('hLiveW').textContent=ST&&ST.ts?ago(ST.ts):'';

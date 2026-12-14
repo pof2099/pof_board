@@ -58,6 +58,7 @@
     '#pofInst button{display:block;width:100%;border-radius:99px;padding:12px;font:600 15px -apple-system,system-ui,sans-serif;cursor:pointer;margin-top:8px}#pofInst .pi-go{background:#fff;color:#000;border:0}#pofInst .pi-sp{background:none;color:#a8a39a;border:1px solid #333}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   function los() { setTimeout(zeig, 900) }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', los); else los();
+  /* 12-14: kein automatisches Pop-up mehr (Wunsch pof); manuell: pofInstallZeigen() */
+  void los;
   window.pofInstallZeigen = function () { try { localStorage.removeItem(K) } catch (e) {} zeig() };
 })();
