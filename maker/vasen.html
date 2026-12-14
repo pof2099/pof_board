@@ -47,7 +47,7 @@ body.embed #stage>*:not(canvas),body.embed>*:not(#app),body.embed #panel,body.em
 .dc ul{margin:6px 0 0;padding-left:18px}.dc li{margin:2px 0}.dc li.r{color:#d2462f}.dc li.g{color:#b7791f}.dc small{color:var(--mute,#888)}
 </style>
 <script src="../theme.js"></script>
-<script src="teilen.js"></script><script src="regal.js"></script>
+<script src="leise.js"></script><script src="teilen.js"></script><script src="regal.js"></script>
 </head>
 <body>
 <div id="app">
@@ -200,7 +200,7 @@ function radGrid(NT,NZ){const T=tonCfg(),G=[],XS=[];if(T)tonPrep(T);
       i=e+1}}
   TX.flach=nFlach/Math.max(1,nGes);return G}
 function nzFor(NT,NZ){if(!tonCfg())return NZ;const nb=tonNb(),spb=NT>=360?Math.max(5,Math.min(10,Math.floor((lochCfg()?2.2e5:3.5e5)/(NT*nb)))):NT>=200?6:4;return nb*spb+1}
-function prevNT(){const T=tonCfg();if(!T||T.lf==='glatt')return 220;const n=Math.max(1,T.n|0);return n*Math.max(6,Math.round(240/n))}
+function prevNT(){const T=tonCfg();if(!T||T.lf==='glatt')return window.__draft?130:220;const n=Math.max(1,T.n|0);return n*Math.max(6,Math.round(240/n))}
 function stlNT(){const T=tonCfg();if(!T||T.lf==='glatt')return 480;const n=Math.max(1,T.n|0);return n*Math.max(10,Math.ceil(480/n))}
 function tonLW(){return Math.min(1.2,Math.max(0.8,Math.round((0.55+0.17*(+P.ton.w||2.6))*10)/10))}
 function build(NT,NZ,open=false){const V=[],F=[],H=P.h,LO=lochCfg(),hollow=open||!!LO;NZ=nzFor(NT,NZ);const GR=radGrid(NT,NZ);
@@ -250,11 +250,11 @@ function lochSetz(n){P.loch=n;P.lochSeed=1+Math.floor(Math.random()*997);if(n>1&
 $('loch').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;lochSetz(+b.dataset.l);rebuild();save()};
 $('lochNeu').onclick=()=>{P.lochSeed=1+Math.floor(Math.random()*997);rebuild();save()};
 function buildParams(){$('params').innerHTML=PAR.map(([k,l,mn,mx,st,u])=>`<div class="slider"><label>${l}</label><input type="range" id="p_${k}" min="${mn}" max="${mx}" step="${st}" value="${P[k]}"><span class="v" id="v_${k}">${P[k]}${u?' '+u:''}</span></div>`).join('');
-  PAR.forEach(([k,l,mn,mx,st,u])=>{$('p_'+k).oninput=e=>{P[k]=+e.target.value;$('v_'+k).textContent=P[k]+(u?' '+u:'');rebuild()}})}
+  PAR.forEach(([k,l,mn,mx,st,u])=>{$('p_'+k).oninput=e=>{P[k]=+e.target.value;$('v_'+k).textContent=P[k]+(u?' '+u:'');rbSoon()}})}
 function info(){$('prInfo').textContent=P.drucker==='a1'?'A1: Bauraum 256 mm hoch. Düse 0,4, Spiralvase, 0,2 mm Schichten.':'X2D: Bauraum 256 mm hoch, gleiche Werte.'}
 // three
 const canvas=$('c'),stage=$('stage');
-const R=new THREE.WebGLRenderer({canvas,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const R=new THREE.WebGLRenderer({canvas,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.5:2));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xf4f3f0);
 const pm=new THREE.PMREMGenerator(R);const envTex=pm.fromScene(new RoomEnvironment(),0.04).texture;
 const cam=new THREE.PerspectiveCamera(32,1,1,4000);cam.up.set(0,0,1);cam.position.set(330,-560,330);
@@ -270,17 +270,18 @@ const MATS={pla:{roughness:0.55,metalness:0,clearcoat:0.1,clearcoatRoughness:0.6
 function material(m){P.mat=MATS[m]?m:'pla';Object.assign(mat,MATS[P.mat]);mat.needsUpdate=true;const el=document.getElementById('matSel');if(el)[...el.children].forEach(x=>x.classList.toggle('on',x.dataset.m===P.mat))}
 function schicht(on){P.schicht=on!==false;/* Ton-Look: die Wülste sind schon echte Geometrie, keine Extra-Rillen */const nb=P.schicht&&!tonCfg();if(!!mat.bumpMap!==nb){mat.bumpMap=nb?SCHICHT:null;mat.needsUpdate=true}if(!nb)return;mat.bumpScale=0.35;SCHICHT.repeat.set(1,Math.max(20,P.h/8));mat.needsUpdate=true}
 let mesh=null;
-function optik(){const on=$('optik').checked;scene.environment=on?envTex:null;key.castShadow=on;ground.visible=on;mat.roughness=on?0.42:0.7;mat.clearcoat=on?0.25:0;hemi.intensity=on?0.5:1.1;mat.needsUpdate=true}
+function optik(){R.shadowMap.needsUpdate=true;const on=$('optik').checked;scene.environment=on?envTex:null;key.castShadow=on;ground.visible=on;mat.roughness=on?0.42:0.7;mat.clearcoat=on?0.25:0;hemi.intensity=on?0.5:1.1;mat.needsUpdate=true}
 $('optik').onchange=()=>{optik();nutz();save()};
 $('varianten').onclick=async()=>{const b=$('varianten');if(!window.pofRegalAdd){b.textContent='Geht hier nicht';return}b.disabled=true;const alt=P.fil,F6=FIL.filter(f=>parseInt(f[0],16)!==alt).slice(0,5);F6.unshift(FIL.find(f=>parseInt(f[0],16)===alt)||FIL[0]);
   let raw=null;try{raw=localStorage.getItem('pofVase3')}catch(e){}const base=raw?JSON.parse(raw):{};let n=0;
-  for(const [c,name] of F6){P.fil=parseInt(c,16);mat.color.setHex(P.fil);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));b.textContent='Variante '+(++n)+' von 6 …';
+  for(const [c,name] of F6){P.fil=parseInt(c,16);mat.color.setHex(P.fil);pofWant();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));b.textContent='Variante '+(++n)+' von 6 …';
     await window.pofRegalAdd(FORMS[P.form]+' · '+name,JSON.stringify(Object.assign({},base,{fil:P.fil})))}
   P.fil=alt;mat.color.setHex(alt);b.disabled=false;b.textContent='6 Varianten liegen im Regal ✓'};
+let _dt=0;const rbSoon=pofSoon(()=>{window.__draft=true;rebuild();clearTimeout(_dt);_dt=setTimeout(()=>{window.__draft=false;rebuild()},220)});
 function rebuild(){const r=build(prevNT(),Math.round(P.h*1.2),true);try{tonInfo()}catch(e){}try{lampeStellen()}catch(e){}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(r.V,3));g.setIndex(new THREE.BufferAttribute(r.F,1));g.computeVertexNormals();
   {const V=r.V,uv=new Float32Array(V.length/3*2);for(let i=0,j=0;i<V.length;i+=3,j+=2){uv[j]=Math.atan2(V[i+1],V[i])/(2*Math.PI);uv[j+1]=V[i+2]/Math.max(1,P.h)}g.setAttribute('uv',new THREE.BufferAttribute(uv,2));try{schicht(P.schicht)}catch(e){}}
-  if(mesh){scene.remove(mesh);mesh.geometry.dispose()}mesh=new THREE.Mesh(g,mat);mesh.castShadow=true;scene.add(mesh);ctl.target.set(0,0,(P.h+lochExtra())*0.45);
+  if(mesh){scene.remove(mesh);mesh.geometry.dispose()}mesh=new THREE.Mesh(g,mat);mesh.castShadow=true;scene.add(mesh);R.shadowMap.needsUpdate=true;ctl.target.set(0,0,(P.h+lochExtra())*0.45);
   let mx=0;for(let i=0;i<r.V.length;i+=3)mx=Math.max(mx,Math.hypot(r.V[i],r.V[i+1]));
   const area=(()=>{let a=0;const N=60;for(let i=0;i<N;i++){const f=(i+.5)/N;a+=2*Math.PI*prof(f)*P.h/N}return a})();
   const hx=lochExtra();$('stats').textContent=`${P.h+hx} × ${(2*mx).toFixed(0)} mm · ${hx?P.loch+' Hälse':'Öffnung '+P.oben+' mm'} · ca. ${(area*0.45*1.24/1000).toFixed(0)} g PLA (0,45 mm Wand)`+(P.h+hx>256?' · zu hoch für den Drucker':'');save()}
@@ -358,7 +359,7 @@ $('expAsk').onclick=async()=>{const m=`Vase: Form ${FORMS[P.form]}, Muster ${P.m
 function save(){if(window.__pofEmbed)return;try{localStorage.setItem('pofVase3',JSON.stringify({...P,optik:$('optik').checked}))}catch(e){}}
 try{const s=JSON.parse(localStorage.getItem('pofVase3')||'null');if(s){Object.assign(P,s);$('optik').checked=s.optik!==false;seg($('form'),Object.entries(FORMS),()=>P.form,k=>{P.form=k;P.schaleKlein=false;try{bk()}catch(e){}rebuild()});[...$('mus').children].forEach(x=>x.classList.toggle('on',x.dataset.m===P.muster));[...$('fil').children].forEach(x=>x.classList.toggle('on',parseInt(x.dataset.c,16)===P.fil));mat.color.setHex(P.fil)}}catch(e){}
 try{bk()}catch(e){}try{lochUi()}catch(e){}
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function resize(){pofWant();const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);
 window.__vaView=(x,y,z)=>{cam.position.set(x,y,z);ctl.update()};window.__vaBuild=build;window.__vaMask=gravurMaske;
 
@@ -488,12 +489,12 @@ material(P.mat||'pla');document.getElementById('schicht').checked=P.schicht!==fa
   if(P.ton)P.ton.on=false;P.schaleKlein=false;
   if(q.get('form')&&FORMS[q.get('form')])P.form=q.get('form');if(P.form==='schale'){P.d=120;P.oben=190}if(q.get('muster'))P.muster=q.get('muster');if(q.get('fil'))P.fil=parseInt(q.get('fil'),16);
   P.h=P.form==='schale'?80:200;P.dreh=+(q.get('dreh')||0);mat.color.setHex(P.fil);material(q.get('mat')||'pla');schicht(true);$('dreh').checked=true;try{kx&&kx.set&&kx.set('weiss')}catch(e){}rebuild();
-  setTimeout(()=>{try{R.setSize(stage.clientWidth,stage.clientHeight,false);cam.aspect=stage.clientWidth/stage.clientHeight;cam.updateProjectionMatrix()}catch(e){}},60);
+  setTimeout(()=>{try{pofWant();R.setSize(stage.clientWidth,stage.clientHeight,false);cam.aspect=stage.clientWidth/stage.clientHeight;cam.updateProjectionMatrix()}catch(e){}},60);
   addEventListener('message',e=>{const d=e.data||{};if(d.pof!=='vase')return;if(d.fil)mat.color.setHex(parseInt(d.fil,16));if(d.mat)material(d.mat)})}}
 /* Gravur sehen: Kamera unter die Vase, Boden von unten – nochmal tippen = zurück */
 {let vorher=null;document.getElementById('bodenSehen').onclick=function(){if(vorher){cam.position.copy(vorher.p);ctl.target.copy(vorher.t);ground.visible=vorher.g;vorher=null;this.textContent='↻ Boden ansehen';ctl.update();return}
   vorher={p:cam.position.clone(),t:ctl.target.clone(),g:ground.visible};ground.visible=false;try{kx.set('cube')}catch(e){}ctl.target.set(0,0,0);cam.position.set(0.01,-P.d*0.4,-Math.max(220,P.d*2.4));ctl.update();this.textContent='↺ Zurück zur Ansicht'}}
-(function loop(){if($('dreh').checked&&mesh)mesh.rotation.z+=0.004;ctl.update();R.render(scene,cam);requestAnimationFrame(loop)})();
+let _sn=0;pofLoop(()=>{const sp=$('dreh').checked&&mesh;if(sp){mesh.rotation.z+=0.004;if(!(_sn++%10))R.shadowMap.needsUpdate=true}return ctl.update()||sp},()=>R.render(scene,cam));
 document.querySelectorAll('[data-ver]').forEach(e=>{const v=window.POF_VERS&&POF_VERS[e.dataset.ver];if(v)e.textContent='v'+v.v});
 try{pofDruckKnopf('expStl',()=>({name:'pof_'+(P.lampe?'lampe':'vase')+'_'+P.form+'_'+P.muster,titel:P.lampe?'Lampenschirm':'Vase',modus:lochCfg()?'normal':'vase',export:()=>$('expStl').click()}))}catch(e){}
 try{dockVersatz(stage,cam)}catch(e){}

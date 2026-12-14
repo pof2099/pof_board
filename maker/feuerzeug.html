@@ -41,7 +41,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 @media(max-width:760px){html,body{height:100%}#app{grid-template-columns:1fr!important;grid-template-rows:minmax(0,46%) minmax(0,54%)!important;height:100dvh!important}#stage{order:1;min-height:0}#panel{order:2;max-height:none!important;min-height:0;border-right:0!important;border-top:1px solid var(--line)}}
 @media(max-width:520px){.brand{display:none}}
 </style>
-<script src="../theme.js"></script>
+<script src="leise.js"></script><script src="../theme.js"></script>
 <script src="teilen.js"></script><script src="regal.js"></script>
 </head>
 <body>
@@ -163,7 +163,7 @@ function syncUI(){const t=TYPES[P.typ];$('typInfo').innerHTML=`${t.i}<br>Quersch
 function info(){$('prInfo').textContent=P.drucker==='a1'?'A1: Düse 0,4, PLA, 0,20 mm, 3 Wände, 15 % Füllung. Bauplatte bis 256 mm.':'X2D: gleiche Werte, Hülle passt locker auf die Platte.'}
 // ---- three ----
 const canvas=$('c'),stage=$('stage');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.5:2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xf4f3f0);{const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture}
 const cam=new THREE.PerspectiveCamera(40,1,1,1000);cam.position.set(75,-170,95);cam.up.set(0,0,1);
 const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.target.set(0,0,32);ctl.update();
@@ -206,7 +206,7 @@ $('expAsk').onclick=async()=>{const m=`Feuerzeug-Hülle: ${TYPES[P.typ].n}, Must
   try{const db=await (window.parent&&window.parent.claude?window.parent.claude:window.claude).use('db');const d=db.doc('tasks/allgemein');const s=await d.get();const items=(s.exists&&s.data().items)||[];
     items.push({id:'fz'+Date.now().toString(36),type:'note',by:'pof',at:Date.now(),x:0,y:0,w:240,h:160,text:m});await d.set({...(s.data()||{}),items});$('askMsg').textContent='An Claude geschickt (Chat #7).'}
   catch(e){navigator.clipboard&&navigator.clipboard.writeText(m);$('askMsg').textContent='Nicht verbunden. Text kopiert, schick ihn Claude im Chat: '+m}};
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function resize(){pofWant();const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);
 try{const sv=JSON.parse(localStorage.getItem('pofFz')||'null');if(sv&&TYPES[sv.typ]){Object.assign(P,sv);mat.color.setHex(P.fil);$('zeigen').checked=P.zeigen!==false;[...$('typ').children].forEach(x=>x.classList.toggle('on',x.dataset.k===P.typ));[...$('mus').children].forEach(x=>x.classList.toggle('on',x.dataset.m===P.muster))}}catch(e){}
 {const _r=rebuild;rebuild=function(){_r.apply(this,arguments);try{localStorage.setItem('pofFz',JSON.stringify(P))}catch(e){}}}
@@ -214,7 +214,7 @@ buildParams();syncUI();info();resize();rebuild();
 mountKnoten(knotenDock(stage,$('knGrp'),'Knoten'),{defs:FORM_NODES,title:'Knoten (wie Grasshopper)',src:'Hülle',out:'Ergebnis',nodes:()=>P.nodes,set:n=>{P.nodes=n},onChange:()=>{clearTimeout(window.__kn);window.__kn=setTimeout(rebuild,30)},randomK:2,
   empty:'Tippe auf + und häng z. B. „Spirale“ oder „Beulen“ an die Hülle.'});
 mountKontext(THREE,{scene,cam,ctl,stage,hide:[ground],light:dl,mode:'stand',key:'feuerzeug',minView:130,size:()=>({w:70,d:40,h:TYPES[P.typ].h})});
-(function loop(){ctl.update();renderer.render(scene,cam);requestAnimationFrame(loop)})();
+pofLoop(()=>ctl.update(),()=>renderer.render(scene,cam));
 try{pofDruckKnopf('expStl',()=>({name:'pof_feuerzeug_'+P.typ+'_'+P.muster,titel:'Feuerzeug-Hülle',modus:'normal',export:()=>$('expStl').click()}))}catch(e){}
 try{dockVersatz(stage,cam)}catch(e){}
 </script>

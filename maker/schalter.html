@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://bvsjsqdebwnfdqietxbd.supabase.co https://nominatim.openstreetmap.org https://de.wikipedia.org https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://bvsjsqdebwnfdqietxbd.supabase.co https://nominatim.openstreetmap.org https://de.wikipedia.org https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>pof Schalter-Abdeckung</title>
@@ -46,7 +46,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 @media(max-width:760px){html,body{height:100%}#app{grid-template-columns:1fr!important;grid-template-rows:minmax(0,46%) minmax(0,54%)!important;height:100dvh!important}#stage{order:1;min-height:0}#panel{order:2;max-height:none!important;min-height:0;border-right:0!important;border-top:1px solid var(--line)}}
 @media(max-width:520px){.brand{display:none}}
 </style>
-<script src="../theme.js"></script>
+<script src="leise.js"></script><script src="../theme.js"></script>
 <script src="regal.js"></script><script src="teilen.js"></script>
 </head>
 <body>
@@ -158,7 +158,7 @@ function toGeo(a){const g=new THREE.BufferGeometry();g.setAttribute('position',n
 
 /* ---------- three (Y oben, Wand bei z=0) ---------- */
 const canvas=$('c'),stage=$('stage');
-const R3=new THREE.WebGLRenderer({canvas,antialias:true});R3.setPixelRatio(Math.min(devicePixelRatio,2));R3.toneMapping=THREE.ACESFilmicToneMapping;R3.shadowMap.enabled=true;R3.shadowMap.type=THREE.PCFSoftShadowMap;
+const R3=new THREE.WebGLRenderer({canvas,antialias:true});R3.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.5:2));R3.toneMapping=THREE.ACESFilmicToneMapping;R3.shadowMap.enabled=true;R3.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xf4f3f0);{const pm=new THREE.PMREMGenerator(R3);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture}
 const cam=new THREE.PerspectiveCamera(32,1,1,8000);cam.position.set(150,90,360);
 const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.target.set(0,0,10);
@@ -237,11 +237,11 @@ $('expAsk').onclick=async()=>{const m=`Schalter-Abdeckung: ${P.fach}-fach, Form 
     items.push({id:'sw'+Date.now().toString(36),type:'note',by:'pof',at:Date.now(),x:0,y:0,w:240,h:160,text:m});await d.set({...(s.data()||{}),items});$('askMsg').textContent='An Claude geschickt.'}
   catch(e){try{navigator.clipboard.writeText(m)}catch(_){}$('askMsg').textContent='Nicht verbunden. Text kopiert, schick ihn Claude im Chat: '+m}};
 
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;R3.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function resize(){pofWant();const w=stage.clientWidth,h=stage.clientHeight;R3.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);
 ui();resize();
 mountKontext(THREE,{scene,cam,ctl,stage,hide:[wall],light:key,mode:'wand',key:'schalter',minView:220,size:()=>kxSize,wallZ:()=>0});
-(function loop(){ctl.update();R3.render(scene,cam);requestAnimationFrame(loop)})();
+pofLoop(()=>ctl.update(),()=>R3.render(scene,cam));
 try{pofDruckKnopf('expStl',()=>({name:`pof_schalter_${P.fach}fach_${P.form}`,titel:'Schalter-Abdeckung',modus:'normal',export:()=>$('expStl').click()}))}catch(e){}
 (async()=>{try{const M=(await import('https://cdn.jsdelivr.net/npm/manifold-3d@2.5.1/manifold.js')).default;W=await M();W.setup();$('lade').remove();rebuild();
   if(new URLSearchParams(location.search).has('ueberrasch')){ueberrasch();try{const u=new URL(location.href);u.searchParams.delete('ueberrasch');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}}}catch(e){console.error(e);$('lade').textContent='3D-Rechner lädt nicht – bitte Seite neu laden.'}})();

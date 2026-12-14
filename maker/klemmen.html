@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>pof Klemmen</title>
 <link rel="stylesheet" href="maker.css">
-<script src="../theme.js"></script>
+<script src="leise.js"></script><script src="../theme.js"></script>
 </head>
 <body>
 <div id="app">
@@ -72,7 +72,7 @@ function build(){const g=new THREE.Group(),ri=P.d/2,ro=ri+P.w,step=2*ro+3,W=(P.n
   return g}
 /* three */
 const canvas=$('c'),stage=$('stage');
-const R=new THREE.WebGLRenderer({canvas,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const R=new THREE.WebGLRenderer({canvas,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.5:2));R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xe9e7e3);
 scene.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),0.04).texture;
 const cam=new THREE.PerspectiveCamera(32,1,1,4000);cam.position.set(90,160,140);
@@ -97,10 +97,10 @@ $('fil').innerHTML=FIL.map(([c,n])=>`<button title="${n}" data-c="${c}" style="b
 $('fil').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;P.c=b.dataset.c;rebuild()};
 $('expStl').onclick=()=>{const g=build();const sc=new THREE.Scene();sc.add(g);const stl=new STLExporter().parse(sc,{binary:true});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([stl],{type:'model/stl'}));a.download=`pof_klemme_${P.n}x_d${P.d}_${P.fix}.stl`;document.body.append(a);a.click();a.remove()};
 $('gedruckt').onclick=()=>window.pofGedruckt&&pofGedruckt({snap:()=>{R.render(scene,cam);return canvas.toDataURL('image/jpeg',.88)},titel:`Klemme ${P.n} × Ø ${P.d} mm`,art:'klemme',daten:{...P}});
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function resize(){pofWant();const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);resize();rebuild();
 window.__klP=P;window.__klRe=rebuild;
-(function loop(){ctl.update();R.render(scene,cam);requestAnimationFrame(loop)})();
+pofLoop(()=>ctl.update(),()=>R.render(scene,cam));
 </script>
 <script src="druck.js"></script><script src="filament.js"></script>
 <script src="drucke.js"></script>

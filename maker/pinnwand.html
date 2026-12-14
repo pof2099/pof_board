@@ -64,7 +64,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 .ikeaBox{border:1px solid var(--line,#ccc);border-radius:12px;padding:10px 12px;margin-bottom:10px}.ikeaBox .ikL{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;color:var(--mute)}
 .ikeaBox .ikT{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--mute)}.ikeaBox .ikT b{color:var(--ink)}.ikeaBox .ikT .an{opacity:.75}
 </style>
-<script src="../theme.js"></script>
+<script src="leise.js"></script><script src="../theme.js"></script>
 <script src="teilen.js"></script><script src="regal.js"></script>
 </head>
 <body>
@@ -201,7 +201,7 @@ let items=[], sel=-1, printer='a1', seq=0;
 // ---------- three.js scene ----------
 const stage=$('stage'), canvas=$('c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.5:2));
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0xffffff);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
 {const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;}
@@ -595,9 +595,9 @@ addEventListener('keydown',e=>{if(pTyping())return;const m=e.metaKey||e.ctrlKey,
   if(mv&&it){e.preventDefault();it.x+=mv[0];it.y+=mv[1];it.mesh&&it.mesh.position.set(it.x,it.y,it.mesh.position.z);clearTimeout(window.__ord);window.__ord=setTimeout(()=>ordnen([zuletzt(it)]),450);renderUI();scheduleSave()}});
 function pMsg(t){let el=document.getElementById('kbMsg');if(!el){el=document.createElement('div');el.id='kbMsg';el.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(20,20,20,.86);color:#fff;font:13px/1.2 system-ui;padding:8px 14px;border-radius:99px;z-index:99;pointer-events:none;transition:opacity .3s';document.body.appendChild(el)}el.textContent=t;el.style.opacity=1;clearTimeout(el._t);el._t=setTimeout(()=>el.style.opacity=0,1300)}
 setTimeout(()=>{try{_lastU=snapU()}catch(e){}},800);
-function resize(){ const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); }
+function resize(){ pofWant(); const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(stage);
-function loop(){ controls.update(); KS.forEach(cs=>{if(!cs.parent||!cs.parent.parent){KS.delete(cs);return}cs.visible=cs.userData._dmOrig===undefined}); renderer.render(scene,cam); requestAnimationFrame(loop); }
+function loop(){ pofLoop(()=>controls.update(),()=>{ KS.forEach(cs=>{if(!cs.parent||!cs.parent.parent){KS.delete(cs);return}cs.visible=cs.userData._dmOrig===undefined}); renderer.render(scene,cam); }); }
 
 buildBoard(); renderPalette(); renderUI(); resize(); loop(); loadSaves(); ikeaTxt();
 $('bTyp').onclick=e=>{const b=e.target.closest('[data-k]');if(b)setTyp(b.dataset.k)};

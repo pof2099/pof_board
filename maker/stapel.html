@@ -13,7 +13,7 @@
 .ikeaBox .ikT{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--mute)}.ikeaBox .ikT b{color:var(--ink)}.ikeaBox .ikT .an{opacity:.75}
 .ikM{margin-top:8px;font-size:12.5px;line-height:2}.ikM input{width:62px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;border-radius:8px;padding:4px 6px;font:inherit}.ikM small{color:var(--faint)}
 </style>
-<script src="../theme.js"></script>
+<script src="leise.js"></script><script src="../theme.js"></script>
 <script src="teilen.js"></script><script src="regal.js"></script>
 </head>
 <body>
@@ -197,7 +197,7 @@ function pinGeo(){const p={t:'pin',d:7.8,h:16};const V=[],F=[];const NT=32;const
 
 /* ---------- three ---------- */
 const canvas=$('c'),stage=$('stage');
-const R=new THREE.WebGLRenderer({canvas,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const R=new THREE.WebGLRenderer({canvas,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.5:2));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xeceae6);
 const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;
 const cam=new THREE.PerspectiveCamera(30,1,1,5000);cam.up.set(0,0,1);cam.position.set(380,-640,330);
@@ -358,7 +358,7 @@ $('saveB').onclick=async()=>{const name=prompt('Name für diesen Stapel:','Stape
 $('mine').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const L=mine();S=JSON.parse(JSON.stringify(L[+b.dataset.m].S));rebuild()};
 (async()=>{try{const P=window.parent;if(P&&P!==window&&P.claude){const db=await P.claude.use('db');const d=await db.doc('maker/stapel').get();if(d.exists&&d.data().list){localStorage.setItem('pofStapelMeine',JSON.stringify(d.data().list));mine()}}}catch(e){}})();
 /* ---------- Start ---------- */
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function resize(){pofWant();const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);resize();
 try{const s=JSON.parse(localStorage.getItem('pofStapel')||'null');if(s&&s.parts&&s.parts.length){S=s;rebuild()}else load('Kerzenhalter')}catch(e){load('Kerzenhalter')}
 const kn=mountKnoten(knotenDock(stage,$('selG'),'Knoten'),{defs:FORM_NODES,title:'Knoten für das gewählte Teil',src:'Teil',out:'Form',nodes:()=>{const p=S.parts[S.sel];if(!p)return[];if(!p.nodes)p.nodes=[];return p.nodes},set:n=>{const p=S.parts[S.sel];if(p)p.nodes=n},onChange:()=>{clearTimeout(window.__kn);window.__kn=setTimeout(rebuild,30)},
@@ -370,7 +370,7 @@ window.__stView=(x,y,z)=>{cam.position.set(x,y,z);ctl.update()};
 window.__stLoad=load;window.__stGeo=geoOf;window.__stS=()=>S;window.__stUeberrasch=ueberrasch;
 /* ?ueberrasch=1 aus dem Maker Space: gleich einen neuen Stapel würfeln */
 if(new URLSearchParams(location.search).has('ueberrasch')){ueberrasch();try{const u=new URL(location.href);u.searchParams.delete('ueberrasch');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}}
-(function loop(){meshes.forEach(m=>{if(drag&&m.userData.i===drag.i)return;const d=m.userData.tz-m.position.z;if(Math.abs(d)>0.05)m.position.z+=d*0.25;else m.position.z=m.userData.tz});ctl.update();R.render(scene,cam);requestAnimationFrame(loop)})();
+pofLoop(()=>{let mv=false;meshes.forEach(m=>{if(drag&&m.userData.i===drag.i)return;const d=m.userData.tz-m.position.z;if(Math.abs(d)>0.05){m.position.z+=d*0.25;mv=true}else m.position.z=m.userData.tz});return ctl.update()||mv},()=>R.render(scene,cam));
 try{pofDruckKnopf('expAll',()=>({name:'pof_stapel',titel:'Stapel (alle Teile)',modus:'normal',export:()=>$('expAll').click()}))}catch(e){}
 try{dockVersatz(stage,cam)}catch(e){}
 </script>

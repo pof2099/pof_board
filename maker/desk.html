@@ -21,7 +21,7 @@
 .ikeaBox .seg{display:flex}.ikeaBox .ikT{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--mute)}.ikeaBox .ikT b{color:var(--ink)}.ikeaBox .ikT .an{opacity:.75}
 .ikM{margin-top:8px;font-size:12.5px;line-height:2}.ikM input{width:62px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;border-radius:8px;padding:4px 6px;font:inherit}.ikM small{color:var(--faint)}
 </style>
-<script src="../theme.js"></script>
+<script src="leise.js"></script><script src="../theme.js"></script>
 <script src="teilen.js"></script><script src="regal.js"></script>
 </head>
 <body>
@@ -126,7 +126,7 @@ function bauen(){const W=P.w,Dd=P.d,H=P.h,r=Math.min(P.r,W/2-1,Dd/2-1),nx=Math.r
   // Oberseite nach oben ausrichten (Gitter läuft gegen den Uhrzeigersinn in x/y → Normalen +z)
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setIndex(F);g.translate(-W/2,-Dd/2,0);g.computeVertexNormals();return {g,V,F}}
 // ---- 3D
-const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.shadowMap.enabled=true;R.toneMapping=THREE.ACESFilmicToneMapping;
+const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(innerWidth<760?1.5:2,devicePixelRatio));R.shadowMap.enabled=true;R.toneMapping=THREE.ACESFilmicToneMapping;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xeceae6);{const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture}
 const cam=new THREE.PerspectiveCamera(34,1,1,20000);cam.up.set(0,0,1);cam.position.set(170,-260,230);const ctl=new OrbitControls(cam,cv);ctl.enableDamping=true;ctl.target.set(0,0,15);
 scene.add(new THREE.HemisphereLight(0xffffff,0xbbb4a8,.7));const dl=new THREE.DirectionalLight(0xffffff,1.6);dl.position.set(-200,-300,500);dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);Object.assign(dl.shadow.camera,{left:-300,right:300,top:300,bottom:-300});scene.add(dl);
@@ -135,9 +135,9 @@ const mat=new THREE.MeshPhysicalMaterial({color:0xf2f0ea,roughness:.55,clearcoat
 function zeigen(){last=bauen();if(mesh){scene.remove(mesh);mesh.geometry.dispose()}mesh=new THREE.Mesh(last.g,mat);mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh);mat.color.set('#'+P.fil);
   $('stats').textContent=`${P.w} × ${P.d} × ${P.h} mm · ${P.items.length} Öffnungen · ${(last.F.length/3).toLocaleString('de-DE')} Dreiecke`;
   try{window.pofDruck&&pofDruck($('druckInfo'),last.V,last.F,'normal')}catch(e){}}
-function resize(){const r=$('stage').getBoundingClientRect();R.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}
+function resize(){pofWant();const r=$('stage').getBoundingClientRect();R.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe($('stage'));addEventListener('resize',resize);resize();
-(function loop(){requestAnimationFrame(loop);ctl.update();R.render(scene,cam)})();
+pofLoop(()=>ctl.update(),()=>R.render(scene,cam));
 mountKontext(THREE,{scene,cam,ctl,stage:$('stage'),hide:[ground],light:dl,mode:'stand',key:'desk',minView:200,size:()=>({w:P.w,d:P.d,h:P.h})});
 // ---- Panel
 function slider(par,id,lab,min,max,st,u,val,on){const d=document.createElement('div');d.className='slider';d.innerHTML=`<label>${lab}</label><input type="range" min="${min}" max="${max}" step="${st}" value="${val}"><span class="v">${val} ${u}</span>`;
