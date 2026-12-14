@@ -32,6 +32,14 @@ textarea{grid-column:1/-1;width:100%;margin-top:8px;background:#000;color:var(--
 .v .von{display:inline-block;font-size:11px;color:#fff;background:#3b6fd0;border-radius:99px;padding:1px 7px;margin-left:6px;font-weight:500;vertical-align:1px}.v .kz{font-size:12px;color:var(--mute);font-weight:400;margin-left:6px}
 .kbtn{grid-column:1/-1;display:flex;gap:8px;margin-top:8px}.kbtn button{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:99px;padding:9px 14px;font:inherit;cursor:pointer}.kbtn .y{background:#fff;color:#000;border-color:#fff;font-weight:600;flex:1}
 .sp{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.sp button,.btn2{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}.pg{grid-column:1/-1;height:6px;border-radius:99px;background:#222;overflow:hidden}.pg i{display:block;height:100%;background:var(--ok)}.vn{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px}.vn figure{margin:0;font-size:12px;color:var(--mute)}.vn img{width:100%;border-radius:8px;display:block}
+
+.adm-card{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 12px;background:var(--card)}
+.adm-card img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:10px;margin:0 0 10px;display:block;background:rgba(127,127,127,.12)}
+.adm-card h3{margin:0 0 2px;font-size:17px;font-weight:600}.adm-card small{color:var(--mute)}.adm-card p{margin:6px 0 10px;opacity:.78}
+.adm-v{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.adm-v button{background:none;border:1px solid var(--line2);color:var(--ink);font:inherit;padding:8px 16px;border-radius:99px;cursor:pointer}
+.adm-v button.on.ja{background:var(--ok);border-color:var(--ok);color:#06210f}.adm-v button.on.nein{background:var(--red);border-color:var(--red);color:#fff}
+.adm-i textarea{width:100%;min-height:90px;background:transparent;color:inherit;border:1px solid var(--line2);border-radius:12px;padding:10px;font:inherit}
+.adm-i button.go{margin-top:8px;background:#d2462f;color:#fff;border:0;border-radius:99px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
 </style><script src="../theme.js"></script>
 </head><body><div class="w">
 <h1>Vorschläge <small class="ver" data-ver="vor" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
@@ -99,4 +107,40 @@ $('mGo').onclick=async function(){if(!db){$('mS').textContent='Nur in der pof-Ap
     await db.doc('tasks/allgemein').set(Object.assign({},nd,{items:it}));$('mS').textContent='Angefragt – Claude legt sie hier ab, sobald er dran ist.';$('mT').value=''}catch(e){$('mS').textContent='Ging nicht, nochmal?'}this.disabled=false};
 (async function(){try{var P=window.parent;if(!P||P===window||!P.claude)throw 0;db=await P.claude.use('db');db.doc('claude/vorschlaege').onSnapshot(function(d){if(d.exists){D=d.data();draw()}})}catch(e){}})();
 })();
-</script></body></html>
+</script>
+<script>
+/* Admin-Ansicht: Admins sehen die Vorschlagsliste, stimmen mit Ja/Nein ab und reichen eigene Ideen ein. Server: board-Funktion adm_*.
+   Der Besitzer sieht darunter die Ideen und Stimmen der Admins. */
+(function(){
+ var P=window.parent,w=null;try{w=P&&P!==window&&P.pofWho&&P.pofWho()}catch(e){}
+ var $=function(i){return document.getElementById(i)},esc=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+ function api(op,b){return P.pofApi(op,b||{})}
+ if(w&&w.role==='gast'&&w.admin&&P.pofApi){
+   var W=document.querySelector('.w');[].forEach.call(W.children,function(el){if(el.tagName!=='H1')el.style.display='none'});
+   var box=document.createElement('div');box.id='admBox';W.appendChild(box);
+   var ST=null,filter='alle';
+   function stimmen(id,v){api('adm_stimme',{id:id,v:v}).then(laden)}
+   function karte(x){var m=(ST.mine||{})[x.id]||'',c=(ST.count||{})[x.id]||{ja:0,nein:0};
+     return '<div class="adm-card" data-id="'+esc(x.id)+'">'+(x.bild?'<img loading="lazy" alt="" src="'+esc(x.bild)+'">':'')+'<h3>'+esc(x.titel)+'</h3><small>'+esc(x.bereich||'')+(x.status?' · '+esc(x.status):'')+'</small><p>'+esc(x.warum||x.kurz||x.vorschlag||'')+'</p>'+
+       '<div class="adm-v"><button class="ja'+(m==='ja'?' on':'')+'" data-v="ja">Ja, bauen</button><button class="nein'+(m==='nein'?' on':'')+'" data-v="nein">Nein</button><small>Admins: '+c.ja+' ja · '+c.nein+' nein</small></div></div>'}
+   function zeichne(){var L=(ST.list||[]).filter(function(x){return filter==='alle'||(filter==='offen'&&!(ST.mine||{})[x.id])});
+     box.innerHTML='<p class="s">Du siehst die aktuellen Vorschläge und entscheidest mit. Deine Stimmen und Ideen landen bei Claude und zählen direkt.</p>'+
+      '<div class="adm-card adm-i"><h3>Eigene Idee</h3><small>Was fehlt dir in der App?</small><textarea id="aiT" maxlength="600" placeholder="z. B. Im Maker Space eine Lampenschirm-Vorlage …"></textarea><button class="go" id="aiGo">Idee abschicken</button> <small id="aiS"></small>'+
+      ((ST.ideen||[]).length?'<p><b>Deine Ideen</b></p>'+ST.ideen.map(function(i){return '<p>• '+esc(i.text)+' <small>('+esc(i.status||'neu')+')</small></p>'}).join(''):'')+'</div>'+
+      '<div class="fl"><button data-f="alle"'+(filter==='alle'?' class="on"':'')+'>Alle</button><button data-f="offen"'+(filter==='offen'?' class="on"':'')+'>Noch nicht bewertet</button></div>'+
+      (L.length?L.map(karte).join(''):'<p class="s">Alles bewertet. Danke!</p>');
+     box.querySelectorAll('.adm-v button').forEach(function(b){b.onclick=function(){var id=b.closest('[data-id]').dataset.id;stimmen(id,b.classList.contains('on')?'':b.dataset.v)}});
+     box.querySelectorAll('.fl button').forEach(function(b){b.onclick=function(){filter=b.dataset.f;zeichne()}});
+     $('aiGo').onclick=function(){var t=$('aiT').value.trim();if(t.length<4){$('aiS').textContent='Ein bisschen mehr bitte.';return}this.disabled=true;api('adm_idee',{text:t}).then(function(r){$('aiS').textContent=r&&r.ok?'Abgeschickt ✓':(r&&r.error==='zu_viele'?'Heute reicht es erstmal.':'Ging nicht.');laden()})}}
+   function laden(){api('adm_vorschlaege').then(function(r){if(r&&r.list){ST=r;zeichne()}else box.innerHTML='<p class="s">Gerade nicht erreichbar.</p>'}).catch(function(){box.innerHTML='<p class="s">Gerade nicht erreichbar.</p>'})}
+   laden();return}
+ /* Besitzer: Ideen und Stimmen der Admins */
+ if(w&&w.role==='pof'&&P.claude){(async function(){try{var db=await P.claude.use('db'),I=await db.doc('vorschlaege/ideen').get(),S=await db.doc('vorschlaege/stimmen').get();
+   var L=((I.exists&&I.data().list)||[]).slice(0,30),V=(S.exists&&S.data().v)||{},ids=Object.keys(V).filter(function(k){return Object.keys(V[k]).length});
+   if(!L.length&&!ids.length)return;var d=document.createElement('div');d.className='adm-card';
+   d.innerHTML='<h3>Von Admins</h3><small>Ideen und Stimmen, die Claude bei der nächsten Runde berücksichtigt</small>'+(L.length?L.map(function(i){return '<p>• <b>'+esc(i.name)+':</b> '+esc(i.text)+'</p>'}).join(''):'')+
+     (ids.length?'<p><small>Abgestimmt: '+ids.map(function(k){var m=V[k],ja=Object.values(m).filter(function(x){return x.v==='ja'}).length,ne=Object.values(m).filter(function(x){return x.v==='nein'}).length;return esc(k)+' ('+ja+' ja/'+ne+' nein)'}).join(', ')+'</small></p>':'');
+   var h=document.querySelector('.w h1');h&&h.insertAdjacentElement('afterend',d)}catch(e){}})()}
+})();
+</script>
+</body></html>
