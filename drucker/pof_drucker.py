@@ -10,7 +10,7 @@ import json, os, sys, ssl, socket, struct, threading, time, zipfile, subprocess,
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '2026.12.14.1'
+VERSION = '2026.12.14.2'
 PORT = 8788
 WOLKE = 'https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/drucker'
 APIKEY = 'sb_publishable_Ni3cuJH-V8UmzQKZoGkfFw_9uvDAm-L'
@@ -553,6 +553,7 @@ def wolke_schleife():
             for b in r.get('befehle') or []:
                 if b == 'foto': threading.Thread(target=lambda: (foto(), wolke('melden', {'status': {**WOLKE_STAND.get('letzter', {}), 'kamera_zeit': KAMERA['zeit'], 'kamera_fehler': KAMERA['fehler']}})), daemon=True).start(); continue
                 if b == 'update': letztes_update = 0; continue
+                if b == 'ffmpeg': FF_INSTALL['versucht'] = 0; ffmpeg_besorgen(); continue
                 if b == 'sicherheitscheck':
                     threading.Thread(target=lambda: wolke('melden', {'sicherheit': sicherheitscheck()}), daemon=True).start(); continue
                 try: befehl_senden(b)

@@ -18,7 +18,7 @@ async function schreib(db: any, path: string, d: any, v: number) {
   const [col, doc_id] = path.split("/");
   await db.from("docs").upsert({ path, col, doc_id, data: d, version: v + 1, deleted: false, updated_at: new Date().toISOString() }, { onConflict: "path" });
 }
-const BEF = ["pause", "resume", "stop", "licht_an", "licht_aus", "foto", "update", "sicherheitscheck"];
+const BEF = ["pause", "resume", "stop", "licht_an", "licht_aus", "foto", "update", "sicherheitscheck", "ffmpeg"];
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
