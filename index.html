@@ -4624,6 +4624,9 @@ html.offline .side::before{background:var(--red)}
 .rail .ri:hover{color:var(--ink2);background:var(--hover)}
 .rail .ri[aria-current=true]{color:var(--ink);background:var(--card2)}
 .rail .ri .bdg{position:absolute;top:4px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--red);color:#fff;font:600 10px/16px var(--mono)}
+.rail.kurz .ri.nkurz:not([aria-current=true]){display:none}
+.rail.kurz .rsep{display:none}
+.wov .back{height:44px!important;padding:0 18px 0 10px!important;font-size:16px!important}
 .rail .rsep{width:28px;height:1px;background:var(--line);margin:8px 0}
 .rail .rgrow{flex:1}
 @media(min-width:761px){
@@ -4851,6 +4854,7 @@ fb:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',zeit:'<circle cx="1
  robot:'<circle cx="12" cy="5" r="1.6"/><path d="M12 6.6V10M12 10l-5.5 4.5M12 10l5 3 0 6M6.5 14.5L6 20M4 20h4M15 19h4"/>',
  uni:'<path d="M3 9l9-5 9 5-9 5-9-5z"/><path d="M7 11.5V16c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-4.5"/>',
  maker:'<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><rect x="6.3" y="6.3" width="4.2" height="4.2" rx="1"/><rect x="13.5" y="6.3" width="4.2" height="4.2" rx="1"/><rect x="6.3" y="13.5" width="4.2" height="4.2" rx="1"/><rect x="13.5" y="13.5" width="4.2" height="4.2" rx="1"/>',
+ einst:'<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M18 6l-1.6 1.6M7.6 16.4L6 18"/>',
  prof:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',
  people:'<circle cx="9" cy="8" r="3"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M16 5.4a3 3 0 0 1 0 5.2M17.6 14.3c1.6.6 2.6 2.2 2.9 4.7"/>',
  out:'<path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14M10 8l-4 4 4 4M6 12h10"/>',
@@ -4862,7 +4866,7 @@ fb:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',zeit:'<circle cx="1
 const ico=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
 /* ---- Bereiche: Name, Icon, wie aktivieren ---- */
 const AREAS={insta:['Post-Planer','insta'],geld:['Finanzen','geld'],auf:['Aufgaben','auf','mAuf'],chat:['Chat','chat','mChat'],frag:['Fragen','frag','mFrag'],bib:['Bibliothek','bib','mBib'],stat:['Übersicht','stat','mStat'],
- rh:['Rhino','rh','mRh'],ls:['Letzter Stand','ls','mLs'],desk:['Sortierer','desk','mDesk'],vase:['Vasen','vase','mVase'],maker:['Maker Space','maker'],uni:['Studium','uni'],robot:['Roboter','robot'],drucker:['Drucker','drucker'],karte:['Karte','karte'],screen:['Bildschirm','screen'],modellbau:['Modellbau','modellbau'],news:['Newsletter','news'],mail:['Mails','mail'],todo:['To-do','todo'],vor:['Vorschläge','vor'],fb:['Feedback','fb'],zeit:['Verlauf','zeit'],lern:['Lernen','lern'],prof:['Profil','prof'],web:['Website','web'],shop:['Shop','shop'],people:['Leute','people'],out:['Abmelden','out']};
+ rh:['Rhino','rh','mRh'],ls:['Letzter Stand','ls','mLs'],desk:['Sortierer','desk','mDesk'],vase:['Vasen','vase','mVase'],maker:['Maker Space','maker'],uni:['Studium','uni'],robot:['Roboter','robot'],drucker:['Drucker','drucker'],karte:['Karte','karte'],screen:['Bildschirm','screen'],modellbau:['Modellbau','modellbau'],news:['Newsletter','news'],mail:['Mails','mail'],todo:['To-do','todo'],vor:['Vorschläge','vor'],fb:['Feedback','fb'],zeit:['Verlauf','zeit'],lern:['Lernen','lern'],prof:['Profil','prof'],einst:['Einstellungen','einst'],web:['Website','web'],shop:['Shop','shop'],people:['Leute','people'],out:['Abmelden','out']};
 const MODES=['chat','bib','rh','ls','frag','stat','desk','vase'];
 function curMode(){if(B.classList.contains('is-home'))return 'home';for(const m of MODES)if(B.classList.contains(m))return m;return 'auf'}
 /* Haptik: in der iPhone-App (pofNative) echte Taptic Engine */
@@ -4892,6 +4896,7 @@ function go(k){
   if(k==='zeit'){window.pofOpenWeb&&window.pofOpenWeb('verlauf/');return}
   if(k==='lern'){window.pofOpenWeb&&window.pofOpenWeb('lernen/');return}
   if(k==='prof'){window.pofOpenWeb&&window.pofOpenWeb('profil/');return}
+  if(k==='einst'){window.pofOpenWeb&&window.pofOpenWeb('einstellungen/');return}
   if(k==='people'){const b=$('mPeople')||$('peopleM');b&&b.click();return}
   if(k==='out'){$('logoutB').click();return}
   B.classList.remove('is-home','drawer');
@@ -4903,11 +4908,16 @@ function go(k){
 window.pofHome={go};
 /* ---- Icon-Leiste (Rechner) ---- */
 const rail=$('rail');
-const RAIL=['auf','chat','todo','mail','frag','vor','fb','zeit','bib','stat','rh','ls','maker','drucker','uni','lern','news','karte','screen','modellbau','robot','|','web','shop','geld','insta','~','prof','people','out'];
+const RAIL=['auf','chat','todo','mail','frag','vor','fb','zeit','bib','stat','rh','ls','maker','drucker','uni','lern','news','karte','screen','modellbau','robot','|','web','shop','geld','insta','~','prof','einst','people','out'];
 rail.innerHTML='<button class="rlogo pof-logo" data-k="home" title="Start">pof</button>'+RAIL.map(k=>k==='|'?'<span class="rsep"></span>':k==='~'?'<span class="rgrow"></span>':
   `<button class="ri" data-k="${k}" title="${AREAS[k][0]}" ${['auf','chat','rh','out'].includes(k)?'':'data-g="no"'}>${ico(AREAS[k][1])}<span>${AREAS[k][0]}</span>${k==='frag'?'<b class="bdg" hidden></b>':''}</button>`).join('');
+/* Leiste: gruppiert (wenige Hauptbereiche, Rest über Start) oder alle Bereiche – Einstellung in Einstellungen */
+const RAIL_KURZ=['auf','chat','todo','mail','uni','maker','drucker','shop','geld','insta','prof','einst','people','out'];
+window.pofRailNeu=function(){let g='gruppen';try{g=localStorage.getItem('pofRailGruppen')||'gruppen'}catch(e){}
+  rail.classList.toggle('kurz',g==='gruppen');rail.querySelectorAll('.ri').forEach(b=>b.classList.toggle('nkurz',!RAIL_KURZ.includes(b.dataset.k)))};
+pofRailNeu();addEventListener('storage',e=>{if(e.key==='pofRailGruppen')pofRailNeu()});
 /* Bereich → Unterseite im Fenster (für Markierung in der Leiste) */
-const WEBK={web:'web',store:'shop',maker:'maker',uni:'uni',roboter:'robot',drucker:'drucker',karte:'karte',desktop:'screen',modellbau:'modellbau',news:'news',mail:'mail',finanzen:'geld',instagram:'insta',todo:'todo',vorschlaege:'vor',feedback:'fb',verlauf:'zeit',lernen:'lern',profil:'prof'};
+const WEBK={web:'web',store:'shop',maker:'maker',uni:'uni',roboter:'robot',drucker:'drucker',karte:'karte',desktop:'screen',modellbau:'modellbau',news:'news',mail:'mail',finanzen:'geld',instagram:'insta',todo:'todo',vorschlaege:'vor',feedback:'fb',verlauf:'zeit',lernen:'lern',profil:'prof',einstellungen:'einst'};
 const wovOn=()=>{const w=$('wov');return !!(w&&w.classList.contains('on'))};
 function webKey(){if(!wovOn())return null;const w=$('wov');let p=w.dataset.p||'';
   const base=new URL('.',location.href).pathname;if(p.startsWith(base))p=p.slice(base.length);

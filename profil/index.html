@@ -64,21 +64,12 @@ button.y{background:#fff;color:#000;border:0;border-radius:99px;padding:10px 18p
 <div class="row"><button class="y" id="clSatz">Satz kopieren</button><button id="clKey">Schlüssel kopieren</button><span class="msg" id="clMsg"></span></div>
 <textarea id="clBox" hidden readonly rows="4" style="width:100%;margin-top:8px"></textarea>
 
-<h2>Darstellung</h2>
-<div class="opt"><span>Größe</span><div class="seg" id="grs"><button data-v="1">Normal</button><button data-v="1.12">Groß</button><button data-v="1.25">Sehr groß</button></div></div>
-<div class="opt"><span>Helligkeit</span><div class="seg" id="thm"><button data-v="auto">Automatisch</button><button data-v="hell">Tag</button><button data-v="dunkel">Nacht</button></div></div>
-<p class="note">Automatisch folgt deinem Mac oder Handy (hell am Tag, dunkel in der Nacht, wenn du das dort so eingestellt hast).</p>
-<div class="opt"><span>Board-Hintergrund</span><div class="seg" id="bbg"><button data-v="punkte">Punkte</button><button data-v="kreuze">Kreuze</button><button data-v="raster">Raster</button><button data-v="leer">Schwebend</button></div></div>
-<div class="opt"><span>Board-Farbe</span><div class="sws" id="bcol"><button data-v="" title="Passend zu Tag/Nacht" class="auto">A</button><button data-v="#000000" style="background:#000"></button><button data-v="#141a24" style="background:#141a24"></button><button data-v="#1c1a17" style="background:#1c1a17"></button><button data-v="#f4f3f0" style="background:#f4f3f0"></button><button data-v="#e9eef5" style="background:#e9eef5"></button><button data-v="#f3ece2" style="background:#f3ece2"></button></div></div>
+<h2>Einstellungen</h2><a href="../einstellungen/" style="display:flex;justify-content:space-between;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px 16px;color:inherit;text-decoration:none">Darstellung, Leiste, Sicherheit<span>›</span></a>
 
 <h2>So sehen dich andere</h2>
 <div class="pvw" id="pvw"></div>
 <p class="note">Vorschau deines öffentlichen Profils – gerade sieht es noch niemand.</p>
 
-<h2>Sicherheit</h2>
-<p style="color:var(--mute,#888);font-size:14px;margin:0 0 8px">Handy verloren oder an einem fremden Rechner angemeldet? Hier meldest du alle anderen Geräte ab – dieses bleibt angemeldet.</p>
-<button id="alleAb" class="btn" style="border:1px solid var(--line2,#333);background:none;color:inherit;border-radius:99px;padding:9px 16px;font:inherit;cursor:pointer">Alle anderen Geräte abmelden</button> <span id="alleAbM" style="color:var(--mute,#888);font-size:13px"></span>
-<div id="anmV" style="margin-top:12px;font-size:13.5px"></div>
 <h2>Community</h2>
 <div class="soon"><b id="ofSt">Dein Profil ist nur für dich sichtbar.</b><br>Gibst du es frei, sehen andere Mitglieder deinen Namen, Kurztext, deine Zahlen und wann du zuletzt aktiv warst. Wer Admin ist, sieht niemand.
   <div class="tg"><span>Profil für Mitglieder sichtbar</span><button class="sw" id="ofSw" role="switch" aria-checked="false" aria-label="Profil für Mitglieder sichtbar"></button></div></div>
@@ -168,8 +159,8 @@ function liste(){try{if(!P||!P.pofApi)return;P.pofApi('leute',{}).then(function(
   $('mlist').innerHTML=L.length?L.map(function(x){var n=esc(x.name||'Mitglied');return'<details><summary><i>'+esc(initial(x.name))+'</i><span><b>'+n+'</b>'+(x.ich?' <small>· du</small>':'')+'<br><small>'+(x.zuletzt?'zuletzt '+esc(x.zuletzt):'')+'</small></span></summary><p>'+esc(x.bio||x.motto||'Noch kein Kurztext.')+'</p><p><small>'+(x.seit?'dabei seit '+esc(x.seit)+' · ':'')+(x.notizen==null?'':x.notizen+' Notizen · '+x.boards+' Boards')+'</small></p></details>'}).join(''):'<p class="note">Noch niemand sichtbar.</p>'}).catch(function(){})}catch(e){}}
 /* Darstellung */
 function lsg(k,v){try{return localStorage.getItem(k)||v}catch(e){return v}}
-function paintOpts(){[['grs','pofGroesse','1'],['thm','pofTheme','auto'],['bbg','pofBoardBg','punkte'],['bcol','pofBoardCol','']].forEach(function(o){var v=lsg(o[1],o[2]);[].forEach.call($(o[0]).children,function(b){b.classList.toggle('on',b.dataset.v===v)})})}
-[['grs','pofGroesse'],['thm','pofTheme'],['bbg','pofBoardBg'],['bcol','pofBoardCol']].forEach(function(o){$(o[0]).onclick=function(e){var b=e.target.closest('button');if(!b)return;
+function paintOpts(){[['grs','pofGroesse','1'],['thm','pofTheme','auto'],['bbg','pofBoardBg','punkte'],['bcol','pofBoardCol','']].forEach(function(o){var v=lsg(o[1],o[2]);if($(o[0]))[].forEach.call($(o[0]).children,function(b){b.classList.toggle('on',b.dataset.v===v)})})}
+[['grs','pofGroesse'],['thm','pofTheme'],['bbg','pofBoardBg'],['bcol','pofBoardCol']].forEach(function(o){if(!$(o[0]))return;$(o[0]).onclick=function(e){var b=e.target.closest('button');if(!b)return;
   if(P.pofTheme)P.pofTheme.set(o[1],b.dataset.v);else{try{localStorage.setItem(o[1],b.dataset.v)}catch(x){}}paintOpts();
   prof.darstellung={theme:lsg('pofTheme','auto'),board:lsg('pofBoardBg','punkte'),farbe:lsg('pofBoardCol','')};save({})}});
 paintOpts();
@@ -180,9 +171,5 @@ paintOpts();
   if(!owner&&prof.bildLokal){var im=document.createElement('img');im.src=prof.bildLokal;$('av').insertBefore(im,$('avF'))}
 })();
 })();
-(function(){var b=document.getElementById('alleAb');if(!b)return;var P=window.parent,who=P&&P!==window&&P.pofWho&&P.pofWho();if(!who||who.role!=='pof'){b.hidden=true;b.previousElementSibling.hidden=true;b.previousElementSibling.previousElementSibling.hidden=true;return}
-  (async function(){try{const db=await P.claude.use('db');const d=await db.doc('claude/anmeldungen').get();const L=((d&&d.data())||{}).list||[];const el=document.getElementById('anmV');if(!L.length){el.innerHTML='<span style="color:var(--mute,#888)">Anmelde-Verlauf: noch leer – jede neue Anmeldung erscheint hier.</span>';return}
-    const e=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));el.innerHTML='<b>Anmelde-Verlauf</b> <span style="color:var(--mute,#888)">(letzte '+Math.min(10,L.length)+')</span><br>'+L.slice(0,10).map(a=>new Date(a.at).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+e(a.geraet)+' · '+e(a.browser)).join('<br>')+'<div style="color:var(--mute,#888);margin-top:4px">Etwas Unbekanntes dabei? Dann „Alle anderen Geräte abmelden“ und Passwort ändern.</div>'}catch(x){}})();
-  b.onclick=async function(){if(!confirm('Alle anderen Geräte abmelden? Dort musst du dich danach neu anmelden.'))return;try{var k=P.localStorage.getItem('pof_key')||'';if(!/^o\./.test(k)){document.getElementById('alleAbM').textContent='Erst einmal neu anmelden, dann geht es.';return}var r=await P.pofApi('owner_sessions_end',{});document.getElementById('alleAbM').textContent=r&&r.ok?'Erledigt ✓ – nur dieses Gerät ist noch angemeldet.':'Ging nicht.'}catch(e){document.getElementById('alleAbM').textContent='Ging nicht.'}}})();
 </script>
 </body></html>
