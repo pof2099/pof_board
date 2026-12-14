@@ -43,4 +43,8 @@ with sync_playwright() as p:
             n += 1; q.close()
         c.close()
     b.close()
+# Website-Bilder dürfen keinen weißen Rand haben (Ursache-Fix, siehe tools/web_bilder.py)
+import subprocess, os
+r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), 'web_bilder.py'), 'pruefen'], capture_output=True, text=True)
+if r.returncode: funde.append({'wo': 'Website-Bilder', 'geraet': '-', 'text': 'Weißer Rand: ' + r.stdout.strip().split('\n')[0][:120]}); n += 1
 print(json.dumps({'ts': int(time.time()*1000), 'seiten': n, 'fehler': len(funde), 'funde': funde[:40]}, ensure_ascii=False))
