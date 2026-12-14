@@ -174,7 +174,9 @@ function paintOpts(){[['grs','pofGroesse','1'],['thm','pofTheme','auto'],['bbg',
   prof.darstellung={theme:lsg('pofTheme','auto'),board:lsg('pofBoardBg','punkte'),farbe:lsg('pofBoardCol','')};save({})}});
 paintOpts();
 (async function(){prof=local();show();
-  try{db=await P.claude.use('db');try{db.doc(DOC).onSnapshot(function(s){if(s.exists){prof=Object.assign({},local(),s.data());show();sw()}})}catch(e){}count();mehr();liste()}catch(e){}sw();
+  try{db=await P.claude.use('db');try{db.doc(DOC).onSnapshot(function(s){if(s.exists){prof=Object.assign({},local(),s.data());show();sw()}})}catch(e){}try{count()}catch(e){}try{mehr()}catch(e){}}catch(e){}sw();
+  /* Mitgliederliste unabhängig vom Dokument laden (sonst bleibt sie leer, wenn davor etwas hakt); zweiter Versuch nach 3 s */
+  liste();setTimeout(liste,3000);
   if(!owner&&prof.bildLokal){var im=document.createElement('img');im.src=prof.bildLokal;$('av').insertBefore(im,$('avF'))}
 })();
 })();
