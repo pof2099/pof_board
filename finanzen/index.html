@@ -313,7 +313,7 @@ setTimeout(function(){if(location.hash==='#start'){var b=document.querySelector(
 <script>
 /* Stripe-Zahlen: kommen über die Kasse (nur für pof, mit deiner Anmeldung) – Guthaben, Umsatz, Gebühren, Zahlarten, letzte Zahlungen */
 (function(){var KASSE='https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse';function e(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  var eu=function(c){return (c/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'})};
+  var eu=function(c){c=+c;if(!isFinite(c))return '–';return (c/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'})};
   async function laden(){var box=document.getElementById('stripe');if(!box)return;var key='';try{key=(window.parent!==window?window.parent.localStorage:localStorage).getItem('pof_key')||''}catch(x){}
     try{var r=await fetch(KASSE+'?op=statistik',{headers:{'x-board-key':key}});var d=await r.json();
       if(d.fehler==='nur_pof'){box.innerHTML='<div class="hin">Nur für pof sichtbar – bitte in der App angemeldet öffnen.</div>';return}

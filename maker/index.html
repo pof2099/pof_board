@@ -95,6 +95,8 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
 .rsa .del{color:var(--red);border-color:#5a2418}
 .rtoast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--bg);border-radius:99px;padding:10px 12px 10px 18px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.3)}.rtoast button{border:0;background:var(--bg);color:var(--ink);border-radius:99px;padding:6px 12px;font:inherit;font-weight:600;cursor:pointer}
 .rsb{padding:16px}.rsb b{font-size:18px}.rsb small{display:block;color:var(--mute);margin-top:2px}.rsa{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.rsa button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:99px;padding:9px 15px;font:inherit;font-size:14px;cursor:pointer}.rsa .y{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+
+@media(max-width:760px){.wrap{padding-top:calc(max(var(--s2),env(safe-area-inset-top)) + 44px)}}
 </style>
 <script src="../theme.js"></script>
 </head>
@@ -210,12 +212,12 @@ los();
 </script>
 <script>
 /* Einführung beim ersten Besuch (v1.19): einmal kurz zeigen, was alles geht. „?“ oben öffnet sie wieder. */
-(function(){var K='pofMakerTour2',S=[
+(function(){var K='pofMakerTour3',S=[
  ['Willkommen im Maker Space','Hier entwirfst du Dinge für den 3D-Drucker – alles live in 3D, ohne CAD-Kenntnisse. Ich zeige dir kurz die wichtigsten Stellen.',null],
  ['Hier sind die Werkzeuge','Vasen & Lampen, Gießkanne, Schalter-Abdeckung, Stapel-Studio, Pinnwand, Feuerzeug-Hüllen, Desk Organizer. Keine Idee? „🎲 Überrasch mich“ oben würfelt dir ein fertiges Teil.','#tools'],
  ['Zuletzt gebaut','Hier oben steht immer, woran du zuletzt gearbeitet hast. „Weiterbauen“ bringt dich genau dorthin zurück.','#zl'],
  ['Dein Regal','Alles, was du mit „Ins Regal“ speicherst, steht hier in 3D – nur das Objekt, ohne Umgebung. Oben wählst du das Material und wie sortiert wird; mit „Ordnen & löschen“ ziehst du Dinge an einen anderen Platz oder nimmst sie raus.','#vitrine'],
- ['Was du einstellen kannst','Im Profil: Schriftgröße (Normal, Groß, Sehr groß), Tag/Nacht, Board-Hintergrund und Farbe. Im Regal: Material und Hintergrundbild.','#rMat'],
+ ['Was du einstellen kannst','Unter „Einstellungen“ (Zahnrad in der Leiste oder auf der Startseite): Größe von Schrift und Knöpfen (Normal, Groß, Sehr groß), Tag/Nacht, Leiste links, Board-Aussehen. Den Zurück-Knopf kannst du mit dem Finger an eine andere Ecke ziehen. Im Regal: Material und Hintergrundbild.','#rMat'],
  ['Drucken','In jedem Werkzeug: „STL herunterladen“ für deinen Slicer (z. B. Bambu Studio). Unter Export steht, welche Einstellung passt, wie viel Filament und Zeit es braucht.',null],
  ['Alles, was dich stört: sag es','Du bist Beta-Tester. Jede Kleinigkeit, die hakt, unklar ist oder fehlt, hilft. Tippe auf die schwebende pof-Kugel, sprich oder schreib es – mit Screenshot, wenn du magst. Es landet direkt bei pof und wird meist am selben Tag gebaut.',null]];
  var ring=null;
