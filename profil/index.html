@@ -79,21 +79,6 @@ button.y{background:#fff;color:#000;border:0;border-radius:99px;padding:10px 18p
 <p style="color:var(--mute,#888);font-size:14px;margin:0 0 8px">Handy verloren oder an einem fremden Rechner angemeldet? Hier meldest du alle anderen Geräte ab – dieses bleibt angemeldet.</p>
 <button id="alleAb" class="btn" style="border:1px solid var(--line2,#333);background:none;color:inherit;border-radius:99px;padding:9px 16px;font:inherit;cursor:pointer">Alle anderen Geräte abmelden</button> <span id="alleAbM" style="color:var(--mute,#888);font-size:13px"></span>
 <div id="anmV" style="margin-top:12px;font-size:13.5px"></div>
-<div id="naBlock" hidden>
-<h2>Not-Aus</h2>
-<p style="color:var(--mute,#888);font-size:14px;margin:0 0 8px">Mit deinem Codewort wird <b>alles endgültig gelöscht</b>: alle App-Daten, alle hochgeladenen Dateien und alle Sicherungen. Website und Shop gehen offline, alle Geräte werden abgemeldet. Auslösen: Codewort im Chat schreiben oder hier unten eingeben. Das Codewort kennst nur du – es wird nur verschlüsselt gespeichert, auch Claude sieht es nie.</p>
-<div id="naSt" style="font-size:14px;margin:6px 0 10px">Lade …</div>
-<div id="naSetz" style="display:grid;gap:8px;max-width:420px">
-<input id="naAlt" type="password" autocomplete="off" placeholder="Altes Codewort" hidden style="padding:10px 12px;border-radius:10px;border:1px solid var(--line2,#333);background:transparent;color:inherit;font:inherit">
-<input id="naNeu" type="password" autocomplete="new-password" placeholder="Neues Codewort (mind. 6 Zeichen)" style="padding:10px 12px;border-radius:10px;border:1px solid var(--line2,#333);background:transparent;color:inherit;font:inherit">
-<input id="naNeu2" type="password" autocomplete="new-password" placeholder="Codewort wiederholen" style="padding:10px 12px;border-radius:10px;border:1px solid var(--line2,#333);background:transparent;color:inherit;font:inherit">
-<button id="naSave" class="btn" style="border:1px solid var(--line2,#333);background:none;color:inherit;border-radius:99px;padding:9px 16px;font:inherit;cursor:pointer;justify-self:start">Codewort speichern</button></div>
-<div id="naLos" hidden style="display:grid;gap:8px;max-width:420px;margin-top:16px">
-<input id="naWort" type="password" autocomplete="off" placeholder="Codewort zum Auslösen" style="padding:10px 12px;border-radius:10px;border:1px solid #5a2326;background:transparent;color:inherit;font:inherit">
-<button id="naGo" style="border:0;background:#d2462f;color:#fff;border-radius:99px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;justify-self:start">Not-Aus auslösen – alles löschen</button></div>
-<p id="naMsg" style="font-size:13.5px;min-height:1em"></p>
-</div><!-- Not-Aus ausgeblendet 12-14 auf Wunsch von pof; zurückholen: hidden entfernen -->
-
 <h2>Community</h2>
 <div class="soon"><b id="ofSt">Dein Profil ist nur für dich sichtbar.</b><br>Gibst du es frei, sehen andere Mitglieder deinen Namen, Kurztext, deine Zahlen und wann du zuletzt aktiv warst. Wer Admin ist, sieht niemand.
   <div class="tg"><span>Profil für Mitglieder sichtbar</span><button class="sw" id="ofSw" role="switch" aria-checked="false" aria-label="Profil für Mitglieder sichtbar"></button></div></div>
@@ -150,7 +135,8 @@ function abz(Z){var zahl=function(l){var m=Z.join('').match(new RegExp('<b>(\\d+
   $('abz').innerHTML=A.map(function(a){return'<span class="ab'+(a[1]?' an':'')+'" title="'+a[0]+'"><i>'+a[2]+'</i>'+a[0]+'</span>'}).join('')}
 /* Benutzernamen sind eindeutig: profil/handles {handle: key} */
 async function frei(h){if(!h)return true;try{var d=await db.doc('profil/handles').get();var M=(d.exists&&d.data())||{};return!M[h]||M[h]===key}catch(e){return true}}
-async function save(extra){prof=Object.assign({},prof,extra||{});prof.user=key;prof.oeffentlich=!!prof.oeffentlich;prof.at=Date.now();if(prof.oeffentlich){var l0=stats();prof.stats=Object.assign({},prof.stats,{min:Math.max(l0.min||0,(prof.stats||{}).min||0),dl:Math.max(l0.dl||0,(prof.stats||{}).dl||0),notizen:+($('sN').textContent)||(prof.stats||{}).notizen||0});prof.aktiv=Date.now()}
+function serverProfil(){try{if(P&&P.pofApi)P.pofApi('profil_set',{bio:prof.bio||'',motto:'',sichtbar:prof.oeffentlich!==false}).then(function(){liste()}).catch(function(){})}catch(e){}}
+async function save(extra){prof=Object.assign({},prof,extra||{});prof.user=key;prof.oeffentlich=prof.oeffentlich!==false;prof.at=Date.now();setTimeout(serverProfil,50);if(prof.oeffentlich){var l0=stats();prof.stats=Object.assign({},prof.stats,{min:Math.max(l0.min||0,(prof.stats||{}).min||0),dl:Math.max(l0.dl||0,(prof.stats||{}).dl||0),notizen:+($('sN').textContent)||(prof.stats||{}).notizen||0});prof.aktiv=Date.now()}
   try{localStorage.setItem(LS,JSON.stringify(prof))}catch(e){}
   if(db){if(owner)await db.doc(DOC).set(prof);else{try{await db.doc(DOC).set(prof)}catch(e){}}}show();sw()}
 $('save').onclick=async function(){var n=$('fN').value.trim(),h=n.toLowerCase().replace(/[^a-z0-9_.]+/g,'');
@@ -174,13 +160,12 @@ $('avF').onchange=async function(e){var f=e.target.files[0];if(!f)return;$('msg'
  $('clKey').onclick=function(){var k='';try{k=P.localStorage.getItem('pof_key')||localStorage.getItem('pof_key')||''}catch(e){}if(!k){$('clMsg').textContent='Kein Schlüssel auf diesem Gerät – öffne die App über deinen Einladungslink.';return}kopier(k,'Schlüssel kopiert – nur deinem eigenen Claude schicken')};
 })();
 /* Community: Freigabe-Schalter und Mitgliederliste (Standard: privat) */
-function sw(){var on=!!prof.oeffentlich;$('ofSw').classList.toggle('on',on);$('ofSw').setAttribute('aria-checked',on);$('ofSt').textContent=on?'Dein Profil ist für Mitglieder sichtbar.':'Dein Profil ist nur für dich sichtbar.'}
-$('ofSw').onclick=function(){save({oeffentlich:!prof.oeffentlich})};
+function sw(){var on=prof.oeffentlich!==false;$('ofSw').classList.toggle('on',on);$('ofSw').setAttribute('aria-checked',on);$('ofSt').textContent=on?'Dein Profil ist für Mitglieder sichtbar.':'Dein Profil ist nur für dich sichtbar.'}
+$('ofSw').onclick=function(){save({oeffentlich:prof.oeffentlich===false})};
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function vor(ts){if(!ts)return'';var m=Math.round((Date.now()-ts)/60000);if(m<2)return'gerade aktiv';if(m<60)return'vor '+m+' Min. aktiv';if(m<1440)return'vor '+Math.round(m/60)+' Std. aktiv';return'zuletzt '+new Date(ts).toLocaleDateString('de-DE')}
-function liste(){if(!db)return;try{db.collection('profil').onSnapshot(function(sn){var L=[];sn.forEach(function(d){var x=d.data();if(d.id==='handles'||!x||x.oeffentlich!==true)return;L.push(x)});
-  L.sort(function(a,b){return(b.aktiv||0)-(a.aktiv||0)});
-  $('mlist').innerHTML=L.length?L.map(function(x){var n=esc(x.name||'Mitglied'),st=x.stats||{};return'<details><summary><i>'+esc(initial(x.name))+'</i><span><b>'+n+'</b> <small>@'+esc(x.handle||'')+(x.user===key?' · du':'')+'</small><br><small>'+esc(vor(x.aktiv))+'</small></span></summary><p>'+esc(x.bio||'Noch kein Kurztext.')+'</p><p><small>'+fmtMin(st.min)+' in der App · '+(st.notizen||0)+' Notizen · '+(st.dl||0)+' Downloads</small></p></details>'}).join(''):'<p class="note">Noch niemand hat sein Profil freigegeben.</p>'})}catch(e){}}
+function liste(){try{if(!P||!P.pofApi)return;P.pofApi('leute',{}).then(function(r){var L=(r&&r.leute)||[];
+  $('mlist').innerHTML=L.length?L.map(function(x){var n=esc(x.name||'Mitglied');return'<details><summary><i>'+esc(initial(x.name))+'</i><span><b>'+n+'</b>'+(x.ich?' <small>· du</small>':'')+'<br><small>'+(x.zuletzt?'zuletzt '+esc(x.zuletzt):'')+'</small></span></summary><p>'+esc(x.bio||x.motto||'Noch kein Kurztext.')+'</p><p><small>'+(x.seit?'dabei seit '+esc(x.seit)+' · ':'')+(x.notizen==null?'':x.notizen+' Notizen · '+x.boards+' Boards')+'</small></p></details>'}).join(''):'<p class="note">Noch niemand sichtbar.</p>'}).catch(function(){})}catch(e){}}
 /* Darstellung */
 function lsg(k,v){try{return localStorage.getItem(k)||v}catch(e){return v}}
 function paintOpts(){[['grs','pofGroesse','1'],['thm','pofTheme','auto'],['bbg','pofBoardBg','punkte'],['bcol','pofBoardCol','']].forEach(function(o){var v=lsg(o[1],o[2]);[].forEach.call($(o[0]).children,function(b){b.classList.toggle('on',b.dataset.v===v)})})}
