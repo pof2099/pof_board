@@ -3,8 +3,8 @@
    kleine Überstände an den Ecken. Die Schrift selbst bleibt scharf und gerade.
    Aus- und einschalten: localStorage pofStil = 'hand' | 'klar' (Schalter unten auf der Startseite). */
 (function () {
-  var d = document.documentElement, stil = 'hand';
-  try { stil = localStorage.getItem('pofStil') || 'hand'; } catch (e) {}
+  var d = document.documentElement, stil = 'klar';
+  try { stil = localStorage.getItem('pofStil') || 'klar'; } catch (e) {}
   if (/\/(web|store)\//.test(location.pathname)) return;           // Website und Shop haben ihr eigenes Layout
   window.pofStil = function (s) { try { localStorage.setItem('pofStil', s); } catch (e) {} location.reload(); };
   if (stil !== 'hand') return;

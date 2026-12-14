@@ -24,7 +24,7 @@ button.y{background:#fff;color:#000;border:0;border-radius:99px;padding:10px 18p
 .soon{border:1px dashed var(--line2);border-radius:14px;padding:var(--s2);color:var(--mute);font-size:14px}
 .soon b{color:var(--ink);font-weight:500}
 .tg{display:flex;align-items:center;justify-content:space-between;margin-top:12px;color:var(--faint)}
-.sw{width:42px;height:24px;border-radius:99px;background:#222;position:relative}.sw:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#555}
+.sw{width:42px;height:24px;border-radius:99px;background:#222;position:relative;border:0;padding:0;cursor:pointer}.sw.on{background:#3fd68a}.sw.on:after{left:21px;background:#fff}.ml{display:grid;gap:8px}.ml details{border:1px solid var(--line2,#333);border-radius:14px;padding:10px 14px}.ml summary{cursor:pointer;display:flex;gap:10px;align-items:center;list-style:none}.ml summary::-webkit-details-marker{display:none}.ml i{width:34px;height:34px;border-radius:50%;background:rgba(127,127,127,.2);display:grid;place-items:center;font-style:normal}.ml small{color:var(--mute,#888)}.ml p{margin:8px 0 0;font-size:14px}.sw:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#555}
 .opt{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;flex-wrap:wrap}.opt>span{color:var(--mute);font-size:14px}
 .seg{display:flex;gap:4px;background:#0c0c0c;border:1px solid var(--line);border-radius:999px;padding:3px}.seg button{border:0;background:none;color:var(--mute);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}.seg button.on{background:#fff;color:#000}
 .sws{display:flex;gap:6px}.sws button{width:28px;height:28px;border-radius:50%;border:2px solid #333;cursor:pointer;font:600 11px/1 inherit;color:#aaa;background:#111}.sws button.on{border-color:#fff}
@@ -92,9 +92,11 @@ button.y{background:#fff;color:#000;border:0;border-radius:99px;padding:10px 18p
 <p id="naMsg" style="font-size:13.5px;min-height:1em"></p>
 </div><!-- Not-Aus ausgeblendet 12-14 auf Wunsch von pof; zurückholen: hidden entfernen -->
 
-<h2>Bald: Community</h2>
-<div class="soon"><b>Dein Profil ist gerade nur für dich sichtbar.</b><br>Später kannst du es öffentlich machen: andere sehen dann Name, Bild, Bio und Projekte, die du teilst, und können dir folgen.
-  <div class="tg"><span>Profil öffentlich</span><span class="sw" aria-label="Öffentlich, noch nicht verfügbar"></span></div></div>
+<h2>Community</h2>
+<div class="soon"><b id="ofSt">Dein Profil ist nur für dich sichtbar.</b><br>Gibst du es frei, sehen andere Mitglieder deinen Namen, Kurztext, deine Zahlen und wann du zuletzt aktiv warst. Wer Admin ist, sieht niemand.
+  <div class="tg"><span>Profil für Mitglieder sichtbar</span><button class="sw" id="ofSw" role="switch" aria-checked="false" aria-label="Profil für Mitglieder sichtbar"></button></div></div>
+<h2>Mitglieder</h2>
+<div id="mlist" class="ml"><p class="note">Noch niemand hat sein Profil freigegeben.</p></div>
 </div>
 <script src="../versions.js"></script>
 <script>
@@ -146,9 +148,9 @@ function abz(Z){var zahl=function(l){var m=Z.join('').match(new RegExp('<b>(\\d+
   $('abz').innerHTML=A.map(function(a){return'<span class="ab'+(a[1]?' an':'')+'" title="'+a[0]+'"><i>'+a[2]+'</i>'+a[0]+'</span>'}).join('')}
 /* Benutzernamen sind eindeutig: profil/handles {handle: key} */
 async function frei(h){if(!h)return true;try{var d=await db.doc('profil/handles').get();var M=(d.exists&&d.data())||{};return!M[h]||M[h]===key}catch(e){return true}}
-async function save(extra){prof=Object.assign({},prof,extra||{});prof.user=key;prof.oeffentlich=false;prof.at=Date.now();
+async function save(extra){prof=Object.assign({},prof,extra||{});prof.user=key;prof.oeffentlich=!!prof.oeffentlich;prof.at=Date.now();if(prof.oeffentlich){var l0=stats();prof.stats=Object.assign({},prof.stats,{min:Math.max(l0.min||0,(prof.stats||{}).min||0),dl:Math.max(l0.dl||0,(prof.stats||{}).dl||0),notizen:+($('sN').textContent)||(prof.stats||{}).notizen||0});prof.aktiv=Date.now()}
   try{localStorage.setItem(LS,JSON.stringify(prof))}catch(e){}
-  if(owner&&db)await db.doc(DOC).set(prof);show()}
+  if(db){if(owner)await db.doc(DOC).set(prof);else{try{await db.doc(DOC).set(prof)}catch(e){}}}show();sw()}
 $('save').onclick=async function(){var n=$('fN').value.trim(),h=n.toLowerCase().replace(/[^a-z0-9_.]+/g,'');
   if(db&&!(await frei(h))){$('msg').textContent='@'+h+' gibt es schon. Bitte einen anderen Namen wählen.';return}
   if(db&&owner&&h){try{var d=await db.doc('profil/handles').get();var M=(d.exists&&d.data())||{};Object.keys(M).forEach(function(k){if(M[k]===key)delete M[k]});M[h]=key;await db.doc('profil/handles').set(M)}catch(e){}}
@@ -169,6 +171,14 @@ $('avF').onchange=async function(e){var f=e.target.files[0];if(!f)return;$('msg'
  $('clSatz').onclick=function(){kopier(satz,'Satz kopiert – jetzt in dein Claude einfügen')};
  $('clKey').onclick=function(){var k='';try{k=P.localStorage.getItem('pof_key')||localStorage.getItem('pof_key')||''}catch(e){}if(!k){$('clMsg').textContent='Kein Schlüssel auf diesem Gerät – öffne die App über deinen Einladungslink.';return}kopier(k,'Schlüssel kopiert – nur deinem eigenen Claude schicken')};
 })();
+/* Community: Freigabe-Schalter und Mitgliederliste (Standard: privat) */
+function sw(){var on=!!prof.oeffentlich;$('ofSw').classList.toggle('on',on);$('ofSw').setAttribute('aria-checked',on);$('ofSt').textContent=on?'Dein Profil ist für Mitglieder sichtbar.':'Dein Profil ist nur für dich sichtbar.'}
+$('ofSw').onclick=function(){save({oeffentlich:!prof.oeffentlich})};
+function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function vor(ts){if(!ts)return'';var m=Math.round((Date.now()-ts)/60000);if(m<2)return'gerade aktiv';if(m<60)return'vor '+m+' Min. aktiv';if(m<1440)return'vor '+Math.round(m/60)+' Std. aktiv';return'zuletzt '+new Date(ts).toLocaleDateString('de-DE')}
+function liste(){if(!db)return;try{db.collection('profil').onSnapshot(function(sn){var L=[];sn.forEach(function(d){var x=d.data();if(d.id==='handles'||!x||x.oeffentlich!==true)return;L.push(x)});
+  L.sort(function(a,b){return(b.aktiv||0)-(a.aktiv||0)});
+  $('mlist').innerHTML=L.length?L.map(function(x){var n=esc(x.name||'Mitglied'),st=x.stats||{};return'<details><summary><i>'+esc(initial(x.name))+'</i><span><b>'+n+'</b> <small>@'+esc(x.handle||'')+(x.user===key?' · du':'')+'</small><br><small>'+esc(vor(x.aktiv))+'</small></span></summary><p>'+esc(x.bio||'Noch kein Kurztext.')+'</p><p><small>'+fmtMin(st.min)+' in der App · '+(st.notizen||0)+' Notizen · '+(st.dl||0)+' Downloads</small></p></details>'}).join(''):'<p class="note">Noch niemand hat sein Profil freigegeben.</p>'})}catch(e){}}
 /* Darstellung */
 function lsg(k,v){try{return localStorage.getItem(k)||v}catch(e){return v}}
 function paintOpts(){[['grs','pofGroesse','1'],['thm','pofTheme','auto'],['bbg','pofBoardBg','punkte'],['bcol','pofBoardCol','']].forEach(function(o){var v=lsg(o[1],o[2]);[].forEach.call($(o[0]).children,function(b){b.classList.toggle('on',b.dataset.v===v)})})}
@@ -177,7 +187,7 @@ function paintOpts(){[['grs','pofGroesse','1'],['thm','pofTheme','auto'],['bbg',
   prof.darstellung={theme:lsg('pofTheme','auto'),board:lsg('pofBoardBg','punkte'),farbe:lsg('pofBoardCol','')};save({})}});
 paintOpts();
 (async function(){prof=local();show();
-  try{db=await P.claude.use('db');if(owner)db.doc(DOC).onSnapshot(function(s){if(s.exists){prof=Object.assign({},local(),s.data());show()}});count();mehr()}catch(e){}
+  try{db=await P.claude.use('db');try{db.doc(DOC).onSnapshot(function(s){if(s.exists){prof=Object.assign({},local(),s.data());show();sw()}})}catch(e){}count();mehr();liste()}catch(e){}sw();
   if(!owner&&prof.bildLokal){var im=document.createElement('img');im.src=prof.bildLokal;$('av').insertBefore(im,$('avF'))}
 })();
 })();
