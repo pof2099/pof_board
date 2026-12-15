@@ -229,3 +229,10 @@ pof will nicht tippen, sondern antippen. Jede Frage an pof ist eine Notiz `kind:
 - Am 12.12. hat das Aufräumen der Ordner die Anmeldeobjekte auf alte Pfade zeigen lassen: nach jedem Verschieben von Helfern die Autostarts neu setzen.
 - Claude kann auf dem Mac keine .command-Dateien selbst starten (gesperrt). Das Doppelklicken bleibt beim Menschen; im Chat sagen, welche Datei und was sie tut.
 - Selbsttest auch im Safari-Motor (iPhone, Mac-App): `python3 tools/selbsttest.py webkit`.
+
+## Studie „Arbeiten mit Claude“ und Sessions im Zeichensaal (ab 15.12.)
+- pof will die Zusammenarbeit überall so protokolliert haben wie beim Roboter: Ziel · Verlauf mit Uhrzeit · Ergebnis · Abweichungen/Fehler · Lehre · nächster Schritt. Dazu Übersichtsgrafiken (wann gearbeitet wurde, was entstand, der eigene Ablauf mit Fehlerstellen, „was du gesagt hast / was bei mir ankam“). Immer als PDF nach `Desktop/Claude/8_Studie_Arbeiten_mit_KI/03_Protokolle/`. R01 = Rückblick 8.–15.12. (Skripte und Daten liegen im selben Ordner).
+- Nur belegen, nie auffüllen: Quellen sind die Änderungsgeschichte, die Datenbank, Liesmich-Dateien, Fotos und das laufende Gespräch. Was fehlt, steht als Lücke im Protokoll.
+- Session: Start mit dem Satz „Ich bin jetzt im Zeichensaal, die Session beginnt“, Ende mit „Die Session ist beendet“. Nur dazwischen wird Ton mitgeschrieben. Die Abschrift ist privat. In Protokolle kommen nur Sätze von pof, die der Arbeit dienen, sachlich umformuliert; Privates und Sätze anderer Personen nie.
+- Sparsam arbeiten: Der Mac schreibt ununterbrochen mit, Claude liest gebündelt (wenn pof schreibt und am Ende der Session), nicht alle paar Minuten.
+- Stand 15.12.: Die Technik für den Zeichensaal ist noch nicht eingerichtet, pof erklärt die Einzelheiten noch. Offen: Ton nach der Abschrift löschen oder behalten, welches Mikrofon, Reaktion auf ein Wort. Hinweis an pof ist gegeben, dass im Zeichensaal andere Personen mitgehört würden.
