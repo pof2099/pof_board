@@ -240,3 +240,11 @@ pof will nicht tippen, sondern antippen. Jede Frage an pof ist eine Notiz `kind:
 - Aus dem Ton wird nichts von allein ausgeführt (Stimmen sind nicht zu unterscheiden). Was pof laut an Claude richtet, zeigt Claude im Chat und lässt es bestätigen.
 - Nicht wieder: `AVCaptureMovieFileOutput` nur mit Ton (die .mov wuchs um rund 46 MB je Minute).
 - Offen: Ton nach der Abschrift löschen oder behalten; Abschrift ohne Wecken bräuchte ein Programm direkt auf dem Mac (nur mit OK von pof).
+
+## Neu (15.12., Mittagspause)
+- **Shop-Start**: `store/index.html` beginnt mit der Bühne `#buehne`: neueste Vase weiß im leeren Raum, in 3D zum Drehen. Sie bettet `maker/vasen.html?embed=1&arctic=1&nozoom=1&form=…&muster=…` ein. „Neueste“ = erster Katalog-Eintrag aus dem Maker Space (nur als Bild, bis Form-Daten mitkommen), sonst die letzte feste Vase in `VASES` mit Eintrag in `VFORM`. Neue feste Vase = hinten an `VASES` anhängen.
+- **Zitate**: Sammlung in `zitate.js` (`window.POF_ZITATE`, [Text, Wer, Fach]). Nur gesicherte Zuschreibungen, kurz, keine neueren Gedicht- oder Liedzeilen. Die Startseite mischt je Tag fest und zeigt jede Stunde ein anderes; Antippen blättert.
+- **Bibliothek**: Board wie die Website (endlos, Mitte poppt hoch) und Archiv als Liste, Umschalter unten links (`pofBibView`). Die alte freie Ablage `#bibW` bleibt unsichtbar im Dokument: sie baut weiter die Cover, das Board (`bSync`, `bRender`) kopiert sie. Tests mit Büchern: Beispiel-Dokumente in die Schnittstelle legen, sonst ist die Bibliothek leer.
+- **Maker Space › Lampenfuß** (`maker/lampenfuss.html`): Tisch- und Stehlampe. Fuß aus Scheiben (Kabelschlitz unten, Sand-Taschen, Sitz für den Stiel), Stiel aus Steckteilen, Kopf mit Mutterntasche für den Nippel M10×1. Die Kipp-Rechnung ist überschlagen (Schwerpunkt, Ziel mindestens 15°), nicht nach Norm geprüft. Stehlampe: Alu-Rohr Ø 12 mm als Kern. Offen: Schalterloch, Muster, Regal/Teilen/Vollbild (Vorschläge v395, v396).
+- **Angenommene Vorschläge** (`status:'ja'` in `claude/vorschlaege`) sind Aufträge. pof zählt sie als „offen“ (15.12.: 81). Bei jedem Durchgang prüfen, ob welche laut `versions.js` schon gebaut sind, und dann `fertig` + `fertigAt` setzen.
+- **Mac in der Pause**: Schläft der Mac, sind Ordner, Rhino und Ton-Aufnahme nicht erreichbar. Zugriff auf weitere Ordner vorher anfragen, solange pof noch da ist.
