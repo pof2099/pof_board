@@ -14,7 +14,7 @@
   var css = '#pofOrb.vbmode .in{animation:none}#pofOrb.vbmode::before{content:"";position:absolute;right:-2px;bottom:2px;width:12px;height:12px;border-radius:50%;background:#d2462f;box-shadow:0 0 0 2px #fff}'
     + '#pofOrb{position:fixed;z-index:2400;left:0;top:0;width:' + SIZE + 'px;height:' + SIZE + 'px;border:0;padding:0;background:none;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;color:#151515;'
     + 'transition:left .32s cubic-bezier(.2,.8,.2,1),top .32s cubic-bezier(.2,.8,.2,1),opacity .2s,transform .2s;will-change:left,top}'
-    + '#pofOrb .in{position:absolute;inset:0;display:grid;place-items:center;filter:drop-shadow(0 0 1.2px rgba(255,255,255,.95)) drop-shadow(0 0 1.2px rgba(255,255,255,.95)) drop-shadow(0 5px 7px rgba(0,0,0,.28))}'
+    + '#pofOrb .in{position:absolute;inset:0;display:grid;place-items:center;transition:color .55s ease,filter .55s ease;filter:drop-shadow(0 0 1.2px rgba(255,255,255,.95)) drop-shadow(0 0 1.2px rgba(255,255,255,.95)) drop-shadow(0 5px 7px rgba(0,0,0,.28))}'
     + '#pofOrb .in svg{width:38px;height:38px}'
     + '#pofOrb.drag{transition:none;transform:scale(1.15)}#pofOrb.drag.raus{transform:scale(1.6)}'
     + '#pofOrb.idle .in{animation:pofFee 7.5s ease-in-out infinite}'
@@ -102,7 +102,10 @@
     return null;
   }
   function kontrast() { var h = grundHell(); orb.classList.toggle('dunkel', h === false); orb.classList.toggle('hellgrund', h === true); }
-  setInterval(kontrast, 1200); setTimeout(kontrast, 400);
+  /* fließend statt hart: die Farbe blendet über (transition an .in), und beim Scrollen wird sofort neu gemessen statt erst nach 1,2 s */
+  var kT = 0; function kontrastBald() { if (kT) return; kT = setTimeout(function () { kT = 0; kontrast(); }, 90); }
+  setInterval(kontrast, 450); setTimeout(kontrast, 400);
+  D.addEventListener('scroll', kontrastBald, { capture: true, passive: true }); addEventListener('wheel', kontrastBald, { passive: true }); addEventListener('touchmove', kontrastBald, { passive: true });
   addEventListener('resize', function () { place(false); });
   if (window.visualViewport) visualViewport.addEventListener('resize', function () { place(true); });
 

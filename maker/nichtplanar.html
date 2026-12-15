@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://bvsjsqdebwnfdqietxbd.supabase.co https://nominatim.openstreetmap.org https://de.wikipedia.org https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>pof Nicht-planar</title>
+<link rel="stylesheet" href="maker.css">
+<style>
+.amp{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.amp b{font-weight:500;text-align:right}.amp .ok{color:#7fd08a}.amp .warn{color:#f0b64a}.amp .bad{color:#ff7a6b}
+.graph{width:100%;height:92px;background:#1b1b1e;border:1px solid var(--line);border-radius:10px;touch-action:none;display:block}
+.note{background:#1b1b1e;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.5;color:#cfcac2}
+input[type=file]{display:none}
+</style>
+<script src="leise.js"></script><script src="../theme.js"></script>
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <div>
+      <h1>Nicht-planar <span data-ver="nichtplanar"></span></h1>
+      <p class="sub">Nach dem „Nonplanar Crv Generator“ aus deinem HiWi-Ordner: Die Schichten gehen von einer ebenen Fläche Schritt für Schritt in eine gewölbte über. Heraus kommen geschlossene Kurven für den Druckpfad.</p>
+    </div>
+    <div class="grp"><h2>Körper</h2><div class="seg" id="body"><button data-k="vase" class="on">Vase</button><button data-k="zyl">Zylinder</button><button data-k="schale">Schale</button><button data-k="stl">Eigene STL</button></div>
+      <input type="file" id="stlFile" accept=".stl"><p class="muted" id="bodyInfo"></p><div id="bparams"></div></div>
+    <div class="grp"><h2>Wölbung</h2>
+      <div class="seg" id="side"><button data-k="oben" class="on">oben gewölbt</button><button data-k="unten">unten gewölbt</button></div>
+      <p class="muted" id="sideInfo"></p>
+      <div id="wparams"></div>
+      <h2 style="margin-top:12px">Form der Kante (Graph)</h2>
+      <canvas class="graph" id="graph" width="600" height="184"></canvas>
+      <div class="pre" id="gpre" style="margin-top:8px"></div>
+      <p class="muted">Punkte ziehen. Die Form gilt für alle vier Kanten des Rahmens; gegenüberliegende Ecken liegen gleich hoch (wie im Skript: Dispatch, Flip, Weave).</p></div>
+    <div class="grp"><h2>Prüfung</h2><div class="amp" id="amp"></div><p class="muted" id="ampInfo"></p></div>
+    <div class="grp"><h2>Anzeige</h2><div class="seg" id="show"><button data-k="kurven" class="on">Kurven</button><button data-k="flaechen">Tween-Flächen</button><button data-k="koerper" class="on">Körper</button></div></div>
+    <div class="grp"><h2>Export</h2>
+      <button class="btn primary" id="expObj">Kurven für Rhino / Grasshopper (OBJ)</button>
+      <button class="btn" id="expCsv">Kurven als CSV (Schicht; x; y; z)</button>
+      <div class="note" style="margin-top:10px">In Rhino: Datei › Importieren › OBJ. Jede Schicht ist eine geschlossene Polylinie. Im Druckskript als „List of Multiple Curves“ einsetzen.<br>G-Code für den X2D erzeugt dieses Werkzeug noch nicht: Bei geneigten Bahnen kann die Düse am Teil anstoßen, das will ich erst mit dir am Drucker testen.</div></div>
+  </aside>
+  <main id="stage">
+    <div class="topbar"><a href="./">‹ Maker Space</a><span class="brand">Nicht-planar</span></div>
+    <div class="size" id="size"></div>
+    <canvas id="c"></canvas>
+    <div class="hint">Ziehen = drehen · zwei Finger = zoomen</div>
+  </main>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
+<script src="../versions.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {STLLoader} from 'three/addons/loaders/STLLoader.js';
+const $=id=>document.getElementById(id);
+const de=(v,n=1)=>(+v).toFixed(n).replace('.',',');
+/* Standard im Grasshopper-Skript: Resolution 3, U Offset 3,08, V Offset 0, Layer Height 0,3, Graph = 5 Punkte auf der Geraden (0|0 … 1|1) */
+let P={body:'vase',H:90,d0:46,d1:58,bauch:14,res:3,U:3.08,V:0,lh:0.3,side:'oben',g:[0,0.25,0.5,0.75,1],show:{kurven:true,flaechen:false,koerper:true}};
+try{const s=JSON.parse(localStorage.getItem('pofNichtplanar')||'{}');Object.assign(P,s);if(P.body==='stl')P.body='vase'}catch(e){}
+const BP=[['H','Höhe',20,200,1,'mm'],['d0','Ø unten',20,150,1,'mm'],['d1','Ø oben',20,150,1,'mm'],['bauch','Bauch',-20,40,1,'mm']];
+const WP=[['res','Auflösung',1,10,1,''],['U','Offset hoch',0,20,0.02,'mm'],['V','Offset tief',0,20,0.02,'mm'],['lh','Schichthöhe',0.1,3,0.05,'mm']];
+const GPRE={'Sattel (Skript)':[0,0.25,0.5,0.75,1],'Hügel':[0,0.7,1,0.7,0],'Mulde':[1,0.3,0,0.3,1],'Welle':[0.5,1,0.5,0,0.5],'S-Kurve':[0,0.05,0.5,0.95,1]};
+let stlPos=null,stlName='';
+/* ---------- Mathe (entspricht den Komponenten im Grasshopper-Skript) ---------- */
+// Graph Mapper „Interpolated“: glatte Kurve durch 5 Griffpunkte
+function graph(t){const g=P.g,n=g.length-1,x=Math.min(n-1e-9,Math.max(0,t*n)),i=Math.floor(x),f=x-i;
+  const p0=g[Math.max(0,i-1)],p1=g[i],p2=g[i+1],p3=g[Math.min(n,i+2)];
+  return 0.5*((2*p1)+(-p0+p2)*f+(2*p0-5*p1+4*p2-p3)*f*f+(-p0+3*p1-3*p2+p3)*f*f*f)}
+// Range(0..1, Resolution) -> Graph Mapper -> Bounds -> Remap auf [V Offset, U Offset] -> Punkte in Z verschieben -> Interpolate (Grad 3)
+let prof=null;
+function makeProfile(){const n=Math.max(1,Math.round(P.res)),ys=[];for(let i=0;i<=n;i++)ys.push(graph(i/n));
+  let mn=Math.min(...ys),mx=Math.max(...ys);const span=mx-mn;
+  const zs=ys.map(y=>span<1e-9?P.V:P.V+(y-mn)/span*(P.U-P.V));
+  prof=t=>{const x=Math.min(n-1e-9,Math.max(0,t*n)),i=Math.floor(x),f=x-i;
+    const p0=zs[Math.max(0,i-1)],p1=zs[i],p2=zs[i+1],p3=zs[Math.min(n,i+2)];
+    return 0.5*((2*p1)+(-p0+p2)*f+(2*p0-5*p1+4*p2-p3)*f*f+(-p0+3*p1-3*p2+p3)*f*f*f)};
+  prof.pts=zs}
+// Network Surface aus den vier Kanten = Coons-Fläche über dem Rahmen der Bounding Box
+function coons(u,v){const h=prof,h0=h(0),h1=h(1);
+  return (1-v)*h(u)+v*h(1-u)+(1-u)*h(v)+u*h(1-v)-((1-u)*(1-v)*h0+u*(1-v)*h1+u*v*h0+(1-u)*v*h1)}
+/* ---------- Körper ---------- */
+function bodyPositions(){
+  if(P.body==='stl'&&stlPos)return stlPos;
+  const RS=120,HS=Math.max(40,Math.round(P.H/1.5)),pos=[];
+  const rad=t=>{if(P.body==='zyl')return P.d0/2;if(P.body==='schale'){const a=P.d0/2,b=P.d1/2;return a+(b-a)*Math.sqrt(Math.max(0,1-(1-t)*(1-t)))}
+    return (P.d0/2)*(1-t)+(P.d1/2)*t+P.bauch*Math.sin(Math.PI*t)};
+  const pt=(i,j)=>{const t=j/HS,r=Math.max(2,rad(t)),a=i/RS*Math.PI*2;return [r*Math.cos(a),r*Math.sin(a),t*P.H]};
+  for(let j=0;j<HS;j++)for(let i=0;i<RS;i++){const a=pt(i,j),b=pt(i+1,j),c=pt(i+1,j+1),d=pt(i,j+1);pos.push(...a,...b,...c,...a,...c,...d)}
+  return new Float32Array(pos)}
+/* ---------- Schneiden: Körper mit jeder Tween-Fläche (Brep | Brep), nur geschlossene Kurven behalten ---------- */
+let RES=null;
+function compute(){makeProfile();const pos=bodyPositions(),nv=pos.length/3;
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,z0=1e9,z1=-1e9;
+  for(let i=0;i<nv;i++){const x=pos[3*i],y=pos[3*i+1],z=pos[3*i+2];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(z<z0)z0=z;if(z>z1)z1=z}
+  const W=Math.max(1e-6,x1-x0),D=Math.max(1e-6,y1-y0),zmax=Math.max(P.U,P.V);
+  // gewölbte Fläche: „unten“ = Bodenrahmen um den Offset angehoben (wie im Skript). „oben“ = dieselbe Form am oberen Rahmen, höchster Punkt auf Oberkante.
+  const Cz=(x,y)=>{const c=coons((x-x0)/W,(y-y0)/D);return P.side==='unten'?z0+c:z1-(zmax-c)};
+  const flat=P.side==='unten'?z1:z0;
+  // Average height Calculation: Abstand (Mittel der verschobenen Punkte) – (Mittelpunkt der ebenen Fläche), geteilt durch Layer Height
+  const mean=prof.pts.reduce((a,b)=>a+b,0)/prof.pts.length;
+  const dist=P.side==='unten'?(z1-(z0+mean)):((z1-(zmax-mean))-z0);
+  const N=Math.max(1,Math.min(1500,Math.round(dist/Math.max(0.05,P.lh))));
+  const C=new Float32Array(nv);for(let i=0;i<nv;i++)C[i]=Cz(pos[3*i],pos[3*i+1]);
+  // Punkt-Nummern (gleiche Lage = gleiche Nummer), damit Schnittpunkte auf derselben Netzkante exakt zusammenfinden
+  if(!compute.ids||compute.idsFor!==pos){const m=new Map(),ids=new Int32Array(nv);let c=0;
+    for(let i=0;i<nv;i++){const kk=Math.round(pos[3*i]*2000)+'_'+Math.round(pos[3*i+1]*2000)+'_'+Math.round(pos[3*i+2]*2000);let id=m.get(kk);if(id===undefined){id=c++;m.set(kk,id)}ids[i]=id}
+    compute.ids=ids;compute.idsFor=pos;compute.nid=c}
+  const ids=compute.ids,NID=compute.nid;
+  const loops=[];let offen=0;
+  const g=new Float32Array(nv);
+  for(let k=1;k<=N;k++){const f=k/N;
+    // Tween Two Curves: Faktor 0 = gewölbt, 1 = eben (unten gewölbt) bzw. 0 = eben, 1 = gewölbt (oben gewölbt)
+    for(let i=0;i<nv;i++){const s=P.side==='unten'?(C[i]+(flat-C[i])*f):(flat+(C[i]-flat)*f);let v=pos[3*i+2]-s;g[i]=v===0?1e-7:v}
+    const A=[],B=[],KA=[],KB=[];
+    for(let t=0;t<nv;t+=3){const a=g[t],b=g[t+1],c=g[t+2];const sa=a>0,sb=b>0,sc=c>0;if(sa===sb&&sb===sc)continue;
+      const cut=(i,j)=>{const gi=g[i],gj=g[j],w=gi/(gi-gj);return [pos[3*i]+(pos[3*j]-pos[3*i])*w,pos[3*i+1]+(pos[3*j+1]-pos[3*i+1])*w,pos[3*i+2]+(pos[3*j+2]-pos[3*i+2])*w]};
+      const ek=(i,j)=>{const x=ids[i],y=ids[j];return x<y?x*NID+y:y*NID+x};
+      const pts=[],ks=[];
+      if(sa!==sb){pts.push(cut(t,t+1));ks.push(ek(t,t+1))}if(sb!==sc){pts.push(cut(t+1,t+2));ks.push(ek(t+1,t+2))}if(sc!==sa){pts.push(cut(t+2,t));ks.push(ek(t+2,t))}
+      if(pts.length===2&&ks[0]!==ks[1]){A.push(pts[0]);B.push(pts[1]);KA.push(ks[0]);KB.push(ks[1])}}
+    if(!A.length)continue;
+    // Segmente zu Kurven verketten (über die Netzkante, auf der der Schnittpunkt liegt)
+    const map=new Map();
+    for(let i=0;i<A.length;i++){for(const kk of [KA[i],KB[i]]){let l=map.get(kk);if(!l){l=[];map.set(kk,l)}l.push(i)}}
+    const used=new Uint8Array(A.length);
+    for(let i=0;i<A.length;i++){if(used[i])continue;used[i]=1;const line=[A[i],B[i]];const startK=KA[i];let endK=KB[i],closed=false;
+      for(let guard=0;guard<400000;guard++){if(endK===startK){closed=true;break}
+        const nx=(map.get(endK)||[]).find(c=>!used[c]);if(nx===undefined)break;used[nx]=1;
+        if(KA[nx]===endK){line.push(B[nx]);endK=KB[nx]}else{line.push(A[nx]);endK=KA[nx]}}
+      if(closed&&line.length>8)loops.push({k,pts:line});else if(line.length>3)offen++}}
+  // Prüfwerte: Schichtdicke (senkrechter Abstand zweier Flächen) und Neigung der Bahn
+  let tmin=1e9,tmax=-1e9;for(let i=0;i<nv;i++){const t=Math.abs(C[i]-flat)/N;if(t<tmin)tmin=t;if(t>tmax)tmax=t}
+  let amax=0;for(const L of loops){const p=L.pts;for(let i=1;i<p.length;i++){const dx=p[i][0]-p[i-1][0],dy=p[i][1]-p[i-1][1],dz=p[i][2]-p[i-1][2],h=Math.hypot(dx,dy);if(h>0.05){const a=Math.atan2(Math.abs(dz),h);if(a>amax)amax=a}}}
+  RES={pos,box:[x0,x1,y0,y1,z0,z1],N,loops,offen,tmin,tmax,amax:amax*180/Math.PI,Cz,flat,dist};return RES}
+/* ---------- three ---------- */
+const canvas=$('c'),stage=$('stage');
+const R=new THREE.WebGLRenderer({canvas,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.5:2));
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xeceae6);
+const cam=new THREE.PerspectiveCamera(32,1,1,6000);cam.up.set(0,0,1);cam.position.set(210,-230,150);
+const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0xbdb7ad,1.1));const dl=new THREE.DirectionalLight(0xffffff,1.2);dl.position.set(120,-160,260);scene.add(dl);
+const root=new THREE.Group();scene.add(root);
+function clear(){while(root.children.length){const o=root.children.pop();o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()}}
+function surfMesh(f,color){const r=RES,[x0,x1,y0,y1]=r.box,n=28,pos=[];
+  const z=(x,y)=>{const c=r.Cz(x,y);return P.side==='unten'?(c+(r.flat-c)*f):(r.flat+(c-r.flat)*f)};
+  for(let i=0;i<=n;i++){const u=i/n;for(let j=0;j<n;j++){const v0=j/n,v1=(j+1)/n;
+    let x=x0+(x1-x0)*u,ya=y0+(y1-y0)*v0,yb=y0+(y1-y0)*v1;pos.push(x,ya,z(x,ya),x,yb,z(x,yb));
+    let y=y0+(y1-y0)*u,xa=x0+(x1-x0)*v0,xb=x0+(x1-x0)*v1;pos.push(xa,y,z(xa,y),xb,y,z(xb,y))}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  return new THREE.LineSegments(g,new THREE.LineBasicMaterial({color,transparent:true,opacity:.55}))}
+function rebuild(){const r=compute();clear();
+  if(P.show.koerper){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(r.pos,3));g.computeVertexNormals();
+    root.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xd9d3c7,roughness:.85,side:THREE.DoubleSide,transparent:true,opacity:P.show.kurven?.28:.95,depthWrite:!P.show.kurven})))}
+  if(P.show.kurven){const pos=[];const step=Math.max(1,Math.ceil(r.loops.length/260));
+    r.loops.forEach((L,i)=>{if(i%step)return;const p=L.pts;for(let j=1;j<p.length;j++)pos.push(...p[j-1],...p[j])});
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    root.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xd2462f})))}
+  if(P.show.flaechen){root.add(surfMesh(0,0x2443c9));root.add(surfMesh(.5,0x2a8f8a));root.add(surfMesh(1,0x1f7a4d))}
+  const [x0,x1,y0,y1,z0,z1]=r.box;ctl.target.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);
+  $('size').textContent=`${r.loops.length} Kurven · ${r.N} Schritte · ${de(z1-z0,0)} mm hoch`;
+  const cls=(v,a,b)=>v<=a?'ok':v<=b?'warn':'bad';
+  const tr=r.tmin/Math.max(1e-9,P.lh),tR=r.tmax/Math.max(1e-9,P.lh);
+  $('amp').innerHTML=`<span>Größte Neigung der Bahn</span><b class="${cls(r.amax,12,20)}">${de(r.amax)}°</b>`+
+    `<span>Schichtdicke dünnste Stelle</span><b class="${tr>=0.6?'ok':tr>=0.4?'warn':'bad'}">${de(r.tmin,2)} mm</b>`+
+    `<span>Schichtdicke dickste Stelle</span><b class="${tR<=1.4?'ok':tR<=1.8?'warn':'bad'}">${de(r.tmax,2)} mm</b>`+
+    `<span>Offene Kurven (verworfen)</span><b class="${r.offen?'warn':'ok'}">${r.offen}</b>`;
+  $('ampInfo').textContent=r.amax>20?'Über 20°: Am 3D-Drucker stößt die Düse sehr wahrscheinlich an. Offset kleiner oder Körper breiter machen.':r.amax>12?'Zwischen 12° und 20°: am Roboter mit Ton machbar, am X2D nur nach Test.':'Flach genug für einen ersten Test. Die Dicke der Schicht ändert sich über die Fläche: der Materialfluss muss mitgehen.';
+  $('sideInfo').textContent=P.side==='oben'?'Start eben auf dem Druckbett, oben endet der Körper in der gewölbten Fläche (was darüber liegt, wird nicht gedruckt).':'Wie im Skript: der Bodenrahmen ist angehoben. Für den Druck auf einer gewölbten Unterlage (Roboter, Ton).';
+  $('bodyInfo').textContent=P.body==='stl'?(stlName?stlName+' geladen. Maße kommen aus der Datei.':'Datei wählen …'):'';
+  $('bparams').style.display=P.body==='stl'?'none':'';
+  try{const s={...P};localStorage.setItem('pofNichtplanar',JSON.stringify(s))}catch(e){}
+  drawGraph();pofWant()}
+/* ---------- Oberfläche ---------- */
+function sliders(el,L){el.innerHTML=L.map(([k,l,mn,mx,st,u])=>`<div class="slider"><label>${l}</label><input type="range" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${P[k]}"><span class="v">${de(P[k],st<0.1?2:st<1?2:0)} ${u}</span></div>`).join('')}
+function ui(){sliders($('bparams'),BP);sliders($('wparams'),WP);
+  [...$('body').children].forEach(b=>b.classList.toggle('on',b.dataset.k===P.body));[...$('side').children].forEach(b=>b.classList.toggle('on',b.dataset.k===P.side));
+  [...$('show').children].forEach(b=>b.classList.toggle('on',!!P.show[b.dataset.k]))}
+const soon=pofSoon(rebuild);
+for(const id of ['bparams','wparams'])$(id).addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;P[k]=+e.target.value;const d=[...BP,...WP].find(x=>x[0]===k);e.target.nextElementSibling.textContent=de(P[k],d[4]<1?2:0)+' '+d[5];soon()});
+$('body').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;if(b.dataset.k==='stl'){$('stlFile').click();return}P.body=b.dataset.k;ui();rebuild()};
+$('stlFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const g=new STLLoader().parse(await f.arrayBuffer());const gg=g.index?g.toNonIndexed():g;gg.computeBoundingBox();const bb=gg.boundingBox;
+  gg.translate(-(bb.min.x+bb.max.x)/2,-(bb.min.y+bb.max.y)/2,-bb.min.z);stlPos=new Float32Array(gg.attributes.position.array);stlName=f.name;P.body='stl';ui();rebuild()};
+$('side').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;P.side=b.dataset.k;ui();rebuild()};
+$('show').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;P.show[b.dataset.k]=!P.show[b.dataset.k];ui();rebuild()};
+$('gpre').innerHTML=Object.keys(GPRE).map(k=>`<button data-p="${k}">${k}</button>`).join('');
+$('gpre').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;P.g=GPRE[b.dataset.p].slice();rebuild()};
+/* Graph mit ziehbaren Punkten */
+const gc=$('graph'),gx=gc.getContext('2d');
+function drawGraph(){const w=gc.width,h=gc.height,m=14;gx.clearRect(0,0,w,h);gx.strokeStyle='#34343a';gx.lineWidth=1;
+  for(let i=0;i<=4;i++){const x=m+(w-2*m)*i/4;gx.beginPath();gx.moveTo(x,m);gx.lineTo(x,h-m);gx.stroke()}
+  gx.strokeStyle='#f4f2ee';gx.lineWidth=2.5;gx.beginPath();for(let i=0;i<=80;i++){const t=i/80,x=m+(w-2*m)*t,y=h-m-(h-2*m)*Math.min(1.15,Math.max(-.15,graph(t)));i?gx.lineTo(x,y):gx.moveTo(x,y)}gx.stroke();
+  if(prof){const n=prof.pts.length-1;gx.fillStyle='#d2462f';for(let i=0;i<=n;i++){const t=i/n,x=m+(w-2*m)*t,y=h-m-(h-2*m)*graph(t);gx.beginPath();gx.arc(x,y,4,0,7);gx.fill()}}
+  gx.fillStyle='#fff';P.g.forEach((v,i)=>{const x=m+(w-2*m)*i/4,y=h-m-(h-2*m)*v;gx.beginPath();gx.arc(x,y,8,0,7);gx.fill()})}
+let drag=-1;
+const gpos=e=>{const r=gc.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+gc.addEventListener('pointerdown',e=>{const [u]=gpos(e);drag=Math.max(0,Math.min(4,Math.round((u-14/600)/(1-28/600)*4)));gc.setPointerCapture(e.pointerId);move(e)});
+function move(e){if(drag<0)return;const [,v]=gpos(e);P.g[drag]=Math.max(0,Math.min(1,1-(v-14/184)/(1-28/184)));soon()}
+gc.addEventListener('pointermove',move);gc.addEventListener('pointerup',()=>{drag=-1});gc.addEventListener('pointercancel',()=>{drag=-1});
+/* Export */
+function save(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove()}
+const stamp=()=>`${P.body}_${P.side}_U${String(P.U).replace('.','-')}_h${String(P.lh).replace('.','-')}`;
+$('expObj').onclick=()=>{const r=RES;let s='# pof Maker Space · Nicht-planar · Kurven je Schicht (mm), nach dem Nonplanar Crv Generator\n',n=0;const ls=[];
+  for(const L of r.loops){const a=n+1;for(const p of L.pts){s+=`v ${p[0].toFixed(3)} ${p[1].toFixed(3)} ${p[2].toFixed(3)}\n`;n++}ls.push('l '+Array.from({length:L.pts.length},(_,i)=>a+i).join(' '))}
+  save(`pof_nichtplanar_${stamp()}.obj`,s+ls.join('\n')+'\n','text/plain')};
+$('expCsv').onclick=()=>{let s='schicht;x;y;z\n';for(const L of RES.loops)for(const p of L.pts)s+=`${L.k};${p[0].toFixed(3)};${p[1].toFixed(3)};${p[2].toFixed(3)}\n`;save(`pof_nichtplanar_${stamp()}.csv`,s,'text/csv')};
+function resize(){pofWant();const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);resize();ui();rebuild();
+window.__npP=P;window.__npRe=rebuild;window.__npRes=()=>RES;
+pofLoop(()=>ctl.update(),()=>R.render(scene,cam));
+</script>
+</body>
+</html>
