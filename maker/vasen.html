@@ -489,8 +489,11 @@ material(P.mat||'pla');document.getElementById('schicht').checked=P.schicht!==fa
   if(P.ton)P.ton.on=false;P.schaleKlein=false;
   if(q.get('form')&&FORMS[q.get('form')])P.form=q.get('form');if(P.form==='schale'){P.d=120;P.oben=190}if(q.get('muster'))P.muster=q.get('muster');if(q.get('fil'))P.fil=parseInt(q.get('fil'),16);
   P.h=P.form==='schale'?80:200;P.dreh=+(q.get('dreh')||0);mat.color.setHex(P.fil);material(q.get('mat')||'pla');schicht(true);$('dreh').checked=true;try{kx&&kx.set&&kx.set('weiss')}catch(e){}rebuild();
+  /* Shop-Start: ?arctic=1 = alles weiß im leeren Raum, ?nozoom=1 = nur drehen (kein Zoom, kein Verschieben) */
+  if(q.get('arctic')){mat.color.setHex(0xffffff);Object.assign(mat,{roughness:0.82,metalness:0,clearcoat:0,sheen:0});mat.needsUpdate=true;scene.background=new THREE.Color(0xffffff);try{R.shadowMap.needsUpdate=true}catch(e){}window.__pofArctic=1}
+  if(q.get('nozoom')){ctl.enableZoom=false;ctl.enablePan=false}
   setTimeout(()=>{try{pofWant();R.setSize(stage.clientWidth,stage.clientHeight,false);cam.aspect=stage.clientWidth/stage.clientHeight;cam.updateProjectionMatrix()}catch(e){}},60);
-  addEventListener('message',e=>{const d=e.data||{};if(d.pof!=='vase')return;if(d.fil)mat.color.setHex(parseInt(d.fil,16));if(d.mat)material(d.mat)})}}
+  addEventListener('message',e=>{const d=e.data||{};if(d.pof!=='vase'||window.__pofArctic)return;if(d.fil)mat.color.setHex(parseInt(d.fil,16));if(d.mat)material(d.mat)})}}
 /* Gravur sehen: Kamera unter die Vase, Boden von unten – nochmal tippen = zurück */
 {let vorher=null;document.getElementById('bodenSehen').onclick=function(){if(vorher){cam.position.copy(vorher.p);ctl.target.copy(vorher.t);ground.visible=vorher.g;vorher=null;this.textContent='↻ Boden ansehen';ctl.update();return}
   vorher={p:cam.position.clone(),t:ctl.target.clone(),g:ground.visible};ground.visible=false;try{kx.set('cube')}catch(e){}ctl.target.set(0,0,0);cam.position.set(0.01,-P.d*0.4,-Math.max(220,P.d*2.4));ctl.update();this.textContent='↺ Zurück zur Ansicht'}}

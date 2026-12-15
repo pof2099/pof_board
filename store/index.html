@@ -294,6 +294,31 @@ h1,h2,h3{font-family:var(--ui);font-weight:300;letter-spacing:-.03em}
 
 </style>
 <script src="sprache.js"></script>
+<style id="pof-buehne">
+/* Start-Bühne: der Shop öffnet auf der neuesten Vase, weiß im leeren Raum (Arctic), nur drehen */
+.buehne{position:relative;height:min(76vh,780px);min-height:420px;background:#fff;color:#111;overflow:hidden;border-bottom:1px solid var(--line)}
+.buehne[hidden]{display:none}
+body:has(#view-prints:not(.on)) .buehne{display:none}
+.bframe{position:absolute;inset:0}
+.bframe iframe,.bframe img{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .9s ease}
+.bframe img{object-fit:contain;padding:6% 6% 12%}
+.bframe .da{opacity:1}
+.binfo{position:absolute;left:clamp(18px,5vw,64px);bottom:clamp(20px,5vh,54px);max-width:min(78vw,420px);pointer-events:none}
+.binfo>*{pointer-events:auto}
+.bey{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#777;font-weight:500}
+.bname{font-size:clamp(34px,6vw,64px);font-weight:300;letter-spacing:-.045em;line-height:1.02;margin-top:6px;color:#111}
+.bsub{margin-top:8px;font-size:15px;color:#666;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.bsub b{color:#111;font-weight:500}
+.bbtn{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.bbtn button{font:inherit;font-size:14px;border-radius:99px;padding:11px 20px;border:1px solid #111;background:#111;color:#fff;cursor:pointer;transition:transform .25s ease,background .25s ease,color .25s ease}
+.bbtn button.g{background:transparent;color:#111}
+.bbtn button:hover{transform:translateY(-1px)}
+.bbtn button.g::after{content:" ↓"}
+.bhint{position:absolute;right:clamp(14px,4vw,40px);bottom:clamp(20px,5vh,54px);font-size:12px;color:#888;pointer-events:none;transition:opacity .8s ease}
+.buehne.gedreht .bhint{opacity:0}
+@media(max-width:640px){.buehne{height:74vh;min-height:460px}.bhint{top:14px;bottom:auto;right:16px}.bframe iframe{height:calc(100% - 190px)}.bname{font-size:34px}.binfo{bottom:20px}}
+@media(prefers-reduced-motion:reduce){.bframe iframe,.bframe img{transition:none}}
+</style>
 </head>
 <body>
 <div class="banner">Vorschau-Shop · Prints aus pof-Fotografien</div>
@@ -309,6 +334,17 @@ h1,h2,h3{font-family:var(--ui);font-weight:300;letter-spacing:-.03em}
     <span id="openCart" class="cartb" role="button" tabindex="0" aria-label="Warenkorb"><svg viewBox="0 0 24 24"><path d="M5.5 8h13l-1 12h-11z"/><path d="M9 8V6.8a3 3 0 0 1 6 0V8"/></svg><b id="cartN">0</b></span>
   </nav>
 </header>
+
+<section class="buehne" id="buehne" aria-label="Neueste Vase in 3D" hidden>
+  <div class="bframe" id="bFrame"></div>
+  <div class="binfo">
+    <div class="bey">Neu im Shop</div>
+    <div class="bname" id="bName"></div>
+    <div class="bsub"><span id="bEy"></span><b id="bPr"></b></div>
+    <div class="bbtn"><button type="button" id="bSehen">Ansehen</button><button type="button" id="bWeiter" class="g">Zum Shop</button></div>
+  </div>
+  <div class="bhint">Ziehen zum Drehen</div>
+</section>
 
 <section class="shop" id="shopHead">
   <div class="sbanner" role="img" aria-label="Wohnraum mit Vase und Print von pof Studio"></div>
@@ -449,7 +485,7 @@ const VASES=[
 ];
 /* Aus dem Maker Space: was pof dort „Im Shop anbieten“ drückt, steht hier automatisch (Preis kommt vom Server) */
 let KAT=[];const KASSE_URL='https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse';
-fetch('https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse?op=katalog').then(r=>r.ok?r.json():{items:[]}).then(d=>{KAT=(d.items||[]).map(x=>({type:'kat',id:x.id,name:x.name,lager:+x.lager||0,ey:x.lager>0?'Sofort lieferbar · morgen unterwegs':'Neu aus dem Studio',price:x.preis,img:x.bild,desc:x.name+' – im Studio entworfen, 3D-gedruckt in Braunschweig und nach deiner Bestellung gefertigt.'}));malVasen()}).catch(()=>{});
+fetch('https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse?op=katalog').then(r=>r.ok?r.json():{items:[]}).then(d=>{KAT=(d.items||[]).map(x=>({type:'kat',id:x.id,name:x.name,lager:+x.lager||0,ey:x.lager>0?'Sofort lieferbar · morgen unterwegs':'Neu aus dem Studio',price:x.preis,img:x.bild,desc:x.name+' – im Studio entworfen, 3D-gedruckt in Braunschweig und nach deiner Bestellung gefertigt.'}));malVasen();try{buehne()}catch(e){}}).catch(()=>{});
 let PRINTS=[],ETSY={};fetch('etsy.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ETSY=j||{}}).catch(()=>{});
 
 /* Views */
@@ -513,6 +549,17 @@ function malVasen(){if(!$('vasen'))return;$('vasen').innerHTML=KAT.concat(VASES,
   <div class="ph"><img src="${esc(v.img)}" alt="${v.type==='vase'?'Vase ':''}${esc(v.name)}" loading="lazy">${v.type==='kat'?(v.lager>0?'<span class="neu" style="background:#1f8f57">Sofort lieferbar</span>':'<span class="neu">Neu</span>'):v.ey&&/^Winter/.test(v.ey)?'<span class="neu" style="background:#2f6fd0">Winter</span>':''}</div>
   <div class="bd"><div class="nm">${esc(v.name)}</div><div class="de">${esc(v.ey)}${v.type==='vase'?' · '+(v.hoch||20)+' cm':''}</div><div class="pr">${v.type==='ton'?T('bald'):v.type==='gut'?T('ab')+' '+eur(v.price):eur(v.price)}</div></div></article>`).join('')}
 malVasen();
+/* Start-Bühne: neueste Vase – erst die neueste aus dem Maker Space (Katalog), sonst die zuletzt hinzugefügte feste Vase */
+function buehne(){const B=$('buehne');if(!B)return;const v=KAT[0]||[...VASES].reverse().find(x=>VFORM[x.id]);if(!v)return;
+  if(B.dataset.id===v.id)return;B.dataset.id=v.id;B.dataset.t=v.type;B.hidden=false;
+  $('bName').textContent=v.name;$('bEy').textContent=v.type==='vase'?(v.ey||'').replace(/^Winter · /,'')+' · '+(v.hoch||20)+' cm':'3D-gedruckt in Braunschweig';$('bPr').textContent=eur(v.price);
+  const F=$('bFrame');F.innerHTML='';const fm=VFORM[v.id];
+  if(fm){const f=document.createElement('iframe');f.title='Vase '+v.name+' in 3D';f.src='../maker/vasen.html?embed=1&arctic=1&nozoom=1&form='+fm[0]+'&muster='+fm[1];f.onload=()=>setTimeout(()=>f.classList.add('da'),900);F.appendChild(f);B.classList.remove('bild')}
+  else{const i=new Image();i.alt=v.name;i.onload=()=>i.classList.add('da');i.src=v.img;F.appendChild(i);B.classList.add('bild','gedreht')}}
+$('bSehen').onclick=()=>{const B=$('buehne');if(B.dataset.id)openP(B.dataset.t==='kat'?'kat':'vase',B.dataset.id)};
+$('bWeiter').onclick=()=>$('shopHead').scrollIntoView({behavior:'smooth',block:'start'});
+addEventListener('blur',()=>{if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#bFrame'))$('buehne').classList.add('gedreht')});
+buehne();
 document.querySelectorAll('[data-gut]').forEach(g=>g.addEventListener('click',()=>openP('gut','gutschein')));
 $('vasen')&&$('vasen').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openP(c.dataset.t==='kat'?'kat':c.dataset.t==='gut'?'gut':c.dataset.t==='ton'?'ton':'vase',c.dataset.id)});
 
