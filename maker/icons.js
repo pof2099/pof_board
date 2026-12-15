@@ -16,6 +16,7 @@
     ringe: '<circle cx="16" cy="19" r="8"/><path d="M12.5 8.5L16 4l3.5 4.5L16 12z" ' + A + '/>',
     schmuck: '<path d="M16 28l-9-12 3-6h12l3 6z"/><path d="M7 16h18M12 10l4 18M20 10l-4 18" ' + A + '/>',
     klemmen: '<path d="M10 24a8 8 0 1 1 12 0"/><path d="M10 24h12"/>',
+    lampenfuss: '<path d="M10 27h12"/><path d="M16 27V13"/><path d="M10.5 13h11L19 5h-6z" ' + A + '/>',
     nichtplanar: '<path d="M5 25h22"/><path d="M5 20c5-1.5 9-2.5 22-1"/><path d="M5 15c6-4 10-5 22-2"/><path d="M5 10c7-6.5 12-7.5 22-3" ' + A + '/>'
   };
   window.pofIcon = function (n) { var d = I[n]; return d ? '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>' : ''; };

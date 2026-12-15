@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://bvsjsqdebwnfdqietxbd.supabase.co https://nominatim.openstreetmap.org https://de.wikipedia.org https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>pof Lampenfuß</title>
+<link rel="stylesheet" href="maker.css">
+<style>
+.amp{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.amp b{font-weight:500;text-align:right}.amp .ok{color:#7fd08a}.amp .warn{color:#f0b64a}.amp .bad{color:#ff7a6b}
+.note{background:var(--card,#1b1b1e);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.5;color:var(--mute)}
+.teile{display:grid;gap:6px}.teile button{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left}
+.teile button small{opacity:.7;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chk{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--mute);margin-top:8px;cursor:pointer}
+</style>
+<script src="leise.js"></script><script src="../theme.js"></script>
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <div>
+      <h1>Lampenfuß <span data-ver="lampenfuss"></span></h1>
+      <p class="sub">Fuß und Stiel für Tisch- und Stehlampe, passend zum Lampenschirm aus dem Vasen-Studio. Das Kabel läuft innen durch den Stiel und unten im Fuß nach außen.</p>
+    </div>
+    <div class="grp"><h2>Welche Lampe?</h2><div class="seg" id="art"><button data-k="tisch" class="on">Tischlampe</button><button data-k="steh">Stehlampe</button></div></div>
+    <div class="grp"><h2>Maße</h2><div id="params"></div></div>
+    <div class="grp"><h2>Gewicht im Fuß</h2>
+      <div class="seg" id="bal"><button data-k="sand" class="on">Taschen für Sand</button><button data-k="voll">Massiv drucken</button></div>
+      <p class="muted" id="balInfo"></p>
+      <div id="params2"></div></div>
+    <div class="grp"><h2>Steht sie sicher?</h2><div class="amp" id="amp"></div><p class="muted" id="ampInfo"></p></div>
+    <div class="grp"><h2>Farbe</h2><div class="sw" id="fil"></div>
+      <label class="chk"><input type="checkbox" id="schirm" checked> Schirm, Fassung und Kabel zeigen</label>
+      <label class="chk"><input type="checkbox" id="expl"> Teile auseinanderziehen</label></div>
+    <div class="grp"><h2>Teile und Export</h2>
+      <div class="teile" id="teile"></div>
+      <div id="druckInfo"></div>
+      <button class="btn" id="gedruckt">Gedruckt ✓ (in Meine Drucke)</button>
+      <p class="note" id="bau"></p></div>
+  </aside>
+  <main id="stage">
+    <div class="topbar"><a href="./">‹ Maker Space</a><span class="brand">Lampenfuß</span></div>
+    <div class="size" id="size"></div>
+    <canvas id="c"></canvas>
+    <div class="hint">Ziehen = drehen · zwei Finger = zoomen</div>
+  </main>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
+<script src="../versions.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {STLExporter} from 'three/addons/exporters/STLExporter.js';
+const $=id=>document.getElementById(id);
+const de=(v,n=0)=>v.toLocaleString('de-DE',{minimumFractionDigits:n,maximumFractionDigits:n});
+const FIL=[['f4f2ee','Weiß'],['efe4d2','Creme'],['8f9093','Grau'],['232323','Schwarz'],['2443c9','Blau'],['f26a21','Orange'],['d8432f','Rot'],['f5c400','Gelb'],['1f7a4d','Grün'],['2a8f8a','Petrol'],['f19bb5','Rosa'],['b9a7e0','Lila']];
+/* Vorgaben je Lampe. Alle Maße in mm. */
+const ART={tisch:{H:380,D:170,hf:26,ds:26,top:350,dc:9},steh:{H:1400,D:300,hf:34,ds:36,top:550,dc:12.5}};
+let P={art:'tisch',...ART.tisch,sw:14,bal:'sand',fuell:20,lmax:230,c:'f4f2ee'};
+try{Object.assign(P,JSON.parse(localStorage.getItem('pofLampenfuss')||'{}'))}catch(e){}
+const PAR=()=>P.art==='steh'
+ ?[['H','Höhe bis zur Fassung',1000,1800,10,'mm'],['D','Fuß-Ø',220,380,5,'mm'],['hf','Fußhöhe',24,50,1,'mm'],['ds','Stiel-Ø',28,50,1,'mm'],['dc','Kabelkanal-Ø',7,13,0.5,'mm'],['sw','Mutter M10×1, Schlüsselweite',13,17,0.5,'mm'],['lmax','Druckhöhe je Teil',120,300,10,'mm']]
+ :[['H','Höhe bis zur Fassung',200,650,10,'mm'],['D','Fuß-Ø',110,260,5,'mm'],['hf','Fußhöhe',24,45,1,'mm'],['ds','Stiel-Ø',20,40,1,'mm'],['dc','Kabelkanal-Ø',7,13,0.5,'mm'],['sw','Mutter M10×1, Schlüsselweite',13,17,0.5,'mm'],['lmax','Druckhöhe je Teil',120,300,10,'mm']];
+const PAR2=()=>[['top','Gewicht oben (Schirm, Fassung, Birne)',100,1500,10,'g']].concat(P.bal==='voll'?[['fuell','Füllung im Fuß',15,100,5,'%']]:[]);
+const RHO=1.24,SAND=1.6;            /* g/cm³: PLA, trockener Sand */
+const TD=2,SLOT=7,HK=26,CAP=4,NUT=5;   /* Deckel, Kabelschlitz, Kopf, Kopfdecke, Mutterntasche */
+/* ---- Geometrie-Werte aus den Reglern (eine Stelle, damit Vorschau, Export und Rechnung dasselbe benutzen) ---- */
+function G(){const g={};g.sp=P.art==='steh'?32:18;   /* Zapfenlänge: bei der Stehlampe länger, die Fugen tragen mehr */
+  g.t0=P.bal==='sand'?TD:0;g.Rb=P.D/2;g.rc=P.dc/2;g.ro=Math.max(P.ds/2,g.rc+4.2);g.rseat=g.ro+0.15;
+  g.s=Math.max(8,Math.min(18,P.hf-g.t0-SLOT-3));g.ySlot=g.t0+SLOT;g.ySeat=P.hf-g.s;g.yPock=P.hf-4;
+  g.rs=(g.ro+g.rc)/2;                                  /* Zapfen sitzt mitten in der Wand */
+  g.rn=P.sw/2/Math.cos(Math.PI/6)+0.5;g.rk=Math.max(g.ro,g.rn+2.6);   /* Kopf: Platz für die Mutter */
+  g.yKopf=P.H-HK;g.Lt=g.yKopf-g.ySeat;g.n=Math.max(1,Math.ceil(g.Lt/P.lmax));g.Ls=g.Lt/g.n;
+  /* Sand-Taschen: Kreise im Ring zwischen Stiel und Rand, der Kabelschlitz bleibt frei */
+  g.pock=[];if(P.bal==='sand'){const rin=g.rseat+5,rout=g.Rb-4.5,W=rout-rin,ST=3;          /* ST = Steg zwischen den Taschen */
+    if(W>=14){const nr=Math.max(1,Math.floor((W+ST)/(2*13+ST))),pr=(W-ST*(nr-1))/(2*nr);
+      for(let j=0;j<nr;j++){const rp=rin+pr+j*(2*pr+ST),n=Math.floor(2*Math.PI*rp/(2*pr+ST));
+        for(let i=0;i<n;i++){const a=(i+(j%2?0:.5))/n*2*Math.PI,x=rp*Math.cos(a),y=rp*Math.sin(a);if(x>0&&Math.abs(y)<g.rc+pr+2.5)continue;g.pock.push([x,y,pr])}}}}
+  return g}
+const circ=(x,y,r)=>{const h=new THREE.Path();h.absarc(x,y,r,0,Math.PI*2,true);return h};
+function disk(g,slot){const s=new THREE.Shape();
+  if(slot){const a0=Math.asin(g.rc/g.Rb);s.absarc(0,0,g.Rb,a0,2*Math.PI-a0,false);s.lineTo(0,-g.rc);s.absarc(0,0,g.rc,-Math.PI/2,Math.PI/2,true);s.lineTo(g.Rb*Math.cos(a0),g.rc)}
+  else s.absarc(0,0,g.Rb,0,Math.PI*2,false);return s}
+/* Scheibe von ya bis yb (y = oben), Form in der Ebene */
+function slab(shape,ya,yb){const geo=new THREE.ExtrudeGeometry(shape,{depth:yb-ya,bevelEnabled:false,curveSegments:72});geo.rotateX(-Math.PI/2);geo.translate(0,ya,0);return geo}
+function lathe(pts){const g=new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),96);return g}
+function fussGeo(g){const out=[],E=0.02;
+  const cuts=[[g.t0,g.ySlot],[g.ySlot,g.ySeat],[g.ySeat,g.yPock],[g.yPock,P.hf]];
+  for(const [ya,yb] of cuts){if(yb-ya<0.05)continue;const slot=yb<=g.ySlot+1e-6,sh=disk(g,slot);
+    if(!slot)sh.holes.push(circ(0,0,ya>=g.ySeat-1e-6?g.rseat:g.rc));
+    if(yb<=g.yPock+1e-6)for(const [x,y,r] of g.pock)sh.holes.push(circ(x,y,r));
+    out.push(slab(sh,ya,Math.min(P.hf,yb+E)))}
+  return out}
+function deckelGeo(g){return [slab(disk(g,true),0,TD)]}
+/* Stiel-Teil: unten Zapfen (außer beim untersten), oben Buchse für den nächsten Zapfen */
+function stielGeo(g,i){const y0=g.ySeat+i*g.Ls,y1=y0+g.Ls,rb=g.rs+0.15,p=[];
+  if(i>0){p.push([g.rc,y0-g.sp],[g.rs,y0-g.sp],[g.rs,y0])}else p.push([g.rc,y0]);
+  p.push([g.ro,y0],[g.ro,y1],[rb,y1],[rb,y1-g.sp-0.5],[g.rc,y1-g.sp-0.5],p[0]);return [lathe(p)]}
+/* Kopf: Zapfen unten, innen Platz für die Mutter, Decke mit Loch Ø 10,3 für den Gewindenippel M10×1 */
+function kopfGeo(g){const y0=g.yKopf,yt=P.H,p=[[g.rc,y0-g.sp],[g.rs,y0-g.sp],[g.rs,y0],[g.rk,y0],[g.rk,yt],[5.15,yt],[5.15,yt-CAP],[g.rn,yt-CAP],[g.rn,y0],[g.rc,y0],[g.rc,y0-g.sp]];
+  const hex=new THREE.Shape();hex.absarc(0,0,g.rn+0.3,0,Math.PI*2,false);const h=new THREE.Path(),rh=(P.sw+0.3)/2/Math.cos(Math.PI/6);
+  for(let k=0;k<=6;k++){const a=-k*Math.PI/3;k?h.lineTo(rh*Math.cos(a),rh*Math.sin(a)):h.moveTo(rh*Math.cos(a),rh*Math.sin(a))}hex.holes.push(h);
+  return [lathe(p),slab(hex,yt-CAP-NUT,yt-CAP+0.02)]}
+/* Teileliste: [Schlüssel, Name, Anzahl, Geometrien, Druckhöhe, Hinweis] */
+function teile(g){const T=[['fuss','Fuß',1,fussGeo(g),P.hf-g.t0,'wie gezeigt drucken']];
+  if(g.t0)T.push(['deckel','Deckel',1,deckelGeo(g),TD,'nach dem Füllen aufkleben']);
+  T.push(['stiel0','Stiel unten',1,stielGeo(g,0),g.Ls,'steckt im Fuß']);
+  if(g.n>1)T.push(['stiel1','Stiel mit Zapfen',g.n-1,stielGeo(g,1),g.Ls+g.sp,'Zapfen nach oben drucken']);
+  T.push(['kopf','Kopf',1,kopfGeo(g),HK+g.sp,'auf dem Kopf drucken, Mutter einlegen']);return T}
+/* ---- Standsicherheit: Schwerpunkt und Kippwinkel (alles geschätzt, Massen in g) ---- */
+function rechne(g){const cm3=v=>v/1000,pi=Math.PI;
+  const vPock=g.pock.reduce((s,p)=>s+pi*p[2]*p[2]*(g.yPock-g.t0),0);
+  const vFuss=pi*g.Rb*g.Rb*(P.hf-g.t0)-vPock-pi*g.rseat*g.rseat*g.s-pi*g.rc*g.rc*(g.ySeat-g.t0)-SLOT*2*g.rc*g.Rb;
+  const fuell=P.bal==='voll'?P.fuell/100:0.2,fak=0.3+0.7*fuell;         /* Schale + Füllung, grob */
+  const mFuss=cm3(vFuss)*RHO*fak+(g.t0?cm3(pi*g.Rb*g.Rb*TD)*RHO:0),mSand=cm3(vPock)*SAND;
+  const w=g.ro-g.rc,fs=w>2.6?(2.52+0.15*(w-2.52))/w:1;                 /* Stiel: 3 Wände innen und außen, dazwischen 15 % Füllung */
+  const mStiel=cm3(pi*(g.ro*g.ro-g.rc*g.rc)*g.Lt)*RHO*fs,mKopf=cm3(pi*(g.rk*g.rk-g.rn*g.rn)*HK)*RHO+12;
+  const zTop=P.H+(P.art==='steh'?110:80);                               /* Schwerpunkt von Schirm und Birne über der Fassung */
+  const M=mFuss+mSand+mStiel+mKopf+P.top;
+  const zc=(mFuss*(P.hf/2)+mSand*((g.yPock+g.t0)/2)+mStiel*(g.ySeat+g.Lt/2)+mKopf*(P.H-HK/2)+P.top*zTop)/M;
+  return {mFuss,mSand,mStiel,mKopf,M,zc,kipp:Math.atan(g.Rb/zc)*180/pi,druck:mFuss+mStiel+mKopf}}
+/* ---- three ---- */
+const canvas=$('c'),stage=$('stage');
+const R=new THREE.WebGLRenderer({canvas,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.5:2));R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xe9e7e3);
+scene.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),0.04).texture;
+const cam=new THREE.PerspectiveCamera(30,1,1,12000);
+const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;
+const key=new THREE.DirectionalLight(0xffffff,1.6);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);scene.add(key.target);
+scene.add(new THREE.HemisphereLight(0xffffff,0xcfcac2,.55));
+const root=new THREE.Group();scene.add(root);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(9000,9000),new THREE.ShadowMaterial({opacity:.16}));floor.rotation.x=-Math.PI/2;floor.position.y=-0.05;floor.receiveShadow=true;scene.add(floor);
+let cur=null,lastArt='',lastH=0;
+function build(){const g=G(),grp=new THREE.Group(),T=teile(g);
+  const mat=new THREE.MeshPhysicalMaterial({color:parseInt(P.c,16),roughness:.55,clearcoat:.15,sheen:.3,side:THREE.DoubleSide});
+  const ex=$('expl').checked?1:0,gap=Math.max(24,P.H*0.05);
+  const off={fuss:0,deckel:-gap*.6*ex,stiel0:gap*ex,kopf:gap*(g.n+1)*ex};
+  for(const [k,,cnt,geos] of T){if(k==='stiel1'){for(let i=1;i<g.n;i++)for(const ge of stielGeo(g,i)){const m=new THREE.Mesh(ge,mat);m.position.y=gap*(i+1)*ex;m.castShadow=true;grp.add(m)}continue}
+    for(const ge of geos){const m=new THREE.Mesh(ge,mat);m.position.y=off[k]||0;m.castShadow=true;m.receiveShadow=true;grp.add(m)}}
+  /* Trennfugen sichtbar machen (dünne dunkle Ringe), damit man die Teile erkennt */
+  if(!ex){const fm=new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.22});for(let i=1;i<=g.n;i++){const y=g.ySeat+i*g.Ls;const r=new THREE.Mesh(new THREE.CylinderGeometry(g.ro+0.06,g.ro+0.06,0.5,64,1,true),fm);r.position.y=y;grp.add(r)}}
+  if($('schirm').checked&&!ex){const gh=new THREE.Group(),steh=P.art==='steh';
+    const fas=new THREE.Mesh(new THREE.CylinderGeometry(20,20,56,48),new THREE.MeshStandardMaterial({color:0x2a2a2a,roughness:.6}));fas.position.y=P.H+28;gh.add(fas);
+    const bir=new THREE.Mesh(new THREE.SphereGeometry(30,32,24),new THREE.MeshStandardMaterial({color:0xfff3d6,emissive:0xffe2a8,emissiveIntensity:.6,roughness:.3}));bir.position.y=P.H+56+34;gh.add(bir);
+    const rb=steh?210:150,rt=steh?150:95,hs=steh?270:200,yb=P.H+(steh?-30:-20);
+    const sm=new THREE.MeshPhysicalMaterial({color:0xfaf6ee,transparent:true,opacity:.42,roughness:.9,side:THREE.DoubleSide,depthWrite:false});
+    const sh=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,hs,64,1,true),sm);sh.position.y=yb+hs/2;gh.add(sh);
+    /* Kabel: innen durch den Stiel, im Schlitz unter dem Fuß nach außen */
+    const yk=g.t0+SLOT/2,pts=[new THREE.Vector3(0,P.H,0),new THREE.Vector3(0,yk+12,0),new THREE.Vector3(4,yk+2,0),new THREE.Vector3(14,yk,0),new THREE.Vector3(g.Rb+10,yk,0),new THREE.Vector3(g.Rb+70,2.6,20),new THREE.Vector3(g.Rb+150,2.6,70)];
+    const kab=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'catmullrom',.2),80,2.6,10),new THREE.MeshStandardMaterial({color:0x1c1c1c,roughness:.7}));kab.castShadow=true;gh.add(kab);
+    grp.add(gh)}
+  return {grp,g,T}}
+function fmtKipp(k){return k>=15?['ok','steht sicher']:k>=6?['warn','kippelig, bitte schwerer oder breiter']:['bad','kippt, so nicht bauen']}
+function rebuild(){if(cur){root.remove(cur.grp);cur.grp.traverse(o=>o.geometry&&o.geometry.dispose())}cur=build();root.add(cur.grp);const g=cur.g,r=rechne(g);
+  $('size').textContent=`${P.art==='steh'?'Stehlampe':'Tischlampe'} · ${de(P.H)} mm hoch · Fuß Ø ${de(P.D)} mm · ${g.n} Stiel-${g.n>1?'Teile':'Teil'}`;
+  const [cl,tx]=fmtKipp(r.kipp);
+  $('amp').innerHTML=`<span>Kippt ab einer Neigung von</span><b class="${cl}">${de(r.kipp,0)}°</b><span>Schwerpunkt über dem Boden</span><b>${de(r.zc,0)} mm</b><span>Gewicht gesamt</span><b>${de(r.M/1000,2)} kg</b><span>davon Sand</span><b>${de(r.mSand/1000,2)} kg</b><span>Filament (3 Wände, 15 % Füllung)</span><b>${de(r.druck,0)} g</b>`;
+  $('ampInfo').textContent=`Ergebnis: ${tx}. Ziel sind mindestens 15°. Als Richtwert gilt für Leuchten, die man hinstellt, eine Kipp-Probe auf 6° schräger Fläche (Prüfgedanke der EN 60598-2-4, hier überschlagen und nicht nach Norm geprüft).`;
+  $('balInfo').textContent=P.bal==='sand'?(g.pock.length?`${g.pock.length} Taschen, von unten offen. Fuß umdrehen, mit trockenem Sand füllen, Deckel aufkleben. Fasst etwa ${de(r.mSand/1000,2)} kg.`:'Für Taschen ist der Fuß zu klein: Fuß-Ø größer oder Stiel dünner wählen.'):'Der Fuß wird ohne Taschen gedruckt. Mehr Füllung macht ihn schwerer, braucht aber viel Filament.';
+  $('teile').innerHTML=cur.T.map(([k,n,c,,h,t])=>`<button class="btn${k==='fuss'?' primary':''}" data-t="${k}"><span>${c>1?c+' × ':''}${n} · STL</span><small>${de(h,0)} mm hoch · ${t}</small></button>`).join('');
+  $('bau').innerHTML=(P.art==='steh'?`<b>Kern.</b> Bei der Stehlampe tragen die Steckfugen allein nicht sicher. Ein Alu-Rohr Ø 12 mm (innen 10 mm), etwa ${de(P.H-g.t0-SLOT-CAP-NUT-2,0)} mm lang, durch alle Stiel-Teile schieben: Kabelkanal dafür auf 12,5 mm stellen. Das Kabel läuft im Rohr.<br>`:'')+`<b>Zusammenbau.</b> 1 Kabel von unten durch Fuß und Stiel fädeln, bevor Stecker oder Fassung dran sind. 2 Stiel-Teile zusammenstecken und kleben, unten in den Fuß. 3 Mutter M10×1 in den Kopf legen, Fassung E27 mit Gewindenippel von oben einschrauben. 4 Sand einfüllen, Deckel aufkleben, Filz darunter.<br><b>Strom.</b> Fertiges Lampenkabel mit Schalter und Stecker nehmen oder den Anschluss von einer Fachkraft machen lassen. Nur LED-Birnen: PLA wird ab etwa 55 °C weich.`;
+  key.position.set(-P.H*.35-150,P.H*1.7+420,P.H*.45+220);key.target.position.set(0,P.H/2,0);const sc=P.H*.9+320;Object.assign(key.shadow.camera,{left:-sc,right:sc,top:sc,bottom:-sc,near:10,far:P.H*4+2000});key.shadow.camera.updateProjectionMatrix();
+  if(lastArt!==P.art||Math.abs(lastH-P.H)>P.H*.25){lastArt=P.art;lastH=P.H;const Ht=P.H+(P.art==='steh'?260:200),d=(Ht*2.15+260)*(stage.clientHeight<480?1.3:1);ctl.target.set(0,Ht*.47,0);cam.position.set(d*.6,Ht*.55+90,d*.8);ctl.update()}
+  ui();try{localStorage.setItem('pofLampenfuss',JSON.stringify(P))}catch(e){}pofWant();
+  clearTimeout(window.__dk);window.__dk=setTimeout(()=>{if(!window.pofDruck)return;const pos=[];for(const [, ,c,geos] of cur.T)for(let q=0;q<c;q++)for(const ge of geos){const n=ge.index?ge.toNonIndexed():ge;const a=n.attributes.position.array;for(let k=0;k<a.length;k++)pos.push(a[k])}try{pofDruck($('druckInfo'),pos,null,'normal')}catch(e){}},300)}
+function sl(L){return L.map(([k,l,mn,mx,st,u])=>`<div class="slider"><label>${l}</label><input type="range" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${P[k]}"><span class="v">${String(P[k]).replace('.',',')} ${u}</span></div>`).join('')}
+let uiSig='';
+function ui(){const sig=P.art+'|'+P.bal;if(sig!==uiSig){uiSig=sig;$('params').innerHTML=sl(PAR());$('params2').innerHTML=sl(PAR2())}
+  [...$('art').children].forEach(b=>b.classList.toggle('on',b.dataset.k===P.art));[...$('bal').children].forEach(b=>b.classList.toggle('on',b.dataset.k===P.bal));[...$('fil').children].forEach(b=>b.classList.toggle('on',b.dataset.c===P.c))}
+const soon=pofSoon(rebuild);
+function onSl(e){const k=e.target.dataset.k;if(!k)return;P[k]=+e.target.value;const d=PAR().concat(PAR2()).find(x=>x[0]===k);e.target.nextElementSibling.textContent=String(P[k]).replace('.',',')+' '+d[5];soon()}
+$('params').addEventListener('input',onSl);$('params2').addEventListener('input',onSl);
+$('art').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||b.dataset.k===P.art)return;P.art=b.dataset.k;Object.assign(P,ART[P.art]);uiSig='';rebuild()};
+$('bal').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;P.bal=b.dataset.k;rebuild()};
+$('fil').innerHTML=FIL.map(([c,n])=>`<button title="${n}" data-c="${c}" style="background:#${c}"></button>`).join('');
+$('fil').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;P.c=b.dataset.c;rebuild()};
+$('schirm').onchange=rebuild;$('expl').onchange=rebuild;
+/* Export: ein STL je Teil, aufrecht (z = oben), so gedreht, wie es gedruckt wird */
+$('teile').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=cur.T.find(x=>x[0]===b.dataset.t);if(!t)return;const grp=new THREE.Group();
+  for(const ge of t[3]){const c=ge.clone();const m=new THREE.Mesh(c);grp.add(m)}
+  const kopf=t[0]==='kopf'||t[0]==='stiel1';grp.rotation.x=kopf?-Math.PI/2:Math.PI/2;
+  const sc=new THREE.Scene();sc.add(grp);sc.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(grp);grp.position.set(-(bb.min.x+bb.max.x)/2,-(bb.min.y+bb.max.y)/2,-bb.min.z);sc.updateMatrixWorld(true);
+  const stl=new STLExporter().parse(sc,{binary:true});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([stl],{type:'model/stl'}));a.download=`pof_lampenfuss_${P.art}_${t[0]}_H${P.H}_D${P.D}.stl`;document.body.append(a);a.click();a.remove()};
+$('gedruckt').onclick=()=>window.pofGedruckt&&pofGedruckt({snap:()=>{R.render(scene,cam);return canvas.toDataURL('image/jpeg',.88)},titel:`${P.art==='steh'?'Stehlampe':'Tischlampe'} Fuß ${P.H} mm`,art:'lampenfuss',daten:{...P}});
+function resize(){pofWant();const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);resize();rebuild();
+document.querySelectorAll('[data-ver]').forEach(e=>{const v=window.POF_VERS&&POF_VERS[e.dataset.ver];if(v)e.textContent='v'+v.v});
+window.__lfP=P;window.__lfRe=rebuild;window.__lfG=G;window.__lfRechne=()=>rechne(G());window.__lfTeile=()=>cur.T;
+pofLoop(()=>ctl.update(),()=>R.render(scene,cam));
+</script>
+<script src="druck.js"></script><script src="filament.js"></script>
+<script src="drucke.js"></script>
+</body>
+</html>
