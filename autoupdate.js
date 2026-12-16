@@ -1,5 +1,6 @@
 /* pof: neue Version automatisch laden, ohne Strg+R.
    Prüft jede Minute (und beim Zurückkehren in die App), ob eine neue Version online ist.
+   Beim Öffnen auch, ob die geladene Fassung selbst schon alt ist (Handy, Zwischenspeicher).
    Geladen wird erst, wenn du gerade nichts tippst, zeichnest oder ein Buch offen hast. */
 (function(){
   if(window.top!==window)return;                       // in eingebetteten Seiten lädt die App selbst neu
@@ -31,6 +32,29 @@
   /* nach dem Neuladen: wieder dort öffnen, wo du warst */
   try{var z=JSON.parse(sessionStorage.getItem('pofZurueck')||'null');sessionStorage.removeItem('pofZurueck');if(z&&Date.now()-z.at<120000){var u=new URL(z.web);u.searchParams.delete('v');var rel=u.pathname.replace(/^.*?\/pof_board\//,'').replace(/^\//,'')+u.search+u.hash;
     var go=function(n){if(window.pofOpenWeb)window.pofOpenWeb(rel);else if(n<40)setTimeout(function(){go(n+1)},250)};setTimeout(function(){go(0)},600)}}catch(e){}
+  /* Alter Stand beim Öffnen: Startet das Handy die App aus einem alten Zwischenspeicher, kennt der sw.js-Vergleich
+     nur, was online ist, und merkt nichts. Darum die geladenen Versionen (versions.js der Seite) mit denen online
+     vergleichen. Ist online ein Bereich neuer, sofort neu laden (höchstens einmal in 3 Minuten, nie beim Tippen). */
+  var meine=window.POF_VERS||null;
+  async function veraltet(){
+    if(!meine)return false;
+    try{
+      var t=await (await fetch(root+'versions.js?t='+Date.now(),{cache:'no-store'})).text();
+      var re=/(['"]?)([\w-]+)\1\s*:\s*\{\s*n\s*:\s*(['"])(?:(?!\3).)*\3\s*,\s*v\s*:\s*(\d+)/g,x;
+      while((x=re.exec(t))){var a=meine[x[2]];if(!a||(+a.v||0)<+x[4])return true}
+    }catch(e){}
+    return false}
+  function tippt(){var a=document.activeElement;return !!(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.isContentEditable)&&a.value!==''&&a.type!=='range')}
+  async function sofort(){
+    var k='pofAltNeu';try{if(Date.now()-(+sessionStorage.getItem(k)||0)<180000)return false;sessionStorage.setItem(k,String(Date.now()))}catch(e){}
+    if(tippt()||offen())return false;
+    toast();
+    try{var r=await navigator.serviceWorker.getRegistration();if(r){await r.update();
+      await new Promise(function(ok){var f=function(){ok()};navigator.serviceWorker.addEventListener('controllerchange',f,{once:true});setTimeout(ok,2500)})}}catch(e){}
+    merken();location.reload();return true}
+  async function standPruefen(){
+    if(pending||!(await veraltet()))return;
+    pending=true;if(!(await sofort()))tryReload()}
   async function check(){
     try{
       var t=await (await fetch(root+'sw.js?t='+Date.now(),{cache:'no-store'})).text();
@@ -41,6 +65,6 @@
         tryReload()}
     }catch(e){}
   }
-  check();setInterval(check,60000);
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)check();else if(pending){merken();setTimeout(function(){if(document.hidden)location.reload()},500)}});
+  check();standPruefen();setInterval(check,60000);setInterval(standPruefen,600000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden){check();standPruefen()}else if(pending){merken();setTimeout(function(){if(document.hidden)location.reload()},500)}});
 })();

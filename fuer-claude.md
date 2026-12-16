@@ -181,6 +181,7 @@ Geteilte Werkzeuge haben für Gäste „An pof senden“ → landet in docs 'mak
 
 ## Neu (13-12)
 - **Ohne Bild gearbeitet**: Konntest du Bilder zu einem Eintrag nicht ansehen (z. B. Mac nicht verbunden), setz an deiner Antwort-Notiz `ohneBild:true`. Die App zeigt dann ein gelbes Zeichen.
+- **Newsletter, pofs Projekte (ab 16.12.)**: Vor jeder Ausgabe `news/fokus` lesen. Jede Ausgabe hat 3 bis 5 Einträge zu den Projekten dort (`prio:1`, `tabs:['heute','woche']`, `warum` beginnt mit dem Projekt, z. B. „Für deinen KP:“). Ist ein Projekt abgegeben, aus `news/fokus` nehmen.
 - **Newsletter**: mindestens 20 Artikel je Lauf, Fächer Architektur, Fotografie, Welt, Design & Technik (+ Wettbewerbe). Keine Meldung aus dem letzten Lauf wiederholen, außer es gibt Neues. In `quellen` je Quelle `st: 'gelesen'|'nicht erreichbar'`.
 - **Zurück-System (App 1.26)**: Jede Ebene im Fenster hat einen echten Verlaufseintrag. Rahmen-Adressen nur mit `location.replace` setzen, nie `iframe.src=` nach dem ersten Laden (sonst springt Zurück in den Rahmen).
 - **Fehlersuche Handy**: Gesten (Wischen, Zurück) mit `/tmp/backtest.py`-Art Tests in Playwright (CDP-Touch) prüfen, nicht nur Klicks. Selbsttest allein findet Gesten-Fehler nicht.
