@@ -1,7 +1,7 @@
 <!doctype html><html lang="de"><head>
 <meta charset="utf-8">
 <!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://bvsjsqdebwnfdqietxbd.supabase.co https://nominatim.openstreetmap.org https://de.wikipedia.org https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
-<!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mails</title><meta name="theme-color" content="#000000">
+<!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>E-Mails</title><meta name="theme-color" content="#000000">
 <link rel="stylesheet" href="../pof.css" data-pof-css>
 <style>
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--ui)}
@@ -33,8 +33,8 @@ html[data-theme=light] .it.pic .im{background-color:var(--raise)}
 .tabs button.on i{color:inherit;opacity:.7}
 .tabs button i.m{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:var(--r-frame,3px);background:var(--mark);color:var(--mark-ink);opacity:1;font-weight:500}
 </style></head><body><div class="w">
-<h1>Mails <small class="ver" data-ver="mail" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
-<p class="s">Claude liest dein Gmail, fasst zusammen und legt Antwort-Entwürfe an. Gesendet wird nichts ohne dein OK.</p>
+<h1>E-Mails <small class="ver" data-ver="mail" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
+<p class="s">Deine privaten E-Mails an einem Ort, ohne Arbeits-Mails. Claude fasst zusammen und legt Antwort-Entwürfe an. Gesendet wird nichts ohne dein OK. Nur mit Login sichtbar.</p>
 <div class="stand" id="stand"></div>
 <div class="tabs" id="tabs"></div>
 <div id="list"></div>
@@ -60,8 +60,9 @@ function draw(){
   $('hint').textContent=F.hinweis||'';
 }
 $('tabs').onclick=function(e){var b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;draw()}};
-draw();window.__mailSet=function(d){F=d;draw()};
-(async function(){try{var P=window.parent;if(!P||P===window||!P.claude)throw 0;var db=await P.claude.use('db');db.doc('mail/feed').onSnapshot(function(d){if(d.exists){F=d.data();draw()}})}catch(e){}})();
+function ohneArbeit(d){d=d||{};d.items=(d.items||[]).filter(function(i){return !i.arbeit&&i.art!=='arbeit'});return d}
+draw();window.__mailSet=function(d){F=ohneArbeit(d);draw()};
+(async function(){try{var P=window.parent;if(!P||P===window||!P.claude)throw 0;var db=await P.claude.use('db');db.doc('mail/feed').onSnapshot(function(d){if(d.exists){F=ohneArbeit(d.data());draw()}})}catch(e){}})();
 setInterval(draw,60000);
 })();
 </script></body></html>
