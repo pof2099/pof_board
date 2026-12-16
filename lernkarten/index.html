@@ -1,0 +1,116 @@
+<!doctype html><html lang="de"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lernkarten</title><meta name="robots" content="noindex">
+<!-- Lern-App, Prototyp 17.12.2026. Eine Datei, ohne Konto, ohne Netz.
+     Fotos → Lernordner → Karteikarten (Feld für Frage und Antwort aufs Foto ziehen) → lernen im Karteikasten (5 Fächer).
+     Alles bleibt im Browser (IndexedDB) auf diesem Gerät. -->
+<style>
+:root{color-scheme:light dark;--bg:#f4f4f1;--card:#fff;--card2:#fafaf8;--line:#dedcd6;--line2:#c9c7c0;--ink:#121212;--ink2:#3a3a37;--mute:#6c6b66;--edge:#77746c;--green:#23804a;--amber:#a8650e;--blue:#2f5fd2;--red:#c8321f;
+ --ui:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;--rand:ui-monospace,SFMono-Regular,Menlo,monospace;--ease:cubic-bezier(.23,1,.32,1)}
+@media (prefers-color-scheme:dark){:root{--bg:#0a0a0a;--card:#161616;--card2:#1d1d1d;--line:#262626;--line2:#353535;--ink:#f2f2ef;--ink2:#cfcfca;--mute:#8e8e89;--edge:#9a978f;--green:#78d08e;--amber:#ff9f5a;--blue:#7ea6ff;--red:#ff5b4a}}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--ui);-webkit-tap-highlight-color:transparent}
+.w{max-width:880px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 18px max(40px,env(safe-area-inset-bottom))}
+.rn{font:400 11px/1.3 var(--rand);letter-spacing:.02em;color:var(--edge)}
+h1{font-size:30px;font-weight:600;letter-spacing:-.03em;margin:28px 0 4px;line-height:1.1}h2{font-size:18px;font-weight:600;margin:26px 0 10px;letter-spacing:-.01em}
+p.s{color:var(--mute);margin:0 0 16px}
+.b{height:42px;padding:0 16px;border-radius:8px;border:1px solid var(--line2);background:none;color:var(--ink);font:500 14.5px var(--ui);cursor:pointer;transition:transform 120ms var(--ease);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.b:active{transform:scale(.97)}.b.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}.b:disabled{opacity:.4}
+.zeile{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ord{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.o{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:12px;text-align:left;cursor:pointer;color:inherit;font:inherit;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.o .bild{flex:1;min-height:60px;background:var(--card2) top/cover no-repeat;border-radius:2px}
+.o b{font-weight:600}.o .f{color:var(--green)}
+.leer{color:var(--mute);padding:26px 0}
+.zurueck{background:none;border:0;color:var(--mute);font:inherit;cursor:pointer;padding:0}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.fo{aspect-ratio:3/4;background:var(--card2) top/cover no-repeat;border:1px solid var(--line);border-radius:3px;cursor:pointer;position:relative}
+.fo span{position:absolute;left:6px;bottom:5px;background:var(--card);padding:1px 5px;border-radius:2px}
+/* Karte bauen */
+.stage{position:relative;user-select:none;-webkit-user-select:none;touch-action:none;max-width:100%;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--card2)}
+.stage img{display:block;width:100%;pointer-events:none}
+.rk{position:absolute;border:2px solid var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)}
+.rk.a{border-color:var(--green);background:color-mix(in srgb,var(--green) 14%,transparent)}
+.rk i{position:absolute;left:-2px;top:-20px;font:500 11px var(--rand);font-style:normal;color:#fff;background:var(--blue);padding:1px 5px;border-radius:2px}.rk.a i{background:var(--green)}
+.hint{margin:10px 0}
+/* Lernen */
+.karte{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:16px;min-height:240px;display:flex;flex-direction:column;gap:10px}
+.aus{width:100%;background-repeat:no-repeat;border-radius:2px;border:1px solid var(--line)}
+.wahl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.kasten{display:flex;gap:6px;margin:6px 0 14px}.kasten div{flex:1;border:1px solid var(--line);border-radius:3px;padding:6px 8px;background:var(--card)}
+.kasten b{display:block;font-size:18px;font-weight:600}
+input[type=text]{height:42px;border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:6px;padding:0 12px;font:inherit;min-width:0;flex:1}
+</style></head><body><div class="w" id="app"></div>
+<input type="file" id="datei" accept="image/*" multiple hidden>
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)},esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var TAGE=[0,1,3,7,14,30];/* Wartezeit je Fach im Karteikasten */
+var heute=function(){var d=new Date();d.setHours(0,0,0,0);return d.getTime()};
+/* ---------- Speicher: IndexedDB, ein Topf „k“ mit {ordner, fotos, karten} ---------- */
+var DB=null,S={ordner:[],fotos:[],karten:[]};
+function oeffnen(){return new Promise(function(ok){try{var r=indexedDB.open('lernkarten',1);r.onupgradeneeded=function(){r.result.createObjectStore('k')};
+  r.onsuccess=function(){DB=r.result;var t=DB.transaction('k').objectStore('k').get('s');t.onsuccess=function(){if(t.result)S=t.result;ok()};t.onerror=function(){ok()}};r.onerror=function(){ok()}}catch(e){ok()}})}
+function sichern(){if(!DB)return;try{DB.transaction('k','readwrite').objectStore('k').put(S,'s')}catch(e){}}
+var id=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
+/* ---------- Ansichten ---------- */
+var V={w:'start'};
+function geh(w,x){V=Object.assign({w:w},x||{});mal();scrollTo(0,0)}
+function faellig(k){return (k.wann||0)<=heute()+864e5-1}
+function mal(){var a=$('#app');
+ if(V.w==='start'){var h='<span class="rn">lernkarten · prototyp</span><h1>Lernordner</h1><p class="s">Fotografier deine Notizen, leg sie in einen Ordner, zieh auf dem Foto ein Feld für die Frage und eins für die Antwort. Dann lernst du im Karteikasten.</p>'+
+   '<div class="zeile" style="margin-bottom:14px"><input type="text" id="neuO" placeholder="Neuer Ordner, z. B. Bio Kapitel 3"><button class="b p" id="mkO">Anlegen</button></div>';
+   if(!S.ordner.length)h+='<div class="leer">Noch kein Ordner.</div>';
+   else h+='<div class="ord">'+S.ordner.map(function(o){var F=S.fotos.filter(function(f){return f.o===o.id}),K=S.karten.filter(function(k){return k.o===o.id}),d=K.filter(faellig).length;
+     return'<button class="o" data-o="'+o.id+'"><div class="bild"'+(F[0]?' style="background-image:url('+F[0].d+')"':'')+'></div><b>'+esc(o.n)+'</b><span class="rn">'+F.length+' Fotos · '+K.length+' Karten'+(d?' · <span class="f">'+d+' heute</span>':'')+'</span></button>'}).join('')+'</div>';
+   a.innerHTML=h;var mk=function(){var n=$('#neuO').value.trim();if(!n)return;S.ordner.push({id:id(),n:n.slice(0,60)});sichern();mal()};
+   $('#mkO').onclick=mk;$('#neuO').onkeydown=function(e){if(e.key==='Enter')mk()};
+   a.querySelectorAll('.o').forEach(function(e){e.onclick=function(){geh('ordner',{o:e.dataset.o})}});return}
+ var o=S.ordner.find(function(x){return x.id===V.o});if(!o)return geh('start');
+ var F=S.fotos.filter(function(f){return f.o===o.id}),K=S.karten.filter(function(k){return k.o===o.id});
+ if(V.w==='ordner'){var due=K.filter(faellig);
+   a.innerHTML='<button class="zurueck rn" id="zur">← Lernordner</button><h1>'+esc(o.n)+'</h1><p class="s">'+F.length+' Fotos · '+K.length+' Karten · '+due.length+' heute dran</p>'+
+   '<div class="kasten">'+[1,2,3,4,5].map(function(f){return'<div><span class="rn">Fach '+f+'</span><b>'+K.filter(function(k){return(k.fach||1)===f}).length+'</b></div>'}).join('')+'</div>'+
+   '<div class="zeile"><button class="b p" id="lern"'+(due.length?'':' disabled')+'>Lernen ('+due.length+')</button><button class="b" id="foto">Fotos hinzufügen</button></div>'+
+   '<h2>Fotos</h2>'+(F.length?'<div class="fotos">'+F.map(function(f){var n=K.filter(function(k){return k.f===f.id}).length;return'<div class="fo" data-f="'+f.id+'" style="background-image:url('+f.d+')"><span class="rn">'+n+' Karten</span></div>'}).join('')+'</div>':'<div class="leer">Noch keine Fotos. Tipp auf „Fotos hinzufügen“, am Handy öffnet sich die Kamera.</div>');
+   $('#zur').onclick=function(){geh('start')};$('#foto').onclick=function(){$('#datei').click()};$('#lern').onclick=function(){geh('lernen',{o:o.id,dran:due.map(function(k){return k.id}),um:false,n:0,ok:0})};
+   a.querySelectorAll('.fo').forEach(function(e){e.onclick=function(){geh('bauen',{o:o.id,f:e.dataset.f})}});return}
+ if(V.w==='bauen'){var f=S.fotos.find(function(x){return x.id===V.f});if(!f)return geh('ordner',{o:o.id});var meine=K.filter(function(k){return k.f===f.id});
+   a.innerHTML='<button class="zurueck rn" id="zur">← '+esc(o.n)+'</button><h1>Karten machen</h1><p class="s hint" id="hin"></p>'+
+   '<div class="stage" id="st"><img src="'+f.d+'" alt=""></div><div class="zeile" style="margin-top:12px"><button class="b" id="neu">Neu ziehen</button><button class="b p" id="ok" disabled>Karte speichern</button><button class="b" id="weg" style="margin-left:auto">Foto löschen</button></div>'+
+   '<p class="rn" style="margin-top:12px">'+meine.length+' Karten aus diesem Foto</p>';
+   var st=$('#st'),Q=null,A=null,zieh=null;
+   function zeig(){st.querySelectorAll('.rk').forEach(function(e){e.remove()});[[Q,'Frage',''],[A,'Antwort',' a']].forEach(function(r){if(!r[0])return;var e=document.createElement('div');e.className='rk'+r[2];
+     e.style.cssText='left:'+r[0].x*100+'%;top:'+r[0].y*100+'%;width:'+r[0].w*100+'%;height:'+r[0].h*100+'%';e.innerHTML='<i>'+r[1]+'</i>';st.appendChild(e)});
+     $('#hin').textContent=!Q?'1 · Zieh ein Feld um die Frage.':!A?'2 · Jetzt ein Feld um die Antwort.':'3 · Passt? Dann speichern.';$('#ok').disabled=!(Q&&A)}
+   function pt(e){var r=st.getBoundingClientRect();return{x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))}}
+   st.onpointerdown=function(e){if(Q&&A)return;st.setPointerCapture(e.pointerId);zieh=pt(e)};
+   st.onpointermove=function(e){if(!zieh)return;var p=pt(e),r={x:Math.min(p.x,zieh.x),y:Math.min(p.y,zieh.y),w:Math.abs(p.x-zieh.x),h:Math.abs(p.y-zieh.y)};if(!Q||(Q&&Q._z))Q=Object.assign(r,{_z:1});else A=Object.assign(r,{_z:1});zeig()};
+   st.onpointerup=function(){if(!zieh)return;zieh=null;[Q,A].forEach(function(r){if(r&&r._z){delete r._z;if(r.w<.02||r.h<.01){if(r===A)A=null;else Q=null}}});zeig()};
+   $('#neu').onclick=function(){Q=A=null;zeig()};
+   $('#ok').onclick=function(){S.karten.push({id:id(),o:o.id,f:f.id,q:Q,a:A,fach:1,wann:0});sichern();Q=A=null;geh('bauen',{o:o.id,f:f.id})};
+   $('#weg').onclick=function(){if(!confirm('Foto und seine Karten löschen?'))return;S.fotos=S.fotos.filter(function(x){return x.id!==f.id});S.karten=S.karten.filter(function(k){return k.f!==f.id});sichern();geh('ordner',{o:o.id})};
+   $('#zur').onclick=function(){geh('ordner',{o:o.id})};zeig();return}
+ if(V.w==='lernen'){var kid=V.dran[V.n],k=S.karten.find(function(x){return x.id===kid});
+   if(!k){a.innerHTML='<button class="zurueck rn" id="zur">← '+esc(o.n)+'</button><h1>Geschafft</h1><p class="s">'+V.ok+' von '+V.dran.length+' gewusst. Was du nicht wusstest, kommt morgen wieder.</p><button class="b p" id="zur2">Zum Ordner</button>';
+     $('#zur').onclick=$('#zur2').onclick=function(){geh('ordner',{o:o.id})};return}
+   var f2=S.fotos.find(function(x){return x.id===k.f});
+   a.innerHTML='<button class="zurueck rn" id="zur">← '+esc(o.n)+'</button><h1>Lernen</h1><p class="rn">Karte '+(V.n+1)+' von '+V.dran.length+' · Fach '+(k.fach||1)+'</p>'+
+   '<div class="karte"><span class="rn">Frage</span>'+aus(f2,k.q)+(V.um?'<span class="rn" style="margin-top:6px">Antwort</span>'+aus(f2,k.a):'')+'</div>'+
+   (V.um?'<div class="wahl"><button class="b" id="nein">Nochmal</button><button class="b p" id="ja">Gewusst</button></div>':'<div class="wahl" style="grid-template-columns:1fr"><button class="b p" id="um">Antwort zeigen</button></div>');
+   $('#zur').onclick=function(){geh('ordner',{o:o.id})};
+   if(!V.um)$('#um').onclick=function(){V.um=true;mal()};
+   else{var w=function(gut){k.fach=gut?Math.min(5,(k.fach||1)+1):1;k.wann=heute()+TAGE[gut?k.fach:1]*864e5;sichern();V.n++;V.um=false;if(gut)V.ok++;mal()};$('#ja').onclick=function(){w(true)};$('#nein').onclick=function(){w(false)}}
+   return}
+}
+/* Ausschnitt aus dem Foto zeigen, ohne neu zu rechnen: Hintergrund skaliert und verschoben */
+function aus(f,r){if(!f||!r)return'';var ar=(r.w*f.w)/(r.h*f.h);
+ return'<div class="aus" style="aspect-ratio:'+ar.toFixed(4)+';background-image:url('+f.d+');background-size:'+(100/r.w).toFixed(3)+'% '+(100/r.h).toFixed(3)+'%;background-position:'+(r.w<1?(r.x/(1-r.w)*100):0).toFixed(3)+'% '+(r.h<1?(r.y/(1-r.h)*100):0).toFixed(3)+'%"></div>'}
+/* Fotos verkleinern (max. 1600 px) und speichern */
+function lade(file){return new Promise(function(ok){var u=URL.createObjectURL(file),i=new Image();i.onload=function(){var s=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);
+ c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok({d:c.toDataURL('image/jpeg',.82),w:c.width,h:c.height})};i.onerror=function(){ok(null)};i.src=u})}
+$('#datei').onchange=async function(){var fs=[].slice.call(this.files||[]);this.value='';for(var x of fs){var r=await lade(x);if(r)S.fotos.push(Object.assign({id:id(),o:V.o,at:Date.now()},r))}sichern();mal()};
+window.__lern={S:function(){return S},set:function(s){S=s;sichern();mal()},geh:geh,lade:lade};
+oeffnen().then(mal);
+})();
+</script></body></html>
