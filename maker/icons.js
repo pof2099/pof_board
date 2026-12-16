@@ -18,7 +18,9 @@
     schmuck: '<path d="M16 28l-9-12 3-6h12l3 6z"/><path d="M7 16h18M12 10l4 18M20 10l-4 18" ' + A + '/>',
     klemmen: '<path d="M10 24a8 8 0 1 1 12 0"/><path d="M10 24h12"/>',
     lampenfuss: '<path d="M10 27h12"/><path d="M16 27V13"/><path d="M10.5 13h11L19 5h-6z" ' + A + '/>',
-    nichtplanar: '<path d="M5 25h22"/><path d="M5 20c5-1.5 9-2.5 22-1"/><path d="M5 15c6-4 10-5 22-2"/><path d="M5 10c7-6.5 12-7.5 22-3" ' + A + '/>'
+    nichtplanar: '<path d="M5 25h22"/><path d="M5 20c5-1.5 9-2.5 22-1"/><path d="M5 15c6-4 10-5 22-2"/><path d="M5 10c7-6.5 12-7.5 22-3" ' + A + '/>',
+    gelaender: '<path d="M3 7h26"/><path d="M5 11h22v6c-2 0-2.5 5-5 5s-3-4-5.5-4-3 2.5-5.5 2.5S8 18 5 18z"/><path d="M11 11v8M16.5 11v7M22 11v9" ' + A + '/>',
+    druckbahn: '<path d="M5 27h22"/><path d="M9 23h14M9 19h14"/><path d="M9 15h9"/><path d="M18.5 5h7L22 11z"/><path d="M22 11v4h-4"/><circle cx="7" cy="7" r="2" ' + A + '/>'
   };
   window.pofIcon = function (n) { var d = I[n]; return d ? '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>' : ''; };
   window.pofIconeSetzen = function (root) { (root || document).querySelectorAll('[data-ico]').forEach(function (e) { e.innerHTML = pofIcon(e.dataset.ico); }); };

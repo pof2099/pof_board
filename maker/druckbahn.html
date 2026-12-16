@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://bvsjsqdebwnfdqietxbd.supabase.co https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>pof Druckbahn</title>
+<link rel="stylesheet" href="maker.css">
+<style>
+.amp{display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;font-size:12.5px;font-variant-numeric:tabular-nums;align-items:baseline}
+.amp b{font-weight:500;text-align:right}.amp .h{font:400 10.5px/1.3 var(--rand);letter-spacing:.02em;color:var(--edge);text-align:right}
+.amp .ok{color:var(--green)}.amp .warn{color:var(--amber)}.amp .bad{color:var(--red)}
+.amp.two{grid-template-columns:1fr auto}
+.note{background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame,3px);padding:10px 12px;font-size:12px;line-height:1.5;color:var(--ink2)}
+.note ul{margin:4px 0 0;padding-left:18px}.note li{margin:3px 0}
+#grid{width:100%;max-width:220px;aspect-ratio:1;display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame,3px);touch-action:none;cursor:pointer}
+.gridrow{display:flex;gap:12px;align-items:flex-start}.gridrow .muted{flex:1;margin:0}
+input[type=file]{display:none}
+.rn{font:400 10.5px/1.3 var(--rand);letter-spacing:.02em;color:var(--edge);font-variant-numeric:tabular-nums}
+#vbox{display:none}#vbox.on{display:block}
+.teile{display:flex;gap:6px;flex-wrap:wrap}.teile button{min-width:40px;height:36px;border:1px solid var(--line2);background:none;color:var(--mute);border-radius:var(--r-frame);font:inherit;font-size:12.5px;cursor:pointer}
+.teile button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* Ablauf auf der Bühne (Bühne ist immer Abzug) */
+.ablauf{position:absolute;left:12px;right:12px;bottom:12px;z-index:6;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame);padding:6px 10px 6px 6px}
+.ablauf button{width:36px;height:36px;flex:none;border:1px solid var(--line2);background:none;color:var(--ink);border-radius:var(--r-pill);cursor:pointer;display:grid;place-items:center}
+.ablauf button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ablauf input{flex:1;accent-color:var(--ink);min-width:0}
+.ablauf .rn{min-width:118px;text-align:right;color:var(--ink2)}
+#stage .hint{bottom:66px}
+.legend{position:absolute;right:12px;top:12px;z-index:5;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 10px;max-width:60%;background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame);padding:6px 9px}
+.legend i{display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:2px}
+.legend i.d{background:repeating-linear-gradient(90deg,#8c8a84 0 3px,transparent 3px 6px)!important}
+@media(max-width:760px){.legend{display:none}.size .lang{display:none}#stage .hint{display:none}.ablauf .rn{min-width:88px}}
+@media(hover:hover) and (pointer:fine){.ablauf button:hover,.teile button:not(.on):hover{border-color:var(--ink2)}}
+</style>
+<script src="leise.js"></script><script src="../theme.js"></script>
+<link rel="stylesheet" href="kontaktbogen.css">
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <div>
+      <h1>Druckbahn <span data-ver="druckbahn"></span></h1>
+      <p class="sub">Dein Roboter-Skript aus dem HiWi-Ordner („Robot_Script_reworked“, UR5 mit Ton-Extruder), Baustein für Baustein: Schichten, Naht, Platz auf dem Brett, Anfahrt, Extruder, Teile. Tippe aufs Brett, um den Druck zu setzen.</p>
+    </div>
+    <div class="grp"><h2>Was drucken <small>Type of Input</small></h2>
+      <div class="seg" id="quelle"><button data-k="vase">Vase</button><button data-k="zylinder">Zylinder</button><button data-k="gelaender">Geländer-Teil</button><button data-k="stl">Eigene STL</button></div>
+      <input type="file" id="stlFile" accept=".stl"><p class="muted" id="qInfo"></p><div id="pV"></div></div>
+    <div class="grp"><h2>Schichten <small>Slicer</small></h2><div id="pS"></div>
+      <p class="muted">Wie im Skript: „Contour“ schneidet alle 3 mm. Jede Schicht wird in 2 Punkte je mm geteilt, „Reduce“ wirft dann alle Punkte weg, die weniger als 0,391 mm von der Linie abweichen.</p></div>
+    <div class="grp"><h2>Naht <small>Method B</small></h2><div id="pN"></div>
+      <p class="muted">Jede Schicht beginnt an dem Punkt, der dem Führungspunkt am nächsten liegt, und läuft in dieselbe Richtung wie die erste („Seam“, „Flip Curve“). Die Naht siehst du als blaue Punkte.</p></div>
+    <div class="grp"><h2>Platz auf dem Brett</h2>
+      <canvas id="grid" width="440" height="440"></canvas><p class="muted" id="gInfo" style="margin-top:8px"></p>
+      <div id="pB" style="margin-top:8px"></div></div>
+    <div class="grp"><h2>Anfahrt, Ende, Extruder</h2><div id="pA"></div>
+      <p class="muted">Der Eimerpunkt liegt über der Brett-Ecke (0 | 0), 100 mm über dem höchsten Punkt. Von dort fährt der Roboter zum Start und am Ende wieder hin. Am ersten Ziel und an den letzten zwei ist der Extruder aus.</p></div>
+    <div class="grp"><h2>Roboter</h2><div id="pR"></div>
+      <div class="seg" id="bew" style="margin-top:6px"><button data-k="Joint">Joint (Skript)</button><button data-k="Linear">Linear</button></div>
+      <h2 style="margin-top:14px">Teil <small id="tInfo"></small></h2><div class="teile" id="teile"></div></div>
+    <div class="grp"><h2>Tempo, Übergänge, Pausen</h2>
+      <div class="seg" id="modus"><button data-k="0">Wie im Skript</button><button data-k="1">Verbessert</button></div>
+      <div id="vbox" style="margin-top:8px"><div id="pX"></div></div>
+      <div class="amp" id="vgl" style="margin-top:10px"></div>
+      <div class="note" id="vNote" style="margin-top:10px"></div></div>
+    <div class="grp"><h2>Prüfung</h2><div class="amp two" id="amp"></div><p class="muted" id="ampInfo"></p></div>
+    <div class="grp"><h2>Export</h2>
+      <button class="btn primary" id="eCsv">Bahn als CSV (für Grasshopper)</button>
+      <button class="btn" id="eObj">Bahn als OBJ-Kurve (für Rhino)</button>
+      <button class="btn" id="eTxt">Werte für die Regler im Skript (Text)</button>
+      <div class="note" style="margin-top:10px">Die CSV hat je Ziel x;y;z (mm, Brett-Ecke = 0 | 0), Extruder an/aus, Tempo und Teil. In Grasshopper: „Read File“, Zeilen teilen, „Construct Point“, dann als „Custom: Continous Curve“ ins Skript. Das Programm für den Roboter rechnet weiter Grasshopper (Robots, ITE-UR5); diese Seite sendet nichts.</div></div>
+  </aside>
+  <main id="stage">
+    <div class="topbar"><a href="./">‹ Maker Space</a><span class="brand">Druckbahn</span></div>
+    <div class="size" id="size"></div>
+    <div class="legend rn" id="leg"></div>
+    <canvas id="c"></canvas>
+    <div class="hint">Ziehen = drehen · zwei Finger = zoomen · aufs Brett tippen = Platz wählen</div>
+    <div class="ablauf"><button id="play" aria-label="Ablauf abspielen"><svg viewBox="0 0 24 24" id="playI"><path d="M8 5.5v13l10-6.5z"/></svg></button><input type="range" id="zeit" min="0" max="1000" value="1000" aria-label="Ablauf"><span class="rn" id="zeitT"></span></div>
+  </main>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
+<script src="../versions.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {STLLoader} from 'three/addons/loaders/STLLoader.js';
+import {GEL0,stationen,schnitt,teile as gelTeile} from './gelaender-geo.js';
+const $=id=>document.getElementById(id);
+const de=(v,n=1)=>(+v).toFixed(n).replace('.',',');
+const zeitTxt=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+document.querySelectorAll('[data-ver]').forEach(e=>{const t=window.pofVer&&pofVer(e.dataset.ver);if(t)e.textContent=t});
+/* Standardwerte = Regler im Grasshopper-Skript (hiwi/Robot_Set_up/Robot_Script_reworked.gh, Stand 12.11.2026) */
+const STD={quelle:'vase',H:150,d0:110,d1:90,bauch:18,lh:3,ppm:2,red:0.391,naht:0,brett:250,raster:11,zelle:60,offX:0,offY:0,rot:0,bh:9,dmess:26,
+  dA:0,dE:0,eimer:100,cullA:1,cullE:2,speed:9,zone:0.1,bew:'Joint',limit:1800,teil:1,
+  v:false,vFahrt:40,vErste:70,vor:1.5,frueh:15,lift:20,spirale:true,minT:0,
+  /* Roboter-Basis (ROBOT CALIBRATION & LEVELLING, rev. April 2025): 596,5 | 329 | 21−9, gedreht 1,3° */
+  bx:596.5,by:329};
+let P={...STD};try{Object.assign(P,JSON.parse(localStorage.getItem('pofDruckbahn')||'{}'))}catch(e){}
+if(new URLSearchParams(location.search).get('quelle')==='gelaender')P.quelle='gelaender';
+if(P.quelle==='stl')P.quelle='vase';
+const RV=[['H','Höhe',30,400,1,'mm',0],['d0','Ø unten',40,240,1,'mm',0],['d1','Ø oben',40,240,1,'mm',0],['bauch','Bauch',-30,60,1,'mm',0]];
+const RS=[['lh','Schichthöhe',1,10,0.5,'mm',1],['ppm','Punkte je mm',0.5,4,0.5,'',1],['red','Reduzieren',0,3,0.001,'mm',3]];
+const RN=[['naht','Richtung',0,359,1,'°',0]];
+const RB=[['offX','Versatz X',-100,100,1,'mm',0],['offY','Versatz Y',-100,100,1,'mm',0],['rot','Drehung',0,360,1,'°',0],['bh','Brett-Höhe',0,30,1,'mm',0],['dmess','Düse gemessen',10,40,0.5,'mm',1]];
+const RA=[['dA','Abstand Start',-100,100,1,'mm',0],['dE','Abstand Ende',-100,100,1,'mm',0],['eimer','Eimer über Druck',20,200,1,'mm',0],['cullA','Erste aus',0,5,1,'',0],['cullE','Letzte aus',0,6,1,'',0]];
+const RR=[['speed','Tempo',1,60,1,'mm/s',0],['zone','Zone',0,5,0.05,'mm',2],['limit','Punkte je Teil',200,5000,50,'',0]];
+const RX=[['vFahrt','Fahrt ohne Ton',10,150,5,'mm/s',0],['vErste','Erste Schicht',40,100,5,'%',0],['vor','Vorlauf am Start',0,5,0.5,'s',1],['frueh','Früher aus',0,60,1,'mm',0],['lift','Abheben',0,60,5,'mm',0],['minT','Mindestzeit je Schicht',0,60,5,'s',0]];
+const ALL=[...RV,...RS,...RN,...RB,...RA,...RR,...RX];
+function sliders(el,L){el.innerHTML=L.map(([k,l,mn,mx,st,u,n])=>`<div class="slider"><label>${l}</label><input type="range" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${P[k]}"><span class="v">${de(P[k],n)} ${u}</span></div>`).join('')}
+
+/* ================= 1. Schichten (Contour) ================= */
+let stlPos=null,stlName='';
+function ringe(){/* Vase/Zylinder: Kontur je Schicht exakt als Kreis-Linienzug (vorher fein, Reduce macht ihn grob) */
+  const L=[],rad=t=>P.quelle==='zylinder'?P.d0/2:(P.d0/2)*(1-t)+(P.d1/2)*t+P.bauch*Math.sin(Math.PI*t);
+  for(let z=0;z<=P.H+1e-6;z+=P.lh){const r=Math.max(3,rad(z/P.H)),n=Math.max(24,Math.round(2*Math.PI*r*4)),pts=[];
+    for(let i=0;i<n;i++){const a=i/n*Math.PI*2;pts.push([r*Math.cos(a),r*Math.sin(a)])}L.push({z,loops:[pts]})}
+  return L}
+let GEL=null;
+function gelLayers(){/* Teil aus dem Geländer-Werkzeug: steht aufrecht, jede Schicht ist ein Querschnitt */
+  let G={...GEL0,sel:0};try{Object.assign(G,JSON.parse(localStorage.getItem('pofGelaender')||'{}'))}catch(e){}
+  const S=stationen(G),T=gelTeile(G),k=Math.min(T.length-1,Math.max(0,G.sel|0)),[y0,y1]=T[k];GEL={k,n:T.length,y0,y1};
+  const L=[];for(let z=0;z<=y1-y0+1e-6;z+=P.lh){const q=schnitt(G,S,y0+Math.min(z,y1-y0));
+    /* Querschnitt (x | z) liegt jetzt auf dem Brett als (x | y); doppelte Punkte (scharfe Ecken) raus */
+    const pts=[];for(const p of q){const l=pts[pts.length-1];if(!l||Math.hypot(p[0]-l[0],p[1]-l[1])>1e-4)pts.push([p[0],p[1]])}
+    if(Math.hypot(pts[0][0]-pts[pts.length-1][0],pts[0][1]-pts[pts.length-1][1])<1e-4)pts.pop();L.push({z,loops:[pts]})}
+  return L}
+function stlLayers(){/* Netz mit Ebenen schneiden; Schnittstrecken über gemeinsame Kanten zu geschlossenen Kurven verketten */
+  const pos=stlPos,nv=pos.length/3;let z1=-1e9;for(let i=0;i<nv;i++)z1=Math.max(z1,pos[3*i+2]);
+  const m=new Map(),ids=new Int32Array(nv);let c=0;
+  for(let i=0;i<nv;i++){const kk=Math.round(pos[3*i]*1000)+'_'+Math.round(pos[3*i+1]*1000)+'_'+Math.round(pos[3*i+2]*1000);let id=m.get(kk);if(id===undefined){id=c++;m.set(kk,id)}ids[i]=id}
+  const L=[];
+  for(let z=0;z<=z1+1e-6;z+=P.lh){const zz=Math.min(Math.max(z,0.01),z1-0.01),A=[],B=[],KA=[],KB=[];
+    for(let t=0;t<nv;t+=3){const g=[pos[3*t+2]-zz,pos[3*t+5]-zz,pos[3*t+8]-zz].map(v=>v===0?1e-7:v);const s=g.map(v=>v>0);if(s[0]===s[1]&&s[1]===s[2])continue;
+      const pts=[],ks=[];const cut=(i,j)=>{const w=g[i]/(g[i]-g[j]),a=t+i,b=t+j;return [pos[3*a]+(pos[3*b]-pos[3*a])*w,pos[3*a+1]+(pos[3*b+1]-pos[3*a+1])*w]};
+      const ek=(i,j)=>{const x=ids[t+i],y=ids[t+j];return x<y?x*c+y:y*c+x};
+      for(const [i,j] of [[0,1],[1,2],[2,0]])if(s[i]!==s[j]){pts.push(cut(i,j));ks.push(ek(i,j))}
+      if(pts.length===2&&ks[0]!==ks[1]){A.push(pts[0]);B.push(pts[1]);KA.push(ks[0]);KB.push(ks[1])}}
+    const map=new Map();for(let i=0;i<A.length;i++)for(const kk of [KA[i],KB[i]]){let l=map.get(kk);if(!l){l=[];map.set(kk,l)}l.push(i)}
+    const used=new Uint8Array(A.length),loops=[];
+    for(let i=0;i<A.length;i++){if(used[i])continue;used[i]=1;const line=[A[i],B[i]],st=KA[i];let e=KB[i],zu=false;
+      for(let gd=0;gd<200000;gd++){if(e===st){zu=true;break}const nx=(map.get(e)||[]).find(q=>!used[q]);if(nx===undefined)break;used[nx]=1;if(KA[nx]===e){line.push(B[nx]);e=KB[nx]}else{line.push(A[nx]);e=KA[nx]}}
+      if(zu&&line.length>4){line.pop();loops.push(line)}}
+    if(loops.length)L.push({z,loops})}
+  return L}
+
+/* ================= 2.–4. Richtung, Naht, Auflösung ================= */
+const flaeche=p=>{let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=a[0]*b[1]-b[0]*a[1]}return s/2};
+function teilen(p,ppm){/* Divide Curve: Anzahl = Länge · ppm, gleiche Abstände, Kurve geschlossen → letzter Punkt ≠ erster */
+  const n=p.length,cum=[0];for(let i=0;i<n;i++){const a=p[i],b=p[(i+1)%n];cum.push(cum[i]+Math.hypot(b[0]-a[0],b[1]-a[1]))}
+  const L=cum[n],cnt=Math.max(8,Math.round(L*ppm)),out=[];let j=0;
+  for(let k=0;k<cnt;k++){const s=L*k/cnt;while(cum[j+1]<s)j++;const a=p[j],b=p[(j+1)%n],f=(s-cum[j])/((cum[j+1]-cum[j])||1);out.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f])}
+  return {pts:out,len:L}}
+function reduce(p,tol){/* Reduce: Punkte weg, die weniger als tol von der Verbindungslinie abweichen (Douglas-Peucker, offene Polylinie) */
+  if(tol<=0||p.length<3)return p;const keep=new Uint8Array(p.length);keep[0]=keep[p.length-1]=1;const st=[[0,p.length-1]];
+  while(st.length){const [a,b]=st.pop();let dm=-1,im=-1;const ax=p[a][0],ay=p[a][1],vx=p[b][0]-ax,vy=p[b][1]-ay,vl=Math.hypot(vx,vy)||1e-9;
+    for(let i=a+1;i<b;i++){const d=Math.abs((p[i][0]-ax)*vy-(p[i][1]-ay)*vx)/vl;if(d>dm){dm=d;im=i}}
+    if(dm>tol){keep[im]=1;st.push([a,im],[im,b])}}
+  return p.filter((_,i)=>keep[i])}
+function bahnSchichten(){
+  const roh=P.quelle==='gelaender'?gelLayers():P.quelle==='stl'&&stlPos?stlLayers():ringe();
+  if(!roh.length)return [];
+  /* Führungspunkt: Richtung „naht“ vom Mittelpunkt der ersten Schicht, weit draußen */
+  const f0=roh[0].loops[0];let cx=0,cy=0;f0.forEach(p=>{cx+=p[0];cy+=p[1]});cx/=f0.length;cy/=f0.length;
+  const a=P.naht*Math.PI/180,G=[cx+1e5*Math.cos(a),cy+1e5*Math.sin(a)],dir0=Math.sign(flaeche(f0))||1;
+  const out=[];let prev=null;
+  for(const L of roh)for(const loop of L.loops){let p=loop.slice();
+    if(Math.sign(flaeche(p))!==dir0)p.reverse();                      // Flip Curve: gleiche Richtung wie die erste Schicht
+    /* Skript: nächster Punkt zum festen Führungspunkt. Verbessert: nächster Punkt zur Naht der Schicht darunter, so bleibt die Naht eine Linie */
+    const g=P.v&&prev?prev:G;let bi=0,bd=1e18;p.forEach((q,i)=>{const d=(q[0]-g[0])**2+(q[1]-g[1])**2;if(d<bd){bd=d;bi=i}});prev=p[bi];
+    p=p.slice(bi).concat(p.slice(0,bi));                               // Seam: Start am nächsten Punkt zum Führungspunkt
+    const t=teilen(p,P.ppm),r=reduce(t.pts,P.red);
+    out.push({z:L.z,pts:r,len:t.len,roh:t.pts.length})}
+  return out}
+
+/* ================= 5.–11. Brett, Anfahrt, Teile, Extruder, Tempo ================= */
+let RES=null;
+function rechne(){
+  const SCH=bahnSchichten();if(!SCH.length){RES=null;return}
+  const V=P.v;
+  /* Orient: Mitte unten der Bounding Box → Mitte der Rasterzelle + Versatz; Z = (Düse gemessen − 26) + Schichthöhe */
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,zmin=1e9;SCH.forEach(s=>{s.pts.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});zmin=Math.min(zmin,s.z)});
+  const n=P.raster,cs=P.brett/n,iu=Math.floor(P.zelle/n),iv=P.zelle%n;
+  const tx=(iu+.5)*cs+P.offX,ty=(iv+.5)*cs+P.offY,tz=(P.dmess-26)+P.lh,bcx=(x0+x1)/2,bcy=(y0+y1)/2;
+  const ro=P.rot*Math.PI/180,cr=Math.cos(ro),sr=Math.sin(ro);
+  const welt=(x,y,z)=>{const dx=x-bcx,dy=y-bcy;return [tx+dx*cr-dy*sr,ty+dx*sr+dy*cr,tz+z-zmin]};
+  /* Druckpunkte in Reihenfolge; bei „Spirale“ (verbessert) steigt Z über jede Schicht stetig an */
+  const pts=[];let einzeln=true;const zs=new Map();SCH.forEach(s=>zs.set(s.z,(zs.get(s.z)||0)+1));zs.forEach(v=>{if(v>1)einzeln=false});
+  const spir=!!(V&&P.spirale&&einzeln);
+  SCH.forEach((s,k)=>{const m=s.pts.length;let acc=0,tot=0;for(let i=1;i<m;i++)tot+=Math.hypot(s.pts[i][0]-s.pts[i-1][0],s.pts[i][1]-s.pts[i-1][1]);
+    s.pts.forEach((q,i)=>{if(i)acc+=Math.hypot(q[0]-s.pts[i-1][0],q[1]-s.pts[i-1][1]);const dz=spir&&k<SCH.length-1?P.lh*acc/(tot||1):0;pts.push({p:welt(q[0],q[1],s.z+dz),s:k})})});
+  const NPTS=pts.length;
+  /* Teile: im Skript feste Pakete à „Limit points to“ Punkte; verbessert nur an Schichtgrenzen */
+  const grenzen=[0];
+  if(V){let st=0;for(let k=0;k<SCH.length;k++){const a=pts.findIndex(q=>q.s===k),b=a+SCH[k].pts.length;if(b-st>P.limit&&a>st){grenzen.push(a);st=a}}}
+  else for(let i=P.limit;i<NPTS;i+=P.limit)grenzen.push(i);
+  grenzen.push(NPTS);const nTeile=grenzen.length-1;if(P.teil>nTeile)P.teil=nTeile;if(P.teil<1)P.teil=1;
+  /* Start- und Endpunkt (Start and End Point): erster/letzter Punkt um X verschoben, davor bzw. danach */
+  const ziel=[];const add=(p,typ,s=-1)=>ziel.push({p,typ,s});
+  const teilPts=pts.slice(grenzen[P.teil-1],grenzen[P.teil]);
+  let zmax=-1e9;teilPts.forEach(q=>zmax=Math.max(zmax,q.p[2]));
+  const eimer=[0,0,zmax+P.eimer];
+  /* Eimerpunkt (Bucket Point): (0|0), höchster Punkt + 100 */
+  add(eimer,'eimer');
+  const f=teilPts[0].p,l=teilPts[teilPts.length-1].p;
+  if(V&&P.lift>0)add([f[0]+P.dA,f[1],f[2]+P.lift],'anfahrt');
+  add([f[0]+P.dA,f[1],f[2]],'start',teilPts[0].s);
+  teilPts.forEach(q=>add(q.p,'druck',q.s));
+  add([l[0]+P.dE,l[1],l[2]],'ende',teilPts[teilPts.length-1].s);
+  if(V&&P.lift>0)add([l[0]+P.dE,l[1],l[2]+P.lift],'abheben');
+  add(eimer,'eimer');
+  const N=ziel.length;
+  /* Extruder (Extrusion on and off): alle an; die ersten cullA und letzten cullE Ziele aus. Verbessert: aus bis Start, ab „früher aus“ aus */
+  let aus=new Uint8Array(N);
+  if(!V){for(let i=0;i<Math.min(N,P.cullA);i++)aus[i]=1;for(let i=Math.max(0,N-P.cullE);i<N;i++)aus[i]=1}
+  else{const si=ziel.findIndex(z=>z.typ==='start');for(let i=0;i<si;i++)aus[i]=1;
+    let rest=0;for(let i=N-1;i>si;i--){if(ziel[i].typ==='eimer'||ziel[i].typ==='abheben'){aus[i]=1;continue}
+      const a=ziel[i-1].p,b=ziel[i].p;if(ziel[i].typ==='ende'){aus[i]=1;rest+=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);continue}
+      if(rest<P.frueh){aus[i]=1;rest+=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])}else break}}
+  /* Tempo je Bewegung und Zeit. Skript: ein Tempo für alles. Verbessert: Fahrten ohne Ton schneller, erste Schicht langsamer, Pausen.
+     Eine Bewegung i (von Ziel i−1 nach i) druckt, wenn der Extruder an beiden Zielen an ist. */
+  let zoneAuto=1;for(let i=1;i<N;i++){if(ziel[i].typ!=='druck'||ziel[i-1].typ!=='druck')continue;const a=ziel[i-1].p,b=ziel[i].p,d=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);if(d>1e-6)zoneAuto=Math.min(zoneAuto,0.4*d)}
+  zoneAuto=Math.max(0.05,Math.round(zoneAuto*100)/100);
+  const tempo=new Float64Array(N),pause=new Float64Array(N),dauer=new Float64Array(N),druckt=new Uint8Array(N);
+  let lenAll=0,lenDruck=0;
+  for(let i=1;i<N;i++){const a=ziel[i-1].p,b=ziel[i].p,d=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);lenAll+=d;
+    druckt[i]=!aus[i]&&!aus[i-1]?1:0;let v=P.speed;
+    if(V){if(!druckt[i])v=P.vFahrt;else if(ziel[i].s===0)v=P.speed*P.vErste/100}
+    tempo[i]=v;dauer[i]=d/v;if(druckt[i])lenDruck+=d;
+    if(V&&ziel[i].typ==='start')pause[i]=P.vor}
+  /* Mindestzeit je Schicht (verbessert, 0 = aus): ist eine Schicht schneller fertig, wartet der Roboter am Schichtende (Extruder aus) */
+  if(V&&P.minT>0){let ts=0,s=-1,last=-1;for(let i=1;i<N;i++){if(ziel[i].typ!=='druck')continue;if(ziel[i].s!==s){if(last>0&&ts<P.minT)pause[last]+=P.minT-ts;s=ziel[i].s;ts=0}ts+=dauer[i];last=i}if(last>0&&ts<P.minT)pause[last]+=P.minT-ts}
+  const zeitAn=new Float64Array(N);let t=0,pausen=0;for(let i=1;i<N;i++){t+=pause[i-1]+dauer[i];pausen+=pause[i-1];zeitAn[i]=t}
+  /* Zeit wie im Skript (Panel „Time“): Länge der Polylinie durch alle Ziele / Tempo */
+  const tSkript=lenAll/P.speed;
+  /* Erreichbarkeit: Abstand jeder Druckstelle zur Roboter-Basis (UR5: 850 mm) */
+  let rmax=0;ziel.forEach(z=>{rmax=Math.max(rmax,Math.hypot(z.p[0]-P.bx,z.p[1]-P.by,z.p[2]-12))});
+  let segMin=1e9,segMax=0;for(let i=1;i<teilPts.length;i++){const a=teilPts[i-1].p,b=teilPts[i].p,d=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);if(teilPts[i].s===teilPts[i-1].s){segMin=Math.min(segMin,d);segMax=Math.max(segMax,d)}}
+  RES={SCH,pts,NPTS,grenzen,nTeile,ziel,aus,tempo,pause,zeitAn,druckt,T:t,tSkript,lenAll,lenDruck,pausen,zoneAuto,rmax,segMin,segMax,teilPts,spir,eimer,
+    rohPunkte:SCH.reduce((a,s)=>a+s.roh,0),box:[x0,x1,y0,y1],tx,ty,cs,iu,iv}}
+
+/* ================= three ================= */
+const canvas=$('c'),stage=$('stage');
+const R=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.5:2));
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xeceae6);
+const cam=new THREE.PerspectiveCamera(32,1,1,20000);cam.up.set(0,0,1);
+const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0xbdb7ad,1.1));const dl=new THREE.DirectionalLight(0xffffff,1.1);dl.position.set(300,-500,900);scene.add(dl);
+const welt=new THREE.Group(),bahnG=new THREE.Group();scene.add(welt);scene.add(bahnG);
+let brettTop=null;
+function baueWelt(){while(welt.children.length){const o=welt.children.pop();o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()}
+  const B=P.brett,b=new THREE.Mesh(new THREE.BoxGeometry(B,B,P.bh||0.5),new THREE.MeshStandardMaterial({color:0xe9e0cf,roughness:.95}));b.position.set(B/2,B/2,-(P.bh||0.5)/2);welt.add(b);brettTop=b;
+  /* Raster 11 × 11 (Grid & Positioning) */
+  const n=P.raster,cs=B/n,pos=[];for(let i=0;i<=n;i++){pos.push(i*cs,0,.15,i*cs,B,.15,0,i*cs,.15,B,i*cs,.15)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));welt.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x9c8f78})));
+  /* Tisch-Nullpunkt in der Ecke */
+  const o=new THREE.Mesh(new THREE.SphereGeometry(4,16,12),new THREE.MeshBasicMaterial({color:0x121212}));o.position.set(0,0,.5);welt.add(o);
+  /* Roboter-Basis UR5 und Reichweite */
+  const rb=new THREE.Mesh(new THREE.CylinderGeometry(75,75,90,48),new THREE.MeshStandardMaterial({color:0x8d939c,roughness:.5,metalness:.3}));rb.rotation.x=Math.PI/2;rb.position.set(P.bx,P.by,12-45);welt.add(rb);
+  const rg=new THREE.RingGeometry(848,852,160),rm=new THREE.Mesh(rg,new THREE.MeshBasicMaterial({color:0x8c8a84,transparent:true,opacity:.3}));rm.position.set(P.bx,P.by,.2);welt.add(rm)}
+const COL={druck:0xb4562b,fahrt:0x8c8a84,naht:0x2f5fd2,eimer:0xa8650e,teil:0xd9cfc0};
+let nozzle=null,bahnLinie=null,bahnFarben=null,bahnZeit=null;
+function zeichne(){while(bahnG.children.length){const o=bahnG.children.pop();o.traverse(x=>{x.geometry&&x.geometry.dispose();x.material&&x.material.dispose()})}
+  const r=RES;if(!r)return;
+  /* ganze Bahn aller Teile (andere Teile blass) */
+  const alle=[];r.pts.forEach((q,i)=>{if(i&&r.pts[i-1].s===q.s)alle.push(...r.pts[i-1].p,...q.p)});
+  {const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(alle,3));bahnG.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:COL.teil})))}
+  /* gewähltes Teil: Druckstrecken farbig nach Schicht, Leerfahrten gestrichelt */
+  const pos=[],col=[],zt=[],dash=[];const c0=new THREE.Color(0xd9a07a),c1=new THREE.Color(0x7a2f12),cc=new THREE.Color();
+  const nS=r.SCH.length;
+  for(let i=1;i<r.ziel.length;i++){const a=r.ziel[i-1].p,b=r.ziel[i].p;
+    if(!r.druckt[i]){dash.push(...a,...b);continue}
+    const s=Math.max(0,r.ziel[i].s);cc.copy(c0).lerp(c1,nS>1?s/(nS-1):0);
+    pos.push(...a,...b);col.push(cc.r,cc.g,cc.b,cc.r,cc.g,cc.b);zt.push(r.zeitAn[i-1],r.zeitAn[i])}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+  bahnFarben=col.slice();bahnZeit=zt;
+  bahnLinie=new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true}));bahnG.add(bahnLinie);
+  const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.Float32BufferAttribute(dash,3));const dlz=new THREE.LineSegments(dg,new THREE.LineDashedMaterial({color:COL.fahrt,dashSize:6,gapSize:5}));dlz.computeLineDistances();bahnG.add(dlz);
+  /* Naht: Startpunkte der Schichten */
+  const np=[];let last=-1;r.teilPts.forEach(q=>{if(q.s!==last){np.push(...q.p);last=q.s}});
+  const ng=new THREE.BufferGeometry();ng.setAttribute('position',new THREE.Float32BufferAttribute(np,3));bahnG.add(new THREE.Points(ng,new THREE.PointsMaterial({color:COL.naht,size:5,sizeAttenuation:false})));
+  /* Eimerpunkt */
+  const e=new THREE.Mesh(new THREE.SphereGeometry(6,20,14),new THREE.MeshStandardMaterial({color:COL.eimer}));e.position.set(...r.eimer);bahnG.add(e);
+  const el=new THREE.BufferGeometry();el.setAttribute('position',new THREE.Float32BufferAttribute([r.eimer[0],r.eimer[1],0,...r.eimer],3));bahnG.add(new THREE.Line(el,new THREE.LineDashedMaterial({color:COL.eimer,dashSize:4,gapSize:4})).computeLineDistances());
+  /* Rasterzelle markieren */
+  const cs=r.cs,cell=new THREE.Mesh(new THREE.PlaneGeometry(cs,cs),new THREE.MeshBasicMaterial({color:COL.naht,transparent:true,opacity:.18}));cell.position.set((r.iu+.5)*cs,(r.iv+.5)*cs,.2);bahnG.add(cell);
+  /* Düse */
+  const ng2=new THREE.ConeGeometry(7,26,24);ng2.rotateX(-Math.PI/2);ng2.translate(0,0,13);nozzle=new THREE.Mesh(ng2,new THREE.MeshStandardMaterial({color:0x3a3a37,roughness:.4,metalness:.4}));bahnG.add(nozzle);
+  setZeit()}
+/* Ablauf: Zeitpunkt t → Düse an dieser Stelle, Bahn danach blass */
+let tZeit=1;
+function setZeit(){const r=RES;if(!r||!bahnLinie)return;const t=tZeit*r.T;
+  let i=1;while(i<r.ziel.length-1&&r.zeitAn[i]<t)i++;const a=r.ziel[i-1].p,b=r.ziel[i].p,t0=r.zeitAn[i-1]+(r.pause[i-1]||0),t1=r.zeitAn[i],f=t1>t0?Math.max(0,Math.min(1,(t-t0)/(t1-t0))):1;
+  nozzle.position.set(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f);nozzle.visible=tZeit<0.999;
+  const col=bahnLinie.geometry.attributes.color;for(let k=0;k<bahnZeit.length;k++){const on=bahnZeit[k]<=t+1e-9;for(let j=0;j<3;j++)col.array[3*k+j]=on?bahnFarben[3*k+j]:0.86}col.needsUpdate=true;
+  $('zeitT').textContent=`${zeitTxt(t)} / ${zeitTxt(r.T)}`;pofWant()}
+let spielt=false,tLast=0;
+$('play').onclick=()=>{spielt=!spielt;if(spielt&&tZeit>=0.999)tZeit=0;tLast=performance.now();$('playI').innerHTML=spielt?'<path d="M8 5v14M16 5v14"/>':'<path d="M8 5.5v13l10-6.5z"/>'};
+$('zeit').addEventListener('input',e=>{tZeit=+e.target.value/1000;spielt=false;$('playI').innerHTML='<path d="M8 5.5v13l10-6.5z"/>';setZeit()});
+function tick(){if(!spielt)return false;const now=performance.now(),dt=(now-tLast)/1000;tLast=now;tZeit=Math.min(1,tZeit+dt/Math.max(8,Math.min(30,RES?RES.T/60:10)));$('zeit').value=Math.round(tZeit*1000);setZeit();if(tZeit>=1){spielt=false;$('playI').innerHTML='<path d="M8 5.5v13l10-6.5z"/>'}return true}
+
+/* ================= Bedienfeld ================= */
+const tok=(el,n,f)=>getComputedStyle(el).getPropertyValue(n).trim()||f;
+function drawGrid(){const c=$('grid'),g=c.getContext('2d'),w=c.width,n=P.raster,cs=w/n;g.clearRect(0,0,w,w);
+  g.strokeStyle=tok(c,'--line2','#ccc');g.lineWidth=1;for(let i=1;i<n;i++){g.beginPath();g.moveTo(i*cs,0);g.lineTo(i*cs,w);g.stroke();g.beginPath();g.moveTo(0,i*cs);g.lineTo(w,i*cs);g.stroke()}
+  const iu=Math.floor(P.zelle/n),iv=P.zelle%n;g.fillStyle=tok(c,'--ink','#111');g.fillRect(iu*cs+2,w-(iv+1)*cs+2,cs-4,cs-4);
+  /* Umriss des Drucks (von oben) */
+  if(RES){const sc=w/P.brett;g.strokeStyle=tok(c,'--blue','#2f5fd2');g.lineWidth=2;const s=RES.SCH[0];if(s){const pp=RES.pts.filter(q=>q.s===0);g.beginPath();pp.forEach((q,i)=>{const x=q.p[0]*sc,y=w-q.p[1]*sc;i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.stroke()}}
+  g.fillStyle=tok(c,'--ink','#111');g.beginPath();g.arc(3,w-3,4,0,7);g.fill()}
+$('grid').addEventListener('pointerdown',e=>{const r=$('grid').getBoundingClientRect(),n=P.raster;const iu=Math.min(n-1,Math.max(0,Math.floor((e.clientX-r.left)/r.width*n))),iv=Math.min(n-1,Math.max(0,Math.floor((r.bottom-e.clientY)/r.height*n)));P.zelle=iu*n+iv;neu()});
+function ui(){sliders($('pV'),RV);sliders($('pS'),RS);sliders($('pN'),RN);sliders($('pB'),RB);sliders($('pA'),RA);sliders($('pR'),RR);sliders($('pX'),RX);
+  $('pX').insertAdjacentHTML('beforeend',`<label class="slider" style="gap:10px"><input type="checkbox" id="spir" ${P.spirale?'checked':''}><span style="font-size:13px;color:var(--mute)">Spirale: Z steigt stetig, keine Stufe an der Naht</span></label>`);
+  $('spir').onchange=e=>{P.spirale=e.target.checked;neu()}}
+function zustand(){
+  [...$('quelle').children].forEach(b=>b.classList.toggle('on',b.dataset.k===P.quelle));[...$('bew').children].forEach(b=>b.classList.toggle('on',b.dataset.k===P.bew));
+  [...$('modus').children].forEach(b=>b.classList.toggle('on',(b.dataset.k==='1')===!!P.v));$('vbox').classList.toggle('on',!!P.v);
+  $('pV').style.display=P.quelle==='vase'||P.quelle==='zylinder'?'':'none';
+  [...$('pV').querySelectorAll('.slider')].forEach((el,i)=>{if(i>0)el.style.display=P.quelle==='zylinder'&&i>1?'none':''});
+  $('qInfo').textContent=P.quelle==='gelaender'?(GEL?`Teil ${GEL.k+1} von ${GEL.n} aus dem Geländer-Werkzeug (y ${de(GEL.y0,0)} bis ${de(GEL.y1,0)} mm), aufrecht: jede Schicht ist ein Querschnitt mit Klemme.`:''):P.quelle==='stl'?(stlName?stlName+' geladen.':'Datei wählen …'):'';
+}
+function anzeigen(){const r=RES;zustand();if(!r){$('size').textContent='Keine Schichten';return}
+  const iu=r.iu,iv=r.iv;$('gInfo').innerHTML=`Zelle ${P.zelle} (Spalte ${iu+1}, Reihe ${iv+1}). Mitte des Drucks bei x ${de(r.tx,0)} · y ${de(r.ty,0)} mm. Zelle 60 ist die Brettmitte (125 | 125).`;
+  $('tInfo').textContent=`${r.nTeile>1?r.nTeile+' Teile':'ein Teil'}${P.v?' · getrennt an Schichtgrenzen':' · je '+P.limit+' Punkte'}`;
+  $('teile').innerHTML=Array.from({length:r.nTeile},(_,i)=>`<button data-t="${i+1}" class="${i+1===P.teil?'on':''}">${i+1}</button>`).join('');
+  const druckN=r.teilPts.length,schichten=new Set(r.teilPts.map(q=>q.s)).size;
+  $('size').innerHTML=`${r.SCH.length} Schichten · ${r.NPTS} Punkte<span class="lang"> · Teil ${P.teil}: ${druckN} Punkte, ${schichten} Schichten</span>`;
+  const cls=(v,a,b)=>v<=a?'ok':v<=b?'warn':'bad';
+  $('amp').innerHTML=`<span>Punkte vor / nach Reduce</span><b>${r.rohPunkte} / ${r.NPTS}</b>`+
+    `<span>Punktabstand in der Schicht</span><b>${de(r.segMin,2)} … ${de(r.segMax,1)} mm</b>`+
+    `<span>Punkte in Teil ${P.teil}</span><b class="${cls(druckN,P.limit,P.limit)}">${druckN} von max. ${P.limit}</b>`+
+    `<span>Höchster Punkt</span><b>${de(r.eimer[2]-P.eimer,0)} mm</b>`+
+    `<span>Weitester Punkt von der Roboter-Basis</span><b class="${cls(r.rmax,780,850)}">${de(r.rmax,0)} mm</b>`+
+    `<span>Zone im Verhältnis zum Punktabstand</span><b class="${P.zone<=0.5*r.segMin?'ok':'warn'}">${de(P.zone,2)} / ${de(r.segMin,2)} mm</b>`;
+  $('ampInfo').textContent=(r.nTeile>1?`Über ${P.limit} Punkte: Der Druck wird in ${r.nTeile} Teile geteilt. Teil 1 zuerst drucken, dann Schritt für Schritt weiter (wie im Skript beschrieben). `:'')+
+    (r.rmax>850?'Ein Punkt liegt außerhalb der Reichweite des UR5 (850 mm). ':r.rmax>780?'Nah an der Reichweite des UR5: In Grasshopper die Simulation prüfen. ':'')+
+    (P.zone>0.5*r.segMin?'Zone größer als der halbe kürzeste Punktabstand: der UR kann dann nicht sauber überblenden.':'');
+  /* Vergleich Skript / verbessert */
+  const alt=P.v?rechneMit({v:false}):r,neuR=P.v?r:rechneMit({v:true});
+  $('vgl').innerHTML=`<span></span><span class="h">Skript</span><span class="h">verbessert</span>`+
+    `<span>Druckzeit Teil ${P.teil}</span><b>${zeitTxt(alt.T)}</b><b>${zeitTxt(neuR.T)}</b>`+
+    `<span>davon Pausen</span><b>0:00</b><b>${zeitTxt(neuR.pausen)}</b>`+
+    `<span>Fahrten ohne Ton</span><b>${P.speed} mm/s</b><b>${P.vFahrt} mm/s</b>`+
+    `<span>Bewegung</span><b>${P.bew}</b><b>Linear</b>`+
+    `<span>Zone</span><b>${de(P.zone,2)} mm</b><b>${de(neuR.zoneAuto,2)} mm</b>`+
+    `<span>Stufe an der Naht</span><b>ja</b><b>${neuR.spir?'nein (Spirale)':'ja'}</b>`+
+    `<span>Naht</span><b>fester Punkt</b><b>folgt der Schicht</b>`;
+  $('vNote').innerHTML=P.v?`<b>Was „Verbessert“ ändert</b><ul><li>Tempo: Fahrten ohne Ton mit ${P.vFahrt} mm/s statt ${P.speed}; erste Schicht mit ${P.vErste} % für eine breitere, gut haftende Wulst.</li><li>Übergänge: Naht folgt der Schicht darunter (bleibt eine Linie), Linear statt Joint, Zone ${de(r.zoneAuto,2)} mm (0,4 × kürzester Punktabstand), Anfahrt und Abheben senkrecht (${P.lift} mm), ${r.spir?'Spirale statt Stufe an der Naht':'Stufe bleibt (mehrere Konturen je Schicht)'}.</li><li>Pausen: ${de(P.vor,1)} s Vorlauf am Start, bis der Ton fließt; Extruder ${P.frueh} mm vor dem Ende aus; Teile nur an Schichtgrenzen${P.minT>0?`; mindestens ${P.minT} s je Schicht`:''}.</li></ul>`
+    :`Im Skript läuft alles mit ${P.speed} mm/s, auch die Fahrt vom Eimer zum Start. „Joint“ bewegt die Gelenke, nicht die Düse: zwischen zwei Punkten ist die Bahn keine Gerade und das Tempo der Düse schwankt. Weil der Extruder nur an/aus kennt, wird die Wulst dort dicker oder dünner. Mit „Verbessert“ siehst du die Vorschläge.`;
+  $('leg').innerHTML=`<span><i style="background:#b4562b"></i>Druck</span><span><i class="d"></i>ohne Ton</span><span><i style="background:#2f5fd2;height:6px;width:6px;border-radius:50%"></i>Naht</span><span><i style="background:#a8650e;height:8px;width:8px;border-radius:50%"></i>Eimer</span>`;
+  drawGrid();try{localStorage.setItem('pofDruckbahn',JSON.stringify({...P}))}catch(e){}pofWant()}
+function rechneMit(o){const keep={...P},keepR=RES;Object.assign(P,o);rechne();const r=RES;Object.assign(P,keep);RES=keepR;return r}
+let lastKam='';
+function neu(){rechne();zeichne();anzeigen();
+  const k=P.quelle+'|'+(RES?Math.round(RES.eimer[2]/50):0);if(k!==lastKam&&RES){lastKam=k;const bb=new THREE.Box3(new THREE.Vector3(0,0,-9),new THREE.Vector3(P.brett,P.brett,RES.eimer[2]));const c=bb.getCenter(new THREE.Vector3());c.z*=.7;ctl.target.copy(c);passend(bb,c,new THREE.Vector3(.62,-1,.72),innerWidth<760?.94:.86)}}
+/* Kamera so weit weg, dass Brett und Eimer ganz ins Bild passen (auch hochkant am Handy) */
+function passend(bb,c,dir,rand){dir.normalize();let dist=bb.getSize(new THREE.Vector3()).length();
+  const ecken=[];for(const x of [bb.min.x,bb.max.x])for(const y of [bb.min.y,bb.max.y])for(const z of [bb.min.z,bb.max.z])ecken.push(new THREE.Vector3(x,y,z));
+  for(let it=0;it<6;it++){cam.position.copy(c).addScaledVector(dir,dist);cam.lookAt(c);cam.updateProjectionMatrix();cam.updateMatrixWorld();
+    let m=0;ecken.forEach(e=>{const v=e.clone().project(cam);m=Math.max(m,Math.abs(v.x),Math.abs(v.y))});dist*=m/rand}
+  cam.position.copy(c).addScaledVector(dir,dist);cam.updateProjectionMatrix();ctl.update()}
+const soon=pofSoon(neu);
+for(const id of ['pV','pS','pN','pB','pA','pR','pX'])$(id).addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;P[k]=+e.target.value;const d=ALL.find(x=>x[0]===k);e.target.nextElementSibling.textContent=de(P[k],d[6])+' '+d[5];if(k==='bh')baueWelt();soon()});
+$('quelle').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;if(b.dataset.k==='stl'){$('stlFile').click();return}P.quelle=b.dataset.k;P.teil=1;neu()};
+$('stlFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const g=new STLLoader().parse(await f.arrayBuffer());const gg=g.index?g.toNonIndexed():g;gg.computeBoundingBox();const bb=gg.boundingBox;
+  gg.translate(-(bb.min.x+bb.max.x)/2,-(bb.min.y+bb.max.y)/2,-bb.min.z);stlPos=new Float32Array(gg.attributes.position.array);stlName=f.name;P.quelle='stl';P.teil=1;neu()};
+$('bew').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;P.bew=b.dataset.k;neu()};
+$('modus').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;P.v=b.dataset.k==='1';P.teil=1;neu()};
+$('teile').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;P.teil=+b.dataset.t;neu()};
+/* Aufs Brett tippen: Rasterzelle wählen */
+let down=null;canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=canvas.getBoundingClientRect(),ray=new THREE.Raycaster();
+  ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),cam);const h=ray.intersectObject(brettTop)[0];if(!h)return;
+  const n=P.raster,cs=P.brett/n,iu=Math.min(n-1,Math.max(0,Math.floor(h.point.x/cs))),iv=Math.min(n-1,Math.max(0,Math.floor(h.point.y/cs)));P.zelle=iu*n+iv;neu()});
+/* ================= Export ================= */
+function save(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove()}
+const stamp=()=>`${P.quelle}_${P.v?'verbessert':'skript'}_teil${P.teil}`;
+$('eCsv').onclick=()=>{const r=RES;let s='nr;x;y;z;extruder;tempo_mm_s;pause_s;art;teil\n';
+  r.ziel.forEach((z,i)=>{s+=`${i};${z.p[0].toFixed(3)};${z.p[1].toFixed(3)};${z.p[2].toFixed(3)};${r.aus[i]?'aus':'an'};${(r.tempo[i]||P.speed).toFixed(1)};${(r.pause[i]||0).toFixed(1)};${z.typ};${P.teil}\n`});
+  save(`pof_druckbahn_${stamp()}.csv`,s,'text/csv')};
+$('eObj').onclick=()=>{const r=RES;let s=`# pof Maker Space · Druckbahn · Teil ${P.teil} (mm, Brett-Ecke = 0|0)\no Druckbahn_Teil${P.teil}\n`;r.ziel.forEach(z=>{s+=`v ${z.p[0].toFixed(3)} ${z.p[1].toFixed(3)} ${z.p[2].toFixed(3)}\n`});
+  s+='l '+r.ziel.map((_,i)=>i+1).join(' ')+'\n';save(`pof_druckbahn_${stamp()}.obj`,s,'text/plain')};
+$('eTxt').onclick=()=>{const r=RES,iu=r.iu,iv=r.iv;
+  const t=`pof Druckbahn – Werte für Robot_Script_reworked.gh (${new Date().toLocaleDateString('de-DE')})\n\n`+
+  `Layer Height: ${P.lh}\nReduce Tolerance: ${P.red}\nPanel Punkte je mm (Multiplication): ${P.ppm}\nNaht: Guiding point in Richtung ${P.naht}° vom Mittelpunkt der ersten Schicht\n`+
+  `Grid & Positioning, Number Slider: ${P.zelle} (Spalte ${iu+1}, Reihe ${iv+1})\nChange position X / Y: ${P.offX} / ${P.offY}\nRotation: ${P.rot}\nBoard Height: ${P.bh}\nNozzel Height Measured: ${P.dmess}\n`+
+  `Distance Startpoint / Endpoint: ${P.dA} / ${P.dE}\nBucket point over print: ${P.eimer}\nCull First / Last Points: ${P.cullA} / ${P.cullE}\n`+
+  `Speed: ${P.speed} mm/s\nZone: ${P.zone}\nMotion: ${P.bew}\nLimit points to: ${P.limit}\nPart No.: ${P.teil} von ${r.nTeile}\n`+
+  (P.v?`\nVerbessert (siehe Robot_Script_verbessert.gh): Fahrt ${P.vFahrt} mm/s, erste Schicht ${P.vErste} %, Vorlauf ${P.vor} s, früher aus ${P.frueh} mm, Abheben ${P.lift} mm, Zone ${r.zoneAuto}, Spirale ${r.spir?'ja':'nein'}\n`:'')+
+  `\nErgebnis: ${r.SCH.length} Schichten, ${r.NPTS} Punkte, Teil ${P.teil}: ${r.teilPts.length} Punkte, Zeit ${zeitTxt(r.T)} (Skript-Rechnung ${zeitTxt(r.tSkript)})\n`;
+  save(`pof_druckbahn_werte_${stamp()}.txt`,t,'text/plain')};
+function resize(){pofWant();const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);resize();ui();baueWelt();neu();
+window.__db={P,neu,res:()=>RES};
+pofLoop(()=>{const m=tick();ctl.update();return m},()=>R.render(scene,cam));
+</script>
+</body>
+</html>

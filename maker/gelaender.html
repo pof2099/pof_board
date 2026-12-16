@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://bvsjsqdebwnfdqietxbd.supabase.co https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>pof Geländer</title>
+<link rel="stylesheet" href="maker.css">
+<style>
+.amp{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.amp b{font-weight:500;text-align:right}
+.graph{width:100%;display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame,3px);touch-action:none}
+#wg{height:96px}#qs{height:210px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame,3px);padding:10px 12px;font-size:12px;line-height:1.5;color:var(--ink2)}
+.teilnav{display:flex;align-items:center;gap:8px}
+.teilnav button{width:36px;height:36px;flex:none;border:1px solid var(--line2);background:none;color:var(--ink);border-radius:var(--r-pill);cursor:pointer;display:grid;place-items:center}
+.teilnav button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.teilnav b{flex:1;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.teilnav b small{display:block;font:400 10.5px/1.4 var(--rand);letter-spacing:.02em;color:var(--edge);font-variant-numeric:tabular-nums}
+.rn{font:400 10.5px/1.3 var(--rand);letter-spacing:.02em;color:var(--edge);font-variant-numeric:tabular-nums}
+a.btn{display:block;text-decoration:none;box-sizing:border-box}
+.legend{position:absolute;right:12px;top:12px;z-index:5;display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame);padding:6px 9px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+#wpre{flex-wrap:wrap}
+@media(max-width:760px){.legend{display:none}.size .lang{display:none}}
+@media(hover:hover) and (pointer:fine){.teilnav button:hover{border-color:var(--ink2)}}
+</style>
+<script src="leise.js"></script><script src="../theme.js"></script>
+<link rel="stylesheet" href="kontaktbogen.css">
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <div>
+      <h1>Geländer <span data-ver="gelaender"></span></h1>
+      <p class="sub">Nach deinem Skript „Script Final“ (ITE SoSe 2025, Gruppe F mit Clemens): Ton-Verkleidung unter dem Handlauf. Eine Klemme greift um das Rohr, darunter hängt ein Blatt. Die Welle wird nach hinten größer. Geschnitten in Teile, die aufrecht gedruckt werden.</p>
+    </div>
+    <div class="grp"><h2>Länge und Teile</h2><div id="pL"></div></div>
+    <div class="grp"><h2>Welle <small>Graph Mapper, Sinus</small></h2>
+      <canvas class="graph" id="wg" width="600" height="192"></canvas>
+      <div id="pW" style="margin-top:6px"></div>
+      <div class="pre" id="wpre"><button data-p="skript">Wie im Skript</button><button data-p="neu">Neu würfeln</button><button data-p="ruhig">Ruhig</button><button data-p="glatt">Ohne</button></div>
+      <p class="muted" id="wInfo" style="margin-top:8px"></p></div>
+    <div class="grp"><h2>Querschnitt <small id="qsT"></small></h2>
+      <canvas class="graph" id="qs" width="600" height="420"></canvas>
+      <div id="pQ" style="margin-top:6px"></div></div>
+    <div class="grp"><h2>Klemme um den Handlauf</h2><div id="pK"></div>
+      <p class="muted">Im Skript als feste Kurve gezeichnet: außen 42 mm, innen 37 mm, oben ein Halbkreis. Doppelte Wand, damit die Ton-Bahn als eine Linie durchläuft.</p></div>
+    <div class="grp"><h2>Rillen <small>Overhang</small></h2>
+      <div class="seg" id="rill"><button data-k="0">Glatt (Druckteil im Skript)</button><button data-k="1">Mit Rillen</button></div>
+      <div id="pR" style="margin-top:6px"></div>
+      <p class="muted">Im Skript schiebt „Overhang“ jeden zweiten Punkt der Vorderseite 6 mm nach vorn. Die geschnittenen Druckteile sind dort glatt; die Rillen waren ein eigener Versuch.</p></div>
+    <div class="grp"><h2>Teil</h2>
+      <div class="teilnav"><button id="tPrev" aria-label="Teil davor"><svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg></button><b id="tName"></b><button id="tNext" aria-label="Nächstes Teil"><svg viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></button></div>
+      <div class="amp" id="amp" style="margin-top:10px"></div>
+      <div class="seg" id="ans" style="margin-top:10px"><button data-k="ganz">Ganzes Geländer</button><button data-k="teil">Teil zum Drucken</button></div></div>
+    <div class="grp"><h2>Export</h2>
+      <button class="btn primary" id="eStl">Teil als STL (aufrecht, wie gedruckt)</button>
+      <button class="btn" id="eObj">Alle Teile als OBJ (je Teil ein Objekt)</button>
+      <button class="btn" id="eQs">Querschnitte als Kurven (OBJ)</button>
+      <a class="btn" id="eRob" href="druckbahn.html?quelle=gelaender">Teil auf die Druckbahn (Roboter) ›</a>
+      <div class="note" style="margin-top:10px">Die STL ist eine offene Fläche wie der Loft im Skript. Im Roboter-Skript („Standard: Geometry“) schneidet „Contour“ daraus die Schichten. Jede Schicht ist ein Querschnitt: eine geschlossene Bahn um Klemme und Blatt.</div></div>
+  </aside>
+  <main id="stage">
+    <div class="topbar"><a href="./">‹ Maker Space</a><span class="brand">Geländer</span></div>
+    <div class="size" id="size"></div>
+    <div class="legend rn" id="leg"><span><i style="background:#c96a3b"></i>Teil</span><span><i style="background:#2f5fd2"></i>gewählt</span><span><i style="background:#9aa6bd"></i>Handlauf</span></div>
+    <canvas id="c"></canvas>
+    <div class="hint">Ziehen = drehen · zwei Finger = zoomen · tippen = Teil wählen</div>
+  </main>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
+<script src="../versions.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GEL0,welle,graph,stationen,schnitt,teile,netz,umfang} from './gelaender-geo.js';
+const $=id=>document.getElementById(id);
+const de=(v,n=1)=>(+v).toFixed(n).replace('.',',');
+document.querySelectorAll('[data-ver]').forEach(e=>{const t=window.pofVer&&pofVer(e.dataset.ver);if(t)e.textContent=t});
+let P={...GEL0,sel:0,ans:'ganz'};
+try{Object.assign(P,JSON.parse(localStorage.getItem('pofGelaender')||'{}'))}catch(e){}
+/* Regler: [Schlüssel, Name, min, max, Schritt, Einheit, Nachkommastellen] */
+const RL=[['L','Länge',500,6000,50,'mm',0],['N','Stationen',4,60,1,'',0],['teil','Teillänge',40,250,5,'mm',0]];
+const RW=[['amp','Wellenhöhe',0,150,0.5,'mm',1],['takt','Takt',0.17,0.18,0.00005,'',5]];
+const RQ=[['top','Blatt oben',50,180,1,'mm',0],['mid','Bauch auf',0,60,1,'mm',0],['dick','Wand hinten',2,15,0.5,'mm',1],['fil','Fillet',0,200,1,'mm',0]];
+const RK=[['innen','Handlauf',20,70,0.5,'mm',1],['wand','Wand',1.5,6,0.5,'mm',1],['arm','Arm',5,40,0.5,'mm',1],['hz','Höhe',60,200,1,'mm',0]];
+const RR=[['rv','Versatz',0,12,0.5,'mm',1],['ra','Abstand',4,30,1,'mm',0]];
+const ALL=[...RL,...RW,...RQ,...RK,...RR];
+function sliders(el,L){el.innerHTML=L.map(([k,l,mn,mx,st,u,n])=>`<div class="slider"><label>${l}</label><input type="range" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${P[k]}"><span class="v">${de(P[k],n)} ${u}</span></div>`).join('')}
+/* ---------- Rechnen ---------- */
+let S=null,T=null;
+function rechne(){S=stationen(P);T=teile(P);if(P.sel>=T.length)P.sel=T.length-1;if(P.sel<0)P.sel=0}
+/* ---------- three ---------- */
+const canvas=$('c'),stage=$('stage');
+const R=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.5:2));
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xeceae6);
+const cam=new THREE.PerspectiveCamera(30,1,1,40000);cam.up.set(0,0,1);
+const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0xb9b2a6,1.05));const dl=new THREE.DirectionalLight(0xffffff,1.35);dl.position.set(900,-700,1400);scene.add(dl);
+const dl2=new THREE.DirectionalLight(0xffffff,.35);dl2.position.set(-600,500,300);scene.add(dl2);
+const root=new THREE.Group();scene.add(root);
+const TON=[0xc96a3b,0xdb8f55],SEL=0x2f5fd2;
+let teilMesh=[],lastAns='',lastKey='';
+function clear(){while(root.children.length){const o=root.children.pop();o.traverse(x=>{x.geometry&&x.geometry.dispose();x.material&&x.material.dispose()})}teilMesh=[]}
+function geo(n){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(n.pos,3));g.setIndex(n.idx);g.computeVertexNormals();return g}
+/* Handlauf: Rohr in der Klemme (Zylinder liegt in three.js schon entlang Y) */
+function handlauf(y0,y1){const r=P.innen/2,g=new THREE.CylinderGeometry(r,r,y1-y0,40);
+  const xc=(1-P.dick-P.arm)-(P.innen/2+P.wand),zc=P.hz+P.wand+P.innen/2;g.translate(xc,(y0+y1)/2,zc);
+  return new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x9aa6bd,roughness:.55,metalness:.15}))}
+function bau(){rechne();clear();
+  const ganz=P.ans==='ganz';
+  if(ganz){
+    T.forEach(([y0,y1],k)=>{const n=netz(P,S,y0,y1);const m=new THREE.Mesh(geo(n),new THREE.MeshStandardMaterial({color:k===P.sel?SEL:TON[k%2],roughness:.9,side:THREE.DoubleSide}));m.userData.k=k;root.add(m);teilMesh.push(m)});
+    root.add(handlauf(-60,P.L+60));
+  }else{
+    const [y0,y1]=T[P.sel];const n=netz(P,S,y0,y1);const g=geo(n);
+    /* aufrecht wie gedruckt: Y des Geländers wird Höhe, Querschnitt liegt auf dem Brett */
+    g.translate(0,-y0,0);g.applyMatrix4(new THREE.Matrix4().set(1,0,0,0, 0,0,1,0, 0,1,0,0, 0,0,0,1));g.computeVertexNormals();
+    const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:TON[P.sel%2],roughness:.9,side:THREE.DoubleSide}));root.add(m);teilMesh.push(m);
+    /* Schichtlinien alle 3 mm (wie das Roboter-Skript schneidet) */
+    const pos=[];for(let z=3;z<y1-y0;z+=3){const q=schnitt(P,S,y0+z);for(let k=0;k<q.length;k++){const a=q[k],b=q[(k+1)%q.length];pos.push(a[0],a[1],z,b[0],b[1],z)}}
+    const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    root.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0x7a3d1e,transparent:true,opacity:.35})));
+    const brett=new THREE.Mesh(new THREE.BoxGeometry(250,250,9),new THREE.MeshStandardMaterial({color:0xd8cdb8,roughness:.95}));
+    const bb=new THREE.Box3().setFromObject(m);brett.position.set((bb.min.x+bb.max.x)/2,(bb.min.y+bb.max.y)/2,-4.6);root.add(brett);
+  }
+  const key=P.ans+'|'+P.L;
+  if(key!==lastKey){lastKey=key;const bb=new THREE.Box3().setFromObject(root),c=bb.getCenter(new THREE.Vector3()),s=bb.getSize(new THREE.Vector3());
+    ctl.target.copy(c);const d=Math.max(s.x,s.y,s.z);cam.near=d/200;cam.far=d*40;
+    passend(bb,c,ganz?new THREE.Vector3(.9,-.38,.24):new THREE.Vector3(1.7,-1.9,1.3),ganz?.92:.75)}
+  anzeigen()}
+/* Kamera so weit weg, dass die ganze Box ins Bild passt (auch hochkant am Handy) */
+function passend(bb,c,dir,rand){dir.normalize();let dist=bb.getSize(new THREE.Vector3()).length();
+  const ecken=[];for(const x of [bb.min.x,bb.max.x])for(const y of [bb.min.y,bb.max.y])for(const z of [bb.min.z,bb.max.z])ecken.push(new THREE.Vector3(x,y,z));
+  for(let it=0;it<6;it++){cam.position.copy(c).addScaledVector(dir,dist);cam.lookAt(c);cam.updateProjectionMatrix();cam.updateMatrixWorld();
+    let m=0;ecken.forEach(e=>{const v=e.clone().project(cam);m=Math.max(m,Math.abs(v.x),Math.abs(v.y))});dist*=m/rand}
+  cam.position.copy(c).addScaledVector(dir,dist);cam.updateProjectionMatrix();ctl.update()}
+/* Nur Farben wechseln, wenn nur das Teil wechselt */
+function farben(){teilMesh.forEach(m=>{const k=m.userData.k;if(k!==undefined)m.material.color.setHex(k===P.sel?SEL:TON[k%2])});pofWant()}
+/* ---------- Anzeigen im Bedienfeld ---------- */
+function anzeigen(){
+  const n=T.length,[y0,y1]=T[P.sel],qa=schnitt(P,S,y0),qb=schnitt(P,S,y1);
+  let wmax=0,wi=0;for(let i=0;i<=P.N;i++){const w=welle(P,i);if(w>wmax){wmax=w;wi=i}}
+  $('tName').innerHTML=`Teil ${String(P.sel+1).padStart(2,'0')}<small>von ${n} · y ${de(y0,0)} bis ${de(y1,0)} mm</small>`;
+  const ua=umfang(qa),ub=umfang(qb),uz=(ua+ub)/2,sch=Math.round((y1-y0)/3);
+  const tief=(q)=>Math.min(...q.map(p=>p[1]));
+  $('amp').innerHTML=`<span>Höhe beim Drucken</span><b>${de(y1-y0,0)} mm</b><span>Bahn je Schicht (Umfang)</span><b>${de(ua,0)} … ${de(ub,0)} mm</b>`+
+    `<span>Schichten à 3 mm</span><b>${sch}</b><span>Ton-Bahn gesamt</span><b>${de(uz*sch/1000,1)} m</b>`+
+    `<span>Druckzeit bei 9 mm/s</span><b>${de(uz*sch/9/60,0)} min</b><span>Unterkante tiefster Punkt</span><b>${de(-Math.min(tief(qa),tief(qb)),1)} mm</b>`;
+  $('size').innerHTML=`${n} Teile · ${de(P.L/1000,2)} m · Welle bis ${de(wmax,0)} mm<span class="lang"> (Station ${wi})</span>`;
+  $('qsT').textContent=`Teil ${P.sel+1}, Anfang`;
+  $('wInfo').textContent=rhythmus();
+  [...$('rill').children].forEach(b=>b.classList.toggle('on',(b.dataset.k==='1')===!!P.rillen));
+  [...$('ans').children].forEach(b=>b.classList.toggle('on',b.dataset.k===P.ans));
+  $('pR').style.display=P.rillen?'':'none';$('leg').style.display=P.ans==='ganz'?'':'none';
+  drawWelle();drawQs(qa,qb);
+  try{localStorage.setItem('pofGelaender',JSON.stringify(P))}catch(e){}
+  pofWant()}
+/* Rhythmus in Worten: der Sinus wird nur an den Stationen abgetastet. Schritt je Station = 1000/N · π / Takt (mod 2π). */
+function rhythmus(){const st=(1000/P.N)*Math.PI/P.takt;let ph=(st%(2*Math.PI)+2*Math.PI)%(2*Math.PI);if(ph>Math.PI)ph=2*Math.PI-ph;
+  if(P.amp<=0)return 'Ohne Welle: Vorderseite gerade, Unterkante waagrecht.';
+  const per=ph<1e-3?Infinity:2*Math.PI/ph;
+  return per===Infinity?'Alle Stationen gleich: die Welle wächst nur, sie schwingt nicht.':per<2.6?`Fast jede zweite Station hoch, dazwischen flach (Takt im Skript: 0,17326). Wiederholt sich etwa alle ${de(per,1)} Stationen.`:`Ein Wellenberg etwa alle ${de(per,1)} Stationen (${de(per*P.L/P.N,0)} mm).`}
+/* Welle über die Länge: Unterkante von der Seite (wie Bottom Curve), Stationen als Punkte, gewähltes Teil hinterlegt */
+const tok=(el,n,f)=>getComputedStyle(el).getPropertyValue(n).trim()||f;
+function drawWelle(){const c=$('wg'),g=c.getContext('2d'),w=c.width,h=c.height,m=14;g.clearRect(0,0,w,h);
+  let mx=1;for(let i=0;i<=P.N;i++)mx=Math.max(mx,welle(P,i));
+  const X=y=>m+(w-2*m)*y/P.L,Y=v=>m+(h-2*m)*v/mx;
+  const [y0,y1]=T[P.sel];g.fillStyle=tok(c,'--hover','rgba(0,0,0,.06)');g.fillRect(X(y0),0,X(y1)-X(y0),h);
+  g.strokeStyle=tok(c,'--line2','#ccc');g.lineWidth=1;for(const [a] of T){g.beginPath();g.moveTo(X(a),m-6);g.lineTo(X(a),h-m+6);g.stroke()}
+  g.strokeStyle=tok(c,'--ink','#111');g.lineWidth=2.5;g.beginPath();
+  for(let s=0;s<=300;s++){const y=P.L*s/300,q=schnitt({...P,rillen:false},S,y);const v=-Math.min(...q.map(p=>p[1]));s?g.lineTo(X(y),Y(v)):g.moveTo(X(y),Y(v))}g.stroke();
+  g.fillStyle=tok(c,'--ink','#111');for(let i=0;i<=P.N;i++){g.beginPath();g.arc(X(i*P.L/P.N),Y(welle(P,i)),3.5,0,7);g.fill()}}
+/* Querschnitt am Anfang des Teils (Linie) und am Ende (gestrichelt), Handlauf als Kreis */
+function drawQs(qa,qb){const c=$('qs'),g=c.getContext('2d'),w=c.width,h=c.height,m=18;g.clearRect(0,0,w,h);
+  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of [qa,qb])for(const p of q){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}
+  const sc=Math.min((w-2*m)/(x1-x0),(h-2*m)/(z1-z0)),ox=(w-(x1-x0)*sc)/2,oz=(h-(z1-z0)*sc)/2;
+  const X=x=>ox+(x-x0)*sc,Z=z=>h-oz-(z-z0)*sc;
+  const xc=(1-P.dick-P.arm)-(P.innen/2+P.wand),zc=P.hz+P.wand+P.innen/2;
+  g.fillStyle=tok(c,'--hover','rgba(0,0,0,.06)');g.beginPath();g.arc(X(xc),Z(zc),P.innen/2*sc,0,7);g.fill();
+  const line=(q,dash)=>{g.setLineDash(dash);g.beginPath();q.forEach((p,i)=>i?g.lineTo(X(p[0]),Z(p[1])):g.moveTo(X(p[0]),Z(p[1])));g.closePath();g.stroke()};
+  g.lineJoin='round';g.strokeStyle=tok(c,'--mute','#888');g.lineWidth=1.5;line(qb,[6,5]);
+  g.strokeStyle=tok(c,'--ink','#111');g.lineWidth=2.5;line(qa,[]);g.setLineDash([]);
+  g.fillStyle=tok(c,'--edge','#777');g.font='20px "Martian Mono",monospace';g.fillText(`${de(x1-x0,0)} × ${de(z1-z0,0)} mm`,m,h-m)}
+/* ---------- Bedienung ---------- */
+function ui(){sliders($('pL'),RL);sliders($('pW'),RW);sliders($('pQ'),RQ);sliders($('pK'),RK);sliders($('pR'),RR)}
+const soon=pofSoon(bau);
+for(const id of ['pL','pW','pQ','pK','pR'])$(id).addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;P[k]=+e.target.value;const d=ALL.find(x=>x[0]===k);e.target.nextElementSibling.textContent=de(P[k],d[6])+' '+d[5];soon()});
+$('wpre').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=b.dataset.p;
+  if(p==='skript'){P.amp=GEL0.amp;P.takt=GEL0.takt;P.N=GEL0.N}
+  if(p==='neu'){P.takt=+(0.1715+Math.random()*0.004).toFixed(5);if(P.amp<5)P.amp=GEL0.amp}
+  /* ruhig: Schritt je Station π/4 → ein Wellenberg alle 8 Stationen */
+  if(p==='ruhig'){const st=1000/P.N;P.takt=+(st/(2*Math.round(st/0.17326/2)+0.25)).toFixed(5);if(P.amp<5)P.amp=GEL0.amp}
+  if(p==='glatt')P.amp=0;ui();bau()};
+$('rill').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;P.rillen=b.dataset.k==='1';bau()};
+$('ans').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;P.ans=b.dataset.k;bau()};
+$('tPrev').onclick=()=>{P.sel=(P.sel-1+T.length)%T.length;P.ans==='ganz'?(farben(),anzeigen()):bau()};
+$('tNext').onclick=()=>{P.sel=(P.sel+1)%T.length;P.ans==='ganz'?(farben(),anzeigen()):bau()};
+/* Tippen auf ein Teil wählt es (nur wenn nicht gedreht wurde) */
+let down=null;canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6||P.ans!=='ganz')return;
+  const r=canvas.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),cam);
+  const hit=ray.intersectObjects(teilMesh)[0];if(hit){P.sel=hit.object.userData.k;farben();anzeigen()}});
+/* ---------- Export ---------- */
+function save(name,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.append(a);a.click();a.remove()}
+const nr=()=>String(P.sel+1).padStart(2,'0');
+$('eStl').onclick=()=>{const [y0,y1]=T[P.sel],n=netz(P,S,y0,y1),tri=n.idx.length/3,buf=new ArrayBuffer(84+tri*50),dv=new DataView(buf);
+  const head=`pof Gelaender Teil ${nr()} aufrecht mm`;for(let i=0;i<80;i++)dv.setUint8(i,i<head.length?head.charCodeAt(i):32);dv.setUint32(80,tri,true);
+  /* aufrecht: (x, z, y−y0) */
+  const v=i=>[n.pos[3*i],n.pos[3*i+2],n.pos[3*i+1]-y0];let o=84;
+  for(let t=0;t<tri;t++){const a=v(n.idx[3*t]),b=v(n.idx[3*t+1]),c=v(n.idx[3*t+2]);
+    const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;
+    for(const f of [nx/l,ny/l,nz/l,...a,...b,...c]){dv.setFloat32(o,f,true);o+=4}dv.setUint16(o,0,true);o+=2}
+  save(`pof_gelaender_teil${nr()}.stl`,buf,'model/stl')};
+$('eObj').onclick=()=>{let s='# pof Maker Space · Geländer · alle Teile (mm), Lage wie am Geländer: X vorn, Y entlang, Z oben\n',off=1;
+  T.forEach(([y0,y1],k)=>{const n=netz(P,S,y0,y1);s+=`o Teil_${String(k+1).padStart(2,'0')}\n`;
+    for(let i=0;i<n.pos.length;i+=3)s+=`v ${n.pos[i].toFixed(3)} ${n.pos[i+1].toFixed(3)} ${n.pos[i+2].toFixed(3)}\n`;
+    for(let i=0;i<n.idx.length;i+=3)s+=`f ${n.idx[i]+off} ${n.idx[i+1]+off} ${n.idx[i+2]+off}\n`;off+=n.pos.length/3});
+  save('pof_gelaender_alle_teile.obj',s,'text/plain')};
+$('eQs').onclick=()=>{let s='# pof Maker Space · Geländer · Querschnitte an den Stationen (wie vor dem Loft im Skript)\n',off=1;
+  S.forEach((st,i)=>{s+=`o Station_${String(i).padStart(2,'0')}\n`;for(const p of st.q)s+=`v ${p[0].toFixed(3)} ${st.y.toFixed(3)} ${p[1].toFixed(3)}\n`;
+    s+='l '+Array.from({length:st.q.length},(_,k)=>k+off).join(' ')+' '+off+'\n';off+=st.q.length});
+  save('pof_gelaender_querschnitte.obj',s,'text/plain')};
+function resize(){pofWant();const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);resize();ui();bau();
+window.__gel={P,bau,S:()=>S};
+pofLoop(()=>ctl.update(),()=>R.render(scene,cam));
+</script>
+</body>
+</html>
