@@ -68,6 +68,8 @@ function kStand(p){var k=p.kanaele||{},v=Object.keys(k).map(function(n){return S
   if(!v.length)return'';if(v.some(function(x){return/^fehler/i.test(x)}))return'fehl';
   var g=v.filter(function(x){return/^(geplant|gepostet)/.test(x)||/^nicht möglich/.test(x)}).length;
   return g===v.length?'alle':v.some(function(x){return/^(geplant|gepostet)/.test(x)})?'teil':''}
+/* Titelbild: Datei im Repo (posten/daumen/<id>.jpg); alte Fassung: data-URL in Doc posten/daumen */
+function bildVon(p){var b=p.bild;if(b&&/^daumen\/[\w.-]+\.jpg(\?v=\w+)?$/.test(b))return b;return D[p.id]||''}
 function istWeg(p){return V[p.id]===true||p.status==='weg'}
 function bau(){
   var P=(W.posts||[]).filter(function(p){return p&&p.datum});
@@ -82,13 +84,13 @@ function bau(){
     for(var i=0;i<7;i++,d.setDate(d.getDate()+1)){
       var s=iso(d),L=(by[s]||[]).sort(function(x,y){return(x.zeit||'').localeCompare(y.zeit||'')});
       h+='<div class="tag'+(s<heute?' vor':'')+(s===heute?' heute':'')+(L.length?'':' leer')+'"><span class="rn"><b class="wn">'+TAGE[i]+' </b>'+String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.</span><div class="ps">'+
-        L.map(function(p){var w=istWeg(p),bild=D[p.id];return'<button class="p'+(w?' weg':'')+'" data-id="'+esc(p.id)+'" aria-label="'+esc(p.titel)+'"><div class="im"'+(bild?' style="background-image:url('+bild+')"':'')+'></div><div class="z"><i class="dot '+(w?'weg':kStand(p))+'"></i><span class="rn">'+esc(p.zeit||'')+' '+(p.typ==='reel'?'R':'F')+'</span></div><div class="t">'+esc(p.titel||'')+'</div></button>'}).join('')+'</div></div>'}
+        L.map(function(p){var w=istWeg(p),bild=bildVon(p);return'<button class="p'+(w?' weg':'')+'" data-id="'+esc(p.id)+'" aria-label="'+esc(p.titel)+'"><div class="im"'+(bild?' style="background-image:url(&quot;'+esc(bild)+'&quot;)"':'')+'></div><div class="z"><i class="dot '+(w?'weg':kStand(p))+'"></i><span class="rn">'+esc(p.zeit||'')+' '+(p.typ==='reel'?'R':'F')+'</span></div><div class="t">'+esc(p.titel||'')+'</div></button>'}).join('')+'</div></div>'}
     h+='</div>'}
   $('kal').innerHTML=h;
   var n=P.filter(istWeg).length;st((W.stand?'Stand '+W.stand+' · ':'')+P.length+' Posts'+(n?' · '+n+' weg':''))}
 function st(t){$('st').textContent=t||''}
 function zeige(id){var p=(W.posts||[]).find(function(x){return x.id===id});if(!p)return;offen=id;var w=istWeg(p),k=p.kanaele||{};
-  $('bk').innerHTML='<div class="kopf"><div class="im"'+(D[id]?' style="background-image:url('+D[id]+')"':'')+'></div><div><span class="rn">'+esc(p.datum.split('-').reverse().join('.'))+' · '+esc(p.zeit||'')+' · '+(p.typ==='reel'?'Reel':'Foto')+'</span><h2>'+esc(p.titel)+'</h2><span class="rn">'+(w?'weg: wird nie gepostet':esc(p.status||''))+'</span></div></div>'+
+  var bi=bildVon(p);$('bk').innerHTML='<div class="kopf"><div class="im"'+(bi?' style="background-image:url(&quot;'+esc(bi)+'&quot;)"':'')+'></div><div><span class="rn">'+esc(p.datum.split('-').reverse().join('.'))+' · '+esc(p.zeit||'')+' · '+(p.typ==='reel'?'Reel':'Foto')+'</span><h2>'+esc(p.titel)+'</h2><span class="rn">'+(w?'weg: wird nie gepostet':esc(p.status||''))+'</span></div></div>'+
     '<div class="ka">'+Object.keys(k).map(function(n){var v=String(k[n]||'offen'),c=/^gepostet/.test(v)?'ok':/^geplant/.test(v)?'pl':/^fehler/i.test(v)?'f':'';return'<div><span>'+esc(n)+'</span><i class="'+c+'">'+esc(v)+'</i></div>'}).join('')+'</div>'+
     '<div class="knoepfe"><button class="b" data-zu>Schließen</button><button class="b primary" data-veto="'+esc(id)+'">'+(w?'Doch posten':'Weg damit')+'</button></div>';
   $('bl').classList.add('on')}
