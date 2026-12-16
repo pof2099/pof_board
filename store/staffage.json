@@ -29,6 +29,36 @@
       "lizenz": "Für eigene Projekte, auch Wettbewerbe, Uni und Kundenarbeiten. Die Dateien selbst nicht weitergeben oder weiterverkaufen.",
       "lizenz_en": "For your own projects, including competitions, university and client work. Do not pass on or resell the files themselves.",
       "status": "bald"
+    },
+    {
+      "id": "cafe",
+      "titel": "Café",
+      "titel_en": "Café",
+      "text": "40 Teile für Café, Mensa und Kantine: Ausgabetheken, Kasse, Getränke, Spender, Rückgabe, Tischgruppen und Gedeck. Jedes als 3D-Block, Grundriss und zwei Ansichten. In echten Maßen, sauber auf Ebenen, mit einem Beispiel-Café.",
+      "text_en": "40 pieces for cafés, canteens and cafeterias: serving counters, till, drinks, dispensers, tray return, table groups and tableware. Each as a 3D block, plan and two elevations. Real-world sizes, cleanly layered, with an example café.",
+      "beschreibung": "40 Teile für Café, Mensa und Kantine: Ausgabetheken, Kasse, Getränke, Spender, Rückgabe, Tischgruppen und Gedeck. Jedes als 3D-Block, Grundriss und zwei Ansichten. In echten Maßen, sauber auf Ebenen, mit einem Beispiel-Café.",
+      "beschreibung_en": "40 pieces for cafés, canteens and cafeterias: serving counters, till, drinks, dispensers, tray return, table groups and tableware. Each as a 3D block, plan and two elevations. Real-world sizes, cleanly layered, with an example café.",
+      "objekte": 40,
+      "anzahl": 40,
+      "formate": [
+        ".3dm",
+        ".dwg"
+      ],
+      "rhino": "Rhino 7, 8 und 9",
+      "groesse_mb": 10.1,
+      "preis": 12,
+      "bild": "img/staffage/cafe_01_titel.jpg",
+      "bilder": [
+        "img/staffage/cafe_01_titel.jpg",
+        "img/staffage/cafe_02_uebersicht_3d.jpg",
+        "img/staffage/cafe_03_grundriss.jpg",
+        "img/staffage/cafe_04_nah.jpg",
+        "img/staffage/cafe_05_ansichten.jpg",
+        "img/staffage/cafe_06_beispiel_grundriss.jpg"
+      ],
+      "lizenz": "Für eigene Projekte, auch Wettbewerbe, Uni und Kundenarbeiten. Die Dateien selbst nicht weitergeben oder weiterverkaufen.",
+      "lizenz_en": "For your own projects, including competitions, university and client work. Do not pass on or resell the files themselves.",
+      "status": "bald"
     }
   ]
 }
