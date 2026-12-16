@@ -2,13 +2,21 @@
 <meta charset="utf-8">
 <!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://bvsjsqdebwnfdqietxbd.supabase.co https://nominatim.openstreetmap.org https://de.wikipedia.org https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gründung pof Studio – deine Angaben</title><meta name="robots" content="noindex">
+<script>document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'</script>
+<link rel="stylesheet" href="../pof.css">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b0b0b;color:#ededed;font:16px/1.5 -apple-system,system-ui,sans-serif;display:flex;justify-content:center;padding:36px 16px}
-.c{max-width:500px;width:100%}h1{font-size:24px;margin:0 0 6px}p{color:#9a958d;margin:0 0 16px}label{display:block;font-size:14px;margin:12px 0 4px}
-input,select{width:100%;background:#141414;border:1px solid #2b2b2b;color:inherit;border-radius:12px;padding:11px 12px;font:inherit}
-.ck{display:flex;gap:10px;align-items:flex-start;margin:14px 0;color:#bbb;font-size:14px}.ck input{width:auto;margin-top:4px}
-button{border:0;border-radius:99px;background:#c5452b;color:#fff;font:inherit;font-weight:600;padding:12px 20px;cursor:pointer;margin-top:8px}small{color:#777}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--ui);letter-spacing:-.006em;display:flex;justify-content:center;padding:max(40px,env(safe-area-inset-top)) 16px 48px}
+.c{max-width:500px;width:100%}.rn{font:400 10.5px/1 var(--rand);letter-spacing:.02em;color:var(--edge);font-variant-numeric:tabular-nums}
+h1{font-size:28px;font-weight:600;letter-spacing:-.03em;margin:10px 0 6px}p{color:var(--mute);margin:0 0 16px}
+form{background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame,3px);padding:20px}
+label{display:block;font-size:14px;margin:12px 0 4px;color:var(--ink2)}
+input,select{width:100%;background:var(--card2);border:1px solid var(--line2);color:inherit;border-radius:var(--r-ctl,6px);padding:11px 12px;font:inherit}
+input:focus,select:focus{outline:0;border-color:var(--ink2)}
+.ck{display:flex;gap:10px;align-items:flex-start;margin:14px 0;color:var(--ink2);font-size:14px}.ck input{width:auto;margin-top:4px}
+button{border:1px solid var(--ink);border-radius:var(--r-pill,8px);background:var(--ink);color:var(--bg);font:inherit;font-weight:600;min-height:44px;padding:10px 20px;cursor:pointer;margin-top:8px;transition:transform 120ms var(--ease)}button:active{transform:scale(.97)}
+small{display:block;margin-top:14px;color:var(--faint);font-size:12.5px}
 </style></head><body><div class="c">
+<span class="rn">pof studio · gründung</span>
 <h1>Gründung pof Studio</h1><p>Peer gründet mit dir eine GbR. Für Gewerbeanmeldung und Finanzamt braucht er ein paar Angaben von dir – dauert eine Minute.</p>
 <form id="f">
 <label>Vor- und Nachname</label><input name="name" required maxlength="80">
@@ -22,5 +30,5 @@ button{border:0;border-radius:99px;background:#c5452b;color:#fff;font:inherit;fo
 </div><script>
 document.getElementById('f').onsubmit=async function(e){e.preventDefault();var d=Object.fromEntries(new FormData(this).entries());d.einverstanden=!!d.einverstanden;d.code=location.hash.slice(1);var m=document.getElementById('m');m.textContent='…';
   try{var r=await fetch('https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse?op=partner',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});var j=await r.json();
-    if(j.ok){this.innerHTML='<p style="color:#ededed;font-size:18px">Danke! Peer hat deine Angaben.</p>'}else m.textContent=j.fehler==='code'?'Der Link ist nicht (mehr) gültig – frag Peer nach einem neuen.':'Bitte alles ausfüllen.'}catch(x){m.textContent='Gerade nicht erreichbar.'}};
+    if(j.ok){this.innerHTML='<p style="color:var(--ink);font-size:18px">Danke! Peer hat deine Angaben.</p>'}else m.textContent=j.fehler==='code'?'Der Link ist nicht (mehr) gültig – frag Peer nach einem neuen.':'Bitte alles ausfüllen.'}catch(x){m.textContent='Gerade nicht erreichbar.'}};
 </script></body></html>
