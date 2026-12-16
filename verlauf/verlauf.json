@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-15T21:38",
+ "stand": "2026-12-16T21:38",
  "annahme": 25,
  "tage": [
   {
@@ -712,9 +712,9 @@
   },
   {
    "tag": "2026-12-15",
-   "aenderungen": 8,
+   "aenderungen": 9,
    "zeilen": 769,
-   "mitClaudeStd": 1.7,
+   "mitClaudeStd": 2.0,
    "frueherStd": 31,
    "bild": "tage/2026-12-15.jpg",
    "handy": "tage/2026-12-15-handy.jpg",
@@ -750,6 +750,69 @@
     {
      "t": "12:46",
      "msg": "Vorschläge v393–v400, Vorschaubilder, fuer-claude: Stand 15.12. Mittag"
+    },
+    {
+     "t": "21:38",
+     "msg": "Verlauf 2026-12-15"
+    }
+   ]
+  },
+  {
+   "tag": "2026-12-16",
+   "aenderungen": 12,
+   "zeilen": 2822,
+   "mitClaudeStd": 3.6,
+   "frueherStd": 113,
+   "bild": "tage/2026-12-16.jpg",
+   "handy": "tage/2026-12-16-handy.jpg",
+   "liste": [
+    {
+     "t": "13:48",
+     "msg": "Design-Überarbeitung 16.12.2026: ein Design-System für die ganze App"
+    },
+    {
+     "t": "14:12",
+     "msg": "GitHub Pages neu bauen (Design-Überarbeitung 16.12.2026)"
+    },
+    {
+     "t": "14:28",
+     "msg": "Neue Sub-App: Protokolle"
+    },
+    {
+     "t": "14:35",
+     "msg": "GitHub Pages neu bauen (Protokolle)"
+    },
+    {
+     "t": "15:40",
+     "msg": "Neue Seite: Gruppenkalender abonnieren"
+    },
+    {
+     "t": "15:50",
+     "msg": "Neues Design: Kontaktbogen für die ganze App"
+    },
+    {
+     "t": "16:50",
+     "msg": "Website und Shop: Instagram-Link auf studio_pof_ korrigiert"
+    },
+    {
+     "t": "17:16",
+     "msg": "Website: Serie Lampen entfernt"
+    },
+    {
+     "t": "18:09",
+     "msg": "Neuer Bereich Social: Aufrufe, Likes, Kommentare und Klicks je App"
+    },
+    {
+     "t": "18:24",
+     "msg": "Website und Shop: Links zu allen Social-Media-Profilen"
+    },
+    {
+     "t": "18:57",
+     "msg": "Social: Knopf Aktualisieren holt YouTube, TikTok und Threads sofort"
+    },
+    {
+     "t": "19:00",
+     "msg": "App am Handy: alte Fassung beim Öffnen erkennen und einmal neu laden"
     }
    ]
   }
