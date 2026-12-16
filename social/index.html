@@ -1,6 +1,6 @@
 <!doctype html><html lang="de"><head>
 <meta charset="utf-8">
-<!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://bvsjsqdebwnfdqietxbd.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Social</title><meta name="theme-color" content="#000000">
 <link rel="stylesheet" href="../pof.css" data-pof-css>
 <style>
@@ -8,7 +8,15 @@
 html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--ui)}
 main{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 68px) 20px 80px}
 h1{font-size:30px;font-weight:600;letter-spacing:-.03em;margin:0}
-.stand{font:400 10.5px var(--rand,var(--mono));color:var(--edge);margin:6px 0 24px;font-variant-numeric:tabular-nums}
+.titel{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hol{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-frame,3px);font:500 14px var(--ui);cursor:pointer}
+.hol:hover{border-color:var(--ink)}
+.hol:disabled{color:var(--mute);border-color:var(--line);cursor:default}
+.hol svg{width:16px;height:16px}
+.hol.laeuft svg{animation:dreh .9s linear infinite}
+@keyframes dreh{to{transform:rotate(360deg)}}
+.stand{font:400 10.5px var(--rand,var(--mono));color:var(--edge);margin:6px 0 24px;min-height:15px;font-variant-numeric:tabular-nums}
+.stand b{font-weight:400;color:var(--ink2,var(--ink))}
 .wahl{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:none}
 .wahl::-webkit-scrollbar{display:none}
 .wahl button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--mute);font:500 14px var(--ui);padding:0 10px;height:42px;cursor:pointer;white-space:nowrap}
@@ -50,8 +58,9 @@ h2{font-size:15px;font-weight:600;margin:40px 0 10px}
 }
 </style></head><body>
 <main>
-  <h1>Social <small class="ver" data-ver="social" style="font-size:13px;color:var(--mute);font-weight:400;letter-spacing:0"></small></h1>
-  <p class="stand" id="stand"></p>
+  <div class="titel"><h1>Social <small class="ver" data-ver="social" style="font-size:13px;color:var(--mute);font-weight:400;letter-spacing:0"></small></h1>
+  <button class="hol" id="hol" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg><span>Aktualisieren</span></button></div>
+  <p class="stand"><span id="stand"></span><b id="meldung" role="status"></b></p>
   <div id="leer" class="leer">Lädt …</div>
   <div id="seite" hidden>
     <nav class="wahl" id="wahl"></nav>
@@ -111,11 +120,28 @@ function mal(){
   var t=new Date(D.stand);$('stand').textContent=isNaN(t)?'':'Stand '+t.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+', '+t.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
   $('leer').hidden=true;$('seite').hidden=false;
 }
+var NAMEN={youtube:'YouTube',tiktok:'TikTok',threads:'Threads'};
+function sag(t){$('meldung').textContent=t?' · '+t:''}
+$('hol').addEventListener('click',async function(){
+  var b=this;b.disabled=true;b.classList.add('laeuft');sag('holt Zahlen …');
+  try{
+    var k='';try{k=localStorage.getItem('pof_key')||''}catch(e){}
+    var r=await fetch('https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/social',{method:'POST',headers:{'x-board-key':k}});
+    var j=await r.json().catch(function(){return{}});
+    if(r.status===401)sag('bitte neu anmelden');
+    else if(!r.ok||!j.ok)sag('gerade kam nichts, probier es gleich nochmal');
+    else if(j.gerade)sag('gerade erst geholt');
+    else{var f=Object.keys(j.fehler||{}).map(function(x){return NAMEN[x]||x});
+      sag(f.length?f.join(', ')+' hat nicht geantwortet':'neu · Instagram-Aufrufe und Klicks kommen um 21 Uhr')}
+  }catch(e){sag('keine Verbindung')}
+  b.classList.remove('laeuft');b.disabled=false;
+});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-w]');if(b){wahl=b.dataset.w;mal();scrollTo(0,0)}});
 (async function(){
   try{
     var P=window.parent;if(!P||P===window||!P.claude)throw 0;
     var db=await P.claude.use('db');
+    try{$('hol').hidden=!(!P.pofWho||P.pofWho().role==='pof')}catch(e){}
     db.doc('social/stats').onSnapshot(function(d){if(d.exists){D=d.data();mal()}else $('leer').textContent='Noch keine Zahlen.'});
   }catch(e){$('leer').textContent='Öffne Social in pof Board.'}
 })();
