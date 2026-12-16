@@ -68,6 +68,7 @@ h1,h2,h3{font-family:var(--ui);font-weight:600;letter-spacing:-.025em;margin:0}
 .stabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-top:14px;overflow-x:auto}.stabs button{border:0;background:none;padding:11px 16px;font:inherit;font-size:15px;color:var(--mute);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}.stabs button.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:500}
 .schips{display:flex;gap:8px;flex-wrap:wrap;padding:14px 0 2px}.schips button{border:1px solid var(--line);background:var(--card);border-radius:var(--r-pill,8px);padding:7px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}.schips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.schips i{font-style:normal;opacity:.55;margin-left:3px}
 .shop.nochips .schips{display:none}
+.ssoc{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:14px;font-size:13px}.ssoc a{color:var(--ink);opacity:.6;text-decoration:none;padding:8px 0}.ssoc a:hover{opacity:1}
 @media(max-width:560px){.sbtn{padding-top:0;width:100%}.sinfo{padding-top:8px}.sid{margin-top:-30px}}
 
 
@@ -376,6 +377,7 @@ body:has(#view-prints:not(.on)) .buehne{display:none}
     </div>
     <div class="sbtn"><button id="shopKontakt">Kontakt</button><a href="https://www.instagram.com/studio_pof_/" target="_blank" rel="noopener" id="shopFolgen">Folgen</a></div>
   </div>
+  <nav class="ssoc" aria-label="Social Media"><a href="https://www.instagram.com/studio_pof_/" target="_blank" rel="me noopener">Instagram</a><a href="https://www.tiktok.com/@studio_pof_" target="_blank" rel="me noopener">TikTok</a><a href="https://www.youtube.com/@studiopof" target="_blank" rel="me noopener">YouTube</a><a href="https://www.pinterest.com/studio_pof_/" target="_blank" rel="me noopener">Pinterest</a><a href="https://www.threads.com/@studio_pof_" target="_blank" rel="me noopener">Threads</a><a href="https://x.com/studiopof" target="_blank" rel="me noopener">X</a></nav>
   <div class="stabs" id="shopTabs" role="tablist"><button data-tab="prints" class="on">Artikel</button><button data-tab="bew">Bewertungen</button><button data-tab="about">Info</button><button data-tab="faq">AGB &amp; Fragen</button></div>
   <div class="schips" id="shopChips"><button data-view="prints" class="on">Prints <i id="nPrints"></i></button><button data-view="vasen">Vasen <i id="nVasen"></i></button><button data-view="objekte">Eigenes Objekt</button><button data-gut2="1">Gutschein</button></div>
 </section>
