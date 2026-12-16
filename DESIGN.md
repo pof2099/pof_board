@@ -1,6 +1,6 @@
 # DESIGN.md — pof Board, Website, Shop und Unterseiten
 
-Stand 16.12.2026. Gilt für `index.html`, `web/`, `store/` und jede Unterseite (`todo/`, `maker/` …).
+Stand 16.12.2026, Welt „Kontaktbogen“. Gilt für `index.html`, `web/`, `store/` und jede Unterseite (`todo/`, `maker/` …).
 Gemeinsame Datei: `pof.css` (Schrift, Tokens, Grundbausteine, Druck- und Fokuszustände). `theme.js` lädt sie auf jeder Unterseite.
 
 ## 1 Was das ist, für wen
@@ -15,45 +15,57 @@ Vier Flächen, vier Modi:
 | Shop (`store/`) | Persuade, aber leise | Das Objekt überzeugt, nicht die Verpackung. |
 | Maker-Studios (`maker/*.html`) | Operate | Werkzeug: Bedienfeld links, Bühne rechts. |
 
-## 2 Welt
+## 2 Welt: Kontaktbogen (seit 16.12.2026)
 
-Ein schwarzer Zeichentisch mit weißem Papier. Dunkel ist die Grundstimmung (Nacht im Zeichensaal), Hell ist die Tagvariante, keine zweite Marke.
-Eine Schrift (Geist), eine Mono-Schrift für Zahlen und Zeit (Geist Mono), eine Farbe für Bedeutung je Zustand. Keine Verläufe, kein Glas als Schmuck, kein Emoji als Symbol.
-Das Logo „pof“ ist der einzige Schmuck: mager (300), eng gesetzt, groß.
+Ein Kontaktbogen aus der Dunkelkammer. Filmschwarz, darauf Bildfelder in Reihe, am Rand die Bildnummern.
+Was pof braucht, ist vergrößert und mit Fettstift eingekreist, so wie man auf dem Bogen das eine gute Bild markiert.
+Hell heißt **Abzug**: dasselbe auf Papier, der Fettstift wird rot. Keine zweite Marke, nur die andere Tageszeit.
+
+Drei Dinge machen die Welt aus, alles andere bleibt Standard:
+1. **Bildfelder**: Flächen fast eckig (3 px), eine Haarlinie, keine Schatten.
+2. **Randschrift** (`--rand`, Martian Mono): Nummern, Zeiten, Zähler, Bildunterschriften. Nie Fließtext.
+3. **Fettstift** (`--mark`): genau eine Signalfarbe für „braucht dich“. Gelb auf Film, Rot auf Papier.
+
+Die Website bleibt ein Ball aus Bildern, pur; sie bekommt nur Filmschwarz und Randschrift im Archiv.
+Der Shop steht wie die Website auf Film: nummerierte Bildfelder, Preise und Zähler in Randschrift. Die Bühne mit der neuesten Vase bleibt weiß, das ist der Leuchttisch.
 
 ## 3 Tokens (aus `pof.css`)
 
-Dunkel: `--bg #000`, `--card #101010`, `--card2 #151515`, `--raise #1c1c1c`, `--line #222`, `--line2 #2f2f2f`, `--ink #ededed`, `--ink2 #c9c9c9`, `--mute #8a8a8a`, `--faint #5a5a5a`.
-Hell (`html[data-theme=light]`): `--bg #f4f3f0`, `--card #fff`, `--line #e2e0db`, `--line2 #d3d0c9`, `--ink #151515`, `--ink2 #3b3b3b`, `--mute #6e6a63`, `--faint #807b72`.
-Bedeutung: `--red` (Frage, Fehler, dringend), `--green` (fertig, läuft), `--amber` (wartet, bald), `--blue` (Fokus, Claude, Auswahl). Aliase `--ok --warn --bad` zeigen darauf.
-Form: `--r1 8 · --r2 12 · --r3 16 · --r4 22` px. Pillen (`999px`) nur für Knöpfe und Chips.
+Film (dunkel): `--bg #0a0a0a`, `--card #161616`, `--card2 #1d1d1d`, `--raise #232323`, `--line #262626`, `--line2 #353535`, `--ink #f2f2ef`, `--ink2 #cfcfca`, `--mute #8e8e89`, `--faint #6f6e69`, `--edge #9a978f`.
+Abzug (`html[data-theme=light]`): `--bg #f4f4f1`, `--card #fff`, `--card2 #fafaf8`, `--line #dedcd6`, `--line2 #c9c7c0`, `--ink #121212`, `--ink2 #3a3a37`, `--mute #6c6b66`, `--faint/--edge #77746c`.
+Fettstift: `--mark` (#ffd21a Film, #e2261a Abzug), Text darauf `--mark-ink`. Nur für: offene Frage an pof, Zähler „wartet auf dich“, die Schlinge.
+Bedeutung sonst: `--green` fertig/läuft, `--amber` (orange) Frist bald, `--red` Fehler, `--blue` Auswahl auf Leinwänden. Status „in Arbeit“ ist neutral (`--ink2`).
+Form: `--r-frame 3px` (Bildfeld, Karte, Fenster, Chip), `--r-ctl 6px` (Eingabe, kleines Feld), `--r-pill 8px` (Knopf, Schalter, Zähler). Alte Werte `--r1…--r4` zeigen darauf. Kreise (`50%`) bleiben Kreise.
+Schrift: `--ui` Geist, `--rand` Martian Mono (liegt in `fonts/`), `--mono` = `--rand`.
 Abstand: `--s1 8 · --s2 16 · --s3 24 · --s4 32 · --s5 48`.
-Bewegung: `--ease cubic-bezier(.23,1,.32,1)` zum Ausrollen, `--d1 120 · --d2 200 · --d3 280` ms. Nichts über 300 ms außer Schubladen und Fenstern.
+Bewegung: `--ease cubic-bezier(.23,1,.32,1)`, `--d1 120 · --d2 200 · --d3 280` ms.
 
 ## 4 Typografie
 
-- Fließtext 15/1.45, Buchstabenabstand −0.006em, `font-feature-settings "ss01","cv11"`.
-- Seitentitel h1 30/600, −0.02em. Abschnittstitel h2 17/500. Untertitel h3 15/500.
-- **Abschnittslabel** (`.pof-label` oder dieselben Werte): 13/500, Farbe `--ink2`, **Satzschrift**. Keine Versalien, kein Sperren. Versalien gibt es nur im Logo-Beiwort „Board“ und in Kürzeln wie DE, CH.
-- Zahlen und Uhrzeiten in `--mono` mit `tabular-nums`.
-- Gedämpfter Text (`--mute`) nur für Nebensätze, nie für die einzige Handlung auf der Seite.
+- Fließtext Geist 15/1.45, −0.006em.
+- Seitentitel h1 Geist 600, eng (−0.03em). Auf der Startseite das Datum: 40 px (Handy 32).
+- Abschnittstitel h2 14–17/600 in Satzschrift. Keine Versalien, kein Sperren.
+- **Randschrift** `.rn`: 10.5 px Martian Mono, `--edge`, +0.02em, `tabular-nums`. Für Bildnummern (01, #41), Uhrzeiten, „3 von 14 erledigt“, Preise im Shop, Fußzeilen unter Bildfeldern.
+- Große Zahlen in Bildfeldern (Zähler): Geist 500, 26 px, −0.03em.
 
 ## 5 Bausteine
 
-- **Knopf** `.btn`: Pille, 36 px hoch, Rand `--line2`, Text `--ink`. `.btn.primary`: `--ink` auf `--bg`. Genau ein primärer Knopf je Ansicht.
-- **Schalter** `.seg`: Pille mit Innenknöpfen, aktiv `--ink` auf `--bg`.
-- **Chip, Tag**: Pille, 12.5 px, `--mute`; aktiv wie Schalter.
-- **Karte** `.card`: `--card`, Rand `--line`, Radius `--r3`. Kein Schatten in Dunkel; in Hell `--sh1`.
-- **Zeile** (Liste): 48 px Mindesthöhe am Handy, Trennlinie `--line`, kein Rahmen um jede Zeile, wenn es mehr als fünf sind.
-- **Eingabe**: `--card`, Rand `--line2`, Radius `--r2`, Fokus-Rand `--blue`.
-- **Leer-Zustand**: ein Satz in `--mute`, mittig, dazu die eine Handlung, die den Zustand beendet.
-- **Symbole**: Strich-SVG 1.6 px, 20 px, `currentColor`. Keine Emoji, keine Dingbats als Symbol. Zulässig als Zeichen: ✓ ✕ › ↗ ← →.
+- **Bildfeld** `.frame` (Board: `#home .f`): `--card`, Haarlinie `--line`, Radius `--r-frame`. Darunter optional `.cap` mit zwei `.rn` (links Bereich, rechts Nummer oder Datum).
+- **Vergrößerung**: ein großes Bildfeld je Bogen für das, was zählt. Mit Fettstift nur, wenn es pof braucht.
+- **Fettstift** `pofFettstift(el,{zieh:1})` aus `fettstift.js` (lädt `theme.js` auf jeder Unterseite): zeichnet die Schlinge in `--mark`. Einmal ziehen beim ersten Erscheinen (0,7 s), danach still. Höchstens eine Schlinge je Ansicht.
+- **Filmstreifen** `.film-fr` mit `<i>` je Bild, `.x` = belichtet: Fortschritt in Schritten statt Balken.
+- **Knopf** `.btn`: 36 px, Radius `--r-pill`, Rand `--line2`. `.btn.primary`: `--ink` auf `--bg`. Genau ein primärer Knopf je Ansicht.
+- **Schalter** `.seg`, **Chip**, **Zähler** `.badge` (Fettstift-Farbe, Randschrift).
+- **Eingabe**: `--card`, Rand `--line2`, Radius `--r-ctl`, Fokus-Rand `--ink2`.
+- **Kopfleiste** (Board, Rechner): oben, 56 px, Bereiche als Textreiter, aktiver Reiter mit 2-px-Strich unten. Rechts Suche (⌘K), „Neue Aufgabe“, dann Profil, Einstellungen, Leute, Abmelden als Zeichen. Am Handy bleibt die Startseite der Knotenpunkt mit Zurück-Knopf.
+- **Leer-Zustand**: ein Satz in `--mute`, dazu die eine Handlung.
+- **Symbole**: Strich-SVG 1.6 px, `currentColor`. Keine Emoji.
 
 ## 6 Zustände und Bewegung
 
 - Druck: `transform:scale(.97)` in 120 ms (`pof.css` macht das für alle Knöpfe). Nie `scale(0)`.
 - Hover nur unter `@media(hover:hover) and (pointer:fine)`: Rand wird `--ink2` oder Fläche `--hover`. Kein Hochrutschen (`translateY`).
-- Fokus: 2 px `--blue`, 2 px Abstand, auf allem, was Tastatur erreicht.
+- Fokus: 2 px `--ink`, 2 px Abstand, auf allem, was Tastatur erreicht.
 - Übergänge nennen ihre Eigenschaften (`transform, opacity, background-color …`), nie `all`. Einfahren mit `--ease`, Ausfahren schneller als Einfahren.
 - `prefers-reduced-motion`: Bewegung aus, Überblendungen bleiben.
 - Tastatur-Aktionen (⌘K, Esc) ohne Animation.
@@ -74,10 +86,14 @@ Falsch und deshalb zu ersetzen: `html[data-theme=hell]` (gibt es nicht), feste `
 - Mono-Schrift als Kostüm für Fließtext.
 - Hover ohne `hover:hover`-Gate.
 - Zwei Welten übereinander (helle Serifen-Basis plus dunkle Überschreibung mit `!important`).
+- Fettstift-Farbe für anderes als „braucht dich“ (nicht für Fristen, Neuheiten, Schmuck). Mehr als eine Schlinge je Ansicht.
+- Pillen (999 px) und weiche Karten (14–22 px). Neue Rundungen nur über `--r-frame`, `--r-ctl`, `--r-pill`.
+- Randschrift für Sätze. Sie ist für Nummern, Zeiten und kurze Bildunterschriften.
+- Die Zeile „Claude arbeitet“ auf der Startseite: pof hat sie am 14.12. abbestellt.
 
 ## 9 Prüfliste vor dem Liefern
 
-1. Seite bei 1440 × 900 und 390 × 844 angesehen, dunkel und hell.
+1. Seite bei 1440 × 900 und 390 × 844 angesehen, Film und Abzug.
 2. Konsole ohne Fehler.
 3. Ein primärer Knopf je Ansicht, Abschnittslabel in Satzschrift, keine Emoji-Symbole.
 4. Tippflächen am Handy mindestens 36 px.
@@ -112,4 +128,6 @@ Post     <path d="M4 7h16v11H4z"/><path d="M4 8l8 6 8-6"/>
 Trotzdem erbt eine Seite Eigenschaften, die sie selbst nicht setzt. Gelernt am 16.12.2026: `verlauf/` nutzte `.tag` für Tagesblöcke (Chip-Regel griff, Klasse wurde aus `pof.css` gestrichen), die Maker-Seiten nutzen `.seg` als umbrechende Knopfgruppe (Pille aus `pof.css` wurde dort zurückgesetzt).
 Regel: Wer eine dieser Klassen anders meint, setzt sie in der Seite vollständig zurück oder nimmt einen anderen Namen. Neue geteilte Regeln in `pof.css` nur für Klassen, die auf allen Seiten dasselbe bedeuten.
 
-`theme.js` trägt noch Hell-Regeln mit `!important` (`.btn`, `.chk`, `.ok` für Text, `.badge`, `.seg button.on`). Die Seiten sind inzwischen selbst token-basiert; die Regeln können Schritt für Schritt entfallen, jede Entfernung mit Hell-Prüfung aller Seiten.
+Die Maker-Studios laden zusätzlich `maker/kontaktbogen.css` als letztes Stylesheet (Bedienfeld, Bühne als Bildfeld, Regler, Leisten). Seiten bauen ihre Randzeilen und Zähler noch lokal (`.rn`, `.cap`, `.mk`); ein gemeinsamer Zähler `.mk` in `pof.css` kann sie später ersetzen.
+
+`theme.js` setzt für Hell nur noch Tokens (aufgeräumt 16.12.2026). `.btn`, `.badge`, `.seg` kommen aus `pof.css`. Keine neuen festen Hex-Farben in die Hell-Regeln.

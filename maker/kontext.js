@@ -28,13 +28,12 @@ export function mountKontext(THREE,o){
   const dbar=document.createElement('div');dbar.className='kx-bar kx-d';o.stage.appendChild(dbar);mountDarstellung(THREE,{scene:o.scene,stage:o.stage,bar:dbar,key:o.key||o.mode});
   const lage=()=>{if(matchMedia('(max-width:760px)').matches){dbar.style.top='';return}dbar.style.top=(bar.offsetTop+bar.offsetHeight+6)+'px'};setTimeout(lage,50);addEventListener('resize',lage);new ResizeObserver(lage).observe(bar);
   if(!document.getElementById('kxCss')){const st=document.createElement('style');st.id='kxCss';st.textContent=`
-.kx-bar{position:absolute;right:12px;top:12px;z-index:6;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:min(560px,70%);background:rgba(255,255,255,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(0,0,0,.08);border-radius:14px;padding:5px;font:12.5px/1 system-ui,-apple-system,sans-serif}
-.kx-bar .kx-l{color:#777;padding:7px 6px 7px 8px}
+.kx-bar{position:absolute;right:12px;top:12px;z-index:6;display:flex;gap:2px;flex-wrap:wrap;justify-content:flex-end;max-width:min(560px,70%);background:var(--card,#fff);border:1px solid var(--line,#dedcd6);border-radius:var(--r-pill,8px);padding:3px;font:12.5px/1 var(--ui,system-ui),sans-serif}
+.kx-bar .kx-l{color:var(--mute,#6c6b66);padding:7px 6px 7px 8px}
 .kx-bar.kx-d{top:58px}@media(max-width:760px){.kx-bar.kx-d{top:auto;bottom:92px}}
-.kx-bar button{border:0;background:none;color:#333;border-radius:9px;padding:7px 10px;cursor:pointer;font:inherit}
-.kx-bar button.on{background:#111;color:#fff}
-@media(max-width:760px){.kx-bar{top:auto;bottom:44px;right:8px;left:8px;max-width:none;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.kx-bar::-webkit-scrollbar{display:none}.kx-bar button{flex:none}}
-html[data-theme=dunkel] .kx-bar{background:rgba(20,20,20,.78);border-color:#333}html[data-theme=dunkel] .kx-bar button{color:#ddd}html[data-theme=dunkel] .kx-bar button.on{background:#fff;color:#111}html[data-theme=dunkel] .kx-bar .kx-l{color:#999}`;document.head.appendChild(st)}
+.kx-bar button{border:0;background:none;color:var(--ink2,#3a3a37);border-radius:5px;padding:7px 10px;cursor:pointer;font:inherit}
+.kx-bar button.on{background:var(--ink,#121212);color:var(--bg,#f4f4f1)}
+@media(max-width:760px){.kx-bar{top:auto;bottom:44px;right:8px;left:8px;max-width:none;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.kx-bar::-webkit-scrollbar{display:none}.kx-bar button{flex:none}}`;document.head.appendChild(st)}
   let camSaved=null;
   function build(){
     if(S[cur]&&S[cur].lampe&&!(o.istLampe&&o.istLampe())){cur='cube'}

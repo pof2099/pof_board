@@ -161,7 +161,7 @@ function slice(){if(!GEO)return;const st=S();const lh=Number($('lhS').value)||st
    l.push(l[0]);
    l.forEach((p,i)=>{const x=p[0]*Math.cos(rot)-p[1]*Math.sin(rot),y=p[0]*Math.sin(rot)+p[1]*Math.cos(rot);const zz=spiral&&!all?z-lh/2+lh*i/(l.length-1):z;const P={x,y,z:zz};if(PTS.length){const q=PTS[PTS.length-1];len+=Math.hypot(P.x-q.x,P.y-q.y,P.z-q.z)}PTS.push(P)})}}
  drawPath();const sp=Number(st.sp)||40;const min=len/sp/60;const vol=len*lh*Number(($('bw').value)||8)/1000;
- $('slInfo').innerHTML=`${layers} Schichten · ${PTS.length.toLocaleString('de-DE')} Punkte · Weg ${(len/1000).toFixed(1)} m · Druckzeit ca. ${Math.floor(min/60)} h ${Math.round(min%60)} min bei ${sp} mm/s · Ton ca. ${(vol/1000).toFixed(2)} l${PTS.length>1800?' · <b style="color:#f3b544">über 1800 Punkte: in Teilen senden (Teil Nr.)</b>':''} <small style="color:#666">(${Math.round(performance.now()-t0)} ms)</small>`;
+ $('slInfo').innerHTML=`${layers} Schichten · ${PTS.length.toLocaleString('de-DE')} Punkte · Weg ${(len/1000).toFixed(1)} m · Druckzeit ca. ${Math.floor(min/60)} h ${Math.round(min%60)} min bei ${sp} mm/s · Ton ca. ${(vol/1000).toFixed(2)} l${PTS.length>1800?' · <b style="color:var(--amber)">über 1800 Punkte: in Teilen senden (Teil Nr.)</b>':''} <small style="color:var(--faint)">(${Math.round(performance.now()-t0)} ms)</small>`;
  {const e=$('estR');if(e)e.textContent=`· ca. ${Math.floor(min/60)} h ${Math.round(min%60)} min · Ton ${(vol/1000).toFixed(2)} l`}
  const r=REACH[st.sys]||1000;const far=Math.max(...PTS.map(p=>Math.hypot(p.x,p.y+450)));$('reachW').hidden=!(far>r);$('reachW').textContent=`Achtung: Teile des Drucks liegen ${Math.round(far)} mm vom Roboter-Sockel entfernt, Reichweite ${st.sys} ca. ${r} mm.`;
  idx=0;$('exp').disabled=!PTS.length;$('ghExp')&&($('ghExp').disabled=!PTS.length);$('playB').disabled=!PTS.length}
@@ -219,7 +219,7 @@ function nodes(){const st=S();const v=VSEL!=null&&VPRE[VSEL]?VPRE[VSEL][2]:(GEO?
    ['secForm','#f3b544','Schneiden',`Schicht ${$('lhS').value} mm · ${$('spir').checked?'Spirale':'Ebenen'}${$('alle').checked?' · alle Konturen':''}`],
    ['secRob','#3fd68a','Roboter',`${st.sys} · ${st.sp} mm/s · Düse ${st.nh} mm`],
    ['secRob','#8ab4ff','Ausgabe',PTS.length?`${PTS.length.toLocaleString('de-DE')} Punkte · CSV`:'wartet auf Form']];
-  $('nodes').innerHTML=N.map((n,i)=>(i?'<span class="wire"></span>':'')+`<button class="node" data-s="${n[0]}"><b><i style="background:${n[1]}"></i>${n[2]}</b><span>${n[3]}</span></button>`).join('')}
+  $('nodes').innerHTML=N.map((n,i)=>(i?'<span class="wire"></span>':'')+`<button class="node" data-s="${n[0]}"><b><i>${String(i+1).padStart(2,'0')}</i>${n[2]}</b><span>${n[3]}</span></button>`).join('')}
 $('nodes').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const t=$(b.dataset.s);const off=(window.innerWidth<=700?$('viewC').offsetHeight+20:20);window.scrollTo({top:t.getBoundingClientRect().top+scrollY-off,behavior:'smooth'});const c=t.nextElementSibling;if(c){c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')}};
 // --- Verlauf: alles wird automatisch gespeichert, jede Änderung ist ein Schritt (wie Protokoll in Photoshop)
 const HK='pofRobotVerlauf',FELDER=['sys','ip','tool','mot','lh','sp','nh','bh','bg','part','rot'],EXTRA=['lhS','bw','vh','vd','druck','dd','ton','pause'],CHK=['spir','alle'];
@@ -270,10 +270,10 @@ function physik(){const st=S(),v=Number(st.sp)||40,lh=Number($('lhS').value)||5,
     const dr=Math.abs(L[j].r-L[j-1].r);if(!fall&&dr>0.55*w){fall={j,i:j,z:L[j].z};grund='Der Überhang ist zu groß: die Wulst liegt nicht mehr auf der unteren auf.'}}
   if(!fall&&w<lh*1.1){fall={j:Math.min(L.length-1,3),i:0,z:L[Math.min(L.length-1,3)].z};grund='Die Wulst ist schmaler als die Schicht hoch – sie trägt nicht.'}
   PH={w,Q,fall,L};
-  const wTxt=w<soll*0.8?'<span style="color:#f3b544">zu dünn (Lücken, wenig Halt)</span>':w>soll*1.3?'<span style="color:#f3b544">zu dick (quillt, wird ungenau)</span>':'<span style="color:#3fd68a">passt</span>';
+  const wTxt=w<soll*0.8?'<span style="color:var(--amber)">zu dünn (Lücken, wenig Halt)</span>':w>soll*1.3?'<span style="color:var(--amber)">zu dick (quillt, wird ungenau)</span>':'<span style="color:var(--green)">passt</span>';
   const tipp=fall?(w<soll*0.8?'Mehr Druck oder größere Düse.':grund.includes('Überhang')?'Form steiler machen oder Wulst breiter.':'Langsamer drucken, Pause pro Schicht, festerer Ton oder niedriger bauen.'):'';
   $('phys').innerHTML=`Wulst <b>${w.toFixed(1)} mm</b> breit · ${wTxt}<br>Ton-Fluss ${(Q/1000).toFixed(2)} ml/s · ${L.length} Schichten · Druckzeit ${Math.round(L[L.length-1].t/60)} min<br>`+
-    (fall?`<b style="color:#ff5a5f">Fällt bei Schicht ${fall.j+1} zusammen (${fall.z.toFixed(0)} mm hoch).</b> ${grund} <i>${tipp}</i>`:'<b style="color:#3fd68a">Steht.</b> Reserve bis oben ausreichend.');try{faerben(fall?fall.z:null,lh)}catch(e){}}
+    (fall?`<b style="color:var(--red)">Fällt bei Schicht ${fall.j+1} zusammen (${fall.z.toFixed(0)} mm hoch).</b> ${grund} <i>${tipp}</i>`:'<b style="color:var(--green)">Steht.</b> Reserve bis oben ausreichend.');try{faerben(fall?fall.z:null,lh)}catch(e){}}
 ['druck','dd','ton','pause','bw','lhS','sp'].forEach(k=>$(k).addEventListener('input',()=>setTimeout(physik,30)));['ton','spir','alle'].forEach(k=>$(k).addEventListener('change',()=>setTimeout(physik,60)));
 const _slice=slice;
 // Einsturz zeigen: wenn die Simulation die Einsturz-Schicht erreicht, sackt der Druck zusammen

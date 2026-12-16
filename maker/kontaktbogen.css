@@ -1,0 +1,85 @@
+/* Maker-Studios im Kontaktbogen (16.12.2026). Regeln: DESIGN.md, Abschnitte 2–5 und 8.
+   Liegt NACH dem Seitenstil jedes Studios. Was hier steht, gilt für alle 13 Studios gleich:
+   – Grund ist Film (--bg), das Bedienfeld liegt direkt darauf, ohne eigene Karte.
+   – Die 3D-Bühne ist die eine Vergrößerung: ein Bildfeld mit Haarlinie. Ihre Farbe und Beleuchtung bleiben.
+     Auf der Bühne gilt immer der Abzug (Papier-Tokens), weil sie in beiden Themen hell ist.
+   – Werte, Maße, Zähler in Randschrift (--rand). Sätze bleiben in Geist.
+   – Wahl-Knöpfe sind kleine Bildfelder (--r-frame), Handlungen Knöpfe (--r-pill).
+   theme.js setzt für Hell einige Flächen fest (#panel, .seg, .v, .btn …); dagegen steht hier html[data-theme] davor. */
+
+/* ---------- Grund und Vergrößerung ---------- */
+html[data-theme] body #app{background:var(--bg)}
+html[data-theme] body #app>#panel{background:var(--bg);border-right:0}
+#app>#stage{margin:12px 12px 12px 0;border:1px solid var(--line);border-radius:var(--r-frame);overflow:hidden}
+/* Abzug auf der Bühne: Leisten, Knoten, Hinweise lesen sich dunkel auf hell, in beiden Themen.
+   Die Tokens liegen auf den Kindern, damit der Rahmen selbst zum Film gehört. */
+#app>#stage>*{color-scheme:light;--bg:#f4f4f1;--card:#fff;--card2:#fafaf8;--raise:#ecebe6;--hover:rgba(0,0,0,.045);
+  --line:#dedcd6;--line2:#c9c7c0;--ink:#121212;--ink2:#3a3a37;--mute:#6c6b66;--faint:#77746c;--edge:#77746c;
+  --red:#c8321f;--green:#23804a;--amber:#a8650e;--blue:#2f5fd2}
+:where(#app>#stage>*){color:var(--ink)}
+body.embed #app>#stage{margin:0;border:0;border-radius:0}
+@media(max-width:760px){
+  #app>#stage{margin:8px 8px 0}
+  html[data-theme] body #app>#panel{border-top:0}
+}
+
+/* ---------- Bedienfeld ---------- */
+#panel h1{font-size:20px;font-weight:600;letter-spacing:-.03em;line-height:1.15;color:var(--ink)}
+/* Titel allein in der ersten Zeile, die Knöpfe (Teilen, Ins Regal …) ruhig darunter */
+#panel h1{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#panel h1::after{content:"";flex-basis:100%;order:1;height:2px}
+#panel h1>button{order:2;margin-left:0!important}
+#panel h2{font-size:14px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+#panel h2 small{font-weight:400;color:var(--faint)}
+#panel .sub{color:var(--mute)}
+#panel .grp{border-top:1px solid var(--line)}
+
+/* Randschrift: Werte an Reglern, Maße, Zähler, Kennzahlen */
+#panel .slider .v,#panel .info,#panel .row small,#panel .kv b,#panel .teile button small,
+#panel .gew small,#panel .amp b,#stage .size{font:400 10.5px/1.25 var(--rand);letter-spacing:.02em;color:var(--edge);font-variant-numeric:tabular-nums}
+html[data-theme] #panel .slider .v{background:none;color:var(--ink2);flex:0 0 auto;min-width:56px;white-space:nowrap}
+#panel .kv b,#panel .amp b{color:var(--ink2)}
+#panel .slider label{color:var(--mute)}
+#panel input[type=range],#panel .tog input,#panel input[type=checkbox]{accent-color:var(--ink)}
+#panel .slider input[type=range]{min-width:0}
+
+/* Wahl-Knöpfe: kleine Bildfelder; gewählt = belichtet (Tinte) */
+html[data-theme] #panel .seg{background:none}
+#panel .seg button,#panel .adds button,#panel .selbox .row2 button,#panel .mine button{border-radius:var(--r-frame)}
+#panel .seg button{border-color:var(--line2)}
+html[data-theme] #panel .pre button{border:1px solid var(--line2);background:transparent;color:var(--ink2);border-radius:var(--r-frame)}
+html[data-theme] #panel .pre button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* Bausteine (Stapel), Add-ons (Pinnwand): Kacheln wie Bildfelder auf dem Bogen */
+html[data-theme] #panel .add button,#panel .pbtn{background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame);color:var(--ink2)}
+html[data-theme] #panel .add button svg,#panel .pbtn svg{stroke:currentColor}
+/* Handlungen */
+#panel .btn{border-radius:var(--r-pill)}
+html[data-theme] #panel .btn:not(.primary){background:transparent;color:var(--ink);border-color:var(--line2)}
+#panel .ueb{border:1px dashed var(--line2);border-radius:var(--r-pill)}
+
+/* Listen: Stapel-Teile, gespeicherte Pinnwände */
+html[data-theme] #panel .row.on{background:var(--card);border-color:var(--line2)}
+#panel .row{border-radius:var(--r-frame)}
+#panel .litem{background:var(--card);border-color:var(--line);border-radius:var(--r-frame)}
+#panel .litem.sel{border-color:var(--ink2);background:var(--card2);color:var(--ink)}
+
+/* Kästen im Feld: Bildfelder mit Haarlinie, ohne Tönung */
+#panel .ikeaBox,#panel .dc,#panel .note,#panel .gew div,#panel .selbox,#panel .graph{border-radius:var(--r-frame)}
+#panel .ikeaBox,#panel .dc,#panel .gew div,#panel .selbox{background:var(--card);border:1px solid var(--line)}
+#panel .ikeaBox .ikL{font-size:13px;font-weight:600;color:var(--ink)}
+#panel .gew b{font-weight:500;font-size:24px;letter-spacing:-.03em}
+#panel .chk div{border-radius:var(--r-frame)}
+#panel .warn{border-width:1px;border-radius:var(--r-frame)}
+#panel .ikM input{border-radius:var(--r-ctl)}
+
+/* ---------- Leisten auf der Bühne (immer Abzug) ---------- */
+#stage .topbar a{color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:var(--r-ctl)}
+#stage .brand{color:var(--ink);font-weight:600;letter-spacing:-.02em}
+#stage .size{background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame);padding:6px 9px}
+#stage .hint{background:var(--card);color:var(--mute);border:1px solid var(--line);border-radius:var(--r-frame);padding:5px 10px}
+#panel .ed .it.sel path,#panel .ed .it.sel rect,#panel .ed .it.sel circle{stroke:var(--blue)}
+
+@media(hover:hover) and (pointer:fine){
+  html[data-theme] #panel .add button:hover,#panel .pbtn:hover,html[data-theme] #panel .pre button:not(.on):hover{border-color:var(--ink2)}
+  #stage .topbar a:hover{border-color:var(--line2)}
+}

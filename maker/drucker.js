@@ -7,14 +7,14 @@
   const oClick=HTMLAnchorElement.prototype.click;
   HTMLAnchorElement.prototype.click=function(){if(fangen&&/\.stl$/i.test(this.download||'')&&blobs.has(this.href)){fangen.push({name:this.download.replace(/\.stl$/i,''),blob:blobs.get(this.href)});return}return oClick.apply(this,arguments)};
 
-  const css=`.pdr-b{display:block;width:100%;margin-top:8px}.pdr-m{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;font:14px/1.45 system-ui,-apple-system,sans-serif}
-.pdr-k{background:#111;color:#eee;border:1px solid #2a2a2a;border-radius:18px;width:min(440px,92vw);padding:20px 20px 16px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-.pdr-k h3{margin:0 0 4px;font-size:18px}.pdr-k p{margin:6px 0;color:#aaa}.pdr-s{display:flex;flex-direction:column;gap:6px;margin:14px 0}
-.pdr-s div{display:flex;gap:10px;align-items:center;color:#777}.pdr-s div.on{color:#fff}.pdr-s div.ok{color:#7bd88f}.pdr-s i{width:18px;text-align:center;font-style:normal}
-.pdr-bar{height:6px;border-radius:9px;background:#222;overflow:hidden;margin:10px 0}.pdr-bar b{display:block;height:100%;background:#d04a2f;width:0;transition:width .6s}
-.pdr-r{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}.pdr-r button{border:1px solid #333;background:#1a1a1a;color:#eee;border-radius:11px;padding:9px 14px;font:inherit;cursor:pointer}.pdr-r button.p{background:#fff;color:#000;border-color:#fff}
-.pdr-f{display:flex;gap:6px;margin:8px 0}.pdr-f button{flex:1;border:1px solid #333;background:none;color:#aaa;border-radius:10px;padding:8px 0;font:inherit;cursor:pointer}.pdr-f button.on{background:#fff;color:#000;border-color:#fff}
-.pdr-k [hidden]{display:none!important}.pdr-n{background:#1a1a1a;border-radius:12px;padding:10px 12px;margin:10px 0;color:#bbb;font-size:13px}.pdr-n code{background:#000;padding:1px 5px;border-radius:5px}`;
+  const css=`.pdr-b{display:block;width:100%;margin-top:8px}.pdr-m{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;font:14px/1.45 var(--ui,system-ui),sans-serif}
+.pdr-k{background:var(--card,#161616);color:var(--ink,#f2f2ef);border:1px solid var(--line,#262626);border-radius:var(--r-frame,3px);width:min(440px,92vw);padding:20px 20px 16px}
+.pdr-k h3{margin:0 0 4px;font-size:18px;font-weight:600;letter-spacing:-.02em}.pdr-k p{margin:6px 0;color:var(--mute,#8e8e89)}.pdr-s{display:flex;flex-direction:column;gap:6px;margin:14px 0}
+.pdr-s div{display:flex;gap:10px;align-items:center;color:var(--faint,#6f6e69)}.pdr-s div.on{color:var(--ink,#f2f2ef)}.pdr-s div.ok{color:var(--green,#78d08e)}.pdr-s i{width:18px;text-align:center;font-style:normal}
+.pdr-bar{height:6px;border-radius:1px;background:var(--line,#262626);overflow:hidden;margin:10px 0}.pdr-bar b{display:block;height:100%;background:var(--ink2,#cfcfca);width:0;transition:width .28s var(--ease)}
+.pdr-r{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}.pdr-r button{border:1px solid var(--line2,#353535);background:none;color:var(--ink,#f2f2ef);border-radius:var(--r-pill,8px);padding:9px 14px;font:inherit;cursor:pointer}.pdr-r button.p{background:var(--ink,#f2f2ef);color:var(--bg,#0a0a0a);border-color:var(--ink,#f2f2ef)}
+.pdr-f{display:flex;gap:6px;margin:8px 0}.pdr-f button{flex:1;border:1px solid var(--line2,#353535);background:none;color:var(--mute,#8e8e89);border-radius:var(--r-frame,3px);padding:8px 0;font:inherit;cursor:pointer}.pdr-f button.on{background:var(--ink,#f2f2ef);color:var(--bg,#0a0a0a);border-color:var(--ink,#f2f2ef)}
+.pdr-k [hidden]{display:none!important}.pdr-n{background:var(--card2,#1d1d1d);border:1px solid var(--line,#262626);border-radius:var(--r-frame,3px);padding:10px 12px;margin:10px 0;color:var(--ink2,#cfcfca);font-size:13px}.pdr-n code{background:var(--bg,#0a0a0a);padding:1px 5px;border-radius:var(--r-frame,3px)}`;
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
   const PUB='sb_publishable_Ni3cuJH-V8UmzQKZoGkfFw_9uvDAm-L';
@@ -32,14 +32,14 @@
 
   async function drucken(o){
     const dcEl=document.getElementById('dc'),rot=dcEl&&/So nicht druckbar/.test(dcEl.innerText);
-    if(rot){const mm=modal(`<h3>So nicht druckbar</h3><p>${dcEl.innerText.split('\n').slice(1,3).join('<br>')}</p><div class="pdr-n" style="color:#f3b544">Im Spiralvasen-Modus würde das Wirrwarr geben. Mit „Druckbar machen“ bleibt die Idee, aber Überhänge und Sprünge werden so flach, dass es hält.</div><div class="pdr-r"><button data-x>Abbrechen</button><button data-trotz>Trotzdem drucken</button><button class="p" data-fix>Druckbar machen</button></div>`);
+    if(rot){const mm=modal(`<h3>So nicht druckbar</h3><p>${dcEl.innerText.split('\n').slice(1,3).join('<br>')}</p><div class="pdr-n" style="color:var(--amber)">Im Spiralvasen-Modus würde das Wirrwarr geben. Mit „Druckbar machen“ bleibt die Idee, aber Überhänge und Sprünge werden so flach, dass es hält.</div><div class="pdr-r"><button data-x>Abbrechen</button><button data-trotz>Trotzdem drucken</button><button class="p" data-fix>Druckbar machen</button></div>`);
       const go=await new Promise(res=>{mm.querySelector('[data-x]').onclick=()=>res(0);mm.querySelector('[data-trotz]').onclick=()=>res(1);mm.querySelector('[data-fix]').onclick=()=>res(2)});mm.remove();
       if(!go)return;if(go===2){const b=document.getElementById('dcFix');b&&b.click();await new Promise(r=>setTimeout(r,1500))}}
     if(!TOP.pofFn){modal(`<h3>Drucken</h3><p>Öffne den Maker Space in deiner pof App, dann geht „Drucken“ von überall – auch vom iPhone.</p><div class="pdr-r"><button data-x>OK</button></div>`).querySelector('[data-x]').onclick=e=>e.target.closest('.pdr-m').remove();return}
     const st=await doc('drucker/status'),s=statusText(st);
     let slot=1;try{slot=+localStorage.getItem('pofDruckFach')||1}catch(e){}
     const m=modal(`<h3>${o.titel||'Drucken'} · Bambu X2D</h3><p>${o.modus==='vase'?'Spiralvase, eine Wand, ohne Stützen.':'2 Wände, 15 % Füllung.'} Profil „pof Vase 0.20mm X2D“.</p>
-      <div class="pdr-n" style="color:${s.ok?'#7bd88f':'#f3b544'}">${s.ok?'● ':'○ '}${s.t}${s.ok?'':'<br><span style="color:#aaa">Der Auftrag wartet trotzdem und startet, sobald der Mac wieder da ist.</span>'}</div>
+      <div class="pdr-n" style="color:${s.ok?'var(--green)':'var(--amber)'}">${s.ok?'● ':'○ '}${s.t}${s.ok?'':'<br><span style="color:var(--mute)">Der Auftrag wartet trotzdem und startet, sobald der Mac wieder da ist.</span>'}</div>
       ${window.pofOberflaeche?pofOberflaeche.ui(o.modus):''}
       <p style="margin-top:12px">${o.farben&&o.farben.length>1?'Farben aus dem AMS (Fach je Farbe)':'Welches Fach im AMS?'}</p><div class="pdr-f">${[1,2,3,4].map(i=>`<button data-f="${i}" class="${i===slot?'on':''}">Fach ${i}</button>`).join('')}</div>
       <div class="pdr-s" hidden>${STUFEN.map(([k,t])=>`<div data-s="${k}"><i>○</i>${t}</div>`).join('')}</div><div class="pdr-bar" hidden><b></b></div><p data-t></p>
@@ -74,7 +74,7 @@
   /* Druckerauswahl im Werkzeug (#printer): statt nur A1/X2D die ganze Liste aus druck.js + „Eigener Drucker“ (Name, Bauraum x/y/z).
      Die alten Knöpfe bleiben versteckt da, damit das Werkzeug weiter P.drucker bekommt (a1, x2d, p1s …). Gespeichert in localStorage „pofDrucker“ / „pofDruckerEigen“ (+ Cloud). */
   function druckerWahl(){const seg=document.getElementById('printer'),W=window.pofDruckerWahl;if(!seg||!W||seg.__pdw)return;seg.__pdw=1;
-    if(!document.getElementById('pdwCss')){const c=document.createElement('style');c.id='pdwCss';c.textContent='.pdr-sel{width:100%;border:1px solid var(--line,#ccc);background:transparent;color:var(--ink,inherit);border-radius:8px;padding:8px;font:inherit;font-size:12.5px;cursor:pointer}.pdr-sel option{color:#111}';document.head.appendChild(c)}
+    if(!document.getElementById('pdwCss')){const c=document.createElement('style');c.id='pdwCss';c.textContent='.pdr-sel{width:100%;border:1px solid var(--line2,#ccc);background:transparent;color:var(--ink,inherit);border-radius:var(--r-ctl,6px);padding:8px;font:inherit;font-size:12.5px;cursor:pointer}.pdr-sel option{color:#121212}';document.head.appendChild(c)}
     const sel=document.createElement('select');sel.className='pdr-sel';sel.title='Drucker';seg.hidden=true;seg.style.display='none';seg.insertAdjacentElement('afterend',sel);
     let inf=document.getElementById('prInfo');if(!inf){inf=document.createElement('p');inf.className='muted';inf.id='prInfo';sel.insertAdjacentElement('afterend',inf)}
     const zeig=()=>{const k=W.get(),d=W.liste()[k];sel.innerHTML=W.optionen(k,true);

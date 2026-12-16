@@ -5,22 +5,26 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--ui)}
 .w{max-width:1100px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 14px 60px}
-h1{font-size:30px;font-weight:600;margin:48px 0 4px;letter-spacing:-.02em}p.s{color:var(--mute);margin:0 0 16px}
+h1{font-size:30px;font-weight:600;margin:48px 0 4px;letter-spacing:-.03em}p.s{color:var(--mute);margin:0 0 16px}
 .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
-.dot{width:12px;height:12px;border-radius:50%;background:var(--faint);flex:none}.dot.ok{background:var(--ok);box-shadow:0 0 0 4px rgba(63,214,138,.18)}.dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}
-.bar b{font-weight:600}.bar small{color:var(--mute)}.sp{flex:1}
-.btn{background:none;color:var(--ink);border:1px solid var(--line2);border-radius:99px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.scr{position:relative;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:auto;-webkit-overflow-scrolling:touch;min-height:200px;display:grid;place-items:center}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--faint);flex:none}.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}
+.bar b{font-weight:600}.sp{flex:1}@media(max-width:520px){.bar .sp{flex-basis:100%;height:0}}
+/* Kontaktbogen: das Bild als Vergrößerung, darunter die Randzeile mit Zeit und Zustand */
+.rn{font:400 10.5px/1.3 var(--rand);letter-spacing:.02em;color:var(--edge);font-variant-numeric:tabular-nums}
+.cap{display:flex;justify-content:space-between;gap:12px;margin-top:8px}
+.btn{min-height:36px;background:none;color:var(--ink);border:1px solid var(--line2);border-radius:var(--r-pill,8px);padding:7px 14px;font:inherit;font-size:14px;font-weight:500;cursor:pointer}@media(hover:hover) and (pointer:fine){.btn:not(.on):hover{border-color:var(--ink2)}}.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.scr{position:relative;border:1px solid var(--line);border-radius:var(--r-frame,3px);background:var(--card);overflow:auto;-webkit-overflow-scrolling:touch;min-height:200px;display:grid;place-items:center}
 .scr img{display:block;width:100%;height:auto}.scr.zoom img{width:220%;max-width:none}
 .empty{padding:50px 20px;color:var(--mute);text-align:center;line-height:1.5}
-.hint{color:var(--mute);font-size:13px;margin-top:14px;line-height:1.5}code{background:var(--raise);padding:2px 6px;border-radius:6px;font-size:13px;overflow-wrap:anywhere;word-break:break-all;white-space:normal}
-.scr:fullscreen{border:0;border-radius:0;background:#000}.scr:fullscreen img{max-height:100vh;width:auto;max-width:100%}
+.hint{color:var(--mute);font-size:13px;margin-top:14px;line-height:1.5}code{background:var(--raise);padding:2px 6px;border-radius:var(--r-ctl,6px);font-size:12px;overflow-wrap:anywhere;word-break:break-all;white-space:normal}
+.scr:fullscreen{border:0;border-radius:0;background:var(--bg)}.scr:fullscreen img{max-height:100vh;width:auto;max-width:100%}
 </style><script src="../theme.js"></script></head><body><div class="w">
 <h1>Bildschirm <small class="ver" data-ver="screen" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
 <p class="s">Dein Mac-Bildschirm live auf dem Handy. Nur ansehen.</p>
-<div class="bar"><span class="dot" id="dot"></span><div><b id="stT">Prüfe …</b> <small id="stS"></small></div><span class="sp"></span>
+<div class="bar"><span class="dot" id="dot"></span><div><b id="stT">Prüfe …</b></div><span class="sp"></span>
 <button class="btn" id="zm">Zoom</button><button class="btn" id="fs">Vollbild</button><button class="btn" id="ps">Pause</button></div>
 <div class="scr" id="scr"><div class="empty" id="emp">Warte auf das erste Bild …</div><img id="im" alt="" hidden></div>
+<div class="cap"><span class="rn" id="stS"></span></div>
 <div class="hint" id="hint" hidden>Der Mac-Helfer läuft nicht. Er startet von selbst zusammen mit „pof Letzter Stand“, sobald du am Mac angemeldet bist (spätestens nach 3 Minuten). Kommt nichts: auf dem Mac <code>Desktop/Claude/6_Hintergrund_Helfer/Mac_reparieren.command</code> doppelklicken.</div>
 <div class="hint">Der Helfer fängt nur Bilder, solange du hier zuschaust, und nur wenn sich etwas ändert. „Pause“ stoppt sofort.</div>
 </div>

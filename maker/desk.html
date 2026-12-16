@@ -8,22 +8,23 @@
 <title>pof Desk Organizer</title>
 <link rel="stylesheet" href="maker.css">
 <style>
-.ed{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;touch-action:none}
+.ed{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-ctl,6px);padding:8px;touch-action:none}
 .ed svg{display:block;width:100%;height:auto;user-select:none}
-.ed .it{cursor:grab}.ed .it.sel path,.ed .it.sel rect,.ed .it.sel circle{stroke:var(--red);stroke-width:1.6}
-.adds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.adds button{border:1px solid var(--line2);background:transparent;color:var(--ink);border-radius:9px;padding:8px 4px;font-size:12px;cursor:pointer;line-height:1.25}
+.ed .it{cursor:grab}.ed .it.sel path,.ed .it.sel rect,.ed .it.sel circle{stroke:var(--blue);stroke-width:1.6}
+.adds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.adds button{border:1px solid var(--line2);background:transparent;color:var(--ink);border-radius:var(--r-ctl,6px);padding:8px 4px;font-size:12px;cursor:pointer;line-height:1.25}
 .adds button small{display:block;color:var(--faint);font-size:10.5px}
-.selbox{border:1px solid rgba(210,70,47,.35);background:rgba(210,70,47,.08);border-radius:10px;padding:10px;margin-top:10px}.selbox[hidden]{display:none}
+.selbox{border:1px solid var(--line);background:var(--card);border-radius:var(--r-frame,3px);padding:10px;margin-top:10px}.selbox[hidden]{display:none}
 .selbox .row2{display:flex;gap:6px;margin-top:6px}.selbox .row2 button{flex:1;border:1px solid var(--line2);background:transparent;color:var(--ink);border-radius:8px;padding:7px;font-size:12px;cursor:pointer}
 #eigen{display:none}
 @media(hover:hover) and (pointer:fine){.adds button:hover,.selbox .row2 button:hover{border-color:var(--ink2)}}
 /* „Passt auf/in“-Box, gleich wie bei der Lampe (Vasen) */
-.ikeaBox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}.ikeaBox .ikL{display:block;font-size:13px;font-weight:500;letter-spacing:-.005em;margin-bottom:6px;color:var(--ink2)}
+.ikeaBox{border:1px solid var(--line);border-radius:var(--r-ctl,6px);padding:10px 12px;margin-bottom:10px}.ikeaBox .ikL{display:block;font-size:13px;font-weight:500;letter-spacing:-.005em;margin-bottom:6px;color:var(--ink2)}
 .ikeaBox .seg{display:flex}.ikeaBox .ikT{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--mute)}.ikeaBox .ikT b{color:var(--ink)}.ikeaBox .ikT .an{opacity:.75}
 .ikM{margin-top:8px;font-size:12.5px;line-height:2}.ikM input{width:62px;border:1px solid var(--line2);background:transparent;color:inherit;border-radius:8px;padding:4px 6px;font:inherit}.ikM small{color:var(--faint)}
 </style>
 <script src="leise.js"></script><script src="../theme.js"></script>
 <script src="teilen.js"></script><script src="regal.js"></script>
+<link rel="stylesheet" href="kontaktbogen.css">
 </head>
 <body>
 <div id="app">

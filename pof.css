@@ -1,5 +1,5 @@
 /* pof.css — gemeinsames Design-System für pof Board, Website, Shop und alle Unterseiten.
-   Stand 16.12.2026. Die Regeln dazu stehen in DESIGN.md.
+   Stand 16.12.2026, Welt „Kontaktbogen“. Die Regeln dazu stehen in DESIGN.md.
    Aufbau: 1 Schrift (liegt bei uns), 2 Ebene „pof“ (Tokens, Grundtypografie, Bausteine; jede Seite darf
    überschreiben, weil ihre eigenen Regeln außerhalb der Ebene liegen), 3 Bedienung (Druck, Fokus, Bewegung). */
 
@@ -17,34 +17,44 @@
 @font-face{font-family:"Geist Mono";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/geist-mono-latin-ext-400-normal.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Geist Mono";font-style:normal;font-weight:500;font-display:swap;src:url("fonts/geist-mono-latin-ext-500-normal.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 
+@font-face{font-family:"Rand";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/martian-mono-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Rand";font-style:normal;font-weight:500;font-display:swap;src:url("fonts/martian-mono-latin-500-normal.woff2") format("woff2")}
+
 /* ---------- 2 Ebene „pof“: Tokens, Grundtypografie, Bausteine ---------- */
 @layer pof{
+/* Kontaktbogen (16.12.2026): Filmschwarz, Bildfelder mit Randnummern, Fettstift für das, was pof braucht.
+   Hell heißt „Abzug“: Papier, schwarze Schrift, roter Fettstift. Regeln in DESIGN.md. */
 :root{color-scheme:dark;
-  /* Flächen */
-  --bg:#000;--bg1:#070707;--card:#101010;--card2:#151515;--raise:#1c1c1c;--hover:rgba(255,255,255,.055);
-  --line:#222;--line2:#2f2f2f;
-  /* Text */
-  --ink:#ededed;--ink2:#c9c9c9;--mute:#8a8a8a;--faint:#5a5a5a;
+  /* Flächen: Film, Bildfeld, Kante */
+  --bg:#0a0a0a;--bg1:#0e0e0e;--card:#161616;--card2:#1d1d1d;--raise:#232323;--hover:rgba(255,255,255,.05);
+  --line:#262626;--line2:#353535;
+  /* Text; --edge ist die Randschrift (Bildnummern, Zeiten, Zähler) */
+  --ink:#f2f2ef;--ink2:#cfcfca;--mute:#8e8e89;--faint:#6f6e69;--edge:#9a978f;
+  /* Fettstift: genau eine Signalfarbe für „braucht dich“ */
+  --mark:#ffd21a;--mark-ink:#0a0a0a;
   /* Bedeutungsfarben, sparsam */
-  --red:#ff5b4a;--green:#3fd68a;--amber:#f3b544;--blue:#7ea6ff;
+  --red:#ff5b4a;--green:#78d08e;--amber:#ff9f5a;--blue:#7ea6ff;
   --ok:var(--green);--warn:var(--amber);--bad:#ff5a5f;--accent:var(--ink);--panel:var(--card);
-  /* Schrift */
+  /* Schrift: Geist für alles, Rand (Martian Mono) für Randschrift und Zahlen */
   --ui:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
-  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --rand:"Rand","Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --mono:var(--rand);
   --serif:var(--ui);--hand:var(--ui);
-  /* Form */
-  --r1:8px;--r2:12px;--r3:16px;--r4:22px;
-  --sh1:0 1px 2px rgba(0,0,0,.4);--sh2:0 24px 64px rgba(0,0,0,.65);
+  /* Form: Bildfelder fast eckig, Bedienelemente leicht gerundet */
+  --r-frame:3px;--r-ctl:6px;--r-pill:8px;
+  --r1:3px;--r2:6px;--r3:3px;--r4:3px;
+  --sh1:none;--sh2:0 24px 64px rgba(0,0,0,.6);
   /* Abstand */
   --s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--gap:clamp(16px,3vw,32px);
   /* Bewegung: kräftiges Ausrollen, kurz */
   --ease:cubic-bezier(.23,1,.32,1);--ease-io:cubic-bezier(.77,0,.175,1);--d1:120ms;--d2:200ms;--d3:280ms;
   --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 html[data-theme=light]{color-scheme:light;
-  --bg:#f4f3f0;--bg1:#eeede9;--card:#fff;--card2:#fafaf8;--raise:#efeeea;--hover:rgba(0,0,0,.05);
-  --line:#e2e0db;--line2:#d3d0c9;--ink:#151515;--ink2:#3b3b3b;--mute:#6e6a63;--faint:#807b72;
-  --red:#d2462f;--green:#1d9558;--amber:#c48612;--blue:#2f5fd2;--bad:#d2462f;
-  --sh1:0 1px 2px rgba(0,0,0,.08);--sh2:0 24px 64px rgba(0,0,0,.18)}
+  --bg:#f4f4f1;--bg1:#eeeeea;--card:#fff;--card2:#fafaf8;--raise:#ecebe6;--hover:rgba(0,0,0,.045);
+  --line:#dedcd6;--line2:#c9c7c0;--ink:#121212;--ink2:#3a3a37;--mute:#6c6b66;--faint:#77746c;--edge:#77746c;
+  --mark:#e2261a;--mark-ink:#fff;
+  --red:#c8321f;--green:#23804a;--amber:#a8650e;--blue:#2f5fd2;--bad:#c8321f;
+  --sh1:none;--sh2:0 24px 64px rgba(0,0,0,.16)}
 
 /* Grund */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -58,8 +68,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 img{max-width:100%}
 code,kbd,pre,.mono{font-family:var(--mono)}
-::selection{background:rgba(255,255,255,.18)}
-html[data-theme=light] ::selection{background:rgba(0,0,0,.14)}
+::selection{background:var(--mark);color:var(--mark-ink)}
 *{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
 
 /* Abschnittstitel: Satzschrift, keine Versalien, kein Sperren */
@@ -68,30 +77,48 @@ html[data-theme=light] ::selection{background:rgba(0,0,0,.14)}
 .empty{text-align:center;padding:30px 0}
 
 /* Bausteine, nur was Seiten selten selbst festlegen */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:8px 14px;border:1px solid var(--line2);border-radius:999px;background:transparent;color:var(--ink);font-size:14px;font-weight:500;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:8px 16px;border:1px solid var(--line2);border-radius:var(--r-pill);background:transparent;color:var(--ink);font-size:14px;font-weight:500;text-decoration:none}
 .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
-.seg button{border:0;background:none;color:var(--mute);border-radius:999px;padding:6px 12px;font-size:13.5px}
+.seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--card)}
+.seg button{border:0;background:none;color:var(--mute);border-radius:5px;padding:6px 12px;font-size:13.5px}
 .seg button.on{background:var(--ink);color:var(--bg)}
-.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:999px;padding:3px 10px;font-size:12.5px;color:var(--mute)}
-.badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font-size:11px;font-weight:600}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r3)}
-input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea,select{background:var(--card);border:1px solid var(--line2);border-radius:var(--r2);padding:10px 12px;color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:var(--r-frame);padding:3px 10px;font-size:12.5px;color:var(--mute)}
+.badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:var(--r-frame);background:var(--mark);color:var(--mark-ink);font:500 10.5px/1 var(--rand)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame)}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea,select{background:var(--card);border:1px solid var(--line2);border-radius:var(--r-ctl);padding:10px 12px;color:var(--ink)}
 input::placeholder,textarea::placeholder{color:var(--faint)}
+
+/* ---------- Kontaktbogen-Bausteine ---------- */
+/* Randschrift: Bildnummern, Zeiten, Zähler, Bildunterschriften */
+.rn,.pof-rand{font:400 10.5px/1.2 var(--rand);letter-spacing:.02em;color:var(--edge);font-variant-numeric:tabular-nums}
+/* Bildfeld: die Grundfläche für Inhalte; darunter optional eine Randzeile */
+.frame{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame);padding:16px 18px}
+.cap{display:flex;justify-content:space-between;gap:12px;margin-top:7px}
+/* Filmstreifen als Fortschritt: belichtete Bilder */
+.film-fr{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
+.film-fr i{height:22px;border:1px solid var(--line2);border-radius:1px}
+.film-fr i.x{background:var(--ink2);border-color:var(--ink2)}
+/* Fettstift: gezogene Schlinge um das, was pof braucht (fettstift.js zeichnet den Weg) */
+.fettstift{position:absolute;left:-16px;top:-13px;width:calc(100% + 32px);height:calc(100% + 28px);pointer-events:none;overflow:visible;z-index:2}
+.fettstift path{fill:none;stroke:var(--mark);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.fettstift.zieh path{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:pof-zieh .7s var(--ease) .15s forwards}
+@keyframes pof-zieh{to{stroke-dashoffset:0}}
+@media(max-width:760px){.fettstift{left:-7px;width:calc(100% + 14px);top:-10px;height:calc(100% + 20px)}}
 }
 
 /* ---------- 3 Bedienung: Druck, Fokus, Zeiger, Bewegung (außerhalb der Ebene, aber ohne Gewicht) ---------- */
 :where(button,[role=button],.btn,a.btn,summary){transition:transform var(--d1) var(--ease),background-color var(--d2) ease,border-color var(--d2) ease,color var(--d2) ease,opacity var(--d2) ease}
 :where(button,[role=button],.btn,a.btn,summary):active{transform:scale(.97)}
 :where(button,.btn):disabled,:where([aria-disabled=true]){cursor:default;transform:none;opacity:.5}
-:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-:where(input,textarea,select):focus-visible{outline-offset:0;border-color:var(--blue)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+:where(input,textarea,select):focus-visible{outline-offset:0;outline-width:1px;border-color:var(--ink2)}
 @media(hover:hover) and (pointer:fine){
   :where(.btn):hover{border-color:var(--ink2)}
   :where(.btn.primary):hover{opacity:.9}
   :where(.chip,.tag):hover{color:var(--ink)}
 }
 @media(prefers-reduced-motion:reduce){
+  .fettstift.zieh path{animation:none;stroke-dashoffset:0}
   :where(button,[role=button],.btn,a.btn,summary):active{transform:none}
   :where(button,[role=button],.btn,a.btn,summary){transition-duration:1ms}
 }

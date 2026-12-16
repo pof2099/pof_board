@@ -63,30 +63,30 @@ export function knAnz(v){try{if(v!=null)localStorage.setItem('pofKnAnz',String(v
 export function mountKnoten(host,o){
   const defs=o.defs;
   if(!document.getElementById('knCss')){const st=document.createElement('style');st.id='knCss';st.textContent=`
-.kn{position:relative;font:12.5px/1.3 system-ui,-apple-system,sans-serif;color:var(--ink,#111)}
+.kn{position:relative;font:12.5px/1.3 var(--ui,system-ui),sans-serif;color:var(--ink,#111)}
 .kn-top{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
 .kn-top b{font-size:13px;margin-right:auto}
-.kn-top select{border:1px solid var(--line,#ddd);background:var(--card,#fff);color:inherit;border-radius:9px;padding:5px 6px;font:inherit;cursor:pointer}
+.kn-top select{border:1px solid var(--line,#ddd);background:var(--card,#fff);color:inherit;border-radius:var(--r-ctl,6px);padding:5px 6px;font:inherit;cursor:pointer}
 .kn-top .anz{font-size:11.5px;color:var(--mute,#777)}
-.kn-top button{border:1px solid var(--line,#ddd);background:var(--card,#fff);color:inherit;border-radius:9px;padding:6px 10px;cursor:pointer;font:inherit}.kn-top button svg{width:16px;height:16px;vertical-align:-3px;margin-right:2px}
+.kn-top button{border:1px solid var(--line,#ddd);background:var(--card,#fff);color:inherit;border-radius:var(--r-pill,8px);padding:6px 10px;cursor:pointer;font:inherit}.kn-top button svg{width:16px;height:16px;vertical-align:-3px;margin-right:2px}
 .kn-row{display:flex;align-items:stretch;gap:22px;overflow-x:auto;padding:6px 4px 12px;position:relative;scrollbar-width:thin}
 .kn-row svg.w{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
-.kn-n{flex:none;width:150px;border:1.5px solid var(--line,#ddd);background:var(--card,#fff);border-radius:14px;padding:8px 10px 10px;position:relative;touch-action:none}
+.kn-n{flex:none;width:150px;border:1px solid var(--line,#ddd);background:var(--card,#fff);border-radius:var(--r-frame,3px);padding:8px 10px 10px;position:relative;touch-action:none}
 .kn-n.io{width:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:transparent;border-style:dashed;color:var(--mute,#777)}
-.kn-n.off{opacity:.45}.kn-n.drag{box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:3;cursor:grabbing}
+.kn-n.off{opacity:.45}.kn-n.drag{border-color:var(--ink2,#3a3a37);z-index:3;cursor:grabbing}
 .kn-n .h{display:flex;align-items:center;gap:6px;cursor:grab;user-select:none}
-.kn-n .h .ic{color:#d2462f;display:flex}.kn-n .h b{flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kn-n .h .ic{color:var(--ink2,#3a3a37);display:flex}.kn-n .h b{flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kn-n .h button{border:0;background:none;color:var(--mute,#888);cursor:pointer;padding:2px 3px;font-size:13px}
 .kn-n .d{color:var(--mute,#888);font-size:11px;margin:2px 0 6px}
 .kn-n label{display:flex;justify-content:space-between;font-size:11px;color:var(--mute,#777);margin-top:4px}
-.kn-n input[type=range]{width:100%;accent-color:#d2462f;margin:2px 0}
-.kn-n .pt{position:absolute;top:50%;width:10px;height:10px;border-radius:50%;background:#d2462f;border:2px solid var(--card,#fff);transform:translateY(-50%)}
+.kn-n input[type=range]{width:100%;accent-color:var(--ink,#121212);margin:2px 0}
+.kn-n .pt{position:absolute;top:50%;width:10px;height:10px;border-radius:50%;background:var(--ink2,#3a3a37);border:2px solid var(--card,#fff);transform:translateY(-50%)}
 .kn-n .pt.l{left:-6px}.kn-n .pt.r{right:-6px}
 .kn-add[disabled]{opacity:.35;cursor:default}
-.kn-add{flex:none;width:70px;border:1.5px dashed var(--line,#ccc);border-radius:14px;background:var(--card,#fff);position:relative;z-index:1;font-weight:300;color:var(--mute,#777);font-size:26px;cursor:pointer}
+.kn-add{flex:none;width:70px;border:1px dashed var(--line2,#ccc);border-radius:var(--r-frame,3px);background:var(--card,#fff);position:relative;z-index:1;font-weight:300;color:var(--mute,#777);font-size:26px;cursor:pointer}
 .kn-pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;margin:4px 0 10px}
-.kn-pal button{display:flex;gap:8px;align-items:center;text-align:left;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:inherit;border-radius:11px;padding:7px 8px;cursor:pointer;font:inherit}
-.kn-pal button .ic{color:#d2462f;display:flex}.kn-pal small{display:block;color:var(--mute,#888);font-size:10.5px}
+.kn-pal button{display:flex;gap:8px;align-items:center;text-align:left;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:inherit;border-radius:var(--r-frame,3px);padding:7px 8px;cursor:pointer;font:inherit}
+.kn-pal button .ic{color:var(--ink2,#3a3a37);display:flex}.kn-pal small{display:block;color:var(--mute,#888);font-size:10.5px}
 .kn-empty{color:var(--mute,#888);font-size:12px;margin:2px 0 6px}`;document.head.appendChild(st)}
   const el=document.createElement('div');el.className='kn';host.appendChild(el);let pal=false;
   const N=()=>o.nodes()||[];
@@ -107,7 +107,7 @@ export function mountKnoten(host,o){
     svg.setAttribute('width',row.scrollWidth);svg.setAttribute('height',row.scrollHeight);
     const cards=[...row.querySelectorAll('.kn-n')].filter(c=>!c.classList.contains('drag'));let d='';
     for(let k=0;k<cards.length-1;k++){const a=cards[k].getBoundingClientRect(),b=cards[k+1].getBoundingClientRect();const x1=a.right-rb.left+row.scrollLeft,y1=a.top+a.height/2-rb.top,x2=b.left-rb.left+row.scrollLeft,y2=b.top+b.height/2-rb.top;const m=(x2-x1)/2;d+=`M${x1} ${y1}C${x1+m} ${y1} ${x2-m} ${y2} ${x2} ${y2}`}
-    svg.innerHTML=`<path d="${d}" stroke="#d2462f" stroke-width="2.5" fill="none" stroke-linecap="round"/>`}
+    svg.innerHTML=`<path d="${d}" style="stroke:var(--ink2,#3a3a37)" stroke-width="1.6" fill="none" stroke-linecap="round"/>`}
   el.addEventListener('input',e=>{const r=e.target;if(r.type!=='range')return;const c=r.closest('[data-i]');const n=N()[+c.dataset.i];n.p[r.dataset.k]=+r.value;const d=defs[n.t].p.find(x=>x[0]===r.dataset.k);c.querySelector(`[data-v="${r.dataset.k}"]`).textContent=fmt(+r.value)+(d[6]?' '+d[6]:'');clearTimeout(el._t);el._t=setTimeout(()=>emit(false),30)});
   /* Lieblings-Ketten: gespeichert für alle Werkzeuge; nur Bausteine, die es im Werkzeug gibt, werden übernommen */
   function favs(){try{return JSON.parse(localStorage.getItem('pofKnFav')||'[]')}catch(e){return []}}
@@ -135,13 +135,11 @@ export function mountKnoten(host,o){
 /* Andockfläche: am Rechner unten über der 3D-Ansicht, am Handy im Einstellungs-Panel */
 export function knotenDock(stage,panelHost,label){
   if(!document.getElementById('kdCss')){const st=document.createElement('style');st.id='kdCss';st.textContent=`
-.kd{position:absolute;left:12px;right:12px;bottom:40px;z-index:5;background:rgba(255,255,255,.93);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:10px 12px 4px;max-height:52%;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.08);--ink:#111;--mute:#777;--line:#ddd;--card:#fff}
+.kd{position:absolute;left:12px;right:12px;bottom:40px;z-index:5;background:var(--card,#fff);border:1px solid var(--line,#dedcd6);border-radius:var(--r-frame,3px);padding:10px 12px 4px;max-height:52%;overflow:auto}
 .kd.zu{padding:0;max-height:none;overflow:visible;left:auto;background:none;border:0;box-shadow:none}.kd.zu>.kn{display:none}
-.kd-t{position:absolute;right:10px;top:8px;z-index:2;border:1px solid #ddd;background:#fff;color:#111;border-radius:9px;padding:6px 10px;font:12.5px system-ui;cursor:pointer}
-.kd.zu .kd-t{position:static;box-shadow:0 4px 16px rgba(0,0,0,.12)}
+.kd-t{position:absolute;right:10px;top:8px;z-index:2;border:1px solid var(--line2,#c9c7c0);background:var(--card,#fff);color:var(--ink,#121212);border-radius:var(--r-pill,8px);padding:6px 10px;font:12.5px var(--ui,system-ui),sans-serif;cursor:pointer}
+.kd.zu .kd-t{position:static}
 .kd .kn-top{padding-right:120px}
-html[data-theme=dunkel] .kd{background:rgba(22,22,22,.92);border-color:#333;--ink:#eee;--mute:#999;--line:#333;--card:#1b1b1b;color:#eee}
-html[data-theme=dunkel] .kd-t{background:#1b1b1b;color:#eee;border-color:#444}
 @media(max-width:760px){.kd{position:static;max-height:none;background:none;border:0;box-shadow:none;padding:0;backdrop-filter:none}.kd-t{display:none}.kd.zu>.kn{display:block}.kd .kn-top{padding-right:0}}`;document.head.appendChild(st)}
   const d=document.createElement('div');d.className='kd';let zu=false;try{zu=localStorage.getItem('pofKnZu')==='1'}catch(e){}
   const b=document.createElement('button');b.className='kd-t';d.appendChild(b);

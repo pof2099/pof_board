@@ -21,12 +21,12 @@
     b.type = 'button'; b.id = 'pofTeilen'; b.setAttribute('aria-label', 'Diesen Entwurf teilen');
     b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Teilen</span>';
     var st = document.createElement('style');
-    st.textContent = '#pofTeilen{position:fixed;z-index:60;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:99px;border:1px solid rgba(128,128,128,.35);background:rgba(20,20,20,.78);color:#fff;font:500 13px -apple-system,system-ui,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}'
-      + '#pofTeilen.inline{position:static;display:inline-flex;vertical-align:middle;margin-left:10px;height:26px;padding:0 10px;font-size:12px;background:transparent;color:inherit;border-color:rgba(128,128,128,.4);-webkit-backdrop-filter:none;backdrop-filter:none}#pofTeilen.inline svg{width:13px;height:13px}'
-      + 'html[data-theme=light] #pofTeilen:not(.inline){background:rgba(255,255,255,.9);color:#151515}'
-      + '#pofTeilenT{position:fixed;z-index:61;left:12px;top:calc(60px + env(safe-area-inset-top));max-width:min(360px,calc(100vw - 24px));background:#111;color:#fff;border-radius:12px;padding:10px 12px;font:13px/1.4 -apple-system,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.4)}'
+    st.textContent = '#pofTeilen{position:fixed;z-index:60;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:var(--r-pill,8px);border:1px solid var(--line2,#353535);background:var(--card,#161616);color:var(--ink,#f2f2ef);font:500 13px var(--ui,system-ui),sans-serif;cursor:pointer}'
+      + '#pofTeilen.inline{position:static;display:inline-flex;vertical-align:middle;margin-left:10px;height:26px;padding:0 10px;font-size:12px;background:transparent;color:inherit;border-color:var(--line2,rgba(128,128,128,.4))}#pofTeilen.inline svg{width:13px;height:13px}@media(max-width:760px){#pofTeilen.inline{height:36px}}@media(hover:hover) and (pointer:fine){#pofTeilen:hover{border-color:var(--ink2)}}'
+      + ''
+      + '#pofTeilenT{position:fixed;z-index:61;left:12px;top:calc(60px + env(safe-area-inset-top));max-width:min(360px,calc(100vw - 24px));background:var(--ink,#f2f2ef);color:var(--bg,#0a0a0a);border-radius:var(--r-frame,3px);padding:10px 12px;font:13px/1.4 var(--ui,system-ui),sans-serif}'
       + '#pofTeilenT[hidden]{display:none}'
-      + '.pofGastBand{position:fixed;z-index:59;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));background:rgba(20,20,20,.8);color:#fff;font:12px -apple-system,system-ui,sans-serif;padding:6px 12px;border-radius:99px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}';
+      + '.pofGastBand{position:fixed;z-index:59;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));background:var(--ink,#f2f2ef);color:var(--bg,#0a0a0a);font:12px var(--ui,system-ui),sans-serif;padding:6px 12px;border-radius:var(--r-frame,3px)}';
     document.head.appendChild(st);
     var t = document.createElement('div'); t.id = 'pofTeilenT'; t.hidden = true;
     var h = document.querySelector('#panel h1, .panel h1, aside h1, h1');
@@ -49,7 +49,7 @@
     if (!gast) return;
     var WZ = { 'giesskanne.html': 'giesskanne', 'schalter.html': 'schalter', 'vasen.html': 'vasen', 'stapel.html': 'stapel', 'feuerzeug.html': 'feuerzeug', 'pinnwand.html': 'pinnwand', 'desk.html': 'desk' }[page];
     var s = document.createElement('button'); s.type = 'button'; s.id = 'pofSenden'; s.textContent = 'An pof senden';
-    var st = document.createElement('style'); st.textContent = '#pofSenden{position:fixed;z-index:60;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));height:38px;padding:0 16px;border-radius:99px;border:0;background:#d2462f;color:#fff;font:600 14px -apple-system,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer}@media(max-width:700px){#panel{padding-bottom:76px!important}}';
+    var st = document.createElement('style'); st.textContent = '#pofSenden{position:fixed;z-index:60;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));height:38px;padding:0 16px;border-radius:var(--r-pill,8px);border:1px solid var(--ink,#f2f2ef);background:var(--ink,#f2f2ef);color:var(--bg,#0a0a0a);font:600 14px var(--ui,system-ui),sans-serif;cursor:pointer}@media(min-width:761px){#pofSenden{background:#121212;color:#f4f4f1;border-color:#121212}}@media(max-width:700px){#panel{padding-bottom:76px!important}}';
     document.head.appendChild(st); document.body.appendChild(s);
     s.onclick = async function () {
       var raw = null; try { raw = localStorage.getItem(KEY); } catch (e) {}

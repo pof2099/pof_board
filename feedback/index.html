@@ -6,18 +6,24 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--ui)}
 .w{max-width:1040px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 80px}
-h1{font-size:30px;font-weight:600;margin:48px 0 4px;letter-spacing:-.02em}p.s{color:var(--mute);margin:0 0 18px;font-size:14px}
-.fl{display:flex;gap:6px;margin:0 0 16px;overflow-x:auto}.fl button{background:none;border:1px solid var(--line2);color:var(--mute);font:inherit;font-size:13px;padding:6px 12px;border-radius:99px;cursor:pointer;white-space:nowrap}.fl button.on{color:var(--ink);border-color:var(--ink)}
-.fl button i{font-style:normal;opacity:.6;margin-left:4px}
-.grp{font-size:13px;font-weight:500;letter-spacing:-.005em;color:var(--ink2);margin:22px 0 8px}
-.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}
-.f{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}
+h1{font-size:32px;font-weight:600;margin:48px 0 4px;letter-spacing:-.03em;line-height:1.1}p.s{color:var(--mute);margin:0 0 18px;font-size:14px}
+.fl{display:flex;gap:6px;margin:0 0 16px;overflow-x:auto}.fl button{background:none;border:1px solid var(--line2);color:var(--mute);font:inherit;font-size:13px;padding:6px 12px;border-radius:var(--r-pill,8px);cursor:pointer;white-space:nowrap}.fl button.on{color:var(--bg);background:var(--ink);border-color:var(--ink)}.fl button.on i{color:inherit;opacity:.7}
+.fl button i{font:400 10.5px/1 var(--rand);font-style:normal;letter-spacing:.02em;color:var(--edge);margin-left:6px;font-variant-numeric:tabular-nums}
+.grp{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13.5px;font-weight:500;letter-spacing:-.005em;color:var(--ink2);margin:28px 0 10px}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px 14px;align-items:start}
+.f{border:1px solid var(--line);border-radius:var(--r-frame,3px);padding:12px 14px;background:var(--card)}
 .f .m{font-size:12px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap;margin-bottom:5px}.f .t{white-space:pre-wrap;font-size:14px}
-.f .tag{border:1px solid var(--line2);border-radius:99px;padding:1px 8px}.f.erl{opacity:.45}
-.f .a{display:flex;gap:6px;margin-top:9px}.f .a button{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:99px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
-.f img{width:100%;border-radius:8px;margin-top:8px}
+.f .tag{border:1px solid var(--line2);border-radius:var(--r-frame,3px);padding:1px 8px;color:var(--ink2)}.f.erl{opacity:.45}
+.f .a{display:flex;gap:6px;margin-top:9px}.f .a button{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:var(--r-pill,8px);padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+.f img{width:100%;border-radius:var(--r-frame,3px);margin-top:8px}
 .empty{color:var(--mute);padding:30px 0}
 .orig{margin-top:6px;font-size:13px;color:var(--mute)}.orig summary{cursor:pointer}.spam{margin-top:28px;color:var(--mute)}.spam summary{cursor:pointer;font-size:13px}
+/* Kontaktbogen (16.12.2026): Rückmeldungen als Bildfelder, darunter die Randzeile (Board, Datum) */
+.rn{font:400 10.5px/1.2 var(--rand);letter-spacing:.02em;color:var(--edge);font-variant-numeric:tabular-nums}
+.fb{margin:0;min-width:0}.fb.erl{opacity:.45}.fb.erl .f.erl{opacity:1}
+.fb .cap .rn:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.fb .cap .rn:last-child{flex:none;white-space:nowrap}
+.grp{justify-content:flex-start}
+@media(max-width:700px){.f .a button{min-height:36px;padding:6px 12px}}
 </style></head><body><div class="w">
 <h1>Feedback <small class="ver" data-ver="fb" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
 <p class="s">Alles, was Beta-Tester an Rückmeldungen schreiben – auch über die pof-Kugel –, automatisch nach Bereich sortiert. Claude fasst jede Rückmeldung zusammen; das Original klappst du auf. Tests und Unernstes landen unten im Ordner „Aussortiert“.</p>
@@ -42,8 +48,8 @@ function draw(){var SP=ALL.filter(function(x){return x.art!=='ernst'});var L=ALL
   var keys=Object.keys(C).sort(function(a,b){return C[b]-C[a]});
   $('fl').innerHTML=['Alle'].concat(keys).map(function(k){return'<button data-k="'+esc(k)+'" class="'+(sel===k?'on':'')+'">'+esc(k)+'<i>'+(k==='Alle'?L.length:C[k])+'</i></button>'}).join('')+'<button data-z="1">'+(zeig==='offen'?'Erledigte zeigen':'Nur offene')+'</button>';
   var h='';(sel==='Alle'?keys:[sel]).forEach(function(k){var G=L.filter(function(x){return x.b===k});if(!G.length)return;
-    h+='<div class="grp">'+esc(k)+' · '+G.length+'</div><div class="cols">'+G.map(function(x){return'<div class="f'+(x.erl?' erl':'')+'"><div class="m"><span class="tag">'+esc(x.von)+'</span><span>'+esc(x.board)+'</span><span>'+(x.at?new Date(x.at).toLocaleDateString('de-DE',{day:'numeric',month:'short'}):'')+'</span></div>'+(x.summe?'<div class="t"><b>So verstehe ich es:</b> '+esc(x.summe)+'</div><details class="orig"><summary>Original</summary>'+esc(x.text)+'</details>':'<div class="t">'+esc(x.text)+'</div>')+
-      '<div class="a"><button data-o="'+esc(x.task)+'">Im Board öffnen</button><button data-e="'+esc(x.task+'|'+x.id)+'">'+(x.erl?'Wieder offen':'Erledigt')+'</button></div></div>'}).join('')+'</div>'});
+    h+='<div class="grp"><span>'+esc(k)+'</span><span class="rn">'+G.length+'</span></div><div class="cols">'+G.map(function(x){return'<figure class="fb'+(x.erl?' erl':'')+'"><div class="f'+(x.erl?' erl':'')+'"><div class="m"><span class="tag">'+esc(x.von)+'</span></div>'+(x.summe?'<div class="t"><b>So verstehe ich es:</b> '+esc(x.summe)+'</div><details class="orig"><summary>Original</summary>'+esc(x.text)+'</details>':'<div class="t">'+esc(x.text)+'</div>')+
+      '<div class="a"><button data-o="'+esc(x.task)+'">Im Board öffnen</button><button data-e="'+esc(x.task+'|'+x.id)+'">'+(x.erl?'Wieder offen':'Erledigt')+'</button></div></div><figcaption class="cap"><span class="rn">'+esc(x.board)+'</span><span class="rn">'+(x.at?new Date(x.at).toLocaleDateString('de-DE',{day:'numeric',month:'short'}):'')+'</span></figcaption></figure>'}).join('')+'</div>'});
   if(SP.length)h+='<details class="spam"><summary>Aussortiert: Tests und Spaß ('+SP.length+')</summary><div class="cols">'+SP.map(function(x){return'<div class="f erl"><div class="m"><span class="tag">'+esc(x.von)+'</span><span>'+(x.art==='spam'?'nicht ernst gemeint':'Test')+'</span></div><div class="t">'+esc(x.text)+'</div><div class="a"><button data-ernst="'+esc(x.task+'|'+x.id)+'">Doch ernst</button></div></div>'}).join('')+'</div></details>';
   $('list').innerHTML=h||'<div class="empty">Gerade kein offenes Feedback.</div>'}
 $('fl').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.z){zeig=zeig==='offen'?'alle':'offen'}else sel=b.dataset.k;draw()};

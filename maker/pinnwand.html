@@ -16,9 +16,9 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 #stage{position:relative;min-width:0;min-height:0;background:#fff}
 #c{display:block;width:100%;height:100%;touch-action:none}
 .topbar{position:absolute;left:12px;top:12px;display:flex;gap:8px;align-items:center;z-index:5}
-.topbar a{color:#222;text-decoration:none;font-size:13px;border:1px solid #ccc;padding:6px 10px;border-radius:9px;background:rgba(255,255,255,.85)}
+.topbar a{color:#222;text-decoration:none;font-size:13px;border:1px solid #ccc;padding:6px 10px;border-radius:var(--r-ctl,6px);background:rgba(255,255,255,.85)}
 .brand{font-weight:600;letter-spacing:-.01em;color:#111}
-.hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(0,0,0,.5);color:#fff;font-size:11px;padding:5px 12px;border-radius:20px;z-index:5;pointer-events:none;white-space:nowrap}
+.hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(0,0,0,.5);color:#fff;font-size:11px;padding:5px 12px;border-radius:var(--r-frame,3px);z-index:5;pointer-events:none;white-space:nowrap}
 @media (hover:none),(max-width:760px){.hint .kb{display:none}}
 #panel{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:18px}
 @media(max-width:760px){#panel{border-right:0;border-top:1px solid var(--line);max-height:46vh}}
@@ -36,15 +36,15 @@ h2{font-size:13px;font-weight:500;letter-spacing:-.005em;color:var(--ink2);margi
 .slider input[type=range]{flex:1;accent-color:var(--red)}
 .slider .v{flex:0 0 46px;text-align:right;font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums}
 .palette{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.pbtn{background:var(--card2);border:1px solid var(--line2);color:var(--ink);border-radius:10px;padding:10px 8px;font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:border-color var(--d2) var(--ease),background-color var(--d2) var(--ease)}
+.pbtn{background:var(--card2);border:1px solid var(--line2);color:var(--ink);border-radius:var(--r-ctl,6px);padding:10px 8px;font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:border-color var(--d2) var(--ease),background-color var(--d2) var(--ease)}
 .pbtn svg{width:34px;height:28px}
 .list{display:flex;flex-direction:column;gap:6px}
-.litem{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line2);border-radius:9px;padding:8px 10px;font-size:13px;cursor:pointer}
-.litem.sel{border-color:var(--red);background:rgba(210,70,47,.12);color:var(--ink)}
+.litem{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line2);border-radius:var(--r-ctl,6px);padding:8px 10px;font-size:13px;cursor:pointer}
+.litem.sel{border-color:var(--ink2);background:var(--card);color:var(--ink)}
 .litem .nm{flex:1}
 .litem .del{color:var(--faint);border:0;background:none;font-size:16px;cursor:pointer;padding:0 4px}
 .btns{display:flex;flex-direction:column;gap:8px}
-.btn{border:1px solid var(--line2);background:var(--card2);color:var(--ink);border-radius:10px;padding:11px;font-size:14px;cursor:pointer;text-align:center}
+.btn{border:1px solid var(--line2);background:var(--card2);color:var(--ink);border-radius:var(--r-ctl,6px);padding:11px;font-size:14px;cursor:pointer;text-align:center}
 .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 /* Segmente: eigene Knöpfe nebeneinander, deshalb keine Pille aus pof.css darum */
 .seg{display:flex;gap:6px;padding:0;border:0;border-radius:0;background:none}
@@ -52,7 +52,7 @@ h2{font-size:13px;font-weight:500;letter-spacing:-.005em;color:var(--ink2);margi
 .seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .muted{color:var(--faint);font-size:11.5px;line-height:1.4}
 #empty{color:var(--faint);font-size:12.5px}
-.badge{display:inline-block;background:rgba(210,70,47,.12);color:var(--red);border:1px solid var(--red);border-radius:20px;padding:2px 9px;font-size:11px}
+.badge{display:inline-block;background:none;color:var(--edge);border:1px solid var(--line2);border-radius:var(--r-frame,3px);padding:2px 7px;font:400 10.5px/1.2 var(--rand)}
 .pg{grid-column:1/-1;font-size:13px;font-weight:500;letter-spacing:-.005em;color:var(--ink2);margin:8px 0 2px}
 @media(hover:hover) and (pointer:fine){.pbtn:hover,.btn:hover,.seg button:not(.on):hover{border-color:var(--ink2)}.btn.primary:hover{opacity:.9}.litem .del:hover{color:var(--red)}}
 
@@ -61,11 +61,12 @@ h2{font-size:13px;font-weight:500;letter-spacing:-.005em;color:var(--ink2);margi
 @media(max-width:520px){.brand{display:none}}
 [hidden]{display:none!important}
 /* „Passt auf“-Box, gleich wie bei der Lampe (Vasen) */
-.ikeaBox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}.ikeaBox .ikL{display:block;font-size:13px;font-weight:500;letter-spacing:-.005em;margin-bottom:6px;color:var(--ink2)}
+.ikeaBox{border:1px solid var(--line);border-radius:var(--r-ctl,6px);padding:10px 12px;margin-bottom:10px}.ikeaBox .ikL{display:block;font-size:13px;font-weight:500;letter-spacing:-.005em;margin-bottom:6px;color:var(--ink2)}
 .ikeaBox .ikT{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--mute)}.ikeaBox .ikT b{color:var(--ink)}.ikeaBox .ikT .an{opacity:.75}
 </style>
 <script src="leise.js"></script><script src="../theme.js"></script>
 <script src="teilen.js"></script><script src="regal.js"></script>
+<link rel="stylesheet" href="kontaktbogen.css">
 </head>
 <body>
 <div id="app">
@@ -122,7 +123,7 @@ h2{font-size:13px;font-weight:500;letter-spacing:-.005em;color:var(--ink2);margi
     <div class="grp">
       <h2>Eigenes Teil nachbauen lassen</h2>
       <input type="file" id="refImg" accept="image/*" style="font-size:12px;color:var(--mute)">
-      <img id="refPrev" alt="" style="display:none;width:100%;border-radius:10px;margin-top:8px">
+      <img id="refPrev" alt="" style="display:none;width:100%;border-radius:var(--r-ctl,6px);margin-top:8px">
       <button class="btn" id="refSend" style="margin-top:8px" hidden>Bild an Claude schicken</button>
       <p class="muted" id="refMsg">Foto oder Skizze hochladen, Claude baut es als parametrisches Add-on nach.</p>
     </div>
@@ -593,7 +594,7 @@ addEventListener('keydown',e=>{if(pTyping())return;const m=e.metaKey||e.ctrlKey,
   if(e.key==='Tab'&&items.length){e.preventDefault();sel=(sel+(e.shiftKey?items.length-1:1))%items.length;refreshMats();renderUI();return}
   const d=e.shiftKey?10:1,mv={arrowleft:[-d,0],arrowright:[d,0],arrowup:[0,d],arrowdown:[0,-d]}[k];
   if(mv&&it){e.preventDefault();it.x+=mv[0];it.y+=mv[1];it.mesh&&it.mesh.position.set(it.x,it.y,it.mesh.position.z);clearTimeout(window.__ord);window.__ord=setTimeout(()=>ordnen([zuletzt(it)]),450);renderUI();scheduleSave()}});
-function pMsg(t){let el=document.getElementById('kbMsg');if(!el){el=document.createElement('div');el.id='kbMsg';el.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font:13px/1.2 var(--ui);padding:8px 14px;border-radius:99px;z-index:99;pointer-events:none;transition:opacity var(--d3) var(--ease)';document.body.appendChild(el)}el.textContent=t;el.style.opacity=1;clearTimeout(el._t);el._t=setTimeout(()=>el.style.opacity=0,1300)}
+function pMsg(t){let el=document.getElementById('kbMsg');if(!el){el=document.createElement('div');el.id='kbMsg';el.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font:13px/1.2 var(--ui);padding:8px 14px;border-radius:var(--r-pill,8px);z-index:99;pointer-events:none;transition:opacity var(--d3) var(--ease)';document.body.appendChild(el)}el.textContent=t;el.style.opacity=1;clearTimeout(el._t);el._t=setTimeout(()=>el.style.opacity=0,1300)}
 setTimeout(()=>{try{_lastU=snapU()}catch(e){}},800);
 function resize(){ pofWant(); const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(stage);

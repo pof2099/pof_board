@@ -3,52 +3,67 @@
 <!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://bvsjsqdebwnfdqietxbd.supabase.co https://nominatim.openstreetmap.org https://de.wikipedia.org https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Drucker</title><meta name="theme-color" content="#000">
 <style>
-:root{--acc:#d2462f}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--ui);padding:max(20px,env(safe-area-inset-top)) 18px 80px}
-.w{max-width:760px;margin:0 auto}h1{font-size:30px;font-weight:600;margin:48px 0 4px;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}p.s{color:var(--mute);margin:0 0 20px}
-.sec{font-size:13px;font-weight:500;letter-spacing:-.005em;color:var(--ink2);margin:30px 0 10px}
-.card{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:18px}
-.hero{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:center}@media(max-width:560px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}}
-.ring{width:150px;height:150px;position:relative}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:10}.ring .bg{stroke:var(--line)}.ring .fg{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset var(--d3) var(--ease)}
-.ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.ring b{font-size:34px;font-weight:600;letter-spacing:-.03em}.ring small{color:var(--mute);font-size:12px}
-.st{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:600}.dot{width:12px;height:12px;border-radius:50%;background:var(--faint);flex:none}.dot.ok{background:var(--ok);box-shadow:0 0 0 5px rgba(63,214,138,.16)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
-.job{color:var(--mute);margin:4px 0 12px;font-size:14px}.kv{display:flex;gap:18px;flex-wrap:wrap}.kv div{min-width:84px}.kv small{display:block;color:var(--mute);font-size:12px}.kv b{font-size:17px;font-weight:600}
+.w{max-width:760px;margin:0 auto}h1{font-size:30px;font-weight:600;margin:48px 0 4px;letter-spacing:-.03em;display:flex;align-items:center;gap:10px}p.s{color:var(--mute);margin:0 0 20px}
+.sec{font-size:14px;font-weight:600;letter-spacing:-.01em;color:var(--ink);margin:32px 0 10px}
+.card{border:1px solid var(--line);border-radius:var(--r-frame,3px);background:var(--card);padding:18px}
+/* Kontaktbogen: Randschrift für Nummern, Zeiten und Werte, Bildunterschrift unter dem Bildfeld */
+.rn{font:400 10.5px/1.3 var(--rand);letter-spacing:.02em;color:var(--edge);font-variant-numeric:tabular-nums}
+.cap{display:flex;justify-content:space-between;gap:12px;margin-top:7px}
+/* Vergrößerung: der laufende Druck, Fortschritt als Filmstreifen */
+.hero{padding:20px 22px 22px}
+.hk{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.pz{text-align:right;flex:none}.pz b{display:block;font:500 44px/1 var(--ui);letter-spacing:-.04em;font-variant-numeric:tabular-nums}.pz small{display:block;margin-top:6px}
+.hero .film-fr{margin:18px 0}.hero .film-fr i{height:26px}
+.st{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:600;letter-spacing:-.015em}.dot{width:10px;height:10px;border-radius:50%;background:var(--faint);flex:none}.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+.job{color:var(--mute);margin:4px 0 0;font-size:14px}
+.kv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.kv div{padding:10px 12px 11px 0}.kv div+div{padding-left:12px;border-left:1px solid var(--line)}
+.kv small{display:block;font:400 10.5px/1.3 var(--rand);letter-spacing:.02em;color:var(--edge)}
+.kv b{display:block;margin-top:5px;font-size:17px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:560px){.hero{padding:16px 16px 18px}.pz b{font-size:36px}.kv{grid-template-columns:repeat(3,minmax(0,1fr))}.kv div:nth-child(4){border-left:0;padding-left:0}.kv div:nth-child(n+4){border-top:1px solid var(--line)}.kv b{font-size:15px}}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-.btn,.w .btn:not(.g):not(.r){background:var(--ink);color:var(--bg);border:0;border-radius:99px;padding:10px 16px;font:inherit;font-weight:500;cursor:pointer}.btn.g{background:none;color:var(--ink);border:1px solid var(--line2)}.btn.r{background:none;color:var(--bad);border:1px solid var(--bad)}.btn[disabled]{opacity:.35;cursor:default}
+.btn,.w .btn:not(.g):not(.r){display:inline-flex;align-items:center;justify-content:center;min-height:36px;background:var(--ink);color:var(--bg);border:1px solid var(--ink);border-radius:var(--r-pill,8px);padding:7px 16px;font:inherit;font-size:14px;font-weight:500;cursor:pointer}.btn.g{background:none;color:var(--ink);border:1px solid var(--line2)}.btn.r{background:none;color:var(--bad);border:1px solid var(--bad)}.btn[disabled]{opacity:.35;cursor:default}
+@media(hover:hover) and (pointer:fine){.btn.g:not([disabled]):hover{border-color:var(--ink2)}.tools a:hover{border-color:var(--line2)}}
 .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:560px){.tools{grid-template-columns:repeat(2,1fr)}}
-.tools a{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px;color:var(--ink);text-decoration:none;font-weight:500}.tools a span{display:block;color:var(--mute);font-size:12px;font-weight:400;margin-top:2px}
-.list{display:flex;flex-direction:column;gap:8px}.it{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px}
-.it .m{flex:1;min-width:0}.it b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it small{color:var(--mute);font-size:12.5px}
-.chip{font-size:12px;border-radius:99px;padding:3px 9px;border:1px solid var(--line2);color:var(--mute);white-space:nowrap}.chip.ok{color:var(--ok);border-color:var(--ok)}.chip.bad{color:var(--bad);border-color:var(--bad)}.chip.on{color:var(--warn);border-color:var(--warn)}
-.frei{border-color:var(--warn)}
-details{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 16px;margin:8px 0}summary{cursor:pointer;font-weight:500}details p,details li{color:var(--ink2);font-size:14px}code{background:var(--raise);padding:2px 6px;border-radius:6px;font-size:13px}
+.tools a{display:flex;flex-direction:column;justify-content:space-between;min-height:78px;border:1px solid var(--line);border-radius:var(--r-frame,3px);background:var(--card);padding:14px 14px 13px;color:var(--ink);text-decoration:none;font-weight:500;transition:border-color var(--d2) var(--ease)}.tools a span{display:block;font:400 10.5px/1.3 var(--rand);letter-spacing:.02em;color:var(--edge);margin-top:12px}
+.list{display:flex;flex-direction:column;gap:8px}.it{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:var(--r-frame,3px);background:var(--card);padding:12px 14px}
+.it .m{flex:1;min-width:0}.it b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it small{color:var(--mute);font-size:12.5px}.it small .rn{margin-right:2px}
+.chip{font-size:12px;border-radius:var(--r-frame,3px);padding:3px 8px;border:1px solid var(--line2);color:var(--mute);white-space:nowrap}.chip.ok{color:var(--ok);border-color:var(--ok)}.chip.bad{color:var(--bad);border-color:var(--bad)}.chip.on{color:var(--ink2);border-color:var(--line2)}
+/* Mac bittet um Freigabe: braucht pof, darum der Fettstift (fettstift.js) */
+#frei:not(:empty){padding-top:12px}.frei{border-color:var(--line2);padding:14px 16px}
+@media(max-width:560px){.frei{flex-wrap:wrap;padding:20px 22px 18px}.frei .m{flex:1 1 100%}#auf .it{flex-wrap:wrap;gap:8px 12px}#auf .it .m{flex:1 1 100%}#auf .it .chip{margin-right:auto}}
+details{border:1px solid var(--line);border-radius:var(--r-frame,3px);background:var(--card);padding:12px 16px;margin:8px 0}summary{cursor:pointer;font-weight:500}details p,details li{color:var(--ink2);font-size:14px}code{background:var(--raise);padding:2px 6px;border-radius:var(--r-ctl,6px);font-size:12px}
 .leer{color:var(--mute);font-size:14px;padding:6px 2px}
-.ver{font-size:12px;border:1px solid var(--line2);border-radius:99px;padding:1px 8px;color:var(--mute);font-weight:400;cursor:pointer}
+.ver{font-size:12px;border:1px solid var(--line2);border-radius:var(--r-pill,8px);padding:1px 8px;color:var(--mute);font-weight:400;cursor:pointer}
 
 .sw{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid var(--line2);vertical-align:-1px;margin-right:6px}
-.ams{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:560px){.ams{grid-template-columns:repeat(2,1fr)}}
-.ams div{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px}.ams .k{height:34px;border-radius:9px;margin-bottom:8px;border:1px solid var(--line2)}.ams b{display:block;font-weight:500;font-size:14px}.ams small{color:var(--mute);font-size:12px}
-.q{display:flex;gap:12px;align-items:center}.q .n{width:26px;height:26px;border-radius:50%;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--mute);flex:none}
-.tip{border:1px solid var(--ok);background:var(--card);border-radius:14px;padding:12px 14px;margin:0 0 10px;font-size:14px;color:var(--ink)}
-.kosten{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--mute);font-size:13px;margin-top:10px}.kosten input{width:64px;background:var(--bg);color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:5px 8px;font:inherit}
+.ams{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 14px}@media(max-width:560px){.ams{grid-template-columns:repeat(2,1fr)}}
+.ams .fr,.ams>.leer{border:1px solid var(--line);border-radius:var(--r-frame,3px);background:var(--card);padding:10px 10px 12px}.ams .k{height:52px;border-radius:1px;margin-bottom:10px;border:1px solid var(--line2)}.ams b{display:block;font-weight:500;font-size:14px}.ams small{display:block;margin-top:2px;color:var(--mute);font-size:12.5px}
+.q{display:flex;gap:12px;align-items:center}.q .n{width:22px;flex:none;font:400 10.5px/1 var(--rand);letter-spacing:.02em;color:var(--edge)}
+.tip{border:1px solid var(--line2);background:var(--card);border-radius:var(--r-frame,3px);padding:12px 14px;margin:0 0 10px;font-size:14px;color:var(--ink)}
+.tip.m b::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mark);margin-right:8px;vertical-align:1px}
+.kosten{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--mute);font-size:13px;margin-top:10px}.kosten input{width:64px;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:var(--r-ctl,6px);padding:5px 8px;font:inherit}
+#kamZ{font:400 10.5px/1.3 var(--rand);letter-spacing:.02em;color:var(--edge)}
 </style><script src="../theme.js"></script></head><body><div class="w">
 <h1>Drucker <span class="ver" data-ver="drucker"></span></h1><p class="s">Bambu Lab X2D · steuert über die Drucker-Brücke auf deinem Mac, auch vom iPhone aus.</p>
 
 <div id="frei"></div>
 
 <div class="card hero" id="hero">
-  <div class="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="rg" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><div><b id="pz">–</b><small id="pzS">kein Druck</small></div></div>
-  <div><div class="st"><span class="dot" id="dot"></span><span id="stT">Lade …</span></div><div class="job" id="job"></div>
-    <div class="kv"><div><small>Restzeit</small><b id="rest">–</b></div><div><small>Schicht</small><b id="lay">–</b></div><div><small>Düse</small><b id="tN">–</b></div><div><small>Bett</small><b id="tB">–</b></div><div><small>Kammer</small><b id="tK">–</b></div></div>
-    <div class="row"><button class="btn g" data-b="pause" id="bP">Pause</button><button class="btn g" data-b="resume" id="bR">Fortsetzen</button><button class="btn r" id="bS">Stopp</button><button class="btn g" data-b="licht_an">Licht an</button><button class="btn g" data-b="licht_aus">Licht aus</button></div>
-    <div class="job" id="mac" style="margin:12px 0 0;font-size:12.5px"></div></div>
+  <div class="hk"><div><div class="st"><span class="dot" id="dot"></span><span id="stT">Lade …</span></div><div class="job" id="job"></div></div>
+    <div class="pz"><b id="pz">–</b><small class="rn" id="pzS">kein Druck</small></div></div>
+  <div class="film-fr" id="rg" aria-hidden="true"></div>
+  <div class="kv"><div><small>Restzeit</small><b id="rest">–</b></div><div><small>Schicht</small><b id="lay">–</b></div><div><small>Düse</small><b id="tN">–</b></div><div><small>Bett</small><b id="tB">–</b></div><div><small>Kammer</small><b id="tK">–</b></div></div>
+  <div class="row"><button class="btn g" data-b="pause" id="bP">Pause</button><button class="btn g" data-b="resume" id="bR">Fortsetzen</button><button class="btn r" id="bS">Stopp</button><button class="btn g" data-b="licht_an">Licht an</button><button class="btn g" data-b="licht_aus">Licht aus</button></div>
 </div>
+<div class="cap"><span class="rn" id="mac"></span></div>
 
 <div class="sec">Filament im AMS</div><div class="ams" id="ams"><div class="leer">Noch keine Daten.</div></div>
 
 <div class="sec">Kamera</div>
 <div id="kamHilfe"></div>
-<div class="card" id="kam" style="padding:10px"><img id="kamI" alt="Druckbett" style="width:100%;border-radius:12px;display:none;background:var(--bg)"><div class="leer" id="kamT" style="padding:10px">Noch kein Kamerabild.</div>
+<div class="card" id="kam" style="padding:10px"><img id="kamI" alt="Druckbett" style="width:100%;border-radius:var(--r-ctl,6px);display:none;background:var(--bg)"><div class="leer" id="kamT" style="padding:10px">Noch kein Kamerabild.</div>
 <div class="row" style="margin:10px 4px 4px"><button class="btn g" id="kamB">Neues Foto</button><span class="job" id="kamZ" style="margin:auto 0"></span></div></div>
 
 <div class="sec">Neuer Druck</div>
@@ -93,7 +108,7 @@ function zeigeStatus(st){ST=st;const d=(st&&st.druck)||{};const alt=st?Date.now(
   let t,c;if(!st){t='Drucker-Brücke noch nicht verbunden';c='bad'}else if(!da){t='Mac offline (zuletzt vor '+fmtMin(alt/60e3)+')';c='warn'}else if(!st.online){t='Drucker nicht erreichbar';c='bad'}else{t=NAMEN[gs]||gs||'Verbunden';c='ok'}
   $('stT').textContent=t;$('dot').className='dot '+c;
   const p=lauf||gs==='FINISH'?(+d.mc_percent||0):0;$('pz').textContent=lauf||gs==='FINISH'?p+' %':'–';$('pzS').textContent=lauf?(gs==='PAUSE'?'pausiert':'gedruckt'):gs==='FINISH'?'fertig':'kein Druck';
-  $('rg').style.strokeDashoffset=326.7*(1-p/100);
+  {const n=20,x=Math.round(p/100*n),f=Array.from({length:n},(_,i)=>'<i'+(i<x?' class="x"':'')+'></i>').join('');if($('rg').innerHTML!==f)$('rg').innerHTML=f}
   $('job').textContent=d.subtask_name?('„'+d.subtask_name+'“'):(st&&!st.online&&da?(st.grund||''):'');
   $('rest').textContent=lauf&&d.mc_remaining_time!=null?fmtMin(d.mc_remaining_time):'–';
   $('lay').textContent=d.total_layer_num?(d.layer_num||0)+' / '+d.total_layer_num:'–';
@@ -105,25 +120,29 @@ function zeigeStatus(st){ST=st;const d=(st&&st.druck)||{};const alt=st?Date.now(
   if(LETZT!==null&&LETZT!==gs&&da){if(gs==='FINISH'&&lauf===false&&['RUNNING','PAUSE'].includes(LETZT))hinweis('Druck fertig'+(d.subtask_name?': '+d.subtask_name:'')+'. Bett leeren, dann kann der nächste.');
     else if(d.print_error&&+d.print_error>0&&LETZT!=='x')hinweis('Druckfehler gemeldet ('+d.print_error+')')}
   LETZT=gs;
-  $('ams').innerHTML=(st&&st.faecher&&st.faecher.length)?st.faecher.map(f=>`<div><div class="k" style="background:${hexF(f.farbe)}"></div><b>${esc(farbName(f.farbe)||'Farbe ?')}</b><small>Fach ${f.fach} · ${esc(f.name||f.typ||'')} · ${f.rest!=null&&f.rest>=0?f.rest+' % übrig':'?'}</small></div>`).join(''):'<div class="leer">Noch keine Daten vom AMS.</div>';
+  $('ams').innerHTML=(st&&st.faecher&&st.faecher.length)?st.faecher.map(f=>`<div><div class="fr"><div class="k" style="background:${hexF(f.farbe)}"></div><b>${esc(farbName(f.farbe)||'Farbe ?')}</b><small>${esc(f.name||f.typ||'')}</small></div><div class="cap"><span class="rn">Fach ${f.fach}</span><span class="rn">${f.rest!=null&&f.rest>=0?f.rest+' % übrig':'?'}</span></div></div>`).join(''):'<div class="leer">Noch keine Daten vom AMS.</div>';
   const kh=$('kamHilfe');if(st&&st.ffmpeg===false&&!st.kamera_zeit){kh.innerHTML=`<div class="tip" style="border-color:var(--warn)"><b>Kamera einrichten (einmalig)</b><br>Dem Mac fehlt das Programm ffmpeg. Es kommt über Homebrew. ${st.kamera_fehler&&/Homebrew/.test(st.kamera_fehler)?'Homebrew ist noch nicht installiert: Terminal öffnen, diese Zeile einfügen und dein Mac-Passwort eingeben (das tippst du selbst):<br><code style="user-select:all;white-space:normal;word-break:break-all">/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</code><br>':''}Danach hier tippen:<div class="row" style="margin-top:10px"><button class="btn g" id="ffB">ffmpeg jetzt installieren lassen</button></div></div>`;
     const b=$('ffB');if(b)b.onclick=()=>befehl('ffmpeg',b)}else kh.innerHTML=''}
 function zeigeAuf(A){const L=(A&&A.list)||[];
   const WART=['wartet','abgeholt','projekt','slicen','hochladen','starten'];const Q=L.filter(a=>WART.includes(a.stufe)).slice().reverse();
   $('qSec').style.display=Q.length?'':'none';
   const gs=((ST&&ST.druck)||{}).gcode_state;
-  $('qTip').innerHTML=Q.length&&gs==='FINISH'?'<div class="tip"><b>Bett frei?</b> Der letzte Druck ist fertig. Nimm ihn vom Bett (Foto unten prüfen), dann geht es mit „'+esc(Q[0].titel||Q[0].name)+'“ weiter.</div>':Q.length&&['RUNNING','PREPARE','PAUSE'].includes(gs)?'<div class="tip">Es druckt gerade. Der nächste Auftrag startet, sobald der Drucker frei ist und das Bett leer ist.</div>':'';
-  $('queue').innerHTML=Q.map((a,i)=>{const sl=slotInfo(a.slot||1),s2=STUFE[a.stufe]||[a.stufe,''];return `<div class="it q"><span class="n">${i+1}</span><div class="m"><b>${esc(a.titel||a.name)}</b><small><span class="sw" style="background:${sl.farbe}"></span>${esc(sl.text)}${a.info&&a.info.sekunden?' · ca. '+fmtMin(a.info.sekunden/60):''}</small></div><span class="chip ${s2[1]}">${s2[0]}</span></div>`}).join('');
+  $('qTip').innerHTML=Q.length&&gs==='FINISH'?'<div class="tip m"><b>Bett frei?</b> Der letzte Druck ist fertig. Nimm ihn vom Bett (Foto unten prüfen), dann geht es mit „'+esc(Q[0].titel||Q[0].name)+'“ weiter.</div>':Q.length&&['RUNNING','PREPARE','PAUSE'].includes(gs)?'<div class="tip">Es druckt gerade. Der nächste Auftrag startet, sobald der Drucker frei ist und das Bett leer ist.</div>':'';
+  $('queue').innerHTML=Q.map((a,i)=>{const sl=slotInfo(a.slot||1),s2=STUFE[a.stufe]||[a.stufe,''];return `<div class="it q"><span class="n">${String(i+1).padStart(2,'0')}</span><div class="m"><b>${esc(a.titel||a.name)}</b><small><span class="sw" style="background:${sl.farbe}"></span>${esc(sl.text)}${a.info&&a.info.sekunden?' · ca. '+fmtMin(a.info.sekunden/60):''}</small></div><span class="chip ${s2[1]}">${s2[0]}</span></div>`}).join('');
   if(!L.length)return;
   $('auf').innerHTML=L.slice(0,25).map(a=>{const s=STUFE[a.stufe]||[a.stufe,''];const w=new Date(a.at);
-    return `<div class="it"><div class="m"><b>${esc(a.titel||a.name)}</b><small>${w.toLocaleDateString('de-DE',{day:'numeric',month:'short'})} ${w.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} · <span class="sw" style="background:${slotInfo(a.slot||1).farbe}"></span>${esc(slotInfo(a.slot||1).text)}${a.info&&a.info.sekunden?' · ca. '+fmtMin(a.info.sekunden/60):''}${a.info&&a.info.gramm?', '+Math.round(a.info.gramm)+' g · Material ca. '+eur(a.info.gramm/1000*eurKg()):''}${a.text&&a.stufe!=='laeuft'?' · '+esc(a.text):''}</small></div><span class="chip ${s[1]}">${s[0]}</span>${['laeuft','fertig','fehler'].includes(a.stufe)?`<button class="btn g" data-n="${a.id}">Nochmal</button>`:''}</div>`}).join('');
+    return `<div class="it"><div class="m"><b>${esc(a.titel||a.name)}</b><small><span class="rn">${w.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})} ${w.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</span> · <span class="sw" style="background:${slotInfo(a.slot||1).farbe}"></span>${esc(slotInfo(a.slot||1).text)}${a.info&&a.info.sekunden?' · ca. '+fmtMin(a.info.sekunden/60):''}${a.info&&a.info.gramm?', '+Math.round(a.info.gramm)+' g · Material ca. '+eur(a.info.gramm/1000*eurKg()):''}${a.text&&a.stufe!=='laeuft'?' · '+esc(a.text):''}</small></div><span class="chip ${s[1]}">${s[0]}</span>${['laeuft','fertig','fehler'].includes(a.stufe)?`<button class="btn g" data-n="${a.id}">Nochmal</button>`:''}</div>`}).join('');
   {const nun=new Date(),m=L.filter(a=>a.info&&a.info.gramm&&['laeuft','fertig'].includes(a.stufe)&&new Date(a.at).getMonth()===nun.getMonth()&&new Date(a.at).getFullYear()===nun.getFullYear());const g=m.reduce((x,a)=>x+a.info.gramm,0);
    $('auf').insertAdjacentHTML('beforeend',`<div class="kosten">Diesen Monat: ${m.length} Drucke, ${Math.round(g)} g, Material ca. <b>${eur(g/1000*eurKg())}</b> · Preis pro kg <input id="kg" value="${String(eurKg()).replace('.',',')}"> €</div>`);
    const ki=$('kg');if(ki)ki.onchange=()=>{try{localStorage.setItem('pofFilamentEurKg',ki.value)}catch(e){}zeigeAuf(A)}}
   $('auf').querySelectorAll('[data-n]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='…';try{const r=await fn('nochmal',{id:b.dataset.n});b.textContent=r.ok?'Gesendet ✓':'Ging nicht'}catch(e){b.textContent='Ging nicht'}laden()})}
+const GEZOGEN=new Set();let FREI_H=null;
 function zeigeFrei(G){const L=((G&&G.list)||[]).filter(g=>!g.ok);
-  $('frei').innerHTML=L.map(g=>`<div class="it frei" style="margin-bottom:14px"><div class="m"><b>Mac „${esc(g.name)}“ möchte drucken</b><small>Das ist deine Drucker-Brücke. Erst nach „Erlauben“ holt sie Aufträge ab.</small></div><button class="btn" data-ok="${g.hash}">Erlauben</button><button class="btn g" data-no="${g.hash}">Ablehnen</button></div>`).join('');
-  $('frei').querySelectorAll('[data-ok],[data-no]').forEach(b=>b.onclick=async()=>{b.disabled=true;await fn('erlauben',{hash:b.dataset.ok||b.dataset.no,ok:!!b.dataset.ok}).catch(()=>{});laden()})}
+  const h=L.map(g=>`<div class="it frei" style="margin-bottom:26px"><div class="m"><b>Mac „${esc(g.name)}“ möchte drucken</b><small>Das ist deine Drucker-Brücke. Erst nach „Erlauben“ holt sie Aufträge ab.</small></div><button class="btn" data-ok="${g.hash}">Erlauben</button><button class="btn g" data-no="${g.hash}">Ablehnen</button></div>`).join('');
+  if(FREI_H===h)return;FREI_H=h;$('frei').innerHTML=h;
+  /* Fettstift: Schlinge um die erste offene Freigabe, gezogen nur beim ersten Erscheinen */
+  const e=$('frei').querySelector('.frei');if(e){const k=L[0].hash;(function mal(n){if(window.pofFettstift){pofFettstift(e,{zieh:!GEZOGEN.has(k)});GEZOGEN.add(k)}else if(n<20)setTimeout(()=>mal(n+1),150)})(0)}
+  $('frei').querySelectorAll('[data-ok],[data-no]').forEach(b=>b.onclick=async()=>{b.disabled=true;await fn('erlauben',{hash:b.dataset.ok||b.dataset.no,ok:!!b.dataset.ok}).catch(()=>{});FREI_H=null;laden()})}
 async function befehl(b,el){el.disabled=true;const alt=el.textContent;el.textContent='…';try{const r=await fn('befehl',{befehl:b});el.textContent=r.ok?'Gesendet ✓':'Ging nicht'}catch(e){el.textContent='Ging nicht'}setTimeout(()=>{el.textContent=alt;el.disabled=false},3500)}
 document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>befehl(b.dataset.b,b));
 $('bS').onclick=async()=>{const F=TOP.pofFragebogen||window.pofFragebogen;let ja=false;

@@ -3,11 +3,11 @@
 (function(){
   const P=window.parent&&window.parent!==window?window.parent:null;
   const css='.gd-ov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}@media(min-width:700px){.gd-ov{align-items:center}}'
-   +'.gd{background:#141414;color:#eee;border:1px solid #2a2a2a;border-radius:18px;width:100%;max-width:420px;padding:16px;font:14px/1.45 -apple-system,system-ui,sans-serif}'
-   +'.gd img{width:100%;border-radius:12px;background:#eceae5;display:block;margin-bottom:12px}.gd b{font-size:16px}.gd label{display:block;color:#8a8a8a;font-size:12.5px;margin:10px 0 4px}'
-   +'.gd input{width:100%;box-sizing:border-box;background:#000;color:#eee;border:1px solid #333;border-radius:10px;padding:9px 11px;font:inherit}'
-   +'.gd .r{display:flex;gap:6px;margin-top:14px}.gd button{border:1px solid #333;background:none;color:#eee;border-radius:99px;padding:9px 14px;font:inherit;cursor:pointer}.gd button.y{background:#fff;color:#000;border-color:#fff;font-weight:600}.gd button.on{background:#333}'
-   +'.gd .m{color:#8a8a8a;font-size:12.5px;margin-top:8px;min-height:16px}';
+   +'.gd{background:var(--card,#161616);color:var(--ink,#f2f2ef);border:1px solid var(--line,#262626);border-radius:var(--r-frame,3px);width:100%;max-width:420px;padding:16px;font:14px/1.45 var(--ui,system-ui),sans-serif}'
+   +'.gd img{width:100%;border-radius:var(--r-frame,3px);border:1px solid var(--line,#262626);background:#eceae5;display:block;margin-bottom:12px}.gd b{font-size:16px;font-weight:600;letter-spacing:-.02em}.gd label{display:block;color:var(--mute,#8e8e89);font-size:12.5px;margin:10px 0 4px}'
+   +'.gd input{width:100%;box-sizing:border-box;background:var(--card,#161616);color:var(--ink,#f2f2ef);border:1px solid var(--line2,#353535);border-radius:var(--r-ctl,6px);padding:9px 11px;font:inherit}'
+   +'.gd .r{display:flex;gap:6px;margin-top:14px}.gd button{border:1px solid var(--line2,#353535);background:none;color:var(--ink,#f2f2ef);border-radius:var(--r-pill,8px);padding:9px 14px;font:inherit;cursor:pointer}.gd button.y{background:var(--ink,#f2f2ef);color:var(--bg,#0a0a0a);border-color:var(--ink,#f2f2ef);font-weight:600}.gd button.on{background:var(--raise,#232323)}'
+   +'.gd .m{color:var(--mute,#8e8e89);font-size:12.5px;margin-top:8px;min-height:16px}';
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
   async function up(dataUrl){const b=await (await fetch(dataUrl)).blob();const f=new File([b],'druck.jpg',{type:'image/jpeg'});const as=await P.claude.use('assets');return (await as.upload(f)).id}
   window.pofGedruckt=function(o){

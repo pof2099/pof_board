@@ -6,17 +6,17 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--ui)}
 .w{max-width:760px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 18px 80px}
-h1{font-size:30px;font-weight:600;margin:48px 0 4px;letter-spacing:-.02em}p.s{color:var(--mute);margin:0 0 16px}
+h1{font-size:32px;font-weight:600;margin:48px 0 4px;letter-spacing:-.03em;line-height:1.1}p.s{color:var(--mute);margin:0 0 16px}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin:0 -2px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:none;background:none;border:1px solid var(--line2);color:var(--mute);border-radius:99px;padding:7px 14px;font:inherit;font-size:13.5px;cursor:pointer}.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button{flex:none;background:none;border:1px solid var(--line2);color:var(--mute);border-radius:var(--r-pill,8px);padding:7px 14px;font:inherit;font-size:13.5px;cursor:pointer}.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .fl{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 12px}.fl button{background:none;border:0;color:var(--mute);font:inherit;font-size:12.5px;padding:3px 0;margin-right:12px;cursor:pointer;border-bottom:1px solid transparent}.fl button.on{color:var(--ink);border-bottom-color:var(--ink)}
 .grp{font-size:13px;font-weight:500;letter-spacing:-.005em;color:var(--ink2);margin:22px 0 8px}
-.it{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:13px 15px;margin:8px 0;display:block;color:inherit;text-decoration:none}
+.it{border:1px solid var(--line);border-radius:var(--r-frame,3px);background:var(--card);padding:13px 15px;margin:8px 0;display:block;color:inherit;text-decoration:none}
 @media(hover:hover) and (pointer:fine){.it:hover{border-color:var(--line2)}}.it b{font-size:15.5px;font-weight:600;display:block;margin-bottom:3px}.it .m{color:var(--mute);font-size:12.5px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.it p{margin:6px 0 0;color:var(--ink2);font-size:14px}
-.pr{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--faint)}.pr.p1{background:var(--bad)}.pr.p2{background:var(--warn)}.pr.p3{background:var(--faint)}
-.tag{border:1px solid var(--line2);border-radius:99px;padding:1px 8px;font-size:11.5px;color:var(--mute)}
+.pr{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--faint)}.pr.p1{background:var(--ink)}.pr.p2{background:var(--mute)}.pr.p3{background:var(--faint)}.pr.wa{background:var(--mark)}
+.tag{border:1px solid var(--line2);border-radius:var(--r-frame,3px);padding:1px 8px;font-size:11.5px;color:var(--mute)}
 .empty{color:var(--mute);padding:30px 0;text-align:center;font-size:14px}.hint{color:var(--mute);font-size:12.5px;margin-top:26px;line-height:1.5}
-.stand{font-size:12.5px;color:var(--mute);margin-bottom:14px}
+.stand{font:400 10.5px/1.4 var(--rand);letter-spacing:.02em;color:var(--edge);font-variant-numeric:tabular-nums;margin:2px 0 16px}
 .it.pic{padding:0;overflow:hidden}.it.pic .im{aspect-ratio:16/9;background:var(--raise) center/cover no-repeat}.it.pic .tx{padding:12px 15px 14px}
 .it.pic.big .im{aspect-ratio:2/1}.it .z{color:var(--ink);opacity:.86;font-size:14px;margin:8px 0 0;line-height:1.5}
 .it .w2{color:var(--mute);font-size:13px;margin-top:6px}.it .w2:before{content:'Für dich: ';color:var(--ink);opacity:.7}
@@ -25,7 +25,13 @@ h1{font-size:30px;font-weight:600;margin:48px 0 4px;letter-spacing:-.02em}p.s{co
 html[data-theme=light] .it.pic .im{background-color:var(--raise)}
 .grid2{align-items:start}.fl button.on{background:none!important;color:var(--ink)!important}html[data-theme=light] .tabs button.on{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}
 .it .act{display:inline-block;margin-top:9px;margin-right:14px;font-size:12.5px;color:var(--ink);border-bottom:1px solid var(--line2);text-decoration:none}
-.it{cursor:default}.from{font-size:12.5px;color:var(--mute);margin-bottom:2px}
+.it{cursor:default}.from{font-size:12.5px;color:var(--mute);margin-bottom:3px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+/* Kontaktbogen (16.12.2026): Zeiten und Zähler in Randschrift; was auf deine Antwort wartet, trägt die Fettstift-Farbe (Punkt, Zähler) */
+.rn{font:400 10.5px/1.2 var(--rand);letter-spacing:.02em;color:var(--edge);font-variant-numeric:tabular-nums}
+.from .rn{flex:none}
+.tabs button i{font:400 10.5px/1 var(--rand);font-style:normal;letter-spacing:.02em;color:var(--edge);margin-left:7px}
+.tabs button.on i{color:inherit;opacity:.7}
+.tabs button i.m{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:var(--r-frame,3px);background:var(--mark);color:var(--mark-ink);opacity:1;font-weight:500}
 </style></head><body><div class="w">
 <h1>Mails <small class="ver" data-ver="mail" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
 <p class="s">Claude liest dein Gmail, fasst zusammen und legt Antwort-Entwürfe an. Gesendet wird nichts ohne dein OK.</p>
@@ -46,11 +52,11 @@ function ago(t){if(!t)return'';var m=Math.round((Date.now()-t)/6e4);return m<2?'
 function safe(u){return/^https:\/\/mail\.google\.com\//.test(u||'')?u:''}
 function draw(){
   var n=function(k){return(F.items||[]).filter(function(i){return k==='alle'||i.art===k||(k==='wichtig'&&i.prio===1)}).length};
-  $('tabs').innerHTML=TABS.map(function(t){return'<button data-t="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+t[1]+' '+n(t[0])+'</button>'}).join('');
+  $('tabs').innerHTML=TABS.map(function(t){return'<button data-t="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+t[1]+'<i'+(t[0]==='antworten'&&n(t[0])?' class="m"':'')+'>'+n(t[0])+'</i></button>'}).join('');
   $('stand').textContent=F.ts?'Stand: '+new Date(F.ts).toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' ('+ago(F.ts)+')'+(F.konto?' · '+F.konto:''):'Noch nicht gelesen. Claude füllt das beim nächsten Durchgang.';
   var L=(F.items||[]).filter(function(i){return tab==='alle'||i.art===tab||(tab==='wichtig'&&i.prio===1)}).sort(function(a,b){return(a.prio||3)-(b.prio||3)||(b.at||0)-(a.at||0)});
-  $('list').innerHTML=L.map(function(i){var g=safe(i.gmail),e=safe(i.entwurf);
-    return'<div class="it"><div class="from">'+esc(i.von)+' · '+ago(i.at)+'</div><b>'+esc(i.betreff)+'</b><div class="m"><span class="pr p'+(i.prio||3)+'"></span><span class="tag">'+esc(i.art==='antworten'?'Antwort nötig':i.art==='info'?'Info':'Erledigt')+'</span></div>'+(i.z?'<div class="z">'+esc(i.z)+'</div>':'')+(i.tun?'<div class="w2">'+esc(i.tun)+'</div>':'')+(e?'<a class="act" target="_blank" rel="noopener" href="'+esc(e)+'">Entwurf ansehen ↗</a>':'')+(g?'<a class="act" target="_blank" rel="noopener" href="'+esc(g)+'">In Gmail öffnen ↗</a>':'')+'</div>'}).join('')||'<div class="empty">Hier ist gerade nichts.</div>';
+  $('list').innerHTML=L.map(function(i){var g=safe(i.gmail),e=safe(i.entwurf),w=i.art==='antworten';
+    return'<div class="it"><div class="from"><span>'+esc(i.von)+'</span><span class="rn">'+ago(i.at)+'</span></div><b>'+esc(i.betreff)+'</b><div class="m"><span class="pr p'+(i.prio||3)+(w?' wa':'')+'"></span><span class="tag">'+esc(i.art==='antworten'?'Antwort nötig':i.art==='info'?'Info':'Erledigt')+'</span></div>'+(i.z?'<div class="z">'+esc(i.z)+'</div>':'')+(i.tun?'<div class="w2">'+esc(i.tun)+'</div>':'')+(e?'<a class="act" target="_blank" rel="noopener" href="'+esc(e)+'">Entwurf ansehen ↗</a>':'')+(g?'<a class="act" target="_blank" rel="noopener" href="'+esc(g)+'">In Gmail öffnen ↗</a>':'')+'</div>'}).join('')||'<div class="empty">Hier ist gerade nichts.</div>';
   $('hint').textContent=F.hinweis||'';
 }
 $('tabs').onclick=function(e){var b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;draw()}};

@@ -5,20 +5,30 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--ui)}
 .w{max-width:760px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 90px}
-h1{font-size:30px;font-weight:600;margin:48px 0 4px;letter-spacing:-.02em}p.s{color:var(--mute);margin:0 0 16px}
-.sec{font-size:13px;font-weight:500;letter-spacing:-.005em;color:var(--ink2);margin:26px 0 10px;display:flex;justify-content:space-between;align-items:center}
-.card{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:6px 14px}
+h1{font-size:30px;font-weight:600;margin:48px 0 6px;letter-spacing:-.03em}p.s{color:var(--mute);margin:0 0 16px}
+.sec{font-size:14px;font-weight:600;letter-spacing:-.01em;color:var(--ink);margin:30px 0 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.card{border:1px solid var(--line);border-radius:var(--r-frame,3px);background:var(--card);padding:6px 14px}
 .r{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.r:last-child{border:0}
 .r b{display:block}.r small{color:var(--mute);font-size:13px}
-.sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;border:1px solid rgba(127,127,127,.4)}
-.bar{height:6px;border-radius:99px;background:var(--line2);margin-top:6px;overflow:hidden;max-width:260px}.bar i{display:block;height:100%;background:var(--ok)}.bar i.w{background:var(--warn)}.bar i.b{background:var(--bad)}
-button,.btn{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:99px;padding:7px 13px;font:inherit;font-size:13.5px;cursor:pointer}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;border:1px solid var(--line2)}
+/* Rest der Rolle als Filmstreifen: je 100 g ein belichtetes Bild (pof.css .film-fr); knapp = orange, leer = rot */
+.lg,.lg.w{max-width:260px;margin:8px 0 0;padding:0;gap:3px}.lg i{height:12px}.lg.w i.x{background:var(--warn);border-color:var(--warn)}.lg.b i{border-color:var(--bad)}
+.r small.rn{display:block;margin-top:4px;font:400 10.5px/1.3 var(--rand);letter-spacing:.02em;color:var(--edge)}
+button,.btn{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:var(--r-pill,8px);padding:7px 13px;font:inherit;font-size:13.5px;cursor:pointer}
 .btn.y{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
-.st{font-size:12px;border:1px solid var(--line2);border-radius:99px;padding:2px 9px;color:var(--mute);white-space:nowrap}
-.st.offen{color:var(--warn);border-color:var(--warn)}.st.druckt{color:var(--blue);border-color:var(--blue)}.st.fertig{color:var(--ok);border-color:var(--ok)}
+/* Status als Punkt: offen = wartet auf pof (Fettstift), druckt = in Arbeit (neutral), fertig = grün */
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mute);white-space:nowrap;padding:0 4px}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--edge);flex:none}
+.st.offen{color:var(--ink)}.st.offen::before{background:var(--mark)}.st.druckt::before{background:var(--ink2)}.st.fertig::before{background:var(--green)}
+/* Warteschlange: jeder Auftrag ein Bildfeld, darunter die Randzeile (Nummer · Datum, Betrag) */
+#aL.card{background:none;border:0;padding:0;display:flex;flex-direction:column;gap:20px}
+#aL .ab,#aL .r{position:relative}
+#aL .r,#aL .r:last-child{background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame,3px);padding:14px 16px}
+#aL .vs{margin:-6px 0 0}#aL .empty{padding:4px 0}
+@media(max-width:560px){#aL .r{grid-template-columns:1fr;gap:12px}#aL .acts{justify-content:flex-start}}
 @media(hover:hover) and (pointer:fine){button:hover,.btn:hover{border-color:var(--ink2)}.btn.y:hover{opacity:.9}}
-.form{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:12px 0}.form label{font-size:12px;color:var(--mute)}.form input,.form select{width:100%;background:transparent;color:inherit;border:1px solid var(--line2);border-radius:10px;padding:8px 10px;font:inherit}
-.form .full{grid-column:1/-1}.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.form{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:12px 0}.form label{font-size:12px;color:var(--mute)}.form input,.form select{width:100%;background:transparent;color:inherit;border:1px solid var(--line2);border-radius:var(--r-ctl,6px);padding:8px 10px;font:inherit}
+.form label{display:block;margin-bottom:4px}.form .full{grid-column:1/-1}.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .empty{color:var(--mute);padding:14px 0}
 </style><script src="../theme.js"></script></head><body><div class="w">
 <h1>Aufträge & Lager</h1>
@@ -55,10 +65,14 @@ async function buchen(b){try{var F=JSON.parse(localStorage.getItem('pofFinanzen'
   F.buch=F.buch||[];F.buch.push(Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:new Date().toISOString().slice(0,10)},b));F.ts=Date.now();
   try{localStorage.setItem('pofFinanzen',JSON.stringify(F))}catch(e){}if(db)await db.doc('finanzen/buch').set(F)}catch(e){}}
 function draw(){var A=D.auf.filter(function(a){return a.st!=='verschickt'}).sort(function(a,b){return (a.bis||'9')<(b.bis||'9')?-1:1}),V=D.auf.filter(function(a){return a.st==='verschickt'}).length;
-  $('aL').innerHTML=(A.length?A.map(function(a){var t=a.bis?Math.ceil((new Date(a.bis)-Date.now())/864e5):null,r=D.lager.find(function(x){return x.id===a.fil});
-    return '<div class="r"><div><b>'+esc(a.w)+'</b><small>'+(a.k?esc(a.k)+' · ':'')+esc(a.dr)+(a.g?' · '+a.g+' g':'')+(a.min?' · ≈ '+(a.min>=60?Math.floor(a.min/60)+' h '+(a.min%60)+' min':a.min+' min'):'')+(r?' · <span class="sw" style="background:'+esc(r.c)+'"></span>'+esc(r.f):'')+(t!=null?' · '+(t<0?'<span style="color:var(--bad)">überfällig</span>':'in '+t+' T.'):'')+'</small></div><div class="acts"><button data-pz="'+a.id+'" title="Packzettel und Dankeskarte drucken">Packzettel</button><button data-bw="'+a.id+'" title="Link für eine Bewertung kopieren – nach ca. 7 Tagen an den Kunden schicken">Bewertung</button><span class="st '+a.st+'">'+a.st+'</span><button data-n="'+a.id+'">'+(a.st==='offen'?'Drucken':a.st==='druckt'?'Fertig':'Verschickt')+'</button></div></div>'}).join(''):'<div class="empty">Keine offenen Aufträge.</div>')+(V?'<div class="r"><small>'+V+' verschickt</small><span></span></div>':'');
-  $('lL').innerHTML=D.lager.length?D.lager.map(function(r){var p=Math.min(100,r.g/10),c=r.g<=0?'b':r.g<150?'w':'';return '<div class="r"><div><b><span class="sw" style="background:'+esc(r.c)+'"></span>'+esc(r.f)+' <small>'+esc(r.m)+'</small></b><small>'+Math.max(0,Math.round(r.g))+' g übrig</small><div class="bar"><i class="'+c+'" style="width:'+p+'%"></i></div></div><div class="acts"><button data-r="'+r.id+'">Nachkaufen</button><button data-x="'+r.id+'">×</button></div></div>'}).join(''):'<div class="empty">Noch keine Rollen. „+ Rolle“.</div>';
+  $('aL').innerHTML=(A.length?A.map(function(a,i){var t=a.bis?Math.ceil((new Date(a.bis)-Date.now())/864e5):null,r=D.lager.find(function(x){return x.id===a.fil});
+    return '<div class="ab'+(a.st==='offen'?' wartet':'')+'"><div class="r"><div><b>'+esc(a.w)+'</b><small>'+(a.k?esc(a.k)+' · ':'')+esc(a.dr)+(a.g?' · '+a.g+' g':'')+(a.min?' · ≈ '+(a.min>=60?Math.floor(a.min/60)+' h '+(a.min%60)+' min':a.min+' min'):'')+(r?' · <span class="sw" style="background:'+esc(r.c)+'"></span>'+esc(r.f):'')+(t!=null?' · '+(t<0?'<span style="color:var(--bad)">überfällig</span>':'in '+t+' T.'):'')+'</small></div><div class="acts"><button data-pz="'+a.id+'" title="Packzettel und Dankeskarte drucken">Packzettel</button><button data-bw="'+a.id+'" title="Link für eine Bewertung kopieren – nach ca. 7 Tagen an den Kunden schicken">Bewertung</button><span class="st '+a.st+'">'+a.st+'</span><button data-n="'+a.id+'">'+(a.st==='offen'?'Drucken':a.st==='druckt'?'Fertig':'Verschickt')+'</button></div></div>'
+      +'<div class="cap"><span class="rn">'+String(i+1).padStart(2,'0')+(a.at?' · '+new Date(a.at).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}):'')+'</span><span class="rn">'+(a.p?(+a.p).toFixed(2).replace('.',',')+' €':'–')+'</span></div></div>'}).join(''):'<div class="empty">Keine offenen Aufträge.</div>')+(V?'<p class="rn vs">'+V+' verschickt</p>':'');
+  schlinge();
+  $('lL').innerHTML=D.lager.length?D.lager.map(function(r){var p=Math.min(100,r.g/10),c=r.g<=0?'b':r.g<150?'w':'';return '<div class="r"><div><b><span class="sw" style="background:'+esc(r.c)+'"></span>'+esc(r.f)+' <small>'+esc(r.m)+'</small></b><small class="rn">'+Math.max(0,Math.round(r.g))+' g übrig</small><div class="film-fr lg '+c+'">'+[0,1,2,3,4,5,6,7,8,9].map(function(k){return '<i'+(k<Math.round(p/10)?' class="x"':'')+'></i>'}).join('')+'</div></div><div class="acts"><button data-r="'+r.id+'">Nachkaufen</button><button data-x="'+r.id+'">×</button></div></div>'}).join(''):'<div class="empty">Noch keine Rollen. „+ Rolle“.</div>';
   $('fF').innerHTML='<option value="">–</option>'+D.lager.map(function(r){return '<option value="'+r.id+'">'+esc(r.f)+' ('+Math.round(r.g)+' g)</option>'}).join('')}
+var gezogen=false,versuche=0;function schlinge(){var el=$('aL').querySelector('.ab.wartet > .r');if(!el)return;if(!window.pofFettstift){if(versuche++<40)setTimeout(schlinge,100);return}
+  window.pofFettstift(el,gezogen?{}:{zieh:1});gezogen=true}
 $('aNeu').onclick=function(){$('aForm').hidden=false;$('fW').focus()};$('fX').onclick=function(){$('aForm').hidden=true};
 $('fOk').onclick=function(){var w=$('fW').value.trim();if(!w)return;D.auf.push({id:Date.now().toString(36),w:w,k:$('fK').value.trim(),p:+$('fP').value||0,fil:$('fF').value,g:+$('fG').value||0,dr:$('fD').value,bis:$('fB').value,st:'offen',at:Date.now()});$('aForm').hidden=true;$('fW').value='';$('fK').value='';$('fP').value='';save();draw()};
 /* v128 Packzettel + Dankeskarte: A5 quer, links Packliste, rechts Karte zum Abschneiden */

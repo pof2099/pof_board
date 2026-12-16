@@ -1,7 +1,8 @@
 /* pof Maker Space · feste Werkzeug-Icons. Ein Icon pro Werkzeug, immer dasselbe (kein Foto, das sich mit dem letzten Entwurf ändert).
-   Einheitlicher Stil: 32×32, Linie 1,6 px, runde Enden, ein roter Akzent. */
+   Einheitlicher Stil: 32×32, Linie 1,6 px, runde Enden, eine Farbe (currentColor). Kontaktbogen 16.12.2026: kein roter Akzent mehr,
+   Rot ist im Board Fehler bzw. Fettstift. A bleibt als Marke, falls ein Teil wieder hervorgehoben werden soll. */
 (function () {
-  var A = 'stroke="#d2462f"';
+  var A = '';
   var I = {
     vasen: '<path d="M12 5h8"/><path d="M13 5c0 4-6 6-6 13 0 5 4 9 9 9s9-4 9-9c0-7-6-9-6-13"/><path d="M10.5 17c3 1.6 8 1.6 11 0" ' + A + '/>',
     stapel: '<circle cx="16" cy="8" r="4.5"/><rect x="10" y="14" width="12" height="6" rx="2.5"/><rect x="6.5" y="22" width="19" height="5" rx="2" ' + A + '/>',

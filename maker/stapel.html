@@ -9,12 +9,13 @@
 <link rel="stylesheet" href="maker.css">
 <style>
 /* „Passt in“-Box, gleich wie bei der Lampe (Vasen) */
-.ikeaBox{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.ikeaBox .ikL{display:block;font-size:13px;font-weight:500;letter-spacing:-.005em;margin-bottom:6px;color:var(--ink2)}
+.ikeaBox{border:1px solid var(--line);border-radius:var(--r-ctl,6px);padding:10px 12px}.ikeaBox .ikL{display:block;font-size:13px;font-weight:500;letter-spacing:-.005em;margin-bottom:6px;color:var(--ink2)}
 .ikeaBox .ikT{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--mute)}.ikeaBox .ikT b{color:var(--ink)}.ikeaBox .ikT .an{opacity:.75}
 .ikM{margin-top:8px;font-size:12.5px;line-height:2}.ikM input{width:62px;border:1px solid var(--line2);background:transparent;color:inherit;border-radius:8px;padding:4px 6px;font:inherit}.ikM small{color:var(--faint)}
 </style>
 <script src="leise.js"></script><script src="../theme.js"></script>
 <script src="teilen.js"></script><script src="regal.js"></script>
+<link rel="stylesheet" href="kontaktbogen.css">
 </head>
 <body>
 <div id="app">
@@ -139,7 +140,7 @@ addEventListener('keydown',e=>{if(sTyping())return;const m=e.metaKey||e.ctrlKey,
     if(e.altKey||e.shiftKey){const j=up?i+1:i-1;if(j>=0&&j<S.parts.length){[S.parts[i],S.parts[j]]=[S.parts[j],S.parts[i]];S.sel=j;rebuild()}}
     else{S.sel=Math.max(0,Math.min(S.parts.length-1,i+(up?1:-1)));rebuild()}return}
   if(e.key==='Tab'&&S.parts.length){e.preventDefault();S.sel=(i+(e.shiftKey?S.parts.length-1:1))%S.parts.length;rebuild()}});
-function sMsg(t){let el=document.getElementById('kbMsg');if(!el){el=document.createElement('div');el.id='kbMsg';el.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font:13px/1.2 var(--ui);padding:8px 14px;border-radius:99px;z-index:99;pointer-events:none;transition:opacity var(--d3) var(--ease)';document.body.appendChild(el)}el.textContent=t;el.style.opacity=1;clearTimeout(el._t);el._t=setTimeout(()=>el.style.opacity=0,1300)}
+function sMsg(t){let el=document.getElementById('kbMsg');if(!el){el=document.createElement('div');el.id='kbMsg';el.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font:13px/1.2 var(--ui);padding:8px 14px;border-radius:var(--r-pill,8px);z-index:99;pointer-events:none;transition:opacity var(--d3) var(--ease)';document.body.appendChild(el)}el.textContent=t;el.style.opacity=1;clearTimeout(el._t);el._t=setTimeout(()=>el.style.opacity=0,1300)}
 function rebuild(){try{if(!_noPush)sPush()}catch(e){}try{const gi=$('gravT');if(gi&&document.activeElement!==gi)gi.value=S.gravur||''}catch(e){}
   const prevZ={};meshes.forEach(m=>{const id=S.parts[m.userData.i]&&m.userData.id;if(m.userData.id)prevZ[m.userData.id]=m.position.z});
   group.clear();extra.clear();meshes=[];let z=0,zv=0;const pins=[];

@@ -5,19 +5,19 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--ui)}
 .w{max-width:1040px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 80px}
-h1{font-size:30px;font-weight:600;margin:48px 0 4px;letter-spacing:-.02em}p.s{color:var(--mute);margin:0 0 18px;font-size:14px}
-.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 26px}.sum div{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}.sum b{display:block;font-size:26px;letter-spacing:-.02em}.sum small{color:var(--mute);font-size:12.5px}
-.sum .gross{grid-column:1/-1;border-color:var(--red)}.sum .gross b{font-size:20px;font-weight:600;line-height:1.3}
-.tl{position:relative;padding-left:26px}.tl:before{content:"";position:absolute;left:7px;top:6px;bottom:0;width:2px;background:var(--line2)}
-.tag{position:relative;margin:0 0 34px;display:block;border:0;border-radius:0;padding:0;font-size:inherit;color:inherit}.tag:before{content:"";position:absolute;left:-25px;top:5px;width:14px;height:14px;border-radius:50%;background:var(--red);border:3px solid var(--bg)}
-.tag h2{margin:0;font-size:19px}.tag .k{color:var(--mute);font-size:13px;margin:2px 0 10px}
-.bilder{display:grid;grid-template-columns:3fr 1fr;gap:8px;margin:0 0 10px}.bilder img{width:100%;border-radius:10px;border:1px solid var(--line2);display:block;cursor:zoom-in}
-.bar{height:8px;border-radius:99px;background:var(--line2);overflow:hidden;margin:6px 0 2px;display:flex}.bar i{display:block;height:100%;background:var(--red)}.bar em{display:block;height:100%;background:var(--faint)}
-ul{margin:6px 0 0;padding-left:18px;font-size:14px}li{margin:2px 0}li span{color:var(--mute);font-size:12px;margin-right:6px}
+h1{font-size:32px;font-weight:600;margin:48px 0 4px;letter-spacing:-.03em;line-height:1.1}p.s{color:var(--mute);margin:0 0 18px;font-size:14px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 34px}.sum div{border:1px solid var(--line);border-radius:var(--r-frame,3px);padding:16px 18px;background:var(--card)}.sum b{display:block;font-size:26px;font-weight:500;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}.sum small{display:block;margin-top:8px;font:400 10.5px/1.2 var(--rand);letter-spacing:.02em;color:var(--edge)}
+.sum .gross{grid-column:1/-1;padding:24px 26px}.sum .gross b{font-size:22px;font-weight:500;letter-spacing:-.02em;line-height:1.3;max-width:46ch}
+.tl{position:relative;padding-left:26px}.tl:before{content:"";position:absolute;left:7.5px;top:8px;bottom:0;width:1px;background:var(--line2)}
+.tag{position:relative;margin:0 0 34px;display:block;border:0;border-radius:0;padding:0;font-size:inherit;color:inherit}.tag:before{content:"";position:absolute;left:-22.5px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--bg);border:1px solid var(--edge)}.tag:first-child:before{background:var(--ink2);border-color:var(--ink2)}
+.tag h2{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em}.tag .k{font:400 10.5px/1.4 var(--rand);letter-spacing:.02em;color:var(--edge);font-variant-numeric:tabular-nums;margin:5px 0 10px}
+.bilder{display:grid;grid-template-columns:3fr 1fr;gap:8px;margin:0 0 10px}.bilder img{width:100%;border-radius:var(--r-frame,3px);border:1px solid var(--line);display:block;cursor:zoom-in}
+.bar{height:6px;border-radius:1px;background:var(--line);overflow:hidden;margin:6px 0 12px;display:flex;gap:2px}.bar i{display:block;height:100%;background:var(--ink2)}.bar em{display:block;height:100%;background:var(--faint)}
+ul{margin:8px 0 0;padding-left:0;list-style:none;font-size:14px}li{margin:3px 0;display:grid;grid-template-columns:46px minmax(0,1fr);align-items:baseline}li span{font:400 10.5px/1 var(--rand);letter-spacing:.02em;color:var(--edge);font-variant-numeric:tabular-nums;margin-right:8px}
 details summary{cursor:pointer;color:var(--mute);font-size:13px;margin-top:6px}
-.zoom{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;z-index:9;padding:14px}.zoom.on{display:flex}.zoom img{max-width:100%;max-height:100%;border-radius:10px}
+.zoom{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 94%,transparent);display:none;align-items:center;justify-content:center;z-index:9;padding:14px}.zoom.on{display:flex}.zoom img{max-width:100%;max-height:100%;border-radius:var(--r-frame,3px)}
 .note{color:var(--mute);font-size:12.5px;margin-top:20px}
-@media(max-width:600px){.sum{grid-template-columns:1fr 1fr}.bilder{grid-template-columns:2fr 1fr}}
+@media(max-width:600px){.sum{grid-template-columns:1fr 1fr}.bilder{grid-template-columns:2fr 1fr}.sum .gross{padding:18px 20px}.sum .gross b{font-size:19px}}
 </style><script src="../theme.js"></script></head><body><div class="w">
 <h1>Verlauf</h1>
 <p class="s">Wie pof Board Tag für Tag gewachsen ist: was dazukam, wie die App an dem Tag aussah – und wie lange das ohne Claude gedauert hätte.</p>
@@ -39,7 +39,7 @@ fetch('verlauf.json',{cache:'no-cache'}).then(function(r){return r.json()}).then
   $('tl').innerHTML=T.slice().reverse().map(function(t){var d=new Date(t.tag+'T12:00');
     return '<div class="tag"><h2>'+d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})+'</h2>'+
      '<div class="k">'+t.aenderungen+' Änderungen · '+n(t.zeilen)+' Zeilen · mit Claude ca. '+String(t.mitClaudeStd).replace('.',',')+' h · früher ca. '+n(t.frueherStd)+' h</div>'+
-     '<div class="bar" title="rot: mit Claude · grau: früher"><i style="width:'+Math.max(1,t.mitClaudeStd/max*100)+'%"></i><em style="width:'+Math.max(0,(t.frueherStd-t.mitClaudeStd)/max*100)+'%"></em></div>'+
+     '<div class="bar" title="kräftig: mit Claude · grau: früher"><i style="width:'+Math.max(1,t.mitClaudeStd/max*100)+'%"></i><em style="width:'+Math.max(0,(t.frueherStd-t.mitClaudeStd)/max*100)+'%"></em></div>'+
      (t.bild?'<div class="bilder"><img src="'+esc(t.bild)+'" alt="So sah die App am '+esc(t.tag)+' aus">'+(t.handy?'<img src="'+esc(t.handy)+'" alt="Handy">':'')+'</div>':'')+
      '<ul>'+t.liste.slice(0,6).map(function(c){return '<li><span>'+esc(c.t)+'</span>'+esc(c.msg)+'</li>'}).join('')+'</ul>'+
      (t.liste.length>6?'<details><summary>Alle '+t.liste.length+' Änderungen</summary><ul>'+t.liste.slice(6).map(function(c){return '<li><span>'+esc(c.t)+'</span>'+esc(c.msg)+'</li>'}).join('')+'</ul></details>':'')+'</div>'}).join('');
