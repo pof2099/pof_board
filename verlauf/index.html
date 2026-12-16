@@ -16,7 +16,10 @@ h1{font-size:32px;font-weight:600;margin:48px 0 4px;letter-spacing:-.03em;line-h
 ul{margin:8px 0 0;padding-left:0;list-style:none;font-size:14px}li{margin:3px 0;display:grid;grid-template-columns:46px minmax(0,1fr);align-items:baseline}li span{font:400 10.5px/1 var(--rand);letter-spacing:.02em;color:var(--edge);font-variant-numeric:tabular-nums;margin-right:8px}
 details summary{cursor:pointer;color:var(--mute);font-size:13px;margin-top:6px}
 .zoom{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 94%,transparent);display:none;align-items:center;justify-content:center;z-index:9;padding:14px}.zoom.on{display:flex}.zoom img{max-width:100%;max-height:100%;border-radius:var(--r-frame,3px)}
-.note{color:var(--mute);font-size:12.5px;margin-top:20px}
+.note{color:var(--mute);font-size:12.5px;margin-top:20px}.note a{color:inherit}
+.sum .wa{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}.sum .wa b{display:inline}.sum .wa small{margin:0}.sum .wa .wt{flex:1 1 100%;color:var(--mute);font:400 13px/1.45 var(--ui);max-width:70ch;margin-top:4px}
+.tag .wl{font:400 10.5px/1.4 var(--rand);letter-spacing:.02em;color:var(--edge);font-variant-numeric:tabular-nums;margin:-6px 0 10px}.tag .wl b{font-weight:400;color:var(--ink2)}
+.tag.nur h2{color:var(--ink2)}
 @media(max-width:600px){.sum{grid-template-columns:1fr 1fr}.bilder{grid-template-columns:2fr 1fr}.sum .gross{padding:18px 20px}.sum .gross b{font-size:19px}}
 </style><script src="../theme.js"></script></head><body><div class="w">
 <h1>Verlauf</h1>
@@ -24,26 +27,38 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin-top:6px}
 <div class="sum" id="sum"></div>
 <div class="tl" id="tl"></div>
 <p class="note" id="note"></p>
+<p class="note" id="wnote"></p>
 </div>
 <div class="zoom" id="zoom"><img alt=""></div>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var n=function(v){return Number(v).toLocaleString('de-DE')};
+var l=function(v){return Number(v).toLocaleString('de-DE',{maximumFractionDigits:v<10?1:0})};
+var wl=function(w,art){return w&&w.wasserL?'<div class="wl">Wasser ca. <b>'+l(w.wasserL.mittel)+' l</b> · Spanne '+l(w.wasserL.niedrig)+'–'+l(w.wasserL.hoch)+' l · '+(art==='gemessen'?'gemessen':'geschätzt')+'</div>':''};
 fetch('verlauf.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(V){
   var T=V.tage||[],mc=0,fr=0,z=0,a=0;T.forEach(function(t){mc+=t.mitClaudeStd;fr+=t.frueherStd;z+=t.zeilen;a+=t.aenderungen});
   var wochen=Math.round(fr/40);
   $('sum').innerHTML='<div class="gross"><b>In '+n(Math.round(mc))+' Stunden mit Claude das geschafft, wofür früher etwa '+n(fr)+' Arbeitsstunden nötig gewesen wären – rund '+wochen+' Wochen Vollzeit.</b></div>'+
    '<div><b>'+T.length+'</b><small>Tage</small></div><div><b>'+n(a)+'</b><small>Änderungen</small></div><div><b>'+n(z)+'</b><small>Zeilen Code</small></div>';
+  var W=V.wasser,dm=function(s){return new Date(s+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'numeric'})};if(W&&W.summe){var S=W.summe.wasserL;
+   $('sum').innerHTML+='<div class="wa"><b>ca. '+n(Math.round(S.mittel))+' l Wasser</b><small>Spanne '+l(S.niedrig)+'–'+n(Math.round(S.hoch))+' l · '+n(W.summe.anfragen)+' Anfragen an Claude · '+dm(W.von)+'–'+dm(W.bis)+'</small>'+
+    '<span class="wt">So viel Wasser haben die Rechenzentren für die Arbeit mit Claude etwa verbraucht – rund '+n(Math.round(S.mittel/W.vergleich.glasL/10)*10)+' Gläser oder '+n(Math.round(S.mittel/W.vergleich.duschminuteL))+' Minuten Duschen.</span></div>'}
   var max=Math.max.apply(null,T.map(function(t){return t.frueherStd}))||1;
-  $('tl').innerHTML=T.slice().reverse().map(function(t){var d=new Date(t.tag+'T12:00');
+  var hat={};T.forEach(function(t){hat[t.tag]=1});
+  var nur=(W&&W.tage||[]).filter(function(w){return !hat[w.tag]}).slice().reverse().map(function(w){var d=new Date(w.tag+'T12:00');
+    return '<div class="tag nur"><h2>'+d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})+'</h2><div class="k">noch kein Eintrag im Verlauf · '+n(w.anfragen)+' Anfragen an Claude</div>'+wl(w,w.art)+'</div>'}).join('');
+  $('tl').innerHTML=nur+T.slice().reverse().map(function(t){var d=new Date(t.tag+'T12:00');
     return '<div class="tag"><h2>'+d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})+'</h2>'+
      '<div class="k">'+t.aenderungen+' Änderungen · '+n(t.zeilen)+' Zeilen · mit Claude ca. '+String(t.mitClaudeStd).replace('.',',')+' h · früher ca. '+n(t.frueherStd)+' h</div>'+
-     '<div class="bar" title="kräftig: mit Claude · grau: früher"><i style="width:'+Math.max(1,t.mitClaudeStd/max*100)+'%"></i><em style="width:'+Math.max(0,(t.frueherStd-t.mitClaudeStd)/max*100)+'%"></em></div>'+
+     wl(t,t.wasserArt)+'<div class="bar" title="kräftig: mit Claude · grau: früher"><i style="width:'+Math.max(1,t.mitClaudeStd/max*100)+'%"></i><em style="width:'+Math.max(0,(t.frueherStd-t.mitClaudeStd)/max*100)+'%"></em></div>'+
      (t.bild?'<div class="bilder"><img src="'+esc(t.bild)+'" alt="So sah die App am '+esc(t.tag)+' aus">'+(t.handy?'<img src="'+esc(t.handy)+'" alt="Handy">':'')+'</div>':'')+
      '<ul>'+t.liste.slice(0,6).map(function(c){return '<li><span>'+esc(c.t)+'</span>'+esc(c.msg)+'</li>'}).join('')+'</ul>'+
      (t.liste.length>6?'<details><summary>Alle '+t.liste.length+' Änderungen</summary><ul>'+t.liste.slice(6).map(function(c){return '<li><span>'+esc(c.t)+'</span>'+esc(c.msg)+'</li>'}).join('')+'</ul></details>':'')+'</div>'}).join('');
   $('note').textContent='So ist gerechnet: „mit Claude“ = Zeit zwischen der ersten und letzten Änderung eines Arbeitsblocks. „Früher“ = neuer Code ÷ '+V.annahme+' Zeilen pro Stunde – eine grobe Annahme für fertigen Code inklusive Planen, Gestalten und Testen, keine Messung. Bilder, Rhino-Modelle und Daten zählen nicht mit. Stand: '+new Date(V.stand).toLocaleString('de-DE');
+  if(W){var q=W.quellen||[],m=W.mlJeAnfrage,f=function(v){return String(v).replace('.',',')};
+   $('wnote').innerHTML='So ist das Wasser gerechnet: Jede Anfrage an Claude zählt mit '+f(m.mittel)+' ml (Spanne '+f(m.niedrig)+'–'+f(m.hoch)+' ml). Anthropic nennt für Claude keine eigene Zahl, darum gelten veröffentlichte Werte anderer KI-Modelle: '+
+    q.map(function(x){return '<a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.kurz||x.wert)+'</a>'}).join(' · ')+'. Gemessen: '+((W.tage||[]).filter(function(x){return x.art==='gemessen'}).map(function(x){return dm(x.tag)}).join(', ')||'nichts')+' (Sitzungsdaten von Claude Code); die Tage davor sind aus den „mit Claude“-Stunden geschätzt (ca. '+n(W.anfragenJeAktiveStd)+' Anfragen je Stunde). Chats in der Claude-App zählen nicht mit. Stand: '+new Date(W.stand).toLocaleString('de-DE')}
 }).catch(function(){$('tl').textContent='Verlauf konnte nicht geladen werden.'});
 document.addEventListener('click',function(e){var i=e.target.closest('.bilder img');var z=$('zoom');if(i){z.querySelector('img').src=i.src;z.classList.add('on')}else if(e.target.closest('#zoom'))z.classList.remove('on')});
 })();

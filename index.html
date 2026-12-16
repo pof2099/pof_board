@@ -407,7 +407,7 @@ html[data-theme=light] body::after{background:linear-gradient(to bottom,#f4f4f1 
 <input id="loginPw" type="password" name="password" autocomplete="current-password" placeholder="Passwort" aria-label="Passwort" required>
 <input id="loginName" type="text" name="username" autocomplete="username" placeholder="Name (nur wenn du eingeladen wurdest)" aria-label="Dein Name">
 <button type="submit">Öffnen</button><div class="msg" id="loginMsg" role="status"></div></form></div>
-<button class="menub" id="menuB" aria-label="Aufgabenliste öffnen">☰</button>
+<button class="menub" id="menuB" aria-label="Aufgabenliste öffnen"><svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
 <div class="app">
 
 <style>
@@ -704,7 +704,7 @@ body.stat .statv{display:block;grid-row:1/-1}
       </div>
       <div class="colors" id="colors" role="group" aria-label="Farbe"></div>
       <div class="world" id="world"><div id="items"></div><svg class="svgl" id="svgl" style="left:-50000px;top:-50000px;z-index:4000" width="100000" height="100000" viewBox="-50000 -50000 100000 100000"><g id="arrows"></g></svg></div>
-      <div class="zoom"><button id="zOut" aria-label="Verkleinern">−</button><span id="zLab">100 %</span><button id="zIn" aria-label="Vergrößern">+</button><button id="zFit" aria-label="Alles zeigen" title="Alles zeigen">⤢</button><button id="wheelB" title="Mausrad: zoomen (klicken zum Umschalten auf verschieben)" aria-pressed="true">🖱</button></div>
+      <div class="zoom"><button id="zOut" aria-label="Verkleinern">−</button><span id="zLab">100 %</span><button id="zIn" aria-label="Vergrößern">+</button><button id="zFit" aria-label="Alles zeigen" title="Alles zeigen">⤢</button><button id="wheelB" title="Mausrad: zoomen (klicken zum Umschalten auf verschieben)" aria-pressed="true"><svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3.5" width="10" height="17" rx="5"/><path d="M12 7v3"/></svg></button></div>
       <div class="hint" id="hint">⌘V fügt Screenshots ein · Doppelklick oder Klick auf markierten Zettel schreibt · P Stift · L To-do · Mausrad zoomt · Hintergrund ziehen verschiebt · ⌘Z rückgängig</div>
     </div>
     <aside class="checks" id="checks" aria-label="Checkliste">
@@ -1212,7 +1212,7 @@ html[data-theme=light] .bibfil{background:rgba(255,255,255,.9)}
   <div class="bibmsg" id="bibM" role="status"><span id="bibMt"></span><i><u id="bibMp"></u></i></div>
 </section>
 <div class="reader" id="reader" role="dialog" aria-modal="true" aria-label="Buch lesen">
-  <div class="rtop"><button id="rClose" aria-label="Schließen">✕</button><div class="rt"><b id="rTitle"></b><span id="rSub"></span></div><button id="rInfoB" aria-label="Infos zum Buch" hidden>Info</button><button id="rNoteB" aria-label="Notizen und Zeichnen">Notizen</button><button id="rEditB">Bearbeiten</button></div>
+  <div class="rtop"><button id="rClose" aria-label="Schließen"><svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="rt"><b id="rTitle"></b><span id="rSub"></span></div><button id="rInfoB" aria-label="Infos zum Buch" hidden>Info</button><button id="rNoteB" aria-label="Notizen und Zeichnen">Notizen</button><button id="rEditB">Bearbeiten</button></div>
   <div class="redit" id="rEdit"><input id="reT" placeholder="Titel" aria-label="Titel"><input id="reA" placeholder="Autor / Jahr" aria-label="Autor"><div class="row"><button class="xbtn dark" id="reSave">Speichern</button><button class="xbtn" id="reCover">Diese Seite als Cover</button><button class="xbtn" id="reDel">Buch löschen</button></div></div>
   <div class="rstage" id="rStage"><button class="rnav l" id="rPrev" aria-label="Zurückblättern">‹</button><div class="rbook" id="rBook"></div><button class="rnav r" id="rNext" aria-label="Weiterblättern">›</button></div>
   <div class="rann" id="rAnn" aria-label="Seite mit Notizen bearbeiten">
@@ -1223,7 +1223,7 @@ html[data-theme=light] .bibfil{background:rgba(255,255,255,.9)}
       <button data-t="mark" data-c="#ffd400" aria-label="Textmarker"><i class="mk"></i></button>
       <button data-t="note" aria-label="Notiz anheften">Notiz</button>
       <button data-t="erase" aria-label="Radierer">Radieren</button>
-      <button id="raUndo" aria-label="Rückgängig">↶</button></div>
+      <button id="raUndo" aria-label="Rückgängig"><svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L5 11l4 4"/><path d="M5 11h9a5 5 0 0 1 0 10h-2"/></svg></button></div>
       <span class="ra-pg" id="raPg"></span><button id="raPrev" aria-label="Seite zurück">‹</button><button id="raNext" aria-label="Seite vor">›</button><button id="raPdf" title="Seiten mit Notizen als PDF">PDF</button><button class="ra-done" id="raDone">Fertig</button></div>
     <div class="ra-stage" id="raStage"><div class="ra-page" id="raPage"><img id="raImg" alt=""><svg id="raSvg"></svg><div id="raNotes"></div></div></div>
   </div>
@@ -1240,7 +1240,7 @@ html[data-theme=light] .bibfil{background:rgba(255,255,255,.9)}
   <div class="fn" id="bFn"></div>
   <div class="row"><button type="button" class="xbtn" id="bCancel">Abbrechen</button><button type="submit" class="xbtn dark" id="bGo">Hochladen</button></div>
 </form></div>
-<div class="binfo" id="bInfo" role="dialog" aria-modal="true" aria-labelledby="biT"><div class="bi-c"><button class="bi-x" id="biX" aria-label="Schließen">✕</button><div class="bi-f" id="biF"></div><h2 id="biT"></h2><div class="bi-s" id="biS"></div><div id="biB"></div><div class="row" id="biA"></div></div></div>
+<div class="binfo" id="bInfo" role="dialog" aria-modal="true" aria-labelledby="biT"><div class="bi-c"><button class="bi-x" id="biX" aria-label="Schließen"><svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="bi-f" id="biF"></div><h2 id="biT"></h2><div class="bi-s" id="biS"></div><div id="biB"></div><div class="row" id="biA"></div></div></div>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1539,7 +1539,7 @@ async function annShow(i){anPage=Math.max(0,Math.min(pageCount(cur)-1,i));const 
   $('raSvg').setAttribute('viewBox','0 0 1000 '+anH());$('raSvg').setAttribute('preserveAspectRatio','none');$('raPg').textContent=`Seite ${anPage+1} / ${pageCount(cur)}`+(anSet?' · '+anSet.name:'');annDraw()}
 function annDraw(){const pg=annPageObj(false);$('raSvg').innerHTML=annSvg(pg?{s:pg.s}:null);
   const box=$('raNotes');box.innerHTML='';(pg&&pg.n||[]).forEach((n,ix)=>{const d=document.createElement('div');d.className='ra-n';d.style.left=(n.x/10)+'%';d.style.top=(n.y/anH()*100)+'%';
-    d.innerHTML=`<textarea aria-label="Notiz">${esc(n.t||'')}</textarea><button aria-label="Notiz löschen">✕</button>`;
+    d.innerHTML=`<textarea aria-label="Notiz">${esc(n.t||'')}</textarea><button aria-label="Notiz löschen"><svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
     d.querySelector('textarea').oninput=e=>{n.t=e.target.value;annStore()};d.querySelector('button').onclick=()=>{pg.n.splice(ix,1);annClean();annStore();annDraw()};box.append(d)})}
 function annClean(){const k=String(anPage);const pg=anSet&&anSet.pages[k];if(pg&&!(pg.s||[]).length&&!(pg.n||[]).length)delete anSet.pages[k]}
 function annOpenEdit(){if(!cur)return;$('rAnn').classList.add('on');annShow(curIdx)}
@@ -1696,8 +1696,8 @@ window.bibInit=init;
   <div class="chatscroll" id="chatScroll"><div class="chatwrap" id="chatWrap"></div></div>
   <button type="button" class="cdown" id="cDown" aria-label="Nach unten zur neuesten Nachricht" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
   <div class="chatbar">
-    <div class="catt" id="cAtt"><img id="cAttImg" alt=""><span id="cAttName"></span><button type="button" id="cAttX" aria-label="Entfernen">✕</button></div>
-    <div class="crec" id="cRec" hidden role="status" aria-live="polite"><span class="crec-d" aria-hidden="true"></span><b id="cRecT">0:00</b><span class="crec-tx leer" id="cRecTx">Ich höre zu …</span><button type="button" id="cRecX" class="crec-b" aria-label="Aufnahme verwerfen">✕</button><button type="button" id="cRecTxt" class="crec-b" title="Abschrift ins Textfeld übernehmen, ohne Audio">Nur Text</button><button type="button" id="cRecOk" class="crec-b ok">Senden</button></div>
+    <div class="catt" id="cAtt"><img id="cAttImg" alt=""><span id="cAttName"></span><button type="button" id="cAttX" aria-label="Entfernen"><svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="crec" id="cRec" hidden role="status" aria-live="polite"><span class="crec-d" aria-hidden="true"></span><b id="cRecT">0:00</b><span class="crec-tx leer" id="cRecTx">Ich höre zu …</span><button type="button" id="cRecX" class="crec-b" aria-label="Aufnahme verwerfen"><svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" id="cRecTxt" class="crec-b" title="Abschrift ins Textfeld übernehmen, ohne Audio">Nur Text</button><button type="button" id="cRecOk" class="crec-b ok">Senden</button></div>
     <div class="in">
       <button class="cbtn" id="cAttB" type="button" aria-label="Bild anhängen"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-9 8"/></svg></button>
       <textarea id="cText" rows="1" placeholder="Nachricht an Claude …" aria-label="Nachricht"></textarea>
@@ -1809,7 +1809,7 @@ function folderRow(f,depth,count){
   const open=!collapsed.has(f.id);
   const car=document.createElement('button');car.className='car';car.textContent=open?'▾':'▸';car.setAttribute('aria-label',open?'Zuklappen':'Aufklappen');car.setAttribute('aria-expanded',open);
   car.onclick=e=>{e.stopPropagation();open?collapsed.add(f.id):collapsed.delete(f.id);saveCollapsed();renderList()};
-  const ic=document.createElement('span');ic.className='fic';ic.textContent=open?'📂':'📁';ic.setAttribute('aria-hidden','true');
+  const ic=document.createElement('span');ic.className='fic';ic.textContent='';ic.setAttribute('aria-hidden','true');
   const nm=document.createElement('span');nm.className='fn';nm.textContent=f.name;
   const c=document.createElement('span');c.className='fc';c.textContent=count||'';
   const add=document.createElement('button');add.className='fb';add.textContent='+';add.title='Neue Aufgabe in „'+f.name+'“';add.setAttribute('aria-label',add.title);add.onclick=e=>{e.stopPropagation();newTask(f.id)};
@@ -1841,7 +1841,7 @@ function renderList(){
   walk('',0);
   const loose=list.filter(t=>!taskFolder(t));
   const lh=document.createElement('li');lh.className='fo loose';lh.classList.toggle('act',activeFolder==='');
-  const ic=document.createElement('span');ic.className='fic';ic.textContent='📥';ic.setAttribute('aria-hidden','true');
+  const ic=document.createElement('span');ic.className='fic fic-in';ic.textContent='';ic.setAttribute('aria-hidden','true');
   const nm=document.createElement('span');nm.className='fn';nm.textContent='Ohne Ordner';const c=document.createElement('span');c.className='fc';c.textContent=loose.length||'';
   const sp=document.createElement('span');lh.append(sp,ic,nm,c);
   lh.onclick=()=>{activeFolder='';renderList()};
@@ -2049,7 +2049,7 @@ function renderChecks(){
     cb.onchange=()=>{td.done=cb.checked;li.classList.toggle('done',td.done);updateProg();touch()};
     const s=document.createElement('span');s.className='ct';s.contentEditable='plaintext-only';s.textContent=td.t;
     s.oninput=()=>{td.t=s.textContent;touch(cur,500)};s.onblur=()=>flushAll();s.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();s.blur()}};
-    const x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label','Entfernen');x.onclick=()=>{todos.splice(i,1);renderChecks();touch()};
+    const x=document.createElement('button');x.className='x';x.innerHTML='<svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';x.setAttribute('aria-label','Entfernen');x.onclick=()=>{todos.splice(i,1);renderChecks();touch()};
     li.append(cb,s,x);
     if(td.by==='claude'){const b=document.createElement('span');b.className='by';b.textContent='von Claude';li.append(b)}
     L.append(li)});
@@ -2174,10 +2174,10 @@ function updateEl(el,it){
     const tx=el.querySelector('.tx:not(.atx)');if(tx.textContent!==(it.text||''))tx.textContent=it.text||'';
     const at=el.querySelector('.atx');if(at&&document.activeElement!==at&&at.textContent!==(it.answer||''))at.textContent=it.answer||''
     if(it.audio&&!el.querySelector('.naud')){/* Sprachnachricht aus dem Chat: auf dem Board abspielbar */
-      const b=document.createElement('button');b.type='button';b.className='naud';b.textContent='▶ Anhören';b.style.cssText='display:block;margin:6px 0 0;border:0;border-radius:var(--r-frame,3px);padding:5px 12px;font:inherit;font-size:13px;font-weight:600;background:rgba(0,0,0,.12);color:inherit;cursor:pointer';
+      const b=document.createElement('button');b.type='button';b.className='naud';b.innerHTML='<svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>Anhören';b.style.cssText='display:block;margin:6px 0 0;border:0;border-radius:var(--r-frame,3px);padding:5px 12px;font:inherit;font-size:13px;font-weight:600;background:rgba(0,0,0,.12);color:inherit;cursor:pointer';
       b.onpointerdown=e=>e.stopPropagation();
       b.onclick=async e=>{e.stopPropagation();if(b._a){b._a.paused?b._a.play():b._a.pause();return}b.textContent='Lädt …';
-        try{const a=new Audio(await window.pofAudioUrl(it.audio,it.mime));b._a=a;a.onplay=()=>b.textContent='❚❚ Pause';a.onpause=a.onended=()=>b.textContent='▶ Anhören';await a.play()}catch(x){b.textContent='▶ Anhören';toast('Audio lädt nicht: '+(x&&x.message||'Fehler'))}};
+        try{const a=new Audio(await window.pofAudioUrl(it.audio,it.mime));b._a=a;a.onplay=()=>b.innerHTML='<svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>Pause';a.onpause=a.onended=()=>b.innerHTML='<svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>Anhören';await a.play()}catch(x){b.innerHTML='<svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>Anhören';toast('Audio lädt nicht: '+(x&&x.message||'Fehler'))}};
       tx.after(b)}}
   else if(it.type==='text'){const tx=el.querySelector('.tx');if(tx.textContent!==(it.text||''))tx.textContent=it.text||'';el.style.color=window.pofInk(it.color||'#1b1a18');el.style.height='auto'}
   else if(it.type==='todo'){el.style.setProperty('--c',it.color||'#3f9a5b');el.style.height='auto';el.style.minHeight='0';
@@ -2437,7 +2437,7 @@ board.addEventListener('wheel',e=>{if(e.target.closest('.todo ul,.note .tx')&&e.
   else if(wheelMode==='zoom'&&!e.shiftKey&&!trackpad)zoomAt(Math.exp(-Math.max(-120,Math.min(120,dy))*.002),e.clientX,e.clientY);
   else{view.x-=e.shiftKey&&!e.deltaX?dy:e.deltaX;view.y-=e.shiftKey?0:dy;applyView()}
   clearTimeout(board._vt);board._vt=setTimeout(()=>{if(cur)views[cur]={...view}},300)},{passive:false});
-const syncWheel=()=>{const b=$('wheelB');b.setAttribute('aria-pressed',wheelMode==='zoom');b.title=wheelMode==='zoom'?'Mausrad zoomt (klicken: Mausrad verschiebt)':'Mausrad verschiebt (klicken: Mausrad zoomt)';b.textContent=wheelMode==='zoom'?'🖱 Zoom':'🖱 Scroll'};
+const syncWheel=()=>{const b=$('wheelB');b.setAttribute('aria-pressed',wheelMode==='zoom');b.title=wheelMode==='zoom'?'Mausrad zoomt (klicken: Mausrad verschiebt)':'Mausrad verschiebt (klicken: Mausrad zoomt)';b.innerHTML='<svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3.5" width="10" height="17" rx="5"/><path d="M12 7v3"/></svg><span>'+(wheelMode==='zoom'?'Zoom':'Scroll')+'</span>'};
 $('wheelB').onclick=()=>{wheelMode=wheelMode==='zoom'?'pan':'zoom';try{localStorage.setItem('pof_wheel2',wheelMode)}catch(e){}syncWheel();toast(wheelMode==='zoom'?'Mausrad zoomt jetzt.':'Mausrad verschiebt jetzt (⌘ + Rad zoomt).')};syncWheel();
 
 /* Tastatur */
@@ -2552,7 +2552,7 @@ function fragCard({id,t,it}){
   r.append(st,sb);el.append(ta,r);return el}
 /* Alle offenen Fragen als Fragebogen: eine nach der anderen antippen. Fragen mit „bogen“ (mehrere Schritte) werden aufgeklappt. */
 window.pofFragenDurchklicken=async function(nur){if(!window.pofFragebogen){toast('Einen Moment …');return}
-  const op=allFragen().filter(f=>!(f.it.answer||'').trim()&&(!nur||f.it.id===nur));if(!op.length){toast('Keine offenen Fragen. 🎉');return}
+  const op=allFragen().filter(f=>!(f.it.answer||'').trim()&&(!nur||f.it.id===nur));if(!op.length){toast('Keine offenen Fragen.');return}
   const S=[];op.forEach(f=>{const it=f.it,key=f.id+'|'+it.id,hl=[it.wollte?'Du wolltest: '+it.wollte:'',it.problem?'Problem: '+it.problem:''].filter(Boolean).join('\n');
     const bl=[].concat(it.bild||[]).filter(u=>/^https:\/\/pof2099\.github\.io\//.test(u)||/^claude_bilder\//.test(u))[0];
     if(Array.isArray(it.bogen)&&it.bogen.length)it.bogen.forEach((b,n)=>S.push(Object.assign({},b,{gruppe:it.wollte||'',k:key+'|'+(b.k||n),hilfe:(n?'':hl+(hl&&b.hilfe?'\n\n':''))+(b.hilfe||''),bild:b.bild||(n?'':bl),_f:key,wenn:b.wennK?(A=>{const v=A[key+'|'+b.wennK];return [].concat(b.wennV).some(w=>[].concat(v).includes(w))}):undefined})));
@@ -2603,11 +2603,11 @@ window.pofArch=(()=>{const REF=['ref','re','zu','antwortAuf','bezug','reply'];
 function renderAuftraege(){const escA=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const box=$('fAuf');if(!box)return;const L=[];for(const [id,t] of tasks){if(t.archived)continue;for(const it of t.items||[]){if((it.by&&it.by!=='pof')||it.kind==='frage'||it.kind==='ergebnis')continue;if(!['note','text','image','todo'].includes(it.type))continue;if(it.type!=='image'&&!(it.text||'').trim())continue;L.push({id,t,it,st:String(REG[it.id]||'neu')})}}
   L.sort((a,b)=>(b.it.at||0)-(a.it.at||0));const ST=s=>/^erledigt/.test(s)?['ok','erledigt']:/^(arbeit|geplant|teilweise)/.test(s)?['w','in Arbeit']:/^frage|beantwortet/.test(s)?['q','Rückfrage']:['n','neu – kommt beim nächsten Mal dran'];
   const offen=L.filter(x=>!/^erledigt/.test(x.st)).length;$('fAufN').textContent='· '+offen+' offen · '+(L.length-offen)+' erledigt';
-  box.innerHTML=L.filter(x=>!/^erledigt/.test(x.st)).slice(0,80).map(x=>{const k=ST(x.st);return `<div class="fauf"><i class="${k[0]}"></i><div><div class="fat">${escA(x.it.type==='image'?'🖼 Bild':String(x.it.text||'').slice(0,160))}</div><small>#${x.t.num||''} ${escA(x.t.title||'')} · ${new Date(x.it.at||0).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})} · ${k[1]}${/^(teilweise|wartet)/.test(x.st)&&x.st.includes(':')?' – '+escA(x.st.split(':').slice(1).join(':')):''}</small></div></div>`}).join('')||'<div class="fempty">Noch nichts.</div>'}
+  box.innerHTML=L.filter(x=>!/^erledigt/.test(x.st)).slice(0,80).map(x=>{const k=ST(x.st);return `<div class="fauf"><i class="${k[0]}"></i><div><div class="fat">${escA(x.it.type==='image'?'Bild':String(x.it.text||'').slice(0,160))}</div><small>#${x.t.num||''} ${escA(x.t.title||'')} · ${new Date(x.it.at||0).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})} · ${k[1]}${/^(teilweise|wartet)/.test(x.st)&&x.st.includes(':')?' – '+escA(x.st.split(':').slice(1).join(':')):''}</small></div></div>`}).join('')||'<div class="fempty">Noch nichts.</div>'}
 function renderFragen(){updBadge();if(!document.body.classList.contains('frag'))return;
   if(document.activeElement&&$('fragv').contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA')return;
   try{renderAuftraege()}catch(e){}const all=allFragen(),op=all.filter(f=>!(f.it.answer||'').trim()),dn=all.filter(f=>(f.it.answer||'').trim());$('fDurch').hidden=!op.length;$('fDurch').innerHTML='▶ '+op.length+' offene Frage'+(op.length>1?'n':'')+' durchklicken<small>Eine nach der anderen – Antwort antippen, fertig.</small>';
-  $('fOpen').replaceChildren(...(op.length?op.map(fragCard):[Object.assign(document.createElement('div'),{className:'fempty',textContent:'Keine offenen Fragen. 🎉'})]));
+  $('fOpen').replaceChildren(...(op.length?op.map(fragCard):[Object.assign(document.createElement('div'),{className:'fempty',textContent:'Keine offenen Fragen.'})]));
   $('fDone').replaceChildren(...(dn.length?dn.map(fragCard):[Object.assign(document.createElement('div'),{className:'fempty',textContent:'Noch nichts beantwortet.'})]))}
 $('fMsgB').onclick=async()=>{const v=$('fMsg').value.trim();if(!v)return;
   let id=[...tasks.entries()].find(([k,t])=>t.allgemein)?.[0];
@@ -2836,7 +2836,7 @@ function renderQuellen(){
   dcfg.quellen.forEach((q,i)=>{const r=document.createElement('div');r.className='qrow';
     const t=document.createElement('label');t.className='tog';const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!q.an;cb.setAttribute('aria-label','Aufräumen');cb.onchange=ch(()=>{q.an=cb.checked});t.append(cb);
     const inp=document.createElement('input');inp.value=q.pfad;inp.placeholder='~/Desktop';inp.setAttribute('aria-label','Ordner');inp.oninput=ch(()=>{q.pfad=inp.value.trim()});
-    const x=document.createElement('button');x.className='ib';x.textContent='✕';x.setAttribute('aria-label','Entfernen');x.onclick=ch(()=>{dcfg.quellen.splice(i,1);renderQuellen()});
+    const x=document.createElement('button');x.className='ib';x.innerHTML='<svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';x.setAttribute('aria-label','Entfernen');x.onclick=ch(()=>{dcfg.quellen.splice(i,1);renderQuellen()});
     r.append(t,inp,x);L.append(r)});
 }
 $('qAdd').onclick=ch(()=>{dcfg.quellen.push({pfad:'~/Downloads',an:false});renderQuellen()});
@@ -2856,7 +2856,7 @@ function renderRegeln(){
     const t=td();const l=document.createElement('label');l.className='tog';const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!r.an;cb.setAttribute('aria-label','Regel an');cb.onchange=ch(()=>{r.an=cb.checked;tr.className=r.an?'':'off'});l.append(cb);t.append(l);
     const f=(key,ph,w)=>{const d=td();const inp=document.createElement('input');inp.type='text';inp.value=r[key]||'';inp.placeholder=ph;if(w)d.style.width=w;inp.setAttribute('aria-label',ph);inp.oninput=ch(()=>{r[key]=inp.value});d.append(inp)};
     f('name','Name','16%');f('muster','z. B. Screenshot*','22%');f('endungen','z. B. pdf jpg','26%');f('ordner','Zielordner','22%');
-    const xd=td();const x=document.createElement('button');x.className='ib';x.textContent='✕';x.setAttribute('aria-label','Regel löschen');x.onclick=ch(()=>{dcfg.regeln.splice(i,1);renderRegeln()});xd.append(x);
+    const xd=td();const x=document.createElement('button');x.className='ib';x.innerHTML='<svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';x.setAttribute('aria-label','Regel löschen');x.onclick=ch(()=>{dcfg.regeln.splice(i,1);renderRegeln()});xd.append(x);
     B.append(tr)});
 }
 $('rAdd').onclick=ch(()=>{dcfg.regeln.push({id:uid(),an:true,name:'Neue Regel',ordner:'Eingang/Neu',muster:'',endungen:''});renderRegeln()});
@@ -4086,7 +4086,7 @@ async function sendVoice(blob,mime,dur,txt){
   $('cSend').disabled=true;mic.disabled=true;mic.classList.add('busy');
   try{const up=await upAudio(blob,mime);window.pofAudioMerk&&pofAudioMerk(up.id,blob,mime);
     const now=Date.now(),mine=role==='pof'?{by:'pof'}:{by:'gast',name:myName};
-    const text='🎤 Sprachnachricht ('+fmtD(dur)+')'+(txt?'\n'+txt:'\n(keine Abschrift – Spracherkennung war hier nicht verfügbar)');
+    const text='Sprachnachricht ('+fmtD(dur)+')'+(txt?'\n'+txt:'\n(keine Abschrift – Spracherkennung war hier nicht verfügbar)');
     const it={id:'m'+now.toString(36)+'v',type:'note',text,audio:up.id,mime,dur,sprache:true,x:0,y:0,w:240,h:160,at:now,...mine};if(up.getarnt)it.audioAls='image/webp';
     const nd={...chatData,items:(chatData.items||[]).concat([it])};chatData=nd;draw();
     await db.doc('tasks/'+chatId).set(nd);hap('light');
@@ -4955,8 +4955,8 @@ const $=id=>document.getElementById(id),B=document.body,mob=()=>matchMedia('(max
 const P={
 prot:'<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4M9 12h6M9 15.5h6"/>',
 social:'<path d="M4 20h16M7 20v-7M12 20V5M17 20v-10"/>',
-fb:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',zeit:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',lern:'<path d="M3 8l9-4 9 4-9 4z"/><path d="M7 10v5c0 1.5 2.5 3 5 3s5-1.5 5-3v-5"/>',
- home:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/>',
+fb:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',zeit:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',lern:'<path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/>',
+ home:'<rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/>',
  auf:'<rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8.5 9.5l1.6 1.6 3-3M8.5 15.5h7"/>',
  chat:'<path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-7.5L7 21v-3.5H5A1.5 1.5 0 0 1 3.5 16V7A1.5 1.5 0 0 1 5 5.5z"/>',
  frag:'<circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.6a2.4 2.4 0 1 1 3.2 2.3c-.6.2-.9.7-.9 1.3v.5"/><path d="M12 16.6v.1"/>',
@@ -4970,13 +4970,13 @@ fb:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',zeit:'<circle cx="1
  shop:'<path d="M5.5 8h13l-1 12h-11z"/><path d="M9 8V6.8a3 3 0 0 1 6 0V8"/>',
  screen:'<rect x="3" y="4.5" width="18" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 17v3.5"/><circle cx="12" cy="10.7" r="2.2"/>',
  vor:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
- insta:'<rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.8" cy="7.2" r=".6"/>',
+ insta:'<rect x="4" y="5.5" width="16" height="14.5" rx="1.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M8 13.5h2M11 13.5h2M14 13.5h2M8 16.5h2M11 16.5h2"/>',
  geld:'<rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v5M17.5 9.5v5"/>',
  todo:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>', mail:'<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7l8 6 8-6"/>', news:'<path d="M5 4.5h11a1.5 1.5 0 0 1 1.5 1.5v13H7a2 2 0 0 1-2-2z"/><path d="M17.5 8.5H20v9a2 2 0 0 1-2 2"/><path d="M8.5 8.5h6M8.5 12h6M8.5 15.5h3.5"/>',
  modellbau:'<path d="M3.5 17.5l8.5-4.2 8.5 4.2-8.5 4.2z"/><path d="M3.5 13.8L12 9.6l8.5 4.2M3.5 10.1L12 5.9l8.5 4.2"/>',
  karte:'<path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0113 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/>',
  drucker:'<path d="M7 9V4h10v5"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v6H7z"/><circle cx="17.5" cy="12" r=".6"/>',
- robot:'<circle cx="12" cy="5" r="1.6"/><path d="M12 6.6V10M12 10l-5.5 4.5M12 10l5 3 0 6M6.5 14.5L6 20M4 20h4M15 19h4"/>',
+ robot:'<path d="M4 20.5h10"/><path d="M6.5 20.5v-3h5v3"/><path d="M9 17.5l3-8 6.5-3"/><circle cx="12" cy="9.5" r="1.6"/><path d="M18.5 6.5l1.5 3M18.5 6.5l2.5-1.5"/>',
  uni:'<path d="M3 9l9-5 9 5-9 5-9-5z"/><path d="M7 11.5V16c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-4.5"/>',
  maker:'<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><rect x="6.3" y="6.3" width="4.2" height="4.2" rx="1"/><rect x="13.5" y="6.3" width="4.2" height="4.2" rx="1"/><rect x="6.3" y="13.5" width="4.2" height="4.2" rx="1"/><rect x="13.5" y="13.5" width="4.2" height="4.2" rx="1"/>',
  einst:'<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M18 6l-1.6 1.6M7.6 16.4L6 18"/>',
@@ -5001,7 +5001,9 @@ function go(k){
   try{zaehl(k)}catch(e){}/* auch Wege ohne Klick auf die Kachel (Suche, Links, Kugel) zählen */
   if(k!=='vase'&&k!=='home')window._backTo=null;
   tap(k==='new'?'medium':'light');
-  if(k==='home'){window.pofNutzungHeim&&pofNutzungHeim();B.classList.add('is-home');B.classList.remove('drawer');sync();$('home').scrollTop=0;return}
+  if(k==='home'){/* Zurück aus einem Fenster (Protokolle, Shop …): Startseite lag darunter, Scrollstelle bleiben lassen */
+    const darunter=B.classList.contains('is-home')&&wovOn();
+    window.pofNutzungHeim&&pofNutzungHeim();B.classList.add('is-home');B.classList.remove('drawer');sync();if(!darunter)$('home').scrollTop=0;return}
   if(k==='web'){window.pofOpenWeb&&window.pofOpenWeb('web/');return}
   if(k==='shop'){window.pofOpenWeb&&window.pofOpenWeb('store/');return}
   if(k==='maker'){window.pofOpenWeb&&window.pofOpenWeb('maker/');return}
@@ -5039,7 +5041,7 @@ const RAIL=['auf','chat','todo','prot','mail','frag','vor','fb','zeit','bib','st
 rail.innerHTML='<button class="rlogo pof-logo" data-k="home" title="Start">pof</button>'+RAIL.map(k=>k==='|'?'<span class="rsep"></span>':k==='~'?'<span class="rgrow"></span>':
   `<button class="ri" data-k="${k}" title="${AREAS[k][0]}" ${['auf','chat','rh','out'].includes(k)?'':'data-g="no"'}>${ico(AREAS[k][1])}<span>${AREAS[k][0]}</span>${k==='frag'?'<b class="bdg" hidden></b>':''}</button>`).join('');
 /* Kontaktbogen: Suche und Neue Aufgabe sitzen rechts in der Kopfleiste (nur Rechner) */
-{const g=rail.querySelector('.rgrow');if(g){g.insertAdjacentHTML('afterend','<span class="rbar" data-g="no"><button type="button" class="rsuch" title="Suchen (⌘K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Suchen</span><kbd>⌘K</kbd></button><button type="button" class="rneu" title="Neue Aufgabe">'+ico('plus')+'<span>Neue Aufgabe</span></button></span>');
+{const g=rail.querySelector('.rgrow');if(g){g.insertAdjacentHTML('afterend','<span class="rbar" data-g="no"><button type="button" class="rsuch" title="Suchen (⌘K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Suchen</span><kbd>⌘K</kbd></button><button type="button" class="rneu" title="Neue Aufgabe">'+ico('plus')+'<span>Neue Aufgabe</span></button></span>');
   rail.querySelector('.rsuch').addEventListener('click',e=>{e.stopPropagation();window.pofSuche&&pofSuche()});
   rail.querySelector('.rneu').addEventListener('click',e=>{e.stopPropagation();const w=$('wov');if(w&&w.classList.contains('on'))window.pofCloseWeb&&pofCloseWeb({how:'rail'});go('new')})}}
 /* Leiste: gruppiert (wenige Hauptbereiche, Rest über Start) oder alle Bereiche – Einstellung in Einstellungen */
@@ -5072,7 +5074,7 @@ window.pofGastBereiche=function(keys){document.querySelectorAll('[data-k][data-g
   const g=document.getElementById('hGast');if(!g)return;const guest=document.body.classList.contains('guest');g.hidden=!guest;if(!guest)return;
   const who=(window.pofWho&&pofWho().name)||'';const L=keys.map(k=>AREAS[k]&&AREAS[k][0]).filter(Boolean);
   const fb=!!document.querySelector('[data-task="betafeedback"]')||!!(window.pofHasTask&&pofHasTask('betafeedback'));
-  g.innerHTML=`<h3>Willkommen${who?', '+esc(who):''}!</h3><p>${L.length?'pof hat dir freigegeben: <b>'+L.map(esc).join(', ')+'</b>.':'pof hat dir noch keine Bereiche freigegeben – das kommt gleich.'}</p><p>Was du im Maker Space baust und speicherst, bleibt auf diesem Gerät und gehört dir.</p><p><b>Als Beta-Tester gilt eine Regel:</b> Alles, was dich stört, unklar ist oder fehlt, sag es – über die schwebende pof-Kugel (sprechen oder schreiben, gern mit Screenshot). Größe, Tag/Nacht und Hintergrund stellst du unter „Einstellungen“ ein.</p><div class="gb">${keys.slice(0,4).map(k=>AREAS[k]?`<button class="d" data-k="${k}">${esc(AREAS[k][0])} öffnen</button>`:'').join('')}<button data-task="betafeedback">Rückmeldung an pof</button><button data-k="prof" class="d">Mein Claude verbinden</button></div><p style="font-size:13px;opacity:.75;margin-top:8px">Mit deinem eigenen Claude arbeiten: Profil → „Für mein Claude“ – Satz und Schlüssel kopieren, an dein Claude schicken. Es liest dann eine eigene Anleitung für Gäste und versteht, worum es hier geht.</p>`};
+  g.innerHTML=`<h3>Willkommen${who?', '+esc(who):''}!</h3><p>${L.length?'pof hat dir freigegeben: <b>'+L.map(esc).join(', ')+'</b>.':'pof hat dir noch keine Bereiche freigegeben – das kommt gleich.'}</p><p>Was du im Maker Space baust und speicherst, bleibt auf diesem Gerät und gehört dir.</p><p><b>Als Beta-Tester gilt eine Regel:</b> Alles, was dich stört, unklar ist oder fehlt, sag es – über die schwebende pof-Kugel (sprechen oder schreiben, gern mit Screenshot). Größe, Tag/Nacht und Hintergrund stellst du unter „Einstellungen“ ein.</p><div class="gb">${keys.slice(0,4).map(k=>AREAS[k]?`<button class="d" data-k="${k}">${esc(AREAS[k][0])} öffnen</button>`:'').join('')}<button data-task="betafeedback">Rückmeldung an pof</button><button data-k="fb">Feedback sprechen</button><button data-k="prof" class="d">Mein Claude verbinden</button></div><p style="font-size:13px;opacity:.75;margin-top:8px">Mit deinem eigenen Claude arbeiten: Profil → „Für mein Claude“ – Satz und Schlüssel kopieren, an dein Claude schicken. Es liest dann eine eigene Anleitung für Gäste und versteht, worum es hier geht.</p>`;setTimeout(()=>window.pofTutorial&&pofTutorial(),900)};
 window.pofVorschauAls=function(name,keys,taskIds){document.body.classList.add('guest','vorschau');window.pofGastBereiche(keys);
   document.querySelectorAll('.rail [data-k="chat"],.rail [data-k="todo"],.rail [data-k="mail"]').forEach(b=>b.setAttribute('data-g','no'));
   let st=document.getElementById('vorschauSt');if(!st){st=document.createElement('style');st.id='vorschauSt';document.head.appendChild(st)}
@@ -5186,6 +5188,10 @@ const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'gerade':m<60?`v
 const hhmm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 function openQ(){let n=0;for(const t of T.values()){if(t.archived)continue;for(const i of t.items||[])if(i.kind==='frage'&&!(i.answer||'').trim())n++}return n}
 function renderHome(){
+  /* Abos der Startseite nur einmal anlegen (vorher bei jedem Neuzeichnen neu: alle 30 s neun Zuhörer mehr, App wurde mit der Zeit ruckelig) */
+  const HA=renderHome.abo||(renderHome.abo={});
+  /* Nur neu schreiben, was sich geändert hat (sonst alle 30 s Neuaufbau und Layout unter dem Finger) */
+  const setH=(el,h)=>{if(!el||el.__h===h)return false;el.__h=h;el.innerHTML=h;return true};
   {/* Zitate: große Sammlung in zitate.js (Architektur, Fotografie, Design, Kunst, Philosophie). Jede Stunde ein anderes, 24 verschiedene am Tag; Antippen blättert weiter. */
    const Z=(window.POF_ZITATE&&POF_ZITATE.length)?POF_ZITATE:[['Weniger ist mehr.','Ludwig Mies van der Rohe','Architektur'],['Weniger, aber besser.','Dieter Rams','Design'],['Alles fließt.','Heraklit','Philosophie']];
    const W={'Ludwig Mies van der Rohe':'Neue Nationalgalerie, Berlin','Louis Sullivan':'Wainwright Building, St. Louis','Louis Kahn':'Salk Institute, La Jolla','Le Corbusier':'Villa Savoye, Poissy','Frank Lloyd Wright':'Fallingwater, Pennsylvania','Peter Zumthor':'Therme Vals','Dieter Rams':'Braun SK 4','Johann Wolfgang von Goethe':'Gartenhaus, Weimar','Leonardo da Vinci':'Vitruvianischer Mensch','Ansel Adams':'Moonrise, Hernandez','Dorothea Lange':'Migrant Mother','Robert Capa':'Omaha Beach, 1944','Bernd Becher':'Wassertürme (mit Hilla Becher)','Aaron Siskind':'Chicago 1949','Winston Churchill':'House of Commons, London','Albert Einstein':'Einsteinturm, Potsdam (Erich Mendelsohn)','Arthur Ashe':'Arthur Ashe Stadium, New York','Adolf Loos':'Haus Müller, Prag','Walter Gropius':'Bauhaus Dessau','Oscar Niemeyer':'Kathedrale von Brasília','Zaha Hadid':'phæno, Wolfsburg','Luis Barragán':'Casa Barragán, Mexiko-Stadt','Hans Hollein':'Museum Abteiberg, Mönchengladbach','Karl Friedrich Schinkel':'Altes Museum, Berlin','Robert Venturi':'Vanna Venturi House, Philadelphia','Bjarke Ingels':'8 House, Kopenhagen','Charles Eames':'Eames House, Los Angeles','Eliel Saarinen':'Hauptbahnhof Helsinki','Leon Battista Alberti':'Santa Maria Novella, Florenz','Richard Buckminster Fuller':'Biosphère, Montreal','Glenn Murcutt':'Marie Short House, Kempsey','Heinrich Tessenow':'Festspielhaus Hellerau','Vitruv':'De architectura','Henri Cartier-Bresson':'Hinter dem Gare Saint-Lazare, 1932','Juhani Pallasmaa':'Die Augen der Haut'};
@@ -5197,9 +5203,9 @@ function renderHome(){
    if(el){zeig();if(!el.__zit){el.__zit=1;el.style.cursor='pointer';el.style.transition='opacity .35s ease';el.addEventListener('click',e=>{if(e.target.closest('a'))return;window.__zitPlus=(window.__zitPlus||0)+1;el.style.opacity=0;setTimeout(()=>{window.renderHomeZitat&&renderHomeZitat()},330)})}
      window.renderHomeZitat=()=>{pos=(new Date().getHours()+(window.__zitPlus||0))%R.length;zeig();el.style.opacity=1}}}
   /* v192 Gründungs-Fortschritt, bis alle Schritte erledigt sind */
-  (async()=>{try{const db=await window.claude.use('db');db.doc('finanzen/buch').onSnapshot(d=>{const c=(d.exists&&d.data().chk)||{},n=Object.values(c).filter(Boolean).length,N=14,b=$('hGew');if(!b)return;if(n>=N){b.hidden=true;return}
+  (async()=>{try{if(HA.gew)return;HA.gew=1;const db=await window.claude.use('db');db.doc('finanzen/buch').onSnapshot(d=>{const c=(d.exists&&d.data().chk)||{},n=Object.values(c).filter(Boolean).length,N=14,b=$('hGew');if(!b)return;if(n>=N){b.hidden=true;return}
     b.hidden=false;b.innerHTML=`<span class="hd"><span>Gründung</span><span class="rn">${n} von ${N} erledigt</span></span><span class="film-fr">${Array.from({length:N},(_,i)=>`<i class="${i<n?'x':''}"></i>`).join('')}</span><span class="ft"><span class="rn">Schritte im Finanzbuch</span><span class="rn">${N-n} offen</span></span>`;b.onclick=()=>window.pofOpenWeb&&pofOpenWeb('finanzen/#start')})}catch(e){}})();
-  (async()=>{try{if(window.pofWho&&pofWho().role!=='pof')return;const db=await window.claude.use('db');db.doc('maker/auftraege').onSnapshot(d=>{const A=(d.exists&&d.data().auf)||[],b=$('hUms');if(!b)return;
+  (async()=>{try{if(window.pofWho&&pofWho().role!=='pof')return;if(HA.ums)return;HA.ums=1;const db=await window.claude.use('db');db.doc('maker/auftraege').onSnapshot(d=>{const A=(d.exists&&d.data().auf)||[],b=$('hUms');if(!b)return;
     const jetzt=Date.now(),heute=new Date().setHours(0,0,0,0),woche=jetzt-7*864e5;let h=0,w=0,n=0;A.forEach(a=>{const t=+a.at||0,p=+a.p||0;if(t>=woche){w+=p;n++}if(t>=heute)h+=p});
     if(!A.length){b.hidden=true;return}b.hidden=false;const eu=v=>v.toLocaleString('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:0});
     const mon=new Date();mon.setDate(1);mon.setHours(0,0,0,0);let m=0;A.forEach(a=>{if((+a.at||0)>=+mon)m+=(+a.p||0)});let ziel=300;try{ziel=+localStorage.getItem('pofUmsatzziel')||300}catch(x){}
@@ -5207,15 +5213,15 @@ function renderHome(){
     const je=ziel/10,bel=Math.min(10,Math.floor(m/je));b.innerHTML=`<span class="hd"><span>Umsatz ${new Date().toLocaleDateString('de-DE',{month:'long'})}</span><span class="rn">${eu(m)} von ${eu(ziel)}</span></span><span class="film-fr" title="Monatsziel – lange drücken zum Ändern">${Array.from({length:10},(_,i)=>`<i class="${i<bel?'x':''}"></i>`).join('')}</span><span class="ft"><span class="rn">heute ${eu(h)} · 7 Tage ${eu(w)}${werb?` · Werbung ca. ${eu(werb)}`:''}</span><span class="rn">je Bild ${eu(je)}</span></span>`;
     b.onclick=()=>window.pofOpenWeb&&pofOpenWeb('maker/auftraege.html');b.oncontextmenu=e=>{e.preventDefault();const z=prompt('Umsatzziel pro Monat (€):',ziel);if(z&&+z>0){try{localStorage.setItem('pofUmsatzziel',String(+z))}catch(x){}b.click&&0}}})}catch(e){}})();
   /* Heute wichtig: eine Zeile mit Frist, offenen Aufträgen, deinen To-dos und was Claude heute gespart hat */
-  (async()=>{try{if(window.pofWho&&pofWho().role!=='pof')return;const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const db=await window.claude.use('db');let W=[],A=[],T=[],V=null;
+  (async()=>{try{if(window.pofWho&&pofWho().role!=='pof')return;if(HA.wicht)return;HA.wicht=1;const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const db=await window.claude.use('db');let W=[],A=[],T=[],V=null;
     const mal=()=>{const el=$('hWicht');if(!el)return;const now=Date.now(),f=W.filter(x=>x.bis&&x.bis>now-864e5&&x.empfehlung!=='nein').sort((a,b)=>a.bis-b.bis)[0];const off=A.filter(a=>a.st!=='verschickt').length,du=T.filter(t=>!t.done&&t.g==='du'&&(t.prio||2)<=1).length;
       const parts=[];if(f){const d=Math.ceil((f.bis-now)/864e5);parts.push(`<span class="${d<14?'rot':''}">Frist: ${esc(f.name)} in ${d} T.</span>`)}if(off)parts.push(`${off} Auftrag${off>1?'e':''} offen`);if(du)parts.push(`${du} wichtige To-do${du>1?'s':''} für dich`);
       if(V)parts.push(`Heute mit Claude ${String(V.mitClaudeStd).replace('.',',')} h – früher ca. ${V.frueherStd} h`);el.hidden=!parts.length;el.innerHTML='<b>Heute wichtig</b> '+parts.join(' · ')};
     db.doc('uni/wettbewerbe').onSnapshot(d=>{W=(d.exists&&d.data().list)||[];mal()});db.doc('maker/auftraege').onSnapshot(d=>{A=(d.exists&&d.data().auf)||[];mal()});db.doc('todo/liste').onSnapshot(d=>{T=(d.exists&&d.data().items)||[];mal()});
-    fetch('verlauf/verlauf.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{const h=new Date().toISOString().slice(0,10);V=(j.tage||[]).find(t=>t.tag===h)||null;mal()}).catch(()=>{});
+    const holV=()=>fetch('verlauf/verlauf.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{const h=new Date().toISOString().slice(0,10);V=(j.tage||[]).find(t=>t.tag===h)||null;mal()}).catch(()=>{});holV();setInterval(holV,5*60e3);
     $('hWicht').onclick=()=>window.pofHome&&pofHome.go&&pofHome.go('todo')}catch(e){}})();
   /* v255 Abzeichen für Meilensteine – golden, sobald erreicht; nur für pof */
-  (async()=>{try{if(window.pofWho&&pofWho().role!=='pof')return;const db=await window.claude.use('db');const S={};
+  (async()=>{try{if(window.pofWho&&pofWho().role!=='pof')return;if(HA.abz)return;HA.abz=1;const db=await window.claude.use('db');const S={};
     const mal=()=>{const el=$('hAbz');if(!el)return;const ABI={tuete:'<path d="M5.5 8h13l-1 12h-11z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',post:'<path d="M4 7h16v11H4z"/><path d="M4 8l8 6 8-6"/>',haus:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',stern:'<path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/>',muenze:'<circle cx="12" cy="12" r="8.5"/><path d="M9.5 10a2.5 2 0 0 1 5 0c0 2.5-5 1.5-5 4a2.5 2 0 0 0 5 0M12 6.5v1.5M12 16v1.5"/>',laden:'<path d="M4 10l1.5-5h13L20 10M4 10v10h16V10M4 10h16"/><path d="M10 20v-6h4v6"/>',ziel:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>'};const abi=k=>'<svg class="abi" viewBox="0 0 24 24" aria-hidden="true">'+ABI[k]+'</svg>';const A=S.auf||[],B=(S.buch&&S.buch.buch)||[],C=(S.buch&&S.buch.chk)||{},P=S.plan||{},R=S.bew||[];
       const posts=(+P.gepostet||0)+(P.vor||[]).filter(v=>v.gepostet&&Object.keys(v.gepostet).length).length,ums=A.reduce((t,a)=>t+(+a.p||0),0)+B.filter(b=>b.b>0).reduce((t,b)=>t+b.b,0)/2;
       const L=[[abi('tuete')+'Erster Verkauf',A.length>0||B.some(b=>b.b>0)],[abi('post')+'10 Posts',posts>=10,posts+'/10'],[abi('haus')+'Gewerbe angemeldet',!!C.gewerbe],[abi('stern')+'Erste Bewertung',R.some(r=>r.frei)],[abi('muenze')+'100 € Umsatz',ums>=100],[abi('laden')+'Etsy-Shop offen',!!C.etsy],[abi('ziel')+'10 Verkäufe',A.length>=10,A.length+'/10']];
@@ -5228,8 +5234,8 @@ function renderHome(){
   const last=(()=>{const c=T.get('allgemein');const it=(c&&c.items||[]).filter(i=>i.text).slice(-1)[0];return it?it.text.split('\n')[0]:'Schreib Claude'})();
   const sub={auf:`${open.length} offen${working?` · ${working} in Arbeit`:''}`,vor:q?(q===1?'1 Frage wartet auf dich':`${q} Fragen warten auf dich`):'Ideen und Fragen von Claude',chat:last,new:'Auftrag an Claude'};
   const num={auf:open.length,vor:q};
-  $('hMain').innerHTML=MAIN.map(([k,l])=>`<button class="hk${k==='new'?' inv':''}" data-k="${k}" ${k==='vor'||k==='new'?'data-g="no"':''}>${ico(k==='new'?'plus':AREAS[k][1])}${k in num?`<span class="num${k==='vor'&&q?' alert':''}">${num[k]}</span>`:''}<span><b>${l}</b><small>${esc(sub[k])}</small></span></button>`).join('');
-  $('hList').innerHTML=open.length?open.slice(0,6).map(t=>`<li><button class="hrow" data-task="${esc(t.id)}"><span class="n">#${esc(t.num)}</span><b>${esc(t.title||'Ohne Titel')}</b><span class="chev">${ico('chev')}</span><span class="m"><span class="dot st-${esc(t.status||'offen')}"></span>${esc(STL[t.status||'offen']||'')}${t.due?` · fällig ${esc(new Date(t.due).toLocaleDateString('de-DE',{day:'numeric',month:'short'}))}`:''}</span></button></li>`).join(''):'<li class="hempty">Nichts offen.</li>';
+  setH($('hMain'),MAIN.map(([k,l])=>`<button class="hk${k==='new'?' inv':''}" data-k="${k}" ${k==='vor'||k==='new'?'data-g="no"':''}>${ico(k==='new'?'plus':AREAS[k][1])}${k in num?`<span class="num${k==='vor'&&q?' alert':''}">${num[k]}</span>`:''}<span><b>${l}</b><small>${esc(sub[k])}</small></span></button>`).join(''));
+  setH($('hList'),open.length?open.slice(0,6).map(t=>`<li><button class="hrow" data-task="${esc(t.id)}"><span class="n">#${esc(t.num)}</span><b>${esc(t.title||'Ohne Titel')}</b><span class="chev">${ico('chev')}</span><span class="m"><span class="dot st-${esc(t.status||'offen')}"></span>${esc(STL[t.status||'offen']||'')}${t.due?` · fällig ${esc(new Date(t.due).toLocaleDateString('de-DE',{day:'numeric',month:'short'}))}`:''}</span></button></li>`).join(''):'<li class="hempty">Nichts offen.</li>');
   const live=$('hLive'),on=!!(ST&&ST.aktiv&&Date.now()-(ST.ts||0)<20*60e3);live.classList.toggle('on',on);
   $('hLiveT').textContent=ST?(ST.jetzt||'…'):'Noch keine Meldung';$('hLiveW').textContent=(ST?(on?'Claude arbeitet':'Claude pausiert'):'Claude')+(ST&&ST.ts?' · '+ago(ST.ts):'');
   /* Claude-Verbindung: ohne Lebenszeichen sofort sichtbar + Hinweis aufs Board */
@@ -5239,7 +5245,7 @@ function renderHome(){
     $('hConnS').textContent=(ST&&ST.ts?'Letztes Lebenszeichen '+ago(ST.ts)+' ':'Noch kein Lebenszeichen. ')+'Die App hat einen Hinweis aufs Board gelegt: Sobald ein Claude hineinschaut, meldet er sich hier an.';
     if(!window.__pingSent){window.__pingSent=1;(async()=>{try{const db=await window.claude.use('db');await db.doc('claude/ping').set({ts:Date.now(),need:'verbinden',text:'App wurde geöffnet, aber kein Claude ist verbunden. Lies fuer-claude.md (Schritt 0) und melde dich in claude/status.'})}catch(e){}})()}}}}
   const log=(ST&&ST.log||[]).slice(0,5);
-  $('hLog').innerHTML=log.length?log.map(l=>`<li class="${l.art==='warte'?'w':''}"><time>${hhmm(l.t)}</time><i>${l.art==='warte'?'…':'✓'}</i><span>${esc(l.text)}</span></li>`).join(''):'<li class="hempty">Noch nichts.</li>';
+  setH($('hLog'),log.length?log.map(l=>`<li class="${l.art==='warte'?'w':''}"><time>${hhmm(l.t)}</time><i>${l.art==='warte'?'…':'✓'}</i><span>${esc(l.text)}</span></li>`).join(''):'<li class="hempty">Noch nichts.</li>');
   const bd=rail.querySelector('[data-k=frag] .bdg');if(bd){bd.hidden=!q;bd.textContent=q}
   /* Heute: eine Frage, eine Frist, das Neueste von Claude */
   if(TLOADED){
@@ -5257,16 +5263,17 @@ function renderHome(){
     const tdo=TD.filter(x=>!x.done&&x.g!=='claude'),td=tdo.slice().sort((a,b)=>(a.prio||3)-(b.prio||3)).slice(0,3);
     sm.push(`<div><button class="f" data-k="todo"><span class="row"><span class="t">${tdo.length?'To-do für dich':'To-do'}</span><span class="n">${tdo.length}</span></span><span class="d">${td.length?td.map(x=>esc(x.t)).join(' · '):'Nichts offen.'}</span></button><div class="cap"><span class="rn">To-do</span><span class="rn">${td.length?'prio '+(td[0].prio||3):''}</span></div></div>`);
     if(fq)sm.push(`<div><button class="f" data-neu="${so?'w':'1'}"><span class="row"><span class="t">${neuT}</span><span class="n">${n24||'✓'}</span></span><span class="d">${esc(neuD)}</span></button><div class="cap"><span class="rn">Claude</span><span class="rn">${lg?hhmm(lg.t):''}</span></div></div>`);
-    $('hToday').innerHTML=big+`<div class="hsmall">${sm.join('')}</div>`;$('home').classList.remove('hload');
-    const bf=$('hToday').querySelector('.hbig[data-fb]');if(bf&&window.pofFettstift){pofFettstift(bf,{zieh:!window.__fsGezogen});window.__fsGezogen=1}}
+    const neuT2=setH($('hToday'),big+`<div class="hsmall">${sm.join('')}</div>`);$('home').classList.remove('hload');
+    if(neuT2){const bf=$('hToday').querySelector('.hbig[data-fb]');if(bf&&window.pofFettstift){pofFettstift(bf,{zieh:!window.__fsGezogen});window.__fsGezogen=1}}}
 }
 (async()=>{try{const db=await window.claude.use('db');
   db.collection('tasks').onSnapshot(s=>{for(const c of s.docChanges()){if(c.doc.id==='zugriff')continue;if(c.type==='removed')T.delete(c.doc.id);else T.set(c.doc.id,c.doc.data())}TLOADED=true;renderHome()});
   db.doc('claude/status').onSnapshot(s=>{ST=s.exists?s.data():null;STloaded=true;renderHome()});
+  /* To-dos: einmal abonnieren (stand vorher im Wettbewerbe-Zuhörer und kam bei jeder Änderung neu dazu) */
+  db.doc('todo/liste').onSnapshot(s=>{TD=(s.exists&&s.data().items)||[];renderHome()});
   /* Fristen aus Wettbewerbe und Studium auf der Startseite */
   db.doc('uni/wettbewerbe').onSnapshot(s=>{const L=(s.exists&&s.data().list)||[],now=Date.now();
     const F=L.filter(x=>x.bis&&x.bis>now-864e5&&x.empfehlung!=='nein').sort((a,b)=>((a.empfehlung==='ja'?0:1)-(b.empfehlung==='ja'?0:1))||a.bis-b.bis).slice(0,3);FR=F.map(x=>({name:x.name,frist:x.frist||'',d:Math.ceil((x.bis-now)/864e5)}));renderHome();
-  db.doc('todo/liste').onSnapshot(s=>{TD=(s.exists&&s.data().items)||[];renderHome()});
     $('hFristW').hidden=!F.length;
     $('hFrist').innerHTML=F.map(x=>{const d=Math.ceil((x.bis-now)/864e5),amp=d<14?'rot':d<30?'gelb':'grau';return `<li class="${d<=21?'w':''} amp-${amp}" title="${amp==='rot'?'unter 14 Tagen':amp==='gelb'?'unter 30 Tagen':'mehr als 30 Tage'}"><time>${d<=0?'heute':d+' T.'}</time><i class="amp"></i><span>${esc(x.name)} <small style="color:var(--mute)">· ${esc(x.fach||'')} · ${esc(x.frist||'')}</small></span></li>`}).join('')},()=>{});
 }catch(e){}})();
@@ -5292,6 +5299,15 @@ new MutationObserver(later).observe($('thead'),{attributes:true,attributeFilter:
 ['dnav','vnav'].forEach(id=>{const n=$(id);n&&n.addEventListener('click',()=>{if(mob())setTimeout(()=>B.classList.remove('drawer'),50)})});
 /* Start: Übersicht zuerst (wie bei Super-Apps) */
 B.classList.add('is-home');renderHome();sync();
+/* Scrollstelle der Startseite merken: Lädt die App neu (neue Version über autoupdate.js, iOS räumt den Speicher),
+   steht sie wieder dort, wo du warst – höchstens 10 Minuten alt. Wischen oder Scrollen vorher bricht das ab. */
+try{history.scrollRestoration='manual'}catch(e){}
+{const h=$('home'),K='pofHomeY';let y=null;
+ try{const z=JSON.parse(sessionStorage.getItem(K)||'null');if(z&&z.y>0&&Date.now()-z.at<600000)y=z.y}catch(e){}
+ const merk=()=>{try{sessionStorage.setItem(K,JSON.stringify({y:Math.round(h.scrollTop),at:Date.now()}))}catch(e){}};
+ addEventListener('pagehide',merk);document.addEventListener('visibilitychange',()=>{if(document.hidden)merk()});
+ if(y){const t0=Date.now(),stop=()=>{y=null};['touchstart','wheel'].forEach(e=>h.addEventListener(e,stop,{once:true,passive:true}));
+   const hin=()=>{if(y==null)return;if((!h.classList.contains('hload')&&h.scrollHeight-h.clientHeight>=y)||Date.now()-t0>5000){h.scrollTop=y;y=null}else setTimeout(hin,150)};hin()}}
 /* Fenster auf/zu oder neue Unterseite: Markierung in der Leiste nachziehen; Vollbild endet mit dem Fenster */
 {const w=$('wov'),f=$('wovF');if(w){new MutationObserver(()=>{if(!w.classList.contains('on'))B.classList.remove('wov-vb');later()}).observe(w,{attributes:true,attributeFilter:['class']});f&&f.addEventListener('load',later)}}
 /* Was ist neu seit gestern: Claudes Log der letzten 24 Stunden, mit Sprung zum Board */
@@ -5673,5 +5689,58 @@ body{background:var(--bg)}
 }
 @media(prefers-reduced-motion:reduce){#home .f.sk{animation:none}}
 </style>
+<style id="rest-1612">
+/* 16.12. Rest aus cl_app_rest: gleiche Symbole, weiche Übergänge, Diktat über das Logo */
+/* Symbole: überall 1,6 px Strich, egal wie groß das Symbol gezeichnet wird */
+.ico,.sym{stroke-width:1.6}
+.ico *,.sym *,.cbtn svg *,.cdown svg *,.wov .back svg *,.hsuche svg *,.rsuch svg *,.msheet svg *{vector-effect:non-scaling-stroke;stroke-width:1.6}
+.sym{width:1em;height:1em;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.125em;flex:none}
+#rClose .sym,#biX .sym,.crec-b .sym,#cAttX .sym,.ib .sym,.x .sym{width:16px;height:16px;vertical-align:middle}
+#wheelB .sym,#raUndo .sym{width:16px;height:16px;vertical-align:-3px}
+#wheelB{display:inline-flex;align-items:center;gap:4px}
+.naud .sym{width:13px;height:13px;margin-right:5px;vertical-align:-2px}
+.menub .sym{width:22px;height:22px}
+.fic.fic-in{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 14v5h16v-5'/%3E%3Cpath d='M12 4v11M8 11l4 4 4-4'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 14v5h16v-5'/%3E%3Cpath d='M12 4v11M8 11l4 4 4-4'/%3E%3C/svg%3E")}
+.rail .rlogo{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* Fenster (Website, Shop, Protokolle …): kurz einblenden statt 420 ms hochschieben. Zu geht schneller als auf. */
+.wov{transform:translateY(14px);opacity:0;visibility:hidden;transition:opacity 140ms var(--ease),transform 140ms var(--ease),visibility 0s linear 140ms}
+.wov.on{transform:none;opacity:1;visibility:visible;transition:opacity 240ms var(--ease),transform 240ms var(--ease),visibility 0s}
+@media(prefers-reduced-motion:reduce){.wov,.wov.on{transform:none!important;transition:opacity 160ms linear,visibility 0s linear 160ms!important}.wov.on{transition:opacity 160ms linear,visibility 0s!important}}
+/* Startseite: erste Zahlen blenden sanft ein, sobald sie da sind */
+#home:not(.hload) #hToday{animation:pofEin 240ms var(--ease) both}
+@keyframes pofEin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#home:not(.hload) #hToday{animation:pofEinR 160ms linear both}@keyframes pofEinR{from{opacity:0}to{opacity:1}}}
+</style>
+<script id="rest-1612-js">
+{
+const $=id=>document.getElementById(id),B=document.body;
+/* ---- Bereiche wechseln: neue Ansicht blendet kurz ein (nur Deckkraft, kein Verschieben – Scrollen und Tippen bleiben sofort) ---- */
+{const VIEWS=['main','statv','fragv','vasev','desk','rhv','lsv','bibv','chatv'];let last=B.className;
+ const sicht=()=>{if(B.classList.contains('is-home'))return $('home');for(const id of VIEWS){const e=$(id);if(e&&e.offsetParent!==null&&e.getClientRects().length)return e}return null};
+ let vor=null;
+ new MutationObserver(()=>{const c=B.className;if(c===last)return;last=c;const e=sicht();if(!e||e===vor){vor=e;return}
+   const ausFenster=$('wov')&&$('wov').classList.contains('on');vor=e;if(ausFenster)return;/* liegt unter einem Fenster: nicht sichtbar, nichts zu tun */
+   try{e.animate([{opacity:0},{opacity:1}],{duration:200,easing:'cubic-bezier(.23,1,.32,1)'})}catch(x){}}).observe(B,{attributes:true,attributeFilter:['class']});
+ setTimeout(()=>{vor=sicht()},0)}
+
+/* ---- Diktat über das pof-Logo ----
+   Handy: Das Logo der Startseite wird beim Start zur schwebenden pof-Kugel (orb.js). Antippen öffnet die Karte und startet das Diktat sofort
+   (pofNative.dictate in der iPhone-App, sonst Web Speech API); der Text geht an Claude (Chat oder offenes Board).
+   Rechner: Logo in der Leiste kurz klicken = Start wie bisher, gedrückt halten = dieselbe Diktat-Karte (im Chat: dessen Mikro). Kein zweites Diktat daneben. */
+{const el=document.querySelector('.rail .rlogo');if(el){let t=0,x0=0,y0=0,lang=false;
+  el.setAttribute('title','Start · gedrückt halten: diktieren');el.setAttribute('aria-description','Gedrückt halten öffnet das Diktat an Claude');
+  el.addEventListener('pointerdown',e=>{if(e.button>0)return;lang=false;x0=e.clientX;y0=e.clientY;clearTimeout(t);
+    t=setTimeout(()=>{t=0;const mic=document.getElementById('cMic');
+      /* im Chat ist die Kugel aus: dort startet das Mikro des Chats (gleiche Abschrift, Abbrechen mit dem Kreuz) */
+      if(B.classList.contains('chat')&&mic){lang=true;mic.click();return}
+      if(typeof window.__pofOrbKlick!=='function')return;lang=true;try{window.pofNative&&pofNative.haptic('medium')}catch(x){}window.__pofOrbKlick()},450)});
+  el.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>8){clearTimeout(t);t=0}});
+  ['pointerup','pointercancel','pointerleave'].forEach(n=>el.addEventListener(n,()=>{clearTimeout(t);t=0}));
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+  /* nach dem Halten den Klick schlucken, sonst springt die App zusätzlich auf Start */
+  el.addEventListener('click',e=>{if(lang){lang=false;e.preventDefault();e.stopImmediatePropagation()}},true)}}
+}
+</script>
+
 </body>
 </html>

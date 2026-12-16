@@ -39,6 +39,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:400 15
 .in th,.in td{text-align:left;padding:.45em .4em;border-bottom:1px solid #e2e0db;font-weight:400}
 .in th{font-weight:600}
 .in b{font-weight:600}
+.in figure{margin:0;padding:.2em 0 .7em}
+.in figure img{cursor:zoom-in;display:block;width:100%;height:auto;max-height:150mm;object-fit:contain;border:1px solid #e2e0db;border-radius:6px;background:#fbfbf9}
+.in figure .ph{width:100%;aspect-ratio:16/9;border:1px dashed #d3d0c9;border-radius:6px}
+.in figcaption{font-size:.74em;color:#6e6a63;padding-top:.35em}
 .in h1,.in h2,.in b,.in th{color:#151515}
 @media(max-width:899px){
  .app{grid-template-columns:minmax(0,1fr)}
@@ -88,6 +92,10 @@ var $=function(i){return document.getElementById(i)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var inl=function(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')};
 var L=[],offen=null,zoom=1,breit=window.matchMedia('(min-width:900px)');
+var DB=null,B={},BS={};
+/* Grafiken (SVG) liegen je Protokoll im Doc protokollbilder/<id> */
+function bilderLaden(id){if(!DB||!id||BS[id])return;BS[id]=1;try{DB.doc('protokollbilder/'+id).onSnapshot(function(d){B[id]=d.exists?(d.data().bilder||{}):{};if(offen&&offen.id===id)malSeiten()})}catch(e){}}
+function bild(p,cap,n){var svg=(B[p.id]||{})[n];if(!svg)return '<figure><div class="ph"></div><figcaption>'+(B[p.id]?'Grafik fehlt':'Grafik lädt …')+'</figcaption></figure>';var v=/viewBox="\s*[-\d.]+[ ,]+[-\d.]+[ ,]+([\d.]+)[ ,]+([\d.]+)/.exec(svg),ar=v?' style="aspect-ratio:'+v[1]+'/'+v[2]+'"':'';return '<figure><img alt="'+esc(cap)+'"'+ar+' src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'"><figcaption>'+inl(cap)+'</figcaption></figure>'}
 function datum(d,lang){var x=new Date(d+'T12:00');return isNaN(x)?d:x.toLocaleDateString('de-DE',lang?{weekday:'long',day:'numeric',month:'long',year:'numeric'}:{day:'2-digit',month:'2-digit',year:'numeric'})}
 function zeit(p){return [p.von,p.bis].filter(Boolean).join(' – ')}
 function malListe(){
@@ -106,6 +114,7 @@ function bloecke(p){
   while(i<Z.length){var z=Z[i];
     if(!z.trim()){i++;continue}
     if((x=/^(#{2,3}) (.*)/.exec(z))){out.push('<h2>'+inl(x[2])+'</h2>');i++;continue}
+    if((x=/^!\[(.*?)\]\(bild:(\w+)\)$/.exec(z))){out.push(bild(p,x[1],x[2]));i++;continue}
     if(z.charAt(0)==='|'){var R=[];while(i<Z.length&&Z[i].charAt(0)==='|'){if(!/^\|[-| :]+\|$/.test(Z[i]))R.push(Z[i].slice(1,-1).split('|'));i++}
       out.push('<table>'+R.map(function(r,n){var t=n?'td':'th';return'<tr>'+r.map(function(c){return'<'+t+'>'+inl(c.trim())+'</'+t+'>'}).join('')+'</tr>'}).join('')+'</table>');continue}
     if((x=/^- (.*)/.exec(z))){out.push('<ul><li>'+inl(x[1])+'</li></ul>');i++;continue}
@@ -118,6 +127,7 @@ function malSeiten(){
   var S=$('seiten');S.innerHTML='';
   if(!offen){$('titel').textContent='';$('nr').textContent='';return}
   $('titel').textContent=offen.titel;
+  bilderLaden(offen.id);
   var frei=$('stage').clientWidth-(breit.matches?48:16);
   if(frei<=0)return;
   var b=Math.min(794,frei),w=Math.round(b*zoom),h=Math.round(w*297/210);
@@ -164,12 +174,14 @@ $('plus').onclick=function(){zoom=Math.min(2,Math.round((zoom+.15)*100)/100);mal
 $('minus').onclick=function(){zoom=Math.max(.7,Math.round((zoom-.15)*100)/100);malSeiten()};
 $('druck').onclick=function(){window.print()};
 $('stage').addEventListener('scroll',stand,{passive:true});
+/* Grafik antippen = groß ansehen, nochmal tippen = zu */
+$('seiten').addEventListener('click',function(e){var i=e.target.closest('figure img');if(!i)return;var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:50;background:rgba(10,10,10,.86);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out';var g=document.createElement('img');g.src=i.src;g.alt=i.alt;g.style.cssText='max-width:100%;max-height:100%;background:#fbfbf9;border-radius:8px';o.appendChild(g);o.onclick=function(){o.remove()};document.body.appendChild(o)});
 var rt=0,lw=innerWidth;addEventListener('resize',function(){if(innerWidth===lw)return;lw=innerWidth;clearTimeout(rt);rt=setTimeout(malSeiten,150)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(malSeiten);
 (async function(){
   try{
     var P=window.parent;if(!P||P===window||!P.claude)throw 0;
-    var db=await P.claude.use('db');
+    var db=await P.claude.use('db');DB=db;
     db.doc('protokolle/liste').onSnapshot(function(d){setze(d.exists?d.data().list:[])});
   }catch(e){$('liste').innerHTML='<div class="leer">Öffne die Protokolle in pof Board.</div>'}
 })();

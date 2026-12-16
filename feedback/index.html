@@ -24,13 +24,49 @@ h1{font-size:32px;font-weight:600;margin:48px 0 4px;letter-spacing:-.03em;line-h
 .fb .cap .rn:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.fb .cap .rn:last-child{flex:none;white-space:nowrap}
 .grp{justify-content:flex-start}
 @media(max-width:700px){.f .a button{min-height:36px;padding:6px 12px}}
+/* Rückmeldung geben, auch per Sprache (16.12.2026): ein Bildfeld oben, für alle Rollen */
+.neu{margin:0 0 26px;max-width:720px}
+.neu [hidden]{display:none!important}
+.nf{border:1px solid var(--line);border-radius:var(--r-frame,3px);background:var(--card);padding:12px 12px 10px;transition:border-color var(--d2,200ms) var(--ease,ease)}
+.nf:focus-within{border-color:var(--line2)}.nf.rec{border-color:var(--ink2)}
+.nf textarea{display:block;width:100%;min-height:84px;max-height:40vh;resize:none;border:0;outline:0;background:none;color:var(--ink);font:400 15px/1.45 var(--ui);letter-spacing:-.006em;padding:2px 2px 8px}
+.nf textarea::placeholder{color:var(--faint)}.nf textarea[readonly]{color:var(--ink2)}
+.nr{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink2);padding:2px 2px 10px}
+.nr i{width:8px;height:8px;border-radius:50%;background:var(--red);flex:none;animation:fbPuls 1.2s ease-in-out infinite}
+.nr .rn{margin-left:auto}
+@keyframes fbPuls{50%{opacity:.25}}
+.nb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px}
+.nb .btn{cursor:pointer;font-family:var(--ui);transition:border-color var(--d1,120ms),background-color var(--d1,120ms),transform var(--d1,120ms)}
+.nb .btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.nb .btn[aria-pressed=true]{border-color:var(--ink2);background:var(--hover)}
+.nb .btn:disabled{opacity:.4;cursor:default}
+.nb .btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.nb #fbSend{margin-left:auto}
+.st{font-size:13px;color:var(--mute);flex:1 1 180px;min-width:0}.st.err{color:var(--red)}.st.ok{color:var(--green)}
+@media(hover:hover) and (pointer:fine){.nb .btn:not(.primary):not(:disabled):hover{border-color:var(--ink2)}}
+@media(max-width:700px){.nb .st{order:5;flex-basis:100%}.nb #fbSend{flex:1}}
+@media(prefers-reduced-motion:reduce){.nr i{animation:none}}
+body.gast .fl,body.gast #list{display:none}
 </style></head><body><div class="w">
 <h1>Feedback <small class="ver" data-ver="fb" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
-<p class="s">Alles, was Beta-Tester an Rückmeldungen schreiben – auch über die pof-Kugel –, automatisch nach Bereich sortiert. Claude fasst jede Rückmeldung zusammen; das Original klappst du auf. Tests und Unernstes landen unten im Ordner „Aussortiert“.</p>
+<p class="s" id="fbIntro">Alles, was Beta-Tester an Rückmeldungen schreiben – auch über die pof-Kugel –, automatisch nach Bereich sortiert. Claude fasst jede Rückmeldung zusammen; das Original klappst du auf. Tests und Unernstes landen unten im Ordner „Aussortiert“.</p>
+<figure class="neu" id="fbNeu">
+ <div class="nf" id="fbBox">
+  <textarea id="fbText" rows="3" aria-label="Deine Rückmeldung" placeholder="Was stört, fehlt oder ist unklar? Schreib es – oder tippe auf „Per Sprache“ und sprich."></textarea>
+  <div class="nr" id="fbRec" hidden><i></i><span>Ich höre zu – sprich einfach. Die Abschrift steht oben.</span><span class="rn" id="fbZeit">0:00</span></div>
+  <div class="nb">
+   <button type="button" class="btn" id="fbMic" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg><span>Per Sprache</span></button>
+   <button type="button" class="btn" id="fbAbbr" hidden>Abbrechen</button>
+   <span class="st" id="fbSt" role="status" aria-live="polite"></span>
+   <button type="button" class="btn primary" id="fbSend" disabled>Absenden</button>
+  </div>
+ </div>
+ <figcaption class="cap"><span class="rn">Neue Rückmeldung</span><span class="rn">geht an pof</span></figcaption>
+</figure>
 <div class="fl" id="fl"></div>
 <div id="list"></div>
 </div>
-<script src="../versions.js"></script><script src="../theme.js"></script>
+<script src="../versions.js"></script><script src="../theme.js"></script><script src="../intro.js"></script>
 <script>
 (function(){
 document.querySelectorAll('[data-ver]').forEach(function(e){var t=window.pofVer&&pofVer(e.dataset.ver);if(t)e.textContent=t});
@@ -54,6 +90,9 @@ function draw(){var SP=ALL.filter(function(x){return x.art!=='ernst'});var L=ALL
   $('list').innerHTML=h||'<div class="empty">Gerade kein offenes Feedback.</div>'}
 $('fl').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.z){zeig=zeig==='offen'?'alle':'offen'}else sel=b.dataset.k;draw()};
 var P=window.parent,db=null,DOCS={};
+/* Gast oder pof? Gäste (Beta-Tester, Freunde) sehen nur das Eingabefeld, nicht die Rückmeldungen der anderen */
+var GAST=false;try{var W=P&&P!==window&&P.pofWho&&P.pofWho();GAST=!!(W&&W.role&&W.role!=='pof')||!!(P&&P!==window&&P.document.body.classList.contains('guest'))}catch(e){}
+if(GAST){document.body.classList.add('gast');$('fbIntro').textContent='Was stört dich, was fehlt, was ist unklar? Schreib es hier oder sprich es ein – es geht direkt an pof. Jede Kleinigkeit hilft.'}
 $('list').onclick=async function(e){var o=e.target.closest('[data-o]'),er=e.target.closest('[data-e]'),dr=e.target.closest('[data-ernst]');
   if(dr&&db){var q=dr.dataset.ernst.split('|'),dd=DOCS[q[0]],ii=dd&&(dd.items||[]).find(function(i){return i.id===q[1]});if(ii){ii.fbArt='ernst';await db.doc('tasks/'+q[0]).set(dd)}return}
   if(o&&P.pofOpenTask){P.pofCloseWeb&&P.pofCloseWeb();setTimeout(function(){P.pofOpenTask(o.dataset.o)},300)}
@@ -64,6 +103,74 @@ function sammeln(){ALL=[];Object.keys(DOCS).forEach(function(k){var d=DOCS[k];va
     ALL.push({id:i.id,task:k,board:d.title||k,text:i.text.slice(0,600),art:art(i),summe:i.fbSumme||'',von:i.name||(i.by==='pof'?'pof':'Gast'),at:i.at||i.ts||0,erl:!!i.fbErl,b:bereich(i.text)})})});
   ALL.sort(function(a,b){return(b.at||0)-(a.at||0)});draw()}
 window.__fbSet=function(D){DOCS=D;sammeln()};
-(async function(){try{if(!P||P===window||!P.claude)throw 0;db=await P.claude.use('db');db.collection('tasks').onSnapshot(function(s){s.docChanges().forEach(function(c){if(c.type==='removed')delete DOCS[c.doc.id];else DOCS[c.doc.id]=c.doc.data()});sammeln()})}catch(e){draw()}})();
+(async function(){try{if(!P||P===window||!P.claude)throw 0;if(GAST)return;db=await P.claude.use('db');db.collection('tasks').onSnapshot(function(s){s.docChanges().forEach(function(c){if(c.type==='removed')delete DOCS[c.doc.id];else DOCS[c.doc.id]=c.doc.data()});sammeln()})}catch(e){draw()}})();
+/* ---- Rückmeldung geben, auch per Sprache (16.12.2026) ----
+   Für alle Rollen. Gäste sehen nur das Feld, nicht die Liste der anderen.
+   Sprechen: iPhone-App über pofNative.dictate (Apple-Diktat), sonst Web Speech API (de-DE). Die Abschrift landet live im Feld,
+   danach korrigieren und „Absenden“. Abbrechen stellt den Text von vorher wieder her. Fehler stehen sichtbar unter dem Feld, Tippen geht immer.
+   Absenden wie die pof-Kugel: Notiz auf dem Board „Beta-Feedback“ (pofOrbApi.addToBoardId); ohne Netz in dieselbe Warteschlange wie die Kugel. */
+(function(){
+var ta=$('fbText'),mic=$('fbMic'),ab=$('fbAbbr'),sendB=$('fbSend'),st=$('fbSt'),box=$('fbBox'),recEl=$('fbRec'),zeitEl=$('fbZeit');
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition||(P&&P!==window&&(P.SpeechRecognition||P.webkitSpeechRecognition))||null;
+var NATW=(P&&P!==window&&P.pofNative)?P:window;
+function NAT(){return!!(NATW.pofNative&&typeof NATW.pofNative.dictate==='function')}
+function hap(k){try{NATW.pofNative&&NATW.pofNative.haptic&&NATW.pofNative.haptic(k)}catch(e){}}
+var K='pofFbEntwurf';
+function sag(t,art){st.textContent=t||'';st.className='st'+(art?' '+art:'')}
+function grow(){ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight+2,innerHeight*.4)+'px'}
+function upd(){sendB.disabled=!ta.value.trim()||!!R;grow();try{ta.value.trim()?localStorage.setItem(K,ta.value):localStorage.removeItem(K)}catch(e){}}
+try{var e0=localStorage.getItem(K);if(e0){ta.value=e0;sag('Dein Entwurf ist noch da.')}}catch(e){}upd();
+ta.addEventListener('input',upd);
+ta.addEventListener('keydown',function(e){if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();sendB.click()}});
+var R=null,gesprochen=false;/* laufende Aufnahme: {vorher,basis,fin,zw,t0,iv,sr,natPrev} */
+function setLive(){if(!R)return;ta.value=(R.basis+(R.fin+' '+R.zw).replace(/\s+/g,' ').trim()).replace(/^\s+/,'');grow();ta.scrollTop=ta.scrollHeight}
+function ui(on){box.classList.toggle('rec',on);recEl.hidden=!on;ab.hidden=!on;ta.readOnly=on;mic.setAttribute('aria-pressed',on?'true':'false');
+  mic.querySelector('span').textContent=on?'Fertig':'Per Sprache';upd()}
+function tick(){if(!R)return;var s=Math.floor((Date.now()-R.t0)/1000);zeitEl.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s>=300)stopp(false)}
+function start(){
+  if(R)return;
+  if(!NAT()&&!SR){sag(!window.isSecureContext?'Sprechen braucht eine sichere Verbindung (https). Tippen geht.':'Sprechen geht in diesem Browser nicht – bitte Chrome, Safari oder die pof-App nehmen. Tippen geht.','err');ta.focus();return}
+  var v=ta.value;R={vorher:v,basis:v.trim()?v.replace(/\s*$/,' '):'',fin:'',zw:'',t0:Date.now()};
+  ui(true);sag('');zeitEl.textContent='0:00';R.iv=setInterval(tick,500);hap('medium');
+  if(NAT()){R.natPrev=NATW.pofDictate;R.nat=true;
+    NATW.pofDictate=function(t,fin,err){if(!R)return;if(err){fehler(String(err));return}
+      R.zw=t||'';if(fin){R.fin=(R.fin+' '+R.zw).trim();R.zw='';if(R.nat){try{NATW.pofNative.dictate('start')}catch(e){R.nat=false}}}setLive()};
+    try{NATW.pofNative.dictate('start')}catch(e){fehler('')}return}
+  try{var r=new SR();r.lang='de-DE';r.continuous=true;r.interimResults=true;R.sr=r;R.on=true;
+    r.onresult=function(ev){if(!R)return;var f='',z='';for(var i=0;i<ev.results.length;i++){var x=ev.results[i];if(x.isFinal)f+=x[0].transcript;else z+=x[0].transcript}R.zw=(R.done?R.done+' ':'')+f+' '+z;R.zw=R.zw.replace(/\s+/g,' ').trim();setLive()};
+    r.onerror=function(ev){if(!R)return;var c=ev&&ev.error;if(c==='no-speech'||c==='aborted')return;fehler(c)};
+    r.onend=function(){if(!R)return;R.done=R.zw;if(R.on){try{r.start()}catch(e){R.on=false}}};
+    r.start()}catch(e){fehler('')}}
+function fehler(c){var t=c==='not-allowed'||c==='service-not-allowed'?'Mikrofon ist nicht erlaubt. Erlaube es in den Browser-Einstellungen (Safari: aA › Website-Einstellungen › Mikrofon; App: Einstellungen › pof › Mikrofon). Tippen geht.'
+  :c==='audio-capture'?'Kein Mikrofon gefunden. Tippen geht.'
+  :c==='network'?'Die Abschrift braucht Internet. Tippen geht.'
+  :c==='language-not-supported'?'Deutsch wird hier nicht erkannt. Tippen geht.'
+  :'Sprechen ging nicht'+(c?' ('+c+')':'')+'. Tippen geht.';
+  stopp(false,true);sag(t,'err')}
+function stopp(abbrechen,still){if(!R)return;var r=R;R=null;clearInterval(r.iv);
+  if(r.nat!==undefined){r.nat=false;try{NATW.pofNative.dictate('stop')}catch(e){}setTimeout(function(){NATW.pofDictate=r.natPrev},600)}
+  if(r.sr){r.on=false;try{r.sr.stop()}catch(e){}}
+  ui(false);
+  if(abbrechen){ta.value=r.vorher;upd();sag('Abgebrochen – dein Text von vorher ist wieder da.');hap('light');return}
+  if(still)return;
+  if(ta.value.trim()!==r.vorher.trim()){gesprochen=true;sag('Fertig – lies kurz drüber, korrigiere und sende ab.');hap('success');try{ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}catch(e){}}
+  else sag('Nichts gehört. Nochmal „Per Sprache“ – oder tippen.','err')}
+mic.onclick=function(){R?stopp(false):start()};
+ab.onclick=function(){stopp(true)};
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&R)stopp(true)});
+document.addEventListener('visibilitychange',function(){if(document.hidden&&R)stopp(false)});
+sendB.onclick=function(){
+  if(R)stopp(false);var text=ta.value.trim();if(!text)return;
+  var api=P&&P!==window&&P.pofOrbApi;var ctx={wo:'Feedback',seite:'feedback/',via:'feedback',gesprochen:gesprochen,zeit:Date.now()};
+  var notiz='['+(gesprochen?'Feedback · gesprochen':'Feedback')+'] '+text;
+  if(!api||!api.addToBoardId){sag('Absenden geht nur in der pof-App. Dein Text bleibt hier gespeichert.','err');return}
+  if(!navigator.onLine){var Q=[];try{Q=JSON.parse(localStorage.getItem('pofOrbQ')||'[]')}catch(e){}Q.push({text:notiz,ctx:ctx,ziel:'board',task:'betafeedback'});
+    try{localStorage.setItem('pofOrbQ',JSON.stringify(Q))}catch(e){}ta.value='';gesprochen=false;upd();sag('Kein Netz – geht automatisch raus, sobald du wieder online bist.','ok');return}
+  var ok=false;try{ok=api.addToBoardId('betafeedback',notiz,ctx)}catch(e){ok=false}
+  if(ok){ta.value='';gesprochen=false;upd();sag('An pof geschickt – danke!','ok');hap('success')}
+  else sag('Ging nicht – das Board „Beta-Feedback“ ist hier nicht offen. Dein Text bleibt gespeichert.','err')};
+/* Tutorial-Schritt beim ersten Besuch: zeigt den Sprach-Knopf */
+setTimeout(function(){try{window.pofTutorial&&window.pofTutorial({ids:['sprachfb']})}catch(e){}},700);
+})();
 })();
 </script></body></html>

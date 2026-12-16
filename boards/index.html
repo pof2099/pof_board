@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Boards</title>
+<meta name="theme-color" content="#0a0a0a">
+<link rel="stylesheet" href="../pof.css" data-pof-css>
+<style>
+/* Boards (Entwurf 16.12.2026): unendliche Fläche aus Bildern wie die Website, drei Boards, Leuchttisch.
+   Welt Kontaktbogen: Bildfelder 3 px, Haarlinie, Randschrift für Nummern und Daten. Regeln in ../DESIGN.md. */
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);overscroll-behavior:none}
+body{font:400 15px/1.45 var(--ui);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Kopfleiste: schwebt über der Fläche (Verlauf statt Glas) */
+.kopf{position:fixed;z-index:20;left:0;right:0;top:0;height:calc(64px + env(safe-area-inset-top));padding:env(safe-area-inset-top) clamp(10px,2vw,24px) 0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;
+  background:linear-gradient(var(--bg) 0,var(--bg) 45%,color-mix(in srgb,var(--bg) 0%,transparent) 100%);pointer-events:none}
+.kopf>*{pointer-events:auto}
+.zur{justify-self:start;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px 0 4px;color:var(--mute);font-size:14px;border-radius:var(--r-pill)}
+.zur[hidden]{display:none}
+.reiter{display:flex;gap:4px}
+.reiter button{position:relative;display:inline-flex;align-items:baseline;gap:7px;min-height:40px;padding:10px 10px 9px;font-size:14.5px;font-weight:500;color:var(--mute);letter-spacing:-.01em}
+.reiter button .rn{font-size:10px}
+.reiter button[aria-selected=true]{color:var(--ink)}
+.reiter button::after{content:"";position:absolute;left:10px;right:10px;bottom:2px;height:2px;background:var(--ink);transform:scaleX(0);transform-origin:50% 50%;transition:transform var(--d2) var(--ease)}
+.reiter button[aria-selected=true]::after{transform:none}
+.zoom{justify-self:end;display:flex;gap:4px}
+.zoom button{width:36px;height:36px;display:grid;place-items:center;color:var(--mute);border:1px solid var(--line);border-radius:var(--r-pill);background:var(--bg)}
+@media(hover:hover) and (pointer:fine){.zur:hover,.reiter button:hover,.zoom button:hover{color:var(--ink)}.zoom button:hover{border-color:var(--ink2)}}
+.reiter .kurz{display:none}
+@media(max-width:600px){.kopf{grid-template-columns:auto 1fr;gap:2px}.zur span{display:none}.zur{padding:0 6px}.reiter{justify-content:center;gap:0}.reiter button{padding:10px 8px 9px;font-size:14px}.reiter .lang{display:none}.reiter .kurz{display:inline}.zoom{display:none}}
+@media(pointer:coarse){.zoom{display:none}.kopf{grid-template-columns:auto 1fr auto}}
+
+/* Fläche: unendlich in alle Richtungen, das Bild in der Mitte poppt groß (wie die Website) */
+.fl{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:opacity 160ms ease}
+.fl.drag{cursor:grabbing}
+.fl.weg{opacity:0;transition-duration:120ms}
+.tl{position:absolute;left:0;top:0;display:block;padding:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame);will-change:transform,opacity;transform-origin:50% 50%}
+.tl img{display:block;width:100%;height:100%;object-fit:cover;border-radius:2px;opacity:0;transition:opacity .3s ease;-webkit-user-drag:none;pointer-events:none}
+.tl img.in{opacity:1}
+.tl i{position:absolute;left:0;top:calc(100% + 3px);font:400 6px/1 var(--rand);font-style:normal;letter-spacing:.02em;color:var(--edge);font-variant-numeric:tabular-nums;pointer-events:none}
+.tl.cut{background:none;border-color:transparent}
+.tl.cut img{object-fit:contain;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))}
+html[data-theme=light] .tl.cut img{filter:none}
+
+/* Randzeile unten: was in der Mitte liegt */
+.rand{position:fixed;z-index:15;left:0;right:0;bottom:0;padding:28px 16px calc(18px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;
+  background:linear-gradient(color-mix(in srgb,var(--bg) 0%,transparent),var(--bg) 70%)}
+.rand b{display:block;font-weight:500;font-size:15px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity var(--d1) ease}
+.rand .rn{display:block;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rand.wechsel b,.rand.wechsel .rn{opacity:.35}
+.tipp{display:block;margin-top:8px;font-size:12.5px;color:var(--mute);transition:opacity var(--d3) ease}
+.tipp.weg{display:none}
+.leer{position:fixed;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px;pointer-events:none}
+.leer[hidden]{display:none}
+
+/* Leuchttisch: ein Bild groß, Randschrift mit Nummer, Datum, Quelle */
+.lt{position:fixed;inset:0;z-index:40;user-select:none;-webkit-user-select:none;background:var(--bg);display:grid;grid-template-rows:calc(56px + env(safe-area-inset-top)) minmax(0,1fr) auto;opacity:0;visibility:hidden;transform:scale(.985);
+  transition:opacity 150ms ease,transform 150ms ease,visibility 0s 150ms}
+.lt.on{opacity:1;visibility:visible;transform:none;transition:opacity var(--d2) var(--ease),transform var(--d2) var(--ease),visibility 0s}
+.lt-kopf{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:env(safe-area-inset-top) clamp(10px,2vw,24px) 0}
+.lt-kopf .rn{padding-left:6px}
+.lt-zu{width:44px;height:44px;display:grid;place-items:center;border-radius:var(--r-pill);color:var(--ink2)}
+.lt-buehne{position:relative;overflow:hidden;touch-action:none;cursor:zoom-in}
+.lt-buehne.gross{cursor:grab}
+.lt-bild{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame)}
+.lt-bild.cut{background:none;border-color:transparent}
+.lt-bild img{display:block;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none;pointer-events:none;user-select:none}
+.lt-vor,.lt-nach{position:absolute;top:50%;z-index:2;width:44px;height:64px;margin-top:-32px;display:grid;place-items:center;color:var(--ink2);border-radius:var(--r-pill);background:color-mix(in srgb,var(--bg) 72%,transparent)}
+.lt-vor{left:clamp(6px,1.5vw,20px)}.lt-nach{right:clamp(6px,1.5vw,20px)}
+.lt-fuss{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:end;padding:14px clamp(14px,2vw,28px) calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.lt-fuss b{display:block;font-weight:500;font-size:16px;letter-spacing:-.01em;text-align:center}
+.lt-fuss .mitte{min-width:0;max-width:min(60vw,720px)}
+.lt-fuss .mitte .rn{display:block;text-align:center;margin-top:4px}
+.lt-fuss .r{text-align:right}
+.lt-3d{display:none;margin:10px auto 0;min-height:36px;padding:7px 14px;border:1px solid var(--line2);border-radius:var(--r-pill);font-size:13.5px;color:var(--ink2)}
+.lt-3d.da{display:inline-flex}
+@media(hover:hover) and (pointer:fine){.lt-zu:hover,.lt-vor:hover,.lt-nach:hover{color:var(--ink);background:var(--hover)}}
+@media(max-width:600px){.lt-vor,.lt-nach{display:none}.lt-fuss{grid-template-columns:auto 1fr auto;gap:10px}.lt-fuss b{font-size:15px}.lt-fuss .mitte{max-width:none}}
+@media (prefers-reduced-motion:reduce){.lt,.lt.on,.fl,.reiter button::after{transition:opacity 150ms ease!important;transform:none!important}}
+</style>
+</head>
+<body>
+<header class="kopf">
+  <a class="zur" id="zur" href="../" aria-label="Zurück zum pof Board"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>pof Board</span></a>
+  <nav class="reiter" id="reiter" role="tablist" aria-label="Boards">
+    <button role="tab" data-b="zeichnungen" aria-selected="true">Zeichnungen<span class="rn" data-n></span></button>
+    <button role="tab" data-b="grafiken" aria-selected="false"><span class="lang">Claude-Grafiken</span><span class="kurz">Grafiken</span><span class="rn" data-n></span></button>
+    <button role="tab" data-b="modelle" aria-selected="false"><span class="lang">3dm-Modelle</span><span class="kurz">Modelle</span><span class="rn" data-n></span></button>
+  </nav>
+  <div class="zoom">
+    <button id="zm" aria-label="Kleiner"><svg class="ic" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+    <button id="zp" aria-label="Größer"><svg class="ic" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
+  </div>
+</header>
+
+<main class="fl" id="fl" aria-label="Bilder, ziehen zum Bewegen, tippen zum Öffnen"></main>
+<p class="leer" id="leer" hidden>Hier liegt noch nichts.</p>
+<footer class="rand" id="rand"><b id="randT" aria-live="polite"></b><span class="rn" id="randN"></span><span class="tipp" id="tipp">Ziehen, zoomen, Mitte antippen</span></footer>
+
+<section class="lt" id="lt" role="dialog" aria-modal="true" aria-label="Leuchttisch" aria-hidden="true">
+  <div class="lt-kopf"><span class="rn" id="ltB"></span><button class="lt-zu" id="ltZu" aria-label="Schließen"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="lt-buehne" id="ltS">
+    <div class="lt-bild" id="ltI"><img id="ltImg" alt=""></div>
+    <button class="lt-vor" id="ltV" aria-label="Vorheriges Bild"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="lt-nach" id="ltN" aria-label="Nächstes Bild"><svg class="ic" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <div class="lt-fuss">
+    <span class="rn" id="ltNr"></span>
+    <div class="mitte"><b id="ltT"></b><span class="rn" id="ltQ"></span><button class="lt-3d" id="lt3d" disabled>3D-Ansicht kommt</button></div>
+    <span class="rn r" id="ltD"></span>
+  </div>
+</section>
+
+<script src="boards.js"></script>
+<script src="../theme.js"></script>
+</body>
+</html>

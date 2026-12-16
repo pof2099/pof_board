@@ -1,0 +1,36 @@
+{
+ "board": "Claude-Grafiken",
+ "bilder": [
+  {
+   "id": "g-bibliothek-151226",
+   "t": "Bibliothek, Entwurf",
+   "d": "2026-12-15",
+   "q": "Claude · claude_bilder",
+   "lo": "../claude_bilder/bibliothek_151226.jpg",
+   "hi": "../claude_bilder/bibliothek_151226.jpg",
+   "w": 1984,
+   "h": 620
+  },
+  {
+   "id": "g-lampenfuss-151226",
+   "t": "Lampenfuß, Varianten",
+   "d": "2026-12-15",
+   "q": "Claude · claude_bilder",
+   "lo": "../claude_bilder/lampenfuss_151226.jpg",
+   "hi": "../claude_bilder/lampenfuss_151226.jpg",
+   "w": 2750,
+   "h": 760
+  },
+  {
+   "id": "g-shop-start-151226",
+   "t": "Shop, Startseite",
+   "d": "2026-12-15",
+   "q": "Claude · claude_bilder",
+   "lo": "../claude_bilder/shop_start_151226.jpg",
+   "hi": "../claude_bilder/shop_start_151226.jpg",
+   "w": 1793,
+   "h": 860
+  }
+ ],
+ "stand": "2026-12-16"
+}

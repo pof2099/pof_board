@@ -240,7 +240,8 @@
     try { var sb = P.querySelector('.send'); if (sb) sb.textContent = gast() ? 'An pof' : 'An Claude'; P.setAttribute('aria-label', gast() ? 'Rückmeldung an pof' : 'Nachricht an Claude'); } catch (e) {}
     if (vbQuelle && !offen) { if (lang) return; try { vbQuelle.postMessage({ pofEinst: 1 }, '*'); haptic('light'); } catch (e) { vbQuelle = null; } return; }
     offen ? closePanel() : openPanel(); }
-  P.querySelector('.x').onclick = function () { closePanel(); };
+  /* „Abbrechen“ verwirft wirklich (Esc und Bereichswechsel schicken weiter automatisch ab, damit nichts verloren geht) */
+  P.querySelector('.x').onclick = function () { stopRec(); setText(''); sendB.disabled = true; try { localStorage.removeItem('pofOrbEntwurf'); } catch (e) {} closePanel(); };
   ta.addEventListener('input', function () { sendB.disabled = !ta.value.trim(); grow(); try { localStorage.setItem('pofOrbEntwurf', ta.value); } catch (e) {} });
   ta.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanel(); if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) sendB.click(); });
   D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && offen) closePanel(); });

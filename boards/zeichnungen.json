@@ -1,0 +1,516 @@
+{
+ "board": "Zeichnungen",
+ "bilder": [
+  {
+   "id": "z-p-03",
+   "t": "Allmende",
+   "d": "2025",
+   "q": "Portfolio · Gebäudeplanung, Wohnen und öffentliche Nutzung",
+   "lo": "../web/t/arch/p-03.jpg",
+   "hi": "../web/img/arch/p-03.jpg",
+   "w": 1186,
+   "h": 554
+  },
+  {
+   "id": "z-p-04",
+   "t": "Allmende",
+   "d": "2025",
+   "q": "Portfolio · Gebäudeplanung, Wohnen und öffentliche Nutzung",
+   "lo": "../web/t/arch/p-04.jpg",
+   "hi": "../web/img/arch/p-04.jpg",
+   "w": 1163,
+   "h": 647
+  },
+  {
+   "id": "z-p-05",
+   "t": "Allmende",
+   "d": "2025",
+   "q": "Portfolio · Gebäudeplanung, Wohnen und öffentliche Nutzung",
+   "lo": "../web/t/arch/p-05.jpg",
+   "hi": "../web/img/arch/p-05.jpg",
+   "w": 1163,
+   "h": 632
+  },
+  {
+   "id": "z-p-06",
+   "t": "Allmende",
+   "d": "2025",
+   "q": "Portfolio · Gebäudeplanung, Wohnen und öffentliche Nutzung",
+   "lo": "../web/t/arch/p-06.jpg",
+   "hi": "../web/img/arch/p-06.jpg",
+   "w": 1163,
+   "h": 629
+  },
+  {
+   "id": "z-p-07",
+   "t": "Allmende",
+   "d": "2025",
+   "q": "Portfolio · Gebäudeplanung, Wohnen und öffentliche Nutzung",
+   "lo": "../web/t/arch/p-07.jpg",
+   "hi": "../web/img/arch/p-07.jpg",
+   "w": 1163,
+   "h": 632
+  },
+  {
+   "id": "z-p-08",
+   "t": "Project RE:TRAIL",
+   "d": "2025/26",
+   "q": "Portfolio · Ländliche Revitalisierung, Anhui",
+   "lo": "../web/t/arch/p-08.jpg",
+   "hi": "../web/img/arch/p-08.jpg",
+   "w": 1186,
+   "h": 675
+  },
+  {
+   "id": "z-p-09",
+   "t": "Project RE:TRAIL",
+   "d": "2025/26",
+   "q": "Portfolio · Ländliche Revitalisierung, Anhui",
+   "lo": "../web/t/arch/p-09.jpg",
+   "hi": "../web/img/arch/p-09.jpg",
+   "w": 1163,
+   "h": 632
+  },
+  {
+   "id": "z-p-10",
+   "t": "Project RE:TRAIL",
+   "d": "2025/26",
+   "q": "Portfolio · Ländliche Revitalisierung, Anhui",
+   "lo": "../web/t/arch/p-10.jpg",
+   "hi": "../web/img/arch/p-10.jpg",
+   "w": 1163,
+   "h": 632
+  },
+  {
+   "id": "z-p-11",
+   "t": "Project RE:TRAIL",
+   "d": "2025/26",
+   "q": "Portfolio · Ländliche Revitalisierung, Anhui",
+   "lo": "../web/t/arch/p-11.jpg",
+   "hi": "../web/img/arch/p-11.jpg",
+   "w": 1166,
+   "h": 632
+  },
+  {
+   "id": "z-p-12",
+   "t": "Project RE:TRAIL",
+   "d": "2025/26",
+   "q": "Portfolio · Ländliche Revitalisierung, Anhui",
+   "lo": "../web/t/arch/p-12.jpg",
+   "hi": "../web/img/arch/p-12.jpg",
+   "w": 1163,
+   "h": 632
+  },
+  {
+   "id": "z-p-13",
+   "t": "Nachbarschaften an der Havel",
+   "d": "2024/25",
+   "q": "Portfolio · Städtebau",
+   "lo": "../web/t/arch/p-13.jpg",
+   "hi": "../web/img/arch/p-13.jpg",
+   "w": 1186,
+   "h": 675
+  },
+  {
+   "id": "z-p-14",
+   "t": "Nachbarschaften an der Havel",
+   "d": "2024/25",
+   "q": "Portfolio · Städtebau",
+   "lo": "../web/t/arch/p-14.jpg",
+   "hi": "../web/img/arch/p-14.jpg",
+   "w": 1163,
+   "h": 632
+  },
+  {
+   "id": "z-p-15",
+   "t": "Nachbarschaften an der Havel",
+   "d": "2024/25",
+   "q": "Portfolio · Städtebau",
+   "lo": "../web/t/arch/p-15.jpg",
+   "hi": "../web/img/arch/p-15.jpg",
+   "w": 1163,
+   "h": 623
+  },
+  {
+   "id": "z-p-16",
+   "t": "Nachbarschaften an der Havel",
+   "d": "2024/25",
+   "q": "Portfolio · Städtebau",
+   "lo": "../web/t/arch/p-16.jpg",
+   "hi": "../web/img/arch/p-16.jpg",
+   "w": 1163,
+   "h": 632
+  },
+  {
+   "id": "z-p-17",
+   "t": "Under Construction: Kunst am Bau",
+   "d": "2025",
+   "q": "Portfolio · Hands-on-Seminar, 3D-Druck mit Ton",
+   "lo": "../web/t/arch/p-17.jpg",
+   "hi": "../web/img/arch/p-17.jpg",
+   "w": 1186,
+   "h": 641
+  },
+  {
+   "id": "z-p-18",
+   "t": "Under Construction: Kunst am Bau",
+   "d": "2025",
+   "q": "Portfolio · Hands-on-Seminar, 3D-Druck mit Ton",
+   "lo": "../web/t/arch/p-18.jpg",
+   "hi": "../web/img/arch/p-18.jpg",
+   "w": 1163,
+   "h": 635
+  },
+  {
+   "id": "z-p-19",
+   "t": "Under Construction: Kunst am Bau",
+   "d": "2025",
+   "q": "Portfolio · Hands-on-Seminar, 3D-Druck mit Ton",
+   "lo": "../web/t/arch/p-19.jpg",
+   "hi": "../web/img/arch/p-19.jpg",
+   "w": 1163,
+   "h": 632
+  },
+  {
+   "id": "z-p-20",
+   "t": "Under Construction: Kunst am Bau",
+   "d": "2025",
+   "q": "Portfolio · Hands-on-Seminar, 3D-Druck mit Ton",
+   "lo": "../web/t/arch/p-20.jpg",
+   "hi": "../web/img/arch/p-20.jpg",
+   "w": 1160,
+   "h": 623
+  },
+  {
+   "id": "z-p-21",
+   "t": "Infrastructural Potential",
+   "d": "2026",
+   "q": "Portfolio · Städtebau Shanghai, freies Projekt",
+   "lo": "../web/t/arch/p-21.jpg",
+   "hi": "../web/img/arch/p-21.jpg",
+   "w": 1186,
+   "h": 637
+  },
+  {
+   "id": "z-p-22",
+   "t": "Infrastructural Potential",
+   "d": "2026",
+   "q": "Portfolio · Städtebau Shanghai, freies Projekt",
+   "lo": "../web/t/arch/p-22.jpg",
+   "hi": "../web/img/arch/p-22.jpg",
+   "w": 1163,
+   "h": 629
+  },
+  {
+   "id": "z-p-23",
+   "t": "Infrastructural Potential",
+   "d": "2026",
+   "q": "Portfolio · Städtebau Shanghai, freies Projekt",
+   "lo": "../web/t/arch/p-23.jpg",
+   "hi": "../web/img/arch/p-23.jpg",
+   "w": 1163,
+   "h": 626
+  },
+  {
+   "id": "z-p-24",
+   "t": "Infrastructural Potential",
+   "d": "2026",
+   "q": "Portfolio · Städtebau Shanghai, freies Projekt",
+   "lo": "../web/t/arch/p-24.jpg",
+   "hi": "../web/img/arch/p-24.jpg",
+   "w": 1163,
+   "h": 632
+  },
+  {
+   "id": "z-a-01",
+   "t": "Timber Structure",
+   "d": "2023/24",
+   "q": "Archiv · IKON",
+   "lo": "../web/t/arch/archiv/a-01.jpg",
+   "hi": "../web/img/arch/archiv/a-01.jpg",
+   "w": 1142,
+   "h": 473
+  },
+  {
+   "id": "z-a-02",
+   "t": "Timber Structure",
+   "d": "2023/24",
+   "q": "Archiv · IKON",
+   "lo": "../web/t/arch/archiv/a-02.jpg",
+   "hi": "../web/img/arch/archiv/a-02.jpg",
+   "w": 1169,
+   "h": 653
+  },
+  {
+   "id": "z-a-03",
+   "t": "Urban Infill",
+   "d": "2023/24",
+   "q": "Archiv · IEX",
+   "lo": "../web/t/arch/archiv/a-03.jpg",
+   "hi": "../web/img/arch/archiv/a-03.jpg",
+   "w": 1142,
+   "h": 527
+  },
+  {
+   "id": "z-a-04",
+   "t": "Urban Infill",
+   "d": "2023/24",
+   "q": "Archiv · IEX",
+   "lo": "../web/t/arch/archiv/a-04.jpg",
+   "hi": "../web/img/arch/archiv/a-04.jpg",
+   "w": 1166,
+   "h": 626
+  },
+  {
+   "id": "z-a-05",
+   "t": "disassemble reassemble repeat",
+   "d": "2023/24",
+   "q": "Archiv · IEB",
+   "lo": "../web/t/arch/archiv/a-05.jpg",
+   "hi": "../web/img/arch/archiv/a-05.jpg",
+   "w": 1142,
+   "h": 584
+  },
+  {
+   "id": "z-a-06",
+   "t": "disassemble reassemble repeat",
+   "d": "2023/24",
+   "q": "Archiv · IEB",
+   "lo": "../web/t/arch/archiv/a-06.jpg",
+   "hi": "../web/img/arch/archiv/a-06.jpg",
+   "w": 1169,
+   "h": 656
+  },
+  {
+   "id": "z-a-09",
+   "t": "Spatial Sequence",
+   "d": "2024",
+   "q": "Archiv · IEX",
+   "lo": "../web/t/arch/archiv/a-09.jpg",
+   "hi": "../web/img/arch/archiv/a-09.jpg",
+   "w": 1142,
+   "h": 563
+  },
+  {
+   "id": "z-a-10",
+   "t": "Spatial Sequence",
+   "d": "2024",
+   "q": "Archiv · IEX",
+   "lo": "../web/t/arch/archiv/a-10.jpg",
+   "hi": "../web/img/arch/archiv/a-10.jpg",
+   "w": 1169,
+   "h": 647
+  },
+  {
+   "id": "z-a-11",
+   "t": "Fortgeführt",
+   "d": "2024",
+   "q": "Archiv · IKON",
+   "lo": "../web/t/arch/archiv/a-11.jpg",
+   "hi": "../web/img/arch/archiv/a-11.jpg",
+   "w": 1142,
+   "h": 584
+  },
+  {
+   "id": "z-a-12",
+   "t": "Fortgeführt",
+   "d": "2024",
+   "q": "Archiv · IKON",
+   "lo": "../web/t/arch/archiv/a-12.jpg",
+   "hi": "../web/img/arch/archiv/a-12.jpg",
+   "w": 1169,
+   "h": 641
+  },
+  {
+   "id": "z-a-13",
+   "t": "Fortgeführt",
+   "d": "2024",
+   "q": "Archiv · IKON",
+   "lo": "../web/t/arch/archiv/a-13.jpg",
+   "hi": "../web/img/arch/archiv/a-13.jpg",
+   "w": 1169,
+   "h": 641
+  },
+  {
+   "id": "z-a-14",
+   "t": "The Edible Bricks",
+   "d": "2024",
+   "q": "Archiv · IAK",
+   "lo": "../web/t/arch/archiv/a-14.jpg",
+   "hi": "../web/img/arch/archiv/a-14.jpg",
+   "w": 1142,
+   "h": 563
+  },
+  {
+   "id": "z-a-15",
+   "t": "The Edible Bricks",
+   "d": "2024",
+   "q": "Archiv · IAK",
+   "lo": "../web/t/arch/archiv/a-15.jpg",
+   "hi": "../web/img/arch/archiv/a-15.jpg",
+   "w": 1166,
+   "h": 623
+  },
+  {
+   "id": "z-a-16",
+   "t": "Haus Rauch",
+   "d": "2024",
+   "q": "Archiv · CAD",
+   "lo": "../web/t/arch/archiv/a-16.jpg",
+   "hi": "../web/img/arch/archiv/a-16.jpg",
+   "w": 1142,
+   "h": 500
+  },
+  {
+   "id": "z-a-17",
+   "t": "Haus Rauch",
+   "d": "2024",
+   "q": "Archiv · CAD",
+   "lo": "../web/t/arch/archiv/a-17.jpg",
+   "hi": "../web/img/arch/archiv/a-17.jpg",
+   "w": 1169,
+   "h": 632
+  },
+  {
+   "id": "z-a-18",
+   "t": "Susanna",
+   "d": "2024/25",
+   "q": "Archiv · IAD",
+   "lo": "../web/t/arch/archiv/a-18.jpg",
+   "hi": "../web/img/arch/archiv/a-18.jpg",
+   "w": 1181,
+   "h": 623
+  },
+  {
+   "id": "z-a-19",
+   "t": "Susanna",
+   "d": "2024/25",
+   "q": "Archiv · IAD",
+   "lo": "../web/t/arch/archiv/a-19.jpg",
+   "hi": "../web/img/arch/archiv/a-19.jpg",
+   "w": 1169,
+   "h": 659
+  },
+  {
+   "id": "z-a-20",
+   "t": "Urban Townhouse",
+   "d": "2025",
+   "q": "Archiv · IKON",
+   "lo": "../web/t/arch/archiv/a-20.jpg",
+   "hi": "../web/img/arch/archiv/a-20.jpg",
+   "w": 1142,
+   "h": 563
+  },
+  {
+   "id": "z-a-21",
+   "t": "Urban Townhouse",
+   "d": "2025",
+   "q": "Archiv · IKON",
+   "lo": "../web/t/arch/archiv/a-21.jpg",
+   "hi": "../web/img/arch/archiv/a-21.jpg",
+   "w": 1166,
+   "h": 626
+  },
+  {
+   "id": "z-a-22",
+   "t": "Little Prince",
+   "d": "2025/26",
+   "q": "Archiv · Tongji University",
+   "lo": "../web/t/arch/archiv/a-22.jpg",
+   "hi": "../web/img/arch/archiv/a-22.jpg",
+   "w": 1142,
+   "h": 446
+  },
+  {
+   "id": "z-a-23",
+   "t": "Little Prince",
+   "d": "2025/26",
+   "q": "Archiv · Tongji University",
+   "lo": "../web/t/arch/archiv/a-23.jpg",
+   "hi": "../web/img/arch/archiv/a-23.jpg",
+   "w": 1169,
+   "h": 635
+  },
+  {
+   "id": "z-a-24",
+   "t": "Paper Construction",
+   "d": "2025/26",
+   "q": "Archiv · Tongji University",
+   "lo": "../web/t/arch/archiv/a-24.jpg",
+   "hi": "../web/img/arch/archiv/a-24.jpg",
+   "w": 1142,
+   "h": 473
+  },
+  {
+   "id": "z-a-25",
+   "t": "Paper Construction",
+   "d": "2025/26",
+   "q": "Archiv · Tongji University",
+   "lo": "../web/t/arch/archiv/a-25.jpg",
+   "hi": "../web/img/arch/archiv/a-25.jpg",
+   "w": 1169,
+   "h": 647
+  },
+  {
+   "id": "z-a-26",
+   "t": "Digital Heritage",
+   "d": "2025/26",
+   "q": "Archiv · Tongji University",
+   "lo": "../web/t/arch/archiv/a-26.jpg",
+   "hi": "../web/img/arch/archiv/a-26.jpg",
+   "w": 1142,
+   "h": 539
+  },
+  {
+   "id": "z-a-27",
+   "t": "Digital Heritage",
+   "d": "2025/26",
+   "q": "Archiv · Tongji University",
+   "lo": "../web/t/arch/archiv/a-27.jpg",
+   "hi": "../web/img/arch/archiv/a-27.jpg",
+   "w": 1169,
+   "h": 626
+  },
+  {
+   "id": "z-a-28",
+   "t": "Curatorial Studies",
+   "d": "2025/26",
+   "q": "Archiv · Tongji University",
+   "lo": "../web/t/arch/archiv/a-28.jpg",
+   "hi": "../web/img/arch/archiv/a-28.jpg",
+   "w": 1142,
+   "h": 473
+  },
+  {
+   "id": "z-a-29",
+   "t": "Curatorial Studies",
+   "d": "2025/26",
+   "q": "Archiv · Tongji University",
+   "lo": "../web/t/arch/archiv/a-29.jpg",
+   "hi": "../web/img/arch/archiv/a-29.jpg",
+   "w": 1166,
+   "h": 626
+  },
+  {
+   "id": "z-a-30",
+   "t": "Human Centered",
+   "d": "2025/26",
+   "q": "Archiv · Tongji University",
+   "lo": "../web/t/arch/archiv/a-30.jpg",
+   "hi": "../web/img/arch/archiv/a-30.jpg",
+   "w": 1142,
+   "h": 473
+  },
+  {
+   "id": "z-a-31",
+   "t": "Human Centered",
+   "d": "2025/26",
+   "q": "Archiv · Tongji University",
+   "lo": "../web/t/arch/archiv/a-31.jpg",
+   "hi": "../web/img/arch/archiv/a-31.jpg",
+   "w": 1166,
+   "h": 632
+  }
+ ],
+ "stand": "2026-12-16"
+}
