@@ -1,0 +1,123 @@
+<!doctype html><html lang="de"><head>
+<meta charset="utf-8">
+<!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Social</title><meta name="theme-color" content="#000000">
+<link rel="stylesheet" href="../pof.css" data-pof-css>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--ui)}
+main{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 68px) 20px 80px}
+h1{font-size:30px;font-weight:600;letter-spacing:-.03em;margin:0}
+.stand{font:400 10.5px var(--rand,var(--mono));color:var(--edge);margin:6px 0 24px;font-variant-numeric:tabular-nums}
+.wahl{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:none}
+.wahl::-webkit-scrollbar{display:none}
+.wahl button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--mute);font:500 14px var(--ui);padding:0 10px;height:42px;cursor:pointer;white-space:nowrap}
+.wahl button.on{color:var(--ink);border-bottom-color:var(--ink)}
+.zahlen{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-frame,3px);margin:20px 0 0;overflow:hidden}
+.zahlen div{background:var(--card);padding:18px 14px 14px}
+.zahlen b{display:block;font-size:40px;font-weight:500;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.zahlen span{display:block;font-size:13px;color:var(--mute);margin-top:8px}
+h2{font-size:15px;font-weight:600;margin:40px 0 10px}
+.zeile{display:grid;grid-template-columns:104px minmax(0,1fr) 56px 40px;gap:12px;align-items:center;width:100%;min-height:48px;background:none;border:0;border-top:1px solid var(--line);border-radius:0;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer}
+.zeile:last-child{border-bottom:1px solid var(--line)}
+.bk{height:6px;background:var(--card2);border-radius:var(--r-frame,3px);overflow:hidden}
+.bk i{display:block;height:100%;background:var(--ink)}
+.zeile .w,.zeile .l{text-align:right;font-variant-numeric:tabular-nums}
+.zeile .l{color:var(--mute);font-size:13px}
+.kopf{display:grid;grid-template-columns:104px minmax(0,1fr) 56px 40px;gap:12px;font-size:12px;color:var(--mute);padding-bottom:6px}
+.kopf span:nth-child(3),.kopf span:nth-child(4){text-align:right}
+.post{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.post:last-child{border-bottom:1px solid var(--line)}
+.post img{width:56px;height:70px;object-fit:cover;background:#fff;border-radius:var(--r-frame,3px)}
+.post b{display:block;font-weight:500}
+.post small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.post .links{display:flex;flex-wrap:wrap;gap:0 12px;margin-top:2px}
+.post .links a{color:var(--ink2);font-size:12.5px;text-underline-offset:3px;padding:8px 0}
+.post .n{text-align:right;font-variant-numeric:tabular-nums}
+.post .n b{font-size:22px;letter-spacing:-.02em}
+.post .n small{margin:0}
+.lage p{margin:0;padding:12px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px}
+.lage p:last-of-type{border-bottom:1px solid var(--line)}
+.lage b{font-weight:500}
+.fuss{color:var(--mute);font-size:13px;margin:12px 0 0}
+.leer{color:var(--mute);text-align:center;padding:60px 12px}
+[hidden]{display:none!important}
+@media(max-width:520px){
+ main{padding-left:14px;padding-right:14px}
+ .zahlen{grid-template-columns:repeat(2,1fr)}
+ .zeile,.kopf{grid-template-columns:84px minmax(0,1fr) 48px 34px;gap:10px}
+ .lage p{grid-template-columns:minmax(0,1fr);gap:2px}
+}
+</style></head><body>
+<main>
+  <h1>Social <small class="ver" data-ver="social" style="font-size:13px;color:var(--mute);font-weight:400;letter-spacing:0"></small></h1>
+  <p class="stand" id="stand"></p>
+  <div id="leer" class="leer">Lädt …</div>
+  <div id="seite" hidden>
+    <nav class="wahl" id="wahl"></nav>
+    <div class="zahlen" id="zahlen"></div>
+    <section id="apps"><h2>Nach App</h2>
+      <div class="kopf"><span></span><span></span><span>Aufrufe</span><span>Likes</span></div>
+      <div id="zeilen"></div>
+      <p class="fuss" id="offen"></p>
+    </section>
+    <h2>Posts</h2>
+    <div id="posts"></div>
+    <section class="lage" id="lage"></section>
+    <p class="fuss">Ein Strich heißt: Die App zeigt diese Zahl nicht.</p>
+  </div>
+</main>
+<script src="../versions.js"></script><script src="../theme.js"></script>
+<script>
+(function(){
+document.querySelectorAll('[data-ver]').forEach(function(e){var t=window.pofVer&&pofVer(e.dataset.ver);if(t)e.textContent=t});
+var $=function(i){return document.getElementById(i)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var D=null,wahl='alle';
+var FELDER=[['aufrufe','Aufrufe'],['likes','Likes'],['kommentare','Kommentare'],['klicks','Klicks']];
+function summe(f,id){
+  var s=null;
+  (D.posts||[]).forEach(function(p){Object.keys(p.kanaele||{}).forEach(function(k){
+    if(id!=='alle'&&k!==id)return;
+    var v=p.kanaele[k][f];if(typeof v==='number')s=(s||0)+v;
+  })});
+  return s;
+}
+function z(v){return v==null?'–':Number(v).toLocaleString('de-DE')}
+function mal(){
+  var P=D.plattformen||[];
+  if(wahl!=='alle'&&!P.some(function(p){return p.id===wahl}))wahl='alle';
+  $('wahl').innerHTML=[{id:'alle',name:'Alles'}].concat(P).map(function(p){return '<button data-w="'+esc(p.id)+'"'+(p.id===wahl?' class="on"':'')+'>'+esc(p.name)+'</button>'}).join('');
+  $('zahlen').innerHTML=FELDER.map(function(f){return '<div><b>'+z(summe(f[0],wahl))+'</b><span>'+f[1]+'</span></div>'}).join('');
+  $('apps').hidden=wahl!=='alle';$('lage').hidden=wahl!=='alle'||!D.lage;
+  var max=Math.max.apply(null,[1].concat(P.map(function(p){return summe('aufrufe',p.id)||0})));
+  $('zeilen').innerHTML=P.slice().sort(function(a,b){return (summe('aufrufe',b.id)||-1)-(summe('aufrufe',a.id)||-1)}).map(function(p){
+    var a=summe('aufrufe',p.id);
+    return '<button class="zeile" data-w="'+esc(p.id)+'"><span>'+esc(p.name)+'</span><span class="bk"><i style="width:'+Math.round((a||0)/max*100)+'%"></i></span><span class="w">'+z(a)+'</span><span class="l">'+z(summe('likes',p.id))+'</span></button>';
+  }).join('');
+  $('offen').textContent=(D.offen||[]).length?'Noch nicht verbunden: '+D.offen.join(', '):'';
+  var posts=(D.posts||[]).map(function(p){
+    var a=null,l=null,links=[];
+    P.forEach(function(pl){var k=p.kanaele&&p.kanaele[pl.id];if(!k||(wahl!=='alle'&&pl.id!==wahl))return;
+      if(typeof k.aufrufe==='number')a=(a||0)+k.aufrufe;
+      if(typeof k.likes==='number')l=(l||0)+k.likes;
+      if(/^https:\/\//.test(k.url||''))links.push('<a href="'+esc(k.url)+'" target="_blank" rel="noopener">'+esc(pl.name)+'</a>');
+    });
+    return {a:a,l:l,n:links.length,h:'<div class="post"><img alt="" src="'+(/^(bilder\/[\w.-]+$|data:image\/)/.test(p.bild||'')?esc(p.bild):'')+'"><div><b>'+esc(p.titel)+'</b><small>'+esc(String(p.datum||'').split('-').reverse().join('.'))+'</small><span class="links">'+links.join('')+'</span></div><div class="n"><b>'+z(a)+'</b><small>Aufrufe</small><small>'+z(l)+' '+(l===1?'Like':'Likes')+'</small></div></div>'};
+  }).filter(function(x){return x.n}).sort(function(x,y){return (y.a||0)-(x.a||0)||(y.l||0)-(x.l||0)});
+  $('posts').innerHTML=posts.map(function(x){return x.h}).join('')||'<p class="fuss">Hier ist noch nichts gepostet.</p>';
+  var g=D.lage||{};
+  $('lage').innerHTML='<h2>Was funktioniert</h2>'+[['gut','Läuft'],['schlecht','Läuft nicht'],['test','Als Nächstes']].map(function(r){return g[r[0]]?'<p><b>'+r[1]+'</b><span>'+esc(g[r[0]])+'</span></p>':''}).join('')+(g.sicher?'<p class="fuss" style="display:block;border:0;padding:12px 0 0">'+esc(g.sicher)+'</p>':'');
+  var t=new Date(D.stand);$('stand').textContent=isNaN(t)?'':'Stand '+t.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+', '+t.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+  $('leer').hidden=true;$('seite').hidden=false;
+}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-w]');if(b){wahl=b.dataset.w;mal();scrollTo(0,0)}});
+(async function(){
+  try{
+    var P=window.parent;if(!P||P===window||!P.claude)throw 0;
+    var db=await P.claude.use('db');
+    db.doc('social/stats').onSnapshot(function(d){if(d.exists){D=d.data();mal()}else $('leer').textContent='Noch keine Zahlen.'});
+  }catch(e){$('leer').textContent='Öffne Social in pof Board.'}
+})();
+})();
+</script></body></html>

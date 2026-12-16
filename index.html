@@ -4259,7 +4259,7 @@ const setSrc=u=>{try{wf.contentWindow.location.replace(u)}catch(e){wf.src=u}};
 /* nur den Cache-Brecher (v=Zeitstempel) entfernen, echte Parameter wie ?v=vasen bleiben */
 const clean=h=>{try{const u=new URL(h);if(/^\d{10,}$/.test(u.searchParams.get('v')||''))u.searchParams.delete('v');return u.href}catch(e){return h}};
 /* Name für „Zurück zu …“: Startseiten der Bereiche mit festem Namen, Unterseiten mit ihrem Titel */
-const BNAME={web:'Website',store:'Shop',maker:'Maker Space',uni:'Studium',roboter:'Roboter',drucker:'Drucker',karte:'Karte',desktop:'Bildschirm',modellbau:'Modellbau',news:'Newsletter',mail:'Mails',finanzen:'Finanzen',instagram:'Post-Planer',todo:'To-do',vorschlaege:'Vorschläge',feedback:'Feedback',verlauf:'Verlauf',protokolle:'Protokolle',lernen:'Lernen',profil:'Profil'};
+const BNAME={web:'Website',store:'Shop',maker:'Maker Space',uni:'Studium',roboter:'Roboter',drucker:'Drucker',karte:'Karte',desktop:'Bildschirm',modellbau:'Modellbau',news:'Newsletter',mail:'Mails',finanzen:'Finanzen',instagram:'Post-Planer',todo:'To-do',vorschlaege:'Vorschläge',feedback:'Feedback',verlauf:'Verlauf',protokolle:'Protokolle',social:'Social',lernen:'Lernen',profil:'Profil'};
 const titleOf=()=>{try{const pa=wf.contentWindow.location.pathname,rel=pa.startsWith(appBase)?pa.slice(appBase.length):pa,seg=rel.split('/')[0];
   if(BNAME[seg]&&/^[^/]+\/(index\.html)?$/.test(rel))return BNAME[seg];
   return (wf.contentDocument.title||'').replace(/^pof\s*/i,'').replace(/^[–—·|-]\s*/,'').split(/\s[–—·|]\s/)[0].trim()||BNAME[seg]||'Zurück'}catch(e){return 'Zurück'}};
@@ -4954,6 +4954,7 @@ const $=id=>document.getElementById(id),B=document.body,mob=()=>matchMedia('(max
 /* ---- Icons (eine Linienstärke, ein Raster) ---- */
 const P={
 prot:'<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4M9 12h6M9 15.5h6"/>',
+social:'<path d="M4 20h16M7 20v-7M12 20V5M17 20v-10"/>',
 fb:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',zeit:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',lern:'<path d="M3 8l9-4 9 4-9 4z"/><path d="M7 10v5c0 1.5 2.5 3 5 3s5-1.5 5-3v-5"/>',
  home:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/>',
  auf:'<rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8.5 9.5l1.6 1.6 3-3M8.5 15.5h7"/>',
@@ -4989,7 +4990,7 @@ fb:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',zeit:'<circle cx="1
 };
 const ico=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
 /* ---- Bereiche: Name, Icon, wie aktivieren ---- */
-const AREAS={insta:['Post-Planer','insta'],geld:['Finanzen','geld'],auf:['Aufgaben','auf','mAuf'],chat:['Chat','chat','mChat'],frag:['Fragen','frag','mFrag'],bib:['Bibliothek','bib','mBib'],stat:['Übersicht','stat','mStat'],
+const AREAS={social:['Social','social'],insta:['Post-Planer','insta'],geld:['Finanzen','geld'],auf:['Aufgaben','auf','mAuf'],chat:['Chat','chat','mChat'],frag:['Fragen','frag','mFrag'],bib:['Bibliothek','bib','mBib'],stat:['Übersicht','stat','mStat'],
  rh:['Rhino','rh','mRh'],ls:['Letzter Stand','ls','mLs'],desk:['Sortierer','desk','mDesk'],vase:['Vasen','vase','mVase'],maker:['Maker Space','maker'],uni:['Studium','uni'],robot:['Roboter','robot'],drucker:['Drucker','drucker'],karte:['Karte','karte'],screen:['Bildschirm','screen'],modellbau:['Modellbau','modellbau'],news:['Newsletter','news'],mail:['Mails','mail'],todo:['To-do','todo'],vor:['Vorschläge','vor'],fb:['Feedback','fb'],zeit:['Verlauf','zeit'],prot:['Protokolle','prot'],lern:['Lernen','lern'],prof:['Profil','prof'],einst:['Einstellungen','einst'],web:['Website','web'],shop:['Shop','shop'],people:['Leute','people'],out:['Abmelden','out']};
 const MODES=['chat','bib','rh','ls','frag','stat','desk','vase'];
 function curMode(){if(B.classList.contains('is-home'))return 'home';for(const m of MODES)if(B.classList.contains(m))return m;return 'auf'}
@@ -5014,6 +5015,7 @@ function go(k){
   if(k==='mail'){window.pofOpenWeb&&window.pofOpenWeb('mail/');return}
   if(k==='geld'){window.pofOpenWeb&&window.pofOpenWeb('finanzen/');return}
   if(k==='insta'){window.pofOpenWeb&&window.pofOpenWeb('instagram/');return}
+  if(k==='social'){window.pofOpenWeb&&window.pofOpenWeb('social/');return}
   if(k==='todo'){window.pofOpenWeb&&window.pofOpenWeb('todo/');return}
   if(k==='vor'){window.pofOpenWeb&&window.pofOpenWeb('vorschlaege/');return}
   if(k==='fb'){window.pofOpenWeb&&window.pofOpenWeb('feedback/');return}
@@ -5033,7 +5035,7 @@ function go(k){
 window.pofHome={go};
 /* ---- Icon-Leiste (Rechner) ---- */
 const rail=$('rail');
-const RAIL=['auf','chat','todo','prot','mail','frag','vor','fb','zeit','bib','stat','rh','ls','maker','drucker','uni','lern','news','karte','screen','modellbau','robot','|','web','shop','geld','insta','~','prof','einst','people','out'];
+const RAIL=['auf','chat','todo','prot','mail','frag','vor','fb','zeit','bib','stat','rh','ls','maker','drucker','uni','lern','news','karte','screen','modellbau','robot','|','web','shop','geld','insta','social','~','prof','einst','people','out'];
 rail.innerHTML='<button class="rlogo pof-logo" data-k="home" title="Start">pof</button>'+RAIL.map(k=>k==='|'?'<span class="rsep"></span>':k==='~'?'<span class="rgrow"></span>':
   `<button class="ri" data-k="${k}" title="${AREAS[k][0]}" ${['auf','chat','rh','out'].includes(k)?'':'data-g="no"'}>${ico(AREAS[k][1])}<span>${AREAS[k][0]}</span>${k==='frag'?'<b class="bdg" hidden></b>':''}</button>`).join('');
 /* Kontaktbogen: Suche und Neue Aufgabe sitzen rechts in der Kopfleiste (nur Rechner) */
@@ -5041,12 +5043,12 @@ rail.innerHTML='<button class="rlogo pof-logo" data-k="home" title="Start">pof</
   rail.querySelector('.rsuch').addEventListener('click',e=>{e.stopPropagation();window.pofSuche&&pofSuche()});
   rail.querySelector('.rneu').addEventListener('click',e=>{e.stopPropagation();const w=$('wov');if(w&&w.classList.contains('on'))window.pofCloseWeb&&pofCloseWeb({how:'rail'});go('new')})}}
 /* Leiste: gruppiert (wenige Hauptbereiche, Rest über Start) oder alle Bereiche – Einstellung in Einstellungen */
-const RAIL_KURZ=['auf','chat','todo','prot','mail','uni','maker','drucker','shop','geld','insta','prof','einst','people','out'];
+const RAIL_KURZ=['auf','chat','todo','prot','mail','uni','maker','drucker','shop','geld','insta','social','prof','einst','people','out'];
 window.pofRailNeu=function(){let g='gruppen';try{g=localStorage.getItem('pofRailGruppen')||'gruppen'}catch(e){}
   rail.classList.toggle('kurz',g==='gruppen');rail.querySelectorAll('.ri').forEach(b=>b.classList.toggle('nkurz',!RAIL_KURZ.includes(b.dataset.k)))};
 pofRailNeu();addEventListener('storage',e=>{if(e.key==='pofRailGruppen')pofRailNeu()});
 /* Bereich → Unterseite im Fenster (für Markierung in der Leiste) */
-const WEBK={web:'web',store:'shop',maker:'maker',uni:'uni',roboter:'robot',drucker:'drucker',karte:'karte',desktop:'screen',modellbau:'modellbau',news:'news',mail:'mail',finanzen:'geld',instagram:'insta',todo:'todo',vorschlaege:'vor',feedback:'fb',verlauf:'zeit',protokolle:'prot',lernen:'lern',profil:'prof',einstellungen:'einst'};
+const WEBK={web:'web',store:'shop',maker:'maker',uni:'uni',roboter:'robot',drucker:'drucker',karte:'karte',desktop:'screen',modellbau:'modellbau',news:'news',mail:'mail',finanzen:'geld',instagram:'insta',todo:'todo',vorschlaege:'vor',feedback:'fb',verlauf:'zeit',protokolle:'prot',social:'social',lernen:'lern',profil:'prof',einstellungen:'einst'};
 const wovOn=()=>{const w=$('wov');return !!(w&&w.classList.contains('on'))};
 function webKey(){if(!wovOn())return null;const w=$('wov');let p=w.dataset.p||'';
   const base=new URL('.',location.href).pathname;if(p.startsWith(base))p=p.slice(base.length);
@@ -5093,8 +5095,8 @@ $('navR').onclick=()=>{const m=curMode();
   if(m==='desk'||m==='vase'){B.classList.toggle('drawer');return}};
 /* ---- Startseite ---- */
 const MAIN=[['auf','Aufgaben'],['vor','Vorschläge'],['chat','Chat'],['new','Neue Aufgabe']];
-const GRID=['todo','prot','mail','vor','fb','zeit','bib','stat','rh','ls','maker','drucker','uni','lern','news','karte','screen','modellbau','robot','web','shop','prof'];
-const GROUPS=[['Arbeit',['todo','prot','mail','vor','fb','zeit','stat','rh']],['Studium',['uni','lern','news','bib','karte','modellbau']],['Werkstatt & Shop',['maker','drucker','robot','geld','insta']]];
+const GRID=['todo','social','prot','mail','vor','fb','zeit','bib','stat','rh','ls','maker','drucker','uni','lern','news','karte','screen','modellbau','robot','web','shop','prof'];
+const GROUPS=[['Arbeit',['todo','prot','mail','vor','fb','zeit','stat','rh']],['Studium',['uni','lern','news','bib','karte','modellbau']],['Werkstatt & Shop',['maker','drucker','robot','geld','insta','social']]];
 const tileB=k=>`<button class="hg" data-k="${k}" ${k!=='rh'?'data-g="no"':''}><span class="tile">${ico(AREAS[k][1])}</span><span>${AREAS[k][0]}</span></button>`;
 /* Nutzung zählen: was du oft öffnest, rückt nach vorn; Claude sieht die Zahlen (claude/nutzung).
    Regel „Selten genutzt“: Bereiche, die 14 Tage lang auf keinem deiner Geräte angetippt wurden, wandern in eine eingeklappte Gruppe
