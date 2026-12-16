@@ -264,31 +264,6 @@ h1,h2,h3{font-family:var(--ui);font-weight:600;letter-spacing:-.025em;margin:0}
 body:has(#view-prints:not(.on)) .hero{display:none}
 </style>
 <script src="sprache.js"></script>
-<style id="pof-buehne">
-/* Start-Bühne: der Shop öffnet auf der neuesten Vase, weiß im leeren Raum (Arctic), nur drehen */
-.buehne{position:relative;height:min(76vh,780px);min-height:420px;background:#fff;color:#111;overflow:hidden;border-bottom:1px solid var(--line)}
-.buehne[hidden]{display:none}
-body:has(#view-prints:not(.on)) .buehne{display:none}
-.bframe{position:absolute;inset:0}
-.bframe iframe,.bframe img{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .9s ease}
-.bframe img{object-fit:contain;padding:6% 6% 12%}
-.bframe .da{opacity:1}
-.binfo{position:absolute;left:clamp(18px,5vw,64px);bottom:clamp(20px,5vh,54px);max-width:min(78vw,420px);pointer-events:none}
-.binfo>*{pointer-events:auto}
-.bey{font-size:13px;color:#777;font-weight:500}
-.bname{font-size:clamp(34px,6vw,64px);font-weight:300;letter-spacing:-.045em;line-height:1.02;margin-top:6px;color:#111}
-.bsub{margin-top:8px;font-size:15px;color:#666;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
-.bsub b{color:#111;font-weight:500}
-.bbtn{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
-.bbtn button{font:inherit;font-size:14px;border-radius:var(--r-pill,8px);padding:11px 20px;border:1px solid #111;background:#111;color:#fff;cursor:pointer;transition:transform var(--d1,.12s) var(--ease,ease),opacity .2s ease}
-.bbtn button.g{background:transparent;color:#111}
-@media(hover:hover) and (pointer:fine){.bbtn button:hover{opacity:.88}}
-.bbtn button.g::after{content:" ↓"}
-.bhint{position:absolute;right:clamp(14px,4vw,40px);bottom:clamp(20px,5vh,54px);font-size:12px;color:#888;pointer-events:none;transition:opacity .8s ease}
-.buehne.gedreht .bhint{opacity:0}
-@media(max-width:640px){.buehne{height:74vh;min-height:460px}.bhint{top:14px;bottom:auto;right:16px}.bframe iframe{height:calc(100% - 190px)}.bname{font-size:34px}.binfo{bottom:20px}}
-@media(prefers-reduced-motion:reduce){.bframe iframe,.bframe img{transition:none}}
-</style>
 <style id="pof-kb">
 /* Kontaktbogen für den Shop (16.12.2026, zweite Runde): der Shop steht wie die Website auf Film.
    Nummerierte Bildfelder, Preise und Zähler in Randschrift, Haarlinien statt Schatten, ein Primärknopf je Ansicht.
@@ -508,6 +483,31 @@ h1,h2,h3{font-family:var(--ui);font-weight:600;letter-spacing:-.03em}
 .toast{background:var(--ink);color:var(--bg);border-radius:var(--r-pill)}
 @media(hover:hover) and (pointer:fine){.citem .rm:hover{color:var(--red,#ff5b4a)}}
 
+/* Staffage (16.12.2026): Pakete als Bildfelder auf Film, Randzeile mit Nummer und Preis, Meta in Randschrift. Leer: drei unbelichtete Felder. */
+.stfgrid{display:grid;gap:clamp(10px,1.4vw,16px);grid-template-columns:repeat(auto-fill,minmax(280px,1fr));counter-reset:bild}
+.stfgrid .card{cursor:pointer;text-align:left}
+.stfgrid .card .ph{position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--card2)}
+.stfgrid .card .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.stfgrid .card .pr{color:var(--ink)}
+.stfmeta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font:400 10.5px/1.5 var(--rand);letter-spacing:.02em;color:var(--edge);font-variant-numeric:tabular-nums}
+.stfgrid .card:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.stfgrid.leer{display:block}
+.stfleer{padding:clamp(18px,3vw,28px) 0 8px}
+.stfrahmen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.4vw,16px);max-width:720px}
+.stfrahmen i{display:flex;align-items:flex-end;aspect-ratio:4/3;padding:8px 10px;border:1px dashed var(--line2);border-radius:var(--r-frame);font:400 10.5px/1 var(--rand);font-style:normal;letter-spacing:.02em;color:var(--faint)}
+.stfsatz{margin:22px 0 6px;color:var(--mute);font-size:15px}
+.stfrand{margin:0;font:400 10.5px/1.5 var(--rand);letter-spacing:.02em;color:var(--edge)}
+.stfbald{font:400 11px/1 var(--rand);letter-spacing:.02em;color:var(--edge);padding:14px 0}
+.pvimg.stf{aspect-ratio:4/3;background:var(--card2)}
+.pvimg.stf img{width:100%;height:100%;max-height:none;object-fit:cover}
+.stfbilder{display:flex;gap:8px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+.stfbilder button{position:relative;flex:none;width:76px;aspect-ratio:4/3;padding:0;border:1px solid var(--line);border-radius:var(--r-frame);overflow:hidden;background:var(--card2);cursor:pointer}
+.stfbilder button[aria-pressed=true]{border-color:var(--ink)}
+.stfbilder img{width:100%;height:100%;object-fit:cover;display:block}
+.stfbilder i{position:absolute;left:4px;bottom:3px;font:400 9.5px/1 var(--rand);font-style:normal;color:#f2f2ef;text-shadow:0 0 3px rgba(0,0,0,.8)}
+@media(hover:hover) and (pointer:fine){.stfbilder button:hover{border-color:var(--ink2)}}
+@media(max-width:640px){.stfgrid{grid-template-columns:1fr}.stfrahmen{gap:8px}}
+
 /* Handy: Kopfzeile in einer Zeile, Reiter wischen statt umbrechen */
 @media(max-width:640px){
  header.bar{gap:8px;padding:0 12px 0 16px}header.bar .logo{flex:none;font-size:28px}header.bar .logo img,header.bar .logo svg{height:26px;width:auto;min-width:0}
@@ -530,68 +530,146 @@ h1,h2,h3{font-family:var(--ui);font-weight:600;letter-spacing:-.03em}
  .card .bd,.vgrid .bd{padding:10px 11px 12px}
 }
 </style>
+<style id="pof-brett">
+/* Shop als Board (16.12.2026, dritte Runde): eine unendliche Fläche aus allen Produkten, wie die Website und boards/.
+   Prints als Bildfelder, Vasen freigestellt auf Film (img/frei/*.webp). Antippen = Produktansicht mit „In den Warenkorb“.
+   Kopf schlank (Logo, Reiter mit Zähler, Sprache, Warenkorb, Menü). Kein Titelbild, kein Avatar, keine Kennzahlen. */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{font:400 15px/1.45 var(--ui)}
+.kopf svg,.zur svg,.mehr svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Kopfleiste: schwebt über der Fläche (Verlauf statt Glas) */
+.kopf{position:fixed;z-index:20;left:0;right:0;top:0;height:calc(64px + env(safe-area-inset-top));padding:env(safe-area-inset-top) clamp(10px,2vw,24px) 0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;
+  background:linear-gradient(var(--bg) 0,var(--bg) 45%,color-mix(in srgb,var(--bg) 0%,transparent) 100%);pointer-events:none}
+.kopf>*{pointer-events:auto}
+.kopf .logo{justify-self:start;display:inline-flex;padding:6px;line-height:1;font-size:30px;color:var(--ink);text-decoration:none}
+.reiter{display:flex;gap:2px;scrollbar-width:none}.reiter::-webkit-scrollbar{display:none}
+.reiter button{position:relative;flex:none;display:inline-flex;align-items:baseline;gap:7px;min-height:40px;padding:10px 10px 9px;font-size:14.5px;font-weight:500;color:var(--mute);letter-spacing:-.01em;white-space:nowrap}
+.reiter button .rn{font:400 10px/1 var(--rand);letter-spacing:.02em;color:var(--edge);font-variant-numeric:tabular-nums}
+.reiter button .rn:empty{display:none}
+.reiter button[aria-selected=true]{color:var(--ink)}
+.reiter button::after{content:"";position:absolute;left:10px;right:10px;bottom:2px;height:2px;background:var(--ink);transform:scaleX(0);transition:transform var(--d2) var(--ease)}
+.reiter button[aria-selected=true]::after{transform:none}
+.kr{justify-self:end;display:flex;align-items:center;gap:6px}
+.spr{min-width:36px;height:36px;padding:0 6px;border-radius:var(--r-pill);font:400 11px/1 var(--rand)!important;letter-spacing:.02em;color:var(--edge)}
+.kr .cartb{margin-left:0;background:var(--bg)}
+.mehr{position:relative;width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--line2);border-radius:var(--r-pill);color:var(--ink);background:var(--bg)}
+.mehr .x{display:none}body.mn .mehr .x{display:block}body.mn .mehr .s{display:none}
+@media(hover:hover) and (pointer:fine){.reiter button:hover,.spr:hover{color:var(--ink)}.mehr:hover{border-color:var(--ink2)}}
+body.seite .kopf,body.mn .kopf{background:var(--bg);border-bottom:1px solid var(--line)}
+
+/* Fläche: unendlich in alle Richtungen, das Bild in der Mitte poppt groß */
+.fl{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:opacity 160ms ease}
+.fl.drag{cursor:grabbing}
+.fl.weg{opacity:0;transition-duration:120ms}
+.tl{position:absolute;left:0;top:0;display:block;padding:0;margin:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame);will-change:transform,opacity;transform-origin:50% 50%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tl img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;border-radius:2px;opacity:0;transition:opacity .3s ease;-webkit-user-drag:none;pointer-events:none}
+.tl img.in{opacity:1}
+.tl i{position:absolute;left:0;right:0;top:calc(100% + 3px);display:flex;justify-content:space-between;gap:6px;font:400 6px/1 var(--rand);font-style:normal;letter-spacing:.02em;color:var(--edge);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
+.tl i span:last-child{color:var(--ink2)}
+.tl.cut{background:none;border-color:transparent}
+.tl.cut img{object-fit:contain;border-radius:0}
+.tl.neu i span:first-child{color:var(--ink)}
+@media(hover:hover) and (pointer:fine){.tl:not(.cut):hover{border-color:var(--ink2)}}
+
+/* Randzeile unten: was in der Mitte liegt, Preis in Randschrift, ein gefüllter Knopf */
+.rand{position:fixed;z-index:15;left:0;right:0;bottom:0;padding:34px 16px calc(18px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;
+  background:linear-gradient(color-mix(in srgb,var(--bg) 0%,transparent),var(--bg) 62%)}
+.rand b{display:block;font-weight:500;font-size:16px;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity var(--d1) ease}
+.rand .rn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-width:640px;margin:5px auto 0;font:400 10.5px/1.5 var(--rand);letter-spacing:.02em;color:var(--edge);font-variant-numeric:tabular-nums;overflow:hidden;white-space:pre-wrap;transition:opacity var(--d1) ease}
+.rand.wechsel b,.rand.wechsel .rn{opacity:.35}
+.rand .go{pointer-events:auto;display:inline-flex;align-items:center;height:38px;margin-top:12px;padding:0 20px;border-radius:var(--r-pill);background:var(--ink);color:var(--bg);font-size:14px;font-weight:500}
+@media(hover:hover) and (pointer:fine){.rand .go:hover{opacity:.88}}
+.tipp{display:block;margin-top:9px;font-size:12.5px;color:var(--mute)}
+.tipp.weg{display:none}
+.leer{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:0 24px;pointer-events:none}
+.leer .stfrahmen{width:min(560px,86vw)}
+.leer .stfsatz{margin:22px 0 6px}
+
+/* Menü: Seiten, Rechtliches, Social – auf Film, große Wörter wie das Website-Menü */
+.menu{position:fixed;inset:0;z-index:19;background:var(--bg);padding:calc(84px + env(safe-area-inset-top)) clamp(18px,4vw,48px) calc(26px + env(safe-area-inset-bottom));overflow-y:auto;
+  opacity:0;visibility:hidden;transition:opacity 150ms ease,visibility 0s 150ms}
+body.mn .menu{opacity:1;visibility:visible;transition:opacity var(--d2) var(--ease),visibility 0s}
+.menu .mi{max-width:1180px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:flex-end}
+.menu ul{list-style:none;margin:0;padding:0}
+.menu .grp button{display:block;padding:3px 0;font-size:clamp(34px,4.6vw,58px);font-weight:500;line-height:1.08;letter-spacing:-.04em;color:var(--mute);text-align:left;transition:color var(--d2) ease}
+.menu .legal{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:34px;padding-top:12px;border-top:1px solid var(--line)}
+.menu .legal a,.menu .soc a{display:inline-block;padding:8px 0;font-size:14px;color:var(--ink2);text-decoration:none}
+.menu .soc{display:flex;flex-wrap:wrap;gap:0 22px}
+.menu .soc a{color:var(--mute)}
+.menu .ft{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;margin-top:22px;padding-top:12px;border-top:1px solid var(--line);color:var(--mute);font-size:12.5px}
+.menu .ft .rn{font:400 10.5px/1.5 var(--rand);letter-spacing:.02em;color:var(--edge)}
+@media(hover:hover) and (pointer:fine){.menu .grp button:hover,.menu .legal a:hover,.menu .soc a:hover{color:var(--ink)}}
+
+/* Seiten über dem Board */
+.seiten{position:fixed;inset:0;z-index:18;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-top:calc(64px + env(safe-area-inset-top));
+  opacity:0;visibility:hidden;transition:opacity 150ms ease,visibility 0s 150ms}
+body.seite .seiten{opacity:1;visibility:visible;transition:opacity var(--d2) var(--ease),visibility 0s}
+.seitekopf{max-width:1180px;margin:0 auto;padding:10px var(--gap) 0}
+.zur{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px 0 2px;color:var(--mute);font-size:14px}
+@media(hover:hover) and (pointer:fine){.zur:hover{color:var(--ink)}}
+.seiten .foot{margin-top:48px}
+.seiten .sechead{margin-top:14px}
+
+@media(max-width:700px){
+  .kopf{height:calc(118px + env(safe-area-inset-top));grid-template-columns:1fr auto;grid-template-rows:54px 44px 1fr;gap:0 8px;padding:env(safe-area-inset-top) 10px 0;background:linear-gradient(var(--bg) 0,var(--bg) 84%,color-mix(in srgb,var(--bg) 0%,transparent) 100%)}
+  body.seite .kopf,body.mn .kopf{height:calc(98px + env(safe-area-inset-top))}
+  .kopf .logo{grid-column:1;grid-row:1}.kopf .logo svg{height:28px!important;width:auto}
+  .kr{grid-column:2;grid-row:1}
+  .reiter{grid-column:1/-1;grid-row:2;overflow-x:auto;margin:0 -10px;padding:0 4px;gap:0}
+  .reiter button:first-child{margin-left:auto}.reiter button:last-child{margin-right:auto}
+  .reiter button{padding:10px 8px 9px;font-size:14px;gap:5px}
+  .reiter button::after{left:8px;right:8px}
+  .menu{padding-top:calc(112px + env(safe-area-inset-top))}
+  .menu .grp button{font-size:34px}
+  .seiten{padding-top:calc(100px + env(safe-area-inset-top))}
+  .rand{padding-top:40px}
+  .rand b{font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){.fl,.menu,.seiten,.reiter button::after{transition:opacity 150ms ease!important}}
+</style>
 </head>
 <body>
-<div class="banner">Vorschau-Shop · Prints aus pof-Fotografien</div>
-<header class="bar">
-  <a class="logo" href="#" id="home">pof</a>
-  <nav class="nav">
-    <button class="t" data-view="prints" aria-current="true">Prints</button>
-    <button class="t" data-view="vasen">Vasen</button>
-    <button class="t" data-view="objekte">Eigenes Objekt</button>
-    <button class="t" data-view="about">Über</button>
-    <button class="t" data-view="faq">FAQ</button>
-    <button class="t" id="langB" aria-label="Sprache / language" style="font-weight:600">EN</button>
-    <span id="openCart" class="cartb" role="button" tabindex="0" aria-label="Warenkorb"><svg viewBox="0 0 24 24"><path d="M5.5 8h13l-1 12h-11z"/><path d="M9 8V6.8a3 3 0 0 1 6 0V8"/></svg><b id="cartN">0</b></span>
+<header class="kopf" id="kopf">
+  <a class="logo" href="#" id="home" aria-label="Alle Produkte">pof</a>
+  <nav class="reiter" id="reiter" role="tablist" aria-label="Sortiment">
+    <button role="tab" data-f="" aria-selected="true">Alle<span class="rn" data-n></span></button>
+    <button role="tab" data-f="print" aria-selected="false">Prints<span class="rn" data-n></span></button>
+    <button role="tab" data-f="vase" aria-selected="false">Vasen<span class="rn" data-n></span></button>
+    <button role="tab" data-f="staffage" aria-selected="false">Staffage<span class="rn" data-n></span></button>
+    <button role="tab" data-f="gut" aria-selected="false">Gutschein<span class="rn" data-n></span></button>
   </nav>
+  <div class="kr">
+    <button class="spr" id="langB" aria-label="Sprache / language">EN</button>
+    <span id="openCart" class="cartb" role="button" tabindex="0" aria-label="Warenkorb"><svg viewBox="0 0 24 24"><path d="M5.5 8h13l-1 12h-11z"/><path d="M9 8V6.8a3 3 0 0 1 6 0V8"/></svg><b id="cartN">0</b></span>
+    <button class="mehr" id="mehrB" aria-label="Menü" aria-expanded="false" aria-controls="menu"><svg class="s" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16"/></svg><svg class="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
 </header>
 
-<section class="buehne" id="buehne" aria-label="Neueste Vase in 3D" hidden>
-  <div class="bframe" id="bFrame"></div>
-  <div class="binfo">
-    <div class="bey">Neu im Shop</div>
-    <div class="bname" id="bName"></div>
-    <div class="bsub"><span id="bEy"></span><b id="bPr"></b></div>
-    <div class="bbtn"><button type="button" id="bSehen">Ansehen</button><button type="button" id="bWeiter" class="g">Zum Shop</button></div>
+<!-- Board: unendliche Fläche aus allen Produkten (Rechnung wie web/ und boards/) -->
+<main class="fl" id="fl" data-nolang aria-label="Produkte: ziehen zum Bewegen, zoomen, antippen zum Ansehen"></main>
+<div class="leer" id="leer" data-nolang hidden><div class="stfrahmen" aria-hidden="true"><i>01</i><i>02</i><i>03</i></div><p class="stfsatz" id="leerT"></p><p class="stfrand" id="leerN"></p></div>
+<footer class="rand" id="rand" data-nolang><b id="randT" aria-live="polite"></b><span class="rn" id="randN"></span><button type="button" class="go" id="randGo">Ansehen</button><span class="tipp" id="tipp"></span></footer>
+
+<nav class="menu" id="menu" aria-label="Menü" aria-hidden="true">
+  <div class="mi">
+    <ul class="grp">
+      <li><button data-seite="objekte">Eigenes Objekt</button></li>
+      <li><button data-seite="about">Über das Studio</button></li>
+      <li><button data-seite="bew">Bewertungen</button></li>
+      <li><button data-seite="faq">Fragen &amp; Kontakt</button></li>
+    </ul>
+    <ul class="legal">
+      <li><a href="impressum.html">Impressum</a></li><li><a href="agb.html">AGB &amp; Versand</a></li><li><a href="widerruf.html">Widerruf</a></li><li><a href="datenschutz.html">Datenschutz</a></li><li><a href="#widerrufen" class="wlink" id="wLink">Vertrag widerrufen</a></li>
+    </ul>
+    <nav class="soc" aria-label="Social Media"><a href="https://www.instagram.com/studio_pof_/" target="_blank" rel="me noopener">Instagram</a><a href="https://www.tiktok.com/@studio_pof_" target="_blank" rel="me noopener">TikTok</a><a href="https://www.youtube.com/@studiopof" target="_blank" rel="me noopener">YouTube</a><a href="https://www.pinterest.com/studio_pof_/" target="_blank" rel="me noopener">Pinterest</a><a href="https://www.threads.com/@studio_pof_" target="_blank" rel="me noopener">Threads</a><a href="https://x.com/studiopof" target="_blank" rel="me noopener">X</a></nav>
+    <div class="ft"><span>© 2026 pof · Peer Otto Friedrich</span><span class="rn">Vorschau-Shop · Prints aus pof-Fotografien</span></div>
   </div>
-  <div class="bhint">Ziehen zum Drehen</div>
-</section>
+</nav>
 
-<section class="shop" id="shopHead">
-  <div class="sbanner" role="img" aria-label="Wohnraum mit Vase und Print von pof Studio"></div>
-  <div class="sid">
-    <div class="slogo" aria-hidden="true">p</div>
-    <div class="sinfo">
-      <h1>pof Studio</h1>
-      <div class="sloc">Braunschweig, Deutschland</div>
-      <div class="sbadges"><span>Handgemacht</span><span>Gedruckt nach Bestellung</span><span>Neu im Shop</span></div>
-      <div class="sstats"><span><b id="shopN">–</b> Artikel</span><span><b>2–4</b> Werktage Fertigung</span><span><b>DE</b> Versand aus Braunschweig</span></div>
-    </div>
-    <div class="sbtn"><button id="shopKontakt">Kontakt</button><a href="https://www.instagram.com/studio_pof_/" target="_blank" rel="noopener" id="shopFolgen">Folgen</a></div>
-  </div>
-  <nav class="ssoc" aria-label="Social Media"><a href="https://www.instagram.com/studio_pof_/" target="_blank" rel="me noopener">Instagram</a><a href="https://www.tiktok.com/@studio_pof_" target="_blank" rel="me noopener">TikTok</a><a href="https://www.youtube.com/@studiopof" target="_blank" rel="me noopener">YouTube</a><a href="https://www.pinterest.com/studio_pof_/" target="_blank" rel="me noopener">Pinterest</a><a href="https://www.threads.com/@studio_pof_" target="_blank" rel="me noopener">Threads</a><a href="https://x.com/studiopof" target="_blank" rel="me noopener">X</a></nav>
-  <div class="stabs" id="shopTabs" role="tablist"><button data-tab="prints" class="on">Artikel</button><button data-tab="bew">Bewertungen</button><button data-tab="about">Info</button><button data-tab="faq">AGB &amp; Fragen</button></div>
-  <div class="schips" id="shopChips"><button data-view="prints" class="on">Prints <i id="nPrints"></i></button><button data-view="vasen">Vasen <i id="nVasen"></i></button><button data-view="objekte">Eigenes Objekt</button><button data-gut2="1">Gutschein</button></div>
-</section>
-
-<div class="view on" id="view-prints">
-  <section class="sec">
-    <div class="sechead"><h2>Schaufenster</h2><span class="sub" id="printCount"></span></div>
-    <div class="rou" id="prints"><div class="loading">Lade Prints …</div></div>
-    <div class="rouc"><button id="rouL" aria-label="Vorheriges">‹</button><span id="rouDots"></span><button id="rouR" aria-label="Nächstes">›</button><button id="rouSpin">Drehen</button></div>
-  </section>
-  <section class="gesch" data-gut="1"><div class="gimg"><img src="img/gutschein.jpg" alt="Geschenkgutschein von studio pof" loading="lazy"></div><div class="gtx"><div class="gk">Verschenken</div><h3>Geschenkgutschein</h3><p>Für alle, die Farbe und Form selbst aussuchen wollen. 25, 50 oder 100 € – der Code kommt sofort per E-Mail, 3 Jahre gültig, für alles im Shop.</p><button class="gbtn">Gutschein wählen →</button></div></section>
-</div>
-
-<div class="view" id="view-vasen">
-  <section class="sec">
-    <div class="sechead"><h2>Vasen</h2><span class="sub">3D-gedruckt in Braunschweig · in 2–4 Werktagen bei dir</span></div>
-    <div class="vgrid" id="vasen"></div>
-    <section class="gesch" data-gut="1"><div class="gimg"><img src="img/gutschein.jpg" alt="Geschenkgutschein von studio pof" loading="lazy"></div><div class="gtx"><div class="gk">Verschenken</div><h3>Geschenkgutschein</h3><p>Für alle, die Farbe und Form selbst aussuchen wollen. 25, 50 oder 100 € – der Code kommt sofort per E-Mail, 3 Jahre gültig, für alles im Shop.</p><button class="gbtn">Gutschein wählen →</button></div></section>
-    <div id="bew" hidden style="margin:26px 0 6px"><h3 style="margin:0 0 10px">Was Kunden sagen</h3><div id="bewL" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px"></div></div>
-    <p class="obl" style="margin-top:16px">Jede Vase wird nach deiner Bestellung gedruckt. Farbe und Material wählst du in der Ansicht. PLA ist nicht wasserdicht – für frische Blumen ein Glas hineinstellen oder PETG wählen.</p>
-  </section>
-</div>
+<!-- Seiten über dem Board: Eigenes Objekt, Über, Bewertungen, Fragen (Inhalte wie bisher) -->
+<div class="seiten" id="seiten" aria-hidden="true">
+<div class="seitekopf"><button type="button" class="zur" id="seiteZu"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Alle Produkte</button></div>
 
 <div class="view" id="view-objekte">
   <section class="sec ob">
@@ -625,7 +703,7 @@ h1,h2,h3{font-family:var(--ui);font-weight:600;letter-spacing:-.03em}
     <form id="widerruf" class="kform"><input name="name" placeholder="Dein Name" maxlength="80" required><input name="bestellung" placeholder="Bestellung (Datum, Artikel oder Bestellnummer)" maxlength="200" required><input name="mail" type="email" placeholder="E-Mail für die Bestätigung" maxlength="120" required><input name="web" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit">Vertrag widerrufen</button><div id="wrOk" hidden><p class="obl">Bitte prüfe deine Angaben und bestätige:</p><button type="button" id="wrConfirm">Widerruf bestätigen</button></div><p class="kmsg" id="wMsg"></p></form>
   </section>
 </div>
-<div class="view" id="view-bew"><section class="sec" style="max-width:900px"><div class="sechead"><h2>Bewertungen</h2></div><div id="bewMount"></div><p class="obl" id="bewLeer">Noch keine Bewertungen – der Shop ist neu. Bewertungen kommen nur von echten Käufen.</p></section></div>
+<div class="view" id="view-bew"><section class="sec" style="max-width:900px"><div class="sechead"><h2>Bewertungen</h2></div><div id="bew" hidden><div id="bewL" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px"></div></div><p class="obl" id="bewLeer">Noch keine Bewertungen – der Shop ist neu. Bewertungen kommen nur von echten Käufen.</p></section></div>
 <div class="view" id="view-about">
   <section class="about">
     <h2>Über das Studio</h2>
@@ -635,15 +713,17 @@ h1,h2,h3{font-family:var(--ui);font-weight:600;letter-spacing:-.03em}
       <div class="s"><b>Gefertigt</b><p>Auf Bestellung gedruckt, 3–6 Tage.</p></div>
       <div class="s"><b>Versand</b><p>Flach und geschützt, aus Braunschweig.</p></div>
     </div>
+    <p class="obl" style="margin-top:22px">Jede Vase wird nach deiner Bestellung gedruckt. Farbe und Material wählst du in der Ansicht. PLA ist nicht wasserdicht – für frische Blumen ein Glas hineinstellen oder PETG wählen.</p>
   </section>
 </div>
 
-<footer class="foot"><span>© 2026 pof · Peer Otto Friedrich</span><span class="legal"><a href="impressum.html">Impressum</a> · <a href="widerruf.html">Widerruf</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="agb.html">AGB &amp; Versand</a> · <a href="#widerrufen" id="wLink">Vertrag widerrufen</a></span></footer>
+<footer class="foot"><span>© 2026 pof · Peer Otto Friedrich</span><span class="legal"><a href="impressum.html">Impressum</a> · <a href="widerruf.html">Widerruf</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="agb.html">AGB &amp; Versand</a> · <a href="#widerrufen" class="wlink">Vertrag widerrufen</a></span></footer>
+</div>
 
 <div class="pv" id="pv" role="dialog" aria-modal="true" aria-label="Produkt">
   <div class="pvh"><button id="pvBack">← Zurück</button><span style="flex:1"></span><span id="pvCart" class="cartb" role="button" tabindex="0" aria-label="Warenkorb"><svg viewBox="0 0 24 24"><path d="M5.5 8h13l-1 12h-11z"/><path d="M9 8V6.8a3 3 0 0 1 6 0V8"/></svg><b id="cartN2">0</b></span></div>
   <div class="pvbody">
-    <div class="pvleft"><div class="pvimg" id="pvImgWrap"><img id="pvImg" alt=""><div class="room" id="pvRoom" hidden></div></div><div class="rooms" id="pvRooms" hidden><button data-room="" aria-pressed="true">Foto</button><button data-room="hell">An der Wand: hell</button><button data-room="holz">Warm</button><button data-room="beton">Dunkel</button></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="arb" id="pvAR" hidden>An deine Wand (AR)</button><button class="arb" id="pvEtsy" hidden>3 Etsy-Bilder</button></div></div>
+    <div class="pvleft"><div class="pvimg" id="pvImgWrap"><img id="pvImg" alt=""><div class="room" id="pvRoom" hidden></div></div><div class="stfbilder" id="pvBilder" hidden></div><div class="rooms" id="pvRooms" hidden><button data-room="" aria-pressed="true">Foto</button><button data-room="hell">An der Wand: hell</button><button data-room="holz">Warm</button><button data-room="beton">Dunkel</button></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="arb" id="pvAR" hidden>An deine Wand (AR)</button><button class="arb" id="pvEtsy" hidden>3 Etsy-Bilder</button></div></div>
     <div class="pvinfo">
       <div class="ey" id="pvEy"></div>
       <h2 id="pvName"></h2>
@@ -652,7 +732,7 @@ h1,h2,h3{font-family:var(--ui);font-weight:600;letter-spacing:-.03em}
       <div id="pvOpts"></div>
       <div class="buy">
         <div class="qty"><button id="qMinus" aria-label="weniger">−</button><span id="qVal">1</span><button id="qPlus" aria-label="mehr">+</button></div>
-        <button class="addbig" id="pvAdd">In den Warenkorb</button>
+        <button class="addbig" id="pvAdd">In den Warenkorb</button><span class="stfbald" id="pvBald" hidden>bald erhältlich</span>
       </div>
       <dl class="spec" id="pvSpec"></dl>
     </div>
@@ -697,83 +777,190 @@ const VASES=[
 ];
 /* Aus dem Maker Space: was pof dort „Im Shop anbieten“ drückt, steht hier automatisch (Preis kommt vom Server) */
 let KAT=[];const KASSE_URL='https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse';
-fetch('https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse?op=katalog').then(r=>r.ok?r.json():{items:[]}).then(d=>{KAT=(d.items||[]).map(x=>({type:'kat',id:x.id,name:x.name,lager:+x.lager||0,ey:x.lager>0?'Sofort lieferbar · morgen unterwegs':'Neu aus dem Studio',price:x.preis,img:x.bild,desc:x.name+' – im Studio entworfen, 3D-gedruckt in Braunschweig und nach deiner Bestellung gefertigt.'}));malVasen();try{buehne()}catch(e){}}).catch(()=>{});
+fetch('https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse?op=katalog').then(r=>r.ok?r.json():{items:[]}).then(d=>{KAT=(d.items||[]).map(x=>({type:'kat',id:x.id,name:x.name,lager:+x.lager||0,ey:x.lager>0?'Sofort lieferbar · morgen unterwegs':'Neu aus dem Studio',price:x.preis,img:x.bild,desc:x.name+' – im Studio entworfen, 3D-gedruckt in Braunschweig und nach deiner Bestellung gefertigt.'}));bauen();ausHash()}).catch(()=>{});
 let PRINTS=[],ETSY={};fetch('etsy.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ETSY=j||{}}).catch(()=>{});
 
-/* Views */
-function show(v){for(const el of document.querySelectorAll('.view'))el.classList.toggle('on',el.id==='view-'+v);
-  for(const b of document.querySelectorAll('.nav .t'))b.setAttribute('aria-current',b.dataset.view===v);const art=['prints','vasen','objekte'].includes(v);for(const b of document.querySelectorAll('#shopTabs button'))b.classList.toggle('on',b.dataset.tab===(art?'prints':v));for(const b of document.querySelectorAll('#shopChips [data-view]'))b.classList.toggle('on',b.dataset.view===v);document.getElementById('shopHead').classList.toggle('nochips',!art);scrollTo({top:0})}
-document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)show(b.dataset.view)});
-/* Shop-Kopf nach Etsy-Vorbild: Tabs, Kategorie-Chips mit Zähler, Bewertungen */
-document.getElementById('shopTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)show(b.dataset.tab)});
-document.getElementById('shopChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.gut2){const g=document.querySelector('[data-gut] .gbtn');if(g){show('prints');g.scrollIntoView({block:'center'});g.click()}return}show(b.dataset.view)});
-document.getElementById('shopKontakt').onclick=()=>{show('faq');setTimeout(()=>{const k=document.getElementById('kontakt');k&&k.scrollIntoView({block:'center'})},60)};
-{const z=()=>{const p=document.getElementById('prints').children.length,v=document.getElementById('vasen').children.length;const ok=n=>n&&!document.querySelector('#prints .loading')?n:0;document.getElementById('nPrints').textContent=p&&!document.querySelector('#prints .loading')?p:'';document.getElementById('nVasen').textContent=v||'';document.getElementById('shopN').textContent=(ok(p)+v)||'–'};
-  new MutationObserver(z).observe(document.getElementById('prints'),{childList:true});new MutationObserver(z).observe(document.getElementById('vasen'),{childList:true});z();
-  new MutationObserver(()=>{const b=document.getElementById('bew');if(b&&!b.hidden){document.getElementById('bewMount').appendChild(b);document.getElementById('bewLeer').hidden=true}}).observe(document.getElementById('bew'),{attributes:true,attributeFilter:['hidden']})}
+/* ---------- Seiten über dem Board (Eigenes Objekt, Über, Bewertungen, Fragen) ---------- */
+const SEITEN=['objekte','faq','bew','about'];
+const FILTER_AUS={prints:'print',vasen:'vase',staffage:'staffage',gut:'gut',alle:''};
+function show(v){
+  if(v in FILTER_AUS){seiteZu();filtern(FILTER_AUS[v],true);return}
+  if(!SEITEN.includes(v))return;
+  for(const el of document.querySelectorAll('.view'))el.classList.toggle('on',el.id==='view-'+v);
+  menu(false);document.body.classList.add('seite');$('seiten').setAttribute('aria-hidden','false');$('seiten').scrollTop=0;reiterMal()}
+function seiteZu(){if(!document.body.classList.contains('seite'))return;document.body.classList.remove('seite');$('seiten').setAttribute('aria-hidden','true');reiterMal();need=true}
+$('seiteZu').onclick=()=>{seiteZu()};
+/* Menü: Seiten, Rechtliches, Social */
+function menu(on){document.body.classList.toggle('mn',on);$('mehrB').setAttribute('aria-expanded',on);$('menu').setAttribute('aria-hidden',!on)}
+$('mehrB').onclick=()=>menu(!document.body.classList.contains('mn'));
+$('menu').addEventListener('click',e=>{const b=e.target.closest('[data-seite]');if(b){show(b.dataset.seite);return}if(e.target===$('menu'))menu(false)});
+$('home').onclick=e=>{e.preventDefault();menu(false);seiteZu();filtern('',true)};
 
-$('home').onclick=e=>{e.preventDefault();show('prints')};
-
-/* Prints laden (aus der Website) */
+/* ---------- Prints aus der Website: alle Digital-Fotos, wie auf dem Website-Board ---------- */
 fetch('../web/projects.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
-  PRINTS=d.map((p,i)=>Object.assign({_i:i},p)).filter(p=>p.k==='Digital'&&p.i&&p.i[0]).sort((a,b)=>(+b.y||0)-(+a.y||0)||a._i-b._i).slice(0,15).filter((p,i,arr)=>{const now=new Date(),m=now.getFullYear()*12+now.getMonth(),grp=Math.ceil(arr.length/5);return Math.floor(i/5)===m%grp}).slice(0,5).map(p=>{const im=p.i[0];return{
+  PRINTS=d.map((p,i)=>Object.assign({_i:i},p)).filter(p=>p.k==='Digital'&&p.i&&p.i[0]&&/^[\w-]{1,60}$/.test(p.id)).sort((a,b)=>(+b.y||0)-(+a.y||0)||a._i-b._i).map(p=>{const im=p.i[0];return{
     type:'print',id:p.id,name:p.t,ey:[p.p&&p.p!==p.t?p.p:'',p.y].filter(Boolean).join(' · '),
     thumb:'../web/t/'+im[0]+'.jpg',img:'../web/img/'+im[0]+'.jpg',w:im[1],h:im[2],price:SIZES[0][1]}});
-  renderPrints();
   /* Von der Website: „Als Print kaufen“ → genau dieses Foto als Print öffnen */
   {const q=new URLSearchParams(location.search),pid=q.get('druck');if(pid){const pr=d.find(x=>x.id===pid&&x.k==='Digital');if(pr){const bi=q.get('bild'),im=(pr.i||[]).find(x=>x[0]===bi)||pr.i[0];const id=/^[\w-]{1,60}$/.test(pr.id)?pr.id:'web';
-    if(!PRINTS.find(x=>x.id===id))PRINTS.push({type:'print',id,name:pr.t,ey:[pr.p&&pr.p!==pr.t?pr.p:'',pr.y].filter(Boolean).join(' · '),thumb:'../web/t/'+im[0]+'.jpg',img:'../web/img/'+im[0]+'.jpg',w:im[1],h:im[2],price:SIZES[0][1]});
-    setTimeout(()=>openP('print',id),200)}}}
-}).catch(()=>{$('prints').innerHTML='<div class="loading">Prints konnten nicht geladen werden.</div>'});
-function renderPrints(){
-  {const now=new Date(),end=new Date(now.getFullYear(),now.getMonth()+1,1),t=Math.ceil((end-now)/864e5);$('printCount').textContent=now.toLocaleDateString('de-DE',{month:'long'})+'-Auswahl · noch '+t+(t===1?' Tag':' Tage')+' · bis 1,10 m'}
-  /* Endlos-Karussell: drei Kopien hintereinander, man landet immer wieder in der Mitte – mit Maus ziehen oder wischen */
-  const N=PRINTS.length,ALL=N>1?PRINTS.concat(PRINTS,PRINTS):PRINTS;
-  $('prints').innerHTML=ALL.map((p,i)=>`<button class="print" data-id="${p.id}" data-i="${i%N}" ${i<N||i>=2*N?'aria-hidden="true" tabindex="-1"':''}>
-    <div class="ph"><img src="${p.thumb}" data-full="${p.img}" alt="${esc(p.name)}" draggable="false"></div>
-    <div class="cap"><span class="t">${esc(p.name)}</span><span class="m">${esc(p.ey||'')}</span></div></button>`).join('');
-  $('rouDots').innerHTML=PRINTS.map(()=>'<i></i>').join('');
-  requestAnimationFrame(()=>{rouJump(N>1?N:0);rouMark()});
-  $('prints').querySelectorAll('img[data-full]').forEach(im=>{const da=()=>im.classList.add('in');im.addEventListener('load',da);if(im.complete&&im.naturalWidth)da();setTimeout(da,2500);const f=new Image();f.onload=()=>{im.src=f.src};f.src=im.dataset.full});
-}
-function rouIdx(){const R=$('prints'),c=R.scrollLeft+R.clientWidth/2;let best=0,bd=1e9;[...R.children].forEach((el,i)=>{const d=Math.abs(el.offsetLeft+el.offsetWidth/2-c);if(d<bd){bd=d;best=i}});return best}
-function rouJump(i){const R=$('prints'),el=R.children[i];if(!el)return;const sb=R.style.scrollBehavior,ss=R.style.scrollSnapType;R.style.scrollBehavior='auto';R.style.scrollSnapType='none';R.scrollLeft=el.offsetLeft+el.offsetWidth/2-R.clientWidth/2;requestAnimationFrame(()=>{R.style.scrollSnapType=ss;R.style.scrollBehavior=sb})}
-function rouMark(){const N=PRINTS.length,k=rouIdx();[...$('prints').children].forEach((el,i)=>el.classList.toggle('side',i!==k));[...$('rouDots').children].forEach((d,i)=>d.classList.toggle('on',i===k%N))}
-function rouWrap(){const N=PRINTS.length;if(N<2)return;const k=rouIdx();if(k<N)rouJump(k+N);else if(k>=2*N)rouJump(k-N)}
-function rouGo(i){const R=$('prints'),el=R.children[Math.max(0,Math.min(R.children.length-1,i))];if(el)R.scrollTo({left:el.offsetLeft+el.offsetWidth/2-R.clientWidth/2,behavior:'smooth'})}
-$('prints').addEventListener('scroll',()=>{clearTimeout(window.__rt);window.__rt=setTimeout(()=>{rouWrap();rouMark()},120)},{passive:true});
-$('rouL').onclick=()=>rouGo(rouIdx()-1);$('rouR').onclick=()=>rouGo(rouIdx()+1);
-$('rouSpin').onclick=()=>{let n=8+Math.floor(Math.random()*PRINTS.length),k=rouIdx(),t=60;(function step(){k=k+1;rouGo(k);n--;t*=1.18;if(n>0)setTimeout(step,t);else setTimeout(rouWrap,700)})()};
-/* Mit der Maus ziehen (Touch kann das von selbst) */
-{const R=$('prints');let dn=null,moved=0;
-  R.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;dn={x:e.clientX,l:R.scrollLeft,k:rouIdx()};moved=0;R.style.scrollSnapType='none';R.style.scrollBehavior='auto';R.classList.add('zieht')});
-  addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-dn.x;moved=Math.max(moved,Math.abs(dx));R.scrollLeft=dn.l-dx});
-  addEventListener('pointerup',e=>{if(!dn)return;const dx=e.clientX-dn.x,k0=dn.k;dn=null;R.classList.remove('zieht');R.style.scrollBehavior='';setTimeout(()=>{R.style.scrollSnapType=''},750);
-    let k=rouIdx();if(k===k0&&Math.abs(dx)>40)k+=dx<0?1:-1;rouGo(k)});
-  R.addEventListener('click',e=>{if(moved>6){e.stopPropagation();e.preventDefault();moved=0}},true)}
-function renderFeatured(){}
-$('prints').addEventListener('click',e=>{const b=e.target.closest('.print');if(b)openP('print',b.dataset.id)});
+    const neu={type:'print',id,name:pr.t,ey:[pr.p&&pr.p!==pr.t?pr.p:'',pr.y].filter(Boolean).join(' · '),thumb:'../web/t/'+im[0]+'.jpg',img:'../web/img/'+im[0]+'.jpg',w:im[1],h:im[2],price:SIZES[0][1]};
+    const k=PRINTS.findIndex(x=>x.id===id);if(k<0)PRINTS.push(neu);else PRINTS[k]=neu;
+    bauen();setTimeout(()=>openP('print',id),200)}}}
+  bauen();ausHash();
+}).catch(()=>{bauen()});
+$('randGo').onclick=()=>{const e=mitteE();if(e)oeffneE(e)};
 
 /* Vasen */
 const EXTRA=[{type:'gut',id:'gutschein',name:'Geschenkgutschein',ey:'25, 50 oder 100 €',price:25,img:'img/gutschein.jpg',desc:'Für alle, die selbst Farbe und Form aussuchen wollen. Der Code kommt per E-Mail, einlösbar für alles im Shop.'},
   {type:'ton',id:'ton',name:'Ton-Vase',ey:'Bald · vom Roboter in Ton gedruckt',price:0,img:'img/ton.jpg',desc:'Unser Roboter druckt bald echte Keramik: Ton in einer Linie, danach gebrannt und glasiert. Sag uns Bescheid, wenn du eine willst – du erfährst es als Erstes.'}];
-function malVasen(){if(!$('vasen'))return;$('vasen').innerHTML=KAT.concat(VASES,EXTRA.filter(x=>x.type!=='gut')).map(v=>`<article class="card" data-id="${esc(v.id)}" data-t="${v.type}">
-  <div class="ph"><img src="${esc(v.img)}" alt="${v.type==='vase'?'Vase ':''}${esc(v.name)}" loading="lazy">${v.type==='kat'?(v.lager>0?'<span class="neu da">Sofort lieferbar</span>':'<span class="neu">Neu</span>'):v.ey&&/^Winter/.test(v.ey)?'<span class="neu">Winter</span>':''}</div>
-  <div class="bd"><div class="nm">${esc(v.name)}</div><div class="de">${esc(v.ey)}${v.type==='vase'?' · '+(v.hoch||20)+' cm':''}</div><div class="pr">${v.type==='ton'?T('bald'):v.type==='gut'?T('ab')+' '+eur(v.price):eur(v.price)}</div></div></article>`).join('')}
-malVasen();
-/* Start-Bühne: neueste Vase – erst die neueste aus dem Maker Space (Katalog), sonst die zuletzt hinzugefügte feste Vase */
-function buehne(){const B=$('buehne');if(!B)return;const v=KAT[0]||[...VASES].reverse().find(x=>VFORM[x.id]);if(!v)return;
-  if(B.dataset.id===v.id)return;B.dataset.id=v.id;B.dataset.t=v.type;B.hidden=false;
-  $('bName').textContent=v.name;$('bEy').textContent=v.type==='vase'?(v.ey||'').replace(/^Winter · /,'')+' · '+(v.hoch||20)+' cm':'3D-gedruckt in Braunschweig';$('bPr').textContent=eur(v.price);
-  const F=$('bFrame');F.innerHTML='';const fm=VFORM[v.id];
-  if(fm){const f=document.createElement('iframe');f.title='Vase '+v.name+' in 3D';f.src='../maker/vasen.html?embed=1&arctic=1&nozoom=1&form='+fm[0]+'&muster='+fm[1];f.onload=()=>setTimeout(()=>f.classList.add('da'),900);F.appendChild(f);B.classList.remove('bild')}
-  else{const i=new Image();i.alt=v.name;i.onload=()=>i.classList.add('da');i.src=v.img;F.appendChild(i);B.classList.add('bild','gedreht')}}
-$('bSehen').onclick=()=>{const B=$('buehne');if(B.dataset.id)openP(B.dataset.t==='kat'?'kat':'vase',B.dataset.id)};
-$('bWeiter').onclick=()=>$('shopHead').scrollIntoView({behavior:'smooth',block:'start'});
-addEventListener('blur',()=>{if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#bFrame'))$('buehne').classList.add('gedreht')});
-buehne();
-document.querySelectorAll('[data-gut]').forEach(g=>g.addEventListener('click',()=>openP('gut','gutschein')));
-$('vasen')&&$('vasen').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openP(c.dataset.t==='kat'?'kat':c.dataset.t==='gut'?'gut':c.dataset.t==='ton'?'ton':'vase',c.dataset.id)});
+/* Freigestellte Vasen (img/frei/*.webp, Alpha, ohne Hintergrund und Schatten): Breite × Höhe, damit die Kachel vor dem Laden stimmt */
+const FREI={rippe:[388,692],kapsel:[362,682],schuppe:[396,692],stachel:[350,694],schale:[700,385],welle:[374,692],zapfen:[366,680],ton:[274,506]};
+/* Neueste Vase: erst die neueste aus dem Maker Space (Katalog), sonst die zuletzt hinzugefügte feste Vase. Sie liegt beim Start in der Mitte. */
+function neueste(){if(KAT[0])return {k:'kat',id:KAT[0].id};const v=[...VASES].reverse().find(x=>VFORM[x.id]);return v?{k:'vase',id:v.id}:null}
+
+/* ---------- Board: Einträge ---------- */
+const nr2=n=>String(n).padStart(2,'0');
+let ALLE=[],L=[],FILTER='';
+function eintraege(){
+  const ob=[],pr=[],ab=T('ab');
+  for(const v of KAT)ob.push({k:'kat',id:v.id,f:'vase',t:v.name,sub:T(v.ey),preis:eur(v.price),lo:v.img,hi:v.img,w:1,h:1});
+  for(const v of VASES){const fr=FREI[v.id];ob.push({k:'vase',id:v.id,f:'vase',t:T(v.name),sub:T(String(v.ey||'').replace(/^Winter · /,''))+' · '+(v.hoch||20)+' cm',preis:eur(v.price),lo:fr?'img/frei/'+v.id+'.webp':v.img,hi:fr?'img/frei/'+v.id+'.webp':v.img,w:fr?fr[0]:3,h:fr?fr[1]:4,cut:!!fr})}
+  {const t=EXTRA[1];ob.push({k:'ton',id:t.id,f:'vase',t:T(t.name),sub:T(t.ey),preis:T('bald'),lo:'img/frei/ton.webp',hi:'img/frei/ton.webp',w:FREI.ton[0],h:FREI.ton[1],cut:true})}
+  {const g=EXTRA[0];ob.push({k:'gut',id:g.id,f:'gut',t:T(g.name),sub:T('Code per E-Mail, 3 Jahre gültig'),preis:ab+' 25 €',lo:g.img,hi:g.img,w:1200,h:900})}
+  for(const p of window.STAFFAGE||[])ob.push({k:'staffage',id:p.id,f:'staffage',t:stfT(p,'titel'),sub:stfTx('Staffage für Rhino','Entourage for Rhino')+' · '+p.anzahl+' '+stfTx(p.anzahl===1?'Objekt':'Objekte',p.anzahl===1?'object':'objects')+(p.formate.length?' · '+p.formate.join(' '):''),preis:p.status==='verfuegbar'?eur(p.preis):stfTx('bald erhältlich','coming soon'),lo:p.bild,hi:p.bild,w:4,h:3});
+  for(const p of PRINTS)pr.push({k:'print',id:p.id,f:'print',t:p.name,sub:T('Fine-Art-Print')+' · '+p.ey,preis:ab+' '+eur(SIZES[0][1]),lo:p.thumb,hi:p.img,w:p.w,h:p.h});
+  /* die neueste Vase zuerst, dann Prints und Objekte gleichmäßig gemischt (Nachbarn sind nie alle gleich) */
+  const nu=neueste(),ni=nu?ob.findIndex(e=>e.k===nu.k&&e.id===nu.id):-1;let erst=null;if(ni>=0){erst=ob.splice(ni,1)[0];erst.neu=1}
+  const out=erst?[erst]:[],n=ob.length+pr.length;let io=0,ip=0;
+  for(let i=0;i<n;i++){if(ip>=pr.length||(io<ob.length&&(io+.5)/ob.length<=(ip+.5)/Math.max(1,pr.length)))out.push(ob[io++]);else out.push(pr[ip++])}
+  return out}
+function zaehler(){for(const b of document.querySelectorAll('#reiter [data-f]')){const n=ALLE.filter(e=>!b.dataset.f||e.f===b.dataset.f).length;b.querySelector('[data-n]').textContent=n?nr2(n):''}}
+function reiterMal(){const s=document.body.classList.contains('seite');for(const b of document.querySelectorAll('#reiter [data-f]'))b.setAttribute('aria-selected',!s&&b.dataset.f===FILTER)}
+/* neu bauen: frisch = Mitte zurück auf Eintrag 01 (beim Filtern rollt die Fläche von der Seite ein) */
+let gebaut=false;
+function bauen(frisch,roll){const alt=L[kAt(...(()=>{const nb=nearest();return [nb.c,nb.r]})())];
+  ALLE=eintraege();L=ALLE.filter(e=>!FILTER||e.f===FILTER);zaehler();reiterMal();
+  for(const el of live.values())el.remove();live.clear();centerKey='';
+  ENDLICH=L.length<6;COLS=Math.max(4,Math.round(Math.sqrt(L.length*1.3)));if(L.length>COLS&&L.length%COLS===0)COLS++;
+  if(frisch||!gebaut){z=1;vx=vy=0;target=null;camX=0;camY=0;if(roll&&!RM&&!ENDLICH){camX=6;target={x:0,y:0,k:.06}}}
+  else if(alt){const k=L.indexOf(alt);if(k>=0&&!ENDLICH){camX=colX(k,0);camY=0;target=null}}
+  gebaut=true;leer();need=true}
+function filtern(f,roll){const neu=f!==FILTER;FILTER=f;try{sessionStorage.setItem('pofShopF',f)}catch(_){}
+  if(neu||roll){fl.classList.add('weg');setTimeout(()=>{bauen(true,roll);fl.classList.remove('weg')},RM?0:120)}reiterMal()}
+$('reiter').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;menu(false);const war=document.body.classList.contains('seite');seiteZu();if(b.dataset.f!==FILTER||!war)filtern(b.dataset.f,true)});
+function leer(){const l=$('leer'),z0=!L.length;l.hidden=!z0;$('rand').hidden=z0;
+  if(z0){$('leerT').textContent=FILTER==='staffage'?stfTx('Bald: Staffage für Rhino','Coming soon: entourage for Rhino'):T('Hier liegt noch nichts.');$('leerN').textContent=FILTER==='staffage'?stfTx('Menschen · Möbel · Küche · .3dm · .obj','People · furniture · kitchen · .3dm · .obj'):''}}
+
+/* ---------- Board: Fläche (Rechnung wie web/index.html und boards/: versetztes Gitter, Dock-Effekt in der Mitte) ---------- */
+const fl=$('fl');
+let COLS=4,camX=0,camY=0,z=1,vx=0,vy=0,need=true,target=null,centerKey='',lastMove=0,lastWheel=0,ENDLICH=false,pend=false;
+const live=new Map();
+const ZMIN=.55,ZMAX=2.1,RY=.87,RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const mod=(a,n)=>((a%n)+n)%n;
+const klein=()=>innerWidth<700;
+const G=()=>(klein()?Math.min(176,innerWidth*.42):270)*z;
+const B0=()=>klein()?Math.min(150,innerWidth*.36)*.8:230*.72;
+const colX=(c,r)=>ENDLICH?c:c+(mod(r,2)?.5:0);
+/* offene Ebene: nach rechts laufen die Nummern weiter, jede Zeile um COLS versetzt. Wenige Einträge (Gutschein, Staffage): eine Reihe, kein Wiederholen */
+const kAt=(c,r)=>!L.length?-1:ENDLICH?(r===0&&c>=0&&c<L.length?c:-1):mod(c+r*COLS,L.length);
+function nearest(){if(ENDLICH)return {c:Math.max(0,Math.min(L.length-1,Math.round(camX))),r:0};
+  const r=Math.round(camY);let best={c:0,r:0},b2=1e9;
+  for(const rr of [r-1,r,r+1])for(let cc=Math.floor(camX-.5)-1;cc<=Math.floor(camX-.5)+2;cc++){
+    const dx=colX(cc,rr)-camX,dy=(rr-camY)*RY,d=dx*dx+dy*dy;if(d<b2){b2=d;best={c:cc,r:rr}}}
+  return best}
+const mitteE=()=>{const nb=nearest();return L[kAt(nb.c,nb.r)]};
+const zu=()=>$('pv').classList.contains('on')||$('cart').classList.contains('on')||document.body.classList.contains('seite')||document.body.classList.contains('mn');
+function render(){
+  const W=innerWidth,H=innerHeight,cx=W/2,cy=H/2-(klein()?6:0),g=G(),b0=B0(),R=Math.max(W,H)*.75,dpr=devicePixelRatio||1,now=performance.now();
+  const kc=Math.ceil(W/g*.9)+2,kr=Math.ceil(H/(g*RY)*.9)+2,keep=new Set();let pn=false;
+  if(!L.length){for(const el of live.values())el.remove();live.clear();return}
+  for(let r=Math.floor(camY)-kr;r<=Math.floor(camY)+kr;r++)for(let c=Math.floor(camX)-kc;c<=Math.floor(camX)+kc;c++){
+    const k=kAt(c,r);if(k<0)continue;
+    const fx=(colX(c,r)-camX)*g,fy=(r-camY)*g*RY,d=Math.hypot(fx,fy),u=d/g;
+    const pop=Math.exp(-u*u*1.1),f=1+.42*Math.exp(-u*u*.45),sx=cx+fx*f,sy=cy+fy*f,t=Math.min(1,d/R);
+    if(sx<-g||sx>W+g||sy<-g||sy>H+g)continue;
+    const key=c+','+r,e=L[k];keep.add(key);
+    let el=live.get(key);
+    if(!el){el=document.createElement('button');el.className='tl'+(e.cut?' cut':'')+(e.neu?' neu':'');el.dataset.k=k;el.dataset.c=c;el.dataset.r=r;el.tabIndex=-1;
+      const ar=(e.w&&e.h)?e.w/e.h:1,w=ar>=1?b0:b0*ar,h=ar>=1?b0/ar:b0;el.style.width=w+'px';el.style.height=h+'px';el._w=w;el._h=h;
+      el.setAttribute('aria-label',e.t+', '+e.preis);
+      el.innerHTML=`<img src="${esc(e.lo||e.hi)}" alt="" decoding="async" draggable="false"><i><span>${nr2(k+1)}${e.neu?' · '+esc(T('neu')):''}</span><span>${esc(e.preis)}</span></i>`;
+      const im=el.firstChild,an=()=>{im.classList.add('in');const a2=im.naturalWidth/im.naturalHeight;if(!e.cut&&a2&&Math.abs(a2-ar)>.02){e.w=im.naturalWidth;e.h=im.naturalHeight;const w2=a2>=1?b0:b0*a2,h2=a2>=1?b0/a2:b0;el.style.width=w2+'px';el.style.height=h2+'px';el._w=w2;el._h=h2}};
+      if(im.complete&&im.naturalWidth)an();else{im.onload=an;im.onerror=()=>im.classList.add('in')}
+      fl.appendChild(el);live.set(key,el)}
+    const sc=z*(1+.75*pop),pen=e.cut&&pop>.55&&!RM;if(pen)pn=true;
+    el.style.transform=`${pen?'perspective(900px) ':''}translate3d(${(sx-el._w/2).toFixed(1)}px,${(sy-el._h/2).toFixed(1)}px,0) scale(${sc.toFixed(4)})${pen?` rotateY(${(Math.sin(now/1400)*14*pop).toFixed(2)}deg)`:''}`;
+    el.style.opacity=Math.min(1,.5+.5*pop+.2*(1-t)).toFixed(3);el.style.zIndex=pop>.5?3:pop>.05?2:1;
+    /* groß genug gezoomt: scharfes Bild nachladen */
+    if(!el.dataset.hi&&e.lo&&e.hi&&e.lo!==e.hi&&el._w*sc*dpr>700){el.dataset.hi=1;const hi=new Image();hi.decoding='async';hi.src=e.hi;hi.onload=()=>{el.firstChild.src=hi.src}}
+  }
+  for(const [key,el] of live)if(!keep.has(key)){el.remove();live.delete(key)}
+  pend=pn;mitte()}
+/* Randzeile unten: was in der Mitte liegt, Preis in Randschrift, ein Knopf */
+let randTimer=0;
+function mitte(){const nb=nearest(),key=nb.c+','+nb.r;if(key===centerKey)return;centerKey=key;const k=kAt(nb.c,nb.r);if(k<0)return;const e=L[k];
+  $('randT').textContent=e.t||'';$('randN').textContent=[nr2(k+1)+' / '+nr2(L.length),e.preis,e.neu?T('Neu im Shop'):'',e.sub].filter(Boolean).join('   ·   ');
+  $('randGo').textContent=T('Ansehen');
+  const r=$('rand');r.classList.add('wechsel');clearTimeout(randTimer);randTimer=setTimeout(()=>r.classList.remove('wechsel'),90)}
+let lastAct=performance.now();const IDLE=8000;
+['pointerdown','wheel','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{lastAct=performance.now()},{passive:true}));
+function frame(){
+  if(!zu()){
+    if(!ptrs.size){const sp=Math.hypot(vx,vy),idle=!RM&&!ENDLICH&&!document.hidden&&performance.now()-lastAct>IDLE;
+      if(idle&&sp<=.004){target=null;camX+=.003;need=true}
+      else if(sp>.004&&!target){camX+=vx;camY+=vy;vx*=.955;vy*=.955;need=true;if(sp<.006)vx=vy=0}
+      else if(performance.now()-lastWheel>350){
+        if(!target){const nb=nearest();target={x:colX(nb.c,nb.r),y:nb.r,k:.055}}
+        const ex=target.x-camX,ey=target.y-camY;
+        if(Math.abs(ex)>.0008||Math.abs(ey)>.0008){camX+=ex*target.k;camY+=ey*target.k;need=true}else{camX=target.x;camY=target.y}}}
+    if(pend)need=true;
+    if(need){need=false;render()}}
+  requestAnimationFrame(frame)}
+function zoomBy(f){z=Math.min(ZMAX,Math.max(ZMIN,z*f));need=true}
+function geruehrt(){const t=$('tipp');if(!t.classList.contains('weg')){t.classList.add('weg');try{sessionStorage.setItem('pofShopTipp','1')}catch(_){}}}
+try{if(sessionStorage.getItem('pofShopTipp'))$('tipp').classList.add('weg')}catch(_){}
+/* antippen = ansehen und kaufen: die Kachel fährt in die Mitte, die Produktansicht geht auf */
+function oeffneE(e){openP(e.k,e.id)}
+const ptrs=new Map();let moved=0,downTile=null,pinch=null;
+fl.addEventListener('pointerdown',e=>{if(e.button>0)return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});target=null;
+  if(ptrs.size===1){moved=0;downTile=e.target.closest('.tl');vx=vy=0}
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y)||1;downTile=null}});
+addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;
+  const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(ptrs.size>=2&&pinch){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y)||1;zoomBy(d/pinch);pinch=d;moved+=99;geruehrt();return}
+  moved+=Math.abs(dx)+Math.abs(dy);if(moved>6){fl.classList.add('drag');geruehrt()}
+  const g=G(),now=performance.now(),dt=Math.max(1,now-lastMove);lastMove=now;
+  camX-=dx/g;camY-=ENDLICH?0:dy/(g*RY);vx=-dx/g/dt*16;vy=ENDLICH?0:-dy/(g*RY)/dt*16;need=true});
+const up=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(ptrs.size){vx=vy=0;return}
+  fl.classList.remove('drag');target=null;if(performance.now()-lastMove>80)vx=vy=0;
+  if(moved<=6&&downTile){vx=vy=0;const c=+downTile.dataset.c,r=+downTile.dataset.r,k=kAt(c,r);
+    camX=colX(c,r);camY=r;centerKey='';need=true;if(L[k])oeffneE(L[k])}
+  downTile=null};
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+fl.addEventListener('wheel',e=>{e.preventDefault();target=null;vx=vy=0;geruehrt();
+  const f=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1,dx=e.deltaX*f,dy=e.deltaY*f,g=G();
+  const trackpadPan=!e.ctrlKey&&e.deltaMode===0&&(Math.abs(dx)>0.5||(Math.abs(dy)<40&&!Number.isInteger(dy)));
+  if(trackpadPan){camX+=dx/g;camY+=ENDLICH?0:dy/(g*RY);need=true;lastWheel=performance.now();return}
+  zoomBy(Math.exp(-dy*(e.ctrlKey?.012:.0016)))},{passive:false});
+fl.addEventListener('click',e=>e.preventDefault());
+addEventListener('resize',()=>{for(const el of live.values())el.remove();live.clear();centerKey='';need=true});
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||zu())return;if(e.target.closest&&e.target.closest('input,textarea,select,#reiter,.kopf a,.kopf button,.cartb'))return;
+  const nb=nearest();let c=nb.c,r=nb.r;
+  if(e.key==='ArrowRight')c++;else if(e.key==='ArrowLeft')c--;else if(!ENDLICH&&e.key==='ArrowDown')r++;else if(!ENDLICH&&e.key==='ArrowUp')r--;
+  else if(e.key==='Enter'||e.key===' '){e.preventDefault();const x=mitteE();if(x)oeffneE(x);return}
+  else if(e.key==='+'||e.key==='='){zoomBy(1.25);return}else if(e.key==='-'){zoomBy(.8);return}else return;
+  e.preventDefault();geruehrt();if(ENDLICH)c=Math.max(0,Math.min(L.length-1,c));target={x:colX(c,r),y:r,k:.14};need=true});
+/* Direktlinks: #print-<id>, #vase-<id>, #kat-<id>, #gut-gutschein, #ton-ton, #staffage-<id>; #widerrufen */
+let hashFertig=false;
+function ausHash(){if(hashFertig)return;const m=/^#(print|vase|kat|gut|ton|staffage)-([\w-]{1,60})$/.exec(location.hash);if(!m){hashFertig=true;return}
+  const k=m[1],id=m[2],da=k==='print'?PRINTS.some(p=>p.id===id):k==='kat'?KAT.some(p=>p.id===id):k==='staffage'?(window.STAFFAGE||[]).some(p=>p.id===id):k==='vase'?VASES.some(p=>p.id===id):EXTRA.some(p=>p.id===id);
+  if(!da)return;hashFertig=true;const f={print:'print',vase:'vase',kat:'vase',ton:'vase',gut:'gut',staffage:'staffage'}[k];if(FILTER&&FILTER!==f)filtern('',false);
+  const i=L.findIndex(e=>e.k===k&&e.id===id);if(i>=0&&!ENDLICH){camX=colX(i,0);camY=0;target=null;centerKey='';need=true}openP(k,id)}
+addEventListener('hashchange',()=>{if(!location.hash){if($('pv').classList.contains('on'))closeP();return}
+  if(!$('pv').classList.contains('on')||!cur||location.hash!=='#'+(cur.type==='gut'||cur.type==='ton'||cur.type==='kat'?cur.type:cur.type)+'-'+cur.id){hashFertig=false;ausHash()}});
+{const q=new URLSearchParams(location.search);let f0='';try{f0=sessionStorage.getItem('pofShopF')||''}catch(_){}if(!['','print','vase','staffage','gut'].includes(f0))f0='';if(q.get('v'))f0=FILTER_AUS[q.get('v')]??f0;FILTER=f0}
+$('tipp').textContent=T('Ziehen, zoomen, antippen zum Ansehen');bauen(true,true);requestAnimationFrame(frame);
+setTimeout(()=>{if(location.hash==='#widerrufen'){show('faq');setTimeout(()=>$('widerrufen').scrollIntoView(),80)}else ausHash()},0);
 
 /* Toast */
 let toastT;function toast(m){$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),1800)}
@@ -781,13 +968,15 @@ let toastT;function toast(m){$('toast').textContent=m;$('toast').classList.add('
 /* Produktansicht (Print oder Vase) */
 let cur=null,sel={};
 function openP(kind,id){{const f=$('pv3d');if(f)f.remove();const h=$('pv3dH');if(h)h.remove();$('pvImg').style.visibility=''}
-  cur=kind==='print'?PRINTS.find(p=>p.id===id):kind==='kat'?KAT.find(v=>v.id===id):(kind==='gut'||kind==='ton')?EXTRA.find(v=>v.id===id):VASES.find(v=>v.id===id);if(!cur)return;
+  cur=kind==='staffage'?(window.STAFFAGE||[]).find(p=>p.id===id):kind==='print'?PRINTS.find(p=>p.id===id):kind==='kat'?KAT.find(v=>v.id===id):(kind==='gut'||kind==='ton')?EXTRA.find(v=>v.id===id):VASES.find(v=>v.id===id);if(!cur)return;
   const w=$('pvImgWrap');$('pvImg').src=cur.img;$('pvImg').alt=cur.name;$('pvName').textContent=cur.name;$('pvEy').textContent=cur.ey;
   if(kind==='print'){
     sel={size:1,paper:0,frame:0,qty:1};ROOM='hell';
     w.className='pvimg';$('pvDesc').textContent='Fine-Art-Print dieser Aufnahme, auf Bestellung für dich gedruckt.';
     $('pvOpts').innerHTML=optBlock('Größe','size',SIZES,false,1)+optBlock('Papier','paper',PAPER)+optBlock('Rahmen','frame',FRAME);
     $('pvSpec').innerHTML='<dt>Druck</dt><dd>Fine-Art, Hahnemühle-Papier, sehr hohe Auflösung</dd><dt>Groß</dt><dd>70 × 100 und 80 × 110 cm: ungerahmt, randlos, mit Klemmen</dd><dt>Auflage</dt><dd>signiert, offen</dd><dt>Versand</dt><dd>flach & geschützt</dd>';
+  }else if(kind==='staffage'){
+    sel={qty:1};w.className='pvimg stf';stfAnsicht();
   }else if(kind==='gut'){
     sel={wert:0,qty:1};w.className='pvimg';$('pvDesc').textContent=cur.desc;$('pvOpts').innerHTML=optBlock('Wert','wert',GUT.map(g=>[g+' €',0]));
     $('pvSpec').innerHTML='<dt>Zustellung</dt><dd>Code per E-Mail, meist am selben Tag</dd><dt>Gültig</dt><dd>3 Jahre, für alles im Shop</dd>';
@@ -802,7 +991,8 @@ function openP(kind,id){{const f=$('pv3d');if(f)f.remove();const h=$('pv3dH');if
     $('pvOpts').innerHTML=optBlock('Farbe','color',VCOLORS,true,cur.farbe||0)+optBlock('Material','mat',VMATS);
     $('pvSpec').innerHTML='<dt>Höhe</dt><dd>'+(cur.hoch||20)+' cm</dd><dt>Verfahren</dt><dd>Spiral-3D-Druck</dd><dt>Material</dt><dd>PLA, auf Wunsch PETG</dd><dt>Pflege</dt><dd>Glas für Schnittblumen</dd>';
   }
-  $('pvAdd').textContent=cur.type==='ton'?T('Bescheid geben, wenn es sie gibt'):ETSY[cur.id]?'Auf Etsy kaufen ↗':T('In den Warenkorb');{const l=$('pvLief');if(l){l.textContent=cur.type==='ton'||cur.type==='gut'?'':T('Bei dir ca.')+' '+lieferDatum()+' · '+T('Versand 5,90 €')}}if(kind!=='print')ROOM='';$('pvRooms').hidden=kind!=='print';$('pvAR').hidden=kind!=='print';$('pvEtsy').hidden=kind!=='print'||!window.POF_IN_APP;$('qVal').textContent='1';updatePrice();applyFrame();$('pv').classList.add('on');$('pv').scrollTop=0;location.hash=kind+'-'+id;
+  {const st=cur.type==='staffage';$('pvAdd').hidden=st&&cur.status!=='verfuegbar';document.querySelector('.buy .qty').hidden=st;const bb=$('pvBald');if(bb)bb.hidden=!(st&&cur.status!=='verfuegbar');{const g=$('pvBilder');if(g&&!st)g.hidden=true}}
+  $('pvAdd').textContent=cur.type==='staffage'?stfTx('In den Warenkorb','Add to cart'):cur.type==='ton'?T('Bescheid geben, wenn es sie gibt'):ETSY[cur.id]?'Auf Etsy kaufen ↗':T('In den Warenkorb');{const l=$('pvLief');if(l){l.textContent=cur.type==='staffage'?(cur.status==='verfuegbar'?stfTx('Download-Link nach der Zahlung per E-Mail','Download link by email after payment'):''):cur.type==='ton'||cur.type==='gut'?'':T('Bei dir ca.')+' '+lieferDatum()+' · '+T('Versand 5,90 €')}}if(kind!=='print')ROOM='';$('pvRooms').hidden=kind!=='print';$('pvAR').hidden=kind!=='print';$('pvEtsy').hidden=kind!=='print'||!window.POF_IN_APP;$('qVal').textContent='1';updatePrice();applyFrame();$('pv').classList.add('on');$('pv').scrollTop=0;location.hash=kind+'-'+id;
 }
 function optBlock(label,key,arr,swatch,start){start=start||0;
   return `<div class="opt"><div class="lab">${label}</div><div class="chips" data-key="${key}">`+
@@ -811,7 +1001,7 @@ function optBlock(label,key,arr,swatch,start){start=start||0;
 $('pvOpts').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const key=b.closest('.chips').dataset.key;
   sel[key]=+b.dataset.i;[...b.closest('.chips').children].forEach((x,i)=>x.setAttribute('aria-pressed',i===sel[key]));updatePrice();applyFrame();liveSet()});
 const GUT=[25,50,100];
-function unit(){if(cur.type==='kat')return cur.price;if(cur.type==='gut')return GUT[sel.wert||0];if(cur.type==='ton')return 0;if(cur.type==='print')return SIZES[sel.size][1]+PAPER[sel.paper][1]+FRAME[sel.frame][1];return cur.price+VMATS[sel.mat][1]}
+function unit(){if(cur.type==='staffage')return cur.preis;if(cur.type==='kat')return cur.price;if(cur.type==='gut')return GUT[sel.wert||0];if(cur.type==='ton')return 0;if(cur.type==='print')return SIZES[sel.size][1]+PAPER[sel.paper][1]+FRAME[sel.frame][1];return cur.price+VMATS[sel.mat][1]}
 function updatePrice(){if(cur&&cur.type==='print'){const gross=sel.size>=2;const fb=document.querySelector('[data-key=frame]');if(fb){fb.closest('.opt').style.display=gross?'none':'';if(gross)sel.frame=0}}$('pvPrice').textContent=eur(unit())}
 function applyFrame(){$('pvImgWrap').classList.toggle('frame',cur.type==='print'&&sel.frame===1&&!ROOM);drawRoom()}
 /* Print an der Wand: Größe im richtigen Verhältnis zu einer 2,6 m breiten Wand */
@@ -864,7 +1054,7 @@ $('pvAR').onclick=async()=>{const b=$('pvAR');b.textContent='Lade …';
 $('pvRooms').addEventListener('click',e=>{const b=e.target.closest('[data-room]');if(!b)return;ROOM=b.dataset.room;applyFrame()});
 $('qMinus').onclick=()=>{sel.qty=Math.max(1,sel.qty-1);$('qVal').textContent=sel.qty};
 $('qPlus').onclick=()=>{sel.qty=Math.min(20,sel.qty+1);$('qVal').textContent=sel.qty};
-$('pvAdd').onclick=()=>{if(cur&&cur.type==='ton'){interesse();return}const u=cur&&ETSY[cur.id];if(u&&/^https:\/\/(www\.)?etsy\.com\//.test(u)){window.open(u,'_blank','noopener');return}addToCart()};
+$('pvAdd').onclick=()=>{if(cur&&cur.type==='staffage'&&cur.status!=='verfuegbar')return;if(cur&&cur.type==='ton'){interesse();return}const u=cur&&ETSY[cur.id];if(u&&/^https:\/\/(www\.)?etsy\.com\//.test(u)){window.open(u,'_blank','noopener');return}addToCart()};
 function closeP(){$('pv').classList.remove('on');if(location.hash)history.replaceState(null,'',location.pathname)}
 $('pvBack').onclick=closeP;
 addEventListener('keydown',e=>{if(e.key==='Escape'){if($('cart').classList.contains('on'))closeCart();else if($('pv').classList.contains('on'))closeP()}});
@@ -872,7 +1062,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){if($('cart').classList.conta
 
 
 /* Bewertungen (von pof freigegeben) */
-fetch(KASSE_URL+'?op=bewertungen').then(r=>r.ok?r.json():{list:[]}).then(d=>{const L=d.list||[];if(!L.length)return;$('bew').hidden=false;
+fetch(KASSE_URL+'?op=bewertungen').then(r=>r.ok?r.json():{list:[]}).then(d=>{const L=d.list||[];if(!L.length)return;$('bew').hidden=false;$('bewLeer').hidden=true;
   $('bewL').innerHTML=L.slice(0,9).map(b=>`<div style="border:1px solid var(--line);border-radius:var(--r-frame,3px);padding:12px 14px"><div style="color:#f3b544">${'★'.repeat(b.sterne||5)}</div><p style="margin:6px 0;font-size:14px">${esc(b.text)}</p><small style="color:var(--mute)">${esc(b.name)}${b.was?' · '+esc(b.was):''}</small></div>`).join('')}).catch(()=>{});
 /* Lieferdatum: 1–2 Tage drucken + 1–2 Tage DHL, nur Werktage */
 function lieferDatum(){let d=new Date(),n=0;while(n<4){d.setDate(d.getDate()+1);if(d.getDay()!==0&&d.getDay()!==6)n++}return d.toLocaleDateString(window.LANG==='en'?'en-GB':'de-DE',{weekday:'short',day:'numeric',month:'numeric'})}
@@ -917,11 +1107,13 @@ async function senden(op,form,msg){const d=Object.fromEntries(new FormData(form)
 $('kontakt').onsubmit=e=>{e.preventDefault();senden('kontakt',e.target,'kMsg')};
 $('widerruf').onsubmit=e=>{e.preventDefault();if(!e.target.reportValidity())return;$('wrOk').hidden=false;$('wMsg').textContent=''};
 $('wrConfirm').onclick=async()=>{if(await senden('widerruf',$('widerruf'),'wMsg'))$('wrOk').hidden=true};
-$('wLink').onclick=e=>{e.preventDefault();show('faq');setTimeout(()=>$('widerrufen').scrollIntoView({behavior:'smooth'}),80)};
+document.querySelectorAll('.wlink').forEach(a=>a.onclick=e=>{e.preventDefault();show('faq');setTimeout(()=>$('widerrufen').scrollIntoView({behavior:'smooth'}),80)});
 /* Warenkorb */
 let cart=[];try{cart=JSON.parse(localStorage.getItem('pof_cart2')||'[]')}catch(e){}
 function addToCart(){
-  const it=cur.type==='print'
+  if(cur.type==='staffage'&&cart.some(i=>i.k==='staffage'&&i.id===cur.id)){openCart();return}/* Datei: einmal reicht */
+  const it=cur.type==='staffage'?{k:'staffage',id:cur.id,name:stfT(cur,'titel'),img:cur.bild,qty:1,unit:cur.preis,opts:'Download · '+cur.formate.join(' ')}
+    : cur.type==='print'
     ? {k:'print',id:cur.id,name:cur.name,img:cur.thumb,qty:sel.qty,unit:unit(),size:sel.size,paper:sel.paper,frame:sel.frame,opts:[SIZES[sel.size][0].split(' · ')[0],PAPER[sel.paper][0],FRAME[sel.frame][0]].join(' · ')}
     : cur.type==='gut'?{k:'gutschein',id:'g'+GUT[sel.wert||0],name:'Gutschein '+GUT[sel.wert||0]+' €',img:cur.img,qty:sel.qty,unit:unit(),wert:sel.wert||0,opts:'Code per E-Mail'}
     : cur.type==='kat'?{k:'katalog',id:cur.id,name:cur.name,img:cur.img,qty:sel.qty,unit:unit(),opts:'PLA · nach Bestellung'}
@@ -931,10 +1123,11 @@ function addToCart(){
 function save(){try{localStorage.setItem('pof_cart2',JSON.stringify(cart))}catch(e){}{const n=cart.reduce((n,i)=>n+i.qty,0);$('cartN').textContent=n;const n2=$('cartN2');if(n2)n2.textContent=n}}
 function renderCart(){
   $('citems').innerHTML=cart.length?cart.map((it,k)=>`<div class="citem"><img src="${it.img}" alt=""><div><div class="t">${esc(it.name)}</div><div class="m">${esc(it.opts)} · ${it.qty}×</div><button class="rm" data-k="${k}">Entfernen</button></div><div>${eur(it.unit*it.qty)}</div></div>`).join(''):'<div class="cempty">Dein Warenkorb ist leer.</div>';
-  {const rab=setRabatt();const sub=cart.reduce((s,i)=>s+i.unit*i.qty,0)-rab;{const r=$('cartRab');if(r){r.hidden=!rab}}$('cartSub').textContent=eur(sub);{const l=$('cartLief');if(l)l.textContent=cart.length?T('Bei dir ca.')+' '+lieferDatum():''}const pd=$('cartPdz');if(pd)pd.innerHTML=passtDazu();$('cartShip').textContent=cart.length?'5,90 €':'–';$('cartTotal').textContent=cart.length?(sub+5.9).toLocaleString('de-DE',{style:'currency',currency:'EUR'}):eur(0)}$('cartN').textContent=cart.reduce((n,i)=>n+i.qty,0);
+  {const rab=setRabatt();const sub=cart.reduce((s,i)=>s+i.unit*i.qty,0)-rab;{const r=$('cartRab');if(r){r.hidden=!rab}}$('cartSub').textContent=eur(sub);{const l=$('cartLief');if(l)l.textContent=versandNoetig()?T('Bei dir ca.')+' '+lieferDatum():''}const pd=$('cartPdz');if(pd)pd.innerHTML=passtDazu();$('cartShip').textContent=versandNoetig()?'5,90 €':'–';$('cartTotal').textContent=cart.length?(sub+(versandNoetig()?5.9:0)).toLocaleString('de-DE',{style:'currency',currency:'EUR'}):eur(0)}$('cartN').textContent=cart.reduce((n,i)=>n+i.qty,0);
 }
 document.getElementById('cart').addEventListener('click',e=>{const pz=e.target.closest('[data-pdz]');if(pz){const [t,id]=pz.dataset.pdz.split(':');closeCart();openP(t,id)}});
 $('citems').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){cart.splice(+b.dataset.k,1);save();renderCart()}});
+function versandNoetig(){return cart.some(i=>i.k!=='staffage')}
 function openCart(){renderCart();$('cart').classList.add('on')}
 function closeCart(){$('cart').classList.remove('on')}
 $('openCart').onclick=openCart;{const pc=$('pvCart');if(pc){pc.onclick=openCart;pc.onkeydown=e=>{if(e.key==='Enter')openCart()}}}save();$('openCart').onkeydown=e=>{if(e.key==='Enter')openCart()};
@@ -945,8 +1138,38 @@ $('checkout').onclick=async()=>{if(!cart.length){toast('Noch nichts im Warenkorb
   const b=$('checkout');b.textContent='Kasse öffnet …';
   try{const r=await fetch(KASSE+'?op=checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lang:LANG,items:cart.map(i=>({k:i.k,id:i.id,name:i.name,qty:i.qty,wert:i.wert??0,size:i.size??0,paper:i.paper??0,frame:i.frame??0,color:i.color??0,mat:i.mat??0}))})});
     const d=await r.json();if(d.url){location.href=d.url;return}
-    const u=ETSY._shop;if(u&&/^https:\/\/(www\.)?etsy\.com\//.test(u)){window.open(u,'_blank','noopener')}else toast(d.fehler==='warenkorb_ungueltig'?'Bitte den Artikel neu in den Warenkorb legen':'Die Kasse öffnet in Kürze – wir richten gerade die Zahlung ein')}
+    const u=ETSY._shop;if(u&&/^https:\/\/(www\.)?etsy\.com\//.test(u)){window.open(u,'_blank','noopener')}else if(d.fehler==='warenkorb_ungueltig'&&cart.some(i=>i.k==='staffage'))toast(stfTx('Staffage-Downloads gehen in Kürze los – die Kasse wird gerade vorbereitet','Entourage downloads start soon – checkout is being prepared'));else toast(d.fehler==='warenkorb_ungueltig'?'Bitte den Artikel neu in den Warenkorb legen':'Die Kasse öffnet in Kürze – wir richten gerade die Zahlung ein')}
   catch(e){toast('Kasse gerade nicht erreichbar')}b.textContent=T('Zahlungspflichtig bestellen')};
+/* Staffage: 3D-Objekte für Rhino, nach Themen. Daten aus staffage.json ({"pakete":[…]} oder […]), Bilder unter img/staffage/.
+   status 'bald' = ansehen, nicht kaufen. status 'verfuegbar' = in den Warenkorb, die Kasse liefert die Datei (Funktion kennt k:'staffage' noch nicht, siehe Bericht). */
+window.STAFFAGE=[];
+const stfTx=(de,en)=>window.LANG==='en'?en:de;
+const stfT=(p,k)=>window.LANG==='en'&&p[k+'_en']?p[k+'_en']:p[k];
+const stfPfad=u=>{u=String(u||'');return /^(img\/|\.\.\/)[\w\/.\-]+$/.test(u)&&!u.includes('..//')?u:''};
+function stfPakete(d){const L=Array.isArray(d)?d:(d&&Array.isArray(d.pakete)?d.pakete:[]);
+  return L.filter(p=>p&&/^[\w-]{1,60}$/.test(String(p.id||''))&&p.titel).map(p=>({type:'staffage',id:String(p.id),titel:String(p.titel),name:String(p.titel),img:stfPfad(p.bild),ey:'',titel_en:p.titel_en?String(p.titel_en):'',
+    anzahl:Math.max(0,Math.floor(+p.anzahl||0)),formate:(Array.isArray(p.formate)?p.formate:[]).map(f=>String(f).trim()).filter(f=>/^\.?[\w]{1,8}$/.test(f)).map(f=>f[0]==='.'?f:'.'+f).slice(0,6),
+    preis:+p.preis>0?Math.round(+p.preis*100)/100:0,bild:stfPfad(p.bild),bilder:(Array.isArray(p.bilder)?p.bilder:[]).map(stfPfad).filter(Boolean).slice(0,12),
+    status:p.status==='verfuegbar'&&+p.preis>0?'verfuegbar':'bald',beschreibung:String(p.beschreibung||''),beschreibung_en:p.beschreibung_en?String(p.beschreibung_en):'',
+    rhino:p.rhino?String(p.rhino).slice(0,40):'',groesse_mb:+p.groesse_mb>0?+p.groesse_mb:0,lizenz:p.lizenz?String(p.lizenz).slice(0,200):'',lizenz_en:p.lizenz_en?String(p.lizenz_en).slice(0,200):''}))}
+function stfPreis(p){return p.preis?eur(p.preis):''}
+function malStaffage(){bauen()}
+function stfAnsicht(){const p=cur;$('pvName').textContent=stfT(p,'titel');
+  $('pvEy').textContent=stfTx('Staffage für Rhino','Entourage for Rhino')+' · '+p.anzahl+' '+stfTx(p.anzahl===1?'Objekt':'Objekte',p.anzahl===1?'object':'objects');
+  $('pvDesc').textContent=stfT(p,'beschreibung')||stfTx('3D-Objekte für Pläne und Renderings, sauber auf Ebenen, in echten Maßen.','3D objects for drawings and renderings, cleanly layered, at real scale.');
+  $('pvImg').src=p.bild||'';$('pvImg').alt=stfT(p,'titel');$('pvOpts').innerHTML='';
+  $('pvBald').textContent=stfTx('bald erhältlich','coming soon');
+  $('pvSpec').innerHTML=`<dt>${stfTx('Objekte','Objects')}</dt><dd>${p.anzahl}</dd><dt>${stfTx('Formate','Formats')}</dt><dd>${esc(p.formate.join(' · ')||'–')}</dd>`+
+    (p.rhino?`<dt>Rhino</dt><dd>${esc(p.rhino)}</dd>`:'')+(p.groesse_mb?`<dt>${stfTx('Größe','Size')}</dt><dd>${String(p.groesse_mb).replace('.',window.LANG==='en'?'.':',')} MB</dd>`:'')+
+    `<dt>${stfTx('Lieferung','Delivery')}</dt><dd>${stfTx('ZIP-Datei als Download, kein Versand','ZIP file download, no shipping')}</dd>`+
+    ((stfT(p,'lizenz'))?`<dt>${stfTx('Lizenz','Licence')}</dt><dd>${esc(stfT(p,'lizenz'))}</dd>`:'')+
+    `<dt>Status</dt><dd>${p.status==='verfuegbar'?stfTx('verfügbar','available'):stfTx('bald erhältlich','coming soon')}</dd>`;
+  const B=$('pvBilder'),alle=[p.bild,...p.bilder].filter((u,i,a)=>u&&a.indexOf(u)===i);B.hidden=alle.length<2;
+  B.innerHTML=alle.length<2?'':alle.map((u,i)=>`<button type="button" data-u="${esc(u)}" aria-pressed="${i===0}" aria-label="${stfTx('Bild','Image')} ${i+1}"><img src="${esc(u)}" alt="" loading="lazy"><i>${String(i+1).padStart(2,'0')}</i></button>`).join('')}
+$('pvBilder').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;$('pvImg').src=b.dataset.u;[...$('pvBilder').children].forEach(x=>x.setAttribute('aria-pressed',x===b))});
+fetch('staffage.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(d=>{window.STAFFAGE=stfPakete(d);malStaffage();ausHash()});
+/* Sprache umgeschaltet: Staffage neu schreiben (Texte aus der JSON kennt sprache.js nicht) */
+{const lb=$('langB');if(lb)lb.addEventListener('click',()=>setTimeout(()=>{bauen();$('tipp').textContent=T('Ziehen, zoomen, antippen zum Ansehen');if(cur&&cur.type==='staffage'&&$('pv').classList.contains('on'))openP('staffage',cur.id)},0))}
 {const q=new URLSearchParams(location.search);if(q.get('v'))setTimeout(()=>{show(q.get('v'));const pp=q.get('p');if(pp){const x=EXTRA.find(e=>e.id===pp)||VASES.find(e=>e.id===pp);if(x)openP(x.type==='gut'?'gut':x.type==='ton'?'ton':'vase',x.id)}},300);if(q.get('danke')){cart=[];try{localStorage.setItem('pof_cart2','[]')}catch(e){}setTimeout(()=>toast('Danke für deine Bestellung! Wir fertigen sie und schicken sie in 2–4 Werktagen los.'),600)}if(q.get('abbruch'))setTimeout(()=>toast('Bezahlung abgebrochen – dein Warenkorb ist noch da.'),600)}
 save();
 /* Logo-Handschrift */
