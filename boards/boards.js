@@ -5,8 +5,8 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-const BOARDS=['zeichnungen','grafiken','modelle'];
-const NAME={zeichnungen:'Zeichnungen',grafiken:'Claude-Grafiken',modelle:'3dm-Modelle'};
+const BOARDS=['kp','zeichnungen','grafiken','modelle'];
+const NAME={kp:'KP',zeichnungen:'Zeichnungen',grafiken:'Claude-Grafiken',modelle:'3dm-Modelle'};
 const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const nr=(i,n)=>String(i+1).padStart(String(n).length<2?2:String(n).length,'0');
 const DATA={};let board='zeichnungen',L=[];
@@ -130,7 +130,7 @@ async function zeige(b,roll){
 $('reiter').addEventListener('click',e=>{const btn=e.target.closest('[data-b]');if(!btn||btn.dataset.b===board)return;
   history.replaceState(null,'','#'+btn.dataset.b);zeige(btn.dataset.b,true)});
 $('reiter').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();e.stopPropagation();
-  const i=BOARDS.indexOf(board),n=BOARDS[(i+(e.key==='ArrowRight'?1:2))%3];history.replaceState(null,'','#'+n);zeige(n,true).then(()=>document.querySelector(`#reiter [data-b=${n}]`).focus())});
+  const i=BOARDS.indexOf(board),n=BOARDS[(i+(e.key==='ArrowRight'?1:BOARDS.length-1))%BOARDS.length];history.replaceState(null,'','#'+n);zeige(n,true).then(()=>document.querySelector(`#reiter [data-b=${n}]`).focus())});
 
 /* ---------- Leuchttisch ---------- */
 const lt=$('lt'),ltS=$('ltS'),ltI=$('ltI'),ltImg=$('ltImg');
@@ -200,7 +200,7 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='ArrowRight')c++;else if(e.key==='ArrowLeft')c--;else if(e.key==='ArrowDown')r++;else if(e.key==='ArrowUp')r--;
   else if(e.key==='Enter'||e.key===' '){if(e.target.closest&&e.target.closest('a,button:not(.tl)'))return;e.preventDefault();const k=kAt(c,r);if(k>=0)oeffne(k);return}
   else if(e.key==='+'||e.key==='='){zoomBy(1.25);return}else if(e.key==='-'){zoomBy(.8);return}
-  else if(e.key==='1'||e.key==='2'||e.key==='3'){const n=BOARDS[+e.key-1];if(n!==board){history.replaceState(null,'','#'+n);zeige(n,true)}return}
+  else if(e.key>='1'&&e.key<=String(BOARDS.length)&&e.key.length===1){const n=BOARDS[+e.key-1];if(n!==board){history.replaceState(null,'','#'+n);zeige(n,true)}return}
   else return;
   e.preventDefault();geruehrt();target={x:colX(c,r),y:r,k:.14};need=true});
 

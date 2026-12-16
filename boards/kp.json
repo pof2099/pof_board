@@ -1,0 +1,387 @@
+{
+ "board": "KP",
+ "stand": "2026-12-16",
+ "hinweis": "Studienarbeit KP (WiSe 26/27). Bilder sind verkleinerte Kopien aus studys, dort nichts geändert.",
+ "bilder": [
+  {
+   "id": "kp-blick",
+   "t": "KP auf einen Blick",
+   "d": "2026-12-16",
+   "q": "Claude · Analyse",
+   "lo": "kp/kp-blick.svg",
+   "hi": "kp/kp-blick.svg",
+   "w": 1260,
+   "h": 580
+  },
+  {
+   "id": "kp-v3",
+   "t": "Entwurf V3 in Zahlen",
+   "d": "2026-12-16",
+   "q": "Claude · Analyse",
+   "lo": "kp/kp-v3.svg",
+   "hi": "kp/kp-v3.svg",
+   "w": 1100,
+   "h": 566
+  },
+  {
+   "id": "kp-dateien",
+   "t": "Deine Hauptdatei über die Zeit",
+   "d": "2026-12-16",
+   "q": "Claude · Analyse",
+   "lo": "kp/kp-dateien.svg",
+   "hi": "kp/kp-dateien.svg",
+   "w": 1320,
+   "h": 660
+  },
+  {
+   "id": "c-lage",
+   "t": "Lage im Kontext, heute",
+   "d": "2026-12-16",
+   "q": "Claude · Testat 3",
+   "lo": "kp/c-lage_lo.jpg",
+   "hi": "kp/c-lage.jpg",
+   "w": 1800,
+   "h": 1459
+  },
+  {
+   "id": "c-aufzug",
+   "t": "Aufzug, nachher",
+   "d": "2026-12-16",
+   "q": "Claude · Testat 3",
+   "lo": "kp/c-aufzug_lo.jpg",
+   "hi": "kp/c-aufzug.jpg",
+   "w": 1800,
+   "h": 1125
+  },
+  {
+   "id": "c-eingang",
+   "t": "Eingang, nachher",
+   "d": "2026-12-16",
+   "q": "Claude · Testat 3",
+   "lo": "kp/c-eingang_lo.jpg",
+   "hi": "kp/c-eingang.jpg",
+   "w": 1800,
+   "h": 1125
+  },
+  {
+   "id": "c-sitztreppe",
+   "t": "Sitztreppe, nachher",
+   "d": "2026-12-16",
+   "q": "Claude · Testat 3",
+   "lo": "kp/c-sitztreppe_lo.jpg",
+   "hi": "kp/c-sitztreppe.jpg",
+   "w": 1800,
+   "h": 1125
+  },
+  {
+   "id": "c-fachwerk",
+   "t": "Fachwerk, nachher",
+   "d": "2026-12-16",
+   "q": "Claude · Testat 3",
+   "lo": "kp/c-fachwerk_lo.jpg",
+   "hi": "kp/c-fachwerk.jpg",
+   "w": 1800,
+   "h": 1125
+  },
+  {
+   "id": "c-raender",
+   "t": "Ränder, nachher",
+   "d": "2026-12-16",
+   "q": "Claude · Testat 3",
+   "lo": "kp/c-raender_lo.jpg",
+   "hi": "kp/c-raender.jpg",
+   "w": 1800,
+   "h": 1125
+  },
+  {
+   "id": "t2-perso",
+   "t": "Perspektive, Testat 2",
+   "d": "2026-12-07",
+   "q": "Pläne · Testat 2",
+   "lo": "kp/t2-perso_lo.jpg",
+   "hi": "kp/t2-perso.jpg",
+   "w": 1800,
+   "h": 1093
+  },
+  {
+   "id": "t2-grundriss",
+   "t": "Grundriss, Testat 2",
+   "d": "2026-12-07",
+   "q": "Pläne · Testat 2",
+   "lo": "kp/t2-grundriss_lo.jpg",
+   "hi": "kp/t2-grundriss.jpg",
+   "w": 1800,
+   "h": 1080
+  },
+  {
+   "id": "t2-grundrisse",
+   "t": "Grundrisse, Testat 2",
+   "d": "2026-12-07",
+   "q": "Pläne · Testat 2",
+   "lo": "kp/t2-grundrisse_lo.jpg",
+   "hi": "kp/t2-grundrisse.jpg",
+   "w": 1273,
+   "h": 1800
+  },
+  {
+   "id": "t2-iso",
+   "t": "Isometrie, Testat 2",
+   "d": "2026-12-07",
+   "q": "Pläne · Testat 2",
+   "lo": "kp/t2-iso_lo.jpg",
+   "hi": "kp/t2-iso.jpg",
+   "w": 1800,
+   "h": 1273
+  },
+  {
+   "id": "t2-ansichten",
+   "t": "Ansichten, Testat 2",
+   "d": "2026-12-07",
+   "q": "Pläne · Testat 2",
+   "lo": "kp/t2-ansichten_lo.jpg",
+   "hi": "kp/t2-ansichten.jpg",
+   "w": 1800,
+   "h": 1273
+  },
+  {
+   "id": "t2-mobau",
+   "t": "Modellbau, Testat 2",
+   "d": "2026-12-07",
+   "q": "Pläne · Testat 2",
+   "lo": "kp/t2-mobau_lo.jpg",
+   "hi": "kp/t2-mobau.jpg",
+   "w": 1800,
+   "h": 720
+  },
+  {
+   "id": "t2-view",
+   "t": "Modellansicht Rhino",
+   "d": "2026-12-06",
+   "q": "Rhino · Testat 2",
+   "lo": "kp/t2-view_lo.jpg",
+   "hi": "kp/t2-view.jpg",
+   "w": 1800,
+   "h": 1080
+  },
+  {
+   "id": "t1-lageplan",
+   "t": "Lageplan, Testat 1",
+   "d": "2026-11-16",
+   "q": "Pläne · Testat 1",
+   "lo": "kp/t1-lageplan_lo.jpg",
+   "hi": "kp/t1-lageplan.jpg",
+   "w": 1800,
+   "h": 1272
+  },
+  {
+   "id": "t1-grundriss",
+   "t": "Grundriss, Testat 1",
+   "d": "2026-11-16",
+   "q": "Pläne · Testat 1",
+   "lo": "kp/t1-grundriss_lo.jpg",
+   "hi": "kp/t1-grundriss.jpg",
+   "w": 1800,
+   "h": 1272
+  },
+  {
+   "id": "t1-iso",
+   "t": "Isometrie, Testat 1",
+   "d": "2026-11-16",
+   "q": "Pläne · Testat 1",
+   "lo": "kp/t1-iso_lo.jpg",
+   "hi": "kp/t1-iso.jpg",
+   "w": 1800,
+   "h": 1272
+  },
+  {
+   "id": "t1-explosion",
+   "t": "Explosionsisometrie, Testat 1",
+   "d": "2026-11-16",
+   "q": "Pläne · Testat 1",
+   "lo": "kp/t1-explosion_lo.jpg",
+   "hi": "kp/t1-explosion.jpg",
+   "w": 1273,
+   "h": 1800
+  },
+  {
+   "id": "t1-schnittperse",
+   "t": "Schnittperspektive, Testat 1",
+   "d": "2026-11-16",
+   "q": "Pläne · Testat 1",
+   "lo": "kp/t1-schnittperse_lo.jpg",
+   "hi": "kp/t1-schnittperse.jpg",
+   "w": 1800,
+   "h": 1272
+  },
+  {
+   "id": "t1-schnitt",
+   "t": "Schnitt mit Schatten, Testat 1",
+   "d": "2026-11-15",
+   "q": "Pläne · Testat 1",
+   "lo": "kp/t1-schnitt_lo.jpg",
+   "hi": "kp/t1-schnitt.jpg",
+   "w": 1800,
+   "h": 1012
+  },
+  {
+   "id": "t1-ansicht",
+   "t": "Ansicht, Testat 1",
+   "d": "2026-11-16",
+   "q": "Pläne · Testat 1",
+   "lo": "kp/t1-ansicht_lo.jpg",
+   "hi": "kp/t1-ansicht.jpg",
+   "w": 1800,
+   "h": 1272
+  },
+  {
+   "id": "t1-sonne",
+   "t": "Sonnenstand",
+   "d": "2026-11-16",
+   "q": "Analyse · Testat 1",
+   "lo": "kp/t1-sonne_lo.jpg",
+   "hi": "kp/t1-sonne.jpg",
+   "w": 1800,
+   "h": 1273
+  },
+  {
+   "id": "t1-wind",
+   "t": "Windrose",
+   "d": "2026-11-16",
+   "q": "Analyse · Testat 1",
+   "lo": "kp/t1-wind_lo.jpg",
+   "hi": "kp/t1-wind.jpg",
+   "w": 1800,
+   "h": 1273
+  },
+  {
+   "id": "k1-lageplan",
+   "t": "Lageplan, Korrektur",
+   "d": "2026-11-10",
+   "q": "Pläne · Korrektur",
+   "lo": "kp/k1-lageplan_lo.jpg",
+   "hi": "kp/k1-lageplan.jpg",
+   "w": 1800,
+   "h": 1272
+  },
+  {
+   "id": "v-brandhorst",
+   "t": "Vorbild: Museum Brandhorst",
+   "d": "2026-10",
+   "q": "Analyse · Pate",
+   "lo": "kp/v-brandhorst_lo.jpg",
+   "hi": "kp/v-brandhorst.jpg",
+   "w": 1800,
+   "h": 1350
+  },
+  {
+   "id": "v-henn",
+   "t": "Vorbild: Mobile Life Campus, HENN",
+   "d": "2026-10",
+   "q": "Analyse · HENN",
+   "lo": "kp/v-henn_lo.jpg",
+   "hi": "kp/v-henn.jpg",
+   "w": 1800,
+   "h": 1350
+  },
+  {
+   "id": "m-IMG9677png",
+   "t": "Modellfoto, Testat",
+   "d": "2026-12",
+   "q": "Fotos · Modell",
+   "lo": "kp/m-IMG9677png_lo.jpg",
+   "hi": "kp/m-IMG9677png.jpg",
+   "w": 1800,
+   "h": 1350
+  },
+  {
+   "id": "m-IMG9679png",
+   "t": "Modellfoto, Testat",
+   "d": "2026-12",
+   "q": "Fotos · Modell",
+   "lo": "kp/m-IMG9679png_lo.jpg",
+   "hi": "kp/m-IMG9679png.jpg",
+   "w": 1800,
+   "h": 1350
+  },
+  {
+   "id": "o-GER00669png",
+   "t": "Ortsfoto",
+   "d": "2026-10",
+   "q": "Fotos · Ort",
+   "lo": "kp/o-GER00669png_lo.jpg",
+   "hi": "kp/o-GER00669png.jpg",
+   "w": 1800,
+   "h": 1200
+  },
+  {
+   "id": "o-GER00670png",
+   "t": "Ortsfoto",
+   "d": "2026-10",
+   "q": "Fotos · Ort",
+   "lo": "kp/o-GER00670png_lo.jpg",
+   "hi": "kp/o-GER00670png.jpg",
+   "w": 1800,
+   "h": 1200
+  },
+  {
+   "id": "o-GER00673png",
+   "t": "Ortsfoto",
+   "d": "2026-10",
+   "q": "Fotos · Ort",
+   "lo": "kp/o-GER00673png_lo.jpg",
+   "hi": "kp/o-GER00673png.jpg",
+   "w": 1800,
+   "h": 1200
+  },
+  {
+   "id": "o-GER00684png",
+   "t": "Ortsfoto",
+   "d": "2026-10",
+   "q": "Fotos · Ort",
+   "lo": "kp/o-GER00684png_lo.jpg",
+   "hi": "kp/o-GER00684png.jpg",
+   "w": 1200,
+   "h": 1800
+  },
+  {
+   "id": "o-GER00689png",
+   "t": "Ortsfoto",
+   "d": "2026-10",
+   "q": "Fotos · Ort",
+   "lo": "kp/o-GER00689png_lo.jpg",
+   "hi": "kp/o-GER00689png.jpg",
+   "w": 1800,
+   "h": 1200
+  },
+  {
+   "id": "o-GER00706png",
+   "t": "Ortsfoto",
+   "d": "2026-10",
+   "q": "Fotos · Ort",
+   "lo": "kp/o-GER00706png_lo.jpg",
+   "hi": "kp/o-GER00706png.jpg",
+   "w": 1800,
+   "h": 1200
+  },
+  {
+   "id": "o-GER00707png",
+   "t": "Ortsfoto",
+   "d": "2026-10",
+   "q": "Fotos · Ort",
+   "lo": "kp/o-GER00707png_lo.jpg",
+   "hi": "kp/o-GER00707png.jpg",
+   "w": 1800,
+   "h": 1200
+  },
+  {
+   "id": "o-GER00715png",
+   "t": "Ortsfoto",
+   "d": "2026-10",
+   "q": "Fotos · Ort",
+   "lo": "kp/o-GER00715png_lo.jpg",
+   "hi": "kp/o-GER00715png.jpg",
+   "w": 1800,
+   "h": 1200
+  }
+ ]
+}
