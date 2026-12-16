@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Kalender Gruppenarbeiten</title>
+<meta property="og:title" content="Kalender Gruppenarbeiten">
+<meta property="og:description" content="Abgaben und Klausuren auf deinem Handy. Ein Knopf.">
+<script>
+document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+</script>
+<link rel="stylesheet" href="../pof.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Geist,system-ui,sans-serif}
+main{max-width:420px;margin:0 auto;padding:max(48px,env(safe-area-inset-top)) 20px 48px}
+h1{font-size:32px;line-height:1.1;font-weight:600;letter-spacing:-.03em;margin:0 0 8px}
+p{font-size:15px;line-height:1.45;margin:0;color:var(--mute)}
+.f{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:20px;margin-top:24px}
+.f h2{font-size:15px;font-weight:600;margin:0 0 6px}
+.a{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:16px;padding:10px 16px;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--ink);font:500 16px Geist,system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:transform 120ms,border-color 120ms}
+.a:active{transform:scale(.97)}
+.a.p{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+@media(hover:hover) and (pointer:fine){.a:not(.p):hover{border-color:var(--ink2)}}
+ol{margin:6px 0 0;padding-left:20px;color:var(--mute);font-size:15px;line-height:1.6}
+#list{display:flex;flex-direction:column}
+#list .android{order:2}
+body.android #list .android{order:0}
+body.android #list .android{margin-top:24px}
+</style>
+</head>
+<body>
+<main>
+<h1>Gruppenarbeiten</h1>
+<p>Alle Abgaben und Klausuren in deinem Kalender. Neue Termine kommen von allein.</p>
+<div id="list">
+<section class="f apple">
+<h2>iPhone oder Mac</h2>
+<p>Drück den Knopf und dann auf „Abonnieren“. Fertig.</p>
+<a class="a p" id="apple" href="webcal://p47-caldav.icloud.com/published/2/MTIwMTI1MDYyMjAxMjAxMlfUtknCnquIy3CKouYl8Oxyb9pO5hop0UdPQDw9p4xN2WLcnSZ2E48Hx-h1gEnbTLGm2XVNaxBx0-_HjT-OGic">Abonnieren</a>
+</section>
+<section class="f android">
+<h2>Android</h2>
+<ol>
+<li>Link kopieren</li>
+<li>Am Laptop Google Kalender öffnen</li>
+<li>Links bei „Weitere Kalender“ auf +</li>
+<li>„Per URL“, einfügen, hinzufügen</li>
+</ol>
+<button class="a" id="copy" type="button">Link kopieren</button>
+</section>
+</div>
+</main>
+<script>
+const url=document.getElementById('apple').href.replace(/^webcal:/,'https:');
+const b=document.getElementById('copy');
+if(/Android/i.test(navigator.userAgent)){
+  document.body.classList.add('android');
+  document.getElementById('apple').classList.remove('p');
+  b.classList.add('p');
+  const l=document.getElementById('list');l.prepend(l.querySelector('.android'));
+  l.querySelector('.apple').style.marginTop='16px';
+}
+b.addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(url);b.textContent='Kopiert'}
+  catch(e){prompt('Link kopieren:',url)}
+  setTimeout(()=>b.textContent='Link kopieren',2000);
+});
+</script>
+</body>
+</html>
