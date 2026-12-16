@@ -128,6 +128,11 @@ Eintrag: {id, von, betreff, z (1–2 Sätze, eigene Worte, keine ganzen Mailtext
 Wo eine Antwort nötig ist: Entwurf mit create_draft (replyToMessageId) anlegen. NIE senden ohne ausdrückliches OK im Chat.
 Keine Passwörter, Codes, Kontonummern in den Feed schreiben.
 
+## Cockpit (Bereich „Cockpit“, Docs `cockpit/kanaele`, `cockpit/k1` … `cockpit/k3`)
+Drei Chats nebeneinander. `cockpit/kanaele.kanaele` = [{id:'k1',name}, …]; der Name ist der Titel des Claude-Chats auf dem Mac (Standard: Koordination, App und Shop, Studium).
+Jeder Chat liest bei jedem Durchgang seinen Kanal (`cockpit/kX`, items [{id,text,by:'pof'|'claude',at,gesehen}]). Neue Einträge von pof: `gesehen:true` setzen, erledigen, kurz antworten mit `{by:'claude',text,at}` (echte Zeit). Gehört eine Aufgabe in einen anderen Chat, dort hinschreiben und das hier in einem Satz sagen.
+Nur für pof (wie Chat und E-Mails); Freigaben für Veröffentlichen, Pushen, Löschen, Geld weiter im Chat holen.
+
 ## Wettbewerbe (Doc `uni/wettbewerbe`, Tab „Wettbewerbe“ im Newsletter)
 Weltweit nach offenen Wettbewerben suchen, für die ein Architekturstudent (TU Braunschweig) teilnehmen darf. Ausschreibung selbst lesen.
 Je Eintrag zusätzlich: aufgabe (1 Satz), empfehlung ja|vielleicht|nein, prio 1–3, chance hoch|mittel|niedrig, aufwand, projekt (passendes Projekt aus web/projects.json, k=Architektur/Praktikum), alt, warum (2 Sätze, ehrlich).

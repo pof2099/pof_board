@@ -1,0 +1,91 @@
+<!doctype html><html lang="de"><head>
+<meta charset="utf-8">
+<!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Cockpit</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="../pof.css" data-pof-css>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--ui);letter-spacing:-.006em}
+.w{max-width:1280px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 18px 40px}
+h1{font-size:32px;font-weight:600;margin:40px 0 4px;letter-spacing:-.03em;line-height:1.1}p.s{color:var(--mute);margin:0 0 18px}
+.rn{font:400 10.5px/1.2 var(--rand);letter-spacing:.02em;color:var(--edge);font-variant-numeric:tabular-nums}
+.k3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:820px){.k3{grid-template-columns:1fr}}
+.k{display:flex;flex-direction:column;min-height:min(62vh,560px);background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame,3px);overflow:hidden}
+@media(max-width:820px){.k{min-height:0}}
+.kh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:12px 14px 10px;border-bottom:1px solid var(--line)}
+.kh b{flex:1;font-size:16px;font-weight:600;letter-spacing:-.01em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kh .ed{background:none;border:0;color:var(--mute);font:inherit;font-size:12.5px;cursor:pointer;padding:4px 0}
+.kl{flex:1;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+@media(max-width:820px){.kl{max-height:220px}}
+.m{max-width:92%}.m .t{white-space:pre-wrap;word-break:break-word}.m .rn{display:block;margin-top:3px}
+.m.pof{align-self:flex-end;text-align:right}.m.pof .t{background:var(--card2);border:1px solid var(--line2);border-radius:var(--r-frame,3px);padding:8px 10px;display:inline-block;text-align:left}
+.m.claude .t{color:var(--ink2)}
+.m.wait .rn:after{content:' · wartet';color:var(--mute)}
+.leer{color:var(--mute);font-size:13.5px;margin:auto 0;text-align:center;padding:24px 0}
+.kf{border-top:1px solid var(--line);padding:10px;display:flex;gap:8px;align-items:flex-end}
+.kf textarea{flex:1;min-height:40px;max-height:140px;resize:none;background:var(--card2);border:1px solid var(--line2);border-radius:var(--r-ctl,6px);color:var(--ink);font:inherit;padding:9px 10px}
+.kf textarea:focus{outline:0;border-color:var(--ink2)}
+.b{flex:none;height:40px;min-width:40px;border-radius:var(--r-pill,8px);border:1px solid var(--line2);background:none;color:var(--ink);font:inherit;font-size:14px;padding:0 12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform 120ms var(--ease,ease)}
+.b:active{transform:scale(.97)}.b:disabled{opacity:.4;cursor:default}
+.b.mic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.b.mic.on{background:var(--mark);border-color:var(--mark);color:var(--mark-ink)}
+.k.hoert{border-color:var(--ink2)}
+.hin{color:var(--mute);font-size:12.5px;margin-top:18px;line-height:1.5}
+.st{min-height:16px;margin:0 0 12px}
+</style></head><body><div class="w">
+<span class="rn">cockpit · drei chats</span>
+<h1>Cockpit <small data-ver="cockpit" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
+<p class="s">Drei Chats, immer da. Antippen, Aufgabe sagen, fertig. Der Chat holt sie sich und antwortet hier.</p>
+<div class="rn st" id="st"></div>
+<div class="k3" id="k3"></div>
+<p class="hin">Mikro antippen und sprechen, nochmal antippen zum Senden. Oder tippen und Enter. Namen änderst du mit „Name“: so heißt der Chat auf dem Mac.</p>
+</div>
+<script src="../versions.js"></script><script src="../theme.js"></script>
+<script>
+(function(){
+document.querySelectorAll('[data-ver]').forEach(function(e){var t=window.pofVer&&pofVer(e.dataset.ver);if(t)e.textContent=t});
+var $=function(i){return document.getElementById(i)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var STD=[{id:'k1',name:'Koordination'},{id:'k2',name:'App und Shop'},{id:'k3',name:'Studium'}];
+var K=STD.slice(),M={k1:[],k2:[],k3:[]},db=null,rec=null,hoert=null;
+var MIC='<svg viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg>';
+function zeit(t){if(!t)return'';var d=new Date(t),h=new Date();return(d.toDateString()===h.toDateString()?'':d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' ')+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}
+function bau(){
+  $('k3').innerHTML=K.map(function(k,i){return'<section class="k" data-k="'+k.id+'"><div class="kh"><span class="rn">'+String(i+1).padStart(2,'0')+'</span><b>'+esc(k.name)+'</b><button class="ed" data-ed="'+k.id+'">Name</button></div><div class="kl" id="l_'+k.id+'"></div><div class="kf"><textarea rows="1" id="t_'+k.id+'" placeholder="Aufgabe für '+esc(k.name)+'"></textarea><button class="b mic" data-mic="'+k.id+'" aria-label="Aufgabe sagen">'+MIC+'</button><button class="b" data-go="'+k.id+'">Senden</button></div></section>'}).join('');
+  K.forEach(function(k){zeig(k.id)});
+}
+function zeig(id){var l=$('l_'+id);if(!l)return;var L=(M[id]||[]).slice(-30);
+  l.innerHTML=L.length?L.map(function(m){var w=m.by==='pof'&&!m.gesehen;return'<div class="m '+(m.by==='claude'?'claude':'pof')+(w?' wait':'')+'"><div class="t">'+esc(m.text)+'</div><span class="rn">'+(m.by==='claude'?'claude · ':'')+zeit(m.at)+'</span></div>'}).join(''):'<div class="leer">Noch nichts. Sag eine Aufgabe.</div>';
+  l.scrollTop=l.scrollHeight}
+function st(t){$('st').textContent=t||''}
+async function senden(id){var ta=$('t_'+id),t=(ta.value||'').trim();if(!t)return;
+  if(!db){st('Nicht verbunden: öffne das Cockpit im pof Board (mit Login).');return}
+  var now=Date.now(),it={id:'c'+now.toString(36),text:t,by:'pof',at:now};
+  M[id]=(M[id]||[]).concat([it]);zeig(id);ta.value='';
+  try{await db.doc('cockpit/'+id).set({kanal:id,name:(K.find(function(k){return k.id===id})||{}).name||id,items:M[id].slice(-60),ts:now});st('Gesendet an '+(K.find(function(k){return k.id===id})||{}).name+' · '+zeit(now))}
+  catch(e){st('Nicht gesendet: '+(e&&e.message||'Netzwerk')+'. Der Text steht wieder im Feld.');ta.value=t;M[id].pop();zeig(id)}}
+function stopp(){if(rec){try{rec.stop()}catch(e){}}}
+function hoer(id){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(hoert===id){stopp();return}
+  if(!SR){$('t_'+id).focus();st('Spracheingabe geht in diesem Browser nicht. Tippe die Aufgabe oder nutze das Diktat der Tastatur.');return}
+  stopp();var ta=$('t_'+id),vor=ta.value?ta.value.replace(/\s*$/,' '):'';
+  rec=new SR();rec.lang='de-DE';rec.interimResults=true;rec.continuous=true;hoert=id;
+  var b=document.querySelector('[data-mic="'+id+'"]'),k=document.querySelector('.k[data-k="'+id+'"]');b.classList.add('on');k.classList.add('hoert');st('Hört zu …');
+  rec.onresult=function(e){var s='';for(var i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;ta.value=vor+s};
+  rec.onend=function(){b.classList.remove('on');k.classList.remove('hoert');var war=hoert;hoert=null;rec=null;st('');if(war&&$('t_'+war).value.trim())senden(war)};
+  rec.onerror=function(e){st(e.error==='not-allowed'?'Mikrofon nicht erlaubt.':'Spracheingabe unterbrochen.')};
+  try{rec.start()}catch(e){hoert=null;b.classList.remove('on');k.classList.remove('hoert')}}
+document.addEventListener('click',function(e){var b;
+  if(b=e.target.closest('[data-mic]'))return hoer(b.dataset.mic);
+  if(b=e.target.closest('[data-go]'))return senden(b.dataset.go);
+  if(b=e.target.closest('[data-ed]')){var k=K.find(function(x){return x.id===b.dataset.ed}),n=prompt('Name des Chats (wie auf dem Mac):',k.name);
+    if(n&&n.trim()){k.name=n.trim().slice(0,60);bau();db&&db.doc('cockpit/kanaele').set({kanaele:K,ts:Date.now()}).catch(function(){})}}});
+document.addEventListener('keydown',function(e){var t=e.target;if(t.tagName==='TEXTAREA'&&t.id.indexOf('t_')===0&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();senden(t.id.slice(2))}});
+bau();
+window.__cockpitSet=function(k,m){if(k)K=k;if(m)M=m;bau()};
+(async function(){try{var P=window.parent;if(!P||P===window||!P.claude)throw 0;db=await P.claude.use('db');
+  db.doc('cockpit/kanaele').onSnapshot(function(d){if(d.exists&&d.data().kanaele&&d.data().kanaele.length===3){K=d.data().kanaele;bau()}});
+  STD.forEach(function(s){db.doc('cockpit/'+s.id).onSnapshot(function(d){M[s.id]=d.exists?(d.data().items||[]):[];zeig(s.id)})});
+  st('Verbunden')}catch(e){st('Nur Vorschau: im pof Board öffnen, dann wird gesendet.')}})();
+})();
+</script></body></html>
