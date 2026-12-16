@@ -4259,7 +4259,7 @@ const setSrc=u=>{try{wf.contentWindow.location.replace(u)}catch(e){wf.src=u}};
 /* nur den Cache-Brecher (v=Zeitstempel) entfernen, echte Parameter wie ?v=vasen bleiben */
 const clean=h=>{try{const u=new URL(h);if(/^\d{10,}$/.test(u.searchParams.get('v')||''))u.searchParams.delete('v');return u.href}catch(e){return h}};
 /* Name für „Zurück zu …“: Startseiten der Bereiche mit festem Namen, Unterseiten mit ihrem Titel */
-const BNAME={web:'Website',store:'Shop',maker:'Maker Space',uni:'Studium',roboter:'Roboter',drucker:'Drucker',karte:'Karte',desktop:'Bildschirm',modellbau:'Modellbau',news:'Newsletter',mail:'E-Mails',cockpit:'Cockpit',boards:'Boards',finanzen:'Finanzen',instagram:'Post-Planer',todo:'To-do',vorschlaege:'Vorschläge',feedback:'Feedback',verlauf:'Verlauf',protokolle:'Protokolle',social:'Social',lernen:'Lernen',profil:'Profil'};
+const BNAME={web:'Website',store:'Shop',maker:'Maker Space',uni:'Studium',roboter:'Roboter',drucker:'Drucker',karte:'Karte',desktop:'Bildschirm',modellbau:'Modellbau',news:'Newsletter',mail:'E-Mails',cockpit:'Cockpit',boards:'Boards',posten:'Posten',finanzen:'Finanzen',instagram:'Post-Planer',todo:'To-do',vorschlaege:'Vorschläge',feedback:'Feedback',verlauf:'Verlauf',protokolle:'Protokolle',social:'Social',lernen:'Lernen',profil:'Profil'};
 const titleOf=()=>{try{const pa=wf.contentWindow.location.pathname,rel=pa.startsWith(appBase)?pa.slice(appBase.length):pa,seg=rel.split('/')[0];
   if(BNAME[seg]&&/^[^/]+\/(index\.html)?$/.test(rel))return BNAME[seg];
   return (wf.contentDocument.title||'').replace(/^pof\s*/i,'').replace(/^[–—·|-]\s*/,'').split(/\s[–—·|]\s/)[0].trim()||BNAME[seg]||'Zurück'}catch(e){return 'Zurück'}};
@@ -4972,7 +4972,7 @@ fb:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',zeit:'<circle cx="1
  vor:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
  insta:'<rect x="4" y="5.5" width="16" height="14.5" rx="1.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M8 13.5h2M11 13.5h2M14 13.5h2M8 16.5h2M11 16.5h2"/>',
  geld:'<rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v5M17.5 9.5v5"/>',
- todo:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>', mail:'<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7l8 6 8-6"/>', kpb:'<rect x="3.5" y="4" width="7" height="7" rx="1"/><rect x="13.5" y="4" width="7" height="9.5" rx="1"/><rect x="3.5" y="14" width="7" height="6" rx="1"/><path d="M13.5 17.5h7"/>', cockpit:'<rect x="3" y="5" width="5.2" height="14" rx="1"/><rect x="9.4" y="5" width="5.2" height="14" rx="1"/><rect x="15.8" y="5" width="5.2" height="14" rx="1"/>', news:'<path d="M5 4.5h11a1.5 1.5 0 0 1 1.5 1.5v13H7a2 2 0 0 1-2-2z"/><path d="M17.5 8.5H20v9a2 2 0 0 1-2 2"/><path d="M8.5 8.5h6M8.5 12h6M8.5 15.5h3.5"/>',
+ todo:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>', mail:'<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7l8 6 8-6"/>', posten:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><rect x="7" y="12.5" width="3" height="4.5" rx=".5"/><rect x="14" y="12.5" width="3" height="4.5" rx=".5"/>', kpb:'<rect x="3.5" y="4" width="7" height="7" rx="1"/><rect x="13.5" y="4" width="7" height="9.5" rx="1"/><rect x="3.5" y="14" width="7" height="6" rx="1"/><path d="M13.5 17.5h7"/>', cockpit:'<rect x="3" y="5" width="5.2" height="14" rx="1"/><rect x="9.4" y="5" width="5.2" height="14" rx="1"/><rect x="15.8" y="5" width="5.2" height="14" rx="1"/>', news:'<path d="M5 4.5h11a1.5 1.5 0 0 1 1.5 1.5v13H7a2 2 0 0 1-2-2z"/><path d="M17.5 8.5H20v9a2 2 0 0 1-2 2"/><path d="M8.5 8.5h6M8.5 12h6M8.5 15.5h3.5"/>',
  modellbau:'<path d="M3.5 17.5l8.5-4.2 8.5 4.2-8.5 4.2z"/><path d="M3.5 13.8L12 9.6l8.5 4.2M3.5 10.1L12 5.9l8.5 4.2"/>',
  karte:'<path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0113 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/>',
  drucker:'<path d="M7 9V4h10v5"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v6H7z"/><circle cx="17.5" cy="12" r=".6"/>',
@@ -4991,7 +4991,7 @@ fb:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',zeit:'<circle cx="1
 const ico=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
 /* ---- Bereiche: Name, Icon, wie aktivieren ---- */
 const AREAS={social:['Social','social'],insta:['Post-Planer','insta'],geld:['Finanzen','geld'],auf:['Aufgaben','auf','mAuf'],chat:['Chat','chat','mChat'],frag:['Fragen','frag','mFrag'],bib:['Bibliothek','bib','mBib'],stat:['Übersicht','stat','mStat'],
- rh:['Rhino','rh','mRh'],ls:['Letzter Stand','ls','mLs'],desk:['Sortierer','desk','mDesk'],vase:['Vasen','vase','mVase'],maker:['Maker Space','maker'],uni:['Studium','uni'],robot:['Roboter','robot'],drucker:['Drucker','drucker'],karte:['Karte','karte'],screen:['Bildschirm','screen'],modellbau:['Modellbau','modellbau'],news:['Newsletter','news'],mail:['E-Mails','mail'],cockpit:['Cockpit','cockpit'],kpb:['KP-Board','kpb'],todo:['To-do','todo'],vor:['Vorschläge','vor'],fb:['Feedback','fb'],zeit:['Verlauf','zeit'],prot:['Protokolle','prot'],lern:['Lernen','lern'],prof:['Profil','prof'],einst:['Einstellungen','einst'],web:['Website','web'],shop:['Shop','shop'],people:['Leute','people'],out:['Abmelden','out']};
+ rh:['Rhino','rh','mRh'],ls:['Letzter Stand','ls','mLs'],desk:['Sortierer','desk','mDesk'],vase:['Vasen','vase','mVase'],maker:['Maker Space','maker'],uni:['Studium','uni'],robot:['Roboter','robot'],drucker:['Drucker','drucker'],karte:['Karte','karte'],screen:['Bildschirm','screen'],modellbau:['Modellbau','modellbau'],news:['Newsletter','news'],mail:['E-Mails','mail'],cockpit:['Cockpit','cockpit'],kpb:['KP-Board','kpb'],posten:['Posten','posten'],todo:['To-do','todo'],vor:['Vorschläge','vor'],fb:['Feedback','fb'],zeit:['Verlauf','zeit'],prot:['Protokolle','prot'],lern:['Lernen','lern'],prof:['Profil','prof'],einst:['Einstellungen','einst'],web:['Website','web'],shop:['Shop','shop'],people:['Leute','people'],out:['Abmelden','out']};
 const MODES=['chat','bib','rh','ls','frag','stat','desk','vase'];
 function curMode(){if(B.classList.contains('is-home'))return 'home';for(const m of MODES)if(B.classList.contains(m))return m;return 'auf'}
 /* Haptik: in der iPhone-App (pofNative) echte Taptic Engine */
@@ -5017,6 +5017,7 @@ function go(k){
   if(k==='mail'){window.pofOpenWeb&&window.pofOpenWeb('mail/');return}
   if(k==='cockpit'){window.pofOpenWeb&&window.pofOpenWeb('cockpit/');return}
   if(k==='kpb'){window.pofOpenWeb&&window.pofOpenWeb('boards/#kp');return}
+  if(k==='posten'){window.pofOpenWeb&&window.pofOpenWeb('posten/');return}
   if(k==='geld'){window.pofOpenWeb&&window.pofOpenWeb('finanzen/');return}
   if(k==='insta'){window.pofOpenWeb&&window.pofOpenWeb('instagram/');return}
   if(k==='social'){window.pofOpenWeb&&window.pofOpenWeb('social/');return}
@@ -5039,7 +5040,7 @@ function go(k){
 window.pofHome={go};
 /* ---- Icon-Leiste (Rechner) ---- */
 const rail=$('rail');
-const RAIL=['auf','chat','cockpit','todo','prot','mail','frag','vor','fb','zeit','bib','stat','rh','ls','maker','drucker','uni','kpb','lern','news','karte','screen','modellbau','robot','|','web','shop','geld','insta','social','~','prof','einst','people','out'];
+const RAIL=['auf','chat','cockpit','todo','prot','mail','frag','vor','fb','zeit','bib','stat','rh','ls','maker','drucker','uni','kpb','lern','news','karte','screen','modellbau','robot','|','web','shop','geld','insta','posten','social','~','prof','einst','people','out'];
 rail.innerHTML='<button class="rlogo pof-logo" data-k="home" title="Start">pof</button>'+RAIL.map(k=>k==='|'?'<span class="rsep"></span>':k==='~'?'<span class="rgrow"></span>':
   `<button class="ri" data-k="${k}" title="${AREAS[k][0]}" ${['auf','chat','rh','out'].includes(k)?'':'data-g="no"'}>${ico(AREAS[k][1])}<span>${AREAS[k][0]}</span>${k==='frag'?'<b class="bdg" hidden></b>':''}</button>`).join('');
 /* Kontaktbogen: Suche und Neue Aufgabe sitzen rechts in der Kopfleiste (nur Rechner) */
@@ -5047,12 +5048,12 @@ rail.innerHTML='<button class="rlogo pof-logo" data-k="home" title="Start">pof</
   rail.querySelector('.rsuch').addEventListener('click',e=>{e.stopPropagation();window.pofSuche&&pofSuche()});
   rail.querySelector('.rneu').addEventListener('click',e=>{e.stopPropagation();const w=$('wov');if(w&&w.classList.contains('on'))window.pofCloseWeb&&pofCloseWeb({how:'rail'});go('new')})}}
 /* Leiste: gruppiert (wenige Hauptbereiche, Rest über Start) oder alle Bereiche – Einstellung in Einstellungen */
-const RAIL_KURZ=['auf','chat','cockpit','todo','prot','mail','uni','maker','drucker','shop','geld','insta','social','prof','einst','people','out'];
+const RAIL_KURZ=['auf','chat','cockpit','todo','prot','mail','uni','maker','drucker','shop','geld','insta','posten','social','prof','einst','people','out'];
 window.pofRailNeu=function(){let g='gruppen';try{g=localStorage.getItem('pofRailGruppen')||'gruppen'}catch(e){}
   rail.classList.toggle('kurz',g==='gruppen');rail.querySelectorAll('.ri').forEach(b=>b.classList.toggle('nkurz',!RAIL_KURZ.includes(b.dataset.k)))};
 pofRailNeu();addEventListener('storage',e=>{if(e.key==='pofRailGruppen')pofRailNeu()});
 /* Bereich → Unterseite im Fenster (für Markierung in der Leiste) */
-const WEBK={web:'web',store:'shop',maker:'maker',uni:'uni',roboter:'robot',drucker:'drucker',karte:'karte',desktop:'screen',modellbau:'modellbau',news:'news',mail:'mail',cockpit:'cockpit',boards:'kpb',finanzen:'geld',instagram:'insta',todo:'todo',vorschlaege:'vor',feedback:'fb',verlauf:'zeit',protokolle:'prot',social:'social',lernen:'lern',profil:'prof',einstellungen:'einst'};
+const WEBK={web:'web',store:'shop',maker:'maker',uni:'uni',roboter:'robot',drucker:'drucker',karte:'karte',desktop:'screen',modellbau:'modellbau',news:'news',mail:'mail',cockpit:'cockpit',boards:'kpb',posten:'posten',finanzen:'geld',instagram:'insta',todo:'todo',vorschlaege:'vor',feedback:'fb',verlauf:'zeit',protokolle:'prot',social:'social',lernen:'lern',profil:'prof',einstellungen:'einst'};
 const wovOn=()=>{const w=$('wov');return !!(w&&w.classList.contains('on'))};
 function webKey(){if(!wovOn())return null;const w=$('wov');let p=w.dataset.p||'';
   const base=new URL('.',location.href).pathname;if(p.startsWith(base))p=p.slice(base.length);
@@ -5078,7 +5079,7 @@ window.pofGastBereiche=function(keys){document.querySelectorAll('[data-k][data-g
   const fb=!!document.querySelector('[data-task="betafeedback"]')||!!(window.pofHasTask&&pofHasTask('betafeedback'));
   g.innerHTML=`<h3>Willkommen${who?', '+esc(who):''}!</h3><p>${L.length?'pof hat dir freigegeben: <b>'+L.map(esc).join(', ')+'</b>.':'pof hat dir noch keine Bereiche freigegeben – das kommt gleich.'}</p><p>Was du im Maker Space baust und speicherst, bleibt auf diesem Gerät und gehört dir.</p><p><b>Als Beta-Tester gilt eine Regel:</b> Alles, was dich stört, unklar ist oder fehlt, sag es – über die schwebende pof-Kugel (sprechen oder schreiben, gern mit Screenshot). Größe, Tag/Nacht und Hintergrund stellst du unter „Einstellungen“ ein.</p><div class="gb">${keys.slice(0,4).map(k=>AREAS[k]?`<button class="d" data-k="${k}">${esc(AREAS[k][0])} öffnen</button>`:'').join('')}<button data-task="betafeedback">Rückmeldung an pof</button><button data-k="fb">Feedback sprechen</button><button data-k="prof" class="d">Mein Claude verbinden</button></div><p style="font-size:13px;opacity:.75;margin-top:8px">Mit deinem eigenen Claude arbeiten: Profil → „Für mein Claude“ – Satz und Schlüssel kopieren, an dein Claude schicken. Es liest dann eine eigene Anleitung für Gäste und versteht, worum es hier geht.</p>`;setTimeout(()=>window.pofTutorial&&pofTutorial(),900)};
 window.pofVorschauAls=function(name,keys,taskIds){document.body.classList.add('guest','vorschau');window.pofGastBereiche(keys);
-  document.querySelectorAll('.rail [data-k="chat"],.rail [data-k="todo"],.rail [data-k="mail"],.rail [data-k="cockpit"],.rail [data-k="kpb"]').forEach(b=>b.setAttribute('data-g','no'));
+  document.querySelectorAll('.rail [data-k="chat"],.rail [data-k="todo"],.rail [data-k="mail"],.rail [data-k="cockpit"],.rail [data-k="kpb"],.rail [data-k="posten"]').forEach(b=>b.setAttribute('data-g','no'));
   let st=document.getElementById('vorschauSt');if(!st){st=document.createElement('style');st.id='vorschauSt';document.head.appendChild(st)}
   st.textContent='body.vorschau .tlist li.ti'+taskIds.map(id=>':not([data-id="'+CSS.escape(id)+'"])').join('')+',body.vorschau .hpage .hopen li{display:none!important}';
   let bn=document.getElementById('vorschauBn');if(!bn){bn=document.createElement('div');bn.id='vorschauBn';document.body.appendChild(bn)}
@@ -5099,7 +5100,7 @@ $('navR').onclick=()=>{const m=curMode();
   if(m==='desk'||m==='vase'){B.classList.toggle('drawer');return}};
 /* ---- Startseite ---- */
 const MAIN=[['auf','Aufgaben'],['vor','Vorschläge'],['chat','Chat'],['new','Neue Aufgabe']];
-const GRID=['todo','cockpit','social','prot','mail','vor','fb','zeit','bib','stat','rh','ls','maker','drucker','uni','kpb','lern','news','karte','screen','modellbau','robot','web','shop','prof'];
+const GRID=['todo','cockpit','social','posten','prot','mail','vor','fb','zeit','bib','stat','rh','ls','maker','drucker','uni','kpb','lern','news','karte','screen','modellbau','robot','web','shop','prof'];
 const GROUPS=[['Arbeit',['todo','prot','mail','vor','fb','zeit','stat','rh']],['Studium',['uni','lern','news','bib','karte','modellbau']],['Werkstatt & Shop',['maker','drucker','robot','geld','insta','social']]];
 const tileB=k=>`<button class="hg" data-k="${k}" ${k!=='rh'?'data-g="no"':''}><span class="tile">${ico(AREAS[k][1])}</span><span>${AREAS[k][0]}</span></button>`;
 /* Nutzung zählen: was du oft öffnest, rückt nach vorn; Claude sieht die Zahlen (claude/nutzung).
