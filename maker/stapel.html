@@ -9,9 +9,9 @@
 <link rel="stylesheet" href="maker.css">
 <style>
 /* „Passt in“-Box, gleich wie bei der Lampe (Vasen) */
-.ikeaBox{border:1px solid var(--line,#ccc);border-radius:12px;padding:10px 12px}.ikeaBox .ikL{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;color:var(--mute)}
+.ikeaBox{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.ikeaBox .ikL{display:block;font-size:13px;font-weight:500;letter-spacing:-.005em;margin-bottom:6px;color:var(--ink2)}
 .ikeaBox .ikT{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--mute)}.ikeaBox .ikT b{color:var(--ink)}.ikeaBox .ikT .an{opacity:.75}
-.ikM{margin-top:8px;font-size:12.5px;line-height:2}.ikM input{width:62px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;border-radius:8px;padding:4px 6px;font:inherit}.ikM small{color:var(--faint)}
+.ikM{margin-top:8px;font-size:12.5px;line-height:2}.ikM input{width:62px;border:1px solid var(--line2);background:transparent;color:inherit;border-radius:8px;padding:4px 6px;font:inherit}.ikM small{color:var(--faint)}
 </style>
 <script src="leise.js"></script><script src="../theme.js"></script>
 <script src="teilen.js"></script><script src="regal.js"></script>
@@ -24,7 +24,7 @@
       <p class="sub">Bausteine stapeln wie Bauklötze, jedes Teil in eigener Farbe. Die Teile werden einzeln gedruckt und mit Pins zusammengesteckt.</p>
     </div>
     <div class="grp"><h2>Vorlagen</h2><div class="pre" id="pre"></div></div>
-    <div class="grp"><h2>Dein Stapel <small style="text-transform:none;letter-spacing:0;color:var(--faint)">(oben = oben)</small></h2><div class="stack" id="stack"></div></div>
+    <div class="grp"><h2>Dein Stapel <small style="font-weight:400;color:var(--faint)">(oben = oben)</small></h2><div class="stack" id="stack"></div></div>
     <div class="grp"><h2>Baustein dazu</h2><div class="add" id="add"></div></div>
     <div class="grp" id="selG"><h2 id="selT">Teil</h2><div id="params"></div><h2 style="margin-top:12px">Farbe</h2><div class="sw" id="fil"></div>
       <div class="seg" style="margin-top:10px"><button id="allCol">Farbe für alle</button><button id="randCol">Bunt mischen</button></div></div>
@@ -49,7 +49,7 @@
     <div class="topbar"><a href="./">‹ Maker Space</a><span class="brand">Stapel-Studio</span></div>
     <div class="size" id="size"></div>
     <canvas id="c"></canvas>
-    <div class="hint">Teil antippen = auswählen · Teil hoch/runter ziehen = umsortieren · daneben ziehen = drehen<span class="kb"> · ⌘C/⌘V kopieren · ⌘D doppeln · Entf löschen · ↑↓ wählen · ⌥↑↓ umsortieren · ⌘Z zurück</span></div>
+    <div class="hint">Teil antippen = auswählen · Teil hoch/runter ziehen = umsortieren · daneben ziehen = drehen<span class="kb"> · ⌘C/⌘V kopieren · ⌘D doppeln · Entf löschen · ↑↓ wählen · Alt ↑↓ umsortieren · ⌘Z zurück</span></div>
   </main>
 </div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
@@ -139,7 +139,7 @@ addEventListener('keydown',e=>{if(sTyping())return;const m=e.metaKey||e.ctrlKey,
     if(e.altKey||e.shiftKey){const j=up?i+1:i-1;if(j>=0&&j<S.parts.length){[S.parts[i],S.parts[j]]=[S.parts[j],S.parts[i]];S.sel=j;rebuild()}}
     else{S.sel=Math.max(0,Math.min(S.parts.length-1,i+(up?1:-1)));rebuild()}return}
   if(e.key==='Tab'&&S.parts.length){e.preventDefault();S.sel=(i+(e.shiftKey?S.parts.length-1:1))%S.parts.length;rebuild()}});
-function sMsg(t){let el=document.getElementById('kbMsg');if(!el){el=document.createElement('div');el.id='kbMsg';el.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(20,20,20,.86);color:#fff;font:13px/1.2 system-ui;padding:8px 14px;border-radius:99px;z-index:99;pointer-events:none;transition:opacity .3s';document.body.appendChild(el)}el.textContent=t;el.style.opacity=1;clearTimeout(el._t);el._t=setTimeout(()=>el.style.opacity=0,1300)}
+function sMsg(t){let el=document.getElementById('kbMsg');if(!el){el=document.createElement('div');el.id='kbMsg';el.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font:13px/1.2 var(--ui);padding:8px 14px;border-radius:99px;z-index:99;pointer-events:none;transition:opacity var(--d3) var(--ease)';document.body.appendChild(el)}el.textContent=t;el.style.opacity=1;clearTimeout(el._t);el._t=setTimeout(()=>el.style.opacity=0,1300)}
 function rebuild(){try{if(!_noPush)sPush()}catch(e){}try{const gi=$('gravT');if(gi&&document.activeElement!==gi)gi.value=S.gravur||''}catch(e){}
   const prevZ={};meshes.forEach(m=>{const id=S.parts[m.userData.i]&&m.userData.id;if(m.userData.id)prevZ[m.userData.id]=m.position.z});
   group.clear();extra.clear();meshes=[];let z=0,zv=0;const pins=[];
@@ -165,7 +165,7 @@ function rebuild(){try{if(!_noPush)sPush()}catch(e){}try{const gi=$('gravT');if(
 }
 function druck(){if(!window.pofDruck)return;const P=[];S.parts.forEach((p,i)=>{const g=geoOf(i,48);for(let k=0;k<g.F.length;k++){const a=g.F[k]*3;P.push(g.V[a],g.V[a+1],g.V[a+2])}});pofDruck($('druckInfo'),P,null,'normal')}
 /* ---------- UI ---------- */
-$('pre').innerHTML=Object.keys(PRE).map(k=>`<button data-p="${esc(k)}">${esc(k)}</button>`).join('')+'<button data-p="zufall">🎲 Überrasch mich</button>';
+$('pre').innerHTML=Object.keys(PRE).map(k=>`<button data-p="${esc(k)}">${esc(k)}</button>`).join('')+'<button data-p="zufall"><svg class="pi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1.1"/><circle cx="15.5" cy="15.5" r="1.1"/><circle cx="12" cy="12" r="1.1"/></svg> Überrasch mich</button>';
 $('pre').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;if(b.dataset.p==='zufall')zufall();else load(b.dataset.p)};
 $('add').innerHTML=Object.entries(TYPES).map(([k,v])=>`<button data-t="${k}" title="${v.n}"><svg viewBox="0 0 32 32">${v.ic}</svg>${v.n}</button>`).join('');
 $('add').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const used=new Set(S.parts.map(p=>p.c));const c=FIL.map(f=>f[0]).find(x=>!used.has(x))||FIL[0][0];S.parts.push(mk(b.dataset.t,c));S.sel=S.parts.length-1;rebuild()};
@@ -183,7 +183,7 @@ $('stack').onclick=e=>{const r=e.target.closest('[data-i]');if(!r)return;const i
   if(a){const k=a.dataset.a;if(k==='del'){S.parts.splice(i,1);S.sel=Math.min(S.sel,S.parts.length-1)}if(k==='up'&&i<S.parts.length-1){[S.parts[i],S.parts[i+1]]=[S.parts[i+1],S.parts[i]];S.sel=i+1}if(k==='down'&&i>0){[S.parts[i],S.parts[i-1]]=[S.parts[i-1],S.parts[i]];S.sel=i-1}if(k==='dup'){S.parts.splice(i+1,0,{...S.parts[i],id:Math.random().toString(36).slice(2,8)});S.sel=i+1}}
   else S.sel=i;rebuild()};
 function ui(){
-  $('stack').innerHTML=S.parts.map((p,i)=>`<div class="row ${i===S.sel?'on':''}" data-i="${i}"><i style="background:#${p.c}"></i><span>${TYPES[p.t].n}</span><small>${p.d}×${p.h}</small><button data-a="up" aria-label="nach oben">↑</button><button data-a="down" aria-label="nach unten">↓</button><button data-a="dup" aria-label="doppeln">⧉</button><button data-a="del" aria-label="entfernen">✕</button></div>`).join('')||'<p class="muted">Noch leer: unten einen Baustein wählen.</p>';
+  $('stack').innerHTML=S.parts.map((p,i)=>`<div class="row ${i===S.sel?'on':''}" data-i="${i}"><i style="background:#${p.c}"></i><span>${TYPES[p.t].n}</span><small>${p.d}×${p.h}</small><button data-a="up" aria-label="nach oben">↑</button><button data-a="down" aria-label="nach unten">↓</button><button data-a="dup" aria-label="doppeln"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button><button data-a="del" aria-label="entfernen">✕</button></div>`).join('')||'<p class="muted">Noch leer: unten einen Baustein wählen.</p>';
   [...$('top').children].forEach(b=>b.classList.toggle('on',b.dataset.k===S.top));
   [...$('con').children].forEach(b=>b.classList.toggle('on',b.dataset.k===S.con));
   $('topInfo').textContent={keine:'',teelicht:'Mulde Ø 39,6 mm für ein normales Teelicht (Alu-Hülle).',stab:'Loch Ø 22,6 mm, 18 mm tief: passt für normale Stabkerzen.',glas:'Loch Ø 16,6 mm, 60 mm tief für ein Reagenzglas 16 mm: so wird der Stapel zur Vase.',kabel:'Loch Ø 10 mm durch alle Teile für ein Lampenkabel.'}[S.top];
@@ -208,7 +208,7 @@ function passt(){const f=fach(),g=gesamt();if(!f)return {ok:true,g};return {ok:g
 function ikeaUi(){const k=S.ikea&&IKEA[S.ikea]?S.ikea:'';[...$('ikea').children].forEach(b=>b.classList.toggle('on',b.dataset.i===k));$('ikeaMass').hidden=!k;
   if(!k){$('ikeaTxt').textContent='Frei: keine Größengrenze.';return}const f=fach(),P2=passt();
   if(document.activeElement!==$('fH'))$('fH').value=f.h;if(document.activeElement!==$('fT'))$('fT').value=f.t;
-  $('ikeaTxt').innerHTML=`<b>Passt in: ${IKEA[k].n}</b> – Stapel ${Math.round(P2.g.h)} mm hoch${UEBER[S.top]?' (mit '+TOPS[S.top][0]+')':''}, breitester Teil Ø ${Math.round(P2.g.d)} mm. ${P2.ok?'<b>Passt ✓</b> (mind. 2 cm Luft nach oben)':'<b style="color:#d2462f">Zu groß</b> – „einpassen“ macht die Teile niedriger.'}`+
+  $('ikeaTxt').innerHTML=`<b>Passt in: ${IKEA[k].n}</b> – Stapel ${Math.round(P2.g.h)} mm hoch${UEBER[S.top]?' (mit '+TOPS[S.top][0]+')':''}, breitester Teil Ø ${Math.round(P2.g.d)} mm. ${P2.ok?'<b>Passt ✓</b> (mind. 2 cm Luft nach oben)':'<b style="color:var(--red)">Zu groß</b> – „einpassen“ macht die Teile niedriger.'}`+
     (S.top==='teelicht'||S.top==='stab'?'<br>Kerzen nur außerhalb des Regals anzünden.':'')+`<br><span class="an">Annahme: ${IKEA[k].an}. Bitte nachmessen und oben eintragen.</span>`}
 $('ikea').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;S.ikea=b.dataset.i;S.fach=null;rebuild()};
 ['fH','fT'].forEach(id=>$(id).onchange=()=>{const v=+$(id).value;if(v>0){S.fach=Object.assign({},S.fach||{},{[id==='fH'?'h':'t']:v});rebuild()}});

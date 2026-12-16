@@ -3,50 +3,49 @@
 <!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Roboter</title><meta name="theme-color" content="#000000">
 <script>/* Vollbild war an: bis vollbild.js übernimmt nichts zeigen (kein Zwischenstand), und der App sofort Bescheid geben */try{if(localStorage.getItem('pofVollbild_'+location.pathname)==='1'){document.documentElement.classList.add('vb-pre');try{if(parent!==window)parent.postMessage({pofVollbild:true},'*')}catch(e){}}}catch(e){}</script><style>html.vb-pre body>*{visibility:hidden}</style>
 <style>
-:root{color-scheme:dark;--line:#222;--line2:#2f2f2f;--ink:#ededed;--mute:#8a8a8a;--card:#101010;--ok:#3fd68a;--bad:#ff5a5f;--warn:#f3b544}
-*{box-sizing:border-box}body{margin:0;background:#000;color:var(--ink);font:15px/1.45 "Geist",-apple-system,system-ui,sans-serif;padding:max(20px,env(safe-area-inset-top)) 18px 70px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--ui);padding:max(20px,env(safe-area-inset-top)) 18px 70px}
 .w{max-width:760px;margin:0 auto}h1{font-size:30px;font-weight:600;margin:48px 0 4px;letter-spacing:-.02em}p.s{color:var(--mute);margin:0 0 20px}
-.sec{font-size:12px;color:var(--mute);margin:30px 0 10px;text-transform:uppercase;letter-spacing:.08em}
+h1 .tb{font-size:13px;font-weight:500;letter-spacing:-.005em;border:1px solid var(--line2);background:none;color:var(--ink);border-radius:99px;padding:6px 12px;margin-left:6px;vertical-align:middle;cursor:pointer}
+.sec{font-size:13px;font-weight:500;letter-spacing:-.005em;color:var(--ink2);margin:30px 0 10px}.sec small{font-weight:400;color:var(--mute)}
 .card{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:16px}
-.st{display:flex;align-items:center;gap:12px}.dot{width:14px;height:14px;border-radius:50%;background:#555;flex:none}.dot.ok{background:var(--ok);box-shadow:0 0 0 5px rgba(63,214,138,.18)}.dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}
+.st{display:flex;align-items:center;gap:12px}.dot{width:14px;height:14px;border-radius:50%;background:var(--faint);flex:none}.dot.ok{background:var(--ok);box-shadow:0 0 0 5px rgba(63,214,138,.18)}.dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}
 .st b{font-size:17px;font-weight:600}.st small{display:block;color:var(--mute);font-size:13px}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.chip{border:1px solid var(--line2);border-radius:99px;padding:5px 11px;font-size:13px;color:var(--mute)}.chip.ok{color:var(--ok);border-color:#1f5a3d}.chip.bad{color:var(--bad);border-color:#5a2427}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.chip{border:1px solid var(--line2);border-radius:99px;padding:5px 11px;font-size:13px;color:var(--mute)}.chip.ok{color:var(--ok);border-color:var(--ok)}.chip.bad{color:var(--bad);border-color:var(--bad)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:520px){.grid{grid-template-columns:1fr}}
 label{display:block;font-size:12px;color:var(--mute);margin:0 0 5px}
-input,select{width:100%;background:#000;color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px}
-input[type=range]{padding:0;accent-color:#fff}.val{float:right;color:var(--ink)}
-.btn{background:#fff;color:#000;border:0;border-radius:99px;padding:11px 18px;font:inherit;font-weight:500;cursor:pointer}.btn.g{background:none;color:var(--ink);border:1px solid var(--line2)}.btn[disabled]{opacity:.35;cursor:not-allowed}
+input,select{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px}
+input[type=range]{padding:0;accent-color:var(--ink)}.val{float:right;color:var(--ink)}
+.btn,.w .btn:not(.g){background:var(--ink);color:var(--bg);border:0;border-radius:99px;padding:11px 18px;font:inherit;font-weight:500;cursor:pointer}.btn.g{background:none;color:var(--ink);border:1px solid var(--line2)}.btn[disabled]{opacity:.35;cursor:not-allowed}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
 .warn{color:var(--warn);font-size:13px;margin-top:6px}
-.chk label{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15px;margin:9px 0}.chk input{width:20px;height:20px;accent-color:#fff;flex:none;margin:1px 0 0}
+.chk label{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15px;margin:9px 0}.chk input{width:20px;height:20px;accent-color:var(--ink);flex:none;margin:1px 0 0}
 details{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 16px;margin:8px 0}summary{cursor:pointer;font-weight:500}details p{color:var(--mute);margin:8px 0 0;font-size:14px}
-code{background:#1a1a1a;padding:2px 6px;border-radius:6px;font-size:13px}.n{font-size:12px;color:var(--mute);margin-top:26px}
-.vchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.vchips button{border:1px solid #2f2f2f;background:#111;color:#ddd;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}.vchips button.on{background:#fff;color:#000;border-color:#fff}
+code{background:var(--raise);padding:2px 6px;border-radius:6px;font-size:13px}.n{font-size:12px;color:var(--mute);margin-top:26px}
+.vchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.vchips button{border:1px solid var(--line2);background:var(--card);color:var(--ink2);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}.vchips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #view{height:min(46vh,440px)}
 @media(max-width:700px){#viewC{position:sticky;top:max(6px,env(safe-area-inset-top));z-index:4;box-shadow:0 16px 40px rgba(0,0,0,.7)}#view{height:30vh}#viewC #liveI,#viewC .st .dot{display:none}#viewC>div:last-child{padding:8px 12px!important}#viewC .st b{font-size:14px}#viewC #prog{margin-top:6px!important}#viewC .row{margin-top:6px}#viewC .btn{padding:8px 14px}}
 .umg{display:flex;gap:6px;padding:8px 10px;border-top:1px solid var(--line);overflow-x:auto;scrollbar-width:none}.umg::-webkit-scrollbar{display:none}
-.umg button{flex:none;border:1px solid var(--line2);background:none;color:var(--mute);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}.umg button.on{background:#ededed;color:#000;border-color:#ededed}.umgd{border-top:0;padding-top:0}.umg .kx-l{color:var(--mute);font-size:12px;align-self:center;flex:none;padding:0 2px}.umg .sep{width:1px;background:var(--line2);flex:none;margin:2px 4px}
+.umg button{flex:none;border:1px solid var(--line2);background:none;color:var(--mute);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}.umg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.umgd{border-top:0;padding-top:0}.umg .kx-l{color:var(--mute);font-size:12px;align-self:center;flex:none;padding:0 2px}.umg .sep{width:1px;background:var(--line2);flex:none;margin:2px 4px}
 .nodes{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 8px;scrollbar-width:none}.nodes::-webkit-scrollbar{display:none}
-.node{flex:none;scroll-snap-align:start;width:168px;border:1px solid var(--line2);border-radius:14px;background:#0d0d0d;padding:10px 12px;cursor:pointer;position:relative;text-align:left;color:var(--ink);font:inherit}
+.node{flex:none;scroll-snap-align:start;width:168px;border:1px solid var(--line2);border-radius:14px;background:var(--card);padding:10px 12px;cursor:pointer;position:relative;text-align:left;color:var(--ink);font:inherit}
 .node b{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600}.node b i{width:9px;height:9px;border-radius:3px;flex:none}
-.node span{display:block;color:var(--mute);font-size:12px;margin-top:5px;line-height:1.4}.node:hover{border-color:#555}
-.wire{flex:none;width:26px;align-self:center;height:2px;background:linear-gradient(90deg,#555,#888);position:relative}.wire::after{content:"";position:absolute;right:-1px;top:-3px;border:4px solid transparent;border-left-color:#888}
-.flash{animation:fl 1.2s}@keyframes fl{0%,40%{box-shadow:0 0 0 2px #ededed}100%{box-shadow:0 0 0 0 transparent}}
+.node span{display:block;color:var(--mute);font-size:12px;margin-top:5px;line-height:1.4}@media(hover:hover) and (pointer:fine){.node:hover{border-color:var(--ink2)}.hist li:hover{background:var(--hover)}}
+.wire{flex:none;width:26px;align-self:center;height:2px;background:var(--mute);position:relative}.wire::after{content:"";position:absolute;right:-1px;top:-3px;border:4px solid transparent;border-left-color:var(--mute)}
+.flash{animation:fl 1.2s}@keyframes fl{0%,40%{box-shadow:0 0 0 2px var(--ink)}100%{box-shadow:0 0 0 0 transparent}}
 .hist ol{list-style:none;margin:0;padding:0;max-height:220px;overflow:auto}.hist li{display:flex;gap:10px;align-items:baseline;padding:8px 6px;border-radius:9px;cursor:pointer;font-size:14px}.hist li small{color:var(--mute);font-size:12px;flex:none;width:44px}
-.hist li:hover{background:#151515}.hist li.cur{background:#1c1c1c}.hist li.cur::after{content:"jetzt";margin-left:auto;color:var(--mute);font-size:11px}.hist li.fut{opacity:.45}
+.hist li.cur{background:var(--raise)}.hist li.cur::after{content:"jetzt";margin-left:auto;color:var(--mute);font-size:11px}.hist li.fut{opacity:.45}
 
 /* Vollbild-Steuerung (v2.1): unten im Vollbild Abspielen/Pause, Tempo, Position und Bildschirm-Aufnahme */
 .rbp{display:none}
-body.vb .rbp{display:flex;position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:35;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(14,14,14,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:8px 10px;color:#fff;font:500 13px -apple-system,system-ui,sans-serif;max-width:760px;margin:0 auto}
+body.vb .rbp{display:flex;position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:35;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(14,14,14,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:8px 10px;color:#fff;font:500 13px var(--ui);max-width:760px;margin:0 auto}
 body.vb.vbs .rbp{display:none}
 .rbp button{border:0;background:rgba(255,255,255,.1);color:#fff;border-radius:12px;height:38px;min-width:38px;display:grid;place-items:center;cursor:pointer;font:inherit;padding:0 10px}
 .rbp button svg{width:18px;height:18px;fill:currentColor}
 .rbp input[type=range]{flex:1 1 160px;min-width:120px;accent-color:#fff}
 .rbsp{display:flex;gap:4px}.rbsp button{height:30px;min-width:0;padding:0 9px;border-radius:99px;font-size:12.5px}.rbsp button.on{background:#fff;color:#111}
-.rbp .rec{display:flex;gap:7px;align-items:center}.rbp .rec i{width:11px;height:11px;border-radius:50%;background:#e5483a;flex:none}.rbp .rec.an{background:#e5483a}.rbp .rec.an i{background:#fff;border-radius:2px;animation:rbBl 1s infinite}
+.rbp .rec{display:flex;gap:7px;align-items:center}.rbp .rec i{width:11px;height:11px;border-radius:50%;background:var(--red);flex:none}.rbp .rec.an{background:var(--red)}.rbp .rec.an i{background:#fff;border-radius:2px;animation:rbBl 1s infinite}
 @keyframes rbBl{50%{opacity:.3}}
 @media(max-width:520px){.rbp input[type=range]{order:5;flex:1 1 100%}}
-html[data-theme=light] .node{background:var(--card,#fff)}html[data-theme=light] li.cur{background:rgba(0,0,0,.06)}
 </style><script>/* Geteilte Roboter-Einstellung übernehmen (#s=...) – vor allem anderen */
 (function(){var m=location.hash.match(/[#&]s=([A-Za-z0-9_-]+)/);if(!m)return;try{var t=m[1].replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';var d=JSON.parse(decodeURIComponent(escape(atob(t))));
  if(d.robot)localStorage.setItem('pofRobot',JSON.stringify(d.robot));if(d.z)localStorage.setItem('pofRobotVerlauf',JSON.stringify({l:[{t:'Geteilt',z:d.z,ts:Date.now()}],i:0}));window.__pofGeteilt=1}catch(e){}try{history.replaceState(null,'',location.pathname)}catch(e){}})();</script>
@@ -57,7 +56,7 @@ html[data-theme=light] .node{background:var(--card,#fff)}html[data-theme=light] 
 <div class="card" id="viewC" style="padding:0;overflow:hidden"><div id="view" style="touch-action:none"></div>
 <div class="rbp" id="rbp" aria-label="Abspielen im Vollbild"><button id="rbPlay" aria-label="Abspielen"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button><button id="rbAnf" aria-label="Von vorn"><svg viewBox="0 0 24 24"><path d="M6 5v14M18 5L9 12l9 7z"/></svg></button><input type="range" id="rbProg" min="0" max="100" step="0.1" value="0" aria-label="Position"><div class="rbsp" id="rbSp"></div><button id="rbRec" class="rec" aria-label="Aufnahme"><i></i><span>Aufnahme</span></button></div>
 <div class="umg" id="umg"></div><div class="umg umgd" id="umgD"></div>
-<div style="padding:12px 16px"><div class="st"><span class="dot ok" style="background:#d2462f;box-shadow:none"></span><div><b id="mode">Bereit</b> <span id="estR" style="color:var(--mute);font-size:13px;font-weight:400"></span><small id="liveI">Lade eine STL-Datei. Läuft die Bridge und ist der Roboter verbunden, siehst du hier live, wo die Düse gerade ist (grüne Spur).</small></div></div>
+<div style="padding:12px 16px"><div class="st"><span class="dot ok" style="background:var(--red);box-shadow:none"></span><div><b id="mode">Bereit</b> <span id="estR" style="color:var(--mute);font-size:13px;font-weight:400"></span><small id="liveI">Lade eine STL-Datei. Läuft die Bridge und ist der Roboter verbunden, siehst du hier live, wo die Düse gerade ist (grüne Spur).</small></div></div>
 <input type="range" id="prog" min="0" max="100" step="0.1" value="0" style="margin-top:12px">
 <div class="row"><button class="btn" id="playB" disabled>Abspielen</button><label style="margin:0;flex:1">Tempo <span class="val" id="vSpeed">8×</span><input type="range" id="speed" min="1" max="80" value="8"></label></div></div></div>
 
@@ -158,7 +157,7 @@ $('rs').onclick=()=>{S=Object.assign({},D);save()};
 $('cp').onclick=async()=>{const t=JSON.stringify(S,null,1);try{await navigator.clipboard.writeText(t);$('cp').textContent='Kopiert'}catch(e){$('cp').textContent='Nicht möglich'}setTimeout(()=>$('cp').textContent='Werte kopieren',1500)};
 function chk(){const all=[...document.querySelectorAll('#chk input')].every(c=>c.checked);$('sendN').textContent=all?'Checkliste vollständig. Senden ist noch nicht freigeschaltet.':'Gesperrt: erst Checkliste abhaken. Senden ist noch nicht freigeschaltet.'}
 document.querySelectorAll('#chk input').forEach(c=>c.onchange=chk);
-const chip=(id,ok,t)=>{const e=$(id);e.className='chip '+(ok?'ok':'bad');e.textContent=t+(ok?' ✓':' ✗')};
+const chip=(id,ok,t)=>{const e=$(id);e.className='chip '+(ok?'ok':'bad');e.textContent=t+(ok?' ✓':' ✕')};
 let busy=false;
 var check;check=async function(){if(busy)return;busy=true;$('stT').textContent='Prüfe …';$('dot').className='dot';
  try{const c=new AbortController();const to=setTimeout(()=>c.abort(),6000);
@@ -166,7 +165,7 @@ var check;check=async function(){if(busy)return;busy=true;$('stT').textContent='
   chip('cPing',j.ping,'Ping');chip('cUr',j.urscript30002,'Programm-Port 30002');chip('cDash',j.dashboard29999,'Dashboard 29999');
   const ok=j.ping&&j.urscript30002;$('dot').className='dot '+(ok?'ok':'bad');$('stT').textContent=ok?'Roboter verbunden':'Roboter nicht erreichbar';
   $('stS').textContent=j.ip+' · geprüft '+new Date(j.ts).toLocaleTimeString('de-DE');$('bt').textContent='Bridge läuft';
- }catch(e){['cPing','cUr','cDash'].forEach(i=>{$(i).className='chip';$(i).textContent=$(i).textContent.replace(/ [✓✗]$/,'')});
+ }catch(e){['cPing','cUr','cDash'].forEach(i=>{$(i).className='chip';$(i).textContent=$(i).textContent.replace(/ [✓✕]$/,'')});
   $('dot').className='dot warn';$('stT').textContent='Bridge aus';$('stS').textContent='Auf dem Mac starten: python3 robot_bridge.py (Datei liegt im Ordner Roboter)';$('bt').textContent='Keine Verbindung zur Bridge'}
  busy=false}
 /* Ohne Bridge nicht dauernd anklopfen: nach dem ersten Fehlversuch erst wieder auf Knopfdruck oder alle 60 s still */
@@ -174,7 +173,7 @@ let miss=0;const _check=check;check=async function(){await _check();miss=$('stT'
 $('re').onclick=()=>{miss=0;check()};paint();chk();check();setInterval(()=>{if(document.hidden)return;if(miss&&(Date.now()/1000|0)%60>=15)return;check()},15000);
 $('stS').title='Prüft wieder, wenn du auf Neu prüfen tippst';
 </script><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script><script type="module" src="slicer.js"></script><script src="../versions.js"></script><script>document.querySelectorAll("[data-ver]").forEach(function(e){e.textContent=window.pofVer?pofVer(e.dataset.ver):""});</script>
-<style>h1 .ver{font-size:11px;font-weight:400;color:#67635c;border:1px solid #2a2a2e;border-radius:20px;padding:1px 8px;margin-left:8px;vertical-align:middle;letter-spacing:.02em}</style>
+<style>h1 .ver{font-size:11px;font-weight:400;color:var(--mute);border:1px solid var(--line2);border-radius:20px;padding:1px 8px;margin-left:8px;vertical-align:middle;letter-spacing:.02em}</style>
 <script>
 /* Vollbild-Steuerung Roboter: spiegelt die normalen Regler (playB, speed, prog) und nimmt das Bild live auf */
 (function(){const $=i=>document.getElementById(i),SP=[1,4,8,20,50];

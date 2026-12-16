@@ -8,9 +8,9 @@
 <title>pof Gießkanne</title>
 <script>/* Vollbild war an: bis vollbild.js übernimmt nichts zeigen (kein Zwischenstand), und der App sofort Bescheid geben */try{if(localStorage.getItem('pofVollbild_'+location.pathname)==='1'){document.documentElement.classList.add('vb-pre');try{if(parent!==window)parent.postMessage({pofVollbild:true},'*')}catch(e){}}}catch(e){}</script><style>html.vb-pre body>*{visibility:hidden}</style>
 <style>
-:root{--bg:#0d0d0f;--panel:#161618;--line:#2a2a2e;--ink:#f4f2ee;--mute:#9a968e;--faint:#67635c;--red:#d2462f;--card:#1b1b1e}
+:root{--panel:var(--card)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--ui);overflow:hidden}
 #app{display:grid;grid-template-columns:320px 1fr;height:100%}
 #stage{position:relative;min-width:0;min-height:0;background:#fff}
 #c{display:block;width:100%;height:100%;touch-action:none}
@@ -20,28 +20,28 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 .hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(0,0,0,.5);color:#fff;font-size:11px;padding:5px 12px;border-radius:20px;z-index:5;pointer-events:none;white-space:nowrap}
 #panel{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
 h1{font-size:19px;margin:0;font-weight:600;letter-spacing:-.02em}
-h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 8px}
+h2{font-size:13px;font-weight:500;letter-spacing:-.005em;color:var(--ink2);margin:0 0 8px}
 .sub{color:var(--mute);font-size:12.5px;line-height:1.45;margin:4px 0 0}
 .grp{border-top:1px solid var(--line);padding-top:14px}
 .slider{display:flex;align-items:center;gap:8px;margin:7px 0}
 .slider label{flex:0 0 92px;font-size:13px;color:var(--mute)}
 .slider input[type=range]{flex:1;accent-color:var(--red);min-width:0}
 .slider .v{flex:0 0 64px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
-.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg{display:flex;gap:6px;flex-wrap:wrap;padding:0;border:0;border-radius:0;background:none}
 .seg button{flex:1;min-width:70px;border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:8px;padding:8px;font-size:12.5px;cursor:pointer}
-.seg button.on{background:var(--card);color:var(--ink);border-color:var(--red)}
-.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:11px;font-size:14px;cursor:pointer;text-align:center;width:100%;margin-top:8px}
-.btn.primary{background:var(--ink);color:#111;border-color:var(--ink);font-weight:600}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:10px;padding:11px;font-size:14px;cursor:pointer;text-align:center;width:100%;margin-top:8px}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 .btn:disabled{opacity:.6;cursor:wait}
-.muted{color:var(--faint);font-size:11.5px;line-height:1.45}
-.badge{display:inline-block;background:#241a18;color:var(--red);border:1px solid var(--red);border-radius:20px;padding:2px 9px;font-size:11px;vertical-align:middle}
+.muted{color:var(--mute);font-size:11.5px;line-height:1.45}
+.badge{display:inline-block;background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red);border:1px solid var(--red);border-radius:20px;padding:2px 9px;font-size:11px;vertical-align:middle}
 .info{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
-.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:30px;height:30px;border-radius:50%;border:2px solid #333;cursor:pointer}.sw button.on{border-color:#fff}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:30px;height:30px;border-radius:50%;border:2px solid var(--line2);cursor:pointer}.sw button.on{border-color:var(--ink)}
 .tog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}.tog input{accent-color:var(--red);width:18px;height:18px}
 .gew{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gew div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.gew small{display:block;color:var(--mute);font-size:11.5px}.gew b{font-size:20px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .dc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45}.dc .amp{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin-bottom:4px}.dc .amp i{width:12px;height:12px;border-radius:50%;display:inline-block}
-.dc ul{margin:6px 0 0;padding-left:18px}.dc li{margin:3px 0}.dc li.r{color:#e0624c}.dc li.g{color:#d9a03a}.dc li.o{color:#5cc48a}.dc li.i{color:var(--mute)}
-.lab{font-size:11.5px;color:var(--faint);margin:10px 0 5px;text-transform:none;letter-spacing:0}
+.dc ul{margin:6px 0 0;padding-left:18px}.dc li{margin:3px 0}.dc li.r{color:var(--red)}.dc li.g{color:var(--amber)}.dc li.o{color:var(--green)}.dc li.i{color:var(--mute)}
+.lab{font-size:11.5px;color:var(--mute);margin:10px 0 5px;text-transform:none;letter-spacing:0}
 .ueb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1px dashed var(--red);background:transparent;color:var(--ink);border-radius:10px;padding:9px;font:inherit;font-size:13.5px;cursor:pointer}
 /* Handy: 3D oben, Einstellungen darunter (scrollbar) */
 @media(max-width:760px){html,body{height:100%}#app{grid-template-columns:1fr!important;grid-template-rows:minmax(0,46%) minmax(0,54%)!important;height:100dvh!important}#stage{order:1;min-height:0}#panel{order:2;max-height:none!important;min-height:0;border-right:0!important;border-top:1px solid var(--line)}}
@@ -57,7 +57,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
       <h1>Gießkanne <span class="badge" data-ver="giesskanne">v1</span></h1>
       <p class="sub">Volumen wählen, Form und Muster dazu. Wand, Griff und Ausguss-Ansatz werden passend zum Gewicht mit Wasser dimensioniert. Als STL für deinen Drucker.</p>
     </div>
-    <button class="ueb" id="ueb" type="button">🎲 Überrasch mich</button>
+    <button class="ueb" id="ueb" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1.1"/><circle cx="15.5" cy="15.5" r="1.1"/><circle cx="12" cy="12" r="1.1"/></svg>Überrasch mich</button>
     <div class="grp"><h2>Gewicht voll</h2>
       <div class="gew"><div><small>Leer (PLA/PETG)</small><b id="gLeer">–</b></div><div><small>Mit Wasser voll</small><b id="gVoll">–</b></div></div>
       <p class="muted" id="gInfo" style="margin:8px 0 0"></p></div>
@@ -382,7 +382,7 @@ function anzeigen(T){const L=PL;const dichte=1.24,leer=(['koerper','ausVor','ste
   if(L.sich<2)I.push(['r','Griff zu dünn für das Gewicht (unter 2-fach)']);else if(L.sich<3)I.push(['g','Griff knapp (unter 3-fach Sicherheit)']);else I.push(['o','Griff hält das Gewicht']);
   if(P.aus==='fest'&&P.laenge>150&&!P.steg)I.push(['g','Langer Ausguss ohne Stützsteg – bricht leichter ab']);
   I.push(['i','Henkel-Arme 45°, Bügel-Schenkel ≥ 45°, Ausguss-Unterseite ≥ 45°: nichts braucht Stützen. 4 Wände, 25 % Gyroid.']);
-  const st=I.some(x=>x[0]==='r')?'r':I.some(x=>x[0]==='g')?'g':'o',FB={o:['#2fbf71','Druckbar und stabil'],g:['#e5a50a','Geht, mit Vorsicht'],r:['#d2462f','So nicht gut']}[st];
+  const st=I.some(x=>x[0]==='r')?'r':I.some(x=>x[0]==='g')?'g':'o',FB={o:['var(--green)','Druckbar und stabil'],g:['var(--amber)','Geht, mit Vorsicht'],r:['var(--red)','So nicht gut']}[st];
   $('dc').innerHTML=`<div class="amp"><i style="background:${FB[0]}"></i>${FB[1]}</div><ul>${I.map(x=>`<li class="${x[0]}">${x[1]}</li>`).join('')}</ul>`;$('dcFix').disabled=st==='o';window.__gkCheck={st,I}}
 /* Passend machen: Wand, Griff, Ausguss so lange anpassen, bis alles grün/gelb ist */
 function passend(){for(let n=0;n<30;n++){plan();const L=PL;let ch=false;
@@ -464,7 +464,7 @@ new ResizeObserver(resize).observe(stage);
 function kamera(){const b=window.__gkBox||{sx:250,sz:200};const t=new THREE.Vector3(0,0,b.sz*0.45),d=cam.position.clone().sub(ctl.target).normalize();ctl.target.copy(t);cam.position.copy(t).addScaledVector(d,Math.max(420,Math.max(b.sx,b.sz)*2.6));ctl.update()}
 ui();resize();rebuild();ctl.target.set(0,0,PL.pr.Htot*0.45);kamera();
 window.__knApi=mountKnoten(knotenDock(stage,$('knGrp'),'Knoten'),{defs:FORM_NODES,title:'Knoten (wie Grasshopper)',src:'Kanne',out:'Gießkanne',nodes:()=>P.nodes,set:n=>{P.nodes=n},surprise:ueberrasch,onChange:()=>{clearTimeout(window.__kn);window.__kn=setTimeout(rebuild,30)},
-  empty:'Tippe auf + und häng z. B. „Welle“ oder „Ecken“ an den Körper. Oder 🎲 für eine ganz neue Kanne.'});
+  empty:'Tippe auf + und häng z. B. „Welle“ oder „Ecken“ an den Körper. Oder „Überrasch mich“ für eine ganz neue Kanne.'});
 let vMax=120;mountKontext(THREE,{scene,cam,ctl,stage,hide:[ground],light:key,mode:'stand',key:'giesskanne',size:()=>{const b=window.__gkBox||{sx:240,sy:120,sz:180};return {w:b.sx,d:Math.max(b.sy,2*PL.R),h:b.sz}}});
 pofLoop(()=>ctl.update(),()=>R3.render(scene,cam));
 try{pofDruckKnopf('expStl',()=>({name:dname(),titel:'Gießkanne',modus:'normal',export:()=>$('expStl').click()}))}catch(e){}

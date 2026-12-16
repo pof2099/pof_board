@@ -7,9 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>pof Schalter-Abdeckung</title>
 <style>
-:root{--bg:#0d0d0f;--panel:#161618;--line:#2a2a2e;--ink:#f4f2ee;--mute:#9a968e;--faint:#67635c;--red:#d2462f;--card:#1b1b1e}
+:root{--panel:var(--card)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--ui);overflow:hidden}
 #app{display:grid;grid-template-columns:320px 1fr;height:100%}
 #stage{position:relative;min-width:0;min-height:0;background:#fff}
 #c{display:block;width:100%;height:100%;touch-action:none}
@@ -19,28 +19,28 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 .hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(0,0,0,.5);color:#fff;font-size:11px;padding:5px 12px;border-radius:20px;z-index:5;pointer-events:none;white-space:nowrap}
 #panel{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
 h1{font-size:19px;margin:0;font-weight:600;letter-spacing:-.02em}
-h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 8px}
+h2{font-size:13px;font-weight:500;letter-spacing:-.005em;color:var(--ink2);margin:0 0 8px}
 .sub{color:var(--mute);font-size:12.5px;line-height:1.45;margin:4px 0 0}
 .grp{border-top:1px solid var(--line);padding-top:14px}
 .slider{display:flex;align-items:center;gap:8px;margin:7px 0}
 .slider label{flex:0 0 100px;font-size:13px;color:var(--mute)}
 .slider input[type=range]{flex:1;accent-color:var(--red);min-width:0}
 .slider .v{flex:0 0 64px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
-.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg{display:flex;gap:6px;flex-wrap:wrap;padding:0;border:0;border-radius:0;background:none}
 .seg button{flex:1;min-width:70px;border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:8px;padding:8px;font-size:12.5px;cursor:pointer}
-.seg button.on{background:var(--card);color:var(--ink);border-color:var(--red)}
-.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:11px;font-size:14px;cursor:pointer;text-align:center;width:100%;margin-top:8px}
-.btn.primary{background:var(--ink);color:#111;border-color:var(--ink);font-weight:600}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:10px;padding:11px;font-size:14px;cursor:pointer;text-align:center;width:100%;margin-top:8px}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 .btn.klein{padding:8px;font-size:13px}
-.muted{color:var(--faint);font-size:11.5px;line-height:1.45}
-.badge{display:inline-block;background:#241a18;color:var(--red);border:1px solid var(--red);border-radius:20px;padding:2px 9px;font-size:11px;vertical-align:middle}
+.muted{color:var(--mute);font-size:11.5px;line-height:1.45}
+.badge{display:inline-block;background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red);border:1px solid var(--red);border-radius:20px;padding:2px 9px;font-size:11px;vertical-align:middle}
 .info{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
-.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:30px;height:30px;border-radius:50%;border:2px solid #333;cursor:pointer}.sw button.on{border-color:#fff}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:30px;height:30px;border-radius:50%;border:2px solid var(--line2);cursor:pointer}.sw button.on{border-color:var(--ink)}
 .tog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}.tog input{accent-color:var(--red);width:18px;height:18px}
-.warn{border:1.5px solid #e5a50a;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.5;color:var(--ink);background:rgba(229,165,10,.08)}
+.warn{border:1.5px solid var(--amber);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.5;color:var(--ink);background:color-mix(in srgb,var(--amber) 10%,transparent)}
 .warn b{display:block;font-size:13.5px;margin-bottom:2px}
 .dc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45}.dc .amp{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin-bottom:4px}.dc .amp i{width:12px;height:12px;border-radius:50%;display:inline-block}
-.dc ul{margin:6px 0 0;padding-left:18px}.dc li{margin:3px 0}.dc li.r{color:#e0624c}.dc li.g{color:#d9a03a}.dc li.o{color:#5cc48a}.dc li.i{color:var(--mute)}
+.dc ul{margin:6px 0 0;padding-left:18px}.dc li{margin:3px 0}.dc li.r{color:var(--red)}.dc li.g{color:var(--amber)}.dc li.o{color:var(--green)}.dc li.i{color:var(--mute)}
 .ueb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1px dashed var(--red);background:transparent;color:var(--ink);border-radius:10px;padding:9px;font:inherit;font-size:13.5px;cursor:pointer}
 #lade{position:absolute;inset:0;display:grid;place-items:center;color:#555;font-size:14px;z-index:4;pointer-events:none}
 @media(max-width:760px){html,body{height:100%}#app{grid-template-columns:1fr!important;grid-template-rows:minmax(0,46%) minmax(0,54%)!important;height:100dvh!important}#stage{order:1;min-height:0}#panel{order:2;max-height:none!important;min-height:0;border-right:0!important;border-top:1px solid var(--line)}}
@@ -56,8 +56,8 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
       <h1>Schalter-Abdeckung <span class="badge" data-ver="schalter">v1</span></h1>
       <p class="sub">Ein Überzug für deinen vorhandenen Lichtschalter: Rahmen-Überzug zum Drüberstecken und eine Kappe für die Wippe. Passt auf das übliche 55er-System (Gira, Busch-Jaeger, Jung …). Als STL für deinen Drucker.</p>
     </div>
-    <div class="warn"><b>⚡ Nur aufstecken – nichts aufschrauben</b>Das ist reine Deko. Der Überzug wird nur über den vorhandenen Abdeckrahmen gesteckt, die Kappe auf die Wippe. Nichts abschrauben, keine Arbeiten an Strom führenden Teilen, Strom nicht berühren. Wackelt der Schalter oder ist er beschädigt: Elektrofachkraft fragen.</div>
-    <button class="ueb" id="ueb" type="button">🎲 Überrasch mich</button>
+    <div class="warn"><b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:5px"><path d="M13 3L5 13h6l-1 8 9-11h-6z"/></svg>Nur aufstecken – nichts aufschrauben</b>Das ist reine Deko. Der Überzug wird nur über den vorhandenen Abdeckrahmen gesteckt, die Kappe auf die Wippe. Nichts abschrauben, keine Arbeiten an Strom führenden Teilen, Strom nicht berühren. Wackelt der Schalter oder ist er beschädigt: Elektrofachkraft fragen.</div>
+    <button class="ueb" id="ueb" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1.1"/><circle cx="15.5" cy="15.5" r="1.1"/><circle cx="12" cy="12" r="1.1"/></svg>Überrasch mich</button>
     <div class="grp"><h2>1 · Passt auf</h2>
       <div class="seg" id="preset"><button data-k="std55">55er-System (Gira, Busch-Jaeger, Jung …)</button><button data-k="eigen">Eigene Maße</button></div>
       <p class="muted" id="presetInfo" style="margin:8px 0 0"></p>
@@ -197,7 +197,7 @@ function anzeigen(R,C,ms){const E=R.E,km=kappeMass(),ct=clipTiefe(),pd=drucker()
   if(P.rand<3&&P.form==='eckig')I.push(['g','Sehr schmaler Rand: Seitenwand nur '+mm(P.rand)+' mm']);
   I.push(['i','Überzug klemmt mit 4 × 2 kleinen Nasen am alten Rahmen. Sitzt er zu stramm: Spiel +0,1 mm.']);
   I.push(['i','Nur Deko, kein Ersatz für den Abdeckrahmen. Kein leitfähiges Filament, nichts Metallisches.']);
-  const st=I.some(x=>x[0]==='r')?'r':I.some(x=>x[0]==='g')?'g':'o',FB={o:['#2fbf71','Passt'],g:['#e5a50a','Passt mit Hinweis'],r:['#d2462f','So nicht']}[st];
+  const st=I.some(x=>x[0]==='r')?'r':I.some(x=>x[0]==='g')?'g':'o',FB={o:['var(--green)','Passt'],g:['var(--amber)','Passt mit Hinweis'],r:['var(--red)','So nicht']}[st];
   $('dc').innerHTML=`<div class="amp"><i style="background:${FB[0]}"></i>${FB[1]}</div><ul>${I.map(x=>`<li class="${x[0]}">${x[1]}</li>`).join('')}</ul>`;
   $('geteilt').checked=!!P.geteilt;$('geteilt').disabled=P.kappe==='keine';window.__swCheck={st,I,ms:Math.round(ms)};kxSize={w:2*R.O.a,h:2*R.O.b,d:R.H}}
 let kxSize={w:120,h:120,d:12};

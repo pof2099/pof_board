@@ -64,7 +64,7 @@ html[data-theme=dunkel] .kx-bar{background:rgba(20,20,20,.78);border-color:#333}
   function zurueck(){if(!base)return;base.forEach(b=>{const x=b.L,s=b.s;if(!s)return;if(x.intensity===s.i)x.intensity=b.i;if(x.color.getHex()===s.c)x.color.copy(b.c);if(b.p&&x.position.equals(s.p))x.position.copy(b.p)});
     if(base.envWeg&&o.scene.environment===null&&!(S[cur]&&S[cur].lampe))o.scene.environment=base.env;base=null}
   function zeit(k){ZT=ZP[k]?k:'mittag';k=ZT;const L=o.light,sc=S[cur]||{};
-    const zb=bar.querySelector('.kx-z');if(zb){zb.textContent={morgen:'☀︎ Morgen',mittag:'☀︎ Mittag',abend:'☾ Abend'}[k];zb.hidden=cur==='cube'||!!sc.lampe}
+    const zb=bar.querySelector('.kx-z');if(zb){zb.textContent={morgen:'Morgen',mittag:'Mittag',abend:'Abend'}[k];zb.hidden=cur==='cube'||!!sc.lampe}
     if(nl){grp.remove(nl);nl=null}
     if(!L||cur==='cube'||sc.lampe){zurueck();return}
     if(!base){base=[L,...o.scene.children.filter(c=>c.isLight&&c!==L&&(c.isHemisphereLight||c.isDirectionalLight||c.isAmbientLight))].map(x=>({L:x,i:x.intensity,c:x.color.clone(),p:x===L?x.position.clone():null}));base.env=o.scene.environment}

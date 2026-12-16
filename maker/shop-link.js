@@ -16,7 +16,7 @@
   function mal() {
     var sh = $('rs'); if (!sh || sh.hidden) return; var box = $('rsEtsy'); if (!box || box.querySelector('.shopb')) return;
     var t = $('rsT').textContent, id = sid(t), drin = K.items.find(function (x) { return x.id === id });
-    var n = verkauft(t); if (n > 0 && !box.querySelector('.bestb')) { var bb = document.createElement('span'); bb.className = 'bestb'; bb.textContent = '★ ' + n + '× verkauft'; bb.style.cssText = 'display:inline-block;margin:0 6px;background:#f3b544;color:#111;border-radius:99px;padding:3px 9px;font-size:12px;font-weight:600'; box.appendChild(bb) }
+    var n = verkauft(t); if (n > 0 && !box.querySelector('.bestb')) { var bb = document.createElement('span'); bb.className = 'bestb'; bb.textContent = n + '× verkauft'; bb.style.cssText = 'display:inline-block;margin:0 6px;background:#f3b544;color:#111;border-radius:99px;padding:3px 9px;font-size:12px;font-weight:600'; box.appendChild(bb) }
     var b = document.createElement('button'); b.className = 'etsyb shopb'; b.style.marginLeft = '6px';
     b.textContent = drin ? 'Im Shop ✓ (' + drin.preis + ' €' + (drin.lager ? ', ' + drin.lager + ' auf Lager' : '') + ') – entfernen' : 'Im Shop anbieten'; box.appendChild(b);
     b.onclick = async function () {

@@ -8,18 +8,19 @@
 <title>pof Desk Organizer</title>
 <link rel="stylesheet" href="maker.css">
 <style>
-.ed{background:#0b0b0c;border:1px solid var(--line);border-radius:12px;padding:8px;touch-action:none}
+.ed{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;touch-action:none}
 .ed svg{display:block;width:100%;height:auto;user-select:none}
-.ed .it{cursor:grab}.ed .it.sel path,.ed .it.sel rect,.ed .it.sel circle{stroke:#d2462f;stroke-width:1.6}
-.adds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.adds button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:9px;padding:8px 4px;font-size:12px;cursor:pointer;line-height:1.25}
+.ed .it{cursor:grab}.ed .it.sel path,.ed .it.sel rect,.ed .it.sel circle{stroke:var(--red);stroke-width:1.6}
+.adds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.adds button{border:1px solid var(--line2);background:transparent;color:var(--ink);border-radius:9px;padding:8px 4px;font-size:12px;cursor:pointer;line-height:1.25}
 .adds button small{display:block;color:var(--faint);font-size:10.5px}
-.selbox{border:1px solid #3a2a26;background:#1a1413;border-radius:10px;padding:10px;margin-top:10px}.selbox[hidden]{display:none}
-.selbox .row2{display:flex;gap:6px;margin-top:6px}.selbox .row2 button{flex:1;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:7px;font-size:12px;cursor:pointer}
+.selbox{border:1px solid rgba(210,70,47,.35);background:rgba(210,70,47,.08);border-radius:10px;padding:10px;margin-top:10px}.selbox[hidden]{display:none}
+.selbox .row2{display:flex;gap:6px;margin-top:6px}.selbox .row2 button{flex:1;border:1px solid var(--line2);background:transparent;color:var(--ink);border-radius:8px;padding:7px;font-size:12px;cursor:pointer}
 #eigen{display:none}
+@media(hover:hover) and (pointer:fine){.adds button:hover,.selbox .row2 button:hover{border-color:var(--ink2)}}
 /* „Passt auf/in“-Box, gleich wie bei der Lampe (Vasen) */
-.ikeaBox{border:1px solid var(--line,#ccc);border-radius:12px;padding:10px 12px;margin-bottom:10px}.ikeaBox .ikL{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;color:var(--mute)}
+.ikeaBox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}.ikeaBox .ikL{display:block;font-size:13px;font-weight:500;letter-spacing:-.005em;margin-bottom:6px;color:var(--ink2)}
 .ikeaBox .seg{display:flex}.ikeaBox .ikT{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--mute)}.ikeaBox .ikT b{color:var(--ink)}.ikeaBox .ikT .an{opacity:.75}
-.ikM{margin-top:8px;font-size:12.5px;line-height:2}.ikM input{width:62px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;border-radius:8px;padding:4px 6px;font:inherit}.ikM small{color:var(--faint)}
+.ikM{margin-top:8px;font-size:12.5px;line-height:2}.ikM input{width:62px;border:1px solid var(--line2);background:transparent;color:inherit;border-radius:8px;padding:4px 6px;font:inherit}.ikM small{color:var(--faint)}
 </style>
 <script src="leise.js"></script><script src="../theme.js"></script>
 <script src="teilen.js"></script><script src="regal.js"></script>
@@ -34,11 +35,11 @@
         <div id="ikeaMass" hidden><div class="ikM">Schublade innen: <input type="number" id="sbW" min="60" max="1200"> × <input type="number" id="sbD" min="60" max="1200"> × <input type="number" id="sbH" min="15" max="400"> mm <small>(B × T × H)</small></div>
           <button class="btn" id="sbFit" style="margin:8px 0 0;padding:8px;font-size:13px">Block in die Schublade einpassen</button></div>
         <p class="ikT" id="ikeaTxt"></p></div>
-      <button class="btn" id="ueb" style="margin:0 0 10px;padding:9px;font-size:13px">🎲 Überrasch mich</button>
+      <button class="btn" id="ueb" style="margin:0 0 10px;padding:9px;font-size:13px"><svg class="pi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1.1"/><circle cx="15.5" cy="15.5" r="1.1"/><circle cx="12" cy="12" r="1.1"/></svg> Überrasch mich</button>
       <div id="gpar"></div></div>
     <div class="grp"><h2>2 · Was soll hinein?</h2>
       <div class="adds" id="adds"></div>
-      <input type="file" id="eigen" accept=".stl"><label class="btn" style="display:block;margin:8px 0 0;font-size:13px;padding:9px">📷 Foto deiner Sachen – Claude misst und legt sie an<input type="file" id="deskFoto" accept="image/*" hidden></label><p class="muted" id="dfMsg" style="margin:4px 0 0">Am besten auf Karopapier oder neben einem Lineal fotografieren.</p>
+      <input type="file" id="eigen" accept=".stl"><label class="btn" style="display:block;margin:8px 0 0;font-size:13px;padding:9px"><svg class="pi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Foto deiner Sachen – Claude misst und legt sie an<input type="file" id="deskFoto" accept="image/*" hidden></label><p class="muted" id="dfMsg" style="margin:4px 0 0">Am besten auf Karopapier oder neben einem Lineal fotografieren.</p>
       <div class="ed" id="ed" style="margin-top:10px"></div>
       <p class="muted" style="margin:6px 0 0">Antippen = auswählen · ziehen = verschieben</p>
       <div class="selbox" id="selbox" hidden><b id="selT" style="font-size:13px"></b><div id="spar"></div>
@@ -186,7 +187,7 @@ function kacheln(){const S=P.sb||[0,0,0],nx=Math.max(1,Math.ceil((S[0]-2)/BETT))
 function ikeaUi(){const k=P.ikea&&IKEA[P.ikea]?P.ikea:'';[...$('ikea').children].forEach(b=>b.classList.toggle('on',b.dataset.i===k));$('ikeaMass').hidden=!k;
   if(!k){$('ikeaTxt').textContent='Frei: Größe mit den Reglern unten einstellen.';return}
   if(!P.sb)P.sb=IKEA[k].m.slice();['sbW','sbD','sbH'].forEach((id,i)=>{if(document.activeElement!==$(id))$(id).value=P.sb[i]});const K=kacheln(),pass=P.w<=P.sb[0]-2&&P.d<=P.sb[1]-2&&P.h<=P.sb[2]-3;
-  $('ikeaTxt').innerHTML=`<b>Passt in: ${IKEA[k].n}</b> – ${K.nx*K.ny>1?`${K.nx} × ${K.ny} Blöcke à ${K.w} × ${K.d} mm füllen die Schublade (Druckbett max. 25 cm)`:`ein Block ${K.w} × ${K.d} mm füllt die Schublade`}, Höhe ${K.h} mm, je 1 mm Luft.<br>Jetzt: ${P.w} × ${P.d} × ${P.h} mm – ${pass?'<b>passt ✓</b>':'<b style="color:#d2462f">zu groß für die Schublade</b>'}<br><span class="an">Annahme: ${IKEA[k].aus}. Die Innenmaße der Schublade oben sind geschätzte Startwerte – bitte mit dem Zollstock nachmessen (innen, ohne Griffmulde) und eintragen.</span>`}
+  $('ikeaTxt').innerHTML=`<b>Passt in: ${IKEA[k].n}</b> – ${K.nx*K.ny>1?`${K.nx} × ${K.ny} Blöcke à ${K.w} × ${K.d} mm füllen die Schublade (Druckbett max. 25 cm)`:`ein Block ${K.w} × ${K.d} mm füllt die Schublade`}, Höhe ${K.h} mm, je 1 mm Luft.<br>Jetzt: ${P.w} × ${P.d} × ${P.h} mm – ${pass?'<b>passt ✓</b>':'<b style="color:var(--red)">zu groß für die Schublade</b>'}<br><span class="an">Annahme: ${IKEA[k].aus}. Die Innenmaße der Schublade oben sind geschätzte Startwerte – bitte mit dem Zollstock nachmessen (innen, ohne Griffmulde) und eintragen.</span>`}
 $('ikea').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;P.ikea=b.dataset.i;P.sb=P.ikea?IKEA[P.ikea].m.slice():null;ikeaUi();save()};
 ['sbW','sbD','sbH'].forEach((id,i)=>$(id).onchange=()=>{const v=+$(id).value;if(v>0){P.sb[i]=v;ikeaUi();save()}});
 $('sbFit').onclick=()=>{const K=kacheln(),fx=K.w/P.w,fy=K.d/P.d;P.w=Math.max(80,Math.min(320,K.w));P.d=Math.max(50,Math.min(220,K.d));P.h=Math.min(P.h,K.h);

@@ -1,10 +1,12 @@
+/* Gemeinsames Design-System (pof.css) auf jeder Unterseite, vor allen anderen Stilen */
+(function(){try{var s=document.currentScript&&document.currentScript.src;if(!s||document.querySelector('link[data-pof-css]'))return;var l=document.createElement('link');l.rel='stylesheet';l.href=s.replace(/theme\.js.*$/,'')+'pof.css';l.setAttribute('data-pof-css','');var h=document.head||document.documentElement;h.insertBefore(l,h.firstChild)}catch(e){}})();
 /* Hell/Dunkel auch in den Unterseiten (Maker Space, Profil, Vorschläge …): gleiche Einstellung wie die App. */
 (function(){
   var d=document.documentElement;
   function get(k,v){try{return localStorage.getItem(k)||v}catch(e){return v}}
   var mq=window.matchMedia&&matchMedia('(prefers-color-scheme: light)');
   var css=':root{--s1:8px;--s2:16px;--s3:24px;--s4:32px;--r-card:16px;--h1:22px;--h2:16px}'
-   +'html[data-theme=light] .ok{color:#1f8f57!important}html[data-theme=light] .chk{color:#a8741a}html[data-theme=light] .hconn b{color:#c0392b!important}html[data-theme=light] .seg button:not(.on),html[data-theme=light] #printer button:not(.on){color:#5d5953!important}'
+   +'html[data-theme=light] .ok:not(button):not(.btn){color:#1f8f57!important}html[data-theme=light] .chk{color:#a8741a}html[data-theme=light] .hconn b{color:#c0392b!important}html[data-theme=light] .seg button:not(.on),html[data-theme=light] #printer button:not(.on){color:#5d5953!important}'
    +'html[data-theme=light]{color-scheme:light;--bg:#f4f3f0;--panel:#ffffff;--line:#e2e0db;--line2:#d3d0c9;--ink:#151515;--ink2:#3b3b3b;--mute:#6e6a63;--faint:#807b72;--card:#ffffff;--card2:#f7f6f3}'
    +'html[data-theme=light],html[data-theme=light] body{background:var(--bg)!important;color:var(--ink)}'
    +'html.os-windows *{scrollbar-width:thin;scrollbar-color:rgba(128,128,128,.45) transparent}html.os-windows body{font-family:"Geist","Segoe UI Variable","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}html.os-windows ::-webkit-scrollbar{width:8px;height:8px}html.os-windows ::-webkit-scrollbar-thumb{background:rgba(128,128,128,.45);border-radius:8px}html.os-windows ::-webkit-scrollbar-track{background:transparent}'

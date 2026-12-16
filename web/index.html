@@ -10,8 +10,7 @@
 <meta name="description" content="pof – Fotografie und Architektur von Peer Otto Friedrich.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Ctext x='16' y='21' font-family='Arial' font-weight='700' font-size='13' fill='%23ddd' text-anchor='middle'%3Epof%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../pof.css" data-pof-css>
 <style>
 :root{--bg:#000;--ink:#ddd;--mute:#7a7a7a;--line:#262626;--pad:clamp(14px,2vw,26px);--ui:'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0;margin:0;padding:0}
@@ -24,8 +23,8 @@ img{display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Logo + Menüknopf, schweben über allem */
-.logo .pofmark{height:30px;width:auto;display:block}
-.logo{position:fixed;z-index:20;left:var(--pad);top:calc(var(--pad) + env(safe-area-inset-top) - .18em);font-weight:300;font-size:clamp(72px,10vw,132px);line-height:1;letter-spacing:-.02em;color:var(--ink)}
+.logo .pofmark{height:34px;width:auto;display:block}
+.logo{position:fixed;z-index:20;left:calc(var(--pad) - 6px);top:calc(var(--pad) + env(safe-area-inset-top) - 6px);padding:6px;line-height:1;color:var(--ink)}
 .burger{position:fixed;z-index:30;right:var(--pad);top:calc(var(--pad) + env(safe-area-inset-top));width:48px;height:40px;display:flex;align-items:center}
 .burger span{display:block;width:100%;height:3px;background:var(--ink);transition:transform .35s cubic-bezier(.2,.7,.2,1),background .3s,width .3s}
 body.mn .burger span{background:#000;transform:rotate(-45deg)}
@@ -36,8 +35,9 @@ body.po .burger span{background:var(--ink)}
 .menu{position:fixed;inset:0;z-index:25;background:rgba(221,221,221,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#000;padding:calc(var(--pad) + env(safe-area-inset-top) + clamp(80px,11vw,140px)) var(--pad) calc(var(--pad) + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;overflow-y:auto}
 body.mn:not(.po) .menu{opacity:1;visibility:visible}
 .menu ul{list-style:none}
-.menu li button,.menu li a{font-weight:300;font-size:clamp(34px,4.4vw,56px);line-height:1.08;letter-spacing:-.01em;text-align:left;color:#000;opacity:.45;transition:opacity .2s}
-.menu li button:hover,.menu li a:hover,.menu li [aria-pressed=true]{opacity:1}
+.menu li button,.menu li a{font-weight:300;font-size:clamp(34px,4.4vw,56px);line-height:1.08;letter-spacing:-.01em;text-align:left;color:#000;opacity:.55;transition:opacity .2s}
+.menu li [aria-pressed=true]{opacity:1}
+@media(hover:hover) and (pointer:fine){.menu li button:hover,.menu li a:hover{opacity:1}}
 .menu .grp+.grp{margin-top:.9em}
 .menu .ft{display:flex;justify-content:space-between;gap:16px;font-size:15px;margin-top:48px}
 .menu .ft button,.menu .ft a{color:#000}
@@ -62,8 +62,8 @@ body.va .arch{display:block}
 .ay{display:grid;grid-template-columns:clamp(90px,14vw,200px) minmax(0,1fr);gap:var(--pad);border-top:1px solid var(--ink);padding:14px 0 calc(var(--pad)*1.4)}
 .ay h2{font-size:clamp(26px,3.2vw,44px);font-weight:300;line-height:1}
 .ay h2 small{display:block;font-size:14px;color:var(--mute);margin-top:8px}
-.ar{display:grid;grid-template-columns:74px minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;width:100%;text-align:left;padding:8px 0;border-bottom:1px solid var(--line)}
-.ar:hover .t{text-decoration:underline;text-underline-offset:3px}
+.ar{display:grid;grid-template-columns:74px minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;width:100%;text-align:left;padding:10px 0;border-bottom:1px solid var(--line)}
+@media(hover:hover) and (pointer:fine){.ar:hover .t{text-decoration:underline;text-underline-offset:3px}}
 .ar .th{width:74px;height:50px;background:#111;overflow:hidden}
 .ar .th img{width:100%;height:100%;object-fit:contain}.ar .th.cut{background:none}.ar .th.cut img{object-fit:contain}
 .ar .m,.ar .k,.ar .n{color:var(--mute)}.ar .n{text-align:right;font-variant-numeric:tabular-nums}
@@ -86,7 +86,7 @@ body.mn:not(.po) .menu{transform:none}
 .pvh .t{font-size:clamp(20px,2.2vw,28px);font-weight:300}
 .pvh .m{color:var(--mute);display:block;font-size:14px;margin-top:3px}
 .pvh .ctl{display:flex;gap:18px;color:var(--mute);flex:none;padding-right:80px}
-.pvh .ctl a:hover{color:var(--ink)}
+@media(hover:hover) and (pointer:fine){.pvh .ctl a:hover{color:var(--ink)}}
 .pvb{display:flex;flex-direction:column;align-items:center;gap:clamp(28px,5vw,72px);padding:clamp(16px,3vw,40px) var(--pad) 40px}
 .pvb figure{width:100%;display:flex;flex-direction:column;align-items:center}
 .pvb img{max-width:100%;height:auto;max-height:calc(100vh - 130px);width:auto;background:#111}
@@ -94,7 +94,7 @@ body.mn:not(.po) .menu{transform:none}
 .pvb figcaption{color:var(--mute);padding-top:8px;font-size:13px}
 .pvn{display:flex;justify-content:space-between;gap:16px;padding:20px var(--pad) calc(40px + env(safe-area-inset-bottom));color:var(--mute)}
 .pvn button{text-align:left;max-width:45%;font-size:28px;font-weight:300;padding:4px 8px}.pvn button:last-child{text-align:right}
-.pvn button:hover{color:var(--ink)}
+@media(hover:hover) and (pointer:fine){.pvn button:hover{color:var(--ink)}}
 .pvn b{display:block;font-weight:400;color:var(--ink)}
 
 /* Titelseite (wie im Portfolio) */
@@ -106,7 +106,7 @@ body.mn:not(.po) .menu{transform:none}
 .tp .sub{font-size:clamp(16px,1.6vw,22px);color:var(--mute);font-weight:300}
 .tp .ds{font-style:italic;font-size:15px;line-height:1.55;color:#cfcfcf;max-width:52ch}
 .tp dl{margin:0;text-align:right;font-size:14px;line-height:1.5;color:#cfcfcf}
-.tp dt{color:var(--mute);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-top:12px}.tp dt:first-child{margin-top:0}
+.tp dt{color:var(--mute);font-size:12.5px;margin-top:12px}.tp dt:first-child{margin-top:0}
 .tp dd{margin:0}
 @media(max-width:800px){.tp{grid-template-columns:1fr;min-height:0;align-items:start}.tp dl{text-align:left;display:grid;grid-template-columns:auto 1fr;column-gap:14px;row-gap:6px}.tp dt{margin:0;padding-top:2px}.tp .hero img{max-height:38vh}}
 /* Bild groß ansehen und zoomen */
@@ -124,8 +124,9 @@ body.mn:not(.po) .menu{transform:none}
 /* Newsletter nur noch klein im Menü */
 /* Umschalter Board · Archiv: klein oben rechts, immer sichtbar (auch am Handy) */
 .vsw{position:fixed;z-index:21;right:var(--pad);top:calc(var(--pad) + env(safe-area-inset-top));display:flex;align-items:baseline;gap:2px;font-size:13px;font-weight:300;letter-spacing:.02em;line-height:1;color:var(--mute);background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:0 6px;border-radius:3px}
-.vsw button{padding:8px 4px;color:var(--mute);transition:color .2s}
-.vsw button:hover,.vsw button[aria-pressed=true]{color:#fff}
+.vsw button{padding:10px 6px;min-height:36px;color:var(--mute);transition:color .2s}
+.vsw button[aria-pressed=true]{color:#fff}
+@media(hover:hover) and (pointer:fine){.vsw button:hover{color:#fff}}
 .vsw span{pointer-events:none}
 body.po .vsw,body.mn .vsw{display:none}
 .nlf{display:flex;gap:6px;align-items:center;color:#000;font-size:15px;flex-wrap:wrap}.nlf input{background:transparent;border:0;border-bottom:1px solid rgba(0,0,0,.35);color:#000;padding:4px 2px;font:inherit;width:180px;border-radius:0}.nlf input::placeholder{color:rgba(0,0,0,.4)}.nlf button{border:0;background:none;color:#000;font:inherit;cursor:pointer;padding:4px}.nlf .x{display:none}

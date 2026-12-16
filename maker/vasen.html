@@ -7,11 +7,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>pof Vasen</title>
 <style>
-:root{--bg:#0d0d0f;--panel:#161618;--line:#2a2a2e;--ink:#f4f2ee;--mute:#9a968e;--faint:#67635c;--red:#d2462f;--card:#1b1b1e}
+:root{--panel:var(--card)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--ui);overflow:hidden}
 #app{display:grid;grid-template-columns:320px 1fr;height:100%}
 @media(max-width:760px){#app{grid-template-columns:1fr;grid-template-rows:1fr auto}#panel{border-right:0!important;border-top:1px solid var(--line);max-height:50vh}}
+/* Bühne: immer weiß, das ist die Sache selbst. Die Leisten darauf bleiben deshalb dunkel auf weiß. */
 #stage{position:relative;min-width:0;min-height:0;background:#fff}
 #c{display:block;width:100%;height:100%;touch-action:none}
 .topbar{position:absolute;left:12px;top:12px;display:flex;gap:8px;align-items:center;z-index:5}
@@ -20,31 +21,34 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 .hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(0,0,0,.5);color:#fff;font-size:11px;padding:5px 12px;border-radius:20px;z-index:5;pointer-events:none;white-space:nowrap}
 #panel{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
 h1{font-size:19px;margin:0;font-weight:600;letter-spacing:-.02em}
-h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 8px}
+h2{font-size:13px;font-weight:500;letter-spacing:-.005em;color:var(--ink2);margin:0 0 8px}
 .sub{color:var(--mute);font-size:12.5px;line-height:1.45;margin:4px 0 0}
 .grp{border-top:1px solid var(--line);padding-top:14px}
+.pi{width:18px;height:18px;flex:none;vertical-align:-4px}
 .slider{display:flex;align-items:center;gap:8px;margin:7px 0}
 .slider label{flex:0 0 92px;font-size:13px;color:var(--mute)}
 .slider input[type=range]{flex:1;accent-color:var(--red)}
 .slider .v{flex:0 0 52px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
-.seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg button{flex:1;min-width:70px;border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:8px;padding:8px;font-size:12.5px;cursor:pointer}
-.seg button.on{background:var(--card);color:var(--ink);border-color:var(--red)}
-.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:11px;font-size:14px;cursor:pointer;text-align:center;width:100%;margin-top:8px}
-.btn.primary{background:var(--ink);color:#111;border-color:var(--ink);font-weight:600}
+/* Segmente: eigene Knöpfe nebeneinander, deshalb keine Pille aus pof.css darum */
+.seg{display:flex;gap:6px;flex-wrap:wrap;padding:0;border:0;border-radius:0;background:none}
+.seg button{flex:1;min-width:70px;border:1px solid var(--line2);background:transparent;color:var(--mute);border-radius:8px;padding:8px;font-size:12.5px;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{border:1px solid var(--line2);background:var(--card2);color:var(--ink);border-radius:10px;padding:11px;font-size:14px;cursor:pointer;text-align:center;width:100%;margin-top:8px}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 .muted{color:var(--faint);font-size:11.5px;line-height:1.45}
-.badge{display:inline-block;background:#241a18;color:var(--red);border:1px solid var(--red);border-radius:20px;padding:2px 9px;font-size:11px;vertical-align:middle}
+.badge{display:inline-block;background:rgba(210,70,47,.12);color:var(--red);border:1px solid var(--red);border-radius:20px;padding:2px 9px;font-size:11px;vertical-align:middle}
 .info{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 
-.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:30px;height:30px;border-radius:50%;border:2px solid #333;cursor:pointer}.sw button.on{border-color:#fff}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:30px;height:30px;border-radius:50%;border:2px solid var(--line2);cursor:pointer}.sw button.on{border-color:var(--ink)}
 .tog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}.tog input{accent-color:var(--red);width:18px;height:18px}
+@media(hover:hover) and (pointer:fine){.btn:hover,.seg button:not(.on):hover{border-color:var(--ink2)}.btn.primary:hover{opacity:.9}}
 
 /* Handy: 3D oben, Einstellungen darunter (scrollbar), keine leere Fläche */
 @media(max-width:760px){html,body{height:100%}#app{grid-template-columns:1fr!important;grid-template-rows:minmax(0,46%) minmax(0,54%)!important;height:100dvh!important}#stage{order:1;min-height:0}#panel{order:2;max-height:none!important;min-height:0;border-right:0!important;border-top:1px solid var(--line)}}
 @media(max-width:520px){.brand{display:none}}
 body.embed #stage>*:not(canvas),body.embed>*:not(#app),body.embed #panel,body.embed .topbar,body.embed .hint,body.embed .kdock,body.embed #pofInst,body.embed [class*=knoten],body.embed .kx,body.embed .kontext{display:none!important}body.embed #app{grid-template-columns:1fr!important;grid-template-rows:1fr!important;height:100vh!important}body.embed #stage{height:100vh}
-.dc{border:1px solid var(--line,#ddd);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45}.dc .amp{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin-bottom:4px}.dc .amp i{width:12px;height:12px;border-radius:50%;display:inline-block}
-.dc ul{margin:6px 0 0;padding-left:18px}.dc li{margin:2px 0}.dc li.r{color:#d2462f}.dc li.g{color:#b7791f}.dc small{color:var(--mute,#888)}
+.dc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45}.dc .amp{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin-bottom:4px}.dc .amp i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.dc ul{margin:6px 0 0;padding-left:18px}.dc li{margin:2px 0}.dc li.r{color:var(--red)}.dc li.g{color:var(--amber)}.dc small{color:var(--mute)}
 </style>
 <script src="../theme.js"></script>
 <script src="leise.js"></script><script src="teilen.js"></script><script src="regal.js"></script>
@@ -84,7 +88,7 @@ body.embed #stage>*:not(canvas),body.embed>*:not(#app),body.embed #panel,body.em
       <div class="seg" id="matSel" style="margin-top:8px"><button data-m="pla" class="on">PLA matt</button><button data-m="silk">PLA Silk</button><button data-m="petg">PETG</button></div>
       <label class="tog" style="margin-top:8px"><input type="checkbox" id="schicht" checked> Schichtlinien zeigen (wie gedruckt)</label>
       <label class="tog" style="margin-top:8px"><input type="checkbox" id="dreh"> Langsam drehen</label></div>
-    <div class="grp"><h2>Verwendung</h2><div class="seg" id="nutz"><button data-n="vase" class="on">Vase</button><button data-n="lampe">Lampenschirm</button></div><p class="muted" id="lpInfo" hidden>Unten offen, oben ein Loch für die Fassung (E27-Schirmring, mind. 42 mm). Im Slicer: Spiralvase, <b>Bodenschichten 0</b>. Nur LED-Birnen (max. 8 W) – PLA wird ab ca. 55 °C weich.<br><span style="display:block;margin:10px 0 4px">Lichtfarbe</span><span class="seg" id="lFarbe" style="display:inline-flex"><button type="button" data-k="2200">2200 K</button><button type="button" data-k="2700" class="on">2700 K</button><button type="button" data-k="3000">3000 K</button><button type="button" data-k="4000">4000 K</button></span><span class="muted" id="lBirne" style="display:block;font-size:12.5px;margin:6px 0"></span><label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="lSchatten" checked> Schattenwurf zeigen</label><span id="ikeaBox" style="display:block;margin:12px 0 4px;border:1px solid var(--line,#ccc);border-radius:12px;padding:10px 12px"><span style="display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">Passt auf</span><span class="seg" id="ikea" style="display:flex"><button type="button" data-i="">Eigene Fassung</button><button type="button" data-i="hemma">IKEA HEMMA</button><button type="button" data-i="sekond">IKEA SEKOND</button></span><span id="ikeaTxt" style="display:block;margin-top:8px;font-size:12.5px;line-height:1.5"></span><label id="ikeaMass" style="display:flex;gap:8px;align-items:center;margin-top:6px;font-size:12.5px">Gemessen: Gewinde Ø <input type="number" id="ringD" min="34" max="46" step="0.1" style="width:72px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;border-radius:8px;padding:4px 6px;font:inherit"> mm</label></span><button type="button" id="ringStl" style="margin-top:8px;border:1px solid var(--line,#ccc);background:none;color:inherit;border-radius:10px;padding:7px 12px;font:inherit;cursor:pointer">Fassungs-Ring als STL</button> <span id="ringInfo"></span></p></div>
+    <div class="grp"><h2>Verwendung</h2><div class="seg" id="nutz"><button data-n="vase" class="on">Vase</button><button data-n="lampe">Lampenschirm</button></div><p class="muted" id="lpInfo" hidden>Unten offen, oben ein Loch für die Fassung (E27-Schirmring, mind. 42 mm). Im Slicer: Spiralvase, <b>Bodenschichten 0</b>. Nur LED-Birnen (max. 8 W) – PLA wird ab ca. 55 °C weich.<br><span style="display:block;margin:10px 0 4px">Lichtfarbe</span><span class="seg" id="lFarbe" style="display:inline-flex"><button type="button" data-k="2200">2200 K</button><button type="button" data-k="2700" class="on">2700 K</button><button type="button" data-k="3000">3000 K</button><button type="button" data-k="4000">4000 K</button></span><span class="muted" id="lBirne" style="display:block;font-size:12.5px;margin:6px 0"></span><label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="lSchatten" checked> Schattenwurf zeigen</label><span id="ikeaBox" style="display:block;margin:12px 0 4px;border:1px solid var(--line,#ccc);border-radius:12px;padding:10px 12px"><span style="display:block;font-size:13px;font-weight:500;letter-spacing:-.005em;color:var(--ink2);margin-bottom:6px">Passt auf</span><span class="seg" id="ikea" style="display:flex"><button type="button" data-i="">Eigene Fassung</button><button type="button" data-i="hemma">IKEA HEMMA</button><button type="button" data-i="sekond">IKEA SEKOND</button></span><span id="ikeaTxt" style="display:block;margin-top:8px;font-size:12.5px;line-height:1.5"></span><label id="ikeaMass" style="display:flex;gap:8px;align-items:center;margin-top:6px;font-size:12.5px">Gemessen: Gewinde Ø <input type="number" id="ringD" min="34" max="46" step="0.1" style="width:72px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;border-radius:8px;padding:4px 6px;font:inherit"> mm</label></span><button type="button" id="ringStl" style="margin-top:8px;border:1px solid var(--line,#ccc);background:none;color:inherit;border-radius:10px;padding:7px 12px;font:inherit;cursor:pointer">Fassungs-Ring als STL</button> <span id="ringInfo"></span></p></div>
     <div class="grp"><h2>Drucker</h2><div class="seg" id="printer"><button data-p="a1" class="on">Bambu A1</button><button data-p="x2d">Bambu X2D</button></div><p class="muted" id="prInfo"></p></div>
     <div class="grp"><h2>Druck-Check</h2><div id="dc" class="dc"></div>
       <div class="seg" style="margin-top:8px"><button id="dcFix">Druckbar machen</button><button id="dcUndo" hidden>↩ Verrücktes Design zurück</button></div>
@@ -232,7 +236,7 @@ function build(NT,NZ,open=false){const V=[],F=[],H=P.h,LO=lochCfg(),hollow=open|
 function seg(el,items,get,set){el.innerHTML=items.map(([k,l])=>`<button data-k="${k}" class="${get()===k?'on':''}">${l}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.k);[...el.children].forEach(x=>x.classList.toggle('on',x===b))}}
 seg($('form'),Object.entries(FORMS),()=>P.form,k=>{P.form=k;P.schaleKlein=false;if(k==='schale'&&P.h>110){P.h=80;P.d=Math.max(P.d,120);P.oben=Math.max(P.oben,180);try{buildParams()}catch(e){}}bk();rebuild()});
 function bk(){$('bk').hidden=P.form!=='eigen';if(P.form!=='eigen')return;if(!P.segs||!P.segs.length)P.segs=[{k:'bauch',a:2,w:0.9},{k:'einzug',a:1,w:0.55},{k:'bauch',a:1.4,w:0.75}];
-  $('segs').innerHTML=P.segs.map((g,i)=>`<div style="border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px"><div style="display:flex;align-items:center;gap:6px;font-size:13px"><b style="flex:1">${P.segs.length-i>0?'':''}${i+1}. ${SEGN[g.k]}</b><button data-s="${i}" data-m="up" style="background:none;border:0;color:var(--mute);cursor:pointer">↑</button><button data-s="${i}" data-m="down" style="background:none;border:0;color:var(--mute);cursor:pointer">↓</button><button data-s="${i}" data-m="dup" style="background:none;border:0;color:var(--mute);cursor:pointer">⧉</button><button data-s="${i}" data-m="del" style="background:none;border:0;color:var(--mute);cursor:pointer">✕</button></div>
+  $('segs').innerHTML=P.segs.map((g,i)=>`<div style="border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px"><div style="display:flex;align-items:center;gap:6px;font-size:13px"><b style="flex:1">${P.segs.length-i>0?'':''}${i+1}. ${SEGN[g.k]}</b><button data-s="${i}" data-m="up" style="background:none;border:0;color:var(--mute);cursor:pointer">↑</button><button data-s="${i}" data-m="down" style="background:none;border:0;color:var(--mute);cursor:pointer">↓</button><button data-s="${i}" data-m="dup" aria-label="doppeln" style="background:none;border:0;color:var(--mute);cursor:pointer;display:inline-grid;place-items:center"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button><button data-s="${i}" data-m="del" style="background:none;border:0;color:var(--mute);cursor:pointer">✕</button></div>
     <div class="slider"><label>Höhe-Anteil</label><input type="range" min="0.2" max="4" step="0.1" value="${g.a}" data-s="${i}" data-f="a"><span class="v">${g.a}</span></div>
     <div class="slider"><label>Breite oben</label><input type="range" min="0.2" max="1.6" step="0.02" value="${g.w}" data-s="${i}" data-f="w"><span class="v">${Math.round(g.w*P.d)} mm</span></div></div>`).join('')}
 $('segs').addEventListener('input',e=>{const t=e.target,i=+t.dataset.s;if(isNaN(i))return;P.segs[i][t.dataset.f]=+t.value;t.nextElementSibling.textContent=t.dataset.f==='w'?Math.round(+t.value*P.d)+' mm':t.value;clearTimeout(window.__sg);window.__sg=setTimeout(()=>{rebuild();save()},40)});
@@ -477,7 +481,7 @@ function ueberrasch(k){const R=Math.random,pick=a=>a[Math.floor(R()*a.length)],r
   /* Kamera passend: hohe Vasen mit Hälsen ganz im Bild */{const Ht=P.h+lochExtra(),t=new THREE.Vector3(0,0,Ht*0.45),d=cam.position.clone().sub(ctl.target).normalize();ctl.target.copy(t);cam.position.copy(t).addScaledVector(d,Math.max(520,Ht*3.6));ctl.update()}}
 window.__vaUeberrasch=ueberrasch;window.__vaP=P;
 window.__knApi=mountKnoten(knotenDock(stage,$('knGrp'),'Knoten'),{defs:FORM_NODES,title:'Knoten (wie Grasshopper)',src:'Form',out:'Vase',nodes:()=>P.nodes,set:n=>{P.nodes=n},surprise:ueberrasch,onChange:()=>{clearTimeout(window.__kn);window.__kn=setTimeout(()=>{rebuild()},25)},
-  empty:'Noch keine Bausteine. Tippe auf + und häng z. B. „Verdrehen“ und „Ecken“ an. Oder 🎲 für etwas Verrücktes.'});
+  empty:'Noch keine Bausteine. Tippe auf + und häng z. B. „Verdrehen“ und „Ecken“ an. Oder „Überrasch mich“ für etwas Verrücktes.'});
 let vMax=60;{const _r=rebuild;rebuild=function(){_r.apply(this,arguments);try{let m=0;const a=mesh.geometry.attributes.position.array;for(let i=0;i<a.length;i+=9)m=Math.max(m,Math.hypot(a[i],a[i+1]));const sig=Math.round(m/15)+'_'+Math.round(P.h/15);if(sig!==window.__ksig){window.__ksig=sig;vMax=m;kx&&kx.refresh()}else vMax=m}catch(e){}}}
 const kx=mountKontext(THREE,{scene,cam,ctl,stage,hide:[ground],light:key,mode:'stand',key:'vase',istLampe:()=>!!P.lampe,size:()=>({w:2*vMax,d:2*vMax,h:P.h})});
 nutz();

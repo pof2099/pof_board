@@ -8,9 +8,9 @@
 <title>pof Feuerzeug-Hüllen</title>
 <script>/* Vollbild war an: bis vollbild.js übernimmt nichts zeigen (kein Zwischenstand), und der App sofort Bescheid geben */try{if(localStorage.getItem('pofVollbild_'+location.pathname)==='1'){document.documentElement.classList.add('vb-pre');try{if(parent!==window)parent.postMessage({pofVollbild:true},'*')}catch(e){}}}catch(e){}</script><style>html.vb-pre body>*{visibility:hidden}</style>
 <style>
-:root{--bg:#0d0d0f;--panel:#161618;--line:#2a2a2e;--ink:#f4f2ee;--mute:#9a968e;--faint:#67635c;--red:#d2462f;--card:#1b1b1e}
+:root{--panel:var(--card)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--ui);overflow:hidden}
 #app{display:grid;grid-template-columns:320px 1fr;height:100%}
 @media(max-width:760px){#app{grid-template-columns:1fr;grid-template-rows:1fr auto}#panel{border-right:0!important;border-top:1px solid var(--line);max-height:50vh}}
 #stage{position:relative;min-width:0;min-height:0;background:#fff}
@@ -21,20 +21,20 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 .hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(0,0,0,.5);color:#fff;font-size:11px;padding:5px 12px;border-radius:20px;z-index:5;pointer-events:none;white-space:nowrap}
 #panel{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
 h1{font-size:19px;margin:0;font-weight:600;letter-spacing:-.02em}
-h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 8px}
+h2{font-size:13px;font-weight:500;letter-spacing:-.005em;color:var(--ink2);margin:0 0 8px}
 .sub{color:var(--mute);font-size:12.5px;line-height:1.45;margin:4px 0 0}
 .grp{border-top:1px solid var(--line);padding-top:14px}
 .slider{display:flex;align-items:center;gap:8px;margin:7px 0}
 .slider label{flex:0 0 92px;font-size:13px;color:var(--mute)}
 .slider input[type=range]{flex:1;accent-color:var(--red)}
 .slider .v{flex:0 0 52px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
-.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg{display:flex;gap:6px;flex-wrap:wrap;padding:0;border:0;border-radius:0;background:none}
 .seg button{flex:1;min-width:70px;border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:8px;padding:8px;font-size:12.5px;cursor:pointer}
-.seg button.on{background:var(--card);color:var(--ink);border-color:var(--red)}
-.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:11px;font-size:14px;cursor:pointer;text-align:center;width:100%;margin-top:8px}
-.btn.primary{background:var(--ink);color:#111;border-color:var(--ink);font-weight:600}
-.muted{color:var(--faint);font-size:11.5px;line-height:1.45}
-.badge{display:inline-block;background:#241a18;color:var(--red);border:1px solid var(--red);border-radius:20px;padding:2px 9px;font-size:11px;vertical-align:middle}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:10px;padding:11px;font-size:14px;cursor:pointer;text-align:center;width:100%;margin-top:8px}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.muted{color:var(--mute);font-size:11.5px;line-height:1.45}
+.badge{display:inline-block;background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red);border:1px solid var(--red);border-radius:20px;padding:2px 9px;font-size:11px;vertical-align:middle}
 .info{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 
 /* Handy: 3D oben, Einstellungen darunter (scrollbar), keine leere Fläche */
@@ -159,7 +159,7 @@ seg($('fil'),FILS,()=>'d2462f',k=>{P.fil=parseInt(k,16);mat.color.setHex(P.fil);
 $('printer').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.drucker=b.dataset.p;[...$('printer').children].forEach(x=>x.classList.toggle('on',x===b));info()};
 function buildParams(){$('params').innerHTML=PAR.map(([k,l,mn,mx,st,u])=>`<div class="slider"><label>${l}</label><input type="range" id="p_${k}" min="${mn}" max="${mx}" step="${st}" value="${P[k]}"><span class="v" id="v_${k}">${P[k]}${u?' '+u:''}</span></div>`).join('');
   PAR.forEach(([k,l,mn,mx,st,u])=>{$('p_'+k).oninput=e=>{P[k]=+e.target.value;$('v_'+k).textContent=P[k]+(u?' '+u:'');rebuild()}})}
-function syncUI(){const t=TYPES[P.typ];$('typInfo').innerHTML=`${t.i}<br>Querschnitt: <b style="color:var(--mute)">${t.form}</b>${t.w===t.d?` (Ø ${String(t.w).replace('.',',')} mm)`:''} · Quelle: <a href="${t.url}" target="_blank" rel="noopener" style="color:var(--mute)">${t.src}</a><br><span style="color:#e0a050">Bitte mit dem Messschieber nachmessen</span> – Exemplare und Serien weichen ab, die Höhe bis zur Kappe (${t.body} mm) ist geschätzt. Lieber erst mit mehr Spiel probedrucken.`;const hs=$('p_h');if(hs){hs.max=t.body;if(P.h>t.body)P.h=t.body}PAR.forEach(([k,l,mn,mx,st,u])=>{const e=$('p_'+k);if(e){e.value=P[k];$('v_'+k).textContent=P[k]+(u?' '+u:'')}})}
+function syncUI(){const t=TYPES[P.typ];$('typInfo').innerHTML=`${t.i}<br>Querschnitt: <b style="color:var(--mute)">${t.form}</b>${t.w===t.d?` (Ø ${String(t.w).replace('.',',')} mm)`:''} · Quelle: <a href="${t.url}" target="_blank" rel="noopener" style="color:var(--mute)">${t.src}</a><br><span style="color:var(--amber)">Bitte mit dem Messschieber nachmessen</span> – Exemplare und Serien weichen ab, die Höhe bis zur Kappe (${t.body} mm) ist geschätzt. Lieber erst mit mehr Spiel probedrucken.`;const hs=$('p_h');if(hs){hs.max=t.body;if(P.h>t.body)P.h=t.body}PAR.forEach(([k,l,mn,mx,st,u])=>{const e=$('p_'+k);if(e){e.value=P[k];$('v_'+k).textContent=P[k]+(u?' '+u:'')}})}
 function info(){$('prInfo').textContent=P.drucker==='a1'?'A1: Düse 0,4, PLA, 0,20 mm, 3 Wände, 15 % Füllung. Bauplatte bis 256 mm.':'X2D: gleiche Werte, Hülle passt locker auf die Platte.'}
 // ---- three ----
 const canvas=$('c'),stage=$('stage');

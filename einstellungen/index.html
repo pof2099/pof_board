@@ -2,41 +2,40 @@
 <!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://bvsjsqdebwnfdqietxbd.supabase.co https://nominatim.openstreetmap.org https://de.wikipedia.org https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Einstellungen</title><meta name="theme-color" content="#000000">
 <style>
-:root{color-scheme:dark;--line:#222;--line2:#2f2f2f;--ink:#ededed;--mute:#8a8a8a;--faint:#5f5f5f;--card:#101010;--s1:8px;--s2:16px;--s3:24px;--s4:32px}
-*{box-sizing:border-box}html,body{margin:0;background:#000;color:var(--ink);font:15px/1.5 "Geist",-apple-system,system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--ui)}
 .w{max-width:640px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) var(--s2) 80px}
 h1{font-size:30px;font-weight:600;margin:48px 0 var(--s3);letter-spacing:-.02em}
 .me{display:flex;align-items:center;gap:var(--s2);margin-bottom:var(--s4)}
-.av{width:88px;height:88px;border-radius:50%;background:#1a1a1a;border:1px solid var(--line2);overflow:hidden;flex:none;position:relative;cursor:pointer;display:grid;place-items:center;color:var(--faint);font-size:32px;font-weight:600}
+.av{width:88px;height:88px;border-radius:50%;background:var(--raise);border:1px solid var(--line2);overflow:hidden;flex:none;position:relative;cursor:pointer;display:grid;place-items:center;color:var(--faint);font-size:32px;font-weight:600}
 .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .av input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .me .nm{font-size:22px;font-weight:600;letter-spacing:-.01em}.me .hd{color:var(--mute);font-size:14px}
-h2{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:var(--s4) 0 var(--s2)}
+h2{font-size:13px;font-weight:500;letter-spacing:-.005em;color:var(--ink2);margin:var(--s4) 0 var(--s2)}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s1)}
 @media(min-width:560px){.stats{grid-template-columns:repeat(4,1fr)}}
 .st{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
 .st b{display:block;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .st span{color:var(--mute);font-size:12.5px}
 label{display:block;font-size:13px;color:var(--mute);margin:var(--s2) 0 6px}
-input[type=text],textarea{width:100%;background:#0a0a0a;color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px}
+input[type=text],textarea{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px}
 textarea{min-height:72px;resize:vertical}
 .row{display:flex;gap:var(--s1);align-items:center;margin-top:var(--s2)}
-button.y{background:#fff;color:#000;border:0;border-radius:99px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+button.y{background:var(--ink);color:var(--bg);border:0;border-radius:99px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
 .msg{color:var(--mute);font-size:13px}
 .soon{border:1px dashed var(--line2);border-radius:14px;padding:var(--s2);color:var(--mute);font-size:14px}
 .soon b{color:var(--ink);font-weight:500}
 .tg{display:flex;align-items:center;justify-content:space-between;margin-top:12px;color:var(--faint)}
-.sw{width:42px;height:24px;border-radius:99px;background:#222;position:relative;border:0;padding:0;cursor:pointer}.sw.on{background:#3fd68a}.sw.on:after{left:21px;background:#fff}.ml{display:grid;gap:8px}.ml details{border:1px solid var(--line2,#333);border-radius:14px;padding:10px 14px}.ml summary{cursor:pointer;display:flex;gap:10px;align-items:center;list-style:none}.ml summary::-webkit-details-marker{display:none}.ml i{width:34px;height:34px;border-radius:50%;background:rgba(127,127,127,.2);display:grid;place-items:center;font-style:normal}.ml small{color:var(--mute,#888)}.ml p{margin:8px 0 0;font-size:14px}.sw:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#555}
+.sw{width:42px;height:24px;border-radius:99px;background:var(--line);position:relative;border:0;padding:0;cursor:pointer}.sw.on{background:var(--green)}.sw.on:after{left:21px;background:var(--ink)}.ml{display:grid;gap:8px}.ml details{border:1px solid var(--line2);border-radius:14px;padding:10px 14px}.ml summary{cursor:pointer;display:flex;gap:10px;align-items:center;list-style:none}.ml summary::-webkit-details-marker{display:none}.ml i{width:34px;height:34px;border-radius:50%;background:rgba(127,127,127,.2);display:grid;place-items:center;font-style:normal}.ml small{color:var(--mute)}.ml p{margin:8px 0 0;font-size:14px}.sw:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--faint);transition:left var(--d1) var(--ease)}
 .opt{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;flex-wrap:wrap}.opt>span{color:var(--mute);font-size:14px}
-.seg{display:flex;gap:4px;background:#0c0c0c;border:1px solid var(--line);border-radius:999px;padding:3px}.seg button{border:0;background:none;color:var(--mute);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}.seg button.on{background:#fff;color:#000}
-.sws{display:flex;gap:6px}.sws button{width:28px;height:28px;border-radius:50%;border:2px solid #333;cursor:pointer;font:600 11px/1 inherit;color:#aaa;background:#111}.sws button.on{border-color:#fff}
+.seg{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}.seg button{border:0;background:none;color:var(--mute);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}.seg button.on{background:var(--ink);color:var(--bg)}
+.sws{display:flex;gap:6px}.sws button{width:28px;height:28px;border-radius:50%;border:2px solid var(--line2);cursor:pointer;font:600 11px/1 inherit;color:var(--mute);background:var(--card)}.sws button.on{border-color:var(--ink)}
 .note{color:var(--faint);font-size:12.5px;margin-top:var(--s1)}
-.mehrz{margin-top:10px}.mehrz summary{cursor:pointer;font-size:14px;color:var(--mute,#888);padding:6px 0}
-.abz{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}.ab{display:inline-flex;gap:6px;align-items:center;border:1px dashed var(--line2,#999);border-radius:99px;padding:5px 11px;font-size:12.5px;opacity:.45}.ab.an{opacity:1;border-style:solid}.ab i{font-style:normal}
-.pvw{display:flex;gap:14px;align-items:center;border:1px solid var(--line2,#ccc);border-radius:18px;padding:16px;max-width:460px}.pvw-a{width:64px;height:64px;border-radius:50%;overflow:hidden;background:rgba(127,127,127,.15);display:grid;place-items:center;font-weight:800;font-size:24px;flex:none}.pvw-a img{width:100%;height:100%;object-fit:cover}.pvw b{display:block;font-size:17px}.pvw small{color:var(--mute,#888)}.pvw p{margin:6px 0 0;font-size:14px}
+.mehrz{margin-top:10px}.mehrz summary{cursor:pointer;font-size:14px;color:var(--mute);padding:6px 0}
+.abz{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}.ab{display:inline-flex;gap:6px;align-items:center;border:1px dashed var(--line2);border-radius:99px;padding:5px 11px;font-size:12.5px;opacity:.45}.ab.an{opacity:1;border-style:solid}.ab i{font-style:normal;display:inline-flex}.ab svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.pvw{display:flex;gap:14px;align-items:center;border:1px solid var(--line2);border-radius:18px;padding:16px;max-width:460px}.pvw-a{width:64px;height:64px;border-radius:50%;overflow:hidden;background:rgba(127,127,127,.15);display:grid;place-items:center;font-weight:800;font-size:24px;flex:none}.pvw-a img{width:100%;height:100%;object-fit:cover}.pvw b{display:block;font-size:17px}.pvw small{color:var(--mute)}.pvw p{margin:6px 0 0;font-size:14px}
 
 .lnk{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px 16px;color:var(--ink);text-decoration:none;margin:8px 0;cursor:pointer;font:inherit;width:100%;text-align:left}.lnk small{color:var(--mute);display:block;font-size:12.5px}
-.opt .seg button.on{background:#fff;color:#000}
+.opt .seg button.on{background:var(--ink);color:var(--bg)}
 </style><script src="../theme.js"></script></head><body><div class="w">
 <h1>Einstellungen <span data-ver="einst"></span></h1>
 <p class="note" style="margin-top:-8px">Alles, was die App betrifft, an einem Ort. Gilt für dieses Gerät; Helligkeit und Größe folgen auch dem Rest der App.</p>
@@ -55,8 +54,8 @@ button.y{background:#fff;color:#000;border:0;border-radius:99px;padding:10px 18p
 <a class="lnk" href="../profil/" id="lProf"><span>Profil, Name und Bild<small>Auch: Satz und Schlüssel für dein Claude</small></span><span>›</span></a>
 <h2>Sicherheit</h2>
 
-<p style="color:var(--mute,#888);font-size:14px;margin:0 0 8px">Handy verloren oder an einem fremden Rechner angemeldet? Hier meldest du alle anderen Geräte ab – dieses bleibt angemeldet.</p>
-<button id="alleAb" class="btn" style="border:1px solid var(--line2,#333);background:none;color:inherit;border-radius:99px;padding:9px 16px;font:inherit;cursor:pointer">Alle anderen Geräte abmelden</button> <span id="alleAbM" style="color:var(--mute,#888);font-size:13px"></span>
+<p style="color:var(--mute);font-size:14px;margin:0 0 8px">Handy verloren oder an einem fremden Rechner angemeldet? Hier meldest du alle anderen Geräte ab – dieses bleibt angemeldet.</p>
+<button id="alleAb" class="btn" style="border:1px solid var(--line2);background:none;color:inherit;border-radius:99px;padding:9px 16px;font:inherit;cursor:pointer">Alle anderen Geräte abmelden</button> <span id="alleAbM" style="color:var(--mute);font-size:13px"></span>
 <div id="anmV" style="margin-top:12px;font-size:13.5px"></div>
 
 <h2>Info</h2>
@@ -77,8 +76,8 @@ paint();
 document.querySelectorAll('[data-ver]').forEach(function(e){var t=window.pofVer&&pofVer(e.dataset.ver);if(t)e.textContent=t});
 try{var v=window.POF_VERS||{};$('vers').textContent='App-Bereiche: '+Object.keys(v).length+' · Stand '+new Date().toLocaleDateString('de-DE')}catch(e){}
 (function(){var b=document.getElementById('alleAb');if(!b)return;var who=P&&P!==window&&P.pofWho&&P.pofWho();if(!who||who.role!=='pof'){b.hidden=true;var s=b.previousElementSibling;if(s)s.hidden=true;return}
-  (async function(){try{const db=await P.claude.use('db');const d=await db.doc('claude/anmeldungen').get();const L=((d&&d.data())||{}).list||[];const el=document.getElementById('anmV');if(!L.length){el.innerHTML='<span style="color:var(--mute,#888)">Anmelde-Verlauf: noch leer – jede neue Anmeldung erscheint hier.</span>';return}
-    const e=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));el.innerHTML='<b>Anmelde-Verlauf</b> <span style="color:var(--mute,#888)">(letzte '+Math.min(10,L.length)+')</span><br>'+L.slice(0,10).map(a=>new Date(a.at).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+e(a.geraet)+' · '+e(a.browser)).join('<br>')+'<div style="color:var(--mute,#888);margin-top:4px">Etwas Unbekanntes dabei? Dann „Alle anderen Geräte abmelden“ und Passwort ändern.</div>'}catch(x){}})();
+  (async function(){try{const db=await P.claude.use('db');const d=await db.doc('claude/anmeldungen').get();const L=((d&&d.data())||{}).list||[];const el=document.getElementById('anmV');if(!L.length){el.innerHTML='<span style="color:var(--mute)">Anmelde-Verlauf: noch leer – jede neue Anmeldung erscheint hier.</span>';return}
+    const e=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));el.innerHTML='<b>Anmelde-Verlauf</b> <span style="color:var(--mute)">(letzte '+Math.min(10,L.length)+')</span><br>'+L.slice(0,10).map(a=>new Date(a.at).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+e(a.geraet)+' · '+e(a.browser)).join('<br>')+'<div style="color:var(--mute);margin-top:4px">Etwas Unbekanntes dabei? Dann „Alle anderen Geräte abmelden“ und Passwort ändern.</div>'}catch(x){}})();
   b.onclick=async function(){if(!confirm('Alle anderen Geräte abmelden? Dort musst du dich danach neu anmelden.'))return;try{var k=P.localStorage.getItem('pof_key')||'';if(!/^o\./.test(k)){document.getElementById('alleAbM').textContent='Erst einmal neu anmelden, dann geht es.';return}var r=await P.pofApi('owner_sessions_end',{});document.getElementById('alleAbM').textContent=r&&r.ok?'Erledigt ✓ – nur dieses Gerät ist noch angemeldet.':'Ging nicht.'}catch(e){document.getElementById('alleAbM').textContent='Ging nicht.'}}})();
 
 })();
