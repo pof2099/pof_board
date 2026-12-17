@@ -145,7 +145,7 @@ function rebuild(){if(!W)return;frei();const M=mass(),T=topf(M),U=P.unters?unter
   const ta=meshArr(T.m),tm=new THREE.Mesh(toGeo(ta),mat);tm.position.z=zT;tm.castShadow=tm.receiveShadow=true;teilG.add(tm);
   let ua=null;if(U){ua=meshArr(U.m);const um=new THREE.Mesh(toGeo(ua),mat);um.castShadow=um.receiveShadow=true;teilG.add(um)}
   pflanze(M,zT);pflG.visible=$('pfl').checked;
-  LAST={M,T,U,ta,ua};anzeigen();save();
+  LAST={M,T,U,ta,ua};anzeigen();save();try{pofWant()}catch(e){}
   clearTimeout(window.__dk);window.__dk=setTimeout(()=>{try{const p=platte();window.pofDruck&&pofDruck($('druckInfo'),p.V,p.F,'normal')}catch(e){}},250)}
 function platte(nur){const L=LAST,parts=[];const ux=L.U?L.M.Rt+L.U.Ra+8:0;
   if(nur!=='unt')parts.push({a:L.ta,dx:0});if(nur!=='topf'&&L.ua)parts.push({a:L.ua,dx:nur==='unt'?0:ux});

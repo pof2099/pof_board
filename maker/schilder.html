@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://bvsjsqdebwnfdqietxbd.supabase.co https://nominatim.openstreetmap.org https://de.wikipedia.org https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>pof Schilder</title>
+<style>
+:root{--panel:var(--card)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--ui);overflow:hidden}
+#app{display:grid;grid-template-columns:320px 1fr;height:100%}
+#stage{position:relative;min-width:0;min-height:0;background:#fff}
+#c{display:block;width:100%;height:100%;touch-action:none}
+.topbar{position:absolute;left:12px;top:12px;display:flex;gap:8px;align-items:center;z-index:5}
+.topbar a{color:#222;text-decoration:none;font-size:13px;border:1px solid #ccc;padding:6px 10px;border-radius:var(--r-ctl,6px);background:rgba(255,255,255,.85)}
+.brand{font-weight:600;color:#111}
+.hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(0,0,0,.5);color:#fff;font-size:11px;padding:5px 12px;border-radius:var(--r-frame,3px);z-index:5;pointer-events:none;white-space:nowrap}
+#panel{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:19px;margin:0;font-weight:600;letter-spacing:-.02em}
+h2{font-size:13px;font-weight:500;letter-spacing:-.005em;color:var(--ink2);margin:0 0 8px}
+.sub{color:var(--mute);font-size:12.5px;line-height:1.45;margin:4px 0 0}
+.grp{border-top:1px solid var(--line);padding-top:14px}
+.slider{display:flex;align-items:center;gap:8px;margin:7px 0}
+.slider label{flex:0 0 100px;font-size:13px;color:var(--mute)}
+.slider input[type=range]{flex:1;accent-color:var(--red);min-width:0}
+.slider .v{flex:0 0 64px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+.seg{display:flex;gap:6px;flex-wrap:wrap;padding:0;border:0;border-radius:0;background:none}
+.seg button{flex:1;min-width:70px;border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:8px;padding:8px;font-size:12.5px;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:var(--r-ctl,6px);padding:11px;font-size:14px;cursor:pointer;text-align:center;width:100%;margin-top:8px}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.btn.klein{padding:8px;font-size:13px}
+.muted{color:var(--mute);font-size:11.5px;line-height:1.45}
+.badge{display:inline-block;background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red);border:1px solid var(--red);border-radius:var(--r-frame,3px);padding:2px 9px;font-size:11px;vertical-align:middle}
+.info{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:30px;height:30px;border-radius:50%;border:2px solid var(--line2);cursor:pointer}.sw button.on{border-color:var(--ink)}
+.tog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}.tog input{accent-color:var(--red);width:18px;height:18px}
+.warn{border:1.5px solid var(--amber);border-radius:var(--r-ctl,6px);padding:10px 12px;font-size:12.5px;line-height:1.5;color:var(--ink);background:color-mix(in srgb,var(--amber) 10%,transparent)}
+.warn b{display:block;font-size:13.5px;margin-bottom:2px}
+.dc{border:1px solid var(--line);border-radius:var(--r-ctl,6px);padding:10px 12px;font-size:13px;line-height:1.45}.dc .amp{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin-bottom:4px}.dc .amp i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.dc ul{margin:6px 0 0;padding-left:18px}.dc li{margin:3px 0}.dc li.r{color:var(--red)}.dc li.g{color:var(--amber)}.dc li.o{color:var(--green)}.dc li.i{color:var(--mute)}
+.ueb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1px dashed var(--red);background:transparent;color:var(--ink);border-radius:var(--r-ctl,6px);padding:9px;font:inherit;font-size:13.5px;cursor:pointer}
+#lade{position:absolute;inset:0;display:grid;place-items:center;color:#555;font-size:14px;z-index:4;pointer-events:none}
+@media(max-width:760px){html,body{height:100%}#app{grid-template-columns:1fr!important;grid-template-rows:minmax(0,46%) minmax(0,54%)!important;height:100dvh!important}#stage{order:1;min-height:0}#panel{order:2;max-height:none!important;min-height:0;border-right:0!important;border-top:1px solid var(--line)}}
+@media(max-width:520px){.brand{display:none}}
+</style>
+<script src="leise.js"></script><script src="../theme.js"></script>
+<script src="regal.js"></script><script src="teilen.js"></script>
+<link rel="stylesheet" href="kontaktbogen.css">
+<style>.txt{width:100%;background:transparent;color:var(--ink);border:1px solid var(--line2);border-radius:var(--r-ctl,6px);padding:9px 10px;font:inherit;font-size:14px;resize:none}</style>
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <div>
+      <h1>Schilder <span class="badge" data-ver="schilder">v1</span></h1>
+      <p class="sub">Pflanzen-, Tür- und Regalschilder mit Schrift. Erhaben oder vertieft wie die Gravur im Stapel-Studio, auf Wunsch in einer zweiten Farbe.</p>
+    </div>
+    <button class="ueb" id="ueb" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/></svg>Überrasch mich</button>
+    <div class="grp"><h2>1 · Art</h2><div class="seg" id="art"><button data-k="pflanze">Pflanzenstecker</button><button data-k="tuer">Türschild</button><button data-k="regal">Regalschild</button></div><p class="muted" id="artInfo" style="margin:8px 0 0"></p></div>
+    <div class="grp"><h2>2 · Text</h2><textarea class="txt" id="text" rows="2" maxlength="48" aria-label="Text auf dem Schild" placeholder="Basilikum"></textarea>
+      <p class="muted" style="margin:6px 0 10px">Höchstens zwei Zeilen.</p>
+      <div class="seg" id="font"><button data-k="sans">Klar</button><button data-k="serif">Serif</button><button data-k="mono">Mono</button></div>
+      <div class="seg" id="grav" style="margin-top:8px"><button data-k="erhaben">Erhaben</button><button data-k="vertieft">Vertieft</button></div></div>
+    <div class="grp"><h2>3 · Maße</h2><div id="pMass"></div>
+      <div id="tuerOpt"><label class="tog" style="margin-top:8px"><input type="checkbox" id="loecher" checked> Zwei Schraublöcher</label><label class="tog" style="margin-top:8px"><input type="checkbox" id="rahmen" checked> Feiner Rahmen</label></div>
+      <div id="regalOpt"><div id="pRegal"></div></div></div>
+    <div class="grp"><h2>Farbe (Filament)</h2><div class="sw" id="fil"></div>
+      <h2 style="margin-top:12px">Schrift</h2><div class="sw" id="fil2"></div><p class="muted" id="farbInfo" style="margin:8px 0 0"></p></div>
+    <div class="grp"><h2>Check</h2><div id="dc" class="dc"></div></div>
+    <div class="grp"><h2>4 · Export</h2><div class="info" id="stats">Lade 3D-Rechner …</div>
+      <button class="btn primary" id="expStl">STL herunterladen</button>
+      <button class="btn klein" id="expZwei">Zwei Dateien: Schild und Schrift (für zwei Farben)</button>
+      <div id="druckInfo"></div>
+      <button class="btn" id="gedruckt" style="margin-top:8px">Gedruckt ✓ (in Meine Drucke)</button>
+      <p class="muted" id="druckTipp"></p></div>
+  </aside>
+  <main id="stage">
+    <div class="topbar"><a href="./">‹ Maker Space</a><span class="brand">Schilder</span></div>
+    <canvas id="c"></canvas><div id="lade">Lade 3D-Rechner …</div>
+    <div class="hint">Ziehen = drehen · Rad / zwei Finger = zoomen</div>
+  </main>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
+<script src="../versions.js"></script>
+<script type="module">
+/* v367 (17.12.2026): Schilder. Schrift wird wie die Stapel-Studio-Gravur über eine Canvas-Maske gerastert (8 px je mm),
+   die Pixel-Läufe werden zu Rechtecken zusammengefasst und von manifold-3d zu einer Fläche vereinigt: dicht und druckbar. */
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const $=id=>document.getElementById(id);
+const FIL=[['f2f0ea','Weiß'],['1f1f21','Schwarz'],['8a8d92','Grau'],['d8c2a0','Beige'],['c2673f','Terrakotta'],['d2462f','Rot'],['3f9a5c','Grün'],['2f6fd0','Blau'],['f2c633','Gelb'],['8a5a3c','Braun']];
+const FONT={sans:'"Helvetica Neue",Helvetica,Arial,sans-serif',serif:'Georgia,"Times New Roman",serif',mono:'"Courier New",Menlo,monospace'};
+const P={art:'pflanze',text:'Basilikum',font:'sans',grav:'erhaben',w:70,h:24,t:2.4,stiel:110,tw:140,th:60,tt:3.2,loecher:true,rahmen:true,rw:60,rh:22,brett:18,fil:0x3f9a5c,fil2:0xf2f0ea};
+const PM={pflanze:[['w','Breite',40,120,1,'mm'],['h','Höhe',14,50,1,'mm'],['stiel','Stiel',50,180,5,'mm']],tuer:[['tw','Breite',60,220,1,'mm'],['th','Höhe',30,120,1,'mm']],regal:[['rw','Breite',30,120,1,'mm'],['rh','Höhe',14,40,1,'mm']]};
+const PR=[['brett','Brettdicke',12,30,0.5,'mm']];
+const PX=8,RELIEF=0.8,TIEF=0.6;
+let W=null;const G=[];const k=x=>{G.push(x);return x};const frei=()=>G.splice(0).forEach(x=>{try{x.delete()}catch(e){}});
+function rr(w,h,r,cx=0,cy=0,n=10){r=Math.max(0.01,Math.min(r,w/2-0.01,h/2-0.01));const o=[],C=[[w/2-r,h/2-r,0],[-w/2+r,h/2-r,1],[-w/2+r,-h/2+r,2],[w/2-r,-h/2+r,3]];for(const [x,y,q] of C)for(let i=0;i<=n;i++){const a=(q+i/n)*Math.PI/2;o.push([cx+x+r*Math.cos(a),cy+y+r*Math.sin(a)])}return o}
+/* Text als Fläche in einem Feld w × h (mm), Mitte 0. Gibt {cs, kap} (Großbuchstaben-Höhe in mm) */
+function textFlaeche(txt,w,h){const Z=String(txt||'').split('\n').map(s=>s.trim()).filter(Boolean).slice(0,2);if(!Z.length||w<4||h<3)return null;
+  const N=Math.ceil(w*PX),M=Math.ceil(h*PX),c=document.createElement('canvas');c.width=N;c.height=M;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,N,M);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';
+  let fs=M/(Z.length*1.12);const setF=()=>g.font=`${P.font==='mono'?600:700} ${fs}px ${FONT[P.font]}`;setF();while(Math.max(...Z.map(t=>g.measureText(t).width))>N*0.96&&fs>8){fs-=1;setF()}
+  Z.forEach((t,i)=>g.fillText(t,N/2,M/2+(i-(Z.length-1)/2)*fs*1.1));const d=g.getImageData(0,0,N,M).data;
+  const R=[],offen=new Map();
+  for(let y=0;y<=M;y++){const lauf=new Set();if(y<M){let x=0;while(x<N){if(d[(y*N+x)*4]>127){const x0=x;while(x<N&&d[(y*N+x)*4]>127)x++;lauf.add(x0+','+x)}else x++}}
+    for(const [key,y0] of offen)if(!lauf.has(key)){const [a,b]=key.split(',').map(Number);R.push([a,b,y0,y]);offen.delete(key)}
+    for(const key of lauf)if(!offen.has(key))offen.set(key,y)}
+  if(!R.length)return null;
+  const polys=R.map(([a,b,y0,y1])=>{const xa=a/PX-w/2,xb=b/PX-w/2,yl=h/2-y1/PX,yh=h/2-y0/PX;return [[xa,yl],[xb,yl],[xb,yh],[xa,yh]]});
+  return {cs:k(new W.CrossSection(polys,'NonZero')),kap:fs/PX*0.72,n:Z.length}}
+/* Teile bauen. Platte liegt bei z 0..T, Sichtseite oben. */
+function teile(){let platte,T,feld,info={};
+  if(P.art==='pflanze'){T=P.t;const w=P.w,h=P.h,st=P.stiel;const tag=CS([rr(w,h,Math.min(6,h/3))]);
+    const stiel=CS([[[-3,-h/2+1],[3,-h/2+1],[1.6,-h/2-st+6],[0,-h/2-st],[-1.6,-h/2-st+6]]]);platte=k(k(tag.add(stiel)).extrude(T));feld={w:w-8,h:h-6,cx:0,cy:0};info.mass=[w,h+st]}
+  else if(P.art==='tuer'){T=P.tt;const w=P.tw,h=P.th;platte=k(CS([rr(w,h,5)]).extrude(T));
+    let fw=w-16,fx=0;if(P.loecher){fw=w-34;for(const sx of[-1,1]){const x=sx*(w/2-8.5);platte=k(platte.subtract(k(k(W.Manifold.cylinder(T+2,2.3,2.3,32)).translate([x,0,-1]))));platte=k(platte.subtract(k(k(W.Manifold.cylinder(1.6,2.3,4.4,32)).translate([x,0,T-1.6+0.01]))))}}
+    if(P.rahmen){const ra=k(k(CS([rr(w-6,h-6,3.5)]).subtract(CS([rr(w-8.4,h-8.4,2.6)]))).extrude(RELIEF));info.rahmen=k(ra.translate([0,0,T]))}
+    feld={w:fw,h:h-(P.rahmen?16:12),cx:fx,cy:0};info.mass=[w,h]}
+  else{T=2.4;const w=P.rw,h=Math.max(P.rh,P.brett+2*T+2);platte=k(CS([rr(w,h,2)]).extrude(T));
+    /* Klammer hinten: oberer Arm über das Brett, unterer Arm darunter, kleine Nase zum Einrasten */
+    const Lo=16,Lu=10,yo=h/2-T,yu=yo-P.brett-T;const arm=(y,L)=>k(k(W.Manifold.cube([w,T,L],false)).translate([-w/2,y,-L]));
+    platte=k(platte.add(k(W.Manifold.union([arm(yo,Lo),arm(yu,Lu),k(k(W.Manifold.cube([w,1.0,1.6],false)).translate([-w/2,yu+T,-Lu])),k(k(W.Manifold.cube([w,1.0,1.6],false)).translate([-w/2,yo-1.0,-Lo]))]))));
+    feld={w:w-6,h:Math.min(h-5,P.rh-4),cx:0,cy:h/2-Math.min(h-5,P.rh-4)/2-2.5};info.mass=[w,h];info.regal={h,yo,yu}}
+  const tf=textFlaeche(P.text,feld.w,feld.h);let schrift=null;
+  if(tf){const tx=k(tf.cs.translate([feld.cx,feld.cy]));if(P.grav==='erhaben')schrift=k(k(tx.extrude(RELIEF)).translate([0,0,T]));else platte=k(platte.subtract(k(k(tx.extrude(TIEF+1)).translate([0,0,T-TIEF]))))}
+  if(info.rahmen)schrift=schrift?k(schrift.add(info.rahmen)):info.rahmen;
+  return {platte,schrift,T,tf,info}}
+const CS=p=>k(new W.CrossSection(p,'Positive'));
+function meshArr(m){const g=m.getMesh(),np=g.numProp,vp=g.vertProperties,V=new Float32Array(vp.length/np*3);for(let i=0,j=0;i<vp.length;i+=np,j+=3){V[j]=vp[i];V[j+1]=vp[i+1];V[j+2]=vp[i+2]}return {V,F:new Uint32Array(g.triVerts)}}
+function toGeo(a){let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a.V,3));g.setIndex(new THREE.BufferAttribute(a.F,1));g=g.toNonIndexed();g.computeVertexNormals();return g}
+function vol(a){let v=0;const V=a.V,F=a.F;for(let i=0;i<F.length;i+=3){const p=F[i]*3,q=F[i+1]*3,r=F[i+2]*3;v+=V[p]*(V[q+1]*V[r+2]-V[q+2]*V[r+1])-V[p+1]*(V[q]*V[r+2]-V[q+2]*V[r])+V[p+2]*(V[q]*V[r+1]-V[q+1]*V[r])}return Math.abs(v/6)}
+
+/* ---------- three (Z oben) ---------- */
+const canvas=$('c'),stage=$('stage');
+const R3=new THREE.WebGLRenderer({canvas,antialias:true});R3.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.5:2));R3.toneMapping=THREE.ACESFilmicToneMapping;R3.shadowMap.enabled=true;R3.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xf4f3f0);{const pm=new THREE.PMREMGenerator(R3);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture}
+const cam=new THREE.PerspectiveCamera(30,1,1,8000);cam.up.set(0,0,1);cam.position.set(120,-300,140);
+const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0xd8d6d0,0.75));
+const key=new THREE.DirectionalLight(0xffffff,1.5);key.position.set(-160,-260,420);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-260,right:260,top:260,bottom:-260,near:10,far:1400});key.shadow.bias=-0.0006;key.shadow.radius=4;scene.add(key);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.ShadowMaterial({opacity:.16}));ground.receiveShadow=true;scene.add(ground);
+const mat=new THREE.MeshPhysicalMaterial({color:P.fil,roughness:0.5,clearcoat:0.15}),mat2=new THREE.MeshPhysicalMaterial({color:P.fil2,roughness:0.45,clearcoat:0.2});
+const umM=new THREE.MeshStandardMaterial({color:0xe9e5dc,roughness:.9}),erdeM=new THREE.MeshStandardMaterial({color:0x4a3a2c,roughness:1}),holzM=new THREE.MeshStandardMaterial({color:0xd9c3a0,roughness:.75});
+const teilG=new THREE.Group(),umG=new THREE.Group();scene.add(teilG,umG);
+let LAST=null;
+/* Anzeige: Stecker steckt in Erde, Türschild hängt an der Wand, Regalschild klemmt am Brett */
+function stellen(B){umG.clear();const ex=B.info.mass;teilG.rotation.set(0,0,0);teilG.position.set(0,0,0);
+  if(P.art==='pflanze'){teilG.rotation.x=Math.PI/2;teilG.position.z=P.stiel*0.55+P.h/2;const e=new THREE.Mesh(new THREE.CylinderGeometry(55,48,30,64),erdeM);e.rotation.x=Math.PI/2;e.position.z=-15+2;e.receiveShadow=true;umG.add(e)}
+  else if(P.art==='tuer'){teilG.rotation.x=Math.PI/2;teilG.position.set(0,0,140);const w=new THREE.Mesh(new THREE.BoxGeometry(600,10,500),umM);w.position.set(0,5+0.01,140);w.receiveShadow=true;umG.add(w)}
+  else{const r=B.info.regal;teilG.rotation.x=Math.PI/2;teilG.position.set(0,0,120);const b=new THREE.Mesh(new THREE.BoxGeometry(320,200,P.brett),holzM);b.position.set(0,100,120+r.yo-P.brett/2);b.castShadow=b.receiveShadow=true;umG.add(b)}}
+function rebuild(){if(!W)return;frei();const B=teile();teilG.children.slice().forEach(m=>{teilG.remove(m);m.geometry.dispose()});
+  const pa=meshArr(B.platte),pm=new THREE.Mesh(toGeo(pa),mat);pm.castShadow=pm.receiveShadow=true;teilG.add(pm);
+  let sa=null;if(B.schrift){sa=meshArr(B.schrift);const sm=new THREE.Mesh(toGeo(sa),mat2);sm.castShadow=true;teilG.add(sm)}
+  stellen(B);farbe();LAST={B,pa,sa};anzeigen();save();try{pofWant()}catch(e){}
+  clearTimeout(window.__dk);window.__dk=setTimeout(()=>{try{const p=platte();window.pofDruck&&pofDruck($('druckInfo'),p.V,p.F,'normal')}catch(e){}},250)}
+/* Druckplatte: Stecker und Türschild liegen flach. Das Regalschild steht hochkant (Klammer-Profil auf der Platte). */
+function lage(a){const V=new Float32Array(a.V);if(P.art==='regal'){const w=P.rw;for(let i=0;i<V.length;i+=3){const x=V[i],z=V[i+2];V[i]=-z;V[i+2]=x+w/2}}return {V,F:a.F}}
+function platte(nur){const L=LAST,parts=[];if(nur!=='schrift')parts.push(lage(L.pa));if(nur!=='platte'&&L.sa)parts.push(lage(L.sa));
+  let n=0,m=0;parts.forEach(p=>{n+=p.V.length;m+=p.F.length});const V=new Float32Array(n),F=new Uint32Array(m);let o=0,q=0;parts.forEach(p=>{const b=o/3;V.set(p.V,o);o+=p.V.length;for(const f of p.F)F[q++]=f+b});return {V,F}}
+function drucker(){try{const D=window.pofDruckerWahl;return D.liste()[D.get()]}catch(e){return {n:'Bambu A1',b:[256,256,256]}}}
+const mm=v=>(+v).toFixed(1).replace('.',',');
+function anzeigen(){const L=LAST,B=L.B,pd=drucker(),[w,h]=B.info.mass,g=(vol(L.pa)+(L.sa?vol(L.sa):0))/1000*1.24;
+  $('stats').textContent=`${Math.round(w)} × ${Math.round(h)} mm`+(B.tf?` · Schrift ${mm(B.tf.kap)} mm hoch`:'')+` · ca. ${Math.max(1,Math.round(g))} g`;
+  $('artInfo').textContent={pflanze:'Steckt in der Erde. Liegt flach auf der Platte, keine Stützen.',tuer:'Mit zwei Schrauben (versenkt) oder Klebepads an die Tür.',regal:'Klemmt vorne am Regalbrett. Wird hochkant gedruckt, keine Stützen.'}[P.art];
+  const zw=P.grav==='erhaben'&&P.fil2!==P.fil;$('farbInfo').textContent=P.grav==='vertieft'?'Vertiefte Schrift hat die Farbe des Schilds.':zw?(P.art==='regal'?'Zwei Farben: „Zwei Dateien“ laden und der Schrift im AMS ein eigenes Fach geben.':`Zwei Farben: in Bambu Studio bei ${mm(B.T)} mm Höhe Farbwechsel einfügen oder „Zwei Dateien“ nehmen.`):'Schrift in derselben Farbe wie das Schild.';
+  $('druckTipp').textContent=P.art==='regal'?'Hochkant drucken (so liegt die Datei schon), 0,2 mm, PETG oder PLA. Erst eine Probe in voller Höhe, dann Brettdicke anpassen.':'Flach drucken, Sichtseite oben, 0,2 mm, keine Stützen.';
+  const I=[];const bb=Math.min(pd.b[0],pd.b[1]);if(Math.max(w,h)>bb)I.push(['r',`Zu groß für ${pd.n}`]);else I.push(['o',`Passt auf ${pd.n}`]);
+  if(!B.tf)I.push(['g','Kein Text: es wird ein leeres Schild']);else if(B.tf.kap<3.5)I.push(['r',`Schrift nur ${mm(B.tf.kap)} mm hoch: unter 3,5 mm wird sie unleserlich. Weniger Text oder größer.`]);else if(B.tf.kap<5)I.push(['g',`Schrift ${mm(B.tf.kap)} mm hoch: lesbar aus der Nähe`]);else I.push(['o',`Schrift ${mm(B.tf.kap)} mm hoch, gut lesbar`]);
+  if(P.art==='regal')I.push(['i',`Klammer für ${mm(P.brett)} mm Bretter. Sitzt sie zu locker: 0,5 mm weniger.`]);
+  const st=I.some(x=>x[0]==='r')?'r':I.some(x=>x[0]==='g')?'g':'o',FB={o:['var(--green)','Passt'],g:['var(--amber)','Passt mit Hinweis'],r:['var(--red)','So nicht']}[st];
+  $('dc').innerHTML=`<div class="amp"><i style="background:${FB[0]}"></i>${FB[1]}</div><ul>${I.map(x=>`<li class="${x[0]}">${x[1]}</li>`).join('')}</ul>`;window.__shCheck={st,I}}
+function passen(){const L=LAST;if(!L)return;const b=new THREE.Box3().setFromObject(teilG),c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3()),r=Math.max(s.x,s.z,60);
+  const d=r*2.6/Math.min(1,Math.max(.55,cam.aspect)),v=new THREE.Vector3(0.35,-1,0.42).normalize();ctl.target.copy(c);cam.position.copy(c).addScaledVector(v,d);ctl.update()}
+
+/* ---------- STL ---------- */
+function stlBlob(V,F){const nF=F.length/3,buf=new ArrayBuffer(84+nF*50),dv=new DataView(buf);const h='pof schild';for(let i=0;i<h.length;i++)dv.setUint8(i,h.charCodeAt(i));dv.setUint32(80,nF,true);let o=84;
+  for(let f=0;f<nF;f++){const a=F[f*3]*3,b=F[f*3+1]*3,c=F[f*3+2]*3;const ux=V[b]-V[a],uy=V[b+1]-V[a+1],uz=V[b+2]-V[a+2],vx=V[c]-V[a],vy=V[c+1]-V[a+1],vz=V[c+2]-V[a+2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;
+    dv.setFloat32(o,nx/l,true);dv.setFloat32(o+4,ny/l,true);dv.setFloat32(o+8,nz/l,true);o+=12;for(const q of[a,b,c]){dv.setFloat32(o,V[q],true);dv.setFloat32(o+4,V[q+1],true);dv.setFloat32(o+8,V[q+2],true);o+=12}o+=2}return new Blob([buf],{type:'model/stl'})}
+const stamm=()=>'pof_schild_'+P.art+'_'+(String(P.text).split('\n')[0].replace(/[^A-Za-z0-9äöüÄÖÜß_-]+/g,'_').slice(0,20)||'leer');
+function laden(nur){if(!LAST)return;const p=platte(nur),a=document.createElement('a');a.href=URL.createObjectURL(stlBlob(p.V,p.F));a.download=stamm()+(nur?'_'+nur:'')+'.stl';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+$('expStl').onclick=()=>laden();$('expZwei').onclick=()=>{laden('platte');if(LAST&&LAST.sa)setTimeout(()=>laden('schrift'),400)};
+
+/* ---------- UI ---------- */
+function sl(host,defs){$(host).innerHTML=defs.map(([k,l,mn,mx,st])=>`<div class="slider"><label for="p_${k}">${l}</label><input type="range" id="p_${k}" min="${mn}" max="${mx}" step="${st}" value="${P[k]}"><span class="v" id="v_${k}"></span></div>`).join('');
+  defs.forEach(([k,l,mn,mx,st,u])=>{const fmt=()=>{$('v_'+k).textContent=(st<1?(+P[k]).toFixed(1).replace('.',','):P[k])+(u?' '+u:'')};fmt();$('p_'+k).oninput=e=>{P[k]=+e.target.value;fmt();clearTimeout(window.__rb);window.__rb=setTimeout(rebuild,60)}})}
+const SEGS={art:'art',font:'font',grav:'grav'};
+function segOn(){for(const id in SEGS)[...$(id).children].forEach(b=>b.classList.toggle('on',b.dataset.k===String(P[SEGS[id]])));$('tuerOpt').style.display=P.art==='tuer'?'':'none';$('regalOpt').style.display=P.art==='regal'?'':'none'}
+for(const id in SEGS)$(id).onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;P[SEGS[id]]=b.dataset.k;if(id==='art'){sl('pMass',PM[P.art]);if(!P.text||/^(Basilikum|Atelier|Garn)$/.test(P.text))P.text={pflanze:'Basilikum',tuer:'Atelier',regal:'Garn'}[P.art];$('text').value=P.text}segOn();rebuild();if(id==='art')passen()};
+$('text').oninput=e=>{P.text=e.target.value.split('\n').slice(0,2).join('\n');clearTimeout(window.__rb);window.__rb=setTimeout(rebuild,120)};
+const sw=(id,f)=>{$(id).innerHTML=FIL.map(([c,n])=>`<button title="${n}" aria-label="${n}" data-c="${c}" style="background:#${c}"></button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;P[f]=parseInt(b.dataset.c,16);farbe();anzeigen();save()}};sw('fil','fil');sw('fil2','fil2');
+function farbe(){mat.color.setHex(P.fil);mat2.color.setHex(P.grav==='erhaben'?P.fil2:P.fil);[['fil','fil'],['fil2','fil2']].forEach(([id,f])=>[...$(id).children].forEach(x=>x.classList.toggle('on',parseInt(x.dataset.c,16)===P[f])))}
+$('loecher').onchange=e=>{P.loecher=e.target.checked;rebuild()};$('rahmen').onchange=e=>{P.rahmen=e.target.checked;rebuild()};
+function ui(){sl('pMass',PM[P.art]);sl('pRegal',PR);segOn();farbe();$('text').value=P.text;$('loecher').checked=P.loecher;$('rahmen').checked=P.rahmen}
+function save(){try{localStorage.setItem('pofSchilder',JSON.stringify(P))}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem('pofSchilder')||'null');if(s&&s.art)Object.assign(P,s)}catch(e){}
+function neu(){rebuild()}
+function ueberrasch(){const R=Math.random,pick=a=>a[Math.floor(R()*a.length)];const art=pick(['pflanze','pflanze','tuer','regal']);
+  Object.assign(P,{art,text:pick({pflanze:['Basilikum','Minze','Rosmarin','Thymian','Monstera'],tuer:['Atelier','Bitte klopfen','Werkstatt','Lager'],regal:['Garn','Papier','Filament','Werkzeug']}[art]),font:pick(['sans','sans','serif','mono']),grav:pick(['erhaben','erhaben','vertieft']),fil:parseInt(pick(FIL)[0],16),fil2:parseInt(pick(FIL)[0],16)});ui();neu();passen()}
+$('ueb').onclick=ueberrasch;window.__shSet=o=>{Object.assign(P,o);ui();neu();passen()};
+$('gedruckt').onclick=()=>window.pofGedruckt&&pofGedruckt({snap:()=>{R3.render(scene,cam);return canvas.toDataURL('image/jpeg',.88)},titel:'Schild „'+String(P.text).split('\n')[0]+'“',art:'schilder',daten:JSON.parse(JSON.stringify(P))});
+function resize(){pofWant();const w=stage.clientWidth,h=stage.clientHeight;R3.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);
+ui();resize();
+pofLoop(()=>ctl.update(),()=>R3.render(scene,cam));
+try{pofDruckKnopf('expStl',()=>({name:stamm(),titel:'Schild',modus:'normal',export:()=>$('expStl').click()}))}catch(e){}
+(async()=>{try{const Mf=(await import('https://cdn.jsdelivr.net/npm/manifold-3d@2.5.1/manifold.js')).default;W=await Mf();W.setup();$('lade').remove();neu();passen();
+  if(new URLSearchParams(location.search).has('ueberrasch')){ueberrasch();try{const u=new URL(location.href);u.searchParams.delete('ueberrasch');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}}}catch(e){console.error(e);$('lade').textContent='3D-Rechner lädt nicht – bitte Seite neu laden.'}})();
+</script>
+<script>
+(function(){if(!window.POF_VERS)return;document.querySelectorAll('[data-ver]').forEach(function(e){var v=POF_VERS[e.dataset.ver];if(v)e.textContent='v'+v.v})})();
+</script>
+<script src="druck.js"></script><script src="filament.js"></script>
+<script src="drucke.js"></script>
+<script src="../vollbild.js" data-stage="#stage" data-panel="#panel"></script>
+<script src="oberflaeche.js"></script><script src="drucker.js"></script>
+</body>
+</html>
