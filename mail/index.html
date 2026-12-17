@@ -65,4 +65,4 @@ draw();window.__mailSet=function(d){F=ohneArbeit(d);draw()};
 (async function(){try{var P=window.parent;if(!P||P===window||!P.claude)throw 0;var db=await P.claude.use('db');db.doc('mail/feed').onSnapshot(function(d){if(d.exists){F=ohneArbeit(d.data());draw()}})}catch(e){}})();
 setInterval(draw,60000);
 })();
-</script></body></html>
+</script><script src="../zoomen.js"></script></body></html>

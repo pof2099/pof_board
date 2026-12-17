@@ -110,4 +110,4 @@ async function liste(){var L=[];await new Promise(function(res){var fertig=false
 var off=null;function laden(){if(off)try{off()}catch(e){}if(!cur){T=null;alles();return}off=db.doc('tasks/'+cur).onSnapshot(function(d){T=d.exists?d.data():null;alles()})}
 (async function(){try{if(!P||P===window||!P.claude)throw 0;db=await P.claude.use('db');assets=await P.claude.use('assets');who=(P.pofWho&&P.pofWho())||who;await liste();laden()}catch(e){$('lernen').innerHTML='<div class="leer">Lernen funktioniert in der pof-App.</div>'}alles()})();
 })();
-</script></body></html>
+</script><script src="../zoomen.js"></script></body></html>

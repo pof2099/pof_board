@@ -62,4 +62,4 @@ fetch('verlauf.json',{cache:'no-cache'}).then(function(r){return r.json()}).then
 }).catch(function(){$('tl').textContent='Verlauf konnte nicht geladen werden.'});
 document.addEventListener('click',function(e){var i=e.target.closest('.bilder img');var z=$('zoom');if(i){z.querySelector('img').src=i.src;z.classList.add('on')}else if(e.target.closest('#zoom'))z.classList.remove('on')});
 })();
-</script></body></html>
+</script><script src="../zoomen.js"></script></body></html>

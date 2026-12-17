@@ -174,8 +174,8 @@ $('plus').onclick=function(){zoom=Math.min(2,Math.round((zoom+.15)*100)/100);mal
 $('minus').onclick=function(){zoom=Math.max(.7,Math.round((zoom-.15)*100)/100);malSeiten()};
 $('druck').onclick=function(){window.print()};
 $('stage').addEventListener('scroll',stand,{passive:true});
-/* Grafik antippen = groß ansehen, nochmal tippen = zu */
-$('seiten').addEventListener('click',function(e){var i=e.target.closest('figure img');if(!i)return;var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:50;background:rgba(10,10,10,.86);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out';var g=document.createElement('img');g.src=i.src;g.alt=i.alt;g.style.cssText='max-width:100%;max-height:100%;background:#fbfbf9;border-radius:8px';o.appendChild(g);o.onclick=function(){o.remove()};document.body.appendChild(o)});
+/* Grafik antippen = groß ansehen; dort mit zwei Fingern zoomen, ziehen, Doppeltipp */
+$('seiten').addEventListener('click',function(e){var i=e.target.closest('figure img');if(!i)return;if(window.POF_ZOOM)POF_ZOOM.open(i.src,i.alt)});
 var rt=0,lw=innerWidth;addEventListener('resize',function(){if(innerWidth===lw)return;lw=innerWidth;clearTimeout(rt);rt=setTimeout(malSeiten,150)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(malSeiten);
 (async function(){
@@ -186,4 +186,4 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(malSeiten);
   }catch(e){$('liste').innerHTML='<div class="leer">Öffne die Protokolle in pof Board.</div>'}
 })();
 })();
-</script></body></html>
+</script><script src="../zoomen.js"></script></body></html>

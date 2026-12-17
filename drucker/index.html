@@ -158,4 +158,4 @@ async function laden(){const [st,A,G]=await Promise.all([doc('drucker/status'),d
 try{if('Notification' in window&&Notification.permission==='default')document.addEventListener('click',()=>Notification.requestPermission(),{once:true})}catch(e){}
 laden();kamera();setInterval(()=>{if(!document.hidden)laden()},4000);setInterval(()=>{if(!document.hidden)kamera()},15000);
 if(!TOP.pofFn){$('stT').textContent='Öffne den Drucker-Tab in deiner pof App';}
-</script></body></html>
+</script><script src="../zoomen.js"></script></body></html>
