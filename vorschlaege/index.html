@@ -65,13 +65,16 @@ document.querySelectorAll('[data-ver]').forEach(function(e){var t=window.pofVer&
 var $=function(i){return document.getElementById(i)},esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var D={list:[]},db=null,f='neu',open=null;
 var more=null;
+/* v370 (17.12.2026): Admin-Stimmen an jedem Vorschlag; ab zwei Ja rutscht er nach oben */
+var AV={};function adm(id){var m=AV[id]||{},ja=0,ne=0;for(var k in m){var x=m[k];if(x&&x.v==='ja')ja++;else if(x&&x.v==='nein')ne++}return{ja:ja,ne:ne}}
+window.__stimmenSet=function(v,d){AV=v||{};if(d)D=d;draw()};
 function tag(t){if(!t)return'';var d=new Date(t);return(d.getDate()<10?'0':'')+d.getDate()+'.'+(d.getMonth()<9?'0':'')+(d.getMonth()+1)+'.'}
 function short(t,n){t=String(t||'');return t.length>n?t.slice(0,n-1).replace(/\s+\S*$/,'')+' …':t}
 function stOf(v){var s=v.status||'neu';if(s==='neu'&&v.spaetBis&&v.spaetBis>Date.now())return 'spaeter';if(s==='doppelt')return 'doppelt';if(s==='anders')return v.claude?'ja':'neu';return ({neu:1,ja:1,fertig:1,nein:1,wartet:1})[s]?s:'neu'}
 function draw(){
   var cnt={neu:0,spaeter:0,ja:0,fertig:0,nein:0,wartet:0};(D.list||[]).forEach(function(v){var s=stOf(v);cnt[s]=(cnt[s]||0)+1});
   [].forEach.call($('fl').children,function(x){var n=cnt[x.dataset.f]||0;x.innerHTML=x.textContent.replace(/\s*\d+$/,'')+(n?'<i'+(x.dataset.f==='wartet'?' class="m"':'')+'>'+n+'</i>':'')});
-  var L=(D.list||[]).filter(function(v){return stOf(v)===f}).sort(function(a,b){return (b.prio||0)-(a.prio||0)||(b.ts||0)-(a.ts||0)});
+  var L=(D.list||[]).filter(function(v){return stOf(v)===f}).sort(function(a,b){return ((adm(b.id).ja>=2?1:0)-(adm(a.id).ja>=2?1:0))||(b.prio||0)-(a.prio||0)||(b.ts||0)-(a.ts||0)});
   /* Ketten: offene Vorschläge mit gleicher kette werden zu einer Karte */
   var seen={},K=[];L.forEach(function(v){if(f==='neu'&&v.kette){if(!seen[v.kette]){seen[v.kette]={kette:v.kette,titel:v.ketteTitel||v.bereich,list:[]};K.push(seen[v.kette])}seen[v.kette].list.push(v)}else K.push(v)});
   $('list').innerHTML=K.length?K.map(function(v){if(v.list){var b0=v.list.find(function(x){return x.bild});var vons=v.list.filter(function(x){return x.von}).map(function(x){return x.von}).filter(function(x,i,a){return a.indexOf(x)===i});
@@ -83,6 +86,7 @@ function draw(){
     return '<figure class="vf"><div class="v" data-id="'+esc(v.id)+'" data-i="'+D.list.indexOf(v)+'">'+(v.bild?'<img class="bild" loading="lazy" alt="" src="'+esc(v.bild)+'" data-a="bild">':'')+'<div class="t" data-a="mehr">'+esc(v.titel)+'</div>'
     +(offen?'<div class="act"><button class="y" data-a="ja" aria-label="Ja, mach das">✓</button><button data-a="anders" aria-label="Anders"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg></button><button data-a="spaeter" aria-label="Später"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button><button data-a="nein" aria-label="Nein">✕</button></div>':'')
     +'<div class="q">'+esc(v.kurz||short(v.vorschlag,90))+'</div>'
+    +(function(){var a=adm(v.id);return a.ja+a.ne?'<div class="st rn adm-z">Admins: '+a.ja+' ja · '+a.ne+' nein'+(a.ja>=2&&offen?' · nach oben gerückt':'')+'</div>':''})()
     +(more===v.id?'<div class="more"><b>Warum</b>'+esc(v.warum)+'<b>Vorschlag</b>'+esc(v.vorschlag)+'</div>':'')
     +(open===v.id?'<textarea placeholder="Wie stattdessen? Ein Satz reicht.">'+esc(v.antwort||'')+'</textarea><button class="send" data-a="senden">Senden</button>':'')
     +(v.antwort?'<div class="re">Du: <i>'+esc(short(v.antwort,160))+'</i></div>':'')
@@ -116,7 +120,8 @@ draw();
 $('mGo').onclick=async function(){if(!db){$('mS').textContent='Nur in der pof-App.';return}var t=$('mT').value.trim();this.disabled=true;
   try{var d=await db.doc('tasks/allgemein').get(),nd=d.data(),it=(nd.items||[]).slice();it.push({id:'vq'+Date.now().toString(36),type:'note',by:'pof',text:'[Vorschläge] Bitte jetzt mindestens 6 neue Vorschläge'+(t?' zum Thema: '+t:' quer durch alle Bereiche'),x:2400,y:400,w:280,h:140,ts:Date.now(),via:'vorschlaege'});
     await db.doc('tasks/allgemein').set(Object.assign({},nd,{items:it}));$('mS').textContent='Angefragt – Claude legt sie hier ab, sobald er dran ist.';$('mT').value=''}catch(e){$('mS').textContent='Ging nicht, nochmal?'}this.disabled=false};
-(async function(){try{var P=window.parent;if(!P||P===window||!P.claude)throw 0;db=await P.claude.use('db');db.doc('claude/vorschlaege').onSnapshot(function(d){if(d.exists){D=d.data();draw()}})}catch(e){}})();
+(async function(){try{var P=window.parent;if(!P||P===window||!P.claude)throw 0;db=await P.claude.use('db');db.doc('claude/vorschlaege').onSnapshot(function(d){if(d.exists){D=d.data();draw()}});
+  db.doc('vorschlaege/stimmen').onSnapshot(function(d){AV=(d.exists&&d.data().v)||{};draw()},function(){})}catch(e){}})();
 })();
 </script>
 <script>
