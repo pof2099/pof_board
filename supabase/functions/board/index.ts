@@ -8,6 +8,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 // v13: Raten-Limits (Passwort, Konto, Schluessel), Upload-Limit fuer Gaeste, Admin-Rolle auf dem Server, Admin-Vorschlaege.
 // v14: IP aus cf-connecting-ip / letztem X-Forwarded-For-Eintrag, Admin-Flags fuer Mitglieder unsichtbar (zugriff gefiltert),
 //      Gaeste duerfen tasks/zugriff nie schreiben, Mitgliederliste + oeffentliches Profil (leute, profil_set).
+// v15: konto_loeschen – Gast loescht sein Konto selbst (Passwort, Konto, Sitzungen, Profil, eigene Notizen).
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const KEY = Deno.env.get("BOARD_KEY") || "";
 const cors = {
@@ -474,6 +475,27 @@ Deno.serve(async (req) => {
   try {
     if (op === "ping") return json({ ok: true, role, name, member: !!mid, session: !!(mid || ownerTok), admin });
     if (op === "logout") { if (mid) await sb.from("sessions").delete().eq("token_sha256", await sha(k.slice(2))); if (ownerTok) await sb.from("owner_sessions").delete().eq("token_sha256", ownerTok); return json({ ok: true }); }
+    // v15: Gast loescht sein Konto selbst (Apple-Pflicht 5.1.1(v)): Passwort bestaetigen, dann Konto, Sitzungen, Profil und eigene Notizen weg.
+    if (op === "konto_loeschen") {
+      if (role !== "gast" || !mid) return json({ error: "forbidden", message: "Nur für eingeladene Mitglieder." }, 403);
+      const b = req.method === "POST" ? await req.json().catch(() => ({})) : {};
+      const { data: m } = await sb.from("members").select("pw_hash,pw_salt").eq("id", mid).maybeSingle();
+      if (!m || await pbkdf2(String(b.password || ""), unb64(m.pw_salt)) !== m.pw_hash) { await fehlschlag("l:" + iph, MIN15); await new Promise((r) => setTimeout(r, 600)); return json({ ok: false, message: "Passwort falsch." }); }
+      const { data: docs } = await sb.from("docs").select("path,data").eq("col", "tasks").eq("deleted", false);
+      const meins = (it: any) => it && it.by === "gast" && it.name === name;
+      for (const r of docs || []) {
+        const d: any = r.data || {};
+        if (![...(d.items || []), ...(d.todos || [])].some(meins)) continue;
+        if (Array.isArray(d.items)) d.items = d.items.filter((it: any) => !meins(it));
+        if (Array.isArray(d.todos)) d.todos = d.todos.filter((it: any) => !meins(it));
+        await schreibDoc(r.path, d);
+      }
+      const P = await lesDoc("oeffentlich/profile", { p: {} });
+      if (P.d.p && P.d.p[mid]) { delete P.d.p[mid]; await schreibDoc("oeffentlich/profile", P.d); }
+      await sb.from("invites").update({ member_id: null }).eq("member_id", mid);
+      await sb.from("members").delete().eq("id", mid);   // Sitzungen gehen per Fremdschluessel mit
+      return json({ ok: true });
+    }
     if (op === "upload") {
       if (role === "geraet") return json({ error: "forbidden" }, 403);
       const cl = Number(req.headers.get("content-length") || 0);

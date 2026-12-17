@@ -78,9 +78,22 @@ button.y{background:var(--ink);color:var(--bg);border:0;border-radius:var(--r-pi
   <div class="tg"><span>Profil für Mitglieder sichtbar</span><button class="sw" id="ofSw" role="switch" aria-checked="false" aria-label="Profil für Mitglieder sichtbar"></button></div></div>
 <h2>Mitglieder</h2>
 <div id="mlist" class="ml"><p class="note">Noch niemand hat sein Profil freigegeben.</p></div>
+<div id="konto" hidden><h2>Konto</h2>
+<p class="note">Konto löschen: Dein Zugang, dein Profil und deine eigenen Notizen werden sofort und endgültig gelöscht. Das geht nicht rückgängig.</p>
+<div class="row"><button id="kLos">Konto löschen …</button><span class="msg" id="kMsg"></span></div>
+<div id="kBox" hidden><label for="kPw">Zum Bestätigen dein Passwort</label><input type="password" id="kPw" autocomplete="current-password">
+<div class="row"><button class="y" id="kJa">Endgültig löschen</button><button id="kNein">Abbrechen</button></div></div></div>
 </div>
 <script src="../versions.js"></script>
 <script>
+(function(){var P=window.parent||window,g=function(i){return document.getElementById(i)};if(!P.pofApi)return;
+P.pofApi("ping").then(function(j){if(j&&j.role==="gast")g("konto").hidden=false}).catch(function(){});
+g("kLos").onclick=function(){g("kBox").hidden=false;g("kPw").focus()};
+g("kNein").onclick=function(){g("kBox").hidden=true;g("kPw").value="";g("kMsg").textContent=""};
+g("kJa").onclick=function(){var pw=g("kPw").value;if(!pw){g("kMsg").textContent="Bitte Passwort eingeben.";return}
+if(!confirm("Konto wirklich endgültig löschen?"))return;g("kJa").disabled=true;g("kMsg").textContent="Wird gelöscht …";
+P.pofApi("konto_loeschen",{password:pw}).then(function(j){if(j&&j.ok){g("kMsg").textContent="Gelöscht.";try{P.localStorage.removeItem("pof_key");P.localStorage.removeItem("pof_name")}catch(e){}setTimeout(function(){P.location.href=P.location.pathname},800)}
+else{g("kMsg").textContent=(j&&j.message)||"Ging nicht.";g("kJa").disabled=false}}).catch(function(){g("kMsg").textContent="Keine Verbindung.";g("kJa").disabled=false})};})();
 (function(){
 var P=window.parent||window,$=function(i){return document.getElementById(i)};
 var who=(P.pofWho&&P.pofWho())||{role:'pof',name:''};
