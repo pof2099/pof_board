@@ -10,6 +10,7 @@
     giesskanne: '<path d="M7 12h13v11a3 3 0 0 1-3 3h-7a3 3 0 0 1-3-3z"/><path d="M20 15l7-5"/><path d="M7 14H5.5a2.5 2.5 0 0 0 0 5H7" /><path d="M10 12V9h7v3" ' + A + '/>',
     schalter: '<rect x="6" y="4" width="20" height="24" rx="4"/><rect x="12" y="9" width="8" height="14" rx="2" ' + A + '/>',
     feuerzeug: '<rect x="10" y="14" width="12" height="14" rx="2.5"/><path d="M10 19h12"/><path d="M16 4c3 3 4 5 2.5 8-.5 1-1.5 1.6-2.5 1.6s-2-.6-2.5-1.6C12 9 14 8 16 4z" ' + A + '/>',
+    ersatz: '<rect x="4" y="9" width="16" height="12" rx="2"/><path d="M8 9V6M12 9V6M16 9V6"/><path d="M22 13h6M22 17h4M25 10l3 3-3 3"/>',
     schilder: '<rect x="5" y="8" width="22" height="12" rx="2.5"/><path d="M9 14h14"/><path d="M16 20v7"/>',
     topfset: '<path d="M8 13h16l-2 13H10z"/><path d="M5 26h22"/><path d="M16 13c0-4-2-6-5-7M16 13c0-3 2-5 5-6"/>',
     bibliothek: '<rect x="5" y="7" width="22" height="18" rx="2"/><path d="M5 20l6-5 4 3 5-5 7 6"/><circle cx="20" cy="12" r="1.6"/>',

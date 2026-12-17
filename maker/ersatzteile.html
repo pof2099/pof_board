@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://bvsjsqdebwnfdqietxbd.supabase.co https://nominatim.openstreetmap.org https://de.wikipedia.org https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>pof Ersatzteile</title>
+<style>
+:root{--panel:var(--card)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--ui);overflow:hidden}
+#app{display:grid;grid-template-columns:320px 1fr;height:100%}
+#stage{position:relative;min-width:0;min-height:0;background:#fff}
+#c{display:block;width:100%;height:100%;touch-action:none}
+.topbar{position:absolute;left:12px;top:12px;display:flex;gap:8px;align-items:center;z-index:5}
+.topbar a{color:#222;text-decoration:none;font-size:13px;border:1px solid #ccc;padding:6px 10px;border-radius:var(--r-ctl,6px);background:rgba(255,255,255,.85)}
+.brand{font-weight:600;color:#111}
+.hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(0,0,0,.5);color:#fff;font-size:11px;padding:5px 12px;border-radius:var(--r-frame,3px);z-index:5;pointer-events:none;white-space:nowrap}
+#panel{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:19px;margin:0;font-weight:600;letter-spacing:-.02em}
+h2{font-size:13px;font-weight:500;letter-spacing:-.005em;color:var(--ink2);margin:0 0 8px}
+.sub{color:var(--mute);font-size:12.5px;line-height:1.45;margin:4px 0 0}
+.grp{border-top:1px solid var(--line);padding-top:14px}
+.slider{display:flex;align-items:center;gap:8px;margin:7px 0}
+.slider label{flex:0 0 100px;font-size:13px;color:var(--mute)}
+.slider input[type=range]{flex:1;accent-color:var(--red);min-width:0}
+.slider .v{flex:0 0 64px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+.seg{display:flex;gap:6px;flex-wrap:wrap;padding:0;border:0;border-radius:0;background:none}
+.seg button{flex:1;min-width:70px;border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:8px;padding:8px;font-size:12.5px;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:var(--r-ctl,6px);padding:11px;font-size:14px;cursor:pointer;text-align:center;width:100%;margin-top:8px}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.btn.klein{padding:8px;font-size:13px}
+.muted{color:var(--mute);font-size:11.5px;line-height:1.45}
+.badge{display:inline-block;background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red);border:1px solid var(--red);border-radius:var(--r-frame,3px);padding:2px 9px;font-size:11px;vertical-align:middle}
+.info{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:30px;height:30px;border-radius:50%;border:2px solid var(--line2);cursor:pointer}.sw button.on{border-color:var(--ink)}
+.tog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}.tog input{accent-color:var(--red);width:18px;height:18px}
+.warn{border:1.5px solid var(--amber);border-radius:var(--r-ctl,6px);padding:10px 12px;font-size:12.5px;line-height:1.5;color:var(--ink);background:color-mix(in srgb,var(--amber) 10%,transparent)}
+.warn b{display:block;font-size:13.5px;margin-bottom:2px}
+.dc{border:1px solid var(--line);border-radius:var(--r-ctl,6px);padding:10px 12px;font-size:13px;line-height:1.45}.dc .amp{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin-bottom:4px}.dc .amp i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.dc ul{margin:6px 0 0;padding-left:18px}.dc li{margin:3px 0}.dc li.r{color:var(--red)}.dc li.g{color:var(--amber)}.dc li.o{color:var(--green)}.dc li.i{color:var(--mute)}
+.ueb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1px dashed var(--red);background:transparent;color:var(--ink);border-radius:var(--r-ctl,6px);padding:9px;font:inherit;font-size:13.5px;cursor:pointer}
+#lade{position:absolute;inset:0;display:grid;place-items:center;color:#555;font-size:14px;z-index:4;pointer-events:none}
+@media(max-width:760px){html,body{height:100%}#app{grid-template-columns:1fr!important;grid-template-rows:minmax(0,46%) minmax(0,54%)!important;height:100dvh!important}#stage{order:1;min-height:0}#panel{order:2;max-height:none!important;min-height:0;border-right:0!important;border-top:1px solid var(--line)}}
+@media(max-width:520px){.brand{display:none}}
+</style>
+<script src="leise.js"></script><script src="../theme.js"></script>
+<script src="regal.js"></script><script src="teilen.js"></script>
+<link rel="stylesheet" href="kontaktbogen.css">
+<style>
+#foto{position:absolute;inset:0;z-index:3;background:#ecebe7;display:none;touch-action:none}#foto.an{display:block}
+#foto canvas{width:100%;height:100%;display:block;cursor:crosshair}
+#leer{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#555;font-size:14px;padding:20px}
+#leer label{display:inline-block;margin-top:10px;border:1px solid #bbb;border-radius:var(--r-ctl,6px);padding:9px 14px;background:#fff;color:#111;cursor:pointer}
+.ansicht{position:absolute;right:12px;top:12px;z-index:6;display:flex;border:1px solid #ccc;border-radius:var(--r-ctl,6px);overflow:hidden;background:rgba(255,255,255,.9)}
+.ansicht button{border:0;background:none;padding:7px 12px;font:inherit;font-size:13px;color:#444;cursor:pointer}.ansicht button.on{background:#111;color:#fff}
+#tipp{position:absolute;left:50%;top:56px;transform:translateX(-50%);z-index:6;background:#111;color:#fff;font-size:12.5px;padding:7px 12px;border-radius:var(--r-frame,3px);display:none;max-width:90%;text-align:center}#tipp.an{display:block}
+.mz{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin:6px 0}.mz span{font-size:13px;color:var(--mute)}.mz b{font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.mz button{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:var(--r-pill,8px);padding:6px 11px;font:inherit;font-size:12.5px;cursor:pointer}.mz button.on{background:var(--ink);color:var(--bg)}
+.fil-in{width:100%;background:transparent;color:var(--ink);border:1px solid var(--line2);border-radius:var(--r-ctl,6px);padding:7px 9px;font:inherit;font-size:13px}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <div>
+      <h1>Ersatzteile <span class="badge" data-ver="ersatz">v1</span></h1>
+      <p class="sub">Foto vom kaputten Teil, daneben etwas mit bekannter Länge (Bankkarte oder Handy). Daraus werden Maße und eine passende Vorlage: Klemme, Halter oder Knopf.</p>
+    </div>
+    <div class="grp"><h2>1 · Foto</h2>
+      <label class="btn" for="datei" style="display:block">Foto aufnehmen oder wählen</label><input type="file" id="datei" accept="image/*" capture="environment" hidden>
+      <p class="muted" style="margin:6px 0 0">Gerade von oben, Teil und Karte auf derselben Ebene. Das Foto bleibt auf deinem Gerät.</p></div>
+    <div class="grp"><h2>2 · Maßstab</h2>
+      <div class="seg" id="ref"><button data-k="karte">Bankkarte 85,6</button><button data-k="handy">Handy</button><button data-k="eigen">Eigene</button></div>
+      <div id="refEigen" style="margin-top:8px"><div class="slider"><label for="refMm">Länge</label><input class="fil-in" id="refMm" type="number" step="0.1" min="5" max="500"><span class="v">mm</span></div></div>
+      <div class="mz"><span>Referenz <b id="refZ">noch nicht gemessen</b></span><button id="refBtn">Antippen</button></div></div>
+    <div class="grp"><h2>3 · Vorlage</h2><div class="seg" id="vor"><button data-k="klemme">Klemme</button><button data-k="halter">Halter</button><button data-k="knopf">Knopf</button></div>
+      <p class="muted" id="vorInfo" style="margin:8px 0 0"></p>
+      <div id="mess" style="margin-top:6px"></div><div id="pMass"></div>
+      <div id="optKl"><label class="tog" style="margin-top:8px"><input type="checkbox" id="lasche" checked> Lasche zum Anschrauben</label></div>
+      <div id="optKn"><label class="tog" style="margin-top:8px"><input type="checkbox" id="dform" checked> Achse mit abgeflachter Seite (D-Form)</label></div></div>
+    <div class="grp"><h2>Farbe (Filament)</h2><div class="sw" id="fil"></div></div>
+    <div class="grp"><h2>Check</h2><div id="dc" class="dc"></div></div>
+    <div class="grp"><h2>4 · Export</h2><div class="info" id="stats">Lade 3D-Rechner …</div>
+      <button class="btn primary" id="expStl">STL herunterladen</button>
+      <div id="druckInfo"></div>
+      <button class="btn" id="gedruckt" style="margin-top:8px">Gedruckt ✓ (in Meine Drucke)</button>
+      <p class="muted" id="druckTipp"></p></div>
+  </aside>
+  <main id="stage">
+    <div class="topbar"><a href="./">‹ Maker Space</a><span class="brand">Ersatzteile</span></div>
+    <div class="ansicht" id="ansicht"><button data-a="foto">Foto</button><button data-a="3d" class="on">3D</button></div>
+    <div id="tipp"></div>
+    <canvas id="c"></canvas><div id="lade">Lade 3D-Rechner …</div>
+    <div id="foto"><canvas id="fc"></canvas><div id="leer">Noch kein Foto.<br><label for="datei">Foto aufnehmen oder wählen</label></div></div>
+    <div class="hint" id="hint">Ziehen = drehen · Rad / zwei Finger = zoomen</div>
+  </main>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
+<script src="../versions.js"></script>
+<script type="module">
+/* v366 (17.12.2026): Ersatzteile. Foto → Maßstab (zwei Punkte auf Bankkarte/Handy) → Maße (zwei Punkte je Maß, mit Lupe) → Vorlage.
+   Das Foto wird nirgends hochgeladen und nicht gespeichert. */
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const $=id=>document.getElementById(id);
+const FIL=[['1f1f21','Schwarz'],['f2f0ea','Weiß'],['8a8d92','Grau'],['d8c2a0','Beige'],['d2462f','Rot'],['3f9a5c','Grün'],['2f6fd0','Blau'],['f2c633','Gelb']];
+const REF={karte:[85.6,'die lange Kante der Karte'],handy:[71.6,'die Breite deines Handys'],eigen:[100,'die bekannte Länge']};
+const P={vor:'klemme',ref:'karte',refMm:100,d:22,b:14,wand:3,lasche:true,w:60,t:22,H:60,lip:18,D:30,h:16,a:6,dform:true,fil:0x1f1f21};
+const DEF={klemme:{info:'C-Klemme, die auf ein Rohr oder einen Stab schnappt.',m:[['d','Rohr-Ø',4,60,0.1],['b','Breite',6,40,0.5],['wand','Wand',2,5,0.2]]},
+  halter:{info:'Halter zum Anschrauben für einen Gegenstand (Fernbedienung, Handy, Werkzeug).',m:[['w','Breite Gegenstand',10,150,0.5],['t','Tiefe Gegenstand',5,60,0.5],['H','Rückwand',30,150,1],['lip','Vorderkante',5,40,1]]},
+  knopf:{info:'Drehknopf für eine Achse (Herd, Radio, Möbel).',m:[['a','Achse-Ø',3,10,0.1],['D','Knopf-Ø',12,60,0.5],['h','Höhe',8,30,0.5]]}};
+let W=null;const G=[];const k=x=>{G.push(x);return x};const frei=()=>G.splice(0).forEach(x=>{try{x.delete()}catch(e){}});
+const CS=p=>k(new W.CrossSection(p,'Positive'));
+const kreis=(r,n=96,cx=0,cy=0)=>{const o=[];for(let i=0;i<n;i++){const a=i/n*2*Math.PI;o.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}return o};
+const rect=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
+function klemme(){const ri=P.d/2,ro=ri+P.wand;let p=k(CS([kreis(ro,128)]).subtract(CS([kreis(ri,128)])));
+  p=k(p.subtract(CS([rect(-0.42*P.d,0,0.42*P.d,ro+2)])));
+  const lw=P.lasche?ro+12:ro*0.7;p=k(p.add(CS([rect(-lw,-ro,lw,-ro+3)]).add(CS([rect(-ro*0.6,-ro,ro*0.6,-ri)]))));
+  let m=k(p.extrude(P.b));if(P.lasche)for(const sx of[-1,1]){m=k(m.subtract(k(k(k(W.Manifold.cylinder(10,2.1,2.1,32)).rotate([90,0,0])).translate([sx*(ro+6),-ro+5,P.b/2]))))}
+  return {m,box:[2*lw,ro*2,P.b],lage:'Profil flach auf der Platte, keine Stützen.'}}
+function halter(){const T=3,X=T+P.t+T;let p=k(CS([rect(0,0,T,P.H)]).add(CS([rect(0,0,X,T)])).add(CS([rect(T+P.t,0,X,P.lip)])));
+  let m=k(p.extrude(P.w));for(const z of[P.w*0.25,P.w*0.75]){m=k(m.subtract(k(k(k(W.Manifold.cylinder(T+2,2.2,2.2,32)).rotate([0,90,0])).translate([-1,P.H-8,z]))));
+    m=k(m.subtract(k(k(k(W.Manifold.cylinder(1.6,2.2,4.3,32)).rotate([0,-90,0])).translate([T+0.01,P.H-8,z]))))}
+  return {m,box:[X,P.H,P.w],lage:'Hochkant drucken (Profil auf der Platte), keine Stützen.'}}
+function knopf(){const R=P.D/2,n=Math.max(12,Math.round(P.D*1.1)),o=[];for(let i=0;i<n*8;i++){const a=i/(n*8)*2*Math.PI;const r=R-0.6+0.6*Math.cos(n*a);o.push([r*Math.cos(a),r*Math.sin(a)])}
+  let m=k(CS([o]).extrude(P.h));const ra=P.a/2+0.15,hd=Math.min(P.h-2,15);let loch=CS([kreis(ra,64)]);if(P.dform)loch=k(loch.subtract(CS([rect(ra-P.a*0.15,-ra-1,ra+1,ra+1)])));
+  m=k(m.subtract(k(k(loch.extrude(hd+1)).translate([0,0,P.h-hd]))));
+  const mark=k(k(W.Manifold.cube([1.2,R*0.5,0.8],false)).translate([-0.6,R*0.35,-0.01]));m=k(m.subtract(mark));
+  return {m,box:[P.D,P.D,P.h],lage:'Oberseite nach unten drucken (so liegt die Datei), Loch zeigt nach oben.'}}
+function meshArr(m){const g=m.getMesh(),np=g.numProp,vp=g.vertProperties,V=new Float32Array(vp.length/np*3);for(let i=0,j=0;i<vp.length;i+=np,j+=3){V[j]=vp[i];V[j+1]=vp[i+1];V[j+2]=vp[i+2]}return {V,F:new Uint32Array(g.triVerts)}}
+function toGeo(a){let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a.V,3));g.setIndex(new THREE.BufferAttribute(a.F,1));g=g.toNonIndexed();g.computeVertexNormals();return g}
+function vol(a){let v=0;const V=a.V,F=a.F;for(let i=0;i<F.length;i+=3){const p=F[i]*3,q=F[i+1]*3,r=F[i+2]*3;v+=V[p]*(V[q+1]*V[r+2]-V[q+2]*V[r+1])-V[p+1]*(V[q]*V[r+2]-V[q+2]*V[r])+V[p+2]*(V[q]*V[r+1]-V[q+1]*V[r])}return Math.abs(v/6)}
+
+/* ---------- three (Z oben) ---------- */
+const canvas=$('c'),stage=$('stage');
+const R3=new THREE.WebGLRenderer({canvas,antialias:true});R3.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.5:2));R3.toneMapping=THREE.ACESFilmicToneMapping;R3.shadowMap.enabled=true;R3.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xf4f3f0);{const pm=new THREE.PMREMGenerator(R3);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture}
+const cam=new THREE.PerspectiveCamera(30,1,0.5,6000);cam.up.set(0,0,1);cam.position.set(90,-160,120);
+const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0xd8d6d0,0.75));
+const key=new THREE.DirectionalLight(0xffffff,1.5);key.position.set(-160,-260,420);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-200,right:200,top:200,bottom:-200,near:10,far:1400});key.shadow.bias=-0.0006;scene.add(key);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.ShadowMaterial({opacity:.16}));ground.receiveShadow=true;scene.add(ground);
+const mat=new THREE.MeshPhysicalMaterial({color:P.fil,roughness:0.5,clearcoat:0.15});
+let mesh=null,LAST=null;
+function rebuild(){if(!W)return;frei();const T={klemme,halter,knopf}[P.vor]();const a=meshArr(T.m);
+  if(mesh){scene.remove(mesh);mesh.geometry.dispose()}mesh=new THREE.Mesh(toGeo(a),mat);mesh.castShadow=mesh.receiveShadow=true;
+  mesh.rotation.set(0,0,0);mesh.position.set(0,0,0);
+  if(P.vor==='klemme'){mesh.rotation.x=Math.PI/2;mesh.position.set(0,P.b/2,P.d/2+P.wand)}else if(P.vor==='halter'){mesh.rotation.x=Math.PI/2;mesh.position.set(-T.box[0]/2,P.w/2,0)}else{mesh.rotation.x=Math.PI;mesh.position.z=P.h}
+  scene.add(mesh);LAST={T,a};anzeigen();save();try{pofWant()}catch(e){}
+  clearTimeout(window.__dk);window.__dk=setTimeout(()=>{try{window.pofDruck&&pofDruck($('druckInfo'),a.V,a.F,'normal')}catch(e){}},250)}
+function drucker(){try{const D=window.pofDruckerWahl;return D.liste()[D.get()]}catch(e){return {n:'Bambu A1',b:[256,256,256]}}}
+const mm=v=>(+v).toFixed(1).replace('.',',');
+function anzeigen(){const L=LAST,b=L.T.box,pd=drucker(),g=vol(L.a)/1000*1.24;
+  $('stats').textContent=`${Math.round(b[0])} × ${Math.round(b[1])} × ${Math.round(b[2])} mm · ca. ${Math.max(1,Math.round(g))} g`;$('druckTipp').textContent=L.T.lage+' 0,2 mm, PETG hält Klemmen am besten.';
+  $('vorInfo').textContent=DEF[P.vor].info;$('optKl').style.display=P.vor==='klemme'?'':'none';$('optKn').style.display=P.vor==='knopf'?'':'none';
+  const I=[];if(Math.max(b[0],b[1])>Math.min(pd.b[0],pd.b[1]))I.push(['r','Zu groß für '+pd.n]);else I.push(['o','Passt auf '+pd.n]);
+  if(!S.pxmm)I.push(['g','Noch ohne Foto-Maßstab: Maße bitte mit dem Lineal prüfen']);else{const f=S.fehler();I.push([f>1?'g':'o',`Foto-Maße ±${mm(f)} mm genau`+(f>1?': näher ran fotografieren oder Referenz größer im Bild':'')])}
+  if(P.vor==='klemme')I.push(['i','Klemme schnappt mit einer Öffnung von '+mm(0.84*P.d)+' mm auf. Zu stramm: Rohr-Ø +0,3 mm.']);
+  if(P.vor==='knopf'&&P.D<P.a+6)I.push(['r','Knopf zu klein für die Achse']);if(P.vor==='knopf')I.push(['i','Loch 0,3 mm größer als die Achse, damit er saugend sitzt.']);
+  if(P.vor==='halter')I.push(['i','Zwei Schraublöcher (versenkt) in der Rückwand.']);
+  const st=I.some(x=>x[0]==='r')?'r':I.some(x=>x[0]==='g')?'g':'o',FB={o:['var(--green)','Passt'],g:['var(--amber)','Passt mit Hinweis'],r:['var(--red)','So nicht']}[st];
+  $('dc').innerHTML=`<div class="amp"><i style="background:${FB[0]}"></i>${FB[1]}</div><ul>${I.map(x=>`<li class="${x[0]}">${x[1]}</li>`).join('')}</ul>`;window.__erCheck={st,I}}
+function passen(){if(!mesh)return;const b=new THREE.Box3().setFromObject(mesh),c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3()),r=Math.max(s.x,s.y,s.z,30);
+  const d=r*2.8/Math.min(1,Math.max(.55,cam.aspect)),v=new THREE.Vector3(0.45,-1,0.6).normalize();ctl.target.copy(c);cam.position.copy(c).addScaledVector(v,d);ctl.update();try{pofWant()}catch(e){}}
+
+/* ---------- Foto messen ---------- */
+const fc=$('fc'),fx=fc.getContext('2d');const S={img:null,pts:{},modus:null,lupe:null,pxmm:0,refPx:0,
+  fehler(){return this.pxmm?2*Math.SQRT2/this.pxmm*Math.max(1,this.img?this.img.width/Math.max(1,fc.width):1):99}};
+let ansicht='3d';
+function setAnsicht(a){ansicht=a;$('foto').classList.toggle('an',a==='foto');[...$('ansicht').children].forEach(b=>b.classList.toggle('on',b.dataset.a===a));$('hint').style.display=a==='foto'?'none':'';if(a==='foto')zeichneFoto();else{$('tipp').classList.remove('an');S.modus=null;knoepfe()}}
+$('ansicht').onclick=e=>{const b=e.target.closest('[data-a]');if(b)setAnsicht(b.dataset.a)};
+function trafo(){const W2=fc.width,H2=fc.height,i=S.img,s=Math.min(W2/i.width,H2/i.height),ox=(W2-i.width*s)/2,oy=(H2-i.height*s)/2;return {s,ox,oy}}
+function zuBild(ev){const r=fc.getBoundingClientRect(),dpr=fc.width/r.width,x=(ev.clientX-r.left)*dpr,y=(ev.clientY-r.top)*dpr,t=trafo();return {x:(x-t.ox)/t.s,y:(y-t.oy)/t.s,cx:x,cy:y}}
+function zeichneFoto(){const r=fc.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);fc.width=Math.max(1,Math.round(r.width*dpr));fc.height=Math.max(1,Math.round(r.height*dpr));
+  fx.fillStyle='#ecebe7';fx.fillRect(0,0,fc.width,fc.height);$('leer').style.display=S.img?'none':'';if(!S.img)return;const t=trafo();fx.drawImage(S.img,t.ox,t.oy,S.img.width*t.s,S.img.height*t.s);
+  const lw=Math.max(2,2*dpr),fs=13*dpr;fx.font=`600 ${fs}px -apple-system,Helvetica,Arial,sans-serif`;
+  for(const [k2,p] of Object.entries(S.pts)){if(!p.length)continue;const col=k2==='ref'?'#2f6fd0':'#d2462f',q=p.map(o=>[t.ox+o.x*t.s,t.oy+o.y*t.s]);
+    fx.strokeStyle=col;fx.fillStyle=col;fx.lineWidth=lw;if(q.length===2){fx.beginPath();fx.moveTo(...q[0]);fx.lineTo(...q[1]);fx.stroke()}
+    q.forEach(([x,y])=>{fx.beginPath();fx.arc(x,y,5*dpr,0,7);fx.fill()});
+    if(q.length===2){const l=Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y),txt=k2==='ref'?'Maßstab '+mm(REF[P.ref][0]===100&&P.ref==='eigen'?P.refMm:refLen())+' mm':(S.pxmm?mm(l/S.pxmm)+' mm':'?');const mx=(q[0][0]+q[1][0])/2,my=(q[0][1]+q[1][1])/2,w=fx.measureText(txt).width+12*dpr;
+      fx.fillStyle='rgba(17,17,17,.85)';fx.fillRect(mx-w/2,my-fs*1.9,w,fs*1.5);fx.fillStyle='#fff';fx.textAlign='center';fx.fillText(txt,mx,my-fs*0.75);fx.textAlign='left'}}
+  if(S.lupe){const {cx,cy,x,y}=S.lupe,R=60*dpr,z=3,lx=cx-R*1.3,ly=cy-R*1.6;fx.save();fx.beginPath();fx.arc(lx,ly,R,0,7);fx.clip();fx.fillStyle='#fff';fx.fillRect(lx-R,ly-R,2*R,2*R);
+    fx.drawImage(S.img,x-R/(z*t.s),y-R/(z*t.s),2*R/(z*t.s),2*R/(z*t.s),lx-R,ly-R,2*R,2*R);fx.strokeStyle='#d2462f';fx.lineWidth=1.5*dpr;fx.beginPath();fx.moveTo(lx-R,ly);fx.lineTo(lx+R,ly);fx.moveTo(lx,ly-R);fx.lineTo(lx,ly+R);fx.stroke();fx.restore();
+    fx.strokeStyle='#111';fx.lineWidth=2*dpr;fx.beginPath();fx.arc(lx,ly,R,0,7);fx.stroke()}}
+const refLen=()=>P.ref==='eigen'?(+P.refMm||100):REF[P.ref][0];
+function starte(modus){if(!S.img){setAnsicht('foto');tipp('Erst ein Foto laden.');return}S.modus=modus;S.pts[modus]=[];setAnsicht('foto');S.modus=modus;
+  tipp(modus==='ref'?`Tippe zwei Punkte auf ${REF[P.ref][1]} (${mm(refLen())} mm).`:!S.pxmm?'Erst den Maßstab antippen.':`Tippe Anfang und Ende von „${(DEF[P.vor].m.find(x=>x[0]===modus)||[0,''])[1]}“.`);if(modus!=='ref'&&!S.pxmm){S.modus=null}knoepfe();zeichneFoto()}
+function tipp(t){$('tipp').textContent=t;$('tipp').classList.toggle('an',!!t)}
+fc.addEventListener('pointerdown',e=>{if(!S.modus||!S.img)return;fc.setPointerCapture(e.pointerId);S.lupe=zuBild(e);zeichneFoto()});
+fc.addEventListener('pointermove',e=>{if(!S.lupe)return;S.lupe=zuBild(e);zeichneFoto()});
+fc.addEventListener('pointerup',e=>{if(!S.lupe||!S.modus)return;const p=zuBild(e);S.lupe=null;const L=S.pts[S.modus];L.push({x:p.x,y:p.y});
+  if(L.length===2){const px=Math.hypot(L[1].x-L[0].x,L[1].y-L[0].y);
+    if(S.modus==='ref'){S.refPx=px;S.pxmm=px/refLen();tipp('Maßstab gesetzt. Jetzt bei der Vorlage „Messen“ tippen.')}
+    else{const def=DEF[P.vor].m.find(x=>x[0]===S.modus);let v=px/S.pxmm;if(def)v=Math.min(def[3],Math.max(def[2],Math.round(v/def[4])*def[4]));P[S.modus]=+v.toFixed(1);sl();rebuild();tipp(`${def?def[1]:''}: ${mm(P[S.modus])} mm übernommen.`)}
+    S.modus=null;knoepfe();anzeigen()}
+  zeichneFoto()});
+$('datei').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{S.img=im;S.pts={};S.pxmm=0;setAnsicht('foto');starte('ref')};im.src=u};
+$('refBtn').onclick=()=>starte('ref');
+function knoepfe(){$('refZ').textContent=S.pxmm?`${mm(refLen())} mm = ${Math.round(S.refPx)} px`:'noch nicht gemessen';$('refBtn').classList.toggle('on',S.modus==='ref');
+  $('mess').innerHTML=DEF[P.vor].m.filter(x=>x[0]!=='wand').map(([k2,l])=>`<div class="mz"><span>${l} <b>${mm(P[k2])} mm</b></span><button data-m="${k2}" class="${S.modus===k2?'on':''}">Messen</button></div>`).join('');
+  $('refEigen').style.display=P.ref==='eigen'?'':'none'}
+$('mess').onclick=e=>{const b=e.target.closest('[data-m]');if(b)starte(b.dataset.m)};
+$('refMm').value=P.refMm;$('refMm').oninput=e=>{P.refMm=+e.target.value||100;if(S.refPx)S.pxmm=S.refPx/refLen();knoepfe();zeichneFoto();anzeigen()};
+window.__erTest={setImg:(im)=>{S.img=im;S.pts={};S.pxmm=0;setAnsicht('foto');starte('ref')},S,P};
+
+/* ---------- STL ---------- */
+function stlBlob(V,F){const nF=F.length/3,buf=new ArrayBuffer(84+nF*50),dv=new DataView(buf);const h='pof ersatzteil';for(let i=0;i<h.length;i++)dv.setUint8(i,h.charCodeAt(i));dv.setUint32(80,nF,true);let o=84;
+  for(let f=0;f<nF;f++){const a=F[f*3]*3,b=F[f*3+1]*3,c=F[f*3+2]*3;const ux=V[b]-V[a],uy=V[b+1]-V[a+1],uz=V[b+2]-V[a+2],vx=V[c]-V[a],vy=V[c+1]-V[a+1],vz=V[c+2]-V[a+2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;
+    dv.setFloat32(o,nx/l,true);dv.setFloat32(o+4,ny/l,true);dv.setFloat32(o+8,nz/l,true);o+=12;for(const q of[a,b,c]){dv.setFloat32(o,V[q],true);dv.setFloat32(o+4,V[q+1],true);dv.setFloat32(o+8,V[q+2],true);o+=12}o+=2}return new Blob([buf],{type:'model/stl'})}
+const stamm=()=>`pof_ersatz_${P.vor}_`+({klemme:'d'+P.d,halter:P.w+'x'+P.t,knopf:'D'+P.D+'_a'+P.a}[P.vor]);
+$('expStl').onclick=()=>{if(!LAST)return;const a=document.createElement('a');a.href=URL.createObjectURL(stlBlob(LAST.a.V,LAST.a.F));a.download=stamm()+'.stl';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+
+/* ---------- UI ---------- */
+function sl(){const defs=DEF[P.vor].m;$('pMass').innerHTML=defs.map(([k2,l,mn,mx,st])=>`<div class="slider"><label for="p_${k2}">${l}</label><input type="range" id="p_${k2}" min="${mn}" max="${mx}" step="${st}" value="${P[k2]}"><span class="v" id="v_${k2}"></span></div>`).join('');
+  defs.forEach(([k2,l,mn,mx,st])=>{const fmt=()=>{$('v_'+k2).textContent=mm(P[k2])+' mm'};fmt();$('p_'+k2).oninput=e=>{P[k2]=+e.target.value;fmt();knoepfe();clearTimeout(window.__rb);window.__rb=setTimeout(rebuild,50)}});knoepfe()}
+const SEGS={vor:'vor',ref:'ref'};
+function segOn(){for(const id in SEGS)[...$(id).children].forEach(b=>b.classList.toggle('on',b.dataset.k===String(P[SEGS[id]])))}
+for(const id in SEGS)$(id).onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;P[SEGS[id]]=b.dataset.k;if(id==='ref'){if(S.refPx)S.pxmm=S.refPx/refLen();knoepfe();zeichneFoto();anzeigen();segOn();return}segOn();sl();rebuild();passen()};
+$('fil').innerHTML=FIL.map(([c,n])=>`<button title="${n}" aria-label="${n}" data-c="${c}" style="background:#${c}"></button>`).join('');
+$('fil').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.fil=parseInt(b.dataset.c,16);farbe();save()};
+function farbe(){mat.color.setHex(P.fil);[...$('fil').children].forEach(x=>x.classList.toggle('on',parseInt(x.dataset.c,16)===P.fil))}
+$('lasche').onchange=e=>{P.lasche=e.target.checked;rebuild()};$('dform').onchange=e=>{P.dform=e.target.checked;rebuild()};
+function save(){try{localStorage.setItem('pofErsatz',JSON.stringify(P))}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem('pofErsatz')||'null');if(s&&s.vor)Object.assign(P,s)}catch(e){}
+function ui(){segOn();sl();farbe();$('lasche').checked=P.lasche;$('dform').checked=P.dform}
+window.__erSet=o=>{Object.assign(P,o);ui();rebuild();passen()};
+$('gedruckt').onclick=()=>window.pofGedruckt&&pofGedruckt({snap:()=>{R3.render(scene,cam);return canvas.toDataURL('image/jpeg',.88)},titel:'Ersatzteil '+P.vor,art:'ersatz',daten:JSON.parse(JSON.stringify(P))});
+function resize(){pofWant();const w=stage.clientWidth,h=stage.clientHeight;R3.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(ansicht==='foto')zeichneFoto()}
+new ResizeObserver(resize).observe(stage);
+ui();resize();
+pofLoop(()=>ctl.update(),()=>R3.render(scene,cam));
+try{pofDruckKnopf('expStl',()=>({name:stamm(),titel:'Ersatzteil',modus:'normal',export:()=>$('expStl').click()}))}catch(e){}
+(async()=>{try{const Mf=(await import('https://cdn.jsdelivr.net/npm/manifold-3d@2.5.1/manifold.js')).default;W=await Mf();W.setup();$('lade').remove();rebuild();passen()}catch(e){console.error(e);$('lade').textContent='3D-Rechner lädt nicht – bitte Seite neu laden.'}})();
+</script>
+<script>
+(function(){if(!window.POF_VERS)return;document.querySelectorAll('[data-ver]').forEach(function(e){var v=POF_VERS[e.dataset.ver];if(v)e.textContent='v'+v.v})})();
+</script>
+<script src="druck.js"></script><script src="filament.js"></script>
+<script src="drucke.js"></script>
+<script src="../vollbild.js" data-stage="#stage" data-panel="#panel"></script>
+<script src="oberflaeche.js"></script><script src="drucker.js"></script>
+</body>
+</html>
