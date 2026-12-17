@@ -160,9 +160,10 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
   let INV='';let since=null,ready=false,readyWait=[],pollT=null,failN=0;const inflight=new Map();
 
   async function call(op,body,extra){
+    const k0=KEY;   /* ohne Anmeldung: Login still zeigen, keine rote Meldung beim ersten Start */
     const r=await fetch(API+'?op='+op,{method:'POST',headers:Object.assign({'x-board-key':KEY},NAME?{'x-name':encodeURIComponent(NAME)}:{},extra&&extra.headers||{'content-type':'application/json'}),body:extra&&extra.raw!==undefined?extra.raw:JSON.stringify(body||{})});
     let j=null;try{j=await r.json()}catch(e){}
-    if(r.status===401){showLogin('Passwort stimmt nicht.');throw Object.assign(new Error('auth'),{code:'auth'})}
+    if(r.status===401){showLogin(k0?'Passwort stimmt nicht.':'');throw Object.assign(new Error('auth'),{code:'auth'})}
     if(!r.ok)throw Object.assign(new Error(j&&j.message||('Fehler '+r.status)),{code:j&&j.error});
     return j;
   }
