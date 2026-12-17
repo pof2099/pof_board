@@ -107,6 +107,27 @@ h2{font-size:14px;font-weight:600;letter-spacing:-.01em;color:var(--ink);margin:
 .rsb{padding:16px}.rsb b{font-size:18px}.rsb small{display:block;color:var(--mute);margin-top:2px}.rsa{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.rsa button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:var(--r-pill,8px);padding:9px 15px;font:inherit;font-size:14px;cursor:pointer}.rsa .y{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 
 @media(max-width:760px){.wrap{padding-top:calc(max(var(--s2),env(safe-area-inset-top)) + 44px)}}
+
+/* Maker Space v4 (17.12.2026): echte Vorschaubilder statt Linien-Icons, Ablauf in drei Schritten, Werkzeuge nach Themen, leeres Regal als ruhiges Bildfeld */
+.lead{font-size:15px;color:var(--ink2);max-width:620px}
+.ablauf{list-style:none;margin:var(--s3) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r-frame,3px);background:var(--card)}
+.ablauf li{display:flex;flex-direction:column;gap:3px;padding:14px 16px;min-width:0}.ablauf li+li{border-left:1px solid var(--line)}
+.ablauf span{font:400 10.5px/1.4 var(--rand);letter-spacing:.02em;color:var(--edge);font-variant-numeric:tabular-nums}
+.ablauf b{font-size:15px;font-weight:600;letter-spacing:-.01em}.ablauf small{font-size:12.5px;color:var(--mute);line-height:1.4}
+@media(max-width:560px){.ablauf{grid-template-columns:1fr}.ablauf li+li{border-left:0;border-top:1px solid var(--line)}.ablauf li{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:10px;padding:11px 14px}.ablauf small{flex-basis:100%;padding-left:28px}}
+.tools{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 14px}
+.tool .ti{aspect-ratio:4/3;background:#eeede9;display:block}
+.tool .ti img{width:100%;height:100%;object-fit:cover;padding:0;display:block;transition:transform var(--d3,.4s) var(--ease)}
+.tool.gross{grid-column:span 2;grid-row:span 2}.tool.gross .ti{flex:1;aspect-ratio:auto;min-height:0}
+.tool.gross .tn{font-size:16px;font-weight:600}
+@media(hover:hover) and (pointer:fine){.tool:hover .ti img{transform:scale(1.035)}}
+@media(max-width:860px){.tools{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}.tool .ti{aspect-ratio:4/3}.tool.gross{grid-row:auto}.tool.gross .ti{flex:none;aspect-ratio:4/3}.tool .tn{grid-template-columns:22px minmax(0,1fr);font-size:13px}.tool .tn::before{grid-row:1 / span 2;line-height:1.6}.tool .tn small{grid-column:2}}
+.wst{display:flex;gap:10px;flex-wrap:wrap}.wst a{display:flex;align-items:center;gap:12px;min-width:220px;flex:1;max-width:340px;border:1px solid var(--line);border-radius:var(--r-frame,3px);background:var(--card);color:var(--ink);text-decoration:none;padding:12px 14px;font-size:14px;font-weight:500}
+.wst .ic{width:22px;height:22px;color:var(--ink2);flex:none}.wst .ic svg{width:22px;height:22px}.wst small{display:block;font-size:12px;font-weight:400;color:var(--mute);margin-top:1px}
+@media(hover:hover) and (pointer:fine){.wst a:hover{border-color:var(--ink2)}}
+body.rleer #vitrine,body.rleer #regal,body.rleer .rtools,body.rleer #rfil{display:none!important}
+body.rleer .rhint{display:block!important;border:1px dashed var(--line2);border-radius:var(--r-frame,3px);padding:26px 20px;text-align:center;color:var(--mute);font-size:14px;line-height:1.5;margin:0}
 </style>
 <script src="../theme.js"></script>
 </head>
@@ -114,36 +135,44 @@ h2{font-size:14px;font-weight:600;letter-spacing:-.01em;color:var(--ink);margin:
 <div class="wrap">
   <div class="top"><a href="../">‹ App</a></div>
   <h1>Maker Space <span class="badge" data-ver="maker">v3</span></h1>
-  <p class="lead">Alles, was du selbst druckst und baust.</p>
+  <p class="lead">Dinge für den 3D-Drucker entwerfen. Alles läuft hier in der App: Form wählen, live in 3D drehen, als STL laden.</p>
+  <ol class="ablauf"><li><span>01</span><b>Werkzeug wählen</b><small>17 Vorlagen, vom Ring bis zur Lampe</small></li><li><span>02</span><b>Einstellen</b><small>Maße, Muster, Farbe, live in 3D</small></li><li><span>03</span><b>Drucken</b><small>STL für jeden Slicer, nichts installieren</small></li></ol>
 
   <button class="wuerfel" id="wuerfel" type="button"><span class="wz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1.1"/><circle cx="15.5" cy="15.5" r="1.1"/><circle cx="12" cy="12" r="1.1"/></svg></span><span><b id="wTitel">Überrasch mich</b><small id="wSub">Vase, Lampe, Gießkanne, Feuerzeug-Hülle oder Schalter-Abdeckung – du musst nichts auswählen, einfach tippen.</small></span></button>
 
   <div class="zuletzt" id="zl" hidden><div class="zimg"><img id="zlImg" alt=""></div><div class="zbd"><span class="zey">Zuletzt gebaut</span><b id="zlT"></b><small id="zlS"></small><a class="zgo" id="zlGo" href="#">Weiterbauen →</a></div></div>
-
-  <h2>Werkzeuge</h2>
-  <div class="tools" id="tools">
-    <a class="tool" href="vasen.html" data-wz="vasen"><span class="ti ic" data-ico="vasen"></span><span class="tn">Vasen &amp; Lampen<small data-ver="vase"></small></span></a>
-    <a class="tool" href="lampenfuss.html" data-wz="lampenfuss"><span class="ti ic" data-ico="lampenfuss"></span><span class="tn">Lampenfuß<small>Tisch- und Stehlampe</small></span></a>
-    <a class="tool" href="stapel.html" data-wz="stapel"><span class="ti ic" data-ico="stapel"></span><span class="tn">Stapel-Studio<small data-ver="stapel"></small></span></a>
-    <a class="tool" href="schachbrett.html" data-wz="schach"><span class="ti ic" data-ico="schach"></span><span class="tn">Schachbrett<small>Brett, Schachtel, Figuren</small></span></a>
-    <a class="tool" href="pinnwand.html" data-wz="pinnwand"><span class="ti ic" data-ico="pinnwand"></span><span class="tn">Pinnwand<small>mit Klemmen</small></span></a>
-    <a class="tool" href="ersatzteile.html" data-wz="ersatz"><span class="ti ic" data-ico="ersatz"></span><span class="tn">Ersatzteile<small>Foto → Maße → Klemme, Halter, Knopf</small></span></a>
-    <a class="tool" href="schilder.html" data-wz="schilder"><span class="ti ic" data-ico="schilder"></span><span class="tn">Schilder<small>Pflanze, Tür, Regal</small></span></a>
-    <a class="tool" href="topfset.html" data-wz="topfset"><span class="ti ic" data-ico="topfset"></span><span class="tn">Topf-Set<small>Topf, Untersetzer, Gießkanne</small></span></a>
-    <a class="tool" href="giesskanne.html" data-wz="giesskanne"><span class="ti ic" data-ico="giesskanne"></span><span class="tn">Gießkanne<small>robust für volles Wasser</small></span></a>
-    <a class="tool" href="schalter.html" data-wz="schalter"><span class="ti ic" data-ico="schalter"></span><span class="tn">Schalter-Abdeckung<small>zum Drüberstecken</small></span></a>
-    <a class="tool" href="feuerzeug.html" data-wz="feuerzeug"><span class="ti ic" data-ico="feuerzeug"></span><span class="tn">Feuerzeug-Hüllen<small data-ver="feuerzeug"></small></span></a>
-    <a class="tool" href="desk.html" data-wz="desk"><span class="ti ic" data-ico="desk"></span><span class="tn">Desk Organizer<small data-ver="dorg"></small></span></a>
-    <a class="tool" href="nichtplanar.html" data-wz="nichtplanar"><span class="ti ic" data-ico="nichtplanar"></span><span class="tn">Nicht-planar<small data-ver="nichtplanar"></small></span></a>
-    <a class="tool" href="gelaender.html" data-wz="gelaender"><span class="ti ic" data-ico="gelaender"></span><span class="tn">Geländer<small data-ver="gelaender"></small></span></a>
-    <a class="tool" href="druckbahn.html" data-wz="druckbahn"><span class="ti ic" data-ico="druckbahn"></span><span class="tn">Druckbahn<small data-ver="druckbahn"></small></span></a>
-    <a class="tool" href="auftraege.html"><span class="ti ic" data-ico="auftraege"></span><span class="tn">Aufträge &amp; Lager<small>Etsy · Filament</small></span></a>
-    <a class="tool" href="bibliothek.html"><span class="ti ic" data-ico="bibliothek"></span><span class="tn">Druck-Bibliothek<small>Bilder · Fehldrucke · nochmal</small></span></a>
+  <div id="tools">
+  <h2 class="rh">Wohnen <span>9</span></h2>
+  <div class="tools">
+    <a class="tool gross" href="vasen.html" data-wz="vasen"><span class="ti"><img src="bilder/wz/vasen-480.jpg" srcset="bilder/wz/vasen-480.jpg 480w, bilder/wz/vasen.jpg 960w" sizes="(max-width:560px) 100vw, 490px" alt="" loading="lazy" decoding="async" width="960" height="720"></span><span class="tn">Vasen &amp; Lampen<small>Form, Muster, Vasenmodus ohne Stützen</small></span></a>
+    <a class="tool" href="lampenfuss.html" data-wz="lampenfuss"><span class="ti"><img src="bilder/wz/lampenfuss-480.jpg" srcset="bilder/wz/lampenfuss-480.jpg 480w, bilder/wz/lampenfuss.jpg 960w" sizes="(max-width:560px) 50vw, 240px" alt="" loading="lazy" decoding="async" width="960" height="720"></span><span class="tn">Lampenfuß<small>Tisch- und Stehlampe</small></span></a>
+    <a class="tool" href="topfset.html" data-wz="topfset"><span class="ti"><img src="bilder/wz/topfset-480.jpg" srcset="bilder/wz/topfset-480.jpg 480w, bilder/wz/topfset.jpg 960w" sizes="(max-width:560px) 50vw, 240px" alt="" loading="lazy" decoding="async" width="960" height="720"></span><span class="tn">Topf-Set<small>Topf, Untersetzer, Gießkanne</small></span></a>
+    <a class="tool" href="giesskanne.html" data-wz="giesskanne"><span class="ti"><img src="bilder/wz/giesskanne-480.jpg" srcset="bilder/wz/giesskanne-480.jpg 480w, bilder/wz/giesskanne.jpg 960w" sizes="(max-width:560px) 50vw, 240px" alt="" loading="lazy" decoding="async" width="960" height="720"></span><span class="tn">Gießkanne<small>robust für volles Wasser</small></span></a>
+    <a class="tool" href="stapel.html" data-wz="stapel"><span class="ti"><img src="bilder/wz/stapel-480.jpg" srcset="bilder/wz/stapel-480.jpg 480w, bilder/wz/stapel.jpg 960w" sizes="(max-width:560px) 50vw, 240px" alt="" loading="lazy" decoding="async" width="960" height="720"></span><span class="tn">Stapel-Studio<small>Bausteine, mit Pins gesteckt</small></span></a>
+    <a class="tool" href="schilder.html" data-wz="schilder"><span class="ti"><img src="bilder/wz/schilder-480.jpg" srcset="bilder/wz/schilder-480.jpg 480w, bilder/wz/schilder.jpg 960w" sizes="(max-width:560px) 50vw, 240px" alt="" loading="lazy" decoding="async" width="960" height="720"></span><span class="tn">Schilder<small>Pflanze, Tür, Regal</small></span></a>
+    <a class="tool" href="pinnwand.html" data-wz="pinnwand"><span class="ti"><img src="bilder/wz/pinnwand-480.jpg" srcset="bilder/wz/pinnwand-480.jpg 480w, bilder/wz/pinnwand.jpg 960w" sizes="(max-width:560px) 50vw, 240px" alt="" loading="lazy" decoding="async" width="960" height="720"></span><span class="tn">Pinnwand<small>mit Klemmen</small></span></a>
+    <a class="tool" href="schalter.html" data-wz="schalter"><span class="ti"><img src="bilder/wz/schalter-480.jpg" srcset="bilder/wz/schalter-480.jpg 480w, bilder/wz/schalter.jpg 960w" sizes="(max-width:560px) 50vw, 240px" alt="" loading="lazy" decoding="async" width="960" height="720"></span><span class="tn">Schalter-Abdeckung<small>zum Drüberstecken</small></span></a>
+    <a class="tool" href="desk.html" data-wz="desk"><span class="ti"><img src="bilder/wz/desk-480.jpg" srcset="bilder/wz/desk-480.jpg 480w, bilder/wz/desk.jpg 960w" sizes="(max-width:560px) 50vw, 240px" alt="" loading="lazy" decoding="async" width="960" height="720"></span><span class="tn">Desk Organizer<small>Fächer genau passend</small></span></a>
   </div>
-  <h2 class="rh">Schmuck <span>neu</span></h2>
+  <h2 class="rh">Alltag und Spiel <span>3</span></h2>
+  <div class="tools">
+    <a class="tool" href="schachbrett.html" data-wz="schach"><span class="ti"><img src="bilder/wz/schachbrett-480.jpg" srcset="bilder/wz/schachbrett-480.jpg 480w, bilder/wz/schachbrett.jpg 960w" sizes="(max-width:560px) 50vw, 240px" alt="" loading="lazy" decoding="async" width="960" height="720"></span><span class="tn">Schachbrett<small>Brett, Schachtel, Figuren</small></span></a>
+    <a class="tool" href="feuerzeug.html" data-wz="feuerzeug"><span class="ti"><img src="bilder/wz/feuerzeug-480.jpg" srcset="bilder/wz/feuerzeug-480.jpg 480w, bilder/wz/feuerzeug.jpg 960w" sizes="(max-width:560px) 50vw, 240px" alt="" loading="lazy" decoding="async" width="960" height="720"></span><span class="tn">Feuerzeug-Hüllen<small>in den Mustern der Vasen</small></span></a>
+    <a class="tool" href="ersatzteile.html" data-wz="ersatz"><span class="ti"><img src="bilder/wz/ersatzteile-480.jpg" srcset="bilder/wz/ersatzteile-480.jpg 480w, bilder/wz/ersatzteile.jpg 960w" sizes="(max-width:560px) 50vw, 240px" alt="" loading="lazy" decoding="async" width="960" height="720"></span><span class="tn">Ersatzteile<small>Foto, Maße, Klemme oder Halter</small></span></a>
+  </div>
+  <h2 class="rh">Schmuck <span>2</span></h2>
   <div class="tools" id="schmuck">
-    <a class="tool" href="armbaender.html" data-wz="armband"><span class="ti ic" data-ico="armband"></span><span class="tn">Armbänder<small>Reif, Kette, Gelenk</small></span></a>
-    <a class="tool" href="ringe.html" data-wz="ring"><span class="ti ic" data-ico="ringe"></span><span class="tn">Ringe<small>Größe, Profil, Muster</small></span></a>
+    <a class="tool" href="armbaender.html" data-wz="armband"><span class="ti"><img src="bilder/wz/armbaender-480.jpg" srcset="bilder/wz/armbaender-480.jpg 480w, bilder/wz/armbaender.jpg 960w" sizes="(max-width:560px) 50vw, 240px" alt="" loading="lazy" decoding="async" width="960" height="720"></span><span class="tn">Armbänder<small>Reif, offen oder geschlossen</small></span></a>
+    <a class="tool" href="ringe.html" data-wz="ring"><span class="ti"><img src="bilder/wz/ringe-480.jpg" srcset="bilder/wz/ringe-480.jpg 480w, bilder/wz/ringe.jpg 960w" sizes="(max-width:560px) 50vw, 240px" alt="" loading="lazy" decoding="async" width="960" height="720"></span><span class="tn">Ringe<small>EU-Größe, Profil, Muster</small></span></a>
+  </div>
+  <h2 class="rh">Labor <span>3</span></h2>
+  <div class="tools">
+    <a class="tool" href="nichtplanar.html" data-wz="nichtplanar"><span class="ti"><img src="bilder/wz/nichtplanar-480.jpg" srcset="bilder/wz/nichtplanar-480.jpg 480w, bilder/wz/nichtplanar.jpg 960w" sizes="(max-width:560px) 50vw, 240px" alt="" loading="lazy" decoding="async" width="960" height="720"></span><span class="tn">Nicht-planar<small>gewölbte statt flache Schichten</small></span></a>
+    <a class="tool" href="gelaender.html" data-wz="gelaender"><span class="ti"><img src="bilder/wz/gelaender-480.jpg" srcset="bilder/wz/gelaender-480.jpg 480w, bilder/wz/gelaender.jpg 960w" sizes="(max-width:560px) 50vw, 240px" alt="" loading="lazy" decoding="async" width="960" height="720"></span><span class="tn">Geländer<small>Ton-Verkleidung am Handlauf</small></span></a>
+    <a class="tool" href="druckbahn.html" data-wz="druckbahn"><span class="ti"><img src="bilder/wz/druckbahn-480.jpg" srcset="bilder/wz/druckbahn-480.jpg 480w, bilder/wz/druckbahn.jpg 960w" sizes="(max-width:560px) 50vw, 240px" alt="" loading="lazy" decoding="async" width="960" height="720"></span><span class="tn">Druckbahn<small>Roboter-Druck Schritt für Schritt</small></span></a>
+  </div>
+  <h2 class="rh">Werkstatt</h2>
+  <div class="wst"><a href="auftraege.html"><span class="ic" data-ico="auftraege"></span><span>Aufträge &amp; Lager<small>Etsy, Filament</small></span></a><a href="bibliothek.html"><span class="ic" data-ico="bibliothek"></span><span>Druck-Bibliothek<small>Bilder, Fehldrucke, nochmal</small></span></a></div>
   </div>
 
   <h2 class="rh">Regal <span id="rgN"></span></h2>
@@ -154,7 +183,7 @@ h2{font-size:14px;font-weight:600;letter-spacing:-.01em;color:var(--ink);margin:
   <div class="rfil" id="rfil"></div>
   <div class="vitrine" id="vitrine"></div>
   <div class="regal" id="regal"><div class="rin" id="rin"></div></div>
-  <p class="rhint" id="rhint">Im Werkzeug auf „Ins Regal“ tippen – dann steht dein Entwurf hier. Bis dahin siehst du, was du zuletzt gebaut hast.</p>
+  <p class="rhint" id="rhint">Tippe im Werkzeug auf „Ins Regal“, dann steht dein Entwurf hier in 3D.</p>
   <div class="rsheet" id="rs" hidden><div class="rsp"><img id="rsImg" alt=""><div class="rsb"><b id="rsT"></b><small id="rsS"></small><div class="rst" id="rsSt"></div><div id="rsEtsy"></div><div class="rsa"><button id="rsGo" class="y">Weiterbauen</button><button id="rsFoto" hidden>Ohne Umgebung neu fotografieren</button><button id="rsDel" class="del">Löschen</button><button id="rsX">Schließen</button></div></div></div></div>
 
   <div class="rtoast" id="rToast" hidden></div>
@@ -250,6 +279,10 @@ los();
  var h=document.querySelector('h1');if(h){var q=document.createElement('button');q.className='mt-help';q.type='button';q.textContent='?';q.title='Einführung';q.onclick=zeig;h.appendChild(q)}
  window.pofMakerTour=zeig;
  var seen=null;try{seen=localStorage.getItem(K)}catch(e){}if(!seen)setTimeout(zeig,900)})();
+</script>
+<script>
+/* Leeres Regal: statt leerer 3D-Bretter ein ruhiges Bildfeld mit Hinweis (v4) */
+(function(){var r=document.getElementById('rin');if(!r)return;function t(){document.body.classList.toggle('rleer',!r.querySelector('.obj[data-i]'))}t();new MutationObserver(t).observe(r,{childList:true})})();
 </script>
 </body>
 </html>

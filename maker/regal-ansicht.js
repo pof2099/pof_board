@@ -46,7 +46,7 @@
     var im = new Image(); im.crossOrigin = 'anonymous';
     im.onload = function () {
       try {
-        var W = Math.min(640, im.naturalWidth), H = Math.round(W * im.naturalHeight / im.naturalWidth), c = document.createElement('canvas'); c.width = W; c.height = H;
+        var W = Math.min(1000, im.naturalWidth), H = Math.round(W * im.naturalHeight / im.naturalWidth), c = document.createElement('canvas'); c.width = W; c.height = H;
         var g = c.getContext('2d'); g.drawImage(im, 0, 0, W, H); var d = g.getImageData(0, 0, W, H), px = d.data;
         var bg = [0, 0, 0], k = 0; [[2, 2], [W - 3, 2], [2, H - 3], [W - 3, H - 3], [W >> 1, 2]].forEach(function (q) { var i = (q[1] * W + q[0]) * 4; bg[0] += px[i]; bg[1] += px[i + 1]; bg[2] += px[i + 2]; k++; }); bg = bg.map(function (v) { return v / k; });
         var weg = new Uint8Array(W * H), st = [], n = 0;

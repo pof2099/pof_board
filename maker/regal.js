@@ -14,20 +14,43 @@
     w = w || 480; var h = Math.round(w * c.height / c.width), k = document.createElement('canvas'); k.width = w; k.height = h;
     try { k.getContext('2d').drawImage(c, 0, 0, w, h); return k; } catch (e) { return null; }
   }
+  // Nah-Foto (v4, 17.12.2026): Objekt auf der Bühne finden und in voller Auflösung ausschneiden, mit Rand für das Freistellen.
+  function fotoNah(m) {
+    var c = document.querySelector('#stage canvas') || document.querySelector('canvas'); if (!c || !c.width) return null;
+    try {
+      var sw = 160, sh = Math.round(sw * c.height / c.width), s = document.createElement('canvas'); s.width = sw; s.height = sh;
+      var g = s.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, sw, sh); var d = g.getImageData(0, 0, sw, sh).data;
+      var x0 = sw, y0 = sh, x1 = -1, y1 = -1;
+      for (var y = 2; y < sh - 2; y++) {
+        var ia = (y * sw + 2) * 4, ib = (y * sw + sw - 3) * 4, bg = [(d[ia] + d[ib]) / 2, (d[ia + 1] + d[ib + 1]) / 2, (d[ia + 2] + d[ib + 2]) / 2];
+        for (var x = 2; x < sw - 2; x++) {
+          var i = (y * sw + x) * 4, r = d[i], gg = d[i + 1], b = d[i + 2];
+          if (Math.max(Math.abs(r - bg[0]), Math.abs(gg - bg[1]), Math.abs(b - bg[2])) < 26) continue;
+          var q0 = r / (bg[0] || 1), q1 = gg / (bg[1] || 1), q2 = b / (bg[2] || 1), mq = (q0 + q1 + q2) / 3;
+          if (Math.max(Math.abs(q0 - mq), Math.abs(q1 - mq), Math.abs(q2 - mq)) < .035 && mq > .5 && mq < 1.03) continue;   // weicher Schatten
+          if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        }
+      }
+      if (x1 < 0) return foto(m);
+      var f = c.width / sw, mx = (x1 - x0 + 1) * .3 + 2, my = (y1 - y0 + 1) * .3 + 2;
+      var X0 = Math.max(0, (x0 - mx) * f), Y0 = Math.max(0, (y0 - my) * f), X1 = Math.min(c.width, (x1 + 1 + mx) * f), Y1 = Math.min(c.height, (y1 + 1 + my) * f), W = X1 - X0, H = Y1 - Y0, sc = Math.min(1, m / Math.max(W, H));
+      var k = document.createElement('canvas'); k.width = Math.round(W * sc); k.height = Math.round(H * sc); k.getContext('2d').drawImage(c, X0, Y0, W, H, 0, 0, k.width, k.height); return k;
+    } catch (e) { return foto(m); }
+  }
   function stand() { try { return localStorage.getItem(K[1]); } catch (e) { return null; } }
   async function hoch(k) { if (!P) return null; try { var b = await new Promise(function (r) { k.toBlob(r, 'image/jpeg', .84); }); var a = await P.claude.use('assets'); var r = await a.upload(new File([b], 'regal.jpg', { type: 'image/jpeg' })); return r && r.id; } catch (e) { return null; } }
   // Welche Umgebung ist gerade an? (White Cube = nur das Objekt)
   function umg() { var b = document.querySelector('.kx-bar:not(.kx-d) button.on'); return b ? b.dataset.k : 'cube'; }
-  function sauber() { return window.pofOhneUmgebung ? window.pofOhneUmgebung(function () { return foto(520); }) : Promise.resolve(foto(520)); }
+  function sauber() { return window.pofOhneUmgebung ? window.pofOhneUmgebung(function () { return fotoNah(1000); }) : Promise.resolve(fotoNah(1000)); }
   var fotoModus = /[#&]foto=/.test(location.hash);
   // Zuletzt gebaut: nur Bilder OHNE Umgebung (für die Vorschau im Maker Space). Im White Cube alle 30 s und beim Verlassen,
   // in einer Umgebung kurz vor dem Umschalten bzw. beim Zurück-Knopf (dann kurz ohne Umgebung abfotografiert).
   var letzterStand = null, letzteZeit = 0;
   async function merkLetzte(sofort, k0) {
     if (fotoModus) return; var s = stand(); if (!s || (s === letzterStand && !k0)) return;
-    var k = k0 || (umg() === 'cube' ? foto(360) : null); if (!k) return;
+    var k = k0 || (umg() === 'cube' ? fotoNah(900) : null); if (!k) return;
     letzterStand = s; var L = {}; try { L = JSON.parse(localStorage.getItem('pofMakerLetzte') || '{}'); } catch (e) {}
-    L[K[0]] = { bild: k.toDataURL('image/jpeg', .8), ts: Date.now(), rein: 1 }; try { localStorage.setItem('pofMakerLetzte', JSON.stringify(L)); } catch (e) {}
+    L[K[0]] = { bild: k.toDataURL('image/jpeg', .84), ts: Date.now(), rein: 1 }; try { localStorage.setItem('pofMakerLetzte', JSON.stringify(L)); } catch (e) {}
     if (P && (sofort || Date.now() - letzteZeit > 120000)) { letzteZeit = Date.now(); var id = await hoch(k);
       if (id) try { var db = await P.claude.use('db'), d = await db.doc('maker/letzte').get(), D = d.exists ? d.data() : {}; D[K[0]] = { bild: id, ts: Date.now(), rein: 1, daten: s.length < 20000 ? s : null }; await db.doc('maker/letzte').set(D); } catch (e) {} }
   }
