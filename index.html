@@ -4887,7 +4887,8 @@ button.ht-r{cursor:pointer}button.ht-r:hover b{text-decoration:underline;text-un
 .ht-r span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ht-r b{display:block;font-weight:500;color:var(--ink);font-size:13px}
 /* Gruppen statt einer langen Kachel-Wand */
 .hgroups{display:grid;gap:28px;margin-bottom:28px}
-@media(min-width:761px){.hgroups{grid-template-columns:3fr 5fr 2fr;gap:24px}.hgroups .hgrid{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))!important;gap:20px 8px!important}}
+#hLinks:empty{display:none}
+@media(min-width:761px){.hgroups{grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 24px}.hgroups .hgrid{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))!important;gap:20px 8px!important}}
 .hgr h2{margin:0 2px 12px;font-size:13px;letter-spacing:-.005em;font-weight:500;color:var(--ink2)}
 .hgroups .hgrid{margin-bottom:0}
 .hlinks{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 36px}
@@ -5049,7 +5050,8 @@ function go(k){
 window.pofHome={go};
 /* ---- Icon-Leiste (Rechner) ---- */
 const rail=$('rail');
-const RAIL=['auf','chat','cockpit','todo','prot','mail','frag','vor','fb','zeit','bib','stat','rh','ls','maker','drucker','uni','kpb','lern','news','karte','screen','modellbau','robot','|','web','shop','geld','insta','posten','social','~','prof','einst','people','out'];
+/* v375 (17.12.2026): Leiste in derselben Reihenfolge wie die sieben Bereiche auf dem Start (Heute · Mit Claude · Werkstatt · Studium · Marke · Ich · Einstellungen) */
+const RAIL=['todo','cockpit','mail','prot','stat','|','auf','chat','frag','vor','fb','rh','ls','|','maker','drucker','robot','modellbau','|','uni','kpb','lern','news','bib','karte','|','web','shop','posten','insta','social','geld','zeit','screen','~','prof','einst','people','out'];
 rail.innerHTML='<button class="rlogo pof-logo" data-k="home" title="Start">pof</button>'+RAIL.map(k=>k==='|'?'<span class="rsep"></span>':k==='~'?'<span class="rgrow"></span>':
   `<button class="ri" data-k="${k}" title="${AREAS[k][0]}" ${['auf','chat','rh','out'].includes(k)?'':'data-g="no"'}>${ico(AREAS[k][1])}<span>${AREAS[k][0]}</span>${k==='frag'?'<b class="bdg" hidden></b>':''}</button>`).join('');
 /* Kontaktbogen: Suche und Neue Aufgabe sitzen rechts in der Kopfleiste (nur Rechner) */
@@ -5111,8 +5113,9 @@ $('navR').onclick=()=>{const m=curMode();
 /* ---- Startseite ---- */
 const MAIN=[['auf','Aufgaben'],['vor','Vorschläge'],['chat','Chat'],['new','Neue Aufgabe']];
 const GRID=['todo','cockpit','social','posten','prot','mail','vor','fb','zeit','bib','stat','rh','ls','maker','drucker','uni','kpb','lern','news','karte','screen','modellbau','robot','web','shop','prof'];
-const GROUPS=[['Arbeit',['todo','prot','mail','vor','fb','zeit','stat','rh']],['Studium',['uni','lern','news','bib','karte','modellbau']],['Werkstatt & Shop',['maker','drucker','robot','geld','insta','social']]];
-const tileB=k=>`<button class="hg" data-k="${k}" ${k!=='rh'?'data-g="no"':''}><span class="tile">${ico(AREAS[k][1])}</span><span>${AREAS[k][0]}</span></button>`;
+/* v375: sieben Bereiche statt einer Kachel-Wand. Nichts fällt weg, alles hat genau einen Platz. */
+const GROUPS=[['Heute',['todo','cockpit','mail','prot','stat']],['Mit Claude',['auf','chat','frag','vor','fb','rh','ls']],['Werkstatt',['maker','drucker','robot','modellbau']],['Studium',['uni','kpb','lern','news','bib','karte']],['Marke',['web','shop','posten','insta','social','geld']],['Ich',['prof','zeit','screen','people']],['Einstellungen',['einst']]];
+const tileB=k=>`<button class="hg" data-k="${k}" ${!['rh','auf','chat'].includes(k)?'data-g="no"':''}><span class="tile">${ico(AREAS[k][1])}</span><span>${AREAS[k][0]}</span></button>`;
 /* Nutzung zählen: was du oft öffnest, rückt nach vorn; Claude sieht die Zahlen (claude/nutzung).
    Regel „Selten genutzt“: Bereiche, die 14 Tage lang auf keinem deiner Geräte angetippt wurden, wandern in eine eingeklappte Gruppe
    (nie gelöscht, ein Tipp zeigt sie). Abschaltbar im Profil (localStorage pofSelten='aus'). Gäste: Regel greift nie – alles Freigegebene bleibt sichtbar. */
@@ -5145,7 +5148,7 @@ function nzSelten(k,A){if(NZ_FREI.has(k)||!nzRegel()||B.classList.contains('gues
   const v=(A||nzAlle())[k];return !v||!v.t||Date.now()-v.t>NZ_TAGE*NZ_TAG}
 function nzSeltenListe(){const A=nzAlle();return [...new Set([...GRID,...RAIL])].filter(k=>AREAS[k]&&nzSelten(k,A))}
 $('hGroups').innerHTML=GROUPS.map(([n,ks])=>`<section class="hgr"><h2>${n}</h2><div class="hgrid">${nzSort(ks).map(tileB).join('')}</div></section>`).join('');
-$('hLinks').innerHTML=[['web','Website'],['shop','Shop'],['prof','Profil'],['ls','Letzter Stand'],['screen','Bildschirm']].map(([k,l])=>`<button data-k="${k}" data-g="no">${ico(AREAS[k][1])}<span>${l}</span></button>`).join('');
+$('hLinks').innerHTML='';/* v375: Website, Shop, Profil, Letzter Stand, Bildschirm stehen jetzt in ihren Bereichen */
 $('hLinks').insertAdjacentHTML('afterend','<section class="hgr hselten zu" id="hSelten" hidden><button type="button" class="hsel-t" aria-expanded="false"><span class="hsel-n">Selten genutzt</span><small></small><i aria-hidden="true">▾</i></button><div class="hsel-in"><p class="hsel-p">14 Tage nicht angetippt. Nichts ist weg – einmal benutzen, dann rückt es wieder nach oben. Abschalten: Profil › Darstellung.</p><div class="hgrid"></div><div class="hlinks"></div></div></section>');
 $('hSelten').querySelector('.hsel-t').onclick=()=>{const s=$('hSelten'),zu=!s.classList.toggle('zu');s.querySelector('.hsel-t').setAttribute('aria-expanded',String(zu))};
 /* Platz-Plan: Startseite und Leiste nach Nutzung ordnen, Seltenes einklappen. Elemente werden verschoben, nicht neu gebaut (Gast-Freigaben bleiben). */
