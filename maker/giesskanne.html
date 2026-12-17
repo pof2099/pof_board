@@ -439,6 +439,7 @@ function ui(){sl('pVol',PV);sl('pForm',PF);sl('pMus',PM);sl('pAus',PA);sl('pGrif
 {const lab=document.createElement('label');lab.className='tog';lab.style.marginTop='8px';lab.innerHTML='<input type="checkbox" id="wasserZ" checked> Wasserstand zeigen';$('pForm').after(lab);$('wasserZ').onchange=e=>{if(wasser)wasser.visible=e.target.checked}}
 function save(){try{localStorage.setItem('pofGiesskanne',JSON.stringify(P))}catch(e){}}
 try{const s=JSON.parse(localStorage.getItem('pofGiesskanne')||'null');if(s&&s.vol)Object.assign(P,s)}catch(e){}
+/* v368: aus dem Topf-Set kommt die Farbe mit (?fil=rrggbb) */{const f=new URLSearchParams(location.search).get('fil');if(f&&/^[0-9a-f]{6}$/i.test(f))P.fil=parseInt(f,16)}
 if(!Array.isArray(P.nodes))P.nodes=[];
 
 /* ---------- Überrasch mich: Volumen, Form, Muster, Ausguss, Griff, Farbe, Knoten – danach „Passend machen“ ---------- */

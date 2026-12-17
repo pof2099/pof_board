@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://bvsjsqdebwnfdqietxbd.supabase.co https://nominatim.openstreetmap.org https://de.wikipedia.org https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>pof Topf-Set</title>
+<style>
+:root{--panel:var(--card)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--ui);overflow:hidden}
+#app{display:grid;grid-template-columns:320px 1fr;height:100%}
+#stage{position:relative;min-width:0;min-height:0;background:#fff}
+#c{display:block;width:100%;height:100%;touch-action:none}
+.topbar{position:absolute;left:12px;top:12px;display:flex;gap:8px;align-items:center;z-index:5}
+.topbar a{color:#222;text-decoration:none;font-size:13px;border:1px solid #ccc;padding:6px 10px;border-radius:var(--r-ctl,6px);background:rgba(255,255,255,.85)}
+.brand{font-weight:600;color:#111}
+.hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(0,0,0,.5);color:#fff;font-size:11px;padding:5px 12px;border-radius:var(--r-frame,3px);z-index:5;pointer-events:none;white-space:nowrap}
+#panel{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:19px;margin:0;font-weight:600;letter-spacing:-.02em}
+h2{font-size:13px;font-weight:500;letter-spacing:-.005em;color:var(--ink2);margin:0 0 8px}
+.sub{color:var(--mute);font-size:12.5px;line-height:1.45;margin:4px 0 0}
+.grp{border-top:1px solid var(--line);padding-top:14px}
+.slider{display:flex;align-items:center;gap:8px;margin:7px 0}
+.slider label{flex:0 0 100px;font-size:13px;color:var(--mute)}
+.slider input[type=range]{flex:1;accent-color:var(--red);min-width:0}
+.slider .v{flex:0 0 64px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+.seg{display:flex;gap:6px;flex-wrap:wrap;padding:0;border:0;border-radius:0;background:none}
+.seg button{flex:1;min-width:70px;border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:8px;padding:8px;font-size:12.5px;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:var(--r-ctl,6px);padding:11px;font-size:14px;cursor:pointer;text-align:center;width:100%;margin-top:8px}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.btn.klein{padding:8px;font-size:13px}
+.muted{color:var(--mute);font-size:11.5px;line-height:1.45}
+.badge{display:inline-block;background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red);border:1px solid var(--red);border-radius:var(--r-frame,3px);padding:2px 9px;font-size:11px;vertical-align:middle}
+.info{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:30px;height:30px;border-radius:50%;border:2px solid var(--line2);cursor:pointer}.sw button.on{border-color:var(--ink)}
+.tog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}.tog input{accent-color:var(--red);width:18px;height:18px}
+.warn{border:1.5px solid var(--amber);border-radius:var(--r-ctl,6px);padding:10px 12px;font-size:12.5px;line-height:1.5;color:var(--ink);background:color-mix(in srgb,var(--amber) 10%,transparent)}
+.warn b{display:block;font-size:13.5px;margin-bottom:2px}
+.dc{border:1px solid var(--line);border-radius:var(--r-ctl,6px);padding:10px 12px;font-size:13px;line-height:1.45}.dc .amp{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin-bottom:4px}.dc .amp i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.dc ul{margin:6px 0 0;padding-left:18px}.dc li{margin:3px 0}.dc li.r{color:var(--red)}.dc li.g{color:var(--amber)}.dc li.o{color:var(--green)}.dc li.i{color:var(--mute)}
+.ueb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1px dashed var(--red);background:transparent;color:var(--ink);border-radius:var(--r-ctl,6px);padding:9px;font:inherit;font-size:13.5px;cursor:pointer}
+#lade{position:absolute;inset:0;display:grid;place-items:center;color:#555;font-size:14px;z-index:4;pointer-events:none}
+@media(max-width:760px){html,body{height:100%}#app{grid-template-columns:1fr!important;grid-template-rows:minmax(0,46%) minmax(0,54%)!important;height:100dvh!important}#stage{order:1;min-height:0}#panel{order:2;max-height:none!important;min-height:0;border-right:0!important;border-top:1px solid var(--line)}}
+@media(max-width:520px){.brand{display:none}}
+</style>
+<script src="leise.js"></script><script src="../theme.js"></script>
+<script src="regal.js"></script><script src="teilen.js"></script>
+<link rel="stylesheet" href="kontaktbogen.css">
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <div>
+      <h1>Topf-Set <span class="badge" data-ver="topfset">v1</span></h1>
+      <p class="sub">Übertopf nach der Größe deiner Pflanze. Der Untersetzer passt automatisch, die Gießkanne kommt aus dem Gießkannen-Werkzeug. Als STL für deinen Drucker.</p>
+    </div>
+    <button class="ueb" id="ueb" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/></svg>Überrasch mich</button>
+    <div class="grp"><h2>1 · Pflanze</h2>
+      <p class="muted" style="margin:0 0 8px">Durchmesser des Plastiktopfs, in dem sie jetzt steht (oben gemessen).</p>
+      <div class="seg" id="gr"></div><div id="pGr" style="margin-top:6px"></div></div>
+    <div class="grp"><h2>2 · Form</h2><div class="seg" id="form"><button data-k="gerade">Gerade</button><button data-k="konisch">Konisch</button><button data-k="stark">Stark konisch</button></div><div id="pForm" style="margin-top:6px"></div></div>
+    <div class="grp"><h2>3 · Oberfläche</h2><div class="seg" id="mus"><button data-k="glatt">Glatt</button><button data-k="rippen">Rippen</button><button data-k="kanten">Kanten</button><button data-k="dreh">Verdreht</button></div><div id="pMus" style="margin-top:6px"></div></div>
+    <div class="grp"><h2>4 · Untersetzer und Loch</h2>
+      <label class="tog"><input type="checkbox" id="unters" checked> Untersetzer dazu (passt automatisch)</label>
+      <label class="tog" style="margin-top:8px"><input type="checkbox" id="loch" checked> Abflussloch im Boden</label>
+      <p class="muted" id="untInfo" style="margin:8px 0 0"></p></div>
+    <div class="grp"><h2>Gießkanne</h2><p class="muted" style="margin:0">Aus dem bestehenden Werkzeug, in derselben Farbe.</p><a class="btn" id="gk" href="giesskanne.html" style="display:block;text-decoration:none">Passende Gießkanne bauen ›</a></div>
+    <div class="grp"><h2>Farbe (Filament)</h2><div class="sw" id="fil"></div></div>
+    <div class="grp"><h2>Ansicht</h2><label class="tog"><input type="checkbox" id="pfl" checked> Pflanze zeigen</label><label class="tog" style="margin-top:8px"><input type="checkbox" id="explo"> Auseinander zeigen</label></div>
+    <div class="grp"><h2>Check</h2><div id="dc" class="dc"></div></div>
+    <div class="grp"><h2>5 · Export</h2><div class="info" id="stats">Lade 3D-Rechner …</div>
+      <button class="btn primary" id="expStl">STL herunterladen (Topf + Untersetzer)</button>
+      <div style="display:flex;gap:8px"><button class="btn klein" id="expTopf">Nur Topf</button><button class="btn klein" id="expUnt">Nur Untersetzer</button></div>
+      <div id="druckInfo"></div>
+      <button class="btn" id="gedruckt" style="margin-top:8px">Gedruckt ✓ (in Meine Drucke)</button>
+      <p class="muted">Normal drucken, 0,2 mm, 3 Wände, keine Stützen. PETG hält Wasser am besten. PLA geht als Übertopf mit Plastiktopf drin.</p></div>
+  </aside>
+  <main id="stage">
+    <div class="topbar"><a href="./">‹ Maker Space</a><span class="brand">Topf-Set</span></div>
+    <canvas id="c"></canvas><div id="lade">Lade 3D-Rechner …</div>
+    <div class="hint">Ziehen = drehen · Rad / zwei Finger = zoomen</div>
+  </main>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
+<script src="../versions.js"></script>
+<script type="module">
+/* v368 (17.12.2026): Topf-Set. Übertopf nach Anzuchttopf-Größe, Untersetzer passt automatisch (mit Stegen, damit Wasser abläuft), Gießkanne verlinkt. */
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {mountKontext} from './kontext.js';
+const $=id=>document.getElementById(id);
+const FIL=[['d8c2a0','Beige'],['f2f0ea','Weiß'],['1f1f21','Schwarz'],['8a8d92','Grau'],['c2673f','Terrakotta'],['d2462f','Rot'],['e9a3b5','Rosa'],['3f9a5c','Grün'],['2f6fd0','Blau'],['f2c633','Gelb'],['c9b8e8','Lila'],['8a5a3c','Braun']];
+const GR=[[60,'6 cm'],[90,'9 cm'],[120,'12 cm'],[140,'14 cm'],[170,'17 cm']];
+const TAPER={gerade:1,konisch:0.8,stark:0.66};
+const P={d:120,form:'konisch',muster:'rippen',n:24,tief:2,dreh:40,hoch:100,wand:2.4,unters:true,loch:true,fil:0xc2673f};
+const PG=[['d','Topf Ø jetzt',50,220,1,'mm'],['hoch','Höhe',60,150,1,'%']];
+const PM=[['n','Anzahl',6,48,1,''],['tief','Tiefe',0.6,5,0.1,'mm'],['dreh','Drehung',0,180,5,'°']];
+const BODEN=3,UH=14,UW=2,STEG=2.5;
+let W=null;const G=[];const k=x=>{G.push(x);return x};const frei=()=>G.splice(0).forEach(x=>{try{x.delete()}catch(e){}});
+function mass(){const ri=(P.d+16)/2,amp=P.muster==='glatt'?0:P.tief,Rt=ri+P.wand+amp,t=TAPER[P.form]||1,H=Math.round((P.d*0.92+BODEN+8)*P.hoch/100),Rb=Rt*t;
+  return {ri,amp,Rt,Rb,H,t,RbMax:Rb,Ru:Rb+6}}
+function profil(R,amp){const N=P.muster==='kanten'?Math.max(5,Math.min(16,Math.round(P.n/3))):Math.max(96,P.n*8),o=[];
+  for(let i=0;i<N;i++){const a=i/N*2*Math.PI;let r=R;if(P.muster==='rippen'||P.muster==='dreh')r=R-amp+amp*0.5*(1+Math.cos(P.n*a));if(P.muster==='kanten')r=R;o.push([r*Math.cos(a),r*Math.sin(a)])}return o}
+function topf(M){const twist=P.muster==='dreh'?P.dreh:0,nd=twist?Math.max(8,Math.round(M.H/1.5)):0;
+  let body=k(k(new W.CrossSection([profil(M.Rb,M.amp*M.t)],'Positive')).extrude(M.H,nd,twist,[1/M.t,1/M.t]));
+  const rIn=z=>((M.Rb-M.amp*M.t)+(M.Rt-M.amp-(M.Rb-M.amp*M.t))*z/M.H)-P.wand;
+  const r0=rIn(BODEN),r1=rIn(M.H+1);
+  if(P.muster==='kanten'){/* Kanten: innen dieselbe Vieleck-Form, um die Wand versetzt (gleichmäßige Wand, wenig Material) */
+    const s0=1+(1/M.t-1)*BODEN/M.H,s1=1+(1/M.t-1)*(M.H+1)/M.H,inn=k(k(k(new W.CrossSection([profil(M.Rb,0)],'Positive')).scale([s0,s0])).offset(-P.wand,'Miter'));
+    body=k(body.subtract(k(k(inn.extrude(M.H+1-BODEN,0,0,[s1/s0,s1/s0])).translate([0,0,BODEN]))))}
+  else body=k(body.subtract(k(k(k(W.CrossSection.circle(r0,128)).extrude(M.H+1-BODEN,0,0,[r1/r0,r1/r0])).translate([0,0,BODEN]))));
+  if(P.loch)body=k(body.subtract(k(k(W.Manifold.cylinder(BODEN+2,6,6,48)).translate([0,0,-1]))));
+  return {m:body,rTop:r1}}
+function untersetzer(M){const Ri=M.Ru,Ra=Ri+UW;let u=k(k(W.CrossSection.circle(Ra,160)).extrude(UH));u=k(u.subtract(k(k(k(W.CrossSection.circle(Ri,160)).extrude(UH)).translate([0,0,UW]))));
+  const st=[];for(let i=0;i<3;i++){const L=Ri-10;st.push(k(k(k(W.Manifold.cube([L,2,STEG],false)).translate([8,-1,UW])).rotate([0,0,i*120+30])))}
+  u=k(u.add(k(W.Manifold.union(st))));return {m:u,Ra}}
+function meshArr(m){const g=m.getMesh(),np=g.numProp,vp=g.vertProperties,V=new Float32Array(vp.length/np*3);for(let i=0,j=0;i<vp.length;i+=np,j+=3){V[j]=vp[i];V[j+1]=vp[i+1];V[j+2]=vp[i+2]}return {V,F:new Uint32Array(g.triVerts)}}
+function toGeo(a){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a.V,3));g.setIndex(new THREE.BufferAttribute(a.F,1));g.computeVertexNormals();return g}
+function vol(a){let v=0;const V=a.V,F=a.F;for(let i=0;i<F.length;i+=3){const p=F[i]*3,q=F[i+1]*3,r=F[i+2]*3;v+=V[p]*(V[q+1]*V[r+2]-V[q+2]*V[r+1])-V[p+1]*(V[q]*V[r+2]-V[q+2]*V[r])+V[p+2]*(V[q]*V[r+1]-V[q+1]*V[r])}return Math.abs(v/6)}
+
+/* ---------- three (Z oben) ---------- */
+const canvas=$('c'),stage=$('stage');
+const R3=new THREE.WebGLRenderer({canvas,antialias:true});R3.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.5:2));R3.toneMapping=THREE.ACESFilmicToneMapping;R3.shadowMap.enabled=true;R3.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xf4f3f0);{const pm=new THREE.PMREMGenerator(R3);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture}
+const cam=new THREE.PerspectiveCamera(32,1,1,8000);cam.up.set(0,0,1);cam.position.set(260,-420,300);
+const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.target.set(0,0,70);
+scene.add(new THREE.HemisphereLight(0xffffff,0xd8d6d0,0.7));
+const key=new THREE.DirectionalLight(0xffffff,1.5);key.position.set(-220,-300,520);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-300,right:300,top:300,bottom:-300,near:10,far:1600});key.shadow.bias=-0.0006;key.shadow.radius=5;scene.add(key);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.ShadowMaterial({opacity:.18}));ground.receiveShadow=true;scene.add(ground);
+const mat=new THREE.MeshPhysicalMaterial({color:P.fil,roughness:0.55,clearcoat:0.15,clearcoatRoughness:0.5});
+const erdeM=new THREE.MeshStandardMaterial({color:0x4a3a2c,roughness:1}),blattM=new THREE.MeshStandardMaterial({color:0x5c8a55,roughness:.7,side:THREE.DoubleSide});
+const teilG=new THREE.Group(),pflG=new THREE.Group();scene.add(teilG,pflG);
+let LAST=null,kxSize={w:200,d:200,h:160};
+function pflanze(M,z0){pflG.clear();const er=new THREE.Mesh(new THREE.CylinderGeometry(M.ri*0.97,M.ri*0.9,4,64),erdeM);er.rotation.x=Math.PI/2;er.position.z=z0+M.H-14;pflG.add(er);
+  /* Blätter: schmale Ellipsoide, unten am Stiel, leicht nach außen geneigt */
+  const n=11,h=P.d*1.1;for(let i=0;i<n;i++){const a=i/n*2*Math.PI+(i%2)*0.28,l=h*(0.55+0.45*((i*37)%10)/10);const g=new THREE.SphereGeometry(1,24,14);g.scale(l*0.17,1.4,l*0.5);g.translate(0,0,l*0.5);
+    const b=new THREE.Mesh(g,blattM),gr=new THREE.Group();b.rotation.y=0.25+0.45*((i*53)%10)/10;b.castShadow=true;gr.add(b);gr.rotation.z=a;gr.position.set(0,0,z0+M.H-13);pflG.add(gr)}}
+function rebuild(){if(!W)return;frei();const M=mass(),T=topf(M),U=P.unters?untersetzer(M):null;
+  teilG.children.slice().forEach(m=>{teilG.remove(m);m.geometry.dispose()});
+  const ex=$('explo').checked,zT=P.unters?UW+STEG+(ex?70:0):0;
+  const ta=meshArr(T.m),tm=new THREE.Mesh(toGeo(ta),mat);tm.position.z=zT;tm.castShadow=tm.receiveShadow=true;teilG.add(tm);
+  let ua=null;if(U){ua=meshArr(U.m);const um=new THREE.Mesh(toGeo(ua),mat);um.castShadow=um.receiveShadow=true;teilG.add(um)}
+  pflanze(M,zT);pflG.visible=$('pfl').checked;
+  LAST={M,T,U,ta,ua};anzeigen();save();
+  clearTimeout(window.__dk);window.__dk=setTimeout(()=>{try{const p=platte();window.pofDruck&&pofDruck($('druckInfo'),p.V,p.F,'normal')}catch(e){}},250)}
+function platte(nur){const L=LAST,parts=[];const ux=L.U?L.M.Rt+L.U.Ra+8:0;
+  if(nur!=='unt')parts.push({a:L.ta,dx:0});if(nur!=='topf'&&L.ua)parts.push({a:L.ua,dx:nur==='unt'?0:ux});
+  let n=0,m=0;parts.forEach(p=>{n+=p.a.V.length;m+=p.a.F.length});const V=new Float32Array(n),F=new Uint32Array(m);let o=0,q=0;
+  parts.forEach(p=>{const b=o/3;for(let i=0;i<p.a.V.length;i+=3){V[o++]=p.a.V[i]+p.dx;V[o++]=p.a.V[i+1];V[o++]=p.a.V[i+2]}for(const f of p.a.F)F[q++]=f+b});return {V,F}}
+function drucker(){try{const D=window.pofDruckerWahl;return D.liste()[D.get()]}catch(e){return {n:'Bambu A1',b:[256,256,256]}}}
+const mm=v=>(+v).toFixed(1).replace('.',',');
+function anzeigen(){const L=LAST,M=L.M,pd=drucker(),dT=2*M.Rt,dU=L.U?2*L.U.Ra:0,erde=Math.PI*(M.H-BODEN)/3*(L.T.rTop**2+L.T.rTop*(M.Rb-M.amp*M.t-P.wand)+(M.Rb-M.amp*M.t-P.wand)**2)/1e6;
+  const g=(vol(L.ta)+(L.ua?vol(L.ua):0))/1000*1.24;
+  $('stats').textContent=`Topf Ø ${Math.round(dT)} × ${Math.round(M.H)} mm`+(L.U?` · Untersetzer Ø ${Math.round(dU)} × ${UH} mm`:'')+` · Platz innen ${mm(erde)} l · ca. ${Math.round(g)} g`;
+  $('untInfo').textContent=L.U?`Untersetzer: 6 mm Luft rundum, drei Stege heben den Topf ${STEG} mm an, damit Wasser abläuft.`:'Ohne Untersetzer: stell den Topf auf einen Teller oder lass das Loch weg.';
+  const I=[],bb=Math.min(pd.b[0],pd.b[1]);
+  if(dT>bb||M.H>pd.b[2])I.push(['r',`Topf passt nicht auf ${pd.n} (${Math.round(dT)} × ${Math.round(M.H)} mm, Platz ${bb} × ${pd.b[2]})`]);else I.push(['o',`Topf passt auf ${pd.n}`]);
+  if(L.U){if(dU>bb)I.push(['r','Untersetzer ist größer als die Platte']);else if(dT+dU+8>bb)I.push(['g','Topf und Untersetzer nacheinander drucken (zusammen zu breit)']);else I.push(['o','Topf und Untersetzer passen zusammen auf die Platte'])}
+  if(P.muster==='dreh'&&P.dreh>120)I.push(['g','Starke Drehung: steile Überhänge an den Rippen, langsamer drucken']);
+  if(!P.loch)I.push(['i','Ohne Loch: nur als Übertopf mit dem Plastiktopf drin, nicht direkt bepflanzen.']);
+  I.push(['i','Innen '+Math.round(2*M.ri)+' mm oben: der jetzige Topf rutscht mit 8 mm Luft hinein.']);
+  const st=I.some(x=>x[0]==='r')?'r':I.some(x=>x[0]==='g')?'g':'o',FB={o:['var(--green)','Passt'],g:['var(--amber)','Passt mit Hinweis'],r:['var(--red)','So nicht']}[st];
+  $('dc').innerHTML=`<div class="amp"><i style="background:${FB[0]}"></i>${FB[1]}</div><ul>${I.map(x=>`<li class="${x[0]}">${x[1]}</li>`).join('')}</ul>`;
+  window.__tpCheck={st,I};kxSize={w:Math.max(dT,dU),d:Math.max(dT,dU),h:M.H+($('pfl').checked?P.d*1.05:0)}}
+function passen(){const b=kxSize,d=Math.max(380,Math.max(b.w,b.h)*2.6/Math.min(1,Math.max(.6,cam.aspect))),v=cam.position.clone().sub(ctl.target).normalize();ctl.target.set(0,0,b.h*0.48);cam.position.copy(ctl.target).addScaledVector(v,d);ctl.update()}
+
+/* ---------- STL ---------- */
+function stlBlob(V,F){const nF=F.length/3,buf=new ArrayBuffer(84+nF*50),dv=new DataView(buf);const h='pof topfset';for(let i=0;i<h.length;i++)dv.setUint8(i,h.charCodeAt(i));dv.setUint32(80,nF,true);let o=84;
+  for(let f=0;f<nF;f++){const a=F[f*3]*3,b=F[f*3+1]*3,c=F[f*3+2]*3;const ux=V[b]-V[a],uy=V[b+1]-V[a+1],uz=V[b+2]-V[a+2],vx=V[c]-V[a],vy=V[c+1]-V[a+1],vz=V[c+2]-V[a+2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;
+    dv.setFloat32(o,nx/l,true);dv.setFloat32(o+4,ny/l,true);dv.setFloat32(o+8,nz/l,true);o+=12;for(const q of[a,b,c]){dv.setFloat32(o,V[q],true);dv.setFloat32(o+4,V[q+1],true);dv.setFloat32(o+8,V[q+2],true);o+=12}o+=2}return new Blob([buf],{type:'model/stl'})}
+function laden(nur){if(!LAST)return;const p=platte(nur),a=document.createElement('a');a.href=URL.createObjectURL(stlBlob(p.V,p.F));a.download=`pof_topf_${P.d}mm_${P.form}_${P.muster}${nur?'_'+nur:''}.stl`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+$('expStl').onclick=()=>laden();$('expTopf').onclick=()=>laden('topf');$('expUnt').onclick=()=>laden('unt');
+
+/* ---------- UI ---------- */
+$('gr').innerHTML=GR.map(([v,l])=>`<button data-k="${v}">${l}</button>`).join('');
+function sl(host,defs){$(host).innerHTML=defs.map(([k,l,mn,mx,st])=>`<div class="slider"><label for="p_${k}">${l}</label><input type="range" id="p_${k}" min="${mn}" max="${mx}" step="${st}" value="${P[k]}"><span class="v" id="v_${k}"></span></div>`).join('');
+  defs.forEach(([k,l,mn,mx,st,u])=>{const fmt=()=>{$('v_'+k).textContent=(st<1?(+P[k]).toFixed(1).replace('.',','):P[k])+(u?' '+u:'')};fmt();$('p_'+k).oninput=e=>{P[k]=+e.target.value;fmt();segOn();clearTimeout(window.__rb);window.__rb=setTimeout(rebuild,40)}})}
+const SEGS={form:'form',mus:'muster'};
+function segOn(){for(const id in SEGS)[...$(id).children].forEach(b=>b.classList.toggle('on',b.dataset.k===String(P[SEGS[id]])));[...$('gr').children].forEach(b=>b.classList.toggle('on',+b.dataset.k===P.d));
+  $('pMus').style.display=P.muster==='glatt'?'none':'';$('p_dreh').closest('.slider').style.display=P.muster==='dreh'?'':'none';$('p_tief').closest('.slider').style.display=P.muster==='kanten'?'none':''}
+for(const id in SEGS)$(id).onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;P[SEGS[id]]=b.dataset.k;segOn();rebuild()};
+$('gr').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;P.d=+b.dataset.k;sl('pGr',PG);segOn();rebuild();passen()};
+$('fil').innerHTML=FIL.map(([c,n])=>`<button title="${n}" aria-label="${n}" data-c="${c}" style="background:#${c}"></button>`).join('');
+$('fil').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.fil=parseInt(b.dataset.c,16);farbe();save()};
+function farbe(){mat.color.setHex(P.fil);[...$('fil').children].forEach(x=>x.classList.toggle('on',parseInt(x.dataset.c,16)===P.fil));$('gk').href='giesskanne.html?fil='+P.fil.toString(16).padStart(6,'0')}
+$('unters').onchange=e=>{P.unters=e.target.checked;rebuild()};$('loch').onchange=e=>{P.loch=e.target.checked;rebuild()};$('pfl').onchange=()=>{pflG.visible=$('pfl').checked;anzeigen();passen()};$('explo').onchange=rebuild;
+function ui(){sl('pGr',PG);sl('pForm',[]);sl('pMus',PM);segOn();farbe();$('unters').checked=P.unters;$('loch').checked=P.loch}
+function save(){try{localStorage.setItem('pofTopfset',JSON.stringify(P))}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem('pofTopfset')||'null');if(s&&s.d)Object.assign(P,s)}catch(e){}
+function ueberrasch(){const R=Math.random,pick=a=>a[Math.floor(R()*a.length)];
+  Object.assign(P,{d:pick(GR)[0],form:pick(['gerade','konisch','konisch','stark']),muster:pick(['glatt','rippen','rippen','kanten','dreh']),n:Math.round(12+R()*30),tief:+(1+R()*3).toFixed(1),dreh:Math.round(20+R()*100),hoch:Math.round(80+R()*40),fil:parseInt(pick(FIL)[0],16)});ui();rebuild();passen()}
+$('ueb').onclick=ueberrasch;window.__tpP=P;window.__tpSet=o=>{Object.assign(P,o);ui();rebuild()};
+$('gedruckt').onclick=()=>window.pofGedruckt&&pofGedruckt({snap:()=>{R3.render(scene,cam);return canvas.toDataURL('image/jpeg',.88)},titel:'Topf-Set '+P.d/10+' cm · '+P.muster,art:'topfset',daten:JSON.parse(JSON.stringify(P))});
+function resize(){pofWant();const w=stage.clientWidth,h=stage.clientHeight;R3.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);
+ui();resize();
+mountKontext(THREE,{scene,cam,ctl,stage,hide:[ground],light:key,mode:'stand',key:'topfset',minView:300,size:()=>kxSize});
+pofLoop(()=>ctl.update(),()=>R3.render(scene,cam));
+try{pofDruckKnopf('expStl',()=>({name:`pof_topf_${P.d}mm`,titel:'Topf-Set',modus:'normal',export:()=>$('expStl').click()}))}catch(e){}
+(async()=>{try{const Mf=(await import('https://cdn.jsdelivr.net/npm/manifold-3d@2.5.1/manifold.js')).default;W=await Mf();W.setup();$('lade').remove();rebuild();passen();
+  if(new URLSearchParams(location.search).has('ueberrasch')){ueberrasch();try{const u=new URL(location.href);u.searchParams.delete('ueberrasch');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}}}catch(e){console.error(e);$('lade').textContent='3D-Rechner lädt nicht – bitte Seite neu laden.'}})();
+</script>
+<script>
+(function(){if(!window.POF_VERS)return;document.querySelectorAll('[data-ver]').forEach(function(e){var v=POF_VERS[e.dataset.ver];if(v)e.textContent='v'+v.v})})();
+</script>
+<script src="druck.js"></script><script src="filament.js"></script>
+<script src="drucke.js"></script>
+<script src="../vollbild.js" data-stage="#stage" data-panel="#panel"></script>
+<script src="oberflaeche.js"></script><script src="drucker.js"></script>
+</body>
+</html>
