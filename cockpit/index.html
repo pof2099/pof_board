@@ -31,12 +31,20 @@ h1{font-size:32px;font-weight:600;margin:40px 0 4px;letter-spacing:-.03em;line-h
 .b.mic.on{background:var(--mark);border-color:var(--mark);color:var(--mark-ink)}
 .k.hoert{border-color:var(--ink2)}
 .hin{color:var(--mute);font-size:12.5px;margin-top:18px;line-height:1.5}
-.st{min-height:16px;margin:0 0 12px}
+.stz{min-height:16px;margin:0 0 12px}
+.of{background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame,3px);margin:0 0 14px;overflow:hidden}
+.ofh{display:flex;align-items:baseline;gap:10px;padding:12px 14px 10px}
+.ofh b{font-size:16px;font-weight:600;letter-spacing:-.01em}.ofh .n{margin-left:auto;color:var(--mute);font-size:12.5px;font-variant-numeric:tabular-nums}
+.or{display:flex;align-items:center;gap:12px;padding:11px 14px;border-top:1px solid var(--line)}
+.or .q{flex:1;min-width:0}.or .q div{font-size:15px;line-height:1.35}.or .q .rn{display:block;margin-top:3px}
+.or .b{text-decoration:none}
+.of .leer{padding:4px 14px 14px;margin:0;text-align:left}
 </style></head><body><div class="w">
-<span class="rn">cockpit · drei chats</span>
+<span class="rn">cockpit · offen + drei chats</span>
 <h1>Cockpit <small data-ver="cockpit" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
 <p class="s">Drei Chats, immer da. Antippen, Aufgabe sagen, fertig. Der Chat holt sie sich und antwortet hier.</p>
-<div class="rn st" id="st"></div>
+<div class="rn stz" id="st"></div>
+<section class="of" id="of" aria-label="Offen für dich"><div class="ofh"><b>Offen für dich</b><span class="n" id="ofn"></span></div><div id="ofl"><div class="leer">Lädt …</div></div></section>
 <div class="k3" id="k3"></div>
 <p class="hin">Mikro antippen und sprechen, nochmal antippen zum Senden. Oder tippen und Enter. Namen änderst du mit „Name“: so heißt der Chat auf dem Mac.</p>
 </div>
@@ -51,12 +59,19 @@ var K=STD.slice(),M={k1:[],k2:[],k3:[]},db=null,rec=null,hoert=null;
 var MIC='<svg viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg>';
 function zeit(t){if(!t)return'';var d=new Date(t),h=new Date();return(d.toDateString()===h.toDateString()?'':d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' ')+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}
 function bau(){
-  $('k3').innerHTML=K.map(function(k,i){return'<section class="k" data-k="'+k.id+'"><div class="kh"><span class="rn">'+String(i+1).padStart(2,'0')+'</span><b>'+esc(k.name)+'</b><button class="ed" data-ed="'+k.id+'">Name</button></div><div class="kl" id="l_'+k.id+'"></div><div class="kf"><textarea rows="1" id="t_'+k.id+'" placeholder="Aufgabe für '+esc(k.name)+'"></textarea><button class="b mic" data-mic="'+k.id+'" aria-label="Aufgabe sagen">'+MIC+'</button><button class="b" data-go="'+k.id+'">Senden</button></div></section>'}).join('');
+  $('k3').innerHTML=K.map(function(k,i){return'<section class="k" data-k="'+k.id+'"><div class="kh"><span class="rn">'+String(i+1).padStart(2,'0')+'</span><b>'+esc(k.name)+'</b><button class="ed" data-ed="'+k.id+'">Name</button></div><div class="kl" id="l_'+k.id+'"></div><div class="kf"><textarea rows="1" id="t_'+k.id+'" placeholder="Aufgabe …" aria-label="Aufgabe für '+esc(k.name)+'"></textarea><button class="b mic" data-mic="'+k.id+'" aria-label="Aufgabe sagen">'+MIC+'</button><button class="b" data-go="'+k.id+'">Senden</button></div></section>'}).join('');
   K.forEach(function(k){zeig(k.id)});
 }
 function zeig(id){var l=$('l_'+id);if(!l)return;var L=(M[id]||[]).slice(-30);
   l.innerHTML=L.length?L.map(function(m){var w=m.by==='pof'&&!m.gesehen;return'<div class="m '+(m.by==='claude'?'claude':'pof')+(w?' wait':'')+'"><div class="t">'+esc(m.text)+'</div><span class="rn">'+(m.by==='claude'?'claude · ':'')+zeit(m.at)+'</span></div>'}).join(''):'<div class="leer">Noch nichts. Sag eine Aufgabe.</div>';
   l.scrollTop=l.scrollHeight}
+var OF=null;
+function offenLink(o){var l=String(o.link||'');if(!l&&o.chat_id)l='claude://claude.ai/epitaxy/'+o.chat_id;return /^(claude|https):\/\//.test(l)?l:''}
+function offen(){var L=(OF||[]).filter(function(o){return o&&!o.erledigt&&o.frage});
+  L.sort(function(a,b){return new Date(a.seit||0)-new Date(b.seit||0)});
+  $('ofn').textContent=OF===null?'':(L.length?L.length+' offen':'');
+  $('ofl').innerHTML=OF===null?'<div class="leer">'+(db?'Lädt …':'Nur im pof Board sichtbar.')+'</div>':L.length?L.map(function(o){var l=offenLink(o);
+    return'<div class="or"><div class="q"><div>'+esc(o.frage)+'</div><span class="rn">'+esc(o.chat||'Chat')+(o.seit?' · seit '+zeit(o.seit):'')+'</span></div>'+(l?'<a class="b" href="'+esc(l)+'">Öffnen</a>':'')+'</div>'}).join(''):'<div class="leer">Nichts offen.</div>'}
 function st(t){$('st').textContent=t||''}
 async function senden(id){var ta=$('t_'+id),t=(ta.value||'').trim();if(!t)return;
   if(!db){st('Nicht verbunden: öffne das Cockpit im pof Board (mit Login).');return}
@@ -81,11 +96,13 @@ document.addEventListener('click',function(e){var b;
   if(b=e.target.closest('[data-ed]')){var k=K.find(function(x){return x.id===b.dataset.ed}),n=prompt('Name des Chats (wie auf dem Mac):',k.name);
     if(n&&n.trim()){k.name=n.trim().slice(0,60);bau();db&&db.doc('cockpit/kanaele').set({kanaele:K,ts:Date.now()}).catch(function(){})}}});
 document.addEventListener('keydown',function(e){var t=e.target;if(t.tagName==='TEXTAREA'&&t.id.indexOf('t_')===0&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();senden(t.id.slice(2))}});
-bau();
+bau();offen();
+window.__offenSet=function(l){OF=l;offen()};
 window.__cockpitSet=function(k,m){if(k)K=k;if(m)M=m;bau()};
 (async function(){try{var P=window.parent;if(!P||P===window||!P.claude)throw 0;db=await P.claude.use('db');
   db.doc('cockpit/kanaele').onSnapshot(function(d){if(d.exists&&d.data().kanaele&&d.data().kanaele.length===3){K=d.data().kanaele;bau()}});
   STD.forEach(function(s){db.doc('cockpit/'+s.id).onSnapshot(function(d){M[s.id]=d.exists?(d.data().items||[]):[];zeig(s.id)})});
-  st('Verbunden')}catch(e){st('Nur Vorschau: im pof Board öffnen, dann wird gesendet.')}})();
+  db.doc('freigaben/offen').onSnapshot(function(d){var x=d.exists?d.data():{};OF=x.items||[];offen()});
+  st('Verbunden')}catch(e){offen();st('Nur Vorschau: im pof Board öffnen, dann wird gesendet.')}})();
 })();
 </script></body></html>
