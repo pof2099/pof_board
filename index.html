@@ -5287,11 +5287,16 @@ function renderHome(){
   db.doc('claude/status').onSnapshot(s=>{ST=s.exists?s.data():null;STloaded=true;renderHome()});
   /* To-dos: einmal abonnieren (stand vorher im Wettbewerbe-Zuhörer und kam bei jeder Änderung neu dazu) */
   db.doc('todo/liste').onSnapshot(s=>{TD=(s.exists&&s.data().items)||[];renderHome()});
-  /* Fristen aus Wettbewerbe und Studium auf der Startseite */
-  db.doc('uni/wettbewerbe').onSnapshot(s=>{const L=(s.exists&&s.data().list)||[],now=Date.now();
-    const F=L.filter(x=>x.bis&&x.bis>now-864e5&&x.empfehlung!=='nein').sort((a,b)=>((a.empfehlung==='ja'?0:1)-(b.empfehlung==='ja'?0:1))||a.bis-b.bis).slice(0,3);FR=F.map(x=>({name:x.name,frist:x.frist||'',d:Math.ceil((x.bis-now)/864e5)}));renderHome();
+  /* Fristen aus Wettbewerbe und Studium auf der Startseite; v381: dazu Abgaben und Termine aus dem Kalender (Doc kalender/fristen, {list:[{titel,bis,ort}]}) */
+  let WBL=[],KAL=[];
+  const fristen=()=>{const now=Date.now();
+    const A=WBL.filter(x=>x.bis&&x.bis>now-864e5&&x.empfehlung!=='nein').map(x=>({name:x.name,frist:x.frist||'',fach:x.fach||'',bis:x.bis,ja:x.empfehlung==='ja'}));
+    const K=KAL.map(x=>({name:x.titel||x.name||'Termin',frist:'aus dem Kalender',fach:x.ort||'',bis:+new Date(x.bis),ja:true})).filter(x=>x.bis&&x.bis>now-864e5);
+    const F=[...A,...K].sort((a,b)=>((a.ja?0:1)-(b.ja?0:1))||a.bis-b.bis).slice(0,3);FR=F.map(x=>({name:x.name,frist:x.frist,d:Math.ceil((x.bis-now)/864e5)}));renderHome();
     $('hFristW').hidden=!F.length;
-    $('hFrist').innerHTML=F.map(x=>{const d=Math.ceil((x.bis-now)/864e5),amp=d<14?'rot':d<30?'gelb':'grau';return `<li class="${d<=21?'w':''} amp-${amp}" title="${amp==='rot'?'unter 14 Tagen':amp==='gelb'?'unter 30 Tagen':'mehr als 30 Tage'}"><time>${d<=0?'heute':d+' T.'}</time><i class="amp"></i><span>${esc(x.name)} <small style="color:var(--mute)">· ${esc(x.fach||'')} · ${esc(x.frist||'')}</small></span></li>`}).join('')},()=>{});
+    $('hFrist').innerHTML=F.map(x=>{const d=Math.ceil((x.bis-now)/864e5),amp=d<14?'rot':d<30?'gelb':'grau';return `<li class="${d<=21?'w':''} amp-${amp}" title="${amp==='rot'?'unter 14 Tagen':amp==='gelb'?'unter 30 Tagen':'mehr als 30 Tage'}"><time>${d<=0?'heute':d+' T.'}</time><i class="amp"></i><span>${esc(x.name)} <small style="color:var(--mute)">· ${esc(x.fach)} · ${esc(x.frist)}</small></span></li>`}).join('')};
+  db.doc('uni/wettbewerbe').onSnapshot(s=>{WBL=(s.exists&&s.data().list)||[];fristen()},()=>{});
+  db.doc('kalender/fristen').onSnapshot(s=>{KAL=(s.exists&&s.data().list)||[];fristen()},()=>{});
 }catch(e){}})();
 setInterval(renderHome,30e3);setInterval(()=>{try{renderPill()}catch(e){}},30e3);
 /* Seitenleiste: Titel statt Logo, passend zum Bereich */
