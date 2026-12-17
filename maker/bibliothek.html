@@ -1,0 +1,79 @@
+<!doctype html><html lang="de"><head>
+<meta charset="utf-8">
+<!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://bvsjsqdebwnfdqietxbd.supabase.co https://nominatim.openstreetmap.org https://de.wikipedia.org https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Druck-Bibliothek</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--ui)}
+.w{max-width:980px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 90px}
+.zur{display:inline-block;color:var(--ink);text-decoration:none;font-size:13px;border:1px solid var(--line2);padding:6px 10px;border-radius:var(--r-ctl,6px)}
+h1{font-size:30px;font-weight:600;margin:28px 0 6px;letter-spacing:-.03em}p.s{color:var(--mute);margin:0 0 16px}
+.sec{font-size:14px;font-weight:600;letter-spacing:-.01em;margin:30px 0 12px}
+/* Bilanz je Artikel: Randzeile wie auf dem Kontaktbogen */
+.bil{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.bz{border:1px solid var(--line);border-radius:var(--r-frame,3px);background:var(--card);padding:10px 12px}
+.bz b{display:block;font-size:14px;overflow-wrap:anywhere}.bz span{display:block;font:400 11px/1.4 var(--rand,var(--ui));letter-spacing:.02em;color:var(--mute);margin-top:4px}
+.bz span.fe{color:var(--bad,var(--red))}
+.filt{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.filt button{border:1px solid var(--line2);background:none;color:var(--mute);border-radius:var(--r-pill,8px);padding:7px 13px;font:inherit;font-size:13px;cursor:pointer}.filt button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.dk2{border:1px solid var(--line);border-radius:var(--r-frame,3px);background:var(--card);overflow:hidden;display:flex;flex-direction:column}
+.bf{aspect-ratio:4/3;background:#eceae5;display:grid;place-items:center;color:#8e8e89;font-size:12px;position:relative}
+.bf img{width:100%;height:100%;object-fit:cover;display:block}
+.erg{position:absolute;left:8px;top:8px;font-size:11.5px;padding:2px 8px;border-radius:var(--r-frame,3px);background:rgba(255,255,255,.9);color:#121212}
+.erg.ok{color:#1f7a3a}.erg.fe{color:#b3261e}
+.bd{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.bd b{font-size:14.5px;overflow-wrap:anywhere}.bd .ze{font:400 11px/1.45 var(--rand,var(--ui));letter-spacing:.02em;color:var(--mute)}
+.bd button{margin-top:auto;align-self:flex-start;border:1px solid var(--line2);background:none;color:var(--ink);border-radius:var(--r-pill,8px);padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+.leer{color:var(--mute);padding:14px 0}
+.mo{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.mo>div{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-frame,3px);max-width:420px;width:100%;padding:18px}
+.mo h3{margin:0 0 6px;font-size:17px}.mo p{margin:6px 0;color:var(--mute);font-size:13.5px}.mo .ak{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.mo button{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:var(--r-pill,8px);padding:9px 14px;font:inherit;cursor:pointer}.mo button.y{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+@media(hover:hover) and (pointer:fine){.bd button:hover,.filt button:hover{border-color:var(--ink2)}}
+</style><script src="../theme.js"></script></head><body><div class="w">
+<a class="zur" href="./">‹ Maker Space</a>
+<h1>Druck-Bibliothek</h1>
+<p class="s">Jeder Druck mit Bild, Einstellungen und Ergebnis. Fehldrucke werden je Artikel gezählt. „Genau so nochmal“ fragt immer erst nach.</p>
+<div class="sec">Bilanz je Artikel</div><div class="bil" id="bil"><div class="leer">Noch keine Drucke.</div></div>
+<div class="sec">Alle Drucke</div>
+<div class="filt" id="filt"><button data-f="alle" class="on">Alle</button><button data-f="ok">Gelungen</button><button data-f="fe">Fehldrucke</button></div>
+<div class="gr" id="gr"><div class="leer">Lade …</div></div>
+<p class="s" style="font-size:12.5px;margin-top:18px">Das Bild ist das Vorschaubild aus „Gedruckt ✓“. Ein Kamerafoto je Druck kommt dazu, sobald die Drucker-Brücke am Druckende ein Foto speichert.</p>
+</div>
+<script>
+/* v369 (17.12.2026): Druck-Bibliothek. Liest drucker/auftraege (echte Drucke vom X2D) und maker/drucke („Gedruckt ✓“).
+   Probe-Slices (trocken, v364) zählen nicht. „Genau so nochmal“ legt erst nach Rückfrage einen Auftrag über op=nochmal an. */
+(function(){
+var $=function(i){return document.getElementById(i)},esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var P=window.parent&&window.parent!==window?window.parent:null,A=[],M=[],F='alle';
+function art(x){return String(x.titel||x.name||'Druck').replace(/^Vorschau:\s*/,'').replace(/\s*·.*$/,'').trim()||'Druck'}
+function zeit(s){s=Math.round(s/60);return s<60?s+' Min.':Math.floor(s/60)+' Std. '+(s%60?s%60+' Min.':'')}
+function liste(){var L=[];
+  A.forEach(function(a){if(a.trocken)return;var fe=a.stufe==='fehler'||(a.text&&/abgebrochen|failed/i.test(a.text)&&a.stufe!=='laeuft'),ok=a.stufe==='fertig'&&!fe;
+    L.push({q:'d',id:a.id,titel:a.titel||a.name,art:art(a),at:a.at||a.t,ok:ok,fe:fe,lauf:!ok&&!fe,info:a.info,modus:a.modus,slot:a.slot,opt:a.opt,bild:null,text:a.text})});
+  M.forEach(function(m){L.push({q:'m',id:m.id,titel:m.titel,art:art(m),at:m.at,ok:true,fe:false,lauf:false,drucker:m.drucker,notiz:m.notiz,bild:m.bild})});
+  return L.sort(function(a,b){return (b.at||0)-(a.at||0)})}
+function draw(){var L=liste(),B={};
+  L.forEach(function(x){var b=B[x.art]=B[x.art]||{n:0,fe:0,g:0};b.n++;if(x.fe)b.fe++;if(x.info&&x.info.gramm)b.g+=x.info.gramm});
+  var K=Object.keys(B).sort(function(a,b){return B[b].n-B[a].n});
+  $('bil').innerHTML=K.length?K.map(function(k){var b=B[k];return '<div class="bz"><b>'+esc(k)+'</b><span>'+b.n+' Druck'+(b.n>1?'e':'')+(b.g?' · '+Math.round(b.g)+' g':'')+'</span><span class="'+(b.fe?'fe':'')+'">'+(b.fe?b.fe+' Fehldruck'+(b.fe>1?'e':'')+' ('+Math.round(b.fe/b.n*100)+' %)':'keine Fehldrucke')+'</span></div>'}).join(''):'<div class="leer">Noch keine Drucke.</div>';
+  var S=L.filter(function(x){return F==='alle'||(F==='ok'?x.ok:x.fe)});
+  $('gr').innerHTML=S.length?S.map(function(x){var e=x.fe?'<span class="erg fe">Fehldruck</span>':x.ok?'<span class="erg ok">gelungen</span>':'<span class="erg">läuft / offen</span>';
+    var ein=[];if(x.modus)ein.push(x.modus==='vase'?'Spiralvase':'normal');if(x.slot)ein.push('Fach '+x.slot);if(x.opt)Object.keys(x.opt).slice(0,3).forEach(function(k){ein.push(k.replace(/_/g,' ')+' '+x.opt[k])});if(x.drucker)ein.push(x.drucker);
+    var wert=x.info&&x.info.sekunden?zeit(x.info.sekunden)+(x.info.gramm?' · '+Math.round(x.info.gramm)+' g':''):'';
+    return '<div class="dk2"><div class="bf">'+(x.bild?'<img alt="'+esc(x.titel)+'" data-blob="'+esc(x.bild)+'">':'kein Bild')+e+'</div><div class="bd"><b>'+esc(x.titel||'Druck')+'</b>'
+      +'<span class="ze">'+(x.at?new Date(x.at).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'}):'')+(wert?' · '+wert:'')+'</span>'
+      +(ein.length?'<span class="ze">'+esc(ein.join(' · '))+'</span>':'')+(x.notiz?'<span class="ze">'+esc(x.notiz)+'</span>':'')+(x.fe&&x.text?'<span class="ze" style="color:var(--bad,var(--red))">'+esc(x.text)+'</span>':'')
+      +(x.q==='d'&&!x.lauf?'<button data-n="'+esc(x.id)+'">Genau so nochmal</button>':'')+'</div></div>'}).join(''):'<div class="leer">'+(F==='fe'?'Keine Fehldrucke.':'Noch keine Drucke.')+'</div>';
+  $('gr').querySelectorAll('img[data-blob]').forEach(function(im){try{P&&P.pofBlob&&P.pofBlob(im.dataset.blob,im)}catch(e){}})}
+$('filt').onclick=function(e){var b=e.target.closest('[data-f]');if(!b)return;F=b.dataset.f;[].forEach.call($('filt').children,function(x){x.classList.toggle('on',x===b)});draw()};
+$('gr').onclick=function(e){var b=e.target.closest('[data-n]');if(!b)return;var a=A.find(function(x){return x.id===b.dataset.n});if(!a)return;
+  var m=document.createElement('div');m.className='mo';m.innerHTML='<div role="dialog" aria-label="Nochmal drucken"><h3>'+esc(a.titel||a.name)+' nochmal drucken?</h3><p>Gleiche Datei, gleiche Einstellungen'+(a.slot?', Fach '+a.slot:'')+'. Der Drucker startet, sobald der Mac den Auftrag holt.</p><p>Liegt die Platte frei und ist genug Filament da?</p><div class="ak"><button data-x>Abbrechen</button><button class="y" data-ok>Ja, drucken</button></div></div>';
+  document.body.appendChild(m);m.onclick=async function(ev){if(ev.target===m||ev.target.closest('[data-x]')){m.remove();return}if(!ev.target.closest('[data-ok]'))return;
+    var k=ev.target.closest('[data-ok]');k.disabled=true;k.textContent='…';try{var r=await window.__fn('drucker?op=nochmal',{id:a.id});k.textContent=r&&r.ok?'Gesendet ✓':'Ging nicht'}catch(err){k.textContent='Ging nicht'}setTimeout(function(){m.remove()},1200)}};
+window.__fn=function(op,b){if(!P||!P.pofFn)return Promise.reject(new Error('nicht verbunden'));return P.pofFn(op,b)};
+window.__bibSet=function(a,m){A=a||[];M=m||[];draw()};
+(async function(){try{if(!P||!P.claude)throw 0;var db=await P.claude.use('db');
+  db.doc('drucker/auftraege').onSnapshot(function(d){A=(d.exists&&d.data().list)||[];draw()},function(){});
+  db.doc('maker/drucke').onSnapshot(function(d){M=(d.exists&&d.data().list)||[];draw()},function(){})}catch(e){draw()}})();
+})();
+</script></body></html>
