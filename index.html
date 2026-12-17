@@ -2265,11 +2265,17 @@ window.pofOrbApi={
    const mx=Math.max(0,...(t.items||[]).filter(i=>i.by!=='claude'&&typeof i.y==='number').map(i=>i.y+(i.h||160)));
    addItem({type:'note',x:0,y:mx+40,w:220,h:160,text:v,color:'#fff1a8',at:Date.now()});ta.value='';ta.style.height='auto';selId=null;window.pofBList()};
  addEventListener('resize',()=>{apply()});apply()}
-/* Suche über alles: Aufgaben, Notizen, Bücher, Projekte, To-dos. ⌘K / Strg+K oder Suchfeld auf der Startseite */
-{const ov=document.createElement('div');ov.id='suche';ov.hidden=true;ov.innerHTML='<div class="su-b"><input type="search" placeholder="Suchen: Aufgaben, Notizen, Bücher, Projekte …" aria-label="Suchen"><div class="su-r"></div></div>';document.body.appendChild(ov);
- const inp=ov.querySelector('input'),res=ov.querySelector('.su-r');let books=[],projs=null,todo=[];const esc3=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* Suche über alles: Aufgaben, Notizen, Bücher, Projekte, To-dos, Mails, Aufträge, Drucke und Vasen (v377).
+   ⌘K / Strg+K, Suchfeld auf der Startseite oder Tipp aufs Logo, wenn du schon auf dem Start bist */
+{const ov=document.createElement('div');ov.id='suche';ov.hidden=true;ov.innerHTML='<div class="su-b"><input type="search" placeholder="Suchen: Notizen, Aufträge, Mails, Drucke …" aria-label="Suchen"><div class="su-r"></div></div>';document.body.appendChild(ov);
+ const inp=ov.querySelector('input'),res=ov.querySelector('.su-r');let books=[],projs=null,todo=[],mails=[],auft=[],drucke=[];const esc3=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  (async()=>{try{const d=await claude.use('db');d.collection('bib').onSnapshot(sn=>{for(const c of sn.docChanges()){const x=c.doc.data()||{};books=books.filter(b=>b.id!==c.doc.id);if(c.type!=='removed')books.push({id:c.doc.id,t:x.title||x.titel||x.name||''})}});
-   d.doc('todo/liste').onSnapshot(x=>{todo=(x.exists&&x.data().items)||[]})}catch(e){}})();
+   d.doc('todo/liste').onSnapshot(x=>{todo=(x.exists&&x.data().items)||[]});
+   d.doc('mail/feed').onSnapshot(x=>{mails=(x.exists&&x.data().items)||[]});
+   d.doc('maker/auftraege').onSnapshot(x=>{auft=(x.exists&&x.data().auf)||[]});
+   d.doc('drucker/auftraege').onSnapshot(x=>{drucke=(x.exists&&x.data().list)||[]})}catch(e){}})();
+ const dat3=t=>{try{return t?new Date(t).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}):''}catch(e){return''}};
+ const geh=(k,w)=>()=>{if(w&&window.pofOpenWeb)pofOpenWeb(w);else if(window.pofHome)pofHome.go(k)};
  const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  function snip(t,q){t=String(t||'');const i=norm(t).indexOf(q);if(i<0)return esc3(t.slice(0,80));const a=Math.max(0,i-30);return (a?'…':'')+esc3(t.slice(a,i))+'<mark>'+esc3(t.slice(i,i+q.length))+'</mark>'+esc3(t.slice(i+q.length,i+q.length+60))+'…'}
  async function run(){const q=norm(inp.value.trim());if(q.length<2){res.innerHTML='<div class="su-e">Mindestens 2 Buchstaben.</div>';return}
@@ -2280,6 +2286,9 @@ window.pofOrbApi={
    books.filter(b=>norm(b.t).includes(q)).forEach(b=>R.push({k:'Buch',t:b.t,s:'',go:()=>window.pofHome&&pofHome.go('bib')}));
    (projs||[]).filter(p=>norm([p.t,p.p,p.sub,p.desc,p.inst].join(' ')).includes(q)).slice(0,8).forEach(p=>R.push({k:p.k==='Architektur'||p.k==='Praktikum'?'Projekt':'Foto',t:p.t,s:esc3([p.p,p.y].filter(Boolean).join(' · ')),go:()=>window.pofOpenWeb&&pofOpenWeb('web/#'+encodeURIComponent(p.id))}));
    todo.filter(x=>!x.done&&norm(x.t+' '+(x.tun||'')).includes(q)).forEach(x=>R.push({k:'To-do',t:x.t,s:esc3(x.tun||''),go:()=>window.pofHome&&pofHome.go('todo')}));
+   (mails||[]).filter(m=>m&&norm([m.betreff,m.von,m.z].join(' ')).includes(q)).slice(0,10).forEach(m=>R.push({k:'Mail',t:m.betreff||'(ohne Betreff)',s:esc3([m.von,dat3(m.at)].filter(Boolean).join(' · '))+(m.z&&norm(m.z).includes(q)?' – '+snip(m.z,q):''),go:geh('mail')}));
+   (auft||[]).filter(a=>a&&norm([a.w,a.k,a.dr,a.st].join(' ')).includes(q)).slice(0,10).forEach(a=>R.push({k:'Auftrag',t:a.w||a.k||'Auftrag',s:esc3([a.k,a.st,a.bis?'bis '+dat3(a.bis):''].filter(Boolean).join(' · ')),go:geh('maker','maker/auftraege.html')}));
+   (drucke||[]).filter(x=>x&&norm([x.titel,x.name,x.text].join(' ')).includes(q)).slice(0,10).forEach(x=>R.push({k:x.modus==='vase'?'Vase':'Druck',t:x.titel||x.name||'Druck',s:esc3([x.text,dat3(x.at)].filter(Boolean).join(' · ')),go:geh('drucker')}));
    res.innerHTML=R.slice(0,40).map((r,n)=>`<button type="button" data-n="${n}"><span class="su-k">${r.k}</span><b>${esc3(r.t)}</b>${r.s?`<span class="su-s">${r.s}</span>`:''}</button>`).join('')||'<div class="su-e">Nichts gefunden.</div>';res._R=R}
  let tm=null;inp.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(run,120)});
  res.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;const r=res._R[+b.dataset.n];close();r&&r.go()});
@@ -4923,7 +4932,7 @@ body.guest .hpage [data-g="no"],body.guest .rail [data-g="no"]{display:none!impo
 <header class="navb" id="navb"><button class="nb" id="navBack" aria-label="Zurück"></button><span class="nt" id="navT"></span><button class="nb nr" id="navR" hidden></button></header>
 <section class="hpage hload" id="home" aria-label="Start"><div class="hwrap">
   <div class="hhead">
-    <div class="hkopf"><span class="hlogo pof-logo">pof</span><h1 class="hdate" id="hDate"></h1><p class="hzitat" id="hZitat"></p></div>
+    <div class="hkopf"><span class="hlogo pof-logo" role="button" tabindex="0" title="Suchen" onclick="window.pofSuche&&pofSuche()">pof</span><h1 class="hdate" id="hDate"></h1><p class="hzitat" id="hZitat"></p></div>
     <button class="hlive" id="hLive" data-g="no"><span class="hlz"><i></i><em id="hLiveW">Claude</em></span><span id="hLiveT">–</span></button>
   </div>
   <div class="hconn" id="hConn" hidden role="alert"><b id="hConnT">Claude ist nicht verbunden</b><span id="hConnS"></span><div class="hconnb"><button id="hConnC" data-g="no">Starter-Satz für Claude kopieren</button><button id="hConnL" data-g="no" class="hcalt">Anleitung lesen</button></div></div>
@@ -5061,6 +5070,7 @@ function webKey(){if(!wovOn())return null;const w=$('wov');let p=w.dataset.p||''
   return WEBK[(p.replace(/^\.?\//,'').split(/[\/?#]/)[0])]||null}
 /* Leiste auch im Fenster: App-Bereich wählen schließt das Fenster, Unterseiten wechseln direkt */
 rail.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+  if(k==='home'&&b.classList.contains('rlogo')&&!wovOn()&&curMode()==='home'&&window.pofSuche){pofSuche();return} /* v377: Logo auf dem Start öffnet die Suche */
   const intoWeb=k!=='home'&&!AREAS[k][2]&&!['people','out'].includes(k);
   const was=wovOn()?null:curMode();
   go(k);if(wovOn()&&!intoWeb)window.pofCloseWeb&&pofCloseWeb({how:'rail'});
