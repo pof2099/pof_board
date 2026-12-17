@@ -83,7 +83,7 @@ body.embed #stage>*:not(canvas),body.embed>*:not(#app),body.embed #panel,body.em
     <div class="grp" id="lochGrp"><h2>Öffnungen oben</h2><div class="seg" id="loch"><button data-l="1">1 · offen</button><button data-l="2">2</button><button data-l="3">3</button><button data-l="4">4</button><button data-l="5">5</button><button data-l="6">6</button></div>
       <button type="button" id="lochNeu" style="margin-top:8px;border:1px solid var(--line);background:none;color:inherit;border-radius:var(--r-pill,8px);padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer">↻ Hälse neu verteilen</button>
       <p class="muted" id="lochInfo" style="margin:8px 0 0"></p></div>
-    <div class="grp"><h2>Farbe (Filament)</h2><div class="sw" id="fil"></div></div>
+    <div class="grp"><h2>Farbe (Filament)</h2><div class="sw" id="fil"></div><div id="filAmsW" hidden><p class="muted" style="margin:10px 0 6px;font-size:12px">Im Drucker (AMS) · Fach antippen</p><div class="sw" id="filAms"></div></div></div>
     <div class="grp"><h2>Ansicht</h2>
       <label class="tog"><input type="checkbox" id="optik" checked> Optik-Modus (weiches Licht, Schatten, Glanz)</label>
       <div class="seg" id="matSel" style="margin-top:8px"><button data-m="pla" class="on">PLA matt</button><button data-m="silk">PLA Silk</button><button data-m="petg">PETG</button></div>
@@ -246,7 +246,17 @@ $('segs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!
 $('segAdd').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const last=P.segs[P.segs.length-1];P.segs.push({k:b.dataset.a,a:1,w:last?last.w:0.8});bk();rebuild();save()};
 $('mus').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.muster=b.dataset.m;[...$('mus').children].forEach(x=>x.classList.toggle('on',x===b));rebuild()};
 $('fil').innerHTML=FIL.map(([c,n])=>`<button title="${n}" data-c="${c}" style="background:#${c}" class="${parseInt(c,16)===P.fil?'on':''}"></button>`).join('');
-$('fil').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.fil=parseInt(b.dataset.c,16);mat.color.setHex(P.fil);[...$('fil').children].forEach(x=>x.classList.toggle('on',x===b));save()};
+$('fil').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.fil=parseInt(b.dataset.c,16);mat.color.setHex(P.fil);[...$('fil').children,...$('filAms').children].forEach(x=>x.classList.toggle('on',x===b));save()};
+/* v365 (17.12.2026): echte Filamentfarbe. Die Drucker-Brücke meldet die Rollen im AMS (drucker/status.faecher).
+   Die Vorschau nimmt die Farbe aus dem Fach, das du zuletzt zum Drucken gewählt hast; jedes Fach ist auch als Knopf da. */
+function amsFarben(st){const F=((st&&st.faecher)||[]).filter(f=>f&&/^[0-9a-f]{6}/i.test(f.farbe||'')).map(f=>({...f,c:String(f.farbe).slice(0,6).toLowerCase()}));
+  if(!F.length)return;$('filAms').innerHTML=F.map(f=>`<button title="Fach ${f.fach} · ${(f.typ||'')} ${(f.name||'')}" data-c="${f.c}" data-fach="${f.fach}" style="background:#${f.c}"></button>`).join('');$('filAmsW').hidden=false;
+  let fach=1;try{fach=+localStorage.getItem('pofDruckFach')||1}catch(e){}const f=F.find(x=>+x.fach===fach)||F[0];
+  if(!window.__pofEmbed&&!window.__pofArctic){P.fil=parseInt(f.c,16);mat.color.setHex(P.fil);[...$('fil').children,...$('filAms').children].forEach(x=>x.classList.toggle('on',x.dataset.c===f.c&&(!x.dataset.fach||+x.dataset.fach===+f.fach)))}}
+$('filAms').onclick=e=>{const b=e.target.closest('button');if(!b)return;try{localStorage.setItem('pofDruckFach',b.dataset.fach)}catch(x){}P.fil=parseInt(b.dataset.c,16);mat.color.setHex(P.fil);[...$('fil').children,...$('filAms').children].forEach(x=>x.classList.toggle('on',x===b));save()};
+window.__amsSet=amsFarben;
+(async()=>{try{const T=(()=>{try{return window.top.claude?window.top:window.parent}catch(e){return window.parent}})();if(!T||T===window||!T.claude)return;
+  const db=await T.claude.use('db'),d=await db.doc('drucker/status').get();if(d.exists)amsFarben(d.data())}catch(e){}})();
 $('printer').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.drucker=b.dataset.p;[...$('printer').children].forEach(x=>x.classList.toggle('on',x===b));info()};
 /* Öffnungen: 1 = klassisch offen (Spiralvase). Ab 2 Hälse auf einem geschlossenen Kegel, alle nach oben. */
 function lochUi(){const n=P.lampe?1:Math.max(1,P.loch|0);$('lochGrp').hidden=!!P.lampe;[...$('loch').children].forEach(b=>b.classList.toggle('on',+b.dataset.l===n));$('lochNeu').hidden=n<2;
