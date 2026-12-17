@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-16T21:38",
+ "stand": "2026-12-17T21:38",
  "annahme": 25,
  "tage": [
   {
@@ -67,14 +67,7 @@
      "t": "23:57",
      "msg": "App-Icon = handwritten pof, Shop: zufälliger Featured-Print, flüssigere Bedienung, Server-Größenlimit"
     }
-   ],
-   "wasserL": {
-    "niedrig": 0.26,
-    "mittel": 16.77,
-    "hoch": 45.27
-   },
-   "wasserArt": "geschaetzt",
-   "anfragen": 1006
+   ]
   },
   {
    "tag": "2026-12-12",
@@ -373,14 +366,7 @@
      "t": "23:55",
      "msg": "Regal neu: hell, freigestellte Objekte, Holzbretter"
     }
-   ],
-   "wasserL": {
-    "niedrig": 1.28,
-    "mittel": 82.12,
-    "hoch": 221.72
-   },
-   "wasserArt": "geschaetzt",
-   "anfragen": 4927
+   ]
   },
   {
    "tag": "2026-12-13",
@@ -611,14 +597,7 @@
      "t": "23:28",
      "msg": "Website-Ausschnitte neu, Board/Archiv-Schalter, Zurück genau eine Ebene, Notiz-Archiv, Clipper rund, Gießkanne parametrisch, Regal ruhig, Roboter-Vollbild"
     }
-   ],
-   "wasserL": {
-    "niedrig": 1.11,
-    "mittel": 71.13,
-    "hoch": 192.06
-   },
-   "wasserArt": "geschaetzt",
-   "anfragen": 4268
+   ]
   },
   {
    "tag": "2026-12-14",
@@ -729,14 +708,7 @@
      "t": "21:38",
      "msg": "Verlauf 2026-12-14"
     }
-   ],
-   "wasserL": {
-    "niedrig": 0.45,
-    "mittel": 28.92,
-    "hoch": 78.08
-   },
-   "wasserArt": "geschaetzt",
-   "anfragen": 1735
+   ]
   },
   {
    "tag": "2026-12-15",
@@ -787,10 +759,10 @@
   },
   {
    "tag": "2026-12-16",
-   "aenderungen": 12,
-   "zeilen": 2822,
-   "mitClaudeStd": 3.6,
-   "frueherStd": 113,
+   "aenderungen": 22,
+   "zeilen": 5249,
+   "mitClaudeStd": 5.5,
+   "frueherStd": 210,
    "bild": "tage/2026-12-16.jpg",
    "handy": "tage/2026-12-16-handy.jpg",
    "liste": [
@@ -841,145 +813,167 @@
     {
      "t": "19:00",
      "msg": "App am Handy: alte Fassung beim Öffnen erkennen und einmal neu laden"
-    }
-   ],
-   "wasserL": {
-    "niedrig": 0.15,
-    "mittel": 9.83,
-    "hoch": 26.55
-   },
-   "wasserArt": "geschaetzt",
-   "anfragen": 590
-  }
- ],
- "wasser": {
-  "stand": "2026-12-16T20:50+01:00",
-  "von": "2026-12-11",
-  "bis": "2026-12-16",
-  "datenbasis": "Claude-Code-Sitzungsdateien auf pofs Mac (~/.claude/projects, inkl. Unteragenten): jede Modell-Anfrage einmal gezaehlt. Chats in der Claude-App/claude.ai sind nicht enthalten. Aeltere Sitzungsdateien gibt es nicht mehr; Tage ohne Daten sind geschaetzt.",
-  "anfragenJeAktiveStd": 347,
-  "mlJeAnfrage": {
-   "niedrig": 0.26,
-   "mittel": 16.67,
-   "hoch": 45.0
-  },
-  "vergleich": {
-   "glasL": 0.25,
-   "duschminuteL": 10
-  },
-  "quellen": [
-   {
-    "wert": "0,26 ml je Anfrage",
-    "stufe": "niedrig",
-    "kurz": "Google 2025: 0,26 ml",
-    "text": "Google (Elsworth u. a.), Measuring the environmental impact of delivering AI at Google scale, Aug. 2025: Median-Textanfrage an Gemini 0,26 ml Wasser (nur Rechenzentrum, ohne Wasser fuer Stromerzeugung).",
-    "url": "https://arxiv.org/abs/2508.15734"
-   },
-   {
-    "wert": "ca. 17 ml je Anfrage",
-    "stufe": "mittel",
-    "kurz": "Li u. a. 2023: 10–50 ml",
-    "text": "Li, Yang, Islam, Ren, Making AI Less „Thirsty“, 2023 (Comm. ACM 2025): GPT-3 „trinkt“ 500 ml fuer etwa 10–50 mittellange Antworten, inkl. Wasser fuer Strom. Mitte: 500 ml / 30.",
-    "url": "https://arxiv.org/abs/2304.03271"
-   },
-   {
-    "wert": "45 ml je Anfrage",
-    "stufe": "hoch",
-    "kurz": "Mistral 2025: 45 ml",
-    "text": "Mistral AI mit Carbone 4 und ADEME, Lebenszyklusanalyse Mistral Large 2, Juli 2025: 45 ml Wasser je Antwort von 400 Token (Le Chat).",
-    "url": "https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai"
-   }
-  ],
-  "summe": {
-   "anfragen": 16516,
-   "anfragenGemessen": 3990,
-   "tokenGemessen": 976238075,
-   "ausgabeTokenGemessen": 4461993,
-   "wasserL": {
-    "niedrig": 4.29,
-    "mittel": 275.27,
-    "hoch": 743.22
-   }
-  },
-  "tage": [
-   {
-    "tag": "2026-12-11",
-    "art": "geschaetzt",
-    "anfragen": 1006,
-    "aktivStd": 2.9,
-    "token": null,
-    "wasserL": {
-     "niedrig": 0.26,
-     "mittel": 16.77,
-     "hoch": 45.27
-    }
-   },
-   {
-    "tag": "2026-12-12",
-    "art": "geschaetzt",
-    "anfragen": 4927,
-    "aktivStd": 14.2,
-    "token": null,
-    "wasserL": {
-     "niedrig": 1.28,
-     "mittel": 82.12,
-     "hoch": 221.72
-    }
-   },
-   {
-    "tag": "2026-12-13",
-    "art": "geschaetzt",
-    "anfragen": 4268,
-    "aktivStd": 12.3,
-    "token": null,
-    "wasserL": {
-     "niedrig": 1.11,
-     "mittel": 71.13,
-     "hoch": 192.06
-    }
-   },
-   {
-    "tag": "2026-12-14",
-    "art": "geschaetzt",
-    "anfragen": 1735,
-    "aktivStd": 5.0,
-    "token": null,
-    "wasserL": {
-     "niedrig": 0.45,
-     "mittel": 28.92,
-     "hoch": 78.08
-    }
-   },
-   {
-    "tag": "2026-12-15",
-    "art": "geschaetzt",
-    "anfragen": 590,
-    "aktivStd": 1.7,
-    "token": null,
-    "wasserL": {
-     "niedrig": 0.15,
-     "mittel": 9.83,
-     "hoch": 26.55
-    }
-   },
-   {
-    "tag": "2026-12-16",
-    "art": "gemessen",
-    "anfragen": 3990,
-    "aktivStd": 11.5,
-    "token": {
-     "eingabe": 21532,
-     "ausgabe": 4461993,
-     "cacheSchreiben": 19109766,
-     "cacheLesen": 952644784,
-     "gesamt": 976238075
     },
-    "wasserL": {
-     "niedrig": 1.04,
-     "mittel": 66.5,
-     "hoch": 179.55
+    {
+     "t": "21:38",
+     "msg": "Verlauf 2026-12-16"
+    },
+    {
+     "t": "21:18",
+     "msg": "Startseite ohne Sprung, Wasser im Verlauf, Shop/Website im Kontaktbogen, Diktat am Logo, Icons, Übergänge, Als Nächstes posten, Feedback per Sprache, Boards vorbereitet, Protokoll-Grafiken"
+    },
+    {
+     "t": "21:40",
+     "msg": "Shop als unendliche Fläche wie die Website (Prints, freigestellte Vasen), Bereich Staffage vorbereitet"
+    },
+    {
+     "t": "22:08",
+     "msg": "Maker: Geländer und Druckbahn (HiWi-Skripte) eingebunden"
+    },
+    {
+     "t": "22:35",
+     "msg": "Shop: Staffage-Paket Küche (bald), quadratische Bildfelder"
+    },
+    {
+     "t": "22:44",
+     "msg": "Kontaktbogen auf den letzten Seiten: Partner, Kalender, Klemmen, Protokolle"
+    },
+    {
+     "t": "22:45",
+     "msg": "E-Mails: so benannt, Arbeits-Mails ausgeblendet, nur mit Login"
+    },
+    {
+     "t": "22:47",
+     "msg": "Cockpit: drei Chats nebeneinander, Aufgabe sagen oder tippen"
+    },
+    {
+     "t": "22:52",
+     "msg": "KP-Board: 38 Felder mit Analysen, Plänen, Fotos, V3-Bildern"
+    },
+    {
+     "t": "23:45",
+     "msg": "sw v165"
     }
-   }
-  ]
- }
+   ]
+  },
+  {
+   "tag": "2026-12-17",
+   "aenderungen": 28,
+   "zeilen": 1748,
+   "mitClaudeStd": 4.7,
+   "frueherStd": 70,
+   "bild": "tage/2026-12-17.jpg",
+   "handy": "tage/2026-12-17-handy.jpg",
+   "liste": [
+    {
+     "t": "00:08",
+     "msg": "Posten: alle geplanten Posts als Kalender, mit Weg-Knopf"
+    },
+    {
+     "t": "00:23",
+     "msg": "Posten: Titelbilder als kleine JPG-Dateien statt in der Datenbank"
+    },
+    {
+     "t": "00:38",
+     "msg": "Staffage Café im Shop (bald), ohne lokalen ZIP-Pfad; shop v34, sw v167"
+    },
+    {
+     "t": "00:47",
+     "msg": "Lernkarten: eigene Seite ohne Konto (Fotos → Lernordner → Karteikarten); sw v168"
+    },
+    {
+     "t": "01:24",
+     "msg": "Lange Texte brechen um, Häkchen in Schriftfarbe; Staffage-Texte (Meter) + neue Bilder; 41 neue Posten-Daumen; sw v169"
+    },
+    {
+     "t": "01:32",
+     "msg": "Cockpit v2: „Offen für dich“ liest freigaben/offen; Statuszeile ohne Kasten, Platzhalter kurz; sw v170"
+    },
+    {
+     "t": "01:38",
+     "msg": "v378 Website: Umschalter Board/Archiv merkt sich die Wahl"
+    },
+    {
+     "t": "01:40",
+     "msg": "v377 Suche über alles: Mails, Aufträge, Drucke, Vasen; Logo auf dem Start öffnet die Suche"
+    },
+    {
+     "t": "01:41",
+     "msg": "v377 Nachtrag: Suchfeld auf dem Start nennt die neuen Quellen"
+    },
+    {
+     "t": "01:43",
+     "msg": "v375 Start: sieben Bereiche, Leiste in gleicher Reihenfolge"
+    },
+    {
+     "t": "01:44",
+     "msg": "v381 Start: Fristen auch aus kalender/fristen (App-Seite; Kalender lesen wartet auf pof)"
+    },
+    {
+     "t": "01:45",
+     "msg": "v370 Vorschläge: Admin-Stimmen an jeder Karte, ab zwei Ja nach oben"
+    },
+    {
+     "t": "01:48",
+     "msg": "v364 Druckdialog: Vorschau mit Zeit, Gramm, Preis aus Probe-Slice (trocken, druckt nie)"
+    },
+    {
+     "t": "01:49",
+     "msg": "v365 Vasen: Farbe aus dem AMS-Fach (drucker/status.faecher)"
+    },
+    {
+     "t": "01:50",
+     "msg": "v382 Aufträge: Rest und Preis je Gramm pro Rolle, Vorschau nutzt den Preis (Rechnungen -> Ausgaben wartet auf pof)"
+    },
+    {
+     "t": "01:53",
+     "msg": "v369 Maker: Druck-Bibliothek (Bilder, Einstellungen, Fehldrucke je Artikel, nochmal mit Rückfrage)"
+    },
+    {
+     "t": "01:58",
+     "msg": "v368 Maker: Topf-Set (Übertopf, Untersetzer passt automatisch, Gießkanne in derselben Farbe)"
+    },
+    {
+     "t": "02:03",
+     "msg": "v367 Maker: Schilder (Pflanzenstecker, Türschild, Regalschild, Schrift erhaben/vertieft, zweifarbig)"
+    },
+    {
+     "t": "02:07",
+     "msg": "v366 Maker: Ersatzteile (Foto mit Maßstab, Maße antippen mit Lupe, Klemme/Halter/Knopf)"
+    },
+    {
+     "t": "02:15",
+     "msg": "v396 Lampenfuß: Schalter am Kabel statt im Fuß, Hinweis Alu-Rohr Ø 12 mm"
+    },
+    {
+     "t": "02:16",
+     "msg": "Posten: Daumen für Reels 61–70, Reel 18 und 30 neu gebaut"
+    },
+    {
+     "t": "09:09",
+     "msg": "Posten: Daumen für Reels 71–79"
+    },
+    {
+     "t": "11:15",
+     "msg": "Posten: Daumen Reel 13b, Fotos 01.–07.01., Reels 80–81"
+    },
+    {
+     "t": "16:15",
+     "msg": "Maker Space v50: Startseite mit 3D-Vorschaubildern, scharfe Zuletzt-Bilder; Protokolle v3"
+    },
+    {
+     "t": "16:29",
+     "msg": "Staffage Bad und WC im Shop (bald); Shop-Fehler beim Neuladen behoben; shop v35, sw v173"
+    },
+    {
+     "t": "16:49",
+     "msg": "Profil: Konto löschen für Gäste (App Store), board v15 konto_loeschen, Cache v174"
+    },
+    {
+     "t": "17:25",
+     "msg": "App Store: Datenschutz- und Hilfe-Seite, keine rote Meldung beim ersten Start, Cache v175"
+    }
+   ]
+  }
+ ]
 }
