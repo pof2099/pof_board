@@ -260,10 +260,12 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const big=f=>'img/'+f+'.jpg', small=f=>'t/'+f+'.jpg';
 const meta=p=>[p.p===p.t?'':p.p,p.y].filter(Boolean).join(', ');
 let P=[],order=[],filter='',view='grid',SHOP='';
-/* Start ist immer das Board; Archiv über den Umschalter oben rechts (oder Menü), eigene Adresse #archiv,
+/* Start: zuletzt gewählte Ansicht (v378), sonst Board; Archiv über den Umschalter oben rechts (oder Menü), eigene Adresse #archiv,
    Zurück im Browser führt vom Archiv wieder aufs Board */
 try{filter=sessionStorage.getItem('pof_f')||''}catch(e){}
+/* v378 (17.12.2026): der Umschalter merkt sich die letzte Wahl, auch am Handy */
 if(location.hash==='#archiv')view='arch';
+else{try{if(localStorage.getItem('pof_view')==='arch'){view='arch';history.replaceState(null,'','#archiv')}}catch(e){}}
 function setView(v){if(v!=='arch')v='grid';const was=view;view=v;
   if(v==='arch'&&location.hash!=='#archiv')history.pushState(null,'','#archiv');
   else if(v==='grid'&&location.hash==='#archiv'){history.pushState(null,'',location.pathname+location.search)}
@@ -286,7 +288,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&cur<0&&document.body.classLi
 function draw(){
   for(const b of document.querySelectorAll('.menu [data-f]')){b.setAttribute('aria-pressed',b.dataset.f===filter);b.dataset.n=String(P.filter(p=>!b.dataset.f||p.k===b.dataset.f).length).padStart(2,'0')}
   for(const b of document.querySelectorAll('.menu [data-v],#vsw [data-v]'))b.setAttribute('aria-pressed',b.dataset.v===view);
-  document.body.classList.toggle('va',view==='arch');document.body.classList.toggle('vb',view!=='arch');
+  document.body.classList.toggle('va',view==='arch');document.body.classList.toggle('vb',view!=='arch');try{localStorage.setItem('pof_view',view)}catch(e){}
   if(view==='arch')drawArch();else layout();
 }
 
