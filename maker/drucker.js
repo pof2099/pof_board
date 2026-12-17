@@ -42,15 +42,34 @@
       <div class="pdr-n" style="color:${s.ok?'var(--green)':'var(--amber)'}">${s.ok?'● ':'○ '}${s.t}${s.ok?'':'<br><span style="color:var(--mute)">Der Auftrag wartet trotzdem und startet, sobald der Mac wieder da ist.</span>'}</div>
       ${window.pofOberflaeche?pofOberflaeche.ui(o.modus):''}
       <p style="margin-top:12px">${o.farben&&o.farben.length>1?'Farben aus dem AMS (Fach je Farbe)':'Welches Fach im AMS?'}</p><div class="pdr-f">${[1,2,3,4].map(i=>`<button data-f="${i}" class="${i===slot?'on':''}">Fach ${i}</button>`).join('')}</div>
-      <div class="pdr-s" hidden>${STUFEN.map(([k,t])=>`<div data-s="${k}"><i>○</i>${t}</div>`).join('')}</div><div class="pdr-bar" hidden><b></b></div><p data-t></p>
-      <div class="pdr-r"><button data-x>Abbrechen</button><button data-tab hidden>Drucker-Tab öffnen</button><button class="p" data-go>Jetzt drucken</button></div>`);
+      <div class="pdr-s" hidden>${STUFEN.map(([k,t])=>`<div data-s="${k}"><i>○</i>${t}</div>`).join('')}</div><div class="pdr-bar" hidden><b></b></div><p data-t></p><div class="pdr-n" data-vz hidden></div>
+      <div class="pdr-r"><button data-x>Abbrechen</button><button data-tab hidden>Drucker-Tab öffnen</button><button data-vor title="Slict auf dem Mac zur Probe, druckt nicht">Zeit, Gramm, Preis</button><button class="p" data-go>Jetzt drucken</button></div>`);
     const $=q=>m.querySelector(q);if(window.pofOberflaeche)pofOberflaeche.binden(m);
     m.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{slot=+b.dataset.f;try{localStorage.setItem('pofDruckFach',slot)}catch(x){}m.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b))});
     $('[data-x]').onclick=()=>m.remove();
     $('[data-tab]').onclick=()=>{try{TOP.pofOpenWeb?TOP.pofOpenWeb('drucker/'):location.href='../drucker/'}catch(e){location.href='../drucker/'}m.remove()};
     const zeig=(i,t,ok)=>{m.querySelectorAll('[data-s]').forEach((d,j)=>{d.className=j<i||ok&&j<=i?'ok':j===i?'on':'';d.querySelector('i').textContent=d.className==='ok'?'✓':j===i?'●':'○'});$('[data-t]').textContent=t||'';$('.pdr-bar b').style.width=Math.max(5,(i+(ok?1:.5))/STUFEN.length*100)+'%'};
+    /* v364 (17.12.2026): Vorschau aus dem echten Slice. Legt einen Probe-Auftrag an (trocken: die Brücke slict und hört vor dem Drucker auf),
+       zeigt Dauer, Gramm und Kosten. Druckt nie. Preis pro Gramm: localStorage pofPreisG (Standard 0,025 €), später aus dem Finanzen-Buch (v382). */
+    $('[data-vor]').onclick=async()=>{const vb=$('[data-vor]'),vz=$('[data-vz]');vb.disabled=true;vz.hidden=false;vz.style.color='var(--mute)';vz.textContent='Modell vorbereiten …';
+      const ft=x=>{vz.style.color='var(--amber)';vz.textContent=x;vb.disabled=false;vb.textContent='Nochmal berechnen'};
+      fangen=[];try{o.export()}catch(x){fangen=null;return ft('Export ging nicht: '+x.message)}
+      let n=-1;while(n!==fangen.length){n=fangen.length;await new Promise(r=>setTimeout(r,1300))}
+      const teile=fangen;fangen=null;if(!teile.length)return ft('Kein Modell gefunden.');
+      let id;try{const pf=[];for(const t of teile){vz.textContent='Lade Modell hoch …';const u=await fn('hochladen',{name:t.name});if(!u.url)throw new Error(u.fehler||'kein Upload-Link');
+          const r=await fetch(u.url,{method:'PUT',headers:{apikey:PUB,'content-type':'application/octet-stream','x-upsert':'true'},body:t.blob});if(!r.ok)throw new Error('Upload '+r.status);pf.push({name:t.name,pfad:u.pfad,...((o.meta&&o.meta[t.name])||{})})}
+        const a=await fn('auftrag',{name:(o.name||teile[0].name)+'_vorschau',titel:'Vorschau: '+(o.titel||''),modus:o.modus||'normal',slot,teile:pf,opt:window.pofOberflaeche?pofOberflaeche.opt():{},trocken:true});if(!a.id)throw new Error(a.fehler||'abgelehnt');id=a.id}
+      catch(x){return ft('Vorschau ging nicht: '+x.message+'. Es wurde nichts gedruckt.')}
+      vz.textContent='Der Mac slict zur Probe (1–3 Minuten), es wird nichts gedruckt …';
+      for(let k=0;k<160;k++){await new Promise(r=>setTimeout(r,2500));if(!document.body.contains(m))return;const A=await doc('drucker/auftraege');const a=A&&(A.list||[]).find(x=>x.id===id);if(!a)continue;
+        if(a.stufe==='fehler')return ft('Slicen ging nicht: '+(a.text||''));
+        if(a.info&&a.info.sekunden&&(a.stufe==='fertig'||a.stufe==='slicen'||a.info.gramm)){let pg=.025;try{pg=+localStorage.getItem('pofPreisG')||.025}catch(e){}
+          const g=a.info.gramm||0,eur=g*pg;vz.style.color='var(--ink2)';
+          vz.innerHTML=`<b>ca. ${fmt(a.info.sekunden)}</b> · ${Math.round(g)} g · ≈ ${eur.toFixed(2).replace('.',',')} €<br><span style="color:var(--mute)">aus dem echten Slice, nichts gedruckt · ${(pg*1000).toFixed(0)} € pro kg</span>`;vb.disabled=false;vb.textContent='Nochmal berechnen';return}
+        if(a.stufe==='fertig')return ft(a.text||'Fertig, aber ohne Werte.')}
+      ft('Der Mac hat nicht geantwortet. Es wurde nichts gedruckt.')};
     $('[data-go]').onclick=async()=>{
-      const go=$('[data-go]');go.disabled=true;go.textContent='Läuft …';$('[data-x]').textContent='Schließen';$('[data-tab]').hidden=false;
+      const go=$('[data-go]');go.disabled=true;go.textContent='Läuft …';$('[data-vor]').hidden=true;$('[data-x]').textContent='Schließen';$('[data-tab]').hidden=false;
       $('.pdr-s').hidden=false;$('.pdr-bar').hidden=false;zeig(0,'Modell vorbereiten …');
       fangen=[];try{o.export()}catch(x){fangen=null;try{fn('log',{wo:'maker',text:'Export: '+x.message})}catch(e){}zeig(0,'Export ging nicht: '+x.message);return}
       let n=-1;while(n!==fangen.length){n=fangen.length;await new Promise(r=>setTimeout(r,1300))}
