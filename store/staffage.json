@@ -15,7 +15,7 @@
     ".dwg"
    ],
    "rhino": "Rhino 7, 8 und 9",
-   "groesse_mb": 10.2,
+   "groesse_mb": 9.8,
    "preis": 12,
    "bild": "img/staffage/kueche_01_titel.jpg",
    "bilder": [
@@ -45,7 +45,7 @@
     ".dwg"
    ],
    "rhino": "Rhino 7, 8 und 9",
-   "groesse_mb": 11.9,
+   "groesse_mb": 11.4,
    "preis": 12,
    "bild": "img/staffage/cafe_01_titel.jpg",
    "bilder": [
@@ -55,6 +55,36 @@
     "img/staffage/cafe_04_nah.jpg",
     "img/staffage/cafe_05_ansichten.jpg",
     "img/staffage/cafe_06_beispiel_grundriss.jpg"
+   ],
+   "lizenz": "Für eigene Projekte, auch Wettbewerbe, Uni und Kundenarbeiten. Die Dateien selbst nicht weitergeben oder weiterverkaufen.",
+   "lizenz_en": "For your own projects, including competitions, university and client work. Do not pass on or resell the files themselves.",
+   "status": "bald"
+  },
+  {
+   "id": "bad",
+   "titel": "Bad und WC",
+   "titel_en": "Bathroom and WC",
+   "text": "40 Teile für Bad, WC-Anlage und barrierefreie Planung: WCs, Urinale, Kabinen, Waschtische, Duschen, Wannen, Griffe und die Bewegungsflächen nach DIN 18040 als Planungshilfe. Jedes als 3D-Block, Grundriss und zwei Ansichten. In echten Maßen (Meter), Wandobjekte schon in der richtigen Höhe, mit drei Beispielräumen.",
+   "text_en": "40 pieces for bathrooms, public toilets and accessible design: WCs, urinals, cubicles, basins, showers, baths, grab rails and DIN 18040 clear floor spaces as a planning aid. Each as a 3D block, plan and two elevations. Real-world sizes in metres, wall-hung items at the right height, with three example rooms.",
+   "beschreibung": "40 Teile für Bad, WC-Anlage und barrierefreie Planung: WCs, Urinale, Kabinen, Waschtische, Duschen, Wannen, Griffe und die Bewegungsflächen nach DIN 18040 als Planungshilfe. Jedes als 3D-Block, Grundriss und zwei Ansichten. In echten Maßen (Meter), Wandobjekte schon in der richtigen Höhe, mit drei Beispielräumen.",
+   "beschreibung_en": "40 pieces for bathrooms, public toilets and accessible design: WCs, urinals, cubicles, basins, showers, baths, grab rails and DIN 18040 clear floor spaces as a planning aid. Each as a 3D block, plan and two elevations. Real-world sizes in metres, wall-hung items at the right height, with three example rooms.",
+   "objekte": 40,
+   "anzahl": 40,
+   "formate": [
+    ".3dm",
+    ".dwg"
+   ],
+   "rhino": "Rhino 7, 8 und 9",
+   "groesse_mb": 10.6,
+   "preis": 12,
+   "bild": "img/staffage/bad_01_titel.jpg",
+   "bilder": [
+    "img/staffage/bad_01_titel.jpg",
+    "img/staffage/bad_02_uebersicht_3d.jpg",
+    "img/staffage/bad_03_grundriss.jpg",
+    "img/staffage/bad_04_nah.jpg",
+    "img/staffage/bad_05_ansichten.jpg",
+    "img/staffage/bad_06_beispiel_grundriss.jpg"
    ],
    "lizenz": "Für eigene Projekte, auch Wettbewerbe, Uni und Kundenarbeiten. Die Dateien selbst nicht weitergeben oder weiterverkaufen.",
    "lizenz_en": "For your own projects, including competitions, university and client work. Do not pass on or resell the files themselves.",

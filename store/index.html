@@ -1143,9 +1143,10 @@ $('checkout').onclick=async()=>{if(!cart.length){toast('Noch nichts im Warenkorb
 /* Staffage: 3D-Objekte für Rhino, nach Themen. Daten aus staffage.json ({"pakete":[…]} oder […]), Bilder unter img/staffage/.
    status 'bald' = ansehen, nicht kaufen. status 'verfuegbar' = in den Warenkorb, die Kasse liefert die Datei (Funktion kennt k:'staffage' noch nicht, siehe Bericht). */
 window.STAFFAGE=[];
-const stfTx=(de,en)=>window.LANG==='en'?en:de;
-const stfT=(p,k)=>window.LANG==='en'&&p[k+'_en']?p[k+'_en']:p[k];
-const stfPfad=u=>{u=String(u||'');return /^(img\/|\.\.\/)[\w\/.\-]+$/.test(u)&&!u.includes('..//')?u:''};
+/* function statt const: bauen() läuft schon weiter oben (Filter Staffage aus ?v= oder nach Neuladen) und braucht diese drei vorher. */
+function stfTx(de,en){return window.LANG==='en'?en:de}
+function stfT(p,k){return window.LANG==='en'&&p[k+'_en']?p[k+'_en']:p[k]}
+function stfPfad(u){u=String(u||'');return /^(img\/|\.\.\/)[\w\/.\-]+$/.test(u)&&!u.includes('..//')?u:''}
 function stfPakete(d){const L=Array.isArray(d)?d:(d&&Array.isArray(d.pakete)?d.pakete:[]);
   return L.filter(p=>p&&/^[\w-]{1,60}$/.test(String(p.id||''))&&p.titel).map(p=>({type:'staffage',id:String(p.id),titel:String(p.titel),name:String(p.titel),img:stfPfad(p.bild),ey:'',titel_en:p.titel_en?String(p.titel_en):'',
     anzahl:Math.max(0,Math.floor(+p.anzahl||0)),formate:(Array.isArray(p.formate)?p.formate:[]).map(f=>String(f).trim()).filter(f=>/^\.?[\w]{1,8}$/.test(f)).map(f=>f[0]==='.'?f:'.'+f).slice(0,6),
