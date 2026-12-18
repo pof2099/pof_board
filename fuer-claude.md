@@ -255,3 +255,11 @@ pof will nicht tippen, sondern antippen. Jede Frage an pof ist eine Notiz `kind:
 - **Maker Space › Lampenfuß** (`maker/lampenfuss.html`): Tisch- und Stehlampe. Fuß aus Scheiben (Kabelschlitz unten, Sand-Taschen, Sitz für den Stiel), Stiel aus Steckteilen, Kopf mit Mutterntasche für den Nippel M10×1. Die Kipp-Rechnung ist überschlagen (Schwerpunkt, Ziel mindestens 15°), nicht nach Norm geprüft. Stehlampe: Alu-Rohr Ø 12 mm als Kern. Offen: Schalterloch, Muster, Regal/Teilen/Vollbild (Vorschläge v395, v396).
 - **Angenommene Vorschläge** (`status:'ja'` in `claude/vorschlaege`) sind Aufträge. pof zählt sie als „offen“ (15.12.: 81). Bei jedem Durchgang prüfen, ob welche laut `versions.js` schon gebaut sind, und dann `fertig` + `fertigAt` setzen.
 - **Mac in der Pause**: Schläft der Mac, sind Ordner, Rhino und Ton-Aufnahme nicht erreichbar. Zugriff auf weitere Ordner vorher anfragen, solange pof noch da ist.
+
+## Social: Fokus und Qualität (18-12)
+Stand der Zahlen am 18.12.: TikTok und YouTube Shorts bringen je Reel 78–111 Aufrufe, Instagram-Reels 2, Pinterest wird nicht gezählt, Kommentare 0. Darum:
+- **Kanäle**: Standard sind TikTok, YouTube Shorts und Instagram (Schaufenster). X, Threads und Pinterest nur, wenn es keinen Mehraufwand macht. Neue Slots und Vorschläge bekommen `pl:['tt','yt','ig']`.
+- **Was vorn liegt, wiederholen**: Die zwei stärksten Posts (siehe `social/stats`) sind die Vorlage. Neue Reels sind Varianten derselben Machart, nicht jede Woche ein neues Format. Kein Format zweimal hintereinander, „was ist das?“ höchstens jedes vierte Reel.
+- **Qualitätsmaßstab je Reel** (die App zeigt ihn als „Qualität x von 5“, alles muss „passt“ sein, bevor du es als freigegeben meldest): erste Szene endet nach höchstens 3 s und ist schon das stärkste Bild; höchstens 20 s; erste Textzeile höchstens 70 Zeichen (wird bei YouTube der Titel); genau eine Aufforderung (Frage, Tipp oder Folgen); 3–5 Hashtags. Das Skript hat immer Sekunden, der Text ist nie leer.
+- **Uhrzeit-Test**: Je Woche gleich viele Posts um 12:30 und um 18:00, sonst lässt sich nie vergleichen.
+- **Nichts behaupten ohne Zahlen**: Format- und Wochentagsregeln erst ab zehn Posts, die mindestens drei Tage alt sind. Vorher in `social/stats.lage` ausdrücklich „noch offen“ schreiben. Aufrufe wachsen mit dem Alter, junge und alte Posts nie direkt vergleichen.

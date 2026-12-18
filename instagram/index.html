@@ -54,7 +54,7 @@ canvas.obj{display:block;width:100%;aspect-ratio:4/5;background:#ebe7e0}.mock .z
 .kn{font-size:13px;color:var(--mute);margin:0 0 10px;line-height:1.5}
 </style><script src="../theme.js"></script></head><body><div class="w">
 <h1>Post-Planer <small class="ver" data-ver="insta" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
-<p class="s">Einmal planen, überall posten: Instagram, TikTok, X, Threads, Pinterest. Dein @studio_pof-Raster vorher sehen: Bilder aus Website, Shop und Regal setzen, ziehen zum Umsortieren, Text und Datum dazu. Oben links = nächster Post.</p>
+<p class="s">Einmal planen, dort posten, wo die Aufrufe herkommen: TikTok und YouTube Shorts, dazu Instagram als Schaufenster (X, Threads, Pinterest bleiben wählbar). Jedes Reel zeigt einen Qualitäts-Check. Dein @studio_pof-Raster vorher sehen: Bilder aus Website, Shop und Regal setzen, ziehen zum Umsortieren, Text und Datum dazu. Oben links = nächster Post.</p>
 <div class="tb" id="tb"><button data-t="plan" class="on">Planer</button><button data-t="konten">Konten-Übersicht</button></div>
 <div id="uebersicht" hidden></div>
 <div class="schritte"><span><b><span class="rn">01</span>Claude plant</b>Bild, Text, Tag</span><span><b><span class="rn">02</span>Du prüfst</b>Vorschau je App</span><span><b><span class="rn">03</span>Posten</b>ein Tipp</span></div>
@@ -95,10 +95,12 @@ function oeffne(i){var s=D.slots[i];var h='<b>Post '+(i+1)+'</b>';
   if(s){$('ok').onclick=function(){s.text=$('tx').value;s.etsy=$('el').value.trim();if(s.etsy&&!/link in bio/i.test(s.text))s.text=(s.text?s.text+'\n\n':'')+'→ Link in Bio';s.d=$('dt').value;save();draw();zu()};$('weg').onclick=function(){D.slots[i]=null;save();draw();zu()};
     $('gepostet').onclick=function(){D.slots.splice(i,1);D.slots.push(null);D.gepostet=(D.gepostet||0)+1;save();draw();zu()}}}
 /* Überall posten: ein Text, angepasst je Plattform. Konten verbindet pof selbst; bis dahin macht „Alles fertig“ Text + Bild bereit */
-var PL=[['ig','Instagram',2200],['tt','TikTok',2200],['x','X',280],['th','Threads',500],['pin','Pinterest',500]];
+/* Fokus: Hier kommen die Aufrufe her (TikTok, YouTube Shorts); Instagram als Schaufenster. X, Threads, Pinterest bleiben wählbar, sind aber nicht mehr vorausgewählt. */
+var FOKUS=['tt','yt','ig'];
+var PL=[['tt','TikTok',2200],['yt','YouTube Shorts',5000],['ig','Instagram',2200],['x','X',280],['th','Threads',500],['pin','Pinterest',500]];
 D.konten=D.konten||{};
 /* Konten: Link zu jedem Profil; ohne Konto führt der Knopf zur Anmeldung. Handle tippst du einmal ein (Stift-Knopf). */
-var PROF={ig:['https://www.instagram.com/','https://www.instagram.com/accounts/emailsignup/'],tt:['https://www.tiktok.com/@','https://www.tiktok.com/signup'],x:['https://x.com/','https://x.com/i/flow/signup'],th:['https://www.threads.net/@','https://www.threads.net/'],pin:['https://www.pinterest.com/','https://www.pinterest.com/business/create/']};
+var PROF={yt:['https://www.youtube.com/@','https://www.youtube.com/'],ig:['https://www.instagram.com/','https://www.instagram.com/accounts/emailsignup/'],tt:['https://www.tiktok.com/@','https://www.tiktok.com/signup'],x:['https://x.com/','https://x.com/i/flow/signup'],th:['https://www.threads.net/@','https://www.threads.net/'],pin:['https://www.pinterest.com/','https://www.pinterest.com/business/create/']};
 if(D.konten.ig===undefined)D.konten.ig='studio_pof';
 function kan(){$('kan').innerHTML='<span style="border:0;padding-left:0">Konten:</span>'+PL.map(function(p){var h=D.konten[p[0]],h2=typeof h==='string'?h:'';
   return '<span class="'+(h?'on':'')+'">'+(h2?'<a href="'+PROF[p[0]][0]+encodeURIComponent(h2)+'" target="_blank" rel="noopener" style="color:inherit">'+p[1]+' @'+esc(h2)+' ↗</a>':'<a href="'+PROF[p[0]][1]+'" target="_blank" rel="noopener" style="color:inherit">'+p[1]+' · Konto anlegen ↗</a>')+' <button data-kh="'+p[0]+'" title="Name eintragen" aria-label="Name eintragen" style="border:0;background:none;color:inherit;cursor:pointer;padding:0 2px"><svg class="ik" viewBox="0 0 24 24" style="margin:0;width:14px;height:14px" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg></button></span>'}).join('');
@@ -132,11 +134,11 @@ function uebersicht(){var n=0,box=$('uebersicht');
 $('tb').onclick=function(e){var b=e.target.closest('[data-t]');if(!b)return;var k=b.dataset.t==='konten';[].forEach.call($('tb').children,function(x){x.classList.toggle('on',x===b)});$('uebersicht').hidden=!k;
   var w=document.querySelector('.w'),on=false;[].forEach.call(w.children,function(el){if(el.id==='uebersicht'){on=true;return}if(on)el.hidden=k});if(k)uebersicht()};
 /* Jetzt posten: Handy → Teilen-Menü mit Bild + Text (Instagram, TikTok … auswählen); Rechner → Text kopiert, Bild geladen, Seite der Plattform öffnet */
-var NEU={ig:'https://www.instagram.com/',tt:'https://www.tiktok.com/upload',x:'https://x.com/intent/post?text=',th:'https://www.threads.net/intent/post?text=',pin:'https://www.pinterest.com/pin-builder/?media='};
+var NEU={ig:'https://www.instagram.com/',tt:'https://www.tiktok.com/upload',yt:'https://www.youtube.com/upload',x:'https://x.com/intent/post?text=',th:'https://www.threads.net/intent/post?text=',pin:'https://www.pinterest.com/pin-builder/?media='};
 function laden(f){var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()}
 async function medien(v,k){var fs=[],o=objVon(v);if(o&&window.pofObj){var n='studio_pof_'+(v.titel||'post').replace(/[^\wäöü]+/gi,'_').toLowerCase();
     var vid=function(w,h){return pofObj.video(o,w,h).then(function(b){return new File([b],n+(b.type.indexOf('mp4')>0?'.mp4':'.webm'),{type:b.type})})};
-    if(k==='rl'||k==='tt')fs.push(await vid(1080,1920));else{fs.push(new File([await pofObj.still(o,1080,1350,true)],n+'_1.jpg',{type:'image/jpeg'}));if(k==='ig')fs.push(await vid(1080,1350))}
+    if(k==='rl'||k==='tt'||k==='yt')fs.push(await vid(1080,1920));else{fs.push(new File([await pofObj.still(o,1080,1350,true)],n+'_1.jpg',{type:'image/jpeg'}));if(k==='ig')fs.push(await vid(1080,1350))}
     if(v.obj)return fs}
   var urls=[v.bild||v.hi||v.u].concat(k==='ig'||k==='tt'?(v.bilder||[]):[]);for(var q=0;q<urls.length;q++){if(!urls[q])continue;var b0=await (await fetch(urls[q])).blob();fs.push(new File([b0],'pof_post_'+(q+1)+'.jpg',{type:b0.type||'image/jpeg'}))}return fs}
 async function jetztPosten(v,k){var text=typeof fassung==='function'?fassung(v.text||'',k):(v.text||'');
@@ -150,8 +152,9 @@ function fassung(text,p){if(typeof p==='string')p=[p==='rl'?'ig':p];var t=String
   if(p[0]==='x'){var k=tags.slice(0,2).join(' ');var max=280-(k?k.length+1:0);return(ohne.length>max?ohne.slice(0,max-1)+'…':ohne)+(k?' '+k:'')}
   if(p[0]==='th')return(ohne.length>480?ohne.slice(0,479)+'…':ohne)+(tags.length?' '+tags.slice(0,3).join(' '):'');
   if(p[0]==='pin')return ohne.split('\n')[0].slice(0,100)+'\n'+ohne.slice(0,400);
+  if(p[0]==='yt'){var yt=tags.filter(function(x){return x.toLowerCase()!=='#shorts'}).slice(0,4).concat('#Shorts');var zl=ohne.split('\n'),rest=zl.slice(1).join('\n').trim();return zl[0].slice(0,95)+(rest?'\n\n'+rest.slice(0,4800):'')+'\n'+yt.join(' ')}
   if(p[0]==='tt')return ohne.slice(0,2000)+(tags.length?'\n'+tags.slice(0,6).join(' '):'');return t}
-function ueberall(i){var s=D.slots[i];if(!s)return;var box=document.createElement('div');s.pl=s.pl||['ig','tt','x','th','pin'];
+function ueberall(i){var s=D.slots[i];if(!s)return;var box=document.createElement('div');s.pl=s.pl||FOKUS.slice();
   box.innerHTML='<p style="margin:14px 0 4px"><b>Überall posten</b> <small class="m">gleicher Inhalt, je Plattform angepasst</small></p><div class="pl">'+PL.map(function(p){return'<label><input type="checkbox" data-pl="'+p[0]+'"'+(s.pl.indexOf(p[0])>=0?' checked':'')+'>'+p[1]+'</label>'}).join('')+'</div><div id="vs"></div><button id="alle" style="margin-top:8px">Alles fertig machen</button> <small class="m" id="am"></small>';
   $('sp').appendChild(box);
   function vs(){var t=$('tx')?$('tx').value:s.text;$('vs').innerHTML=PL.filter(function(p){return s.pl.indexOf(p[0])>=0}).map(function(p){var f=fassung(t,p);return'<div class="vers"><b>'+p[1]+' · '+f.length+'/'+p[2]+'</b>'+esc(f)+'</div>'}).join('')}
@@ -168,7 +171,7 @@ $('sh').onclick=function(e){if(e.target===$('sh'))zu()};
 /* Claudes geplante Posts: D.vor = [{id,titel,text,d,zeit,warum,pl, obj:{typ,seed}, art:'karussell'|'reel'}] (alt: bild/bilder statt obj).
    obj = Objekt aus dem Maker Space (vase|lampe|stapel|feuerzeug|pinnwand|desk|klemme), objekte.js zeichnet es als 3D-Drehteller.
    Dazu würfelt die Seite selbst Vorschläge (GEN, jedes Mal ein anderes Objekt); erst wenn du etwas damit machst, landen sie in D.vor. */
-var PT={ig:'Instagram',rl:'Reel',tt:'TikTok',x:'X',th:'Threads',pin:'Pinterest'},PTK={},KAR={},GEN=[];
+var PT={ig:'Instagram',rl:'Reel',tt:'TikTok',yt:'YouTube Shorts',x:'X',th:'Threads',pin:'Pinterest'},PTK={},KAR={},GEN=[];
 var IC={h:'<svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.6 8 3.6 4.5 7 4.5c2.1 0 3.4 1.2 5 3 1.6-1.8 2.9-3 5-3 3.4 0 5.4 3.5 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg>',
   c:'<svg viewBox="0 0 24 24"><path d="M20.7 16.5A9.5 9.5 0 1 0 17 20.3l4.2 1.1z"/></svg>',s:'<svg viewBox="0 0 24 24"><path d="M22 3 9.2 10.1M22 3l-7 18-4.8-10.9L2 6.6z"/></svg>',
   b:'<svg viewBox="0 0 24 24"><path d="M19 21l-7-6-7 6V3h14z"/></svg>',r:'<svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',m:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zM16 9l5 6m0-6-5 6" stroke="#fff" stroke-width="2"/></svg>',cam:'<svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.8"/></svg>',d:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1" fill="#fff"/><circle cx="12" cy="12" r="1" fill="#fff"/><circle cx="19" cy="12" r="1" fill="#fff"/></svg>'};
@@ -177,8 +180,8 @@ function zahl(n){return n>999?(n/1000).toFixed(1).replace('.',',')+' Tsd.':n}
 function kopf(sub){return '<div class="kopf"><i><span>pof</span></i><div><b>studio_pof</b>'+(sub?'<small>'+sub+'</small>':'')+'</div><span class="dd">•••</span></div>'}
 function mock(v,k){var t=esc(v.text||'');if(typeof fassung==='function'){try{t=esc(fassung(v.text||'',k))}catch(e){}}
   var o=objVon(v),still=function(){return o?OC(o,'still'):'<img src="'+esc(v.bild)+'" alt="">'},lk=60+((o&&o.seed)||7)%240;
-  if(k==='rl'||k==='tt'){var med=o?OC(o,'turn'):'<img src="'+esc(v.bild)+'" alt="">';
-    if(k==='tt')return '<div class="mock tt">'+med+'<div class="rs"><div>'+IC.h+'</div><div>'+IC.c+'</div><div>'+IC.s+'</div></div><div class="ov"><b>@studio_pof</b>\n'+t+'</div></div>';
+  if(k==='rl'||k==='tt'||k==='yt'){var med=o?OC(o,'turn'):'<img src="'+esc(v.bild)+'" alt="">';
+    if(k==='tt'||k==='yt')return '<div class="mock tt">'+med+'<div class="rs"><div>'+IC.h+'</div><div>'+IC.c+'</div><div>'+IC.s+'</div></div><div class="ov"><b>@studio_pof</b>\n'+t+'</div></div>';
     return '<div class="mock rl">'+med+'<div class="ob"><span>Reels</span>'+IC.cam+'</div><div class="rs"><div>'+IC.h+'<br>'+zahl(lk*9)+'</div><div>'+IC.c+'<br>'+Math.round(lk/6)+'</div><div>'+IC.s+'<br>'+Math.round(lk/3)+'</div><div>'+IC.d+'</div></div>'+
       '<div class="ab"><div class="wer"><i><span>pof</span></i>studio_pof <span class="fo">Folgen</span></div><p>'+t.split('\n')[0]+'</p><small>studio_pof · Originalton</small></div><div class="bar"><b></b></div></div>'}
   if(k==='x'||k==='th')return '<div class="mock x"><div class="kopf"><i><span>pof</span></i><b>pof studio</b> <span style="color:#777">@studio_pof · jetzt</span></div><div class="fuss" style="padding-top:0">'+t+'</div>'+still()+'<div class="ic" style="padding-bottom:10px;color:#777">'+IC.c+IC.r+IC.h+IC.s+'</div></div>';
@@ -188,15 +191,27 @@ function mock(v,k){var t=esc(v.text||'');if(typeof fassung==='function'){try{t=e
   if(o&&!v.obj)S.splice(1,0,OC(o,'turn')+'<span class="snd">'+IC.m+'</span>');var n=S.length,k0=Math.min(KAR[v.id]||0,n-1);
   return '<div class="mock ig">'+kopf(o&&v.obj?'Originalton · studio_pof':'')+'<div style="position:relative">'+(n>1?'<span class="zahl">'+(k0+1)+'/'+n+'</span><button class="pf" data-kar="-1" style="left:8px">‹</button><button class="pf" data-kar="1" style="right:8px">›</button>':'')+'<div class="kar" data-k0="'+k0+'">'+S.map(function(x){return '<div>'+x+'</div>'}).join('')+'</div></div>'+
     '<div class="ic">'+IC.h+IC.c+IC.s+(n>1?'<span class="pk">'+S.map(function(_,i){return '<i class="'+(i===k0?'on':'')+'"></i>'}).join('')+'</span>':'<span style="flex:1"></span>')+IC.b+'</div><div class="lk">Gefällt '+zahl(lk*3)+' Mal</div><div class="fuss"><b>studio_pof</b> '+t+'</div><div class="zt">'+(v.d?new Date(v.d).toLocaleDateString('de-DE',{day:'numeric',month:'long'}).toUpperCase():'GERADE EBEN')+'</div></div>'}
+/* Qualitäts-Check für Reels: prüft, was sich am Text und am Skript prüfen lässt. Nichts wird blockiert, es steht nur da. */
+function qualitaet(v){var sk=String(v.reel||''),tx=String(v.text||''),sz=[],r=[];
+  sk.replace(/(\d+)\s*[–-]\s*(\d+)\s*s/g,function(_,a,b){sz.push([+a,+b]);return _});
+  var erste=tx.replace(/#[\wäöüß]+/gi,'').trim().split('\n')[0]||'',tags=(tx.match(/#[\wäöüß]+/gi)||[]).length;
+  r.push([sz.length>0&&sz[0][1]<=3,'Hook: erste Szene endet nach höchstens 3 s']);
+  r.push([sz.length>0&&sz[sz.length-1][1]<=20,'Länge: höchstens 20 s, damit es bis zum Ende geschaut wird']);
+  r.push([erste.length>0&&erste.length<=70,'Erste Zeile kurz (höchstens 70 Zeichen), sie wird Titel bei YouTube']);
+  r.push([/\?|folg|kommentar|schreib|welche|rate/i.test(tx),'Eine klare Aufforderung: Frage, Tipp oder Folgen']);
+  r.push([tags>=3&&tags<=5,'3 bis 5 Hashtags']);
+  return r}
+function qMal(v){if(v.art!=='reel'&&!v.reel)return '';var q=qualitaet(v),n=q.filter(function(x){return x[0]}).length;
+  return '<details style="margin-top:8px;font-size:13.5px"'+(n<q.length?' open':'')+'><summary style="cursor:pointer">Qualität '+n+' von '+q.length+'</summary><div style="margin:6px 0 0;color:var(--mute)">'+q.map(function(x){return '<div><span style="color:var(--'+(x[0]?'green':'amber')+')">'+(x[0]?'passt':'prüfen')+'</span> · '+esc(x[1])+'</div>'}).join('')+'</div></details>'}
 function liste(){var L=(D.vor||[]).filter(function(v){return !v.weg&&!v.drin}),ids={};(D.vor||[]).forEach(function(v){ids[v.id]=1});return GEN.filter(function(v){return !ids[v.id]}).concat(L)}
 function wuerfel(neu){if(!window.pofObj)return;var s0=+(localStorage.getItem('pofInstaGen')||0);if(neu||!s0){s0=1+Math.floor(Math.random()*1e6);try{localStorage.setItem('pofInstaGen',s0)}catch(e){}}
   GEN=[];for(var k=0;k<6;k++)GEN.push(pofObj.gen(s0+k*101,k,s0%7))}
 function vorMal(){var L=liste();var box=$('vorL');if(!box)return;
   if(!L.length){box.innerHTML='<p style="color:var(--mute);font-size:13.5px;margin:0 0 12px">Claude plant gerade neue Posts – sie erscheinen hier zum Prüfen.</p>';return}
-  box.innerHTML='<p style="margin:0 0 8px;display:flex;align-items:baseline;gap:8px"><b>Von Claude geplant</b> <small class="mk">'+L.length+' zum Prüfen</small><button id="neuW" style="margin-left:auto;min-height:32px;border:1px solid var(--line2);background:none;color:var(--ink);border-radius:var(--r-pill,8px);padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1.1"/><circle cx="15.5" cy="15.5" r="1.1"/><circle cx="12" cy="12" r="1.1"/></svg>Neue Ideen</button></p>'+L.map(function(v){var k=PTK[v.id]||(v.art==='reel'?'rl':'ig'),pl=v.pl||['ig','tt','x','th','pin'];if(objVon(v)&&pl.indexOf('rl')<0)pl=['ig','rl'].concat(pl.slice(1));
+  box.innerHTML='<p style="margin:0 0 8px;display:flex;align-items:baseline;gap:8px"><b>Von Claude geplant</b> <small class="mk">'+L.length+' zum Prüfen</small><button id="neuW" style="margin-left:auto;min-height:32px;border:1px solid var(--line2);background:none;color:var(--ink);border-radius:var(--r-pill,8px);padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1.1"/><circle cx="15.5" cy="15.5" r="1.1"/><circle cx="12" cy="12" r="1.1"/></svg>Neue Ideen</button></p>'+L.map(function(v){var k=PTK[v.id]||(v.art==='reel'?'rl':'ig'),pl=v.pl||FOKUS.slice();if(objVon(v)&&pl.indexOf('rl')<0)pl=['ig','rl'].concat(pl.filter(function(x){return x!=='ig'}));
    return '<div class="vor" data-v="'+esc(v.id)+'"><h3>'+esc(v.titel)+(v.obj?'<span class="art">'+(v.art==='reel'?'Reel':'Karussell')+'</span>':'')+'</h3><div class="wann">'+(v.d?new Date(v.d).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}):'')+(v.zeit?' · '+esc(v.zeit):'')+(v.warum?' · '+esc(v.warum):'')+'</div>'+
    '<div class="pt">'+pl.map(function(p){return '<button data-p="'+p+'" class="'+(p===k?'on':'')+'">'+PT[p]+'</button>'}).join('')+'</div>'+mock(v,k)+
-   (v.reel?'<details style="margin-top:8px;font-size:13.5px"><summary style="cursor:pointer">Reel-Skript</summary><pre style="white-space:pre-wrap;font:inherit;color:var(--mute);margin:6px 0 0">'+esc(v.reel)+'</pre></details>':'')+'<div class="akt"><button data-a="weg">Nicht so</button><button data-a="text">Text ändern</button><button data-a="reel">Skript</button><button data-a="post">Einplanen</button><button class="go" data-a="jetzt">Jetzt posten</button></div></div>'}).join('');
+   (v.reel?'<details style="margin-top:8px;font-size:13.5px"><summary style="cursor:pointer">Reel-Skript</summary><pre style="white-space:pre-wrap;font:inherit;color:var(--mute);margin:6px 0 0">'+esc(v.reel)+'</pre></details>':'')+qMal(v)+'<div class="akt"><button data-a="weg">Nicht so</button><button data-a="text">Text ändern</button><button data-a="reel">Skript</button><button data-a="post">Einplanen</button><button class="go" data-a="jetzt">Jetzt posten</button></div></div>'}).join('');
   box.querySelectorAll('.kar').forEach(function(c){var k0=+c.dataset.k0;if(k0)c.scrollLeft=k0*c.clientWidth;c.addEventListener('scroll',function(){var i=Math.round(c.scrollLeft/Math.max(1,c.clientWidth)),m=c.closest('.mock'),id=c.closest('.vor').dataset.v;if(KAR[id]===i)return;KAR[id]=i;
     var z=m.querySelector('.zahl');if(z)z.textContent=(i+1)+'/'+c.children.length;m.querySelectorAll('.pk i').forEach(function(d,j){d.classList.toggle('on',j===i)})},{passive:true})});
   var nw=$('neuW');if(nw)nw.onclick=function(){wuerfel(true);vorMal()};scan()}
@@ -209,8 +224,8 @@ document.addEventListener('click',function(e){var c=e.target.closest('.vor');if(
   if(a==='reel'){var r=prompt('Reel-Skript (Szenen mit Sekunden):',v.reel||'');if(r!=null){v.reel=r;save();vorMal()}return}
   if(a==='weg'){v.weg=1;save();vorMal();return}
   if(a==='text'){var t=prompt('Text für diesen Post:',v.text||'');if(t!=null){v.text=t;save();vorMal()}return}
-  if(a==='jetzt'){var k=PTK[v.id]||(v.art==='reel'?'rl':'ig'),tw=objVon(v)?toast(k==='rl'||k==='tt'||k==='ig'?'Video wird gedreht …':'Bild wird gerendert …'):null;jetztPosten(v,k).then(function(r){if(tw)tw.remove();v.gepostet=(v.gepostet||{});v.gepostet[k]=Date.now();save();toast(r==='geteilt'?'Teilen-Menü offen – '+PT[k]+' wählen, Text ist kopiert':'Text kopiert, '+(objVon(v)?'Bild/Video':'Bild')+' geladen – bei '+PT[k]+' einfügen')});return}
-  if(a==='post'){var i=D.slots.indexOf(null);if(i<0){D.slots.push(null);i=D.slots.length-1}D.slots[i]={u:v.bild||'',hi:v.bild||'',obj:v.obj||null,art:v.art||null,t:v.titel,text:v.text,d:v.d,pl:v.pl||['ig','tt','x','th','pin']};v.drin=1;save();draw();vorMal();
+  if(a==='jetzt'){var k=PTK[v.id]||(v.art==='reel'?'rl':'ig'),tw=objVon(v)?toast(k==='rl'||k==='tt'||k==='yt'||k==='ig'?'Video wird gedreht …':'Bild wird gerendert …'):null;jetztPosten(v,k).then(function(r){if(tw)tw.remove();v.gepostet=(v.gepostet||{});v.gepostet[k]=Date.now();save();toast(r==='geteilt'?'Teilen-Menü offen – '+PT[k]+' wählen, Text ist kopiert':'Text kopiert, '+(objVon(v)?'Bild/Video':'Bild')+' geladen – bei '+PT[k]+' einfügen')});return}
+  if(a==='post'){var i=D.slots.indexOf(null);if(i<0){D.slots.push(null);i=D.slots.length-1}D.slots[i]={u:v.bild||'',hi:v.bild||'',obj:v.obj||null,art:v.art||null,t:v.titel,text:v.text,d:v.d,pl:v.pl||FOKUS.slice()};v.drin=1;save();draw();vorMal();
     try{if(typeof ueberall==='function'){oeffne(i)}}catch(_){}}});
 $('mehr').onclick=function(){D.slots.push(null,null,null);save();draw()};
 $('texte').onclick=async function(){if(!db){this.textContent='Nur in der App';return}var b=this;b.disabled=true;try{var d=await db.doc('tasks/allgemein').get(),nd=d.data(),it=(nd.items||[]).slice();

@@ -151,21 +151,33 @@ function mal(){
    Die Vorschläge kommen aus dem Post-Planer (insta/plan). Hier wird nichts gepostet und nichts gespeichert – ein Tipp öffnet den Post-Planer. */
 var PL=null;
 var VIDEO={tiktok:1,youtube:1};
-var TAGE=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+/* Erst ab so vielen Posts wird eine Regel behauptet. Davor zeigt die Seite „noch offen“ statt einer Scheinregel. */
+var MIN_POSTS=10,MIN_JE=3,REIF_TAGE=3;
 function schnitt(a){return a.n?a.s/a.n:0}
+/* Video oder Bild: aus der App (tiktok, youtube), aus dem Link (/reel/, /shorts/) oder dem Feld „video“ */
+function istVideo(id,k){return !!(VIDEO[id]||k.video||/\/(reel|shorts)\//.test(k.url||''))}
 function ableiten(){
-  var P=D.plattformen||[],name={},pa={},fo={video:{s:0,n:0},bild:{s:0,n:0}},wt={},posts=0;
+  var P=D.plattformen||[],name={},pa={},fa={},wt={},posts=0,reif=0,heute=new Date();
+  heute.setHours(12,0,0,0);
   P.forEach(function(p){name[p.id]=p.name});
   (D.posts||[]).forEach(function(p){var zaehlt=false,sum=0;
     Object.keys(p.kanaele||{}).forEach(function(k){var v=p.kanaele[k].aufrufe;if(typeof v!=='number')return;zaehlt=true;sum+=v;
       (pa[k]=pa[k]||{s:0,n:0});pa[k].s+=v;pa[k].n++;
-      var f=(VIDEO[k]||p.kanaele[k].video)?'video':'bild';fo[f].s+=v;fo[f].n++});
-    if(zaehlt){posts++;var d=new Date(String(p.datum||'')+'T12:00:00');if(!isNaN(d)){var w=d.getDay();(wt[w]=wt[w]||{s:0,n:0});wt[w].s+=sum;wt[w].n++}}});
-  var top=Object.keys(pa).filter(function(k){return schnitt(pa[k])>0}).sort(function(a,b){return schnitt(pa[b])-schnitt(pa[a])}).slice(0,2);
-  var fv=schnitt(fo.video),fb=schnitt(fo.bild),format=fo.video.n&&fv>=fb*1.2?'video':fo.bild.n&&fb>fv*1.2?'bild':'';
-  var tage=Object.keys(wt),bester=null;
-  if(tage.length>=3)bester=+tage.sort(function(a,b){return schnitt(wt[b])-schnitt(wt[a])})[0];
-  return {top:top.map(function(k){return {id:k,name:name[k]||k,schnitt:Math.round(schnitt(pa[k]))}}),format:format,fv:Math.round(fv),fb:Math.round(fb),tag:bester,tageN:tage.length,posts:posts};
+      /* Format nur innerhalb derselben App vergleichen, sonst ist es in Wahrheit ein Vergleich der Apps */
+      var f=istVideo(k,p.kanaele[k])?'video':'bild';
+      fa[k]=fa[k]||{video:{s:0,n:0},bild:{s:0,n:0}};fa[k][f].s+=v;fa[k][f].n++});
+    if(zaehlt){posts++;var d=new Date(String(p.datum||'')+'T12:00:00');
+      /* Aufrufe wachsen mit dem Alter: für den Wochentag zählen nur Posts, die schon ausgereift sind */
+      if(!isNaN(d)&&(heute-d)/864e5>=REIF_TAGE){reif++;var w=d.getDay();(wt[w]=wt[w]||{s:0,n:0});wt[w].s+=sum;wt[w].n++}}});
+  /* Fokus: nur Apps mit mindestens zwei gezählten Posts */
+  var top=Object.keys(pa).filter(function(k){return pa[k].n>=2&&schnitt(pa[k])>0}).sort(function(a,b){return schnitt(pa[b])-schnitt(pa[a])}).slice(0,2);
+  var rat=[],fv=0,fb=0;
+  Object.keys(fa).forEach(function(k){var x=fa[k];if(x.video.n>=MIN_JE&&x.bild.n>=MIN_JE&&schnitt(x.bild)>0){rat.push(schnitt(x.video)/schnitt(x.bild));fv+=schnitt(x.video);fb+=schnitt(x.bild)}});
+  var m=rat.length?rat.reduce(function(a,b){return a+b},0)/rat.length:0,format=m>=1.2?'video':m&&m<=1/1.2?'bild':'';
+  if(rat.length){fv/=rat.length;fb/=rat.length}
+  var tage=Object.keys(wt).filter(function(w){return wt[w].n>=2}),bester=null;
+  if(reif>=MIN_POSTS&&tage.length>=3)bester=+tage.sort(function(a,b){return schnitt(wt[b])-schnitt(wt[a])})[0];
+  return {top:top.map(function(k){return {id:k,name:name[k]||k,schnitt:Math.round(schnitt(pa[k]))}}),format:format,fv:Math.round(fv),fb:Math.round(fb),tag:bester,tageN:tage.length,posts:posts,reif:reif};
 }
 function tagText(d){var t=new Date(d+'T12:00:00');return isNaN(t)?'':TAGE[t.getDay()].slice(0,2)+' '+t.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})}
 function iso(t){return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
@@ -188,9 +200,9 @@ function planMal(){
   var wo=A.top.length?A.top.map(function(t){return t.name}).join(' und '):'';
   var fmt=A.format==='video'?'Reel oder kurzes Video':A.format==='bild'?'Bild oder Karussell':'';
   var regel='<div class="regel">'
-    +'<div><small>Wo</small><b>'+(wo?esc(wo):'Noch offen')+'</b><span>'+(A.top.length?esc(A.top.map(function(t){return t.name+' ⌀ '+z(t.schnitt)}).join(' · '))+' Aufrufe je Post':'Noch keine Aufrufe gezählt')+'</span></div>'
-    +'<div><small>Format</small><b>'+(fmt||'Beides testen')+'</b><span>'+(A.fv||A.fb?'Video ⌀ '+z(A.fv)+' · Bild ⌀ '+z(A.fb):'Noch keine Zahlen')+'</span></div>'
-    +'<div><small>Wann</small><b>'+(A.tag!=null?TAGE[A.tag]+'s':'Jeden zweiten Tag')+'</b><span>'+(A.tag!=null?'bester Tag bisher':'erst '+A.tageN+' Tag'+(A.tageN===1?'':'e')+' mit Zahlen')+' · Uhrzeit aus dem Plan</span></div></div>';
+    +'<div><small>Wo</small><b>'+(wo?esc(wo):'Noch offen')+'</b><span>'+(A.top.length?esc(A.top.map(function(t){return t.name+' ⌀ '+z(t.schnitt)}).join(' · '))+' Aufrufe je Post':'Noch keine App mit zwei gezählten Posts')+'</span></div>'
+    +'<div><small>Format</small><b>'+(fmt||'Beides testen')+'</b><span>'+(A.fv||A.fb?'Video ⌀ '+z(A.fv)+' · Bild ⌀ '+z(A.fb)+' (je App verglichen)':'Vergleich erst ab '+MIN_JE+' Posts je Format in derselben App')+'</span></div>'
+    +'<div><small>Wann</small><b>'+(A.tag!=null?TAGE[A.tag]+'s':'Noch offen')+'</b><span>'+(A.tag!=null?'bester Tag bisher':'erst ab '+MIN_POSTS+' Posts, die '+REIF_TAGE+' Tage alt sind (jetzt '+A.reif+')')+' · Uhrzeit aus dem Plan</span></div></div>';
   var pfeil='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
   var liste=L.map(function(x){
     var tipp=[];if(wo)tipp.push(wo);
@@ -198,7 +210,7 @@ function planMal(){
     if(x.warum)tipp.push(x.warum);
     return '<button class="vor" type="button" data-pp="1"><span class="wann"><b>'+esc(tagText(x.d))+'</b>'+esc(x.zeit||'Abend')+(x.neu?' · Vorschlag':'')+'</span><span class="was"><b>'+esc(x.titel)+'</b><small>'+esc(tipp.join(' · '))+'</small></span><span class="sta">'+esc(x.st)+pfeil+'</span></button>'}).join('');
   box.innerHTML='<h2>Als Nächstes posten <span class="rn">aus '+A.posts+' Post'+(A.posts===1?'':'s')+'</span></h2>'+regel+'<div style="margin-top:14px">'+liste+'</div>'
-    +'<div class="akt"><p class="fuss">Nur Vorschläge. Gepostet wird erst, wenn du im Post-Planer tippst.'+(A.posts<10?' Noch wenige Posts, die Regel wird mit jedem Post genauer.':'')+'</p><button class="btn pp" type="button" data-pp="1">Im Post-Planer öffnen'+pfeil+'</button></div>';
+    +'<div class="akt"><p class="fuss">Nur Vorschläge. Gepostet wird erst, wenn du im Post-Planer tippst.'+(A.posts<MIN_POSTS?' Noch wenige Posts: Wo gilt schon, Format und Tag erst mit mehr Zahlen.':'')+'</p><button class="btn pp" type="button" data-pp="1">Im Post-Planer öffnen'+pfeil+'</button></div>';
   box.hidden=false;
 }
 document.addEventListener('click',function(e){if(e.target.closest('[data-pp]'))location.href='../instagram/'});
