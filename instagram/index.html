@@ -107,16 +107,16 @@ function kan(){$('kan').innerHTML='<span style="border:0;padding-left:0">Konten:
   $('kan').querySelectorAll('[data-kh]').forEach(function(b){b.onclick=function(){var k=b.dataset.kh,v=prompt('Dein Name bei '+PL.find(function(p){return p[0]===k})[1]+' (ohne @, leer = kein Konto):',typeof D.konten[k]==='string'?D.konten[k]:'');if(v==null)return;v=v.replace(/^@/,'').trim();D.konten[k]=v||false;save();kan()}})}
 
 /* Konten-Übersicht: welche Konten gibt es, wie heißen sie, was fehlt noch. Passwörter und Anlegen macht nur du; hier steht nur der Name (Handle). */
-var SHOP='https://pof2099.github.io/pof_board/store/';
-var KO=[['ig','Instagram','https://www.instagram.com/','https://www.instagram.com/accounts/emailsignup/','Architektur & Fotografie · 3D-gedruckte Vasen & Prints aus Braunschweig · Shop ↓'],
- ['tt','TikTok','https://www.tiktok.com/@','https://www.tiktok.com/signup','Entwerfen, drucken, fotografieren: pof Studio aus Braunschweig. Vasen & Prints im Shop.'],
- ['x','X','https://x.com/','https://x.com/i/flow/signup','pof Studio · Fotografie & 3D-Druck aus Braunschweig. Vasen, Prints, Objekte.'],
- ['th','Threads','https://www.threads.net/@','https://www.threads.net/','Fotografie, Architektur und 3D-gedruckte Vasen aus Braunschweig.'],
- ['pin','Pinterest','https://www.pinterest.com/','https://www.pinterest.com/business/create/','pof Studio: 3D-gedruckte Vasen, Deko-Objekte und Fine-Art-Prints aus Braunschweig.'],
- ['yt','YouTube','https://www.youtube.com/@','https://www.youtube.com/','Reels vom Entwerfen und Drucken: pof Studio, Braunschweig.'],
- ['fb','Facebook','https://www.facebook.com/','https://www.facebook.com/pages/create','pof Studio · Fotografie & 3D-gedruckte Vasen · Braunschweig'],
+var SHOP='https://pof2099.github.io/pof_board/store/',WEB='https://pof2099.github.io/pof_board/web/';
+var KO=[['ig','Instagram','https://www.instagram.com/','https://www.instagram.com/accounts/emailsignup/','Architektur & Fotografie aus Braunschweig · aus vielen Raws wird ein Bild · Website ↓'],
+ ['tt','TikTok','https://www.tiktok.com/@','https://www.tiktok.com/signup','Architektur & Fotografie: aus vielen Raws wird ein Bild. pof Studio, Braunschweig.'],
+ ['x','X','https://x.com/','https://x.com/i/flow/signup','pof Studio · Architektur & Fotografie aus Braunschweig.'],
+ ['th','Threads','https://www.threads.net/@','https://www.threads.net/','Fotografie und Architektur aus Braunschweig.'],
+ ['pin','Pinterest','https://www.pinterest.com/','https://www.pinterest.com/business/create/','pof Studio: Architekturfotografie und Fine-Art-Prints aus Braunschweig.'],
+ ['yt','YouTube','https://www.youtube.com/@','https://www.youtube.com/','Reels aus der Architekturfotografie: wie aus vielen Raws ein Bild wird. pof Studio, Braunschweig.'],
+ ['fb','Facebook','https://www.facebook.com/','https://www.facebook.com/pages/create','pof Studio · Architektur & Fotografie · Braunschweig'],
  ['etsy','Etsy-Shop','https://www.etsy.com/shop/','https://www.etsy.com/sell','3D-gedruckte Vasen und Objekte, gedruckt nach Bestellung in Braunschweig.']];
-var CK=['Profilbild','Bio','Link zum Shop','Business-/Creator-Konto'];
+var CK=['Profilbild','Bio','Link zur Website','Business-/Creator-Konto'];
 D.kcheck=D.kcheck||{};D.kmail=D.kmail||{};
 function uebersicht(){var n=0,box=$('uebersicht');
   var h='<p class="kn">Hier siehst du auf einen Blick, welche Konten es gibt und wie sie heißen. Konten anlegen, Passwörter und Bestätigungscodes machen nur du; trag danach den Namen ein, dann steht er hier und im Planer. Die Bio-Texte sind fertig, du kopierst sie nur.</p><div class="ku">';
@@ -129,7 +129,7 @@ function uebersicht(){var n=0,box=$('uebersicht');
   box.innerHTML='<p style="margin:0 0 8px"><b>'+n+' von '+KO.length+' Konten eingetragen</b></p>'+h+'</div>';
   box.querySelectorAll('[data-kn]').forEach(function(b){b.onclick=function(){var k=b.dataset.kn,p=KO.find(function(q){return q[0]===k}),v=prompt('Dein Name bei '+p[1]+' (ohne @, leer = kein Konto):',typeof D.konten[k]==='string'?D.konten[k]:'');if(v==null)return;v=v.replace(/^@/,'').trim();D.konten[k]=v||false;save();kan();uebersicht()}});
   box.querySelectorAll('[data-km]').forEach(function(b){b.onclick=function(){var k=b.dataset.km,v=prompt('E-Mail-Adresse, mit der du dich dort anmeldest (kein Passwort!):',D.kmail[k]||'');if(v==null)return;D.kmail[k]=v.trim();save();uebersicht()}});
-  box.querySelectorAll('[data-kb]').forEach(function(b){b.onclick=function(){var p=KO.find(function(q){return q[0]===b.dataset.kb}),t=p[4]+'\n'+SHOP;try{navigator.clipboard.writeText(t);b.textContent='Kopiert ✓'}catch(e){prompt('Bio:',t)}}});
+  box.querySelectorAll('[data-kb]').forEach(function(b){b.onclick=function(){var p=KO.find(function(q){return q[0]===b.dataset.kb}),t=p[4]+'\n'+(p[0]==='etsy'?SHOP:WEB);try{navigator.clipboard.writeText(t);b.textContent='Kopiert ✓'}catch(e){prompt('Bio:',t)}}});
   box.querySelectorAll('[data-kc]').forEach(function(i){i.onchange=function(){var a=i.dataset.kc.split(':');D.kcheck[a[0]]=D.kcheck[a[0]]||[];D.kcheck[a[0]][+a[1]]=i.checked;save()}})}
 $('tb').onclick=function(e){var b=e.target.closest('[data-t]');if(!b)return;var k=b.dataset.t==='konten';[].forEach.call($('tb').children,function(x){x.classList.toggle('on',x===b)});$('uebersicht').hidden=!k;
   var w=document.querySelector('.w'),on=false;[].forEach.call(w.children,function(el){if(el.id==='uebersicht'){on=true;return}if(on)el.hidden=k});if(k)uebersicht()};
@@ -204,7 +204,9 @@ function qualitaet(v){var sk=String(v.reel||''),tx=String(v.text||''),sz=[],r=[]
 function qMal(v){if(v.art!=='reel'&&!v.reel)return '';var q=qualitaet(v),n=q.filter(function(x){return x[0]}).length;
   return '<details style="margin-top:8px;font-size:13.5px"'+(n<q.length?' open':'')+'><summary style="cursor:pointer">Qualität '+n+' von '+q.length+'</summary><div style="margin:6px 0 0;color:var(--mute)">'+q.map(function(x){return '<div><span style="color:var(--'+(x[0]?'green':'amber')+')">'+(x[0]?'passt':'prüfen')+'</span> · '+esc(x[1])+'</div>'}).join('')+'</div></details>'}
 function liste(){var L=(D.vor||[]).filter(function(v){return !v.weg&&!v.drin}),ids={};(D.vor||[]).forEach(function(v){ids[v.id]=1});return GEN.filter(function(v){return !ids[v.id]}).concat(L)}
-function wuerfel(neu){if(!window.pofObj)return;var s0=+(localStorage.getItem('pofInstaGen')||0);if(neu||!s0){s0=1+Math.floor(Math.random()*1e6);try{localStorage.setItem('pofInstaGen',s0)}catch(e){}}
+/* Objekt-Ideen (Vasen, Lampen …) sind aus: das Konto zeigt Fotografie und Architektur. Auf true setzen bringt den Knopf „Neue Ideen“ zurück. */
+var OBJEKT_IDEEN=false;
+function wuerfel(neu){if(!OBJEKT_IDEEN||!window.pofObj)return;var s0=+(localStorage.getItem('pofInstaGen')||0);if(neu||!s0){s0=1+Math.floor(Math.random()*1e6);try{localStorage.setItem('pofInstaGen',s0)}catch(e){}}
   GEN=[];for(var k=0;k<6;k++)GEN.push(pofObj.gen(s0+k*101,k,s0%7))}
 function vorMal(){var L=liste();var box=$('vorL');if(!box)return;
   if(!L.length){box.innerHTML='<p style="color:var(--mute);font-size:13.5px;margin:0 0 12px">Claude plant gerade neue Posts – sie erscheinen hier zum Prüfen.</p>';return}
@@ -214,7 +216,7 @@ function vorMal(){var L=liste();var box=$('vorL');if(!box)return;
    (v.reel?'<details style="margin-top:8px;font-size:13.5px"><summary style="cursor:pointer">Reel-Skript</summary><pre style="white-space:pre-wrap;font:inherit;color:var(--mute);margin:6px 0 0">'+esc(v.reel)+'</pre></details>':'')+qMal(v)+'<div class="akt"><button data-a="weg">Nicht so</button><button data-a="text">Text ändern</button><button data-a="reel">Skript</button><button data-a="post">Einplanen</button><button class="go" data-a="jetzt">Jetzt posten</button></div></div>'}).join('');
   box.querySelectorAll('.kar').forEach(function(c){var k0=+c.dataset.k0;if(k0)c.scrollLeft=k0*c.clientWidth;c.addEventListener('scroll',function(){var i=Math.round(c.scrollLeft/Math.max(1,c.clientWidth)),m=c.closest('.mock'),id=c.closest('.vor').dataset.v;if(KAR[id]===i)return;KAR[id]=i;
     var z=m.querySelector('.zahl');if(z)z.textContent=(i+1)+'/'+c.children.length;m.querySelectorAll('.pk i').forEach(function(d,j){d.classList.toggle('on',j===i)})},{passive:true})});
-  var nw=$('neuW');if(nw)nw.onclick=function(){wuerfel(true);vorMal()};scan()}
+  var nw=$('neuW');if(nw){if(!OBJEKT_IDEEN)nw.style.display='none';else nw.onclick=function(){wuerfel(true);vorMal()}};scan()}
 function toast(x){var t=document.createElement('div');t.textContent=x;t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:var(--r-pill,8px);z-index:99;font-size:14px;max-width:90vw;text-align:center';document.body.appendChild(t);setTimeout(function(){t.remove()},3500);return t}
 document.addEventListener('click',function(e){var c=e.target.closest('.vor');if(!c)return;var v=(D.vor||[]).find(function(x){return x.id===c.dataset.v})||GEN.find(function(x){return x.id===c.dataset.v});if(!v)return;
   var kb=e.target.closest('[data-kar]');if(kb){var kr=c.querySelector('.kar');kr.scrollBy({left:+kb.dataset.kar*kr.clientWidth,behavior:'smooth'});return}
