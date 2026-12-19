@@ -1,20 +1,16 @@
 {
- "stand": "2026-12-18T21:38",
+ "stand": "2026-12-19T21:38",
  "annahme": 25,
  "tage": [
   {
    "tag": "2026-12-16",
-   "aenderungen": 21,
-   "zeilen": 24731,
-   "mitClaudeStd": 5.1,
+   "aenderungen": 20,
+   "zeilen": 24723,
+   "mitClaudeStd": 4.8,
    "frueherStd": 989,
    "bild": "tage/2026-12-16.jpg",
    "handy": "tage/2026-12-16-handy.jpg",
    "liste": [
-    {
-     "t": "14:12",
-     "msg": "GitHub Pages neu bauen (Design-Überarbeitung 16.12.2026)"
-    },
     {
      "t": "14:28",
      "msg": "Neue Sub-App: Protokolle"
@@ -217,6 +213,21 @@
     {
      "t": "21:38",
      "msg": "Verlauf 2026-12-17"
+    }
+   ]
+  },
+  {
+   "tag": "2026-12-18",
+   "aenderungen": 1,
+   "zeilen": 0,
+   "mitClaudeStd": 0.3,
+   "frueherStd": 0,
+   "bild": "tage/2026-12-18.jpg",
+   "handy": "tage/2026-12-18-handy.jpg",
+   "liste": [
+    {
+     "t": "21:38",
+     "msg": "Verlauf 2026-12-18"
     }
    ]
   }
