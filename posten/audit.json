@@ -1,0 +1,824 @@
+{
+  "stand": "2026-12-17",
+  "posts": [
+    {
+      "id": "2026-12-20_foto_2026-12-20",
+      "datum": "2026-12-20",
+      "typ": "foto",
+      "titel": "gold",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Ein Wort, noch nichts zu lesen (Daumenbild: goldene Figur im Garten)"
+    },
+    {
+      "id": "2026-12-20_reel_07",
+      "datum": "2026-12-20",
+      "typ": "reel",
+      "titel": "so liest ein architekt dieses foto.",
+      "reihe": "lesen",
+      "urteil": "behalten",
+      "grund": "Sagt, dass hier ein Foto gelesen wird; trifft Reihe 01 genau"
+    },
+    {
+      "id": "2026-12-21_foto_2026-12-21",
+      "datum": "2026-12-21",
+      "typ": "foto",
+      "titel": "balken",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Ein Wort; es fehlt ein Satz zu Farbe und Schräge (nach Daumenbild)"
+    },
+    {
+      "id": "2026-12-21_reel_05",
+      "datum": "2026-12-21",
+      "typ": "reel",
+      "titel": "18 fotos, ein gang.",
+      "reihe": "werkstatt",
+      "urteil": "ueberarbeiten",
+      "grund": "Zahl-Schablone, Gedanke fehlt"
+    },
+    {
+      "id": "2026-12-22_foto_2026-12-22",
+      "datum": "2026-12-22",
+      "typ": "foto",
+      "titel": "bernstein",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Ein Wort; es fehlt ein Satz zum Licht im Material (nach Daumenbild)"
+    },
+    {
+      "id": "2026-12-22_reel_06",
+      "datum": "2026-12-22",
+      "typ": "reel",
+      "titel": "was ist das?",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Rätsel ohne Reihe; offen, was man lernt (Daumenbild: Gitter)"
+    },
+    {
+      "id": "2026-12-23_foto_2026-12-23",
+      "datum": "2026-12-23",
+      "typ": "foto",
+      "titel": "gelbes rad",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Benennt nur, was man sieht; der Gedanke fehlt"
+    },
+    {
+      "id": "2026-12-23_reel_16",
+      "datum": "2026-12-23",
+      "typ": "reel",
+      "titel": "sieben schritte.",
+      "reihe": "werkstatt",
+      "urteil": "ueberarbeiten",
+      "grund": "Zahl-Schablone, Gedanke fehlt"
+    },
+    {
+      "id": "2026-12-24_reel_12",
+      "datum": "2026-12-24",
+      "typ": "reel",
+      "titel": "vom foto zum abzug.",
+      "reihe": "werkstatt",
+      "urteil": "behalten",
+      "grund": "Zeigt den Weg bis zum Abzug, nach Titel und Daumenbild"
+    },
+    {
+      "id": "2026-12-24_foto_2026-12-24",
+      "datum": "2026-12-24",
+      "typ": "foto",
+      "titel": "säulen",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Ein Wort; ein Satz zum Raum würde für Reihe 01 reichen (nach Daumenbild)"
+    },
+    {
+      "id": "2026-12-25_foto_2026-12-25",
+      "datum": "2026-12-25",
+      "typ": "foto",
+      "titel": "fächer",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Nur Form, noch nichts zu lesen (nach Daumenbild)"
+    },
+    {
+      "id": "2026-12-25_reel_14",
+      "datum": "2026-12-25",
+      "typ": "reel",
+      "titel": "ein gemüsestand. 8 fotos, ein bild.",
+      "reihe": "werkstatt",
+      "urteil": "ueberarbeiten",
+      "grund": "Zahl-Schablone, Gedanke fehlt"
+    },
+    {
+      "id": "2026-12-26_foto_2026-12-26",
+      "datum": "2026-12-26",
+      "typ": "foto",
+      "titel": "kapseln",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Ein Wort; es fehlt, was man an der Form liest (nach Daumenbild)"
+    },
+    {
+      "id": "2026-12-26_reel_13",
+      "datum": "2026-12-26",
+      "typ": "reel",
+      "titel": "was ist das?",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Rätsel-Titel zum 2. Mal gleich (zuerst 22.12.): als Ratereihe führen oder Titel ändern"
+    },
+    {
+      "id": "2026-12-27_reel_09",
+      "datum": "2026-12-27",
+      "typ": "reel",
+      "titel": "raw → edit, teil 2",
+      "reihe": "werkstatt",
+      "urteil": "ueberarbeiten",
+      "grund": "Zahl-Schablone, Gedanke fehlt; „teil 2“ sagt nicht, was sich ändert"
+    },
+    {
+      "id": "2026-12-28_reel_11",
+      "datum": "2026-12-28",
+      "typ": "reel",
+      "titel": "wand aus styropor. 14 fotos, ein bild.",
+      "reihe": "werkstatt",
+      "urteil": "ueberarbeiten",
+      "grund": "Zahl-Schablone, Gedanke fehlt"
+    },
+    {
+      "id": "2026-12-29_reel_10",
+      "datum": "2026-12-29",
+      "typ": "reel",
+      "titel": "tokio, drei maßstäbe.",
+      "reihe": "massstaebe",
+      "urteil": "behalten",
+      "grund": "Eine Stadt in drei Maßstäben, nach Titel"
+    },
+    {
+      "id": "2026-12-30_reel_15",
+      "datum": "2026-12-30",
+      "typ": "reel",
+      "titel": "was ist das?",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Rätsel-Titel zum 3. Mal gleich (zuerst 22.12.): als Ratereihe führen oder Titel ändern"
+    },
+    {
+      "id": "2026-12-31_reel_08",
+      "datum": "2026-12-31",
+      "typ": "reel",
+      "titel": "shanghai in 8 sekunden.",
+      "reihe": "massstaebe",
+      "urteil": "behalten",
+      "grund": "Eine Stadt kurz verdichtet, nach Titel; Maßstäbe im Video prüfen"
+    },
+    {
+      "id": "2027-01-01_foto_2027-01-01",
+      "datum": "2027-01-01",
+      "typ": "foto",
+      "titel": "wolken",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Nur Stimmung, kein Gedanke (nach Daumenbild)"
+    },
+    {
+      "id": "2027-01-01_reel_17",
+      "datum": "2027-01-01",
+      "typ": "reel",
+      "titel": "tokio von oben. zoom, bis du fenster zählen kannst.",
+      "reihe": "massstaebe",
+      "urteil": "behalten",
+      "grund": "Von der ganzen Stadt bis zum Fenster, nach Titel"
+    },
+    {
+      "id": "2027-01-02_foto_2027-01-02",
+      "datum": "2027-01-02",
+      "typ": "foto",
+      "titel": "rote tür",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Benennt nur; es fehlt ein Satz zum Licht auf der Tür (nach Daumenbild)"
+    },
+    {
+      "id": "2027-01-02_reel_31",
+      "datum": "2027-01-02",
+      "typ": "reel",
+      "titel": "was ist das? rate, bevor es rauszoomt.",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Rätsel ohne Reihe; offen, was man lernt (Daumenbild: Taxi von oben)"
+    },
+    {
+      "id": "2027-01-03_foto_2027-01-03",
+      "datum": "2027-01-03",
+      "typ": "foto",
+      "titel": "rot im wasser",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Nur Stimmung; es fehlt, woher das Rot kommt (nach Daumenbild)"
+    },
+    {
+      "id": "2027-01-03_reel_41",
+      "datum": "2027-01-03",
+      "typ": "reel",
+      "titel": "12 raws suchen ihren platz.",
+      "reihe": "werkstatt",
+      "urteil": "ueberarbeiten",
+      "grund": "Zahl-Schablone, Gedanke fehlt; ähnelt dem Post vom 24.01., Bild prüfen"
+    },
+    {
+      "id": "2027-01-04_foto_2027-01-04",
+      "datum": "2027-01-04",
+      "typ": "foto",
+      "titel": "gelber turm",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Benennt nur; es fehlt ein Satz zu Farbe und Schatten (nach Daumenbild)"
+    },
+    {
+      "id": "2027-01-04_reel_18",
+      "datum": "2027-01-04",
+      "typ": "reel",
+      "titel": "9 fotos ergeben diesen abend in shanghai.",
+      "reihe": "werkstatt",
+      "urteil": "ueberarbeiten",
+      "grund": "Zahl-Schablone, Gedanke fehlt"
+    },
+    {
+      "id": "2027-01-05_foto_2027-01-05",
+      "datum": "2027-01-05",
+      "typ": "foto",
+      "titel": "schwan",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Nur Stimmung, kein Gedanke (nach Daumenbild)"
+    },
+    {
+      "id": "2027-01-05_reel_51",
+      "datum": "2027-01-05",
+      "typ": "reel",
+      "titel": "was ist das? du hast 3 sekunden.",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Rätsel ohne Reihe; offen, was man lernt (Daumenbild: Folie in Falten)"
+    },
+    {
+      "id": "2027-01-06_foto_2027-01-06",
+      "datum": "2027-01-06",
+      "typ": "foto",
+      "titel": "mohn",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Nur Stimmung, kein Gedanke (nach Daumenbild)"
+    },
+    {
+      "id": "2027-01-06_reel_22",
+      "datum": "2027-01-06",
+      "typ": "reel",
+      "titel": "dasselbe fachwerk, einmal raw, einmal fertig.",
+      "reihe": "werkstatt",
+      "urteil": "behalten",
+      "grund": "Raw und fertiges Bild direkt nebeneinander, nach Titel"
+    },
+    {
+      "id": "2027-01-07_foto_2027-01-07",
+      "datum": "2027-01-07",
+      "typ": "foto",
+      "titel": "vorhang",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Ein Wort; es fehlt, was hinter dem Vorhang durchscheint (nach Daumenbild)"
+    },
+    {
+      "id": "2027-01-07_reel_42",
+      "datum": "2027-01-07",
+      "typ": "reel",
+      "titel": "4 raws rein, ein silo raus.",
+      "reihe": "werkstatt",
+      "urteil": "ueberarbeiten",
+      "grund": "Zahl-Schablone, Gedanke fehlt"
+    },
+    {
+      "id": "2027-01-08_reel_19",
+      "datum": "2027-01-08",
+      "typ": "reel",
+      "titel": "20 fotos für eine einzige fassade.",
+      "reihe": "werkstatt",
+      "urteil": "ueberarbeiten",
+      "grund": "Zahl-Schablone, Gedanke fehlt"
+    },
+    {
+      "id": "2027-01-09_reel_52",
+      "datum": "2027-01-09",
+      "typ": "reel",
+      "titel": "was ist das? schreib deinen tipp, bevor es aufgeht.",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Rätsel ohne Reihe; offen, was man lernt (Daumenbild: Styroporkisten)"
+    },
+    {
+      "id": "2027-01-10_reel_34",
+      "datum": "2027-01-10",
+      "typ": "reel",
+      "titel": "ein gemüsestand in hongkong. lies die preisschilder.",
+      "reihe": "massstaebe",
+      "urteil": "behalten",
+      "grund": "Vom ganzen Stand bis zum Preisschild, nach Titel und Daumenbild"
+    },
+    {
+      "id": "2027-01-11_reel_23",
+      "datum": "2027-01-11",
+      "typ": "reel",
+      "titel": "diese säulen tragen eine autobahn. und efeu.",
+      "reihe": "lesen",
+      "urteil": "behalten",
+      "grund": "Liest, was trägt und was darauf wächst, nach Titel und Daumenbild"
+    },
+    {
+      "id": "2027-01-12_reel_33",
+      "datum": "2027-01-12",
+      "typ": "reel",
+      "titel": "was ist das? tipp: man kann darauf gehen.",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Rätsel ohne Reihe; offen, was man lernt (Daumenbild: roter Weg)"
+    },
+    {
+      "id": "2027-01-13_reel_32",
+      "datum": "2027-01-13",
+      "typ": "reel",
+      "titel": "drei details, an denen du vorbeigefahren wärst.",
+      "reihe": "lesen",
+      "urteil": "spaeter",
+      "grund": "Zeigt Übersehenes, nach Titel; über dem Wochenziel"
+    },
+    {
+      "id": "2027-01-14_reel_20",
+      "datum": "2027-01-14",
+      "typ": "reel",
+      "titel": "tokio, nachts. wie viele sind wohl noch wach?",
+      "reihe": "massstaebe",
+      "urteil": "behalten",
+      "grund": "Von der Stadt zum einzelnen Licht, nach Titel"
+    },
+    {
+      "id": "2027-01-15_reel_44",
+      "datum": "2027-01-15",
+      "typ": "reel",
+      "titel": "so wird aus schiefen raws ein gerades bild.",
+      "reihe": "werkstatt",
+      "urteil": "behalten",
+      "grund": "Erklärt, was beim Zusammensetzen passiert, nach Titel"
+    },
+    {
+      "id": "2027-03-05_reel_80",
+      "datum": "2027-01-16",
+      "typ": "reel",
+      "titel": "fassade, hongkong. ein foto, ki-bewegt.",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Nur Technik (ki-bewegt), kein Gedanke; gleiches Haus wie am 27.01."
+    },
+    {
+      "id": "2027-01-17_reel_24",
+      "datum": "2027-01-17",
+      "typ": "reel",
+      "titel": "ein foto vom hafen. zoom bis zu den roten segeln.",
+      "reihe": "massstaebe",
+      "urteil": "spaeter",
+      "grund": "Vom Hafen bis zum Segel, nach Titel; über dem Wochenziel"
+    },
+    {
+      "id": "2027-01-18_reel_36",
+      "datum": "2027-01-18",
+      "typ": "reel",
+      "titel": "drei türme, drei mal reinzoomen.",
+      "reihe": "massstaebe",
+      "urteil": "behalten",
+      "grund": "Skyline und drei Türme von nah, nach Titel und Daumenbild"
+    },
+    {
+      "id": "2027-01-19_reel_43",
+      "datum": "2027-01-19",
+      "typ": "reel",
+      "titel": "14 fotos von styroporkisten. so wurden sie ein bild.",
+      "reihe": "werkstatt",
+      "urteil": "streichen",
+      "grund": "Vermutlich gleiches Motiv wie am 28.12.; Bild prüfen"
+    },
+    {
+      "id": "2027-01-20_reel_53",
+      "datum": "2027-01-20",
+      "typ": "reel",
+      "titel": "was ist das? ein zaun ist es nicht.",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Rätsel ohne Reihe; offen, was man lernt (Daumenbild: Gitterwand)"
+    },
+    {
+      "id": "2027-01-21_reel_25",
+      "datum": "2027-01-21",
+      "typ": "reel",
+      "titel": "hier kreuzen sich straßen in der luft. 4 fotos, ein bild.",
+      "reihe": "werkstatt",
+      "urteil": "behalten",
+      "grund": "Hat neben der Zahl eine Beobachtung: Straßen in der Luft, nach Titel"
+    },
+    {
+      "id": "2027-01-22_reel_45",
+      "datum": "2027-01-22",
+      "typ": "reel",
+      "titel": "8 raws, und der gemüsestand ist wieder ganz.",
+      "reihe": "werkstatt",
+      "urteil": "streichen",
+      "grund": "Vermutlich gleiches Motiv wie am 25.12.; Bild prüfen"
+    },
+    {
+      "id": "2027-01-23_reel_35",
+      "datum": "2027-01-23",
+      "typ": "reel",
+      "titel": "was ist das? tipp: es ist viel größer, als du denkst.",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Rätsel ohne Reihe; offen, was man lernt (Daumenbild: Kran)"
+    },
+    {
+      "id": "2027-01-24_reel_21",
+      "datum": "2027-01-24",
+      "typ": "reel",
+      "titel": "unter dieser straße ist noch eine straße. 12 fotos, ein bild.",
+      "reihe": "werkstatt",
+      "urteil": "behalten",
+      "grund": "Hat neben der Zahl eine Beobachtung: Straße unter Straße, nach Titel"
+    },
+    {
+      "id": "2027-01-25_reel_46",
+      "datum": "2027-01-25",
+      "typ": "reel",
+      "titel": "3 raws für eine treppe.",
+      "reihe": "werkstatt",
+      "urteil": "ueberarbeiten",
+      "grund": "Zahl-Schablone, Gedanke fehlt"
+    },
+    {
+      "id": "2027-01-26_reel_55",
+      "datum": "2027-01-26",
+      "typ": "reel",
+      "titel": "was ist das? tipp: da passt sehr viel rein.",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Rätsel ohne Reihe; offen, was man lernt (Daumenbild: Silo)"
+    },
+    {
+      "id": "2027-01-27_reel_26",
+      "datum": "2027-01-27",
+      "typ": "reel",
+      "titel": "ein haus, ein foto. hinter jedem fenster wohnt jemand anders.",
+      "reihe": "lesen",
+      "urteil": "behalten",
+      "grund": "Liest die Fassade als viele Wohnungen, nach Titel und Daumenbild"
+    },
+    {
+      "id": "2027-01-28_reel_47",
+      "datum": "2027-01-28",
+      "typ": "reel",
+      "titel": "6 raws später steht der aufzug.",
+      "reihe": "werkstatt",
+      "urteil": "ueberarbeiten",
+      "grund": "Zahl-Schablone, Gedanke fehlt; Titel vom 10.02. ist stärker"
+    },
+    {
+      "id": "2027-01-29_reel_56",
+      "datum": "2027-01-29",
+      "typ": "reel",
+      "titel": "was ist das? und vor allem: wo ist das?",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Rätsel ohne Reihe; offen, was man lernt (Daumenbild: Garten an der Hochstraße)"
+    },
+    {
+      "id": "2027-01-30_reel_28",
+      "datum": "2027-01-30",
+      "typ": "reel",
+      "titel": "das raw war fast schwarz. dann das.",
+      "reihe": "werkstatt",
+      "urteil": "behalten",
+      "grund": "Zeigt, was im dunklen Raw steckt, nach Titel"
+    },
+    {
+      "id": "2027-01-31_reel_38",
+      "datum": "2027-01-31",
+      "typ": "reel",
+      "titel": "tokio von oben. drei stellen, die man übersieht.",
+      "reihe": "massstaebe",
+      "urteil": "behalten",
+      "grund": "Von oben, dann drei Stellen von nah, nach Titel"
+    },
+    {
+      "id": "2027-02-01_reel_37",
+      "datum": "2027-02-01",
+      "typ": "reel",
+      "titel": "was ist das? architekten dürfen nicht mitraten.",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Rätsel ohne Reihe; offen, was man lernt (Daumenbild: Tragwerk von nah); ein Satz dazu wäre Reihe 01"
+    },
+    {
+      "id": "2027-02-02_reel_48",
+      "datum": "2027-02-02",
+      "typ": "reel",
+      "titel": "diese fassade passt in kein einzelnes foto.",
+      "reihe": "werkstatt",
+      "urteil": "behalten",
+      "grund": "Sagt, warum es mehrere Fotos braucht, nach Titel"
+    },
+    {
+      "id": "2027-02-03_reel_30",
+      "datum": "2027-02-03",
+      "typ": "reel",
+      "titel": "so wohnt man, wenn die autobahn vor dem fenster liegt.",
+      "reihe": "lesen",
+      "urteil": "behalten",
+      "grund": "Liest, wie man an diesem Ort wohnt, nach Titel"
+    },
+    {
+      "id": "2027-02-04_reel_57",
+      "datum": "2027-02-04",
+      "typ": "reel",
+      "titel": "was ist das? die hausnummer hilft dir nicht.",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Rätsel ohne Reihe; offen, was man lernt (Daumenbild: Hausnummer am Zaun)"
+    },
+    {
+      "id": "2027-02-05_reel_49",
+      "datum": "2027-02-05",
+      "typ": "reel",
+      "titel": "6 raws, eine hochstraße. schau, wo die nähte verschwinden.",
+      "reihe": "werkstatt",
+      "urteil": "behalten",
+      "grund": "Lenkt den Blick auf die Nähte, nach Titel"
+    },
+    {
+      "id": "2027-03-06_reel_81",
+      "datum": "2027-02-06",
+      "typ": "reel",
+      "titel": "silos, shenzhen. ein foto, ki-bewegt.",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Nur Technik (ki-bewegt), kein Gedanke, nach Titel"
+    },
+    {
+      "id": "2027-02-07_reel_58",
+      "datum": "2027-02-07",
+      "typ": "reel",
+      "titel": "was ist das? erst lesen, dann raten.",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Rätsel ohne Reihe; offen, was man lernt (Daumenbild: Schilder an der Straße)"
+    },
+    {
+      "id": "2027-02-08_reel_27",
+      "datum": "2027-02-08",
+      "typ": "reel",
+      "titel": "ein garten, direkt neben der hochstraße.",
+      "reihe": "lesen",
+      "urteil": "behalten",
+      "grund": "Liest einen Gegensatz: Garten und Hochstraße, nach Titel und Daumenbild"
+    },
+    {
+      "id": "2027-02-09_reel_39",
+      "datum": "2027-02-09",
+      "typ": "reel",
+      "titel": "was ist das? dreh den kopf.",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Rätsel ohne Reihe; offen, was man lernt (Daumenbild: Fassade von unten)"
+    },
+    {
+      "id": "2027-02-10_reel_29",
+      "datum": "2027-02-10",
+      "typ": "reel",
+      "titel": "ein aufzug, nur um eine brücke zu betreten. 6 fotos, ein bild.",
+      "reihe": "werkstatt",
+      "urteil": "streichen",
+      "grund": "Vermutlich gleiches Motiv wie am 28.01.; Bild prüfen"
+    },
+    {
+      "id": "2027-02-11_reel_59",
+      "datum": "2027-02-11",
+      "typ": "reel",
+      "titel": "was ist das? guck aufs grün.",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Rätsel ohne Reihe; offen, was man lernt (Daumenbild: grüner Streifen am Haus)"
+    },
+    {
+      "id": "2027-02-12_reel_50",
+      "datum": "2027-02-12",
+      "typ": "reel",
+      "titel": "nur 3 raws für diese grüne ecke.",
+      "reihe": "werkstatt",
+      "urteil": "ueberarbeiten",
+      "grund": "Zahl-Schablone, Gedanke fehlt"
+    },
+    {
+      "id": "2027-02-13_reel_60",
+      "datum": "2027-02-13",
+      "typ": "reel",
+      "titel": "was ist das? es ist weiß. mehr sag ich nicht.",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Rätsel ohne Reihe; offen, was man lernt (Daumenbild: weiße Tafel)"
+    },
+    {
+      "id": "2027-02-14_reel_61",
+      "datum": "2027-02-14",
+      "typ": "reel",
+      "titel": "was ist das? tipp: man kann es nicht lesen und trotzdem erraten.",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Rätsel ohne Reihe; offen, was man lernt (Daumenbild: bemalte Fässer)"
+    },
+    {
+      "id": "2027-02-15_reel_62",
+      "datum": "2027-02-15",
+      "typ": "reel",
+      "titel": "oben autobahn, unten wasser. zoom bis ans ende.",
+      "reihe": "massstaebe",
+      "urteil": "behalten",
+      "grund": "Zwei Ebenen, dann Zoom in die Tiefe, nach Titel und Daumenbild"
+    },
+    {
+      "id": "2027-02-16_reel_65",
+      "datum": "2027-02-16",
+      "typ": "reel",
+      "titel": "an diesem haus läuft man vorbei. drei gründe, es nicht zu tun.",
+      "reihe": "lesen",
+      "urteil": "behalten",
+      "grund": "Gibt drei Gründe, genauer hinzusehen, nach Titel"
+    },
+    {
+      "id": "2027-02-17_reel_63",
+      "datum": "2027-02-17",
+      "typ": "reel",
+      "titel": "was ist das? tipp: zähl mit.",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Rätsel ohne Reihe; offen, was man lernt (Daumenbild: Treppe)"
+    },
+    {
+      "id": "2027-02-18_reel_67",
+      "datum": "2027-02-18",
+      "typ": "reel",
+      "titel": "131 megapixel. zoom bis in den heiligenschein.",
+      "reihe": "massstaebe",
+      "urteil": "behalten",
+      "grund": "Vom ganzen Haus bis zum Heiligenschein, nach Titel und Daumenbild"
+    },
+    {
+      "id": "2027-02-19_reel_69",
+      "datum": "2027-02-19",
+      "typ": "reel",
+      "titel": "drei details aus dem arsenale. fang bei den ziegeln an.",
+      "reihe": "lesen",
+      "urteil": "spaeter",
+      "grund": "Führt den Blick, beginnt beim Material, nach Titel; über dem Wochenziel"
+    },
+    {
+      "id": "2027-02-20_reel_64",
+      "datum": "2027-02-20",
+      "typ": "reel",
+      "titel": "was ist das? fang beim licht an.",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Rätsel ohne Reihe; offen, was man lernt (Daumenbild: Fenster in Lila)"
+    },
+    {
+      "id": "2027-02-21_reel_70",
+      "datum": "2027-02-21",
+      "typ": "reel",
+      "titel": "ein foto von berlin. irgendwo darin fährt die s-bahn.",
+      "reihe": "massstaebe",
+      "urteil": "spaeter",
+      "grund": "Von der Stadt bis zum Zug, nach Titel; über dem Wochenziel"
+    },
+    {
+      "id": "2027-02-22_reel_66",
+      "datum": "2027-02-22",
+      "typ": "reel",
+      "titel": "was ist das? tipp: kopf in den nacken.",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Rätsel ohne Reihe; offen, was man lernt (Daumenbild: verzierter Giebel)"
+    },
+    {
+      "id": "2027-02-23_reel_68",
+      "datum": "2027-02-23",
+      "typ": "reel",
+      "titel": "was ist das? du hast bestimmt schon drauf gesessen.",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Rätsel ohne Reihe; offen, was man lernt (Daumenbild: Parkbank)"
+    },
+    {
+      "id": "2027-02-24_reel_71",
+      "datum": "2027-02-24",
+      "typ": "reel",
+      "titel": "fachwerk, quedlinburg. ein foto, 33 megapixel.",
+      "reihe": "keine",
+      "urteil": "streichen",
+      "grund": "Vermutlich gleiches Motiv wie am 06.01.; Bild prüfen"
+    },
+    {
+      "id": "2027-02-25_reel_72",
+      "datum": "2027-02-25",
+      "typ": "reel",
+      "titel": "was ist das?",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Rätsel-Titel zum 4. Mal gleich (zuerst 22.12.): als Ratereihe führen oder Titel ändern"
+    },
+    {
+      "id": "2027-02-26_reel_74",
+      "datum": "2027-02-26",
+      "typ": "reel",
+      "titel": "eine heuhalle im harz. drei details.",
+      "reihe": "lesen",
+      "urteil": "ueberarbeiten",
+      "grund": "Zahl-Schablone, Gedanke fehlt; drei Details, aber wofür?"
+    },
+    {
+      "id": "2027-02-27_reel_78",
+      "datum": "2027-02-27",
+      "typ": "reel",
+      "titel": "ein zaun im wasser. ein foto, 33 megapixel.",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Zahl-Schablone, Gedanke fehlt; die Spiegelung wäre einer (nach Daumenbild)"
+    },
+    {
+      "id": "2027-02-28_reel_73",
+      "datum": "2027-02-28",
+      "typ": "reel",
+      "titel": "was ist das?",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Rätsel-Titel zum 5. Mal gleich (zuerst 22.12.): als Ratereihe führen oder Titel ändern"
+    },
+    {
+      "id": "2027-03-01_reel_75",
+      "datum": "2027-03-01",
+      "typ": "reel",
+      "titel": "was ist das? tipp: es hat schon viel gesehen.",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Rätsel ohne Reihe; offen, was man lernt (Daumenbild: Holz mit rundem Fenster)"
+    },
+    {
+      "id": "2027-03-02_reel_76",
+      "datum": "2027-03-02",
+      "typ": "reel",
+      "titel": "was ist das? es läuft endlos, bis du es weißt.",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Rätsel ohne Reihe; offen, was man lernt (Daumenbild: bemooste Mauer)"
+    },
+    {
+      "id": "2027-03-03_reel_77",
+      "datum": "2027-03-03",
+      "typ": "reel",
+      "titel": "was ist das?",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Rätsel-Titel zum 6. Mal gleich (zuerst 22.12.): als Ratereihe führen oder Titel ändern"
+    },
+    {
+      "id": "2027-03-04_reel_79",
+      "datum": "2027-03-04",
+      "typ": "reel",
+      "titel": "was ist das?",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Rätsel-Titel zum 7. Mal gleich (zuerst 22.12.): als Ratereihe führen oder Titel ändern"
+    },
+    {
+      "id": "2027-01-16_reel_54",
+      "datum": "2027-03-05",
+      "typ": "reel",
+      "titel": "was ist das? du fasst es jeden tag an.",
+      "reihe": "keine",
+      "urteil": "ueberarbeiten",
+      "grund": "Rätsel ohne Reihe; offen, was man lernt (Daumenbild: Handlauf)"
+    },
+    {
+      "id": "2027-02-06_reel_40",
+      "datum": "2027-03-06",
+      "typ": "reel",
+      "titel": "drei fenster aus einem einzigen haus.",
+      "reihe": "massstaebe",
+      "urteil": "behalten",
+      "grund": "Vom ganzen Haus bis zum Fenster, nach Titel; gleiches Haus wie am 27.01."
+    }
+  ]
+}
