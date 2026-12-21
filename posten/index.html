@@ -39,6 +39,7 @@ h1{font-size:32px;font-weight:600;margin:40px 0 4px;letter-spacing:-.03em;line-h
 @media(min-width:761px){.bl{align-items:center}.bk{border-radius:var(--r-frame,3px)}}
 .bk .kopf{display:flex;gap:14px}.bk .im{width:96px;flex:none;aspect-ratio:9/16;background:var(--card2) center/cover no-repeat;border:1px solid var(--line);border-radius:var(--r-frame,3px)}
 .bk h2{font-size:19px;font-weight:600;margin:2px 0 6px;letter-spacing:-.01em}
+.kn{margin:14px 0 0;display:grid;gap:10px}.kn p{margin:2px 0 0;font-size:14px}
 .ka{margin:14px 0 0;border-top:1px solid var(--line)}.ka div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
 .ka i{font-style:normal;color:var(--mute);text-align:right}.ka i.ok{color:var(--green)}.ka i.pl{color:var(--blue)}.ka i.f{color:var(--red)}
 .knoepfe{display:flex;gap:8px;margin-top:16px}
@@ -70,6 +71,11 @@ function kStand(p){var k=p.kanaele||{},v=Object.keys(k).map(function(n){return S
   return g===v.length?'alle':v.some(function(x){return/^(geplant|gepostet)/.test(x)})?'teil':''}
 /* Titelbild: Datei im Repo (posten/daumen/<id>.jpg); alte Fassung: data-URL in Doc posten/daumen */
 function bildVon(p){var b=p.bild;if(b&&/^daumen\/[\w.-]+\.jpg(\?v=\w+)?$/.test(b))return b;return D[p.id]||''}
+/* Konzept-Felder eines Posts (optional): leere oder nur aus Leerzeichen bestehende Felder entfallen, ohne Felder gibt es keinen Block */
+var KONZEPT=[['reihe','Reihe'],['haken','Haken'],['kern','Kernaussage'],['quelle','Quelle']];
+function konzeptHtml(p){var h=KONZEPT.map(function(f){var v=String(p[f[0]]||'').trim();
+  return v?'<div data-f="'+f[0]+'"><span class="rn">'+f[1]+'</span><p>'+esc(v)+'</p></div>':''}).join('');
+  return h?'<div class="kn">'+h+'</div>':''}
 function istWeg(p){return V[p.id]===true||p.status==='weg'}
 function bau(){
   var P=(W.posts||[]).filter(function(p){return p&&p.datum});
@@ -90,7 +96,7 @@ function bau(){
   var n=P.filter(istWeg).length;st((W.stand?'Stand '+W.stand+' · ':'')+P.length+' Posts'+(n?' · '+n+' weg':''))}
 function st(t){$('st').textContent=t||''}
 function zeige(id){var p=(W.posts||[]).find(function(x){return x.id===id});if(!p)return;offen=id;var w=istWeg(p),k=p.kanaele||{};
-  var bi=bildVon(p);$('bk').innerHTML='<div class="kopf"><div class="im"'+(bi?' style="background-image:url(&quot;'+esc(bi)+'&quot;)"':'')+'></div><div><span class="rn">'+esc(p.datum.split('-').reverse().join('.'))+' · '+esc(p.zeit||'')+' · '+(p.typ==='reel'?'Reel':'Foto')+'</span><h2>'+esc(p.titel)+'</h2><span class="rn">'+(w?'weg: wird nie gepostet':esc(p.status||''))+'</span></div></div>'+
+  var bi=bildVon(p);$('bk').innerHTML='<div class="kopf"><div class="im"'+(bi?' style="background-image:url(&quot;'+esc(bi)+'&quot;)"':'')+'></div><div><span class="rn">'+esc(p.datum.split('-').reverse().join('.'))+' · '+esc(p.zeit||'')+' · '+(p.typ==='reel'?'Reel':'Foto')+'</span><h2>'+esc(p.titel)+'</h2><span class="rn">'+(w?'weg: wird nie gepostet':esc(p.status||''))+'</span></div></div>'+konzeptHtml(p)+
     '<div class="ka">'+Object.keys(k).map(function(n){var v=String(k[n]||'offen'),c=/^gepostet/.test(v)?'ok':/^geplant/.test(v)?'pl':/^fehler/i.test(v)?'f':'';return'<div><span>'+esc(n)+'</span><i class="'+c+'">'+esc(v)+'</i></div>'}).join('')+'</div>'+
     '<div class="knoepfe"><button class="b" data-zu>Schließen</button><button class="b primary" data-veto="'+esc(id)+'">'+(w?'Doch posten':'Weg damit')+'</button></div>';
   $('bl').classList.add('on')}
