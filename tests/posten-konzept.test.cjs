@@ -117,6 +117,20 @@ const TESTS = [
       assert.deepStrictEqual(
         await page.$$eval('#bk .kn [data-f]', els => els.map(e => e.dataset.f)),
         ['haken']);
+      await page.click('#bk [data-zu]');
+
+      /* d: 200 Zeichen Quelle ohne Leerzeichen (lange Adresse) brechen bei 390 px um, der Dialog läuft nicht über */
+      const d = {
+        id: 'd', datum: '2026-12-22', zeit: '21:00', typ: 'reel', titel: 'd mit langer quelle',
+        quelle: 'https://example.org/' + 'a'.repeat(180), kanaele: { Instagram: 'geplant' }
+      };
+      assert.strictEqual(d.quelle.length, 200);
+      await page.setViewportSize({ width: 390, height: 800 });
+      await page.evaluate(w => window.__postenSet(w, {}, {}), { posts: [d], stand: 't' });
+      await page.click('.p[data-id="d"]');
+      assert.strictEqual(await page.textContent('#bk .kn [data-f="quelle"] p'), d.quelle);
+      const breite = await page.$eval('#bk', e => ({ sw: e.scrollWidth, cw: e.clientWidth }));
+      assert.ok(breite.sw <= breite.cw, 'd: Dialog läuft seitlich über (' + breite.sw + ' > ' + breite.cw + ')');
 
       assert.deepStrictEqual(errors, []);
     })
@@ -144,6 +158,9 @@ const TESTS = [
 
       const ids = new Set();
       const proWoche = {};
+      const MOTIV = 'Vermutlich gleiches Motiv wie am ';
+      const ZAHL = 'Zahl-Schablone, Gedanke fehlt';
+      let zahl = 0;
       audit.posts.forEach((p, i) => {
         const wo = 'Post ' + i + ' (' + p.id + '): ';
         assert.strictEqual(typeof p.id, 'string', wo + 'id');
@@ -165,16 +182,39 @@ const TESTS = [
           const k = montag(p.datum);
           proWoche[k] = (proWoche[k] || 0) + 1;
         }
-        const dub = /^Dublette von (.+)$/.exec(p.grund);
-        if (dub) {
-          const frueher = audit.posts.slice(0, i).find(q => q.id === dub[1]);
-          assert.ok(frueher, wo + 'Dublette von ' + dub[1] + ': id steht nicht früher in der Liste');
-          assert.strictEqual(frueher.titel, p.titel, wo + 'Dublette: anderer titel');
-          assert.strictEqual(frueher.typ, p.typ, wo + 'Dublette: anderer typ');
+        /* Texte für pof: keine rohen ids, Daten nur als TT.MM. */
+        assert.ok(!/\d{4}-\d{2}-\d{2}|_(?:reel|foto)_/.test(p.grund), wo + 'grund enthält id oder ISO-Datum: ' + p.grund);
+        if (p.urteil === 'streichen') {
+          /* nur vermutete Wiederholung eines früheren Motivs, mit Datum und gleichem Typ */
+          assert.ok(p.grund.startsWith(MOTIV), wo + 'streichen ohne Motiv-Grund: ' + p.grund);
+          const tag = /^(\d{2})\.(\d{2})\.; \S/.exec(p.grund.slice(MOTIV.length));
+          assert.ok(tag, wo + 'streichen ohne TT.MM. und Hinweis: ' + p.grund);
+          assert.ok(audit.posts.slice(0, i).some(q => q.typ === p.typ && q.datum < p.datum && q.datum.slice(5) === tag[2] + '-' + tag[1]),
+            wo + 'kein früherer Post gleichen Typs am ' + tag[1] + '.' + tag[2] + '.');
+        }
+        if (p.grund.startsWith(ZAHL)) {
+          assert.strictEqual(p.urteil, 'ueberarbeiten', wo + 'Zahl-Schablone mit Urteil ' + p.urteil);
+          zahl++;
+        }
+        /* wörtlich gleicher Titel wie ein früherer Post: überarbeiten, mit Datum des ersten */
+        const erster = audit.posts.slice(0, i).find(q => q.titel === p.titel && q.typ === p.typ);
+        if (erster) {
+          const [, m, t] = erster.datum.split('-');
+          assert.strictEqual(p.urteil, 'ueberarbeiten', wo + 'gleicher Titel, Urteil ' + p.urteil);
+          assert.ok(p.grund.includes(t + '.' + m + '.'), wo + 'gleicher Titel ohne Datum des ersten: ' + p.grund);
         }
       });
       Object.keys(proWoche).forEach(k =>
         assert.ok(proWoche[k] <= 3, 'Woche ab ' + k + ': ' + proWoche[k] + ' mal behalten (höchstens 3)'));
+      /* damit die Regeln oben nicht leer laufen: Zahl-Titel sind da und erkannt, jede Reihe hat etwas Behaltenes */
+      assert.ok(zahl > 0, 'keine Zahl-Schablone erkannt');
+      ['4 raws rein, ein silo raus.', '3 raws für eine treppe.', 'nur 3 raws für diese grüne ecke.'].forEach(t => {
+        const p = audit.posts.find(q => q.titel === t);
+        assert.ok(p && p.grund.startsWith(ZAHL), 'Zahl-Schablone nicht erkannt: ' + t);
+      });
+      assert.ok(audit.posts.some(p => p.urteil === 'streichen'), 'kein vermutlich gleiches Motiv gefunden');
+      REIHE.filter(x => x !== 'keine').forEach(x =>
+        assert.ok(audit.posts.some(p => p.reihe === x && p.urteil === 'behalten'), 'Reihe ' + x + ' ohne behalten'));
     }
   },
   {
@@ -187,12 +227,49 @@ const TESTS = [
       const text = sel => page.$eval(sel, e => e.textContent.replace(/\s+/g, ' ').trim());
       const zaehl = u => audit.posts.filter(p => p.urteil === u).length;
       const seitlich = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+      const hoehe = sel => page.$eval(sel, e => e.getBoundingClientRect().height);
       /* Gemeinsam für jedes Audit-Szenario: Haltung, Reihen und Regeln stehen immer da, auch ohne Audit. */
       const festerText = async wo => {
         assert.ok((await text('#haltung')).includes(HALTUNG), wo + ': Haltungs-Satz fehlt');
         assert.strictEqual(await page.locator('#reihen article.reihe').count(), 3, wo + ': Reihen');
         assert.strictEqual(await page.locator('#regeln li').count(), 5, wo + ': Regeln');
         assert.ok((await text('.kopf')).includes('Vorschlag von Claude, pof korrigiert'), wo + ': Markierung Vorschlag fehlt');
+        assert.deepStrictEqual(
+          await page.$$eval('#reihen article.reihe p.frage', els => els.map(e => e.textContent)),
+          ['Wie liest ein Architekt das?', 'Was siehst du erst, wenn du näher kommst?', 'Was zeigt das Bild, das kein einzelnes Foto zeigt?'],
+          wo + ': wiederkehrende Fragen');
+        /* je Reihe ein Beispiel: Haken, Kern, Schluss, klein geschrieben, mit Satzzeichen am Ende */
+        const bsp = await page.$$eval('#reihen article.reihe .beispiel', els => els.map(e => ({
+          kopf: e.querySelector('.bk').textContent,
+          labels: [...e.querySelectorAll('dt')].map(x => x.textContent),
+          texte: [...e.querySelectorAll('dd')].map(x => x.textContent)
+        })));
+        assert.strictEqual(bsp.length, 3, wo + ': Beispiele');
+        bsp.forEach((b, i) => {
+          assert.ok(b.kopf.startsWith('Beispiel, Vorschlag'), wo + ': Beispiel ' + i + ' ohne Markierung');
+          assert.deepStrictEqual(b.labels, ['Haken', 'Kern', 'Schluss'], wo + ': Beispiel ' + i);
+          assert.strictEqual(b.texte.length, 3, wo + ': Beispiel ' + i);
+          b.texte.forEach(t => {
+            assert.match(t, /[.?]$/, wo + ': Beispiel ohne Satzende: ' + t);
+            assert.strictEqual(t, t.toLowerCase(), wo + ': Beispiel nicht klein geschrieben: ' + t);
+          });
+        });
+        assert.ok((await text('#reihen')).includes('Ein Foto bekommt denselben Kern: ein Satz, was man darin liest.'), wo + ': Zeile für Fotos');
+        assert.strictEqual(await text('#regeln li:nth-child(3)'),
+          'Schluss, der zum zweiten Ansehen einlädt: den Anfang wieder aufgreifen oder eine offene Frage stellen.', wo + ': Regel 3');
+        assert.deepStrictEqual(await page.$$eval('#felder dt', els => els.map(e => e.textContent)),
+          ['Reihe', 'Haken', 'Kernaussage', 'Quelle'], wo + ': Felder im Kalender');
+        assert.ok((await page.$$eval('#felder dd', els => els.map(e => e.textContent.trim()))).filter(Boolean).length === 4, wo + ': Felder ohne Erklärung');
+        assert.ok((await text('#felder')).includes('optional; sie erscheinen im Dialog eines Posts, sobald sie gesetzt sind.'), wo + ': Felder optional');
+        assert.ok((await text('#haltung .rn.fragen')).includes('Was siehst du in einem Gebäude oder Foto, das die meisten übersehen? Was soll man nach einem Reel anders sehen als davor?'),
+          wo + ': Fragen an pof');
+        const au = await text('#audit');
+        ['Eingeordnet nach Titel und, wo vorhanden, nach dem Daumenbild, nicht nach dem fertigen Video.',
+          'Wochenziel: höchstens 3 Posts pro Woche, kein Muss.',
+          'Nur ein Vorschlag. Nichts davon ist angewendet.'].forEach(z => assert.ok(au.includes(z), wo + ': fehlt im Audit: ' + z));
+        assert.ok(!/·\s*$/.test(await text('.kopf > :first-child')), wo + ': loser Punkt vor der Markierung');
+        const zur = await hoehe('.zur');
+        assert.ok(zur >= 36, wo + ': .zur ist nur ' + zur + ' px hoch');
         assert.ok(await seitlich(), wo + ': Seite scrollt seitlich');
       };
       await page.setViewportSize({ width: 390, height: 800 });
@@ -218,16 +295,24 @@ const TESTS = [
       assert.strictEqual(await page.locator('#audit .tw table').count(), 1, 'Tabelle in div.tw');
       assert.deepStrictEqual(
         await page.$$eval('#audit thead th', els => els.map(e => e.textContent)),
-        ['Datum', 'Typ', 'Titel', 'Reihe', 'Urteil', 'Grund']);
+        ['Datum', 'Typ', 'Urteil', 'Titel', 'Reihe', 'Grund']);
       /* erste Zeile: Datum TT.MM., Typ R/F, Urteil als Anzeigename */
       const p0 = audit.posts[0], d0 = p0.datum.split('-');
       assert.deepStrictEqual(
         await page.$$eval('#audit tbody tr:first-child td', els => els.map(e => e.textContent.trim())),
-        [d0[2] + '.' + d0[1] + '.', p0.typ === 'reel' ? 'R' : 'F', p0.titel, REIHEN[p0.reihe], URTEILE[p0.urteil], p0.grund]);
+        [d0[2] + '.' + d0[1] + '.', p0.typ === 'reel' ? 'R' : 'F', URTEILE[p0.urteil], p0.titel, REIHEN[p0.reihe], p0.grund]);
       /* die Tabelle ist breiter als der Bildschirm und scrollt nur in ihrem Container */
       const tw = await page.$eval('#audit .tw', e => ({ ox: getComputedStyle(e).overflowX, sw: e.scrollWidth, cw: e.clientWidth }));
       assert.strictEqual(tw.ox, 'auto', '.tw overflow-x');
       assert.ok(tw.sw > tw.cw, 'Tabelle sollte in .tw scrollen (scrollWidth ' + tw.sw + ' > clientWidth ' + tw.cw + ')');
+      /* das Urteil ist am Handy ohne Scrollen ganz zu sehen, in jeder Zeile */
+      const ur = await page.$eval('#audit .tw', e => ({
+        links: e.scrollLeft, ende: e.getBoundingClientRect().left + e.clientLeft + e.clientWidth,
+        zellen: [...e.querySelectorAll('tbody td.ur')].map(z => z.getBoundingClientRect().right)
+      }));
+      assert.strictEqual(ur.links, 0, '.tw ist schon gescrollt');
+      assert.strictEqual(ur.zellen.length, audit.posts.length, 'td.ur je Zeile');
+      assert.ok(Math.max(...ur.zellen) <= ur.ende, 'Urteil endet bei ' + Math.max(...ur.zellen) + ', sichtbar bis ' + ur.ende);
       assert.ok(await seitlich(), 'Seite scrollt seitlich');
       assert.deepStrictEqual(errors, [], 'normal: errors');
 
@@ -282,7 +367,7 @@ const TESTS = [
       assert.strictEqual(await page.evaluate(() => window.__x), undefined, 'html: onerror lief');
       assert.deepStrictEqual(
         await page.$$eval('#audit tbody tr td', els => els.map(e => e.textContent.trim())),
-        ['22.12.', 'R', boese, 'Wie liest ein Architekt das?', 'behalten', '<b>fett</b> & "so"']);
+        ['22.12.', 'R', 'behalten', boese, 'Wie liest ein Architekt das?', '<b>fett</b> & "so"']);
       assert.deepStrictEqual(errors.slice(vorher4), [], 'html: errors');
 
       /* 5 Link von der Kalender-Seite, direkt unter dem Absatz p.s */
@@ -290,6 +375,8 @@ const TESTS = [
       assert.strictEqual(await page.locator('a[href="konzept.html"]').count(), 1, 'Link auf konzept.html');
       assert.strictEqual(await page.locator('p.s + a.rn[href="konzept.html"]').count(), 1, 'Link nicht direkt unter p.s');
       assert.strictEqual(await text('a[href="konzept.html"]'), 'konzept');
+      const link = await hoehe('a[href="konzept.html"]');
+      assert.ok(link >= 36, 'Link konzept ist nur ' + link + ' px hoch');
       assert.ok(await seitlich(), 'index: Seite scrollt seitlich');
     })
   },

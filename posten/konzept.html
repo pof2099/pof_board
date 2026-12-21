@@ -10,7 +10,7 @@ h1{font-size:32px;font-weight:600;margin:40px 0 8px;letter-spacing:-.03em;line-h
 h2{font-size:17px;font-weight:600;letter-spacing:-.01em}h3{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:10px 0 6px}
 p{margin:0}
 .rn{font:400 10.5px/1.25 var(--rand);letter-spacing:.02em;color:var(--edge);font-variant-numeric:tabular-nums}
-.zur{display:inline-block;padding:8px 0}
+.zur{display:inline-block;padding:12px 0}
 a.rn{text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
 @media(hover:hover) and (pointer:fine){a.rn:hover{color:var(--ink)}}
 /* Kopfzeile: Datum und die Markierung, dass Haltung, Reihen und Regeln noch Vorschlag sind (Fettstift: braucht pof) */
@@ -22,7 +22,13 @@ section{margin:48px 0 0}
 .haltung p{font-size:clamp(19px,2.6vw,24px);font-weight:500;line-height:1.3;letter-spacing:-.02em;text-wrap:balance}
 .reihen{display:grid;gap:12px}
 .reihe{display:flex;flex-direction:column;min-width:0}
-.reihe p{color:var(--ink2);text-wrap:pretty}
+.reihe p{color:var(--ink2);text-wrap:pretty}.reihe p.frage{margin:10px 0 0;color:var(--ink);font-weight:500}
+.fragen{margin:12px 0 0;line-height:1.6}.hinweis{color:var(--ink2);margin:14px 0 0}
+/* Beispiel je Reihe und Felder im Kalender: links Randschrift, rechts der Satz */
+.beispiel{margin:16px 0 0;padding:12px 0 0;border-top:1px solid var(--line)}
+.bk{display:flex;justify-content:space-between;gap:10px}
+dl{margin:0}dl div{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;align-items:baseline;padding:8px 0 0}dd{margin:0;text-wrap:pretty}
+.felder dl div{grid-template-columns:92px minmax(0,1fr);padding:0 0 10px}
 @media(min-width:761px){.reihen{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .regeln{list-style:none;margin:0;padding:6px 18px;counter-reset:r}
 .regeln li{counter-increment:r;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line)}
@@ -32,34 +38,43 @@ section{margin:48px 0 0}
 /* Audit: die einzige breite Fläche, scrollt im eigenen Container */
 #audit-summe{margin:0 0 10px}#audit-summe:empty{display:none}#audit-summe span{display:inline-block;white-space:nowrap}
 .tw{background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame);overflow-x:auto}
-table{width:100%;min-width:780px;border-collapse:collapse;font-size:14px}
+table{width:100%;min-width:1080px;border-collapse:collapse;font-size:14px}
 th{font:400 10.5px/1.25 var(--rand);letter-spacing:.02em;color:var(--edge);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line2);white-space:nowrap}
 td{padding:9px 12px;border-top:1px solid var(--line);vertical-align:baseline;color:var(--ink2)}
 tbody tr:first-child td{border-top:0}
-td.r{white-space:nowrap}td.ti{min-width:200px}td.re{min-width:170px}td.gr{min-width:150px;color:var(--mute)}
+td.r{white-space:nowrap}td.ti{min-width:200px}td.re{min-width:170px}td.gr{min-width:180px;color:var(--mute)}
 td.ur{white-space:nowrap}
 .dot{display:inline-block;width:7px;height:7px;border-radius:1px;margin-right:7px;background:transparent;border:1px solid var(--faint)}
 tr.u-behalten .dot{background:var(--green);border-color:var(--green)}tr.u-behalten td.ur{color:var(--green);font-weight:500}tr.u-behalten td.ti{color:var(--ink);font-weight:500}
-tr.u-streichen td{color:var(--mute)}tr.u-streichen td.rn,tr.u-streichen td.gr{color:var(--faint)}
+tr.u-streichen td,tr.u-streichen td.rn{color:var(--mute)}
 #audit-liste [role=status]{padding:10px 0}
+.vorab{margin:0 0 14px}.vorab p{color:var(--ink2);text-wrap:pretty}
 .fuss{margin:10px 0 0;text-wrap:balance}
 </style></head><body><div class="w">
 <a class="rn zur" href="index.html">posten · kalender</a>
 <h1>Konzept <small data-ver="posten" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
-<p class="rn kopf"><span>Entwurf 21.12.2026 ·</span> <span class="vor">Vorschlag von Claude, pof korrigiert</span></p>
+<p class="rn kopf"><span>Entwurf 21.12.2026</span> <span class="vor">Vorschlag von Claude, pof korrigiert</span></p>
 
 <section id="haltung" class="schmal" aria-labelledby="h-haltung">
 <div class="sk"><h2 id="h-haltung">Haltung</h2><span class="rn">Vorschlag</span></div>
 <div class="frame haltung"><p>Ich zeige, wie man Räume liest: Maßstab, Licht, Material, Schichten, und wie aus vielen Blicken ein Bild wird.</p></div>
+<p class="rn fragen">Offen für pof: Was siehst du in einem Gebäude oder Foto, das die meisten übersehen? Was soll man nach einem Reel anders sehen als davor?</p>
 </section>
 
 <section id="reihen" aria-labelledby="h-reihen">
 <div class="sk"><h2 id="h-reihen">Reihen</h2><span class="rn">Vorschlag</span></div>
 <div class="reihen">
-<article class="frame reihe"><span class="rn">01</span><h3>Wie liest ein Architekt das?</h3><p>Ein Foto, ein Blick, drei Beobachtungen (Raum, Licht, Material).</p></article>
-<article class="frame reihe"><span class="rn">02</span><h3>Ein Ort, drei Maßstäbe</h3><p>Tokio, Shanghai, Hongkong: dieselbe Stadt als Detail, Straße, Panorama.</p></article>
-<article class="frame reihe"><span class="rn">03</span><h3>N Fotos, ein Bild</h3><p>Werkstatt: wie aus Serien ein Bild wird, nur wenn es etwas zeigt, das man vorher nicht sah.</p></article>
+<article class="frame reihe"><span class="rn">01</span><h3>Wie liest ein Architekt das?</h3><p>Ein Foto, ein Blick, drei Beobachtungen (Raum, Licht, Material).</p><p class="frage">Wie liest ein Architekt das?</p>
+<div class="beispiel"><p class="rn bk"><span>Beispiel, Vorschlag</span><span>11.01.</span></p>
+<dl><div><dt class="rn">Haken</dt><dd>diese säulen tragen eine autobahn. und efeu.</dd></div><div><dt class="rn">Kern</dt><dd>der beton trägt die straße. der efeu macht aus der stütze fast einen baum.</dd></div><div><dt class="rn">Schluss</dt><dd>was hast du zuerst gesehen, die säule oder das grün?</dd></div></dl></div></article>
+<article class="frame reihe"><span class="rn">02</span><h3>Ein Ort, drei Maßstäbe</h3><p>Tokio, Shanghai, Hongkong: dieselbe Stadt als Detail, Straße, Panorama.</p><p class="frage">Was siehst du erst, wenn du näher kommst?</p>
+<div class="beispiel"><p class="rn bk"><span>Beispiel, Vorschlag</span><span>01.01.</span></p>
+<dl><div><dt class="rn">Haken</dt><dd>wie weit musst du zoomen, bis du fenster zählen kannst?</dd></div><div><dt class="rn">Kern</dt><dd>von oben ist die stadt eine fläche. von nah sind es lauter einzelne fenster.</dd></div><div><dt class="rn">Schluss</dt><dd>zoom wieder raus. findest du dein fenster noch?</dd></div></dl></div></article>
+<article class="frame reihe"><span class="rn">03</span><h3>N Fotos, ein Bild</h3><p>Werkstatt: wie aus Serien ein Bild wird, nur wenn es etwas zeigt, das man vorher nicht sah.</p><p class="frage">Was zeigt das Bild, das kein einzelnes Foto zeigt?</p>
+<div class="beispiel"><p class="rn bk"><span>Beispiel, Vorschlag</span><span>02.02.</span></p>
+<dl><div><dt class="rn">Haken</dt><dd>diese fassade passt in kein einzelnes foto.</dd></div><div><dt class="rn">Kern</dt><dd>einzeln siehst du nur löcher. erst zusammengesetzt wird daraus eine hülle.</dd></div><div><dt class="rn">Schluss</dt><dd>schau nochmal: an welcher stelle hört ein foto auf?</dd></div></dl></div></article>
 </div>
+<p class="hinweis">Ein Foto bekommt denselben Kern: ein Satz, was man darin liest.</p>
 </section>
 
 <section class="schmal" aria-labelledby="h-regeln">
@@ -67,14 +82,26 @@ tr.u-streichen td{color:var(--mute)}tr.u-streichen td.rn,tr.u-streichen td.gr{co
 <ol id="regeln" class="frame regeln" role="list">
 <li><p><b>Haken in den ersten 2 Sekunden</b> <span>(Frage oder Behauptung, kein Ortsname, keine Zahl-Schablone)</span></p></li>
 <li><p><b>Ein Gedanke pro Reel,</b> eine Erkenntnis zum Weitersagen</p></li>
-<li><p><b>Schluss,</b> der zum zweiten Ansehen einlädt</p></li>
+<li><p><b>Schluss,</b> der zum zweiten Ansehen einlädt: den Anfang wieder aufgreifen oder eine offene Frage stellen.</p></li>
 <li><p><b>Fakten geprüft,</b> Quelle am Post</p></li>
 <li><p><b>Bleibt:</b> Kleinschreibung, Punkt am Ende, wenig Text auf dem Bild</p></li>
 </ol>
 </section>
 
+<section id="felder" class="schmal" aria-labelledby="h-felder">
+<div class="sk"><h2 id="h-felder">Felder im Kalender</h2><span class="rn">Vorschlag</span></div>
+<div class="frame felder"><dl>
+<div><dt class="rn">Reihe</dt><dd>Zu welcher der drei Reihen der Post gehört.</dd></div>
+<div><dt class="rn">Haken</dt><dd>Die Frage oder Behauptung aus den ersten 2 Sekunden.</dd></div>
+<div><dt class="rn">Kernaussage</dt><dd>Der eine Satz, den man weitersagen kann.</dd></div>
+<div><dt class="rn">Quelle</dt><dd>Woher ein Fakt kommt, sonst „eigenes Foto“.</dd></div>
+</dl><p>Alle vier sind optional; sie erscheinen im Dialog eines Posts, sobald sie gesetzt sind.</p></div>
+</section>
+
 <section id="audit" aria-labelledby="h-audit">
 <div class="sk"><h2 id="h-audit">Audit der Warteschlange</h2><span class="rn">Vorschlag, nur Liste</span></div>
+<div class="vorab"><p>Eingeordnet nach Titel und, wo vorhanden, nach dem Daumenbild, nicht nach dem fertigen Video.</p>
+<p>Wochenziel: höchstens 3 Posts pro Woche, kein Muss.</p></div>
 <p class="rn" id="audit-summe"></p>
 <div id="audit-liste"><noscript><p class="rn">Die Audit-Liste braucht JavaScript.</p></noscript></div>
 <p class="rn fuss">Nur ein Vorschlag. Nichts davon ist angewendet.</p>
@@ -96,8 +123,8 @@ function zeige(a){
   if(!a||!Array.isArray(a.posts)||!a.posts.length)throw new Error('audit.json ohne Posts');
   var n={behalten:0,spaeter:0,ueberarbeiten:0,streichen:0};
   var zeilen=a.posts.map(function(p){var u=own(URTEIL,p.urteil)?p.urteil:'';if(u)n[u]++;
-    return'<tr'+(u?' class="u-'+u+'"':'')+'><td class="rn r">'+esc(tm(p.datum))+'</td><td class="rn r">'+(p.typ==='reel'?'R':'F')+'</td><td class="ti">'+esc(p.titel)+'</td><td class="re">'+esc(own(REIHE,p.reihe)?REIHE[p.reihe]:'–')+'</td><td class="ur">'+(u?'<i class="dot"></i>'+URTEIL[u]:'')+'</td><td class="gr">'+esc(p.grund)+'</td></tr>'}).join('');
-  $('audit-liste').innerHTML='<div class="tw" tabindex="0" role="region" aria-label="Audit-Liste, seitlich scrollbar"><table><thead><tr><th scope="col">Datum</th><th scope="col">Typ</th><th scope="col">Titel</th><th scope="col">Reihe</th><th scope="col">Urteil</th><th scope="col">Grund</th></tr></thead><tbody>'+zeilen+'</tbody></table></div>';
+    return'<tr'+(u?' class="u-'+u+'"':'')+'><td class="rn r">'+esc(tm(p.datum))+'</td><td class="rn r">'+(p.typ==='reel'?'R':'F')+'</td><td class="ur">'+(u?'<i class="dot"></i>'+URTEIL[u]:'')+'</td><td class="ti">'+esc(p.titel)+'</td><td class="re">'+esc(own(REIHE,p.reihe)?REIHE[p.reihe]:'–')+'</td><td class="gr">'+esc(p.grund)+'</td></tr>'}).join('');
+  $('audit-liste').innerHTML='<div class="tw" tabindex="0" role="region" aria-label="Audit-Liste, seitlich scrollbar"><table><thead><tr><th scope="col">Datum</th><th scope="col">Typ</th><th scope="col">Urteil</th><th scope="col">Titel</th><th scope="col">Reihe</th><th scope="col">Grund</th></tr></thead><tbody>'+zeilen+'</tbody></table></div>';
   var hatStand=/^\d{4}-\d{2}-\d{2}$/.test(String(a.stand||""));
   /* nur Zahlen und ein geprüftes Datum im HTML; jede Angabe bleibt zusammen, umbrochen wird nur an den Punkten */
   $('audit-summe').innerHTML=[n.behalten+' behalten',n.spaeter+' später',n.ueberarbeiten+' überarbeiten',n.streichen+' streichen'].concat(hatStand?['Stand '+tm(a.stand)]:[]).map(function(t){return'<span>'+t+'</span>'}).join(' · ')}

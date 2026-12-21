@@ -10,8 +10,8 @@ Der Account zeigt Architektur und Fotografie (Entscheidung 18.12.: keine Vasen, 
 
 Befund (gelesen am 21.12., nichts verändert):
 - Die besten Titel haben einen Gedanken: „so liest ein architekt dieses foto“, „tokio, drei maßstäbe“, „shanghai in 8 sekunden“.
-- Viele Reels laufen nach Schablone („N fotos, ein bild“, „raw → edit“, „was ist das?“), zwei Titel kommen doppelt vor.
-- `posten/warteschlange` hat 91 Posts bis Mitte Januar: täglich ein Foto (12:30, ein Wort als Titel) und ein Reel (18:00). Das erzwingt den Takt, den pof nicht wollte.
+- Viele Reels laufen nach Schablone („N fotos, ein bild“, „raw → edit“, „was ist das?“), der Titel „was ist das?“ kommt siebenmal vor.
+- `posten/warteschlange` hat 91 Posts vom 20.12.2026 bis 06.03.2027: jeden Tag ein Reel (18:00), dazu vom 20. bis 26.12. und vom 01. bis 07.01. täglich ein Foto (12:30, meist ein Wort als Titel); nach dem 07.01. nur noch Reels. Das erzwingt den Takt, den pof nicht wollte.
 - Zahlen (18.12.) sind zu dünn für Schlüsse: „von unten“ etwa 190 Aufrufe auf YouTube und TikTok, Instagram 2, ein Follower.
 
 ## 2 Ziele, Nicht-Ziele, Anti-Ziele
