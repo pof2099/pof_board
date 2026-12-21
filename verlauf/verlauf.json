@@ -1,20 +1,16 @@
 {
- "stand": "2026-12-20T21:38",
+ "stand": "2026-12-21T21:37",
  "annahme": 25,
  "tage": [
   {
    "tag": "2026-12-16",
-   "aenderungen": 19,
-   "zeilen": 24723,
-   "mitClaudeStd": 4.7,
+   "aenderungen": 18,
+   "zeilen": 24721,
+   "mitClaudeStd": 4.3,
    "frueherStd": 989,
    "bild": "tage/2026-12-16.jpg",
    "handy": "tage/2026-12-16-handy.jpg",
    "liste": [
-    {
-     "t": "14:35",
-     "msg": "GitHub Pages neu bauen (Protokolle)"
-    },
     {
      "t": "15:40",
      "msg": "Neue Seite: Gruppenkalender abonnieren"
@@ -239,6 +235,21 @@
     {
      "t": "21:38",
      "msg": "Verlauf 2026-12-19"
+    }
+   ]
+  },
+  {
+   "tag": "2026-12-20",
+   "aenderungen": 1,
+   "zeilen": 0,
+   "mitClaudeStd": 0.3,
+   "frueherStd": 0,
+   "bild": "tage/2026-12-20.jpg",
+   "handy": "tage/2026-12-20-handy.jpg",
+   "liste": [
+    {
+     "t": "21:38",
+     "msg": "Verlauf 2026-12-20"
     }
    ]
   }
