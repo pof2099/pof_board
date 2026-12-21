@@ -1,7 +1,7 @@
 # Konzept für Posts und Reels (@studio_pof_) – Entwurf
 
 Stand 21.12.2026. Ansatz von pof am 21.12. mit „passt“ freigegeben.
-**Haltung und Reihen unten sind Vorschlag von Claude, aus pofs eigenem Material abgeleitet. pof korrigiert sie.**
+**Die Haltung ist pofs eigener Blick (21.12.). Die Reihen unten sind Vorschlag von Claude, aus pofs eigenem Material abgeleitet. pof korrigiert sie.**
 
 ## 1 Worum es geht und warum
 
@@ -49,11 +49,13 @@ pof hat B bestätigt.
 
 ## 5 Entwurf (Teile davon sind Vorschlag, markiert)
 
-**Haltung (Vorschlag, pof korrigiert):**
-„Ich zeige, wie man Räume liest: Maßstab, Licht, Material, Schichten, und wie aus vielen Blicken ein Bild wird.“
+**Haltung (pofs Worte, 21.12.):**
+„Ich zeige, was die meisten übersehen: Schatten, Details, Kompositionen, Materialien und spannende Momente.“
+
+pof auf die Frage, was er in einem Gebäude oder Foto sieht, das die meisten übersehen: „Oft den Schatten, Details, Kompositionen, Materialien, spannende Momente.“
 
 **Reihen (Vorschlag):**
-1. *Wie liest ein Architekt das?* Ein Foto, ein Blick, drei Beobachtungen (Raum, Licht, Material).
+1. *Wie liest ein Architekt das?* Ein Foto, ein Blick, drei Beobachtungen (Schatten, Detail, Material).
 2. *Ein Ort, drei Maßstäbe.* Tokio, Shanghai, Hongkong sind schon da: dieselbe Stadt als Detail, Straße, Panorama.
 3. *N Fotos, ein Bild.* Werkstatt: wie aus Serien ein Bild wird. Nur wenn es etwas zeigt, das man vorher nicht sah.
 
@@ -73,6 +75,6 @@ pof hat B bestätigt.
 
 ## 6 Offen
 
-- **pof:** Eigener Blick in eigenen Worten (was übersehen die meisten, was soll man nach einem Reel anders sehen). Ersetzt dann die Haltung oben.
+- **pof:** Was soll man nach einem Reel anders sehen als davor? (Der Blick auf das, was die meisten übersehen, ist beantwortet und steht oben als Haltung.)
 - **Claude (eigener Call, pof kann ihn kippen):** Namen der drei Reihen, Zielrate 2–3 Posts pro Woche, Kleinschreibung beibehalten.
 - **Später, nur mit pofs OK:** Felder in `posten/warteschlange` schreiben, Streichungen im Kalender, neue Posts nach dem Konzept.

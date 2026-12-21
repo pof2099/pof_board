@@ -221,7 +221,7 @@ const TESTS = [
     name: 'konzeptSeite',
     fn: () => withPage(async (page, errors, base) => {
       const audit = JSON.parse(fs.readFileSync(path.join(ROOT, 'posten', 'audit.json'), 'utf8'));
-      const HALTUNG = 'Ich zeige, wie man Räume liest: Maßstab, Licht, Material, Schichten, und wie aus vielen Blicken ein Bild wird.';
+      const HALTUNG = 'Ich zeige, was die meisten übersehen: Schatten, Details, Kompositionen, Materialien und spannende Momente.';
       const REIHEN = { lesen: 'Wie liest ein Architekt das?', massstaebe: 'Ein Ort, drei Maßstäbe', werkstatt: 'N Fotos, ein Bild', keine: '–' };
       const URTEILE = { behalten: 'behalten', spaeter: 'später', ueberarbeiten: 'überarbeiten', streichen: 'streichen' };
       const text = sel => page.$eval(sel, e => e.textContent.replace(/\s+/g, ' ').trim());
@@ -233,7 +233,7 @@ const TESTS = [
         assert.ok((await text('#haltung')).includes(HALTUNG), wo + ': Haltungs-Satz fehlt');
         assert.strictEqual(await page.locator('#reihen article.reihe').count(), 3, wo + ': Reihen');
         assert.strictEqual(await page.locator('#regeln li').count(), 5, wo + ': Regeln');
-        assert.ok((await text('.kopf')).includes('Vorschlag von Claude, pof korrigiert'), wo + ': Markierung Vorschlag fehlt');
+        assert.ok((await text('.kopf')).includes('Haltung von pof, der Rest Vorschlag von Claude'), wo + ': Markierung Vorschlag fehlt');
         assert.deepStrictEqual(
           await page.$$eval('#reihen article.reihe p.frage', els => els.map(e => e.textContent)),
           ['Wie liest ein Architekt das?', 'Was siehst du erst, wenn du näher kommst?', 'Was zeigt das Bild, das kein einzelnes Foto zeigt?'],
@@ -261,7 +261,7 @@ const TESTS = [
           ['Reihe', 'Haken', 'Kernaussage', 'Quelle'], wo + ': Felder im Kalender');
         assert.ok((await page.$$eval('#felder dd', els => els.map(e => e.textContent.trim()))).filter(Boolean).length === 4, wo + ': Felder ohne Erklärung');
         assert.ok((await text('#felder')).includes('optional; sie erscheinen im Dialog eines Posts, sobald sie gesetzt sind.'), wo + ': Felder optional');
-        assert.ok((await text('#haltung .rn.fragen')).includes('Was siehst du in einem Gebäude oder Foto, das die meisten übersehen? Was soll man nach einem Reel anders sehen als davor?'),
+        assert.ok((await text('#haltung .rn.fragen')).includes('Offen für pof: Was soll man nach einem Reel anders sehen als davor?'),
           wo + ': Fragen an pof');
         const au = await text('#audit');
         ['Eingeordnet nach Titel und, wo vorhanden, nach dem Daumenbild, nicht nach dem fertigen Video.',
