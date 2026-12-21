@@ -7,6 +7,7 @@
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--ui);letter-spacing:-.006em}
 .w{max-width:1320px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 18px 60px}
 h1{font-size:32px;font-weight:600;margin:40px 0 4px;letter-spacing:-.03em;line-height:1.1}p.s{color:var(--mute);margin:0 0 10px}
+p.s+a.rn{display:inline-block;margin:0 0 10px;padding:6px 0;text-underline-offset:3px;text-decoration-color:var(--line2)}
 .wn{font-weight:400}.rn{font:400 10.5px/1.25 var(--rand);letter-spacing:.02em;color:var(--edge);font-variant-numeric:tabular-nums}
 .leg{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 18px}.leg span{display:inline-flex;align-items:center;gap:6px}
 .dot{display:inline-block;width:7px;height:7px;border-radius:1px;background:var(--faint);flex:none}
@@ -51,6 +52,7 @@ h1{font-size:32px;font-weight:600;margin:40px 0 4px;letter-spacing:-.03em;line-h
 <span class="rn">posten · kalender</span>
 <h1>Posten <small data-ver="posten" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
 <p class="s">Alles, was geplant ist. Antippen zeigt den Stand je Kanal. Was du nicht willst, setzt du auf „weg“, dann wird es nie gepostet.</p>
+<a class="rn" href="konzept.html">konzept</a>
 <div class="leg rn"><span><i class="dot alle"></i>überall geplant</span><span><i class="dot teil"></i>teils geplant</span><span><i class="dot"></i>noch offen</span><span><i class="dot fehl"></i>Fehler</span><span><i class="dot weg"></i>weg</span></div>
 <div class="rn st" id="st"></div>
 <div id="kal"></div>

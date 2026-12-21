@@ -175,6 +175,122 @@ const TESTS = [
       Object.keys(proWoche).forEach(k =>
         assert.ok(proWoche[k] <= 3, 'Woche ab ' + k + ': ' + proWoche[k] + ' mal behalten (höchstens 3)'));
     }
+  },
+  {
+    name: 'konzeptSeite',
+    fn: () => withPage(async (page, errors, base) => {
+      const audit = JSON.parse(fs.readFileSync(path.join(ROOT, 'posten', 'audit.json'), 'utf8'));
+      const HALTUNG = 'Ich zeige, wie man Räume liest: Maßstab, Licht, Material, Schichten, und wie aus vielen Blicken ein Bild wird.';
+      const REIHEN = { lesen: 'Wie liest ein Architekt das?', massstaebe: 'Ein Ort, drei Maßstäbe', werkstatt: 'N Fotos, ein Bild', keine: '–' };
+      const URTEILE = { behalten: 'behalten', spaeter: 'später', ueberarbeiten: 'überarbeiten', streichen: 'streichen' };
+      const text = sel => page.$eval(sel, e => e.textContent.replace(/\s+/g, ' ').trim());
+      const zaehl = u => audit.posts.filter(p => p.urteil === u).length;
+      const seitlich = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+      /* Gemeinsam für jedes Audit-Szenario: Haltung, Reihen und Regeln stehen immer da, auch ohne Audit. */
+      const festerText = async wo => {
+        assert.ok((await text('#haltung')).includes(HALTUNG), wo + ': Haltungs-Satz fehlt');
+        assert.strictEqual(await page.locator('#reihen article.reihe').count(), 3, wo + ': Reihen');
+        assert.strictEqual(await page.locator('#regeln li').count(), 5, wo + ': Regeln');
+        assert.ok((await text('.kopf')).includes('Vorschlag von Claude, pof korrigiert'), wo + ': Markierung Vorschlag fehlt');
+        assert.ok(await seitlich(), wo + ': Seite scrollt seitlich');
+      };
+      await page.setViewportSize({ width: 390, height: 800 });
+
+      /* 1 Normalfall, 390 px, Hellmodus: alles aus audit.json, Seite scrollt nicht seitlich, Tabelle im eigenen Container */
+      await page.goto(base + '/posten/konzept.html');
+      await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
+      await page.waitForSelector('#audit tbody tr');
+      assert.strictEqual(await page.evaluate(() => document.documentElement.dataset.theme), 'light');
+      assert.ok((await text('h1')).startsWith('Konzept'), 'h1 Konzept');
+      assert.strictEqual(await page.locator('h1 [data-ver="posten"]').count(), 1, 'data-ver="posten"');
+      await festerText('normal');
+      assert.deepStrictEqual(
+        await page.$$eval('#reihen article.reihe', els => els.map(e => e.querySelector('.rn').textContent)),
+        ['01', '02', '03']);
+      assert.deepStrictEqual(
+        await page.$$eval('#reihen article.reihe h3', els => els.map(e => e.textContent)),
+        ['Wie liest ein Architekt das?', 'Ein Ort, drei Maßstäbe', 'N Fotos, ein Bild']);
+      assert.strictEqual(await page.locator('#audit tbody tr').count(), audit.posts.length, 'Zeilen = Posts');
+      assert.strictEqual(await text('#audit-summe'),
+        zaehl('behalten') + ' behalten · ' + zaehl('spaeter') + ' später · ' + zaehl('ueberarbeiten') +
+        ' überarbeiten · ' + zaehl('streichen') + ' streichen · Stand 17.12.');
+      assert.strictEqual(await page.locator('#audit .tw table').count(), 1, 'Tabelle in div.tw');
+      assert.deepStrictEqual(
+        await page.$$eval('#audit thead th', els => els.map(e => e.textContent)),
+        ['Datum', 'Typ', 'Titel', 'Reihe', 'Urteil', 'Grund']);
+      /* erste Zeile: Datum TT.MM., Typ R/F, Urteil als Anzeigename */
+      const p0 = audit.posts[0], d0 = p0.datum.split('-');
+      assert.deepStrictEqual(
+        await page.$$eval('#audit tbody tr:first-child td', els => els.map(e => e.textContent.trim())),
+        [d0[2] + '.' + d0[1] + '.', p0.typ === 'reel' ? 'R' : 'F', p0.titel, REIHEN[p0.reihe], URTEILE[p0.urteil], p0.grund]);
+      /* die Tabelle ist breiter als der Bildschirm und scrollt nur in ihrem Container */
+      const tw = await page.$eval('#audit .tw', e => ({ ox: getComputedStyle(e).overflowX, sw: e.scrollWidth, cw: e.clientWidth }));
+      assert.strictEqual(tw.ox, 'auto', '.tw overflow-x');
+      assert.ok(tw.sw > tw.cw, 'Tabelle sollte in .tw scrollen (scrollWidth ' + tw.sw + ' > clientWidth ' + tw.cw + ')');
+      assert.ok(await seitlich(), 'Seite scrollt seitlich');
+      assert.deepStrictEqual(errors, [], 'normal: errors');
+
+      /* 2 audit.json nicht ladbar (Netz): Haltung, Reihen, Regeln bleiben, statt der Tabelle eine Meldung.
+            Chromium protokolliert den abgebrochenen fetch als console.error "Failed to load resource";
+            erlaubt ist genau diese eine Meldung und nur für audit.json (Adresse über console-Ort geprüft). */
+      const vorher = errors.length;
+      const konsole = [];
+      const merke = m => { if (m.type() === 'error') konsole.push({ text: m.text(), url: m.location().url }); };
+      page.on('console', merke);
+      await page.route('**/audit.json', r => r.abort());
+      await page.goto(base + '/posten/konzept.html');
+      await page.waitForSelector('#audit [role="status"]');
+      await festerText('abbruch');
+      assert.strictEqual(await page.locator('#audit table').count(), 0, 'abbruch: Tabelle sollte fehlen');
+      assert.ok((await text('#audit [role="status"]')).length > 0, 'abbruch: Meldung ohne Text');
+      assert.strictEqual(await text('#audit-summe'), '', 'abbruch: Zählzeile sollte leer sein');
+      page.off('console', merke);
+      await page.unroute('**/audit.json');
+      const neu = errors.slice(vorher);
+      assert.strictEqual(neu.length, 1, 'abbruch: genau eine erwartete Meldung, war: ' + JSON.stringify(neu));
+      assert.match(neu[0], /^console\.error: Failed to load resource: net::ERR_FAILED$/);
+      assert.strictEqual(konsole.length, 1);
+      assert.ok(/\/posten\/audit\.json$/.test(konsole[0].url), 'abbruch: Meldung gehört nicht zu audit.json: ' + konsole[0].url);
+
+      /* 3 kaputtes JSON und falsche Form: gleiche Meldung, keine Fehler in der Konsole */
+      const vorher3 = errors.length;
+      for (const body of ['das ist kein json', '{"stand":"2026-12-17"}', '{"posts":[]}', 'null']) {
+        await page.route('**/audit.json', r => r.fulfill({ status: 200, contentType: 'application/json', body }));
+        await page.goto(base + '/posten/konzept.html');
+        await page.waitForSelector('#audit [role="status"]');
+        await festerText('kaputt ' + body);
+        assert.strictEqual(await page.locator('#audit table').count(), 0, 'kaputt ' + body + ': Tabelle sollte fehlen');
+        await page.unroute('**/audit.json');
+      }
+      assert.deepStrictEqual(errors.slice(vorher3), [], 'kaputt: errors');
+
+      /* 4 Text aus audit.json mit HTML bleibt Text, nichts wird ausgeführt */
+      const boese = '<img src=x onerror=window.__x=1>';
+      const fremd = {
+        stand: '2026-12-17',
+        posts: [{ id: 'x', datum: '2026-12-22', typ: 'reel', titel: boese, reihe: 'lesen', urteil: 'behalten', grund: '<b>fett</b> & "so"' }]
+      };
+      const vorher4 = errors.length;
+      await page.route('**/audit.json', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(fremd) }));
+      await page.goto(base + '/posten/konzept.html');
+      await page.waitForSelector('#audit tbody tr');
+      await pause(200); /* onerror feuert asynchron, ohne Wartezeit bestünde ein unescapter Stand fälschlich */
+      await page.unroute('**/audit.json');
+      assert.strictEqual(await page.locator('#audit img').count(), 0, 'html: img im Audit');
+      assert.strictEqual(await page.locator('#audit b').count(), 0, 'html: b im Audit');
+      assert.strictEqual(await page.evaluate(() => window.__x), undefined, 'html: onerror lief');
+      assert.deepStrictEqual(
+        await page.$$eval('#audit tbody tr td', els => els.map(e => e.textContent.trim())),
+        ['22.12.', 'R', boese, 'Wie liest ein Architekt das?', 'behalten', '<b>fett</b> & "so"']);
+      assert.deepStrictEqual(errors.slice(vorher4), [], 'html: errors');
+
+      /* 5 Link von der Kalender-Seite, direkt unter dem Absatz p.s */
+      await page.goto(base + '/posten/index.html');
+      assert.strictEqual(await page.locator('a[href="konzept.html"]').count(), 1, 'Link auf konzept.html');
+      assert.strictEqual(await page.locator('p.s + a.rn[href="konzept.html"]').count(), 1, 'Link nicht direkt unter p.s');
+      assert.strictEqual(await text('a[href="konzept.html"]'), 'konzept');
+      assert.ok(await seitlich(), 'index: Seite scrollt seitlich');
+    })
   }
 ];
 
