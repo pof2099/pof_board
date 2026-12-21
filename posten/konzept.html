@@ -23,7 +23,7 @@ section{margin:48px 0 0}
 .reihen{display:grid;gap:12px}
 .reihe{display:flex;flex-direction:column;min-width:0}
 .reihe p{color:var(--ink2);text-wrap:pretty}.reihe p.frage{margin:10px 0 0;color:var(--ink);font-weight:500}
-.fragen{margin:12px 0 0;line-height:1.6}.hinweis{color:var(--ink2);margin:14px 0 0}
+.hinweis{color:var(--ink2);margin:14px 0 0}
 /* Beispiel je Reihe und Felder im Kalender: links Randschrift, rechts der Satz */
 .beispiel{margin:16px 0 0;padding:12px 0 0;border-top:1px solid var(--line)}
 .bk{display:flex;justify-content:space-between;gap:10px}
@@ -50,6 +50,14 @@ tr.u-streichen td,tr.u-streichen td.rn{color:var(--mute)}
 #audit-liste [role=status]{padding:10px 0}
 .vorab{margin:0 0 14px}.vorab p{color:var(--ink2);text-wrap:pretty}
 .fuss{margin:10px 0 0;text-wrap:balance}
+/* Nach dem Reel: ein Satz, Davor/Danach/Probe, vier Quellen als Karten */
+.wirkung .frame{margin:0 0 6px}
+.quellen{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:12px}
+.quellen li{display:flex;flex-direction:column;min-width:0}
+.quellen p{color:var(--ink2);text-wrap:pretty}.quellen p.nimm{margin:10px 0 0;color:var(--ink)}
+/* theme.js setzt a[target=_blank] auf 6px; a.rn.ql ist spezifischer und hält die Tippfläche bei 36 px */
+a.rn.ql{display:inline-block;align-self:flex-start;padding:12px 0;margin-top:auto}
+@media(min-width:761px){.quellen{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body><div class="w">
 <a class="rn zur" href="index.html">posten · kalender</a>
 <h1>Konzept <small data-ver="posten" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
@@ -58,7 +66,25 @@ tr.u-streichen td,tr.u-streichen td.rn{color:var(--mute)}
 <section id="haltung" class="schmal" aria-labelledby="h-haltung">
 <div class="sk"><h2 id="h-haltung">Haltung</h2><span class="rn">pofs Worte, 21.12.</span></div>
 <div class="frame haltung"><p>Ich zeige, was die meisten übersehen: Schatten, Details, Kompositionen, Materialien und spannende Momente.</p></div>
-<p class="rn fragen">Offen für pof: Was soll man nach einem Reel anders sehen als davor?</p>
+</section>
+
+<section id="wirkung" class="wirkung" aria-labelledby="h-wirkung">
+<div class="sk"><h2 id="h-wirkung">Nach dem Reel</h2><span class="rn">Vorschlag, mit Quellen</span></div>
+<div class="schmal">
+<div class="frame haltung"><p>Man sieht, dass im Gewöhnlichen etwas steckt: Schatten, Details, Komposition, Material, einen Moment. Man nimmt keinen Fakt mit, sondern einen Blick.</p></div>
+<dl class="frame">
+<div><dt class="rn">Davor</dt><dd>Man sieht ein Haus: Name, Stil, Fassade.</dd></div>
+<div><dt class="rn">Danach</dt><dd>Man sieht, wie Licht auf Material fällt, was der Schatten daraus macht und wo der Blick hängen bleibt.</dd></div>
+<div><dt class="rn">Probe</dt><dd>Bleibt jemand am nächsten Tag an einer Wand stehen? Das ist die Frage an jedes Reel.</dd></div>
+</dl>
+</div>
+<ul id="quellen" class="quellen" role="list">
+<li class="frame"><p class="rn">Tanizaki · 1933</p><h3>In Praise of Shadows</h3><p>Schönheit liegt nicht im Ding selbst, sondern im Muster aus Licht und Schatten, das ein Ding neben dem anderen erzeugt.</p><p class="nimm"><b>Daraus:</b> Der Schatten ist kein Beiwerk. Oft ist er das eigentliche Motiv.</p><a class="rn ql" href="https://www.themarginalian.org/2015/05/28/in-praise-of-shadows-tanizaki/" target="_blank" rel="noopener noreferrer">Besprechung öffnen</a></li>
+<li class="frame"><p class="rn">Cartier-Bresson · 1952</p><h3>The Decisive Moment</h3><p>Ein Bild entsteht, wenn man in einem Sekundenbruchteil erkennt, was ein Ereignis bedeutet und wie sich die Formen dazu ordnen, beides zugleich.</p><p class="nimm"><b>Daraus:</b> Moment und Komposition sind kein Gegensatz. Ein gutes Reel zeigt beides in einem Blick.</p><a class="rn ql" href="https://www.metmuseum.org/toah/hd/cabr/hd_cabr.htm" target="_blank" rel="noopener noreferrer">Porträt beim Met Museum öffnen</a></li>
+<li class="frame"><p class="rn">Pallasmaa · 1996</p><h3>The Eyes of the Skin</h3><p>Architektur erlebt man nicht nur mit den Augen. Der Tastsinn verbindet unsere Erfahrung der Welt.</p><p class="nimm"><b>Daraus:</b> Material so zeigen, dass man die Oberfläche fast fühlt: Körnung, Kante, Wärme.</p><a class="rn ql" href="https://ojs.ehu.eus/index.php/ausart/article/view/10413" target="_blank" rel="noopener noreferrer">Fachartikel dazu öffnen</a></li>
+<li class="frame"><p class="rn">Berger · 1972</p><h3>Ways of Seeing</h3><p>Sehen kommt vor den Worten. Und wie wir etwas sehen, hängt davon ab, was wir wissen oder glauben.</p><p class="nimm"><b>Daraus:</b> Ein Reel muss nicht belehren. Es verschiebt, was man beim nächsten Hinschauen mitbringt.</p><a class="rn ql" href="https://www.penguin.co.uk/books/56465/ways-of-seeing-by-berger-john/9780141035796" target="_blank" rel="noopener noreferrer">Buchseite öffnen</a></li>
+</ul>
+<p class="rn fuss">Gestützt auf Suchergebnisse zu diesen vier Quellen. Die Seiten selbst waren von hier nicht erreichbar, darum ist alles sinngemäß und nichts ein Zitat. Wortlaut vor dem Posten am Buch prüfen. Pallasmaa nur aus Sekundärquellen.</p>
 </section>
 
 <section id="reihen" aria-labelledby="h-reihen">

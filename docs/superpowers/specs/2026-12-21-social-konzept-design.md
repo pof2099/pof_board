@@ -54,6 +54,12 @@ pof hat B bestätigt.
 
 pof auf die Frage, was er in einem Gebäude oder Foto sieht, das die meisten übersehen: „Oft den Schatten, Details, Kompositionen, Materialien, spannende Momente.“
 
+**Nach dem Reel (Vorschlag von Claude, mit Quellen; pof hat die Frage am 21.12. an Claude abgegeben):**
+„Man sieht, dass im Gewöhnlichen etwas steckt: Schatten, Details, Komposition, Material, einen Moment. Man nimmt keinen Fakt mit, sondern einen Blick.“
+Davor: man sieht ein Haus (Name, Stil, Fassade). Danach: man sieht, wie Licht auf Material fällt und was der Schatten daraus macht. Probe für jedes Reel: Bleibt jemand am nächsten Tag an einer Wand stehen?
+Vier Quellen stützen das, sinngemäß wiedergegeben: Tanizaki, *In Praise of Shadows* (1933: Schönheit im Muster aus Licht und Schatten, nicht im Ding selbst), Cartier-Bresson, *The Decisive Moment* (1952: Bedeutung des Moments und Ordnung der Formen zugleich erkennen), Pallasmaa, *The Eyes of the Skin* (1996: Architektur über alle Sinne, Tastsinn als verbindender Sinn), Berger, *Ways of Seeing* (1972: Sehen vor den Worten, Wissen verändert den Blick).
+**Grenze der Prüfung:** Die Quellseiten waren aus der Sitzung nicht erreichbar (Netzwerk-Allowlist). Belegt sind nur Suchergebnisse und Zusammenfassungen, deshalb steht nichts in Anführungszeichen. Pallasmaa nur aus Sekundärquellen. Wortlaut vor dem Posten am Buch prüfen.
+
 **Reihen (Vorschlag):**
 1. *Wie liest ein Architekt das?* Ein Foto, ein Blick, drei Beobachtungen (Schatten, Detail, Material).
 2. *Ein Ort, drei Maßstäbe.* Tokio, Shanghai, Hongkong sind schon da: dieselbe Stadt als Detail, Straße, Panorama.
@@ -71,10 +77,10 @@ pof auf die Frage, was er in einem Gebäude oder Foto sieht, das die meisten üb
 **In der App:**
 - Neue Seite `posten/konzept.html` im Design Kontaktbogen: Haltung, Reihen, Reel-Regeln, Audit-Liste. Verlinkt aus `posten/index.html`.
 - Der Post-Detaildialog im Kalender (`posten/index.html`) zeigt optional `reihe`, `haken`, `kern`, `quelle`, wenn ein Post sie hat. Ohne die Felder bleibt alles wie heute.
-- `versions.js` (`posten` v2), Verlauf-Eintrag, `sw.js` Cache-Version.
+- `versions.js` (`posten` v2, mit „Nach dem Reel“ v3), Verlauf-Eintrag, `sw.js` Cache-Version.
 
 ## 6 Offen
 
-- **pof:** Was soll man nach einem Reel anders sehen als davor? (Der Blick auf das, was die meisten übersehen, ist beantwortet und steht oben als Haltung.)
+- **pof:** Stimmt die Antwort zu „Nach dem Reel“? Claude hat sie auf pofs Wunsch aus Quellen entwickelt, sie ist Vorschlag. (Der Blick auf das, was die meisten übersehen, ist beantwortet und steht oben als Haltung.)
 - **Claude (eigener Call, pof kann ihn kippen):** Namen der drei Reihen, Zielrate 2–3 Posts pro Woche, Kleinschreibung beibehalten.
 - **Später, nur mit pofs OK:** Felder in `posten/warteschlange` schreiben, Streichungen im Kalender, neue Posts nach dem Konzept.

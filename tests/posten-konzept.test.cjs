@@ -261,8 +261,27 @@ const TESTS = [
           ['Reihe', 'Haken', 'Kernaussage', 'Quelle'], wo + ': Felder im Kalender');
         assert.ok((await page.$$eval('#felder dd', els => els.map(e => e.textContent.trim()))).filter(Boolean).length === 4, wo + ': Felder ohne Erklärung');
         assert.ok((await text('#felder')).includes('optional; sie erscheinen im Dialog eines Posts, sobald sie gesetzt sind.'), wo + ': Felder optional');
-        assert.ok((await text('#haltung .rn.fragen')).includes('Offen für pof: Was soll man nach einem Reel anders sehen als davor?'),
-          wo + ': Fragen an pof');
+        /* Nach dem Reel: die Antwort auf pofs offene Frage, Davor/Danach/Probe und vier Quellen mit Links */
+        assert.strictEqual(await page.locator('#haltung .fragen').count(), 0, wo + ': offene Frage steht noch in der Haltung');
+        assert.ok((await text('#wirkung')).includes('Man sieht, dass im Gewöhnlichen etwas steckt: Schatten, Details, Komposition, Material, einen Moment. Man nimmt keinen Fakt mit, sondern einen Blick.'),
+          wo + ': Antwort Nach dem Reel');
+        assert.deepStrictEqual(await page.$$eval('#wirkung dl dt', els => els.map(e => e.textContent)), ['Davor', 'Danach', 'Probe'], wo + ': Davor/Danach/Probe');
+        const qs = await page.$$eval('#quellen li', els => els.map(e => {
+          const a = e.querySelector('a');
+          return { kopf: e.querySelector('p.rn').textContent, titel: e.querySelector('h3').textContent, nimm: e.querySelector('.nimm').textContent,
+            href: a.getAttribute('href'), rel: a.rel, target: a.target, h: a.getBoundingClientRect().height };
+        }));
+        assert.deepStrictEqual(qs.map(q => q.kopf), ['Tanizaki · 1933', 'Cartier-Bresson · 1952', 'Pallasmaa · 1996', 'Berger · 1972'], wo + ': Quellen Köpfe');
+        assert.deepStrictEqual(qs.map(q => q.titel), ['In Praise of Shadows', 'The Decisive Moment', 'The Eyes of the Skin', 'Ways of Seeing'], wo + ': Quellen Titel');
+        qs.forEach(q => {
+          assert.match(q.href, /^https:\/\/[a-z0-9.-]+\//, wo + ': Quelle ohne https-Link: ' + q.titel);
+          assert.ok(q.rel.includes('noopener') && q.target === '_blank', wo + ': Quelle ohne rel=noopener/_blank: ' + q.titel);
+          assert.ok(q.nimm.startsWith('Daraus:'), wo + ': Quelle ohne „Daraus“: ' + q.titel);
+          assert.ok(q.h >= 36, wo + ': Link nur ' + q.h + ' px hoch: ' + q.titel);
+        });
+        /* nichts in Anführungszeichen: die Seiten waren nicht erreichbar, also nur sinngemäß */
+        assert.ok(!/[„“"»«]/.test(await text('#quellen')), wo + ': Anführungszeichen in den Quellen');
+        assert.ok((await text('#wirkung .fuss')).includes('darum ist alles sinngemäß und nichts ein Zitat.'), wo + ': Hinweis sinngemäß');
         const au = await text('#audit');
         ['Eingeordnet nach Titel und, wo vorhanden, nach dem Daumenbild, nicht nach dem fertigen Video.',
           'Wochenziel: höchstens 3 Posts pro Woche, kein Muss.',
@@ -395,24 +414,25 @@ const TESTS = [
       });
       const p = win.POF_VERS.posten;
       assert.ok(p, 'POF_VERS.posten fehlt');
-      assert.strictEqual(p.v, 2, 'posten.v');
-      assert.strictEqual(p.log.length, 2, 'log: neuer Eintrag vorn, alter bleibt');
+      assert.strictEqual(p.v, 3, 'posten.v');
+      assert.strictEqual(p.log.length, 3, 'log: neuer Eintrag vorn, alte bleiben');
       assert.strictEqual(p.log[0][1], '12-21', 'log[0] Datum');
-      assert.strictEqual(p.log[0][2],
-        'Konzept-Seite mit Haltung, Reihen, Reel-Regeln und Audit-Liste; der Kalender-Dialog zeigt Reihe, Haken, Kernaussage und Quelle, wenn ein Post sie hat',
-        'log[0] Text');
-      /* versions.js rechnet 'vN' beim Laden zu '1.(N-1)' um: 'v2' wird als '1.1' angezeigt, der alte 'v1' wird '1.0'. */
-      assert.strictEqual(p.log[0][0], '1.1', "log[0] Nummer ('v2' umgerechnet)");
-      assert.strictEqual(p.s, '1.1', 'angezeigte Version');
-      assert.strictEqual(p.log[1][0], '1.0', "log[1] Nummer ('v1' umgerechnet)");
-      assert.strictEqual(p.log[1][1], '12-17', 'log[1] Datum');
-      assert.match(p.log[1][2], /^Neu: alle geplanten Posts als Kalender/, 'log[1] Text');
-      /* Im Quelltext steht der neue Eintrag wie geplant als 'v2' direkt vorn in der Liste. */
-      assert.match(quelle, /^ posten:\{n:'Posten',v:2,log:\[\['v2','12-21','.*'\],\['v1','12-17',/m, 'Quelltext posten');
+      assert.strictEqual(p.log[0][2], 'Konzept: „Nach dem Reel“ mit Antwort, Davor/Danach/Probe und vier Quellen; die offene Frage ist beantwortet', 'log[0] Text');
+      /* versions.js rechnet 'vN' beim Laden zu '1.(N-1)' um: 'v3' wird als '1.2' angezeigt, 'v2' als '1.1', der alte 'v1' als '1.0'. */
+      assert.strictEqual(p.log[0][0], '1.2', "log[0] Nummer ('v3' umgerechnet)");
+      assert.strictEqual(p.s, '1.2', 'angezeigte Version');
+      assert.strictEqual(p.log[1][0], '1.1', "log[1] Nummer ('v2' umgerechnet)");
+      assert.strictEqual(p.log[1][1], '12-21', 'log[1] Datum');
+      assert.match(p.log[1][2], /^Konzept-Seite mit Haltung, Reihen, Reel-Regeln und Audit-Liste/, 'log[1] Text');
+      assert.strictEqual(p.log[2][0], '1.0', "log[2] Nummer ('v1' umgerechnet)");
+      assert.strictEqual(p.log[2][1], '12-17', 'log[2] Datum');
+      assert.match(p.log[2][2], /^Neu: alle geplanten Posts als Kalender/, 'log[2] Text');
+      /* Im Quelltext steht der neue Eintrag als 'v3' direkt vorn in der Liste. */
+      assert.match(quelle, /^ posten:\{n:'Posten',v:3,log:\[\['v3','12-21','.*'\],\['v2','12-21','.*'\],\['v1','12-17',/m, 'Quelltext posten');
 
       const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-      assert.ok(sw.includes("const C='pof-board-v176'"), 'sw.js: Cache pof-board-v176');
-      assert.ok(!sw.includes('pof-board-v175'), 'sw.js: alter Cache pof-board-v175 noch da');
+      assert.ok(sw.includes("const C='pof-board-v177'"), 'sw.js: Cache pof-board-v177');
+      assert.ok(!sw.includes('pof-board-v176'), 'sw.js: alter Cache pof-board-v176 noch da');
     }
   }
 ];
