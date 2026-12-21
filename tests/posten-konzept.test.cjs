@@ -6,6 +6,7 @@
  * Kein Build, keine Abhängigkeiten außer dem vorinstallierten Playwright.
  */
 const assert = require('assert');
+const fs = require('fs');
 const http = require('http');
 const net = require('net');
 const path = require('path');
@@ -118,6 +119,62 @@ const TESTS = [
 
       assert.deepStrictEqual(errors, []);
     })
+  },
+  {
+    name: 'auditSchema',
+    fn: async () => {
+      const audit = JSON.parse(fs.readFileSync(path.join(ROOT, 'posten', 'audit.json'), 'utf8'));
+      const TYP = ['foto', 'reel'];
+      const REIHE = ['lesen', 'massstaebe', 'werkstatt', 'keine'];
+      const URTEIL = ['behalten', 'spaeter', 'ueberarbeiten', 'streichen'];
+      const DATUM = /^\d{4}-\d{2}-\d{2}$/;
+      /* Montag der Kalenderwoche als YYYY-MM-DD, nur mit Datums-Arithmetik (UTC, ohne Locale) */
+      const montag = d => {
+        const [j, m, t] = d.split('-').map(Number);
+        const x = new Date(Date.UTC(j, m - 1, t));
+        x.setUTCDate(x.getUTCDate() - ((x.getUTCDay() + 6) % 7));
+        return x.toISOString().slice(0, 10);
+      };
+
+      assert.ok(audit && typeof audit === 'object', 'audit.json ist kein Objekt');
+      assert.match(audit.stand, /^\d{4}-\d{2}-\d{2}$/, 'stand');
+      assert.ok(Array.isArray(audit.posts), 'posts ist keine Liste');
+      assert.ok(audit.posts.length >= 1, 'posts ist leer');
+
+      const ids = new Set();
+      const proWoche = {};
+      audit.posts.forEach((p, i) => {
+        const wo = 'Post ' + i + ' (' + p.id + '): ';
+        assert.strictEqual(typeof p.id, 'string', wo + 'id');
+        assert.ok(p.id.length > 0, wo + 'id leer');
+        assert.ok(!ids.has(p.id), wo + 'id doppelt');
+        ids.add(p.id);
+        assert.match(p.datum, DATUM, wo + 'datum');
+        assert.ok(TYP.includes(p.typ), wo + 'typ ' + p.typ);
+        assert.strictEqual(typeof p.titel, 'string', wo + 'titel');
+        assert.ok(REIHE.includes(p.reihe), wo + 'reihe ' + p.reihe);
+        assert.ok(URTEIL.includes(p.urteil), wo + 'urteil ' + p.urteil);
+        assert.strictEqual(typeof p.grund, 'string', wo + 'grund');
+        assert.ok(p.grund.trim().length > 0, wo + 'grund leer');
+        if (i > 0) assert.ok(audit.posts[i - 1].datum <= p.datum, wo + 'nicht nach datum aufsteigend');
+        if (p.urteil === 'behalten' || p.urteil === 'spaeter') {
+          assert.notStrictEqual(p.reihe, 'keine', wo + p.urteil + ' ohne Reihe');
+        }
+        if (p.urteil === 'behalten') {
+          const k = montag(p.datum);
+          proWoche[k] = (proWoche[k] || 0) + 1;
+        }
+        const dub = /^Dublette von (.+)$/.exec(p.grund);
+        if (dub) {
+          const frueher = audit.posts.slice(0, i).find(q => q.id === dub[1]);
+          assert.ok(frueher, wo + 'Dublette von ' + dub[1] + ': id steht nicht früher in der Liste');
+          assert.strictEqual(frueher.titel, p.titel, wo + 'Dublette: anderer titel');
+          assert.strictEqual(frueher.typ, p.typ, wo + 'Dublette: anderer typ');
+        }
+      });
+      Object.keys(proWoche).forEach(k =>
+        assert.ok(proWoche[k] <= 3, 'Woche ab ' + k + ': ' + proWoche[k] + ' mal behalten (höchstens 3)'));
+    }
   }
 ];
 
