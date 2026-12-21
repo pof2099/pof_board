@@ -10,6 +10,7 @@ const fs = require('fs');
 const http = require('http');
 const net = require('net');
 const path = require('path');
+const vm = require('vm');
 const { spawn } = require('child_process');
 const { chromium } = require('playwright');
 
@@ -291,6 +292,41 @@ const TESTS = [
       assert.strictEqual(await text('a[href="konzept.html"]'), 'konzept');
       assert.ok(await seitlich(), 'index: Seite scrollt seitlich');
     })
+  },
+  {
+    name: 'versionen',
+    fn: () => {
+      const quelle = fs.readFileSync(path.join(ROOT, 'versions.js'), 'utf8');
+      /* versions.js läuft ohne DOM: window als leeres Objekt, document/setTimeout/location nur als Attrappen,
+         damit die Info-Plakette (liest document beim Laden) nicht abbricht. */
+      const win = {};
+      vm.runInNewContext(quelle, {
+        window: win,
+        document: { readyState: 'loading', addEventListener() {} },
+        setTimeout() {},
+        location: { pathname: '/' }
+      });
+      const p = win.POF_VERS.posten;
+      assert.ok(p, 'POF_VERS.posten fehlt');
+      assert.strictEqual(p.v, 2, 'posten.v');
+      assert.strictEqual(p.log.length, 2, 'log: neuer Eintrag vorn, alter bleibt');
+      assert.strictEqual(p.log[0][1], '12-21', 'log[0] Datum');
+      assert.strictEqual(p.log[0][2],
+        'Konzept-Seite mit Haltung, Reihen, Reel-Regeln und Audit-Liste; der Kalender-Dialog zeigt Reihe, Haken, Kernaussage und Quelle, wenn ein Post sie hat',
+        'log[0] Text');
+      /* versions.js rechnet 'vN' beim Laden zu '1.(N-1)' um: 'v2' wird als '1.1' angezeigt, der alte 'v1' wird '1.0'. */
+      assert.strictEqual(p.log[0][0], '1.1', "log[0] Nummer ('v2' umgerechnet)");
+      assert.strictEqual(p.s, '1.1', 'angezeigte Version');
+      assert.strictEqual(p.log[1][0], '1.0', "log[1] Nummer ('v1' umgerechnet)");
+      assert.strictEqual(p.log[1][1], '12-17', 'log[1] Datum');
+      assert.match(p.log[1][2], /^Neu: alle geplanten Posts als Kalender/, 'log[1] Text');
+      /* Im Quelltext steht der neue Eintrag wie geplant als 'v2' direkt vorn in der Liste. */
+      assert.match(quelle, /^ posten:\{n:'Posten',v:2,log:\[\['v2','12-21','.*'\],\['v1','12-17',/m, 'Quelltext posten');
+
+      const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+      assert.ok(sw.includes("const C='pof-board-v176'"), 'sw.js: Cache pof-board-v176');
+      assert.ok(!sw.includes('pof-board-v175'), 'sw.js: alter Cache pof-board-v175 noch da');
+    }
   }
 ];
 
