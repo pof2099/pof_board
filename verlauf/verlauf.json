@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-21T21:37",
+ "stand": "2026-12-22T21:38",
  "annahme": 25,
  "tage": [
   {
@@ -250,6 +250,84 @@
     {
      "t": "21:38",
      "msg": "Verlauf 2026-12-20"
+    }
+   ]
+  },
+  {
+   "tag": "2026-12-21",
+   "aenderungen": 11,
+   "zeilen": 413,
+   "mitClaudeStd": 1.1,
+   "frueherStd": 17,
+   "bild": "tage/2026-12-21.jpg",
+   "handy": "tage/2026-12-21-handy.jpg",
+   "liste": [
+    {
+     "t": "19:03",
+     "msg": "Konzept Posts und Reels: Entwurf (Haltung, Reihen, Reel-Regeln, Audit, App-Änderung)"
+    },
+    {
+     "t": "19:05",
+     "msg": "Plan: Konzept für Posts und Reels (4 Aufgaben)"
+    },
+    {
+     "t": "20:30",
+     "msg": "Posten: Kalender-Dialog zeigt Reihe, Haken, Kernaussage und Quelle"
+    },
+    {
+     "t": "21:38",
+     "msg": "Verlauf 2026-12-21"
+    },
+    {
+     "t": "20:38",
+     "msg": "Posten: Audit-Vorschlag für die Warteschlange (nur Liste)"
+    },
+    {
+     "t": "20:54",
+     "msg": "Posten: Konzept-Seite mit Haltung, Reihen, Reel-Regeln und Audit-Liste"
+    },
+    {
+     "t": "21:00",
+     "msg": "Posten v2, Cache v176"
+    },
+    {
+     "t": "21:10",
+     "msg": "Posten: Konzept nachgeschärft (Urteil am Handy sichtbar, Audit redaktionell, Beispiele je Reihe, kleine Korrekturen)"
+    },
+    {
+     "t": "21:27",
+     "msg": "Konzept: Haltung in pofs eigenen Worten (Schatten, Details, Kompositionen, Materialien, Momente)"
+    },
+    {
+     "t": "21:41",
+     "msg": "Konzept: \"Nach dem Reel\" mit Antwort, Davor/Danach/Probe und vier Quellen"
+    }
+   ]
+  },
+  {
+   "tag": "2026-12-22",
+   "aenderungen": 4,
+   "zeilen": 18,
+   "mitClaudeStd": 1.2,
+   "frueherStd": 1,
+   "bild": "tage/2026-12-22.jpg",
+   "handy": "tage/2026-12-22-handy.jpg",
+   "liste": [
+    {
+     "t": "13:23",
+     "msg": "KP-Board: Fassadenschnitt 1:25 und Details 1:10 (Fassung 2), neue Bilder auch direkt aus der Datenbank; kpb v2, Cache v176"
+    },
+    {
+     "t": "13:23",
+     "msg": "Posten: Vorschaubilder für den Plan bis 31.1."
+    },
+    {
+     "t": "13:55",
+     "msg": "KP-Board: neun Pläne 1:200 (Vorschlag für Testat 3) und Karte mit acht Entscheidungen"
+    },
+    {
+     "t": "15:51",
+     "msg": "Zusammenführen: Konzept für Posts und Reels, Verlauf 17. bis 21.12. und KP-Board v2, Cache v178"
     }
    ]
   }
