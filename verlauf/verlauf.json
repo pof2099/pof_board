@@ -1,815 +1,16 @@
 {
- "stand": "2026-12-16T21:38",
+ "stand": "2026-12-21T21:37",
  "annahme": 25,
  "tage": [
   {
-   "tag": "2026-12-11",
-   "aenderungen": 15,
-   "zeilen": 3952,
-   "mitClaudeStd": 2.9,
-   "frueherStd": 158,
-   "bild": "tage/2026-12-11.jpg",
-   "handy": "tage/2026-12-11-handy.jpg",
-   "liste": [
-    {
-     "t": "21:25",
-     "msg": "pof Board als eigene App (Supabase-Speicher, Login, Handy-Ansicht)"
-    },
-    {
-     "t": "21:32",
-     "msg": "Handy: Zwei-Finger-Zoom, kompakter Kopf, kein Seiten-Zoom"
-    },
-    {
-     "t": "21:54",
-     "msg": "Autor auf jeder Notiz, vom Server gestempelt; Gast-Zugang"
-    },
-    {
-     "t": "22:08",
-     "msg": "Reiter Rhino (Versionen, Sperren) und Letzter Stand"
-    },
-    {
-     "t": "22:10",
-     "msg": "pofSync-Skript und Anleitung"
-    },
-    {
-     "t": "22:20",
-     "msg": "Rhino: große Dateien in Teilen hoch- und herunterladen"
-    },
-    {
-     "t": "22:39",
-     "msg": "Bibliothek (PDF, Fotos, Video, Blättern), Handy-Leiste unten, Liste zuerst"
-    },
-    {
-     "t": "22:49",
-     "msg": "Konten nur mit Einladung: Leute, Teilen von Aufgaben und Rhino-Dateien, Abmelden"
-    },
-    {
-     "t": "23:09",
-     "msg": "Apple+Buch-Design, handgeschriebenes pof-Logo, Chat-Ansicht für Nachrichten an Claude"
-    },
-    {
-     "t": "23:18",
-     "msg": "#3 Fehler behoben: keine Textauswahl beim Bewegen, Notiz-Text bleibt beim Bearbeiten"
-    },
-    {
-     "t": "23:22",
-     "msg": "Website online unter /web (optimierte Bilder), App-Link aktualisiert"
-    },
-    {
-     "t": "23:32",
-     "msg": "Vasen-Shop (gerenderte Produktbilder, Warenkorb) online, Website- und App-Link"
-    },
-    {
-     "t": "23:46",
-     "msg": "Shop: Prints als Hauptfeature (Fotografien als Fine-Art-Prints), Vasen als zweite Kategorie"
-    },
-    {
-     "t": "23:57",
-     "msg": "App-Icon = handwritten pof, Shop: zufälliger Featured-Print, flüssigere Bedienung, Server-Größenlimit"
-    }
-   ],
-   "wasserL": {
-    "niedrig": 0.26,
-    "mittel": 16.77,
-    "hoch": 45.27
-   },
-   "wasserArt": "geschaetzt",
-   "anfragen": 1006
-  },
-  {
-   "tag": "2026-12-12",
-   "aenderungen": 72,
-   "zeilen": 8462,
-   "mitClaudeStd": 14.2,
-   "frueherStd": 338,
-   "bild": "tage/2026-12-12.jpg",
-   "handy": "tage/2026-12-12-handy.jpg",
-   "liste": [
-    {
-     "t": "00:06",
-     "msg": "Website: endloses Board – Projekte in alle Richtungen ziehbar, wiederholen sich mit Abstand"
-    },
-    {
-     "t": "00:14",
-     "msg": "Website im Stil von IKON: schwarz, Bilder ohne Unterschrift, Zoom (Mausrad/zwei Finger), Vollbild-Menü"
-    },
-    {
-     "t": "00:17",
-     "msg": "App öffnet Website und Shop immer in der neuesten Version (Cache umgehen)"
-    },
-    {
-     "t": "00:19",
-     "msg": "Website: eine schlichte Schrift, deutlich weniger Text"
-    },
-    {
-     "t": "00:24",
-     "msg": "Website als Kugel: Projekt in der Mitte, Einrasten mit Vibration, ein Strich als Menü, keine weißen Ränder"
-    },
-    {
-     "t": "00:26",
-     "msg": "App: endloses Rad unten statt Leiste, Website/Shop öffnen in der App mit Zurück"
-    },
-    {
-     "t": "00:31",
-     "msg": "Architektur: ausgeschnittene Modelle als Titelbild auf der Website"
-    },
-    {
-     "t": "00:42",
-     "msg": "Website: weicheres Einrasten, fließende Mitte, Haptik direkt im Touch, Cut-outs repariert"
-    },
-    {
-     "t": "01:00",
-     "msg": "App neu gestaltet: ein Design-System mit Website (Geist, schwarz), Startseite mit Icon-Raster, Icon-Leiste am Rechner, Kopfzeile mit Zurück am Handy; Shop angeglichen"
-    },
-    {
-     "t": "02:14",
-     "msg": "iPhone-App-Hülle (Xcode/XcodeGen) mit echter Taptic-Haptik, Bau-Skript, Kompilier-Test in GitHub Actions; App ruft Haptik bei Navigation"
-    },
-    {
-     "t": "10:27",
-     "msg": "Website: HENN-Praktikum (Grand Life Science Center, Chongqing) in die neue Version eingebaut"
-    },
-    {
-     "t": "10:46",
-     "msg": "Handschrift-pof-Logo überall: Rail, Startseite, Login, Chat, Website + App-Icons"
-    },
-    {
-     "t": "11:09",
-     "msg": "Rhino-live: Live-Ansicht + Steuerung (drehen/zoomen/Ansichten/Befehl) im Rhino-Tab"
-    },
-    {
-     "t": "11:41",
-     "msg": "Rhino-live: Watch-Ping (Mac-Helfer rendert nur beim Zuschauen) + Dauer-Helfer aktiv"
-    },
-    {
-     "t": "11:52",
-     "msg": "Rhino-live: Finger/Maus-Steuerung auf dem Bild (ziehen=drehen, zwei Finger/Rad=zoomen)"
-    },
-    {
-     "t": "11:59",
-     "msg": "Maker Space v1 (#8): parametrische Add-ons, 3D-Vorschau, STL + Bohrplan-PDF; in App verlinkt"
-    },
-    {
-     "t": "12:37",
-     "msg": "#7 nur als Chat (nicht in Aufgabenliste), Datum-Sortierung, Fragen-Antworten sichtbar, Anfragen-Liste in Übersicht, Kann-ich-nicht-Liste"
-    },
-    {
-     "t": "12:40",
-     "msg": "Logos: 8 Handschrift-pofs aus Zeichnungen + Foto-Logo, zufällig in App/Website/Shop; neue Icon-Dateinamen"
-    },
-    {
-     "t": "12:42",
-     "msg": "Neu: Studium (Master-Übersicht mit Filter, Stipendien) und Karte (s/w Linienkarte, Entwürfe verorten)"
-    },
-    {
-     "t": "12:43",
-     "msg": "Maker Space v2: helle Arctic-Vorschau mit Schatten, Filamentfarben, Referenzbild an Claude"
-    },
-    {
-     "t": "13:42",
-     "msg": "Chat: Spracheingabe (Mikrofon-Knopf, Diktat ins Textfeld)"
-    },
-    {
-     "t": "13:44",
-     "msg": "Neuer Reiter Roboter: Verbindungsstatus (Bridge), Druckwerte, Checkliste, Störungshilfe"
-    },
-    {
-     "t": "14:01",
-     "msg": "iPhone: Live Activity (Sperrbildschirm/Dynamic Island) zeigt, was Claude gerade tut"
-    },
-    {
-     "t": "14:29",
-     "msg": "Maker Space als Hub (Pinnwand, Vasen, Feuerzeug-Hüllen, nächstes Projekt); Feuerzeug-Hüllen-Generator; Versionen für alle Bereiche (Startseite, Kopfzeile, Übersicht)"
-    },
-    {
-     "t": "14:30",
-     "msg": "Einführung für fremde Claudes (fuer-claude.md), Link in der App; Version Leute v2"
-    },
-    {
-     "t": "14:37",
-     "msg": "Claude-Verbindung: roter Hinweis beim Start, Starter-Satz, claude/ping, Schritt 0 in fuer-claude.md; Leute v3"
-    },
-    {
-     "t": "14:50",
-     "msg": "Strg/Cmd+C/X/V auf dem Board, Zurück aus Vasen in den Maker Space, Dauer-Aufgaben (Übersicht), Bilder ohne Zuschnitt in Website/Shop; Versionen"
-    },
-    {
-     "t": "14:54",
-     "msg": "Bildschirm: Mac-Desktop live aufs Handy (Reiter + Mac-Helfer), Version"
-    },
-    {
-     "t": "15:11",
-     "msg": "Modellbau: neuer Bereich mit Slidern (Maßstab, Ausschnitt, Pappe, Laser), Auftrag an Claude; Rhino-Regeln in fuer-claude.md"
-    },
-    {
-     "t": "15:28",
-     "msg": "Newsletter, Wettbewerbe, Karte-Projekte, Wer-darf-was, Bild-Spiegel, Dauer-Aufgaben, Bilder ohne Zuschnitt"
-    },
-    {
-     "t": "15:29",
-     "msg": "fuer-claude: Neues prüfen, Bilder, Modellqualität, Newsletter"
-    },
-    {
-     "t": "15:42",
-     "msg": "Boards aufräumen: Skript und Regel"
-    },
-    {
-     "t": "15:50",
-     "msg": "Register: auch Antworten auf Fragen prüfen"
-    },
-    {
-     "t": "16:34",
-     "msg": "Roboter v2: 3D-Ansicht live/Simulation, STL-Slicer, Bridge liest Düsenposition"
-    },
-    {
-     "t": "16:42",
-     "msg": "Logos: neu ausgeschnitten mit Rand (p war abgeschnitten, sah aus wie Dof)"
-    },
-    {
-     "t": "16:43",
-     "msg": "Regel: nicht knapp ausschneiden"
-    },
-    {
-     "t": "16:50",
-     "msg": "Website: Bild-Zoom, Titelseiten für Architektur-Projekte; Status-Regel"
-    },
-    {
-     "t": "16:58",
-     "msg": "Status: automatisch aktiv, Anzeige läuft von selbst ab"
-    },
-    {
-     "t": "17:06",
-     "msg": "Runder: Buchsuche im Text, Fristen auf Startseite, Karte→Website, Modellbau-Ergebnis"
-    },
-    {
-     "t": "17:10",
-     "msg": "Chat: Sprachnachricht per iPhone-Diktat (nativ), Hinweise auf Mac"
-    },
-    {
-     "t": "17:11",
-     "msg": "iPhone: feste Geräte-Kennung"
-    },
-    {
-     "t": "17:35",
-     "msg": "Maker Space ruhiger, Pinnwand v3, Vasen v3, Vorschläge, klare Logos/Icons, freie Bücher in Bibliothek"
-    },
-    {
-     "t": "17:54",
-     "msg": "Buch-Notizen, Profil, Versionen 1.x hinter (i), Bibliothek erneut öffnen repariert"
-    },
-    {
-     "t": "18:07",
-     "msg": "Bibliothek schnell + feste Plätze + Leseposition, Auto-Update, Vorschläge kürzer"
-    },
-    {
-     "t": "18:21",
-     "msg": "Startseite Heute+Gruppen, Intro, Fragen im Chat, Weiterlesen, Modell aus Karte, Kalender, Druckzeit, Meine Drucke, Wand-Ansicht"
-    },
-    {
-     "t": "19:10",
-     "msg": "Maker: Stapel-Studio, Klemmen, Vasen-Stacheln, bunter Einstieg"
-    },
-    {
-     "t": "19:18",
-     "msg": "Zurück-System mit Ebenen + Wischgeste, Maker Handy-Layout, ein Logo am Mac"
-    },
-    {
-     "t": "19:32",
-     "msg": "Tag/Nacht, Board-Hintergrund, Chat-Reihenfolge, Roboter UR5 + Vasen, Stapel ziehen, Klemmen in Pinnwand, Vorschaubilder"
-    },
-    {
-     "t": "19:47",
-     "msg": "Intro, verschiebbarer Zurück-Knopf, Diktat Mac, Stapel 1.2, Vasen-Baukasten, Tastenkürzel, Newsletter mit Bildern"
-    },
-    {
-     "t": "19:47",
-     "msg": "Regeln Newsletter"
-    },
-    {
-     "t": "20:13",
-     "msg": "Maker Space: Knoten wie Grasshopper, Umgebungen, Feuerzeug echte Maße, SKÅDIS, Silo, Lampen, Outline Pinnwand"
-    },
-    {
-     "t": "20:24",
-     "msg": "Rhino live: Puls, Autostart, klare Anzeige; Status-Fix"
-    },
-    {
-     "t": "20:59",
-     "msg": "Chat: Nach-unten-Knopf, kein Mikro auf Handy; Claude-Ordner-Pfade nach Umsortierung"
-    },
-    {
-     "t": "21:01",
-     "msg": "Neue Kategorie Mails (Gmail-Zusammenfassung + Entwürfe)"
-    },
-    {
-     "t": "21:08",
-     "msg": "Neue To-do-Liste (Mac, du, Fragen)"
-    },
-    {
-     "t": "21:12",
-     "msg": "Wettbewerbe mit Empfehlungen; Regeln für To-do und Go"
-    },
-    {
-     "t": "21:17",
-     "msg": "Bild-Spiegel über die Mac-App (native)"
-    },
-    {
-     "t": "21:20",
-     "msg": "Bild-Spiegel: Fehler pro Bild abfangen"
-    },
-    {
-     "t": "21:21",
-     "msg": "Handy: weicher Übergang oben beim Scrollen"
-    },
-    {
-     "t": "21:26",
-     "msg": "Bild-Spiegel ohne Pause in der Mac-App"
-    },
-    {
-     "t": "21:31",
-     "msg": "Bild-Spiegel: Mac-App lädt die Bilder selbst"
-    },
-    {
-     "t": "21:36",
-     "msg": "Daueraufgaben, saubere Bildkanten im Shop, ein Logo am Mac"
-    },
-    {
-     "t": "21:37",
-     "msg": "Shop-Version 1.7"
-    },
-    {
-     "t": "21:47",
-     "msg": "Board leichter am Handy (Vorschaubilder), Vasen aus Shop, Seitenwechsel-Fehler, eine Daueraufgaben-Liste"
-    },
-    {
-     "t": "21:55",
-     "msg": "Teilen-Links im Maker Space, Bereiche pro Person + Vorschau als Gast"
-    },
-    {
-     "t": "21:56",
-     "msg": "Kontaktbogen: Website-Jahre zum Nachfragen"
-    },
-    {
-     "t": "22:10",
-     "msg": "Vorschläge umgesetzt: Board-Liste am Handy, Suche, Fragen mit Bild, Website-Kacheln, Roboter ruhig, Selbsttest-Bericht"
-    },
-    {
-     "t": "22:28",
-     "msg": "Vorschläge: Antwort-Knöpfe, To-do aus Chat, Heute-Karte, Wettbewerb vorbereiten, Maker-Postfach, Buch-PDF"
-    },
-    {
-     "t": "22:51",
-     "msg": "pof-Kugel, Roboter 2.0, Modellbau-Vorschau, Portfolio-PDF, Zitate, Neu seit gestern, Rückwärtsplan, Jahre"
-    },
-    {
-     "t": "23:06",
-     "msg": "#7 zurück, Kugel als Logo + Befehle + Diktat, Nutzung, Suche Glas, Ton-Physik, Video, Kleben, Portfolio-Sets, Wochenrückblick"
-    },
-    {
-     "t": "23:39",
-     "msg": "Maker Space neu (Zuletzt, Werkzeuge, Regal), Desk Organizer, Vollbild überall, Darstellung Arctic/Technisch/SW, Shop 5er-Roulette bis 110 cm, Roboter-Tisch/Brett/Video/Teilen, mehr Vorschläge"
-    },
-    {
-     "t": "23:55",
-     "msg": "Regal neu: hell, freigestellte Objekte, Holzbretter"
-    }
-   ],
-   "wasserL": {
-    "niedrig": 1.28,
-    "mittel": 82.12,
-    "hoch": 221.72
-   },
-   "wasserArt": "geschaetzt",
-   "anfragen": 4927
-  },
-  {
-   "tag": "2026-12-13",
-   "aenderungen": 56,
-   "zeilen": 7753,
-   "mitClaudeStd": 12.3,
-   "frueherStd": 310,
-   "bild": "tage/2026-12-13.jpg",
-   "handy": "tage/2026-12-13-handy.jpg",
-   "liste": [
-    {
-     "t": "00:14",
-     "msg": "Finanzen, Post-Planer, Bewerbungs-Tracker, Website-Logo-Menü, Notch-Fix, Regal-Etiketten/Material/Größe/Bild, Monats-Drop + AR, Druck-Tagebuch + GH-Export, Laserzeit, Fotos je Schicht, Desk aus Foto, Offline-Kugel"
-    },
-    {
-     "t": "00:35",
-     "msg": "Handgezeichneter Stil, Etsy-Angebot aus dem Regal, Aufträge & Filament-Lager, Lampenschirm, Fotos für Etsy, Was lohnt sich, Portfolio-Check, Etsy-Links; Regal-Tippen am Handy repariert"
-    },
-    {
-     "t": "07:15",
-     "msg": "Feste Abstandsstufen (Aufgaben 1.25), Cache v71"
-    },
-    {
-     "t": "10:28",
-     "msg": "Zurück-System neu (Wischen, System-Zurück, kein schwarzer Bildschirm), Notch-Abstand, Lampen-Umgebung + Fassungs-Ring, Roboter-Vollbild-Steuerung, Newsletter-Fächer, Wochenplan, Fristen-Ampel, Cache v72"
-    },
-    {
-     "t": "10:48",
-     "msg": "Beta-Tester: Bereiche beim Einladen, automatische Freischaltung, Zugang auf einen Blick, Gast-Willkommen, lokales Speichern im Maker Space, Beta-Feedback; Cache v73"
-    },
-    {
-     "t": "11:09",
-     "msg": "Neue Zettel suchen sich freien Platz statt zu stapeln; Beta-Feedback-Knopf in Leute; Cache v74"
-    },
-    {
-     "t": "11:24",
-     "msg": "Kugel für Beta-Tester (an Beta-Feedback), Maker-Space-Einführung, Cache v75"
-    },
-    {
-     "t": "12:03",
-     "msg": "Gravur im Vasenboden, Reel + Als Auftrag in allen Maker-Werkzeugen, Beleg-Foto + Etsy-Gebühren-Abgleich, 3 Etsy-Bilder je Print, Portfolio-PDF aus Bewerbung, Reise-Archiv auf der Karte, Schnittliste je Bogen; Cache v76"
-    },
-    {
-     "t": "12:10",
-     "msg": "Vorschläge lassen sich wieder annehmen (doppelte Nummern, Status offen); Regel für neue Vorschläge"
-    },
-    {
-     "t": "12:34",
-     "msg": "Avenir + Fineliner-Rahmen, Hell/Dunkel überall, Kugel-Kontrast, Größe, Regal in 3D, Werkzeug-Raster, Filament-Auswahl, Shop-Bilder, Leute für 100+, Beta-Feedback privat; Cache v78"
-    },
-    {
-     "t": "12:57",
-     "msg": "Roboter Brett/Extruder/Wulst, Feedback-Bereich, Newsletter Themen/Welt/Neueste, Karte-Intro, Profil Zahlen+eindeutige Namen, Maker-Tour mit Stellen, Zettel einrasten, Zitat, Neu-seit, Packzettel, Lichtfarbe/Schatten, 30 Vorschläge mit Bildern; Cache v79"
-    },
-    {
-     "t": "13:14",
-     "msg": "Rahmen ohne Kreuze, Werkzeug-Kacheln, Shop Eigenes Objekt, Gast-Claude Anleitung + Profil, 20 Vorschläge mit Bildern; Cache v80"
-    },
-    {
-     "t": "13:37",
-     "msg": "Shop: Vasen-Seite + Stripe-Kasse (Funktion kasse), Feedback Spam-Ordner + Zusammenfassung, Admin-Rolle, Überall posten, Gründung, Abgabe-Check, Abzeichen, Neu-Punkte, 30 Vorschläge mit Bildern; Cache v81"
-    },
-    {
-     "t": "13:49",
-     "msg": "Shop: Impressum, Widerruf, Datenschutz, AGB; Schrift lokal statt Google; Cache v82"
-    },
-    {
-     "t": "13:47",
-     "msg": "Aufgaben an andere: To-do-Liste pro Person, Pop-up, An mein Claude geben, Erledigt/Ergebnis/Frage, Erinnern; Anleitung für Gast-Claude; Cache v81"
-    },
-    {
-     "t": "14:16",
-     "msg": "v83: App-Installation über jeden Link, Shop ↔ Maker Space, Post-Planer mit Claude-Posts und App-Vorschau, sichere Besitzer-Anmeldung, QR-Einladung, Kassen-Ampel, Umsatz-Kachel, Kontrast"
-    },
-    {
-     "t": "14:21",
-     "msg": "Verlauf-Seite (Tag für Tag mit Bildern, früher vs. mit Claude), Gründung in 2 Minuten (Multiple Choice → Gewerbeanmeldung + ELSTER vorbereitet); Cache v85"
-    },
-    {
-     "t": "14:25",
-     "msg": "32 neue Vorschläge mit Bildern (v229–v260)"
-    },
-    {
-     "t": "14:51",
-     "msg": "Shop: Live-3D-Vase mit Farbe/Material/Schichtlinien, 12 Filamentfarben, EN/DE, FAQ, Frage- und Widerrufsformular, Bestellbutton „Zahlungspflichtig bestellen“, Versand im Warenkorb, versteckte Knöpfe repariert; Vasen-Designer: PLA/Silk/PETG + Schichtlinien"
-    },
-    {
-     "t": "14:55",
-     "msg": "Maker Space: SKÅDIS in alle Richtungen erweiterbar, Add-ons rutschen statt übereinander, Regal-Foto ohne Umgebung, Lampen-Umgebungen nur bei Lampen, Stühle mit Beinen, Zoom bleibt im Raum, Umgebung wächst mit dem Objekt, Holz-/Putzstruktur"
-    },
-    {
-     "t": "14:58",
-     "msg": "App: Geräte erkennen und Installationen melden (Windows/Android/iOS/Mac, unbekannte → Frage), Windows-Anpassungen, Updates ohne Rauswurf (Knopf statt Neuladen, Rückkehr in den Bereich), „neu seit deinem letzten Besuch“ je Board, Vorschaubilder für geteilte Links; Cache v86"
-    },
-    {
-     "t": "15:02",
-     "msg": "Post-Planer: Konten-Links + Jetzt posten; Vorschläge als Ketten mit Feedback-Markierung; Newsletter für Tester; neuer Bereich Lernen; Cache v87"
-    },
-    {
-     "t": "15:04",
-     "msg": "12 neue Vorschlags-Ketten mit Bildern (v261–v320)"
-    },
-    {
-     "t": "15:20",
-     "msg": "Shop: Winter-Kollektion (Schale, Welle, Zapfen), Geschenkgutschein, Ton-Vase bald, Set-Rabatt + Passt dazu, Lieferdatum, Sofort lieferbar, Bewertungen; Etsy-Text mit gleichem Preis, Sicherheits- und Alt-Texten; Bio-Link-Seite; Website: Als Print kaufen, Shop-Karte, Newsletter, Englisch; Designer: Form Schale"
-    },
-    {
-     "t": "15:22",
-     "msg": "Maker Space: Atelier-Umgebung, Tageszeit, weicheres Licht, schöne Startansicht, Etsy-Fotos mit Raum- und Tag/Nacht-Bild, Boden ansehen (Gravur), Lieblings-Ketten, Preis-Vorschlag, Bestseller-Etikett; Roboter: Schichtfarben + Absack-Warnung"
-    },
-    {
-     "t": "15:35",
-     "msg": "Start: Heute wichtig, Umsatzziel, Abzeichen, Aufräum-Hilfe, Anmelde-Verlauf, Geräte anpassen, Strg statt ⌘; Finanzen: EÜR + Beleg-Mappe als PDF, Partner-Link, Finanzamt-Fristen ins To-do; Post-Planer: Karussell + Reel-Skript; Lernen: Quiz, Prüfungs-Countdown, Erinnerung, Fortschritt teilen; Profil: alle Geräte abmelden; Newsletter: Gründung & Recht, Wettbewerbe nach Frist; Cache v89"
-    },
-    {
-     "t": "15:48",
-     "msg": "Fragebogen überall: offene Fragen durchklicken (Fragen-Tab, Chat, Startseite), Fragen mit mehreren Schritten; Finanzen: Einrichten – Schritt für Schritt (Bezahlen/PayPal, Mails an Claude, Shop-Mails, Mac-Helfer, Drucker, App Store); Cache v90"
-    },
-    {
-     "t": "16:55",
-     "msg": "Shop: Warenkorb in der Produktansicht und öffnet nach dem Hinzufügen, Vasenbilder = 3D (Form + Farbe), Galerie endlos + ziehbar, echte 3D-Räume für Prints, Gutschein neu + eigener Bereich, Zahlarten live; Finanzen: Stripe-Zahlen; Kasse: statistik + Zahlarten + automatische Buchung; Cache v91"
-    },
-    {
-     "t": "17:05",
-     "msg": "Vasen: Druck-Check nach pofs Testdrucken (Ampel, Problemstellen rot, Druckbar machen, Rückweg, Nur druckbare Designs); Cache v92"
-    },
-    {
-     "t": "17:08",
-     "msg": "pof-Kugel auf dem Mac-Schreibtisch: orb-desktop.html + Übergabe aus der App; Cache v93"
-    },
-    {
-     "t": "17:10",
-     "msg": "Gründung: Jetzt-dran-Karte mit fertigen Texten und Links, Checkliste passend für Einzelunternehmen; Cache v94"
-    },
-    {
-     "t": "17:14",
-     "msg": "Fragen: Deine Aufträge an Claude mit Stand aus dem Register; Cache v95"
-    },
-    {
-     "t": "17:20",
-     "msg": "Vasen: Handy als Größenvergleich, Ansichten passen sich großen Vasen an"
-    },
-    {
-     "t": "17:26",
-     "msg": "Maker: keine Löcher bei Überrasch mich, Knoten-Leiste verdeckt Objekt nicht mehr"
-    },
-    {
-     "t": "17:36",
-     "msg": "Maker: Jetzt drucken (X2D) über die Drucker-Brücke am Mac; Einrichtungs-Fragebogen Drucker"
-    },
-    {
-     "t": "18:08",
-     "msg": "Drucker-Tab + Drucken über Cloud-Postfach (Funktion drucker), Brücke mit Selbst-Update"
-    },
-    {
-     "t": "18:16",
-     "msg": "Drucker: Kamera-Foto, Fehlerprotokoll, Brücke v4"
-    },
-    {
-     "t": "18:19",
-     "msg": "Drucker: abgebrochener letzter Druck heißt nicht Fehler"
-    },
-    {
-     "t": "18:40",
-     "msg": "Not-Aus: eigenes Codewort, löscht Daten/Dateien/Sicherungen, Website+Shop offline"
-    },
-    {
-     "t": "18:46",
-     "msg": "Drucker-Brücke v5: Fehlercodes, AMS-Fächer, Log"
-    },
-    {
-     "t": "18:48",
-     "msg": "Drucker-Brücke v6: sauberer FTPS-Upload mit Größenprüfung, MD5, ams_mapping2"
-    },
-    {
-     "t": "19:19",
-     "msg": "Vasen: Druck-Warnung vor dem Drucken, Druckbar machen glättet Knoten"
-    },
-    {
-     "t": "19:28",
-     "msg": "Vorschläge v331–v342: Bilder"
-    },
-    {
-     "t": "20:40",
-     "msg": "Website v18: wieder der Ball bei jedem Besuch, echte Kugel, keine Bildunterschriften und Karten über den Bildern, Menü aufgeräumt"
-    },
-    {
-     "t": "20:41",
-     "msg": "Vorschläge v343–v357: Bilder"
-    },
-    {
-     "t": "20:48",
-     "msg": "Website v19: Miro-Board mit Dock-Effekt statt Kugel, Shop-Kachel als Bild auf dem Board"
-    },
-    {
-     "t": "21:11",
-     "msg": "Kugel verliert keine Notizen mehr, Neu-Hinweis zeigt Antworten, Gründung grün, Debeka-Text, Maker: Ruckeln, Fensterbank-Raum, Tageszeit-Licht, Sideboard, Lampenfassung, mehr Drucker"
-    },
-    {
-     "t": "21:26",
-     "msg": "Maker: 20 Knoten, Überrasch mich mit Anzahl, Öffnungen nach oben, Werkzeug-Vorschau, Regal ohne Umgebung/sortieren/löschen, Regal-Material, SKÅDIS-Löcher"
-    },
-    {
-     "t": "21:27",
-     "msg": "fuer-claude: Eingang-Pflicht bei jedem Start (auch Gast-Notizen), ansAt bei Antworten"
-    },
-    {
-     "t": "21:38",
-     "msg": "Verlauf 2026-12-13"
-    },
-    {
-     "t": "21:54",
-     "msg": "Gießkanne, Schalter-Abdeckung, Überrasch mich für alles, IKEA-Lampenfassung, Post-Planer wie Instagram mit Reels, App-Leiste in allen Bereichen"
-    },
-    {
-     "t": "22:17",
-     "msg": "Überrasch mich für alle Maker-Werkzeuge, Passt auf IKEA überall, Pinnwand bündig und realistischer, Sprachnachrichten im Chat, Selten-genutzt-Regel, Newsletter-Hinweise"
-    },
-    {
-     "t": "22:31",
-     "msg": "Vasen: Ton-Look wie beim Ton-Drucker, kleine Schale"
-    },
-    {
-     "t": "22:42",
-     "msg": "Bibliothek: PDF- und Link-Infoquellen mit Zusammenfassung, 6 frei lizenzierte PDFs"
-    },
-    {
-     "t": "23:28",
-     "msg": "Website-Ausschnitte neu, Board/Archiv-Schalter, Zurück genau eine Ebene, Notiz-Archiv, Clipper rund, Gießkanne parametrisch, Regal ruhig, Roboter-Vollbild"
-    }
-   ],
-   "wasserL": {
-    "niedrig": 1.11,
-    "mittel": 71.13,
-    "hoch": 192.06
-   },
-   "wasserArt": "geschaetzt",
-   "anfragen": 4268
-  },
-  {
-   "tag": "2026-12-14",
-   "aenderungen": 25,
-   "zeilen": 2802,
-   "mitClaudeStd": 5.0,
-   "frueherStd": 112,
-   "bild": "tage/2026-12-14.jpg",
-   "handy": "tage/2026-12-14-handy.jpg",
-   "liste": [
-    {
-     "t": "07:04",
-     "msg": "Startseite aufgeräumt, Profil ohne Abzeichen/Not-Aus, Zitate stündlich"
-    },
-    {
-     "t": "09:26",
-     "msg": "Profil: Freigabe + Mitgliederliste; Stil klar als Standard"
-    },
-    {
-     "t": "09:33",
-     "msg": "Vorschläge: Später mit Datum, Fortschritt, Vorher/Nachher, Nicht wie gesagt"
-    },
-    {
-     "t": "09:47",
-     "msg": "Website: Selbstdrehung, Kippen, Filter-Rollen, Modell-Pendeln (v21)"
-    },
-    {
-     "t": "10:00",
-     "msg": "Stapel-Studio: Gravur (v7)"
-    },
-    {
-     "t": "10:02",
-     "msg": "Board: Ausrichten-Knopf"
-    },
-    {
-     "t": "10:05",
-     "msg": "Bibliothek: Beleg-Knopf; Aufgaben v48"
-    },
-    {
-     "t": "10:05",
-     "msg": "Breite Bildschirme (v49)"
-    },
-    {
-     "t": "10:49",
-     "msg": "Sicherheit: CSP+Rahmenschutz, Not-Aus entfernt (archiviert), Claude-arbeitet-Anzeige aus, board v14 (IP, Admin unsichtbar, Leute-API), kasse gehärtet"
-    },
-    {
-     "t": "10:55",
-     "msg": "Profil: Mitgliederliste über Server, Not-Aus-Block entfernt, Profil standardmäßig öffentlich"
-    },
-    {
-     "t": "10:58",
-     "msg": "Website: weiße Ränder (Ursache: feste Ausschnitte), 56 Bilder neu beschnitten, Prüfung im Selbsttest"
-    },
-    {
-     "t": "11:13",
-     "msg": "Maker Space: Vorschau ruckelfrei (zeichnen nur bei Änderung, ein Neuaufbau pro Bild, Schatten bei Bedarf), CSP erlaubt Manifold nur wo nötig"
-    },
-    {
-     "t": "11:18",
-     "msg": "Admins: fast alle Bereiche, Vorschläge ansehen/abstimmen/Ideen einreichen; Besitzer sieht Ideen und Stimmen"
-    },
-    {
-     "t": "11:22",
-     "msg": "Drucker-Brücke: Mac-Sicherheitscheck (nur lesen), Rechte der Brücken-Daten auf 600"
-    },
-    {
-     "t": "11:31",
-     "msg": "Drucker: Warteschlange + Bett-frei-Tipp, Filament nach Farbe, Materialkosten, Hinweis bei Fertig/Fehler, Kamera-Einrichtung; Brücke 2026.12.14.2"
-    },
-    {
-     "t": "11:33",
-     "msg": "Vorschläge v364–v382: Bilder, Bild-Werkzeug"
-    },
-    {
-     "t": "11:38",
-     "msg": "Profil: Mitgliederliste lädt unabhängig vom Profil-Dokument (blieb leer)"
-    },
-    {
-     "t": "11:56",
-     "msg": "Maker Space: feste Icons, Schmuck-Kategorie, Arctic/S-W raus, Oberflächen-Optionen (Bambu Studio), Mehrfarb-Teile in der Brücke, Stapel-Kern als Modul"
-    },
-    {
-     "t": "12:13",
-     "msg": "Maker Space: Schachbrett (Brett bunt/einfarbig, Tragebox, Figuren aus Stapel-Bausteinen, Figuren-Check), Ringe, Armbänder, sichtbare Icons"
-    },
-    {
-     "t": "12:19",
-     "msg": "Shop-Kopf nach Etsy-Vorbild, Post-Planer Konten-Übersicht"
-    },
-    {
-     "t": "12:32",
-     "msg": "Einstellungen-Seite, Leiste gruppiert/alle, größerer Zurück-Knopf"
-    },
-    {
-     "t": "13:00",
-     "msg": "Klicktest (echte Klicks, Rechner+Handy) und Korrekturen: Geister-Klick nach Zurück, Tag/Nacht in Drucker+Bibliothek, Handy-Überläufe, verdeckte Knöpfe, Fineliner-Stil entfernt"
-    },
-    {
-     "t": "13:08",
-     "msg": "Handy: Zurück oben links, Board-Aussehen am Board, Einführung/Einstellungen, NaN in Finanzen, Karte/Maker Abstände"
-    },
-    {
-     "t": "16:27",
-     "msg": "Mac-Durchgang: Leiste stapelt offenen Bereich nicht mehr, Druck-Upload mit Wiederholung, Website-Board mehr Abstand, Karte Safari 3px, Bildschirm-Hinweis, Selbsttest auch WebKit"
-    },
-    {
-     "t": "21:38",
-     "msg": "Verlauf 2026-12-14"
-    }
-   ],
-   "wasserL": {
-    "niedrig": 0.45,
-    "mittel": 28.92,
-    "hoch": 78.08
-   },
-   "wasserArt": "geschaetzt",
-   "anfragen": 1735
-  },
-  {
-   "tag": "2026-12-15",
-   "aenderungen": 9,
-   "zeilen": 769,
-   "mitClaudeStd": 2.0,
-   "frueherStd": 31,
-   "bild": "tage/2026-12-15.jpg",
-   "handy": "tage/2026-12-15-handy.jpg",
-   "liste": [
-    {
-     "t": "10:06",
-     "msg": "Maker Space: Nicht-planar v1 (Nonplanar Crv Generator aus dem HiWi-Ordner als Werkzeug), pof-Logo wechselt hell/dunkel fließend"
-    },
-    {
-     "t": "10:08",
-     "msg": "Vorschläge v385–v392: Bilder"
-    },
-    {
-     "t": "10:27",
-     "msg": "fuer-claude: Studie Arbeiten mit Claude, Sessions im Zeichensaal"
-    },
-    {
-     "t": "10:48",
-     "msg": "fuer-claude: Ton-Sessions eingerichtet (S01, 15.12.), Ablauf Aufnahme und Abschrift"
-    },
-    {
-     "t": "12:26",
-     "msg": "Shop: Start-Bühne mit neuester Vase (weiß, 3D, drehen); Startseite: Zitate-Sammlung mit 125 Zitaten"
-    },
-    {
-     "t": "12:31",
-     "msg": "Bibliothek: endloses Board wie die Website + Archiv-Liste"
-    },
-    {
-     "t": "12:43",
-     "msg": "Maker Space: neues Werkzeug Lampenfuß (Tisch- und Stehlampe, Kabelkanal, Standsicherheit, STL je Teil)"
-    },
-    {
-     "t": "12:46",
-     "msg": "Vorschläge v393–v400, Vorschaubilder, fuer-claude: Stand 15.12. Mittag"
-    },
-    {
-     "t": "21:38",
-     "msg": "Verlauf 2026-12-15"
-    }
-   ]
-  },
-  {
    "tag": "2026-12-16",
-   "aenderungen": 12,
-   "zeilen": 2822,
-   "mitClaudeStd": 3.6,
-   "frueherStd": 113,
+   "aenderungen": 18,
+   "zeilen": 24721,
+   "mitClaudeStd": 4.3,
+   "frueherStd": 989,
    "bild": "tage/2026-12-16.jpg",
    "handy": "tage/2026-12-16-handy.jpg",
    "liste": [
-    {
-     "t": "13:48",
-     "msg": "Design-Überarbeitung 16.12.2026: ein Design-System für die ganze App"
-    },
-    {
-     "t": "14:12",
-     "msg": "GitHub Pages neu bauen (Design-Überarbeitung 16.12.2026)"
-    },
-    {
-     "t": "14:28",
-     "msg": "Neue Sub-App: Protokolle"
-    },
-    {
-     "t": "14:35",
-     "msg": "GitHub Pages neu bauen (Protokolle)"
-    },
     {
      "t": "15:40",
      "msg": "Neue Seite: Gruppenkalender abonnieren"
@@ -841,145 +42,216 @@
     {
      "t": "19:00",
      "msg": "App am Handy: alte Fassung beim Öffnen erkennen und einmal neu laden"
-    }
-   ],
-   "wasserL": {
-    "niedrig": 0.15,
-    "mittel": 9.83,
-    "hoch": 26.55
-   },
-   "wasserArt": "geschaetzt",
-   "anfragen": 590
-  }
- ],
- "wasser": {
-  "stand": "2026-12-16T20:50+01:00",
-  "von": "2026-12-11",
-  "bis": "2026-12-16",
-  "datenbasis": "Claude-Code-Sitzungsdateien auf pofs Mac (~/.claude/projects, inkl. Unteragenten): jede Modell-Anfrage einmal gezaehlt. Chats in der Claude-App/claude.ai sind nicht enthalten. Aeltere Sitzungsdateien gibt es nicht mehr; Tage ohne Daten sind geschaetzt.",
-  "anfragenJeAktiveStd": 347,
-  "mlJeAnfrage": {
-   "niedrig": 0.26,
-   "mittel": 16.67,
-   "hoch": 45.0
-  },
-  "vergleich": {
-   "glasL": 0.25,
-   "duschminuteL": 10
-  },
-  "quellen": [
-   {
-    "wert": "0,26 ml je Anfrage",
-    "stufe": "niedrig",
-    "kurz": "Google 2025: 0,26 ml",
-    "text": "Google (Elsworth u. a.), Measuring the environmental impact of delivering AI at Google scale, Aug. 2025: Median-Textanfrage an Gemini 0,26 ml Wasser (nur Rechenzentrum, ohne Wasser fuer Stromerzeugung).",
-    "url": "https://arxiv.org/abs/2508.15734"
-   },
-   {
-    "wert": "ca. 17 ml je Anfrage",
-    "stufe": "mittel",
-    "kurz": "Li u. a. 2023: 10–50 ml",
-    "text": "Li, Yang, Islam, Ren, Making AI Less „Thirsty“, 2023 (Comm. ACM 2025): GPT-3 „trinkt“ 500 ml fuer etwa 10–50 mittellange Antworten, inkl. Wasser fuer Strom. Mitte: 500 ml / 30.",
-    "url": "https://arxiv.org/abs/2304.03271"
-   },
-   {
-    "wert": "45 ml je Anfrage",
-    "stufe": "hoch",
-    "kurz": "Mistral 2025: 45 ml",
-    "text": "Mistral AI mit Carbone 4 und ADEME, Lebenszyklusanalyse Mistral Large 2, Juli 2025: 45 ml Wasser je Antwort von 400 Token (Le Chat).",
-    "url": "https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai"
-   }
-  ],
-  "summe": {
-   "anfragen": 16516,
-   "anfragenGemessen": 3990,
-   "tokenGemessen": 976238075,
-   "ausgabeTokenGemessen": 4461993,
-   "wasserL": {
-    "niedrig": 4.29,
-    "mittel": 275.27,
-    "hoch": 743.22
-   }
-  },
-  "tage": [
-   {
-    "tag": "2026-12-11",
-    "art": "geschaetzt",
-    "anfragen": 1006,
-    "aktivStd": 2.9,
-    "token": null,
-    "wasserL": {
-     "niedrig": 0.26,
-     "mittel": 16.77,
-     "hoch": 45.27
-    }
-   },
-   {
-    "tag": "2026-12-12",
-    "art": "geschaetzt",
-    "anfragen": 4927,
-    "aktivStd": 14.2,
-    "token": null,
-    "wasserL": {
-     "niedrig": 1.28,
-     "mittel": 82.12,
-     "hoch": 221.72
-    }
-   },
-   {
-    "tag": "2026-12-13",
-    "art": "geschaetzt",
-    "anfragen": 4268,
-    "aktivStd": 12.3,
-    "token": null,
-    "wasserL": {
-     "niedrig": 1.11,
-     "mittel": 71.13,
-     "hoch": 192.06
-    }
-   },
-   {
-    "tag": "2026-12-14",
-    "art": "geschaetzt",
-    "anfragen": 1735,
-    "aktivStd": 5.0,
-    "token": null,
-    "wasserL": {
-     "niedrig": 0.45,
-     "mittel": 28.92,
-     "hoch": 78.08
-    }
-   },
-   {
-    "tag": "2026-12-15",
-    "art": "geschaetzt",
-    "anfragen": 590,
-    "aktivStd": 1.7,
-    "token": null,
-    "wasserL": {
-     "niedrig": 0.15,
-     "mittel": 9.83,
-     "hoch": 26.55
-    }
-   },
-   {
-    "tag": "2026-12-16",
-    "art": "gemessen",
-    "anfragen": 3990,
-    "aktivStd": 11.5,
-    "token": {
-     "eingabe": 21532,
-     "ausgabe": 4461993,
-     "cacheSchreiben": 19109766,
-     "cacheLesen": 952644784,
-     "gesamt": 976238075
     },
-    "wasserL": {
-     "niedrig": 1.04,
-     "mittel": 66.5,
-     "hoch": 179.55
+    {
+     "t": "21:38",
+     "msg": "Verlauf 2026-12-16"
+    },
+    {
+     "t": "21:18",
+     "msg": "Startseite ohne Sprung, Wasser im Verlauf, Shop/Website im Kontaktbogen, Diktat am Logo, Icons, Übergänge, Als Nächstes posten, Feedback per Sprache, Boards vorbereitet, Protokoll-Grafiken"
+    },
+    {
+     "t": "21:40",
+     "msg": "Shop als unendliche Fläche wie die Website (Prints, freigestellte Vasen), Bereich Staffage vorbereitet"
+    },
+    {
+     "t": "22:08",
+     "msg": "Maker: Geländer und Druckbahn (HiWi-Skripte) eingebunden"
+    },
+    {
+     "t": "22:35",
+     "msg": "Shop: Staffage-Paket Küche (bald), quadratische Bildfelder"
+    },
+    {
+     "t": "22:44",
+     "msg": "Kontaktbogen auf den letzten Seiten: Partner, Kalender, Klemmen, Protokolle"
+    },
+    {
+     "t": "22:45",
+     "msg": "E-Mails: so benannt, Arbeits-Mails ausgeblendet, nur mit Login"
+    },
+    {
+     "t": "22:47",
+     "msg": "Cockpit: drei Chats nebeneinander, Aufgabe sagen oder tippen"
+    },
+    {
+     "t": "22:52",
+     "msg": "KP-Board: 38 Felder mit Analysen, Plänen, Fotos, V3-Bildern"
+    },
+    {
+     "t": "23:45",
+     "msg": "sw v165"
     }
-   }
-  ]
- }
+   ]
+  },
+  {
+   "tag": "2026-12-17",
+   "aenderungen": 29,
+   "zeilen": 1748,
+   "mitClaudeStd": 5.0,
+   "frueherStd": 70,
+   "bild": "tage/2026-12-17.jpg",
+   "handy": "tage/2026-12-17-handy.jpg",
+   "liste": [
+    {
+     "t": "00:08",
+     "msg": "Posten: alle geplanten Posts als Kalender, mit Weg-Knopf"
+    },
+    {
+     "t": "00:23",
+     "msg": "Posten: Titelbilder als kleine JPG-Dateien statt in der Datenbank"
+    },
+    {
+     "t": "00:38",
+     "msg": "Staffage Café im Shop (bald), ohne lokalen ZIP-Pfad; shop v34, sw v167"
+    },
+    {
+     "t": "00:47",
+     "msg": "Lernkarten: eigene Seite ohne Konto (Fotos → Lernordner → Karteikarten); sw v168"
+    },
+    {
+     "t": "01:24",
+     "msg": "Lange Texte brechen um, Häkchen in Schriftfarbe; Staffage-Texte (Meter) + neue Bilder; 41 neue Posten-Daumen; sw v169"
+    },
+    {
+     "t": "01:32",
+     "msg": "Cockpit v2: „Offen für dich“ liest freigaben/offen; Statuszeile ohne Kasten, Platzhalter kurz; sw v170"
+    },
+    {
+     "t": "01:38",
+     "msg": "v378 Website: Umschalter Board/Archiv merkt sich die Wahl"
+    },
+    {
+     "t": "01:40",
+     "msg": "v377 Suche über alles: Mails, Aufträge, Drucke, Vasen; Logo auf dem Start öffnet die Suche"
+    },
+    {
+     "t": "01:41",
+     "msg": "v377 Nachtrag: Suchfeld auf dem Start nennt die neuen Quellen"
+    },
+    {
+     "t": "01:43",
+     "msg": "v375 Start: sieben Bereiche, Leiste in gleicher Reihenfolge"
+    },
+    {
+     "t": "01:44",
+     "msg": "v381 Start: Fristen auch aus kalender/fristen (App-Seite; Kalender lesen wartet auf pof)"
+    },
+    {
+     "t": "01:45",
+     "msg": "v370 Vorschläge: Admin-Stimmen an jeder Karte, ab zwei Ja nach oben"
+    },
+    {
+     "t": "01:48",
+     "msg": "v364 Druckdialog: Vorschau mit Zeit, Gramm, Preis aus Probe-Slice (trocken, druckt nie)"
+    },
+    {
+     "t": "01:49",
+     "msg": "v365 Vasen: Farbe aus dem AMS-Fach (drucker/status.faecher)"
+    },
+    {
+     "t": "01:50",
+     "msg": "v382 Aufträge: Rest und Preis je Gramm pro Rolle, Vorschau nutzt den Preis (Rechnungen -> Ausgaben wartet auf pof)"
+    },
+    {
+     "t": "01:53",
+     "msg": "v369 Maker: Druck-Bibliothek (Bilder, Einstellungen, Fehldrucke je Artikel, nochmal mit Rückfrage)"
+    },
+    {
+     "t": "01:58",
+     "msg": "v368 Maker: Topf-Set (Übertopf, Untersetzer passt automatisch, Gießkanne in derselben Farbe)"
+    },
+    {
+     "t": "02:03",
+     "msg": "v367 Maker: Schilder (Pflanzenstecker, Türschild, Regalschild, Schrift erhaben/vertieft, zweifarbig)"
+    },
+    {
+     "t": "02:07",
+     "msg": "v366 Maker: Ersatzteile (Foto mit Maßstab, Maße antippen mit Lupe, Klemme/Halter/Knopf)"
+    },
+    {
+     "t": "02:15",
+     "msg": "v396 Lampenfuß: Schalter am Kabel statt im Fuß, Hinweis Alu-Rohr Ø 12 mm"
+    },
+    {
+     "t": "02:16",
+     "msg": "Posten: Daumen für Reels 61–70, Reel 18 und 30 neu gebaut"
+    },
+    {
+     "t": "09:09",
+     "msg": "Posten: Daumen für Reels 71–79"
+    },
+    {
+     "t": "11:15",
+     "msg": "Posten: Daumen Reel 13b, Fotos 01.–07.01., Reels 80–81"
+    },
+    {
+     "t": "16:15",
+     "msg": "Maker Space v50: Startseite mit 3D-Vorschaubildern, scharfe Zuletzt-Bilder; Protokolle v3"
+    },
+    {
+     "t": "16:29",
+     "msg": "Staffage Bad und WC im Shop (bald); Shop-Fehler beim Neuladen behoben; shop v35, sw v173"
+    },
+    {
+     "t": "16:49",
+     "msg": "Profil: Konto löschen für Gäste (App Store), board v15 konto_loeschen, Cache v174"
+    },
+    {
+     "t": "17:25",
+     "msg": "App Store: Datenschutz- und Hilfe-Seite, keine rote Meldung beim ersten Start, Cache v175"
+    },
+    {
+     "t": "21:38",
+     "msg": "Verlauf 2026-12-17"
+    }
+   ]
+  },
+  {
+   "tag": "2026-12-18",
+   "aenderungen": 1,
+   "zeilen": 0,
+   "mitClaudeStd": 0.3,
+   "frueherStd": 0,
+   "bild": "tage/2026-12-18.jpg",
+   "handy": "tage/2026-12-18-handy.jpg",
+   "liste": [
+    {
+     "t": "21:38",
+     "msg": "Verlauf 2026-12-18"
+    }
+   ]
+  },
+  {
+   "tag": "2026-12-19",
+   "aenderungen": 1,
+   "zeilen": 0,
+   "mitClaudeStd": 0.3,
+   "frueherStd": 0,
+   "bild": "tage/2026-12-19.jpg",
+   "handy": "tage/2026-12-19-handy.jpg",
+   "liste": [
+    {
+     "t": "21:38",
+     "msg": "Verlauf 2026-12-19"
+    }
+   ]
+  },
+  {
+   "tag": "2026-12-20",
+   "aenderungen": 1,
+   "zeilen": 0,
+   "mitClaudeStd": 0.3,
+   "frueherStd": 0,
+   "bild": "tage/2026-12-20.jpg",
+   "handy": "tage/2026-12-20-handy.jpg",
+   "liste": [
+    {
+     "t": "21:38",
+     "msg": "Verlauf 2026-12-20"
+    }
+   ]
+  }
+ ]
 }
