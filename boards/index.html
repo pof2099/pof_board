@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://bvsjsqdebwnfdqietxbd.supabase.co; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Boards</title>
@@ -27,7 +27,7 @@ a{color:inherit;text-decoration:none}
 .zur[hidden]{display:none}
 .reiter{display:flex;gap:4px}
 .reiter button{position:relative;display:inline-flex;align-items:baseline;gap:7px;min-height:40px;padding:10px 10px 9px;font-size:14.5px;font-weight:500;color:var(--mute);letter-spacing:-.01em}
-.reiter button .rn{font-size:10px}
+.reiter button{white-space:nowrap}.reiter button .rn{font-size:10px;flex:none}
 .reiter button[aria-selected=true]{color:var(--ink)}
 .reiter button::after{content:"";position:absolute;left:10px;right:10px;bottom:2px;height:2px;background:var(--ink);transform:scaleX(0);transform-origin:50% 50%;transition:transform var(--d2) var(--ease)}
 .reiter button[aria-selected=true]::after{transform:none}
@@ -35,7 +35,7 @@ a{color:inherit;text-decoration:none}
 .zoom button{width:36px;height:36px;display:grid;place-items:center;color:var(--mute);border:1px solid var(--line);border-radius:var(--r-pill);background:var(--bg)}
 @media(hover:hover) and (pointer:fine){.zur:hover,.reiter button:hover,.zoom button:hover{color:var(--ink)}.zoom button:hover{border-color:var(--ink2)}}
 .reiter .kurz{display:none}
-@media(max-width:600px){.kopf{grid-template-columns:auto 1fr;gap:2px}.zur span{display:none}.zur{padding:0 6px}.reiter{justify-content:center;gap:0}.reiter button{padding:10px 8px 9px;font-size:14px}.reiter .lang{display:none}.reiter .kurz{display:inline}.zoom{display:none}}
+@media(max-width:600px){.kopf{grid-template-columns:auto 1fr;gap:2px}.zur span{display:none}.zur{padding:0 6px}.reiter{justify-content:center;gap:0}.reiter button{padding:10px 5px 9px;font-size:13px;gap:4px}.reiter .lang{display:none}.reiter .kurz{display:inline}.zoom{display:none}}
 @media(pointer:coarse){.zoom{display:none}.kopf{grid-template-columns:auto 1fr auto}}
 
 /* Fläche: unendlich in alle Richtungen, das Bild in der Mitte poppt groß (wie die Website) */

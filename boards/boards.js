@@ -16,7 +16,19 @@ async function lade(b){
   if(DATA[b])return DATA[b];
   try{const r=await fetch(b+'.json',{cache:'no-cache'});const j=await r.json();DATA[b]=(j.bilder||[]).filter(e=>e&&e.hi)}
   catch(e){DATA[b]=[]}
+  dazu(b);
   return DATA[b]}
+/* Neue Bilder ohne Hochladen der App: Doc boards/<board> {bilder:[{id,t,d,q,lo,hi,w,h}], weg:[ids]}, lo/hi = Bild-Kennung aus assets.upload.
+   Sie liegen gleich hinter dem ersten Feld. Gleiche id ersetzt ein altes Feld, weg blendet eins aus. Gäste sehen sie nicht. */
+async function dazu(b){
+  try{const P=window.parent;if(P===window||!P.claude||!P.pofApi)return;
+    const s=await (await P.claude.use('db')).doc('boards/'+b).get(),d=s&&s.exists?s.data():null;if(!d)return;
+    const N=(d.bilder||[]).filter(e=>e&&e.hi),weg=new Set([...(d.weg||[]),...N.map(e=>e.id)]);if(!N.length&&!weg.size)return;
+    const ids=[...new Set(N.flatMap(e=>[e.lo||e.hi,e.hi]))],u=ids.length?((await P.pofApi('sign',{ids})).urls||{}):{};
+    const neu=N.filter(e=>u[e.hi]).map(e=>Object.assign({},e,{lo:u[e.lo||e.hi]||u[e.hi],hi:u[e.hi]})),alt=DATA[b].filter(e=>!weg.has(e.id));
+    DATA[b]=[...alt.slice(0,1),...neu,...alt.slice(1)];zaehler();
+    if(board===b&&!ltOffen){L=DATA[b];aufbauen(false)}}
+  catch(e){}}
 function zaehler(){for(const btn of document.querySelectorAll('#reiter [data-b]')){const d=DATA[btn.dataset.b];btn.querySelector('[data-n]').textContent=d?String(d.length).padStart(2,'0'):''}}
 
 /* ---------- Fläche (Rechnung wie web/index.html: versetztes Gitter, Dock-Effekt in der Mitte) ---------- */

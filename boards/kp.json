@@ -1,6 +1,6 @@
 {
  "board": "KP",
- "stand": "2026-12-16",
+ "stand": "2026-12-22",
  "hinweis": "Studienarbeit KP (WiSe 26/27). Bilder sind verkleinerte Kopien aus studys, dort nichts geändert.",
  "bilder": [
   {
@@ -12,6 +12,86 @@
    "hi": "kp/kp-blick.svg",
    "w": 1260,
    "h": 580
+  },
+  {
+   "id": "d-schnitt",
+   "t": "Fassadenschnitt Seeseite 1:25",
+   "d": "2026-12-22",
+   "q": "Claude · Details V2, Vorschlag",
+   "lo": "kp/d-schnitt_lo.jpg",
+   "hi": "kp/d-schnitt.jpg",
+   "w": 2400,
+   "h": 1696
+  },
+  {
+   "id": "d-a",
+   "t": "Detail A, Dachrand 1:10",
+   "d": "2026-12-22",
+   "q": "Claude · Details V2, Vorschlag",
+   "lo": "kp/d-a_lo.jpg",
+   "hi": "kp/d-a.jpg",
+   "w": 2400,
+   "h": 1696
+  },
+  {
+   "id": "d-b",
+   "t": "Detail B, Decke trifft Glas 1:10",
+   "d": "2026-12-22",
+   "q": "Claude · Details V2, Vorschlag",
+   "lo": "kp/d-b_lo.jpg",
+   "hi": "kp/d-b.jpg",
+   "w": 2400,
+   "h": 1696
+  },
+  {
+   "id": "d-c",
+   "t": "Detail C, Auskragung über dem EG 1:10",
+   "d": "2026-12-22",
+   "q": "Claude · Details V2, Vorschlag",
+   "lo": "kp/d-c_lo.jpg",
+   "hi": "kp/d-c.jpg",
+   "w": 2400,
+   "h": 1696
+  },
+  {
+   "id": "d-d",
+   "t": "Detail D, Fußpunkt 1:10",
+   "d": "2026-12-22",
+   "q": "Claude · Details V2, Vorschlag",
+   "lo": "kp/d-d_lo.jpg",
+   "hi": "kp/d-d.jpg",
+   "w": 2400,
+   "h": 1696
+  },
+  {
+   "id": "d-e",
+   "t": "Detail E, Oberlicht mit Fachwerk 1:10",
+   "d": "2026-12-22",
+   "q": "Claude · Details V2, Vorschlag",
+   "lo": "kp/d-e_lo.jpg",
+   "hi": "kp/d-e.jpg",
+   "w": 2400,
+   "h": 1696
+  },
+  {
+   "id": "d-neigung",
+   "t": "So kippt deine Fassade: 22,4 statt 30 Grad",
+   "d": "2026-12-22",
+   "q": "Claude · Details V2, Vorschlag",
+   "lo": "kp/d-neigung_lo.jpg",
+   "hi": "kp/d-neigung.jpg",
+   "w": 2400,
+   "h": 1696
+  },
+  {
+   "id": "d-aufzug",
+   "t": "Aufzug: der Schacht ist noch nicht frei",
+   "d": "2026-12-22",
+   "q": "Claude · Details V2, Vorschlag",
+   "lo": "kp/d-aufzug_lo.jpg",
+   "hi": "kp/d-aufzug.jpg",
+   "w": 2400,
+   "h": 1696
   },
   {
    "id": "kp-v3",
