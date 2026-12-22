@@ -14,6 +14,106 @@
    "h": 580
   },
   {
+   "id": "kp-fragen",
+   "t": "Acht Entscheidungen bis Testat 3",
+   "d": "2026-12-22",
+   "q": "Claude · Empfehlung",
+   "lo": "kp/kp-fragen.svg",
+   "hi": "kp/kp-fragen.svg",
+   "w": 1260,
+   "h": 712
+  },
+  {
+   "id": "p-blatt",
+   "t": "Planblatt Testat 3, Entwurf",
+   "d": "2026-12-22",
+   "q": "Claude · Pläne V2, Vorschlag",
+   "lo": "kp/p-blatt_lo.jpg",
+   "hi": "kp/p-blatt.jpg",
+   "w": 2400,
+   "h": 960
+  },
+  {
+   "id": "p-lage",
+   "t": "Lageplan 1:1000",
+   "d": "2026-12-22",
+   "q": "Claude · Pläne V2, Vorschlag",
+   "lo": "kp/p-lage_lo.jpg",
+   "hi": "kp/p-lage.jpg",
+   "w": 2400,
+   "h": 1697
+  },
+  {
+   "id": "p-eg",
+   "t": "Grundriss EG 1:200",
+   "d": "2026-12-22",
+   "q": "Claude · Pläne V2, Vorschlag",
+   "lo": "kp/p-eg_lo.jpg",
+   "hi": "kp/p-eg.jpg",
+   "w": 2400,
+   "h": 1697
+  },
+  {
+   "id": "p-og1",
+   "t": "Grundriss 1. OG 1:200",
+   "d": "2026-12-22",
+   "q": "Claude · Pläne V2, Vorschlag",
+   "lo": "kp/p-og1_lo.jpg",
+   "hi": "kp/p-og1.jpg",
+   "w": 2400,
+   "h": 1697
+  },
+  {
+   "id": "p-og2",
+   "t": "Grundriss 2. OG 1:200",
+   "d": "2026-12-22",
+   "q": "Claude · Pläne V2, Vorschlag",
+   "lo": "kp/p-og2_lo.jpg",
+   "hi": "kp/p-og2.jpg",
+   "w": 2400,
+   "h": 1697
+  },
+  {
+   "id": "p-schnitte",
+   "t": "Schnitte A und B 1:200",
+   "d": "2026-12-22",
+   "q": "Claude · Pläne V2, Vorschlag",
+   "lo": "kp/p-schnitte_lo.jpg",
+   "hi": "kp/p-schnitte.jpg",
+   "w": 2400,
+   "h": 1697
+  },
+  {
+   "id": "p-schnitt-c",
+   "t": "Schnitt C und Flächen 1:200",
+   "d": "2026-12-22",
+   "q": "Claude · Pläne V2, Vorschlag",
+   "lo": "kp/p-schnitt-c_lo.jpg",
+   "hi": "kp/p-schnitt-c.jpg",
+   "w": 2400,
+   "h": 1697
+  },
+  {
+   "id": "p-ansicht-ns",
+   "t": "Ansichten Nord und Süd 1:200",
+   "d": "2026-12-22",
+   "q": "Claude · Pläne V2, Vorschlag",
+   "lo": "kp/p-ansicht-ns_lo.jpg",
+   "hi": "kp/p-ansicht-ns.jpg",
+   "w": 2400,
+   "h": 1697
+  },
+  {
+   "id": "p-ansicht-see",
+   "t": "Ansichten See und Südost 1:200",
+   "d": "2026-12-22",
+   "q": "Claude · Pläne V2, Vorschlag",
+   "lo": "kp/p-ansicht-see_lo.jpg",
+   "hi": "kp/p-ansicht-see.jpg",
+   "w": 2400,
+   "h": 1697
+  },
+  {
    "id": "d-schnitt",
    "t": "Fassadenschnitt Seeseite 1:25",
    "d": "2026-12-22",
