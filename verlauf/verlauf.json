@@ -1,20 +1,16 @@
 {
- "stand": "2026-12-22T21:38",
+ "stand": "2026-12-23T21:37",
  "annahme": 25,
  "tage": [
   {
    "tag": "2026-12-16",
-   "aenderungen": 18,
-   "zeilen": 24721,
-   "mitClaudeStd": 4.3,
-   "frueherStd": 989,
+   "aenderungen": 17,
+   "zeilen": 23746,
+   "mitClaudeStd": 4.2,
+   "frueherStd": 950,
    "bild": "tage/2026-12-16.jpg",
    "handy": "tage/2026-12-16-handy.jpg",
    "liste": [
-    {
-     "t": "15:40",
-     "msg": "Neue Seite: Gruppenkalender abonnieren"
-    },
     {
      "t": "15:50",
      "msg": "Neues Design: Kontaktbogen für die ganze App"
@@ -306,9 +302,9 @@
   },
   {
    "tag": "2026-12-22",
-   "aenderungen": 4,
+   "aenderungen": 5,
    "zeilen": 18,
-   "mitClaudeStd": 1.2,
+   "mitClaudeStd": 1.5,
    "frueherStd": 1,
    "bild": "tage/2026-12-22.jpg",
    "handy": "tage/2026-12-22-handy.jpg",
@@ -328,6 +324,10 @@
     {
      "t": "15:51",
      "msg": "Zusammenführen: Konzept für Posts und Reels, Verlauf 17. bis 21.12. und KP-Board v2, Cache v178"
+    },
+    {
+     "t": "21:38",
+     "msg": "Verlauf 2026-12-22"
     }
    ]
   }
