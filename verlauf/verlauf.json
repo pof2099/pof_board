@@ -1,20 +1,16 @@
 {
- "stand": "2026-12-23T21:37",
+ "stand": "2026-12-24T21:38",
  "annahme": 25,
  "tage": [
   {
    "tag": "2026-12-16",
-   "aenderungen": 17,
-   "zeilen": 23746,
-   "mitClaudeStd": 4.2,
+   "aenderungen": 16,
+   "zeilen": 23742,
+   "mitClaudeStd": 3.9,
    "frueherStd": 950,
    "bild": "tage/2026-12-16.jpg",
    "handy": "tage/2026-12-16-handy.jpg",
    "liste": [
-    {
-     "t": "15:50",
-     "msg": "Neues Design: Kontaktbogen für die ganze App"
-    },
     {
      "t": "16:50",
      "msg": "Website und Shop: Instagram-Link auf studio_pof_ korrigiert"
@@ -328,6 +324,21 @@
     {
      "t": "21:38",
      "msg": "Verlauf 2026-12-22"
+    }
+   ]
+  },
+  {
+   "tag": "2026-12-23",
+   "aenderungen": 1,
+   "zeilen": 0,
+   "mitClaudeStd": 0.3,
+   "frueherStd": 0,
+   "bild": "tage/2026-12-23.jpg",
+   "handy": "tage/2026-12-23-handy.jpg",
+   "liste": [
+    {
+     "t": "21:38",
+     "msg": "Verlauf 2026-12-23"
     }
    ]
   }
