@@ -1,20 +1,16 @@
 {
- "stand": "2026-12-24T21:38",
+ "stand": "2026-12-25T21:38",
  "annahme": 25,
  "tage": [
   {
    "tag": "2026-12-16",
-   "aenderungen": 16,
-   "zeilen": 23742,
-   "mitClaudeStd": 3.9,
+   "aenderungen": 15,
+   "zeilen": 23741,
+   "mitClaudeStd": 3.4,
    "frueherStd": 950,
    "bild": "tage/2026-12-16.jpg",
    "handy": "tage/2026-12-16-handy.jpg",
    "liste": [
-    {
-     "t": "16:50",
-     "msg": "Website und Shop: Instagram-Link auf studio_pof_ korrigiert"
-    },
     {
      "t": "17:16",
      "msg": "Website: Serie Lampen entfernt"
@@ -339,6 +335,21 @@
     {
      "t": "21:38",
      "msg": "Verlauf 2026-12-23"
+    }
+   ]
+  },
+  {
+   "tag": "2026-12-24",
+   "aenderungen": 1,
+   "zeilen": 0,
+   "mitClaudeStd": 0.3,
+   "frueherStd": 0,
+   "bild": "tage/2026-12-24.jpg",
+   "handy": "tage/2026-12-24-handy.jpg",
+   "liste": [
+    {
+     "t": "21:38",
+     "msg": "Verlauf 2026-12-24"
     }
    ]
   }
