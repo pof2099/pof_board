@@ -40,15 +40,17 @@ i.neu{display:inline-block;width:7px;height:7px;border-radius:50%;background:var
 .nf .cap .rn:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.nf .cap .rn:last-child{flex:none;white-space:nowrap}
 .nf .cap .rn.fr{color:var(--amber)}
 .nf .it .tx>.m{margin-top:10px;flex-wrap:nowrap}.nf .it .tx>.m .go{margin-top:0}
+.mehr{display:flex;justify-content:center;align-items:baseline;gap:10px;width:100%;min-height:46px;margin:4px 0 26px;border:1px solid var(--line2);border-radius:var(--r-pill,8px);background:none;color:var(--ink);font:500 14.5px var(--ui);cursor:pointer}.mehr[hidden]{display:none}.nf .it{width:100%}.it.pic .im{width:100%}#welt:not(:empty){border-top:1px solid var(--line);margin-top:8px;padding-top:4px}
 </style></head><body><div class="w">
 <h1>Newsletter <small class="ver" data-ver="news" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
 <p class="s">Das Wichtigste für dich zuerst: Architektur, Fotografie, Welt, Design &amp; Technik und Wettbewerbe.</p>
 <div class="stand" id="stand"></div>
 <div class="nbar"><button id="nRefresh">↻ Neueste suchen</button><button id="nSet">Meine Themen</button></div>
-<div id="welt"></div>
 <div class="tabs" id="tabs"></div>
 <div class="fl" id="fl"></div>
 <div id="list"></div>
+<button class="mehr" id="mehr" type="button" hidden></button>
+<div id="welt"></div>
 <div class="hint" id="hint"></div>
 </div>
 <script src="../versions.js"></script><script src="../theme.js"></script>
@@ -60,9 +62,10 @@ var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){re
 var TABS=[['heute','Heute'],['stunde','Letzte Stunde'],['woche','Diese Woche'],['wettbewerbe','Wettbewerbe'],['gewinner','Gewinner'],['recht','Gründung & Recht'],['quellen','Quellen']];
 var FACH=['Alle','Architektur','Fotografie','Welt','Design & Technik','Wettbewerb','Gründung & Recht','Allgemein'];
 var auf='alle',nachFrist=false;try{nachFrist=localStorage.getItem('pofWbFrist')==='1'}catch(e){}function aufKl(w){var a=String(w.aufwand||'').toLowerCase(),h=parseFloat(a)||0;if(/klein|gering|wenig|1 ?tag|wenige stunden/.test(a)||(h&&/std|stunde/.test(a)&&h<=8))return'klein';if(/groß|hoch|viel|wochen|monat/.test(a))return'groß';return'mittel'}
-var tab='heute',fach='Alle',F={ts:0,items:[],quellen:[],hinweis:''},W={list:[]};
+var SEITE=6,zeig=SEITE,tab='heute',fach='Alle',F={ts:0,items:[],quellen:[],hinweis:''},W={list:[]};
 function ago(t){if(!t)return'';var m=Math.round((Date.now()-t)/6e4);return m<2?'gerade':m<60?'vor '+m+' Min.':m<1440?'vor '+Math.round(m/60)+' Std.':'vor '+Math.round(m/1440)+' T.'}
 function draw(){
+  $('mehr').hidden=true;$('welt').innerHTML='';
   $('tabs').innerHTML=TABS.map(function(t){return'<button data-t="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('');
   $('fl').innerHTML=(tab==='quellen')?'':FACH.map(function(f){return'<button data-f="'+f+'" class="'+(fach===f?'on':'')+'">'+f+'</button>'}).join('');
   $('stand').textContent=F.ts?'Stand: '+new Date(F.ts).toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' ('+ago(F.ts)+')':'Noch keine Ausgabe. Claude füllt den Newsletter beim nächsten Board-Check.';
@@ -79,9 +82,11 @@ function draw(){
   function card(i,big){var u=i.url||'';if(!i.img&&u){var hh=host(u);if(hh)i=Object.assign({},i,{img:'https://www.google.com/s2/favicons?sz=128&domain='+hh,_fav:1})}var im=i.img?'<div class="im'+(i._fav?' fav':'')+'" style="background-image:url(&quot;'+esc(i.img).replace(/\(|\)/g,'')+'&quot;)"></div>':'';
     return'<figure class="nf"><a class="it'+(i.img?' pic':'')+(big?' big':'')+'" target="_blank" rel="noopener" href="'+esc(u||'#')+'">'+im+'<div class="tx"><b>'+((i.at||0)>LV&&LV?'<i class="neu"></i>':'')+esc(i.t)+'</b>'+(i.z?'<p class="z">'+esc(i.z)+'</p>':'')+(i.warum?'<div class="w2">'+esc(i.warum)+'</div>':'')+'<div class="m">'+(u?'<span class="go">Artikel lesen · '+esc(host(u))+' ↗</span>':'')+'<span class="mw"><button data-mw="1" data-fa="'+esc(i.fach)+'" title="Mehr davon">＋</button><button data-mw="-1" data-fa="'+esc(i.fach)+'" title="Weniger davon">−</button></span></div></div></a><figcaption class="cap"><span class="rn">'+[i.fach,i.q].filter(Boolean).map(esc).join(' · ')+'</span><span class="rn">'+esc(i.datum||'')+'</span></figcaption></figure>'}
   function flush(){if(!buf.length)return;h+=buf.length>1?'<div class="grid2">'+buf.join('')+'</div>':buf[0];buf=[]}
+  var ges=L.length;L=L.slice(0,zeig);
   L.forEach(function(i,n){var g=i.prio===1?'Wichtig für dich':i.prio===2?'Interessant':'Außerdem';if(g!==last){flush();h+='<div class="grp">'+g+'</div>';last=g}
     if(i.prio===1)h+=card(i,true);else buf.push(card(i,false))});
   flush();
+  $('mehr').hidden=ges<=zeig;$('mehr').innerHTML='Mehr laden <span class="rn">'+Math.min(zeig,ges)+' von '+ges+'</span>';
   var WR=(F.welt||[]).filter(function(w){return!PR.regionen||PR.regionen.indexOf(w.r)>=0});
   $('welt').innerHTML=(tab==='heute'&&(fach==='Alle'||fach==='Welt')&&WR.length)?'<div class="grp">Die Welt heute <button class="vorlesen" id="vorl">▶ Vorlesen</button></div><div class="wl">'+WR.map(function(w){return'<div class="wr"><b>'+esc(w.r)+'</b><p>'+esc(w.sum)+'</p></div>'}).join('')+'</div>':'';
   if($('vorl'))$('vorl').onclick=function(){try{var S=speechSynthesis;if(S.speaking){S.cancel();this.textContent='▶ Vorlesen';return}var u=new SpeechSynthesisUtterance('Die Welt heute. '+WR.map(function(w){return w.r+': '+w.sum}).join(' '));u.lang='de-DE';u.rate=1.05;var b=this;u.onend=function(){b.textContent='▶ Vorlesen'};S.speak(u);b.textContent='■ Stopp'}catch(e){}};
@@ -122,9 +127,10 @@ $('nSet').onclick=onboarding;
 $('nRefresh').onclick=async function(){var b=this;b.disabled=true;b.textContent='Claude sucht … (dauert 1–3 Min.)';try{var P=window.parent,db=await P.claude.use('db');await db.doc('news/anfrage').set({ts:Date.now(),von:((P.pofWho&&P.pofWho())||{}).name||''});
   var t0=F.ts||0,n=0,iv=setInterval(function(){n++;if((F.ts||0)>t0){clearInterval(iv);b.disabled=false;b.textContent='↻ Neueste suchen'}else if(n>90){clearInterval(iv);b.disabled=false;b.textContent='↻ Neueste suchen';$('hint').textContent='Claude ist gerade nicht erreichbar, die nächste Ausgabe kommt beim stündlichen Lauf.'}},2000)}catch(e){b.disabled=false;b.textContent='↻ Neueste suchen';$('hint').textContent='Geht nur in der App.'}};
 if(!prefs().gesehen)setTimeout(onboarding,600);
-$('tabs').onclick=function(e){var b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;draw()}};
+$('tabs').onclick=function(e){var b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;zeig=SEITE;draw()}};
 $('fl').addEventListener('click',function(e){var b=e.target.closest('[data-af]');if(b){auf=b.dataset.af;draw()}var n=e.target.closest('[data-nf]');if(n){nachFrist=!nachFrist;try{localStorage.setItem('pofWbFrist',nachFrist?'1':'0')}catch(x){}draw()}});
-$('fl').onclick=function(e){var b=e.target.closest('[data-f]');if(b){fach=b.dataset.f;draw()}};
+$('fl').onclick=function(e){var b=e.target.closest('[data-f]');if(b){fach=b.dataset.f;zeig=SEITE;draw()}};
+$('mehr').onclick=function(){zeig+=SEITE;draw()};
 draw();window.__newsSet=function(d){F=d;draw()};window.__wbSet=function(d){W=d;draw()};
 /* Gäste (Beta-Tester) und Besucher ohne App lesen den Newsletter über eine öffentliche Lese-Schnittstelle */
 async function oeffentlich(){try{var r=await fetch('https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/news');var j=await r.json();if(j.feed&&!(F&&F.ts)){F=j.feed}if(j.wettbewerbe&&!(W&&(W.list||[]).length)){W=j.wettbewerbe}draw()}catch(e){}}

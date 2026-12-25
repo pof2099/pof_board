@@ -39,10 +39,42 @@ html,body{height:100%;margin:0;background:var(--bg);font:14px/1.4 var(--ui);colo
 @media(hover:hover) and (pointer:fine){.bar button:not(.on):hover,.ov .p button:hover,.panel .r button:not(.p):hover{border-color:var(--ink2)}.ov .p:hover b{text-decoration:underline;text-underline-offset:3px}.leaflet-container .leaflet-bar a:hover{background:var(--raise);color:var(--ink)}}
 @media(max-width:700px){.leaflet-control-zoom{display:none}.bar{left:12px;flex-wrap:wrap;top:calc(max(12px,env(safe-area-inset-top)) + 52px)}.bar input{flex:1 1 100%}.bar button{flex:1 1 auto;padding:9px 10px;font-size:13px;white-space:nowrap}.ov{top:max(164px,calc(env(safe-area-inset-top) + 152px))}}
 .kaus{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:#444;z-index:500}
+
+/* 25.12.2026: Karte neu. Kacheln folgen Film und Abzug, oben ein Suchfeld, unten das Projekt als Bildfeld */
+#map{background:var(--bg)}
+html:not([data-theme=light]) .leaflet-tile-pane{filter:grayscale(1) invert(1) contrast(1.15) brightness(.82)}
+html[data-theme=light] .leaflet-tile-pane{filter:grayscale(1) contrast(1.25) brightness(1.06)}
+.leaflet-tooltip,.leaflet-popup{font-family:var(--ui)}
+.bar{top:max(12px,env(safe-area-inset-top))!important;left:112px!important;right:12px!important;max-width:460px}
+.such{flex:1;display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;background:var(--card);border:1px solid var(--line2);border-radius:var(--r-pill,8px);box-sizing:border-box;min-width:0}
+.such:focus-within{border-color:var(--ink2)}
+.such svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--mute);stroke-width:1.6;stroke-linecap:round}
+.such input{border:0;background:none;padding:0;font-size:16px;outline:0;min-width:0;width:100%}
+.chips{position:absolute;z-index:1000;top:calc(max(12px,env(safe-area-inset-top)) + 54px);left:0;right:0;padding:0 12px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;height:36px;padding:0 13px!important;width:auto!important;border:1px solid var(--line2);border-radius:var(--r-pill,8px);background:var(--card);color:var(--ink);font:500 13.5px var(--ui);cursor:pointer}
+.chips #fotoB.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ov{top:calc(max(12px,env(safe-area-inset-top)) + 98px);z-index:1060}
+.ov>.p:last-child{border-bottom:0}
+.pin{box-sizing:border-box;width:14px;height:14px;background:var(--ink);border:2px solid var(--bg);transition:transform .2s var(--ease)}
+.pin.ca{background:var(--bg);border:3px solid var(--ink)}
+.pin.an{transform:scale(1.9)}
+.pk{position:absolute;z-index:1000;left:12px;right:12px;bottom:max(14px,env(safe-area-inset-bottom));max-width:460px;box-sizing:border-box;padding:12px;background:var(--card);border:1px solid var(--line2);border-radius:var(--r-frame,3px);color:var(--ink)}
+.pk[hidden]{display:none}
+.pkk{display:flex;gap:14px;align-items:flex-start}.pkk img{width:108px;height:81px;object-fit:cover;border-radius:2px;flex:none;background:var(--raise)}
+.pkt{min-width:0}.pkt h2{margin:0;font:600 17px/1.2 var(--ui);letter-spacing:-.02em}.pkt p{margin:5px 0 0;font-size:13.5px;color:var(--ink2)}
+.pk .cap{margin-top:10px}.pk .cap .rn:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pk .cap .rn:last-child{flex:none}
+.pkb{display:flex;gap:8px;margin-top:12px}
+.pkb button,.pkb a{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 10px;border:1px solid var(--line2);border-radius:var(--r-pill,8px);background:none;color:var(--ink);font:500 14px var(--ui);text-decoration:none;cursor:pointer;white-space:nowrap}
+.pkb .z{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#meld{position:absolute;z-index:1200;left:50%;transform:translateX(-50%);bottom:max(24px,env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:var(--r-pill,8px);font-size:14px;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box}#meld[hidden]{display:none}
+.panel{z-index:1300}
+@media(min-width:761px){.bar{left:12px!important;width:460px}.leaflet-top.leaflet-right{margin-top:4px}}
 </style></head><body><div id="map"></div>
-<div class="bar"><input id="q" placeholder="Ort suchen, z. B. Braunschweig" enterkeyhint="search"><button id="go">Suchen</button><button id="ovb">Projekte</button><button id="fotoB" title="Fotoprojekte von der Website als Punkte">Fotos</button><button id="mbHier" title="Modell vom Kartenausschnitt in der Mitte">Modell von hier</button></div>
+<div class="bar"><label class="such"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><input id="q" type="search" placeholder="Projekt oder Ort suchen" enterkeyhint="search" autocomplete="off" aria-label="Projekt oder Ort suchen"></label></div>
+<div class="chips"><button id="ovb">Projekte</button><button id="fotoB">Fotos</button><button id="add">Entwurf eintragen</button><button id="mbHier">Modell von hier</button></div>
+<section class="pk" id="pk" aria-live="polite" hidden></section>
 <div class="ov" id="ov"></div>
-<button class="fab" id="add">+ Entwurf</button>
 <div class="panel" id="p"><h2>Entwurf verorten</h2>
 <input id="t" placeholder="Titel"><input id="y" placeholder="Jahr / Semester"><textarea id="d" rows="2" placeholder="Kurzbeschreibung"></textarea>
 <input id="im" type="file" accept="image/*"><div class="hint" id="ph">1. Bild wählen. 2. Auf die Karte tippen: Eckpunkte des Gebiets setzen (mind. 3), dicke Linie. 3. „Speichern“.</div>
@@ -51,24 +83,25 @@ html,body{height:100%;margin:0;background:var(--bg);font:14px/1.4 var(--ui);colo
 <script>
 const $=id=>document.getElementById(id);
 if(!window.L){document.getElementById('map').innerHTML='<div class="kaus"><div><b>Karte lädt gerade nicht.</b><br>Dafür braucht es Internet. Prüf die Verbindung und öffne die Karte noch einmal.</div></div>';throw new Error('Karte: keine Verbindung')}
-const map=L.map('map',{zoomControl:true,center:[52.27,10.52],zoom:13});
+const map=L.map('map',{zoomControl:false,center:[52.27,10.52],zoom:13});
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+if(matchMedia('(min-width:761px)').matches)L.control.zoom({position:'topright'}).addTo(map);
+const TINTE=()=>getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#000';
 let E=[];try{E=JSON.parse(localStorage.getItem('pofKarte')||'[]')}catch(x){}
 const layer=L.layerGroup().addTo(map);
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function show(){layer.clearLayers();E.forEach((x,i)=>{const poly=L.polygon(x.pts,{color:'#000',weight:5,fill:true,fillColor:'#000',fillOpacity:.06}).addTo(layer);
+function show(){layer.clearLayers();E.forEach((x,i)=>{const poly=L.polygon(x.pts,{color:TINTE(),weight:4,fill:true,fillColor:TINTE(),fillOpacity:.06}).addTo(layer);
  const c=poly.getBounds().getCenter();const m=L.marker(c,{icon:L.divIcon({className:'',html:'<div class="pin"></div>',iconSize:[14,14]})}).addTo(layer);
  m.bindPopup(`<div class="pop"><b>${esc(x.t)}</b><br>${esc(x.y)}${x.img?`<img src="${x.img}">`:''}${esc(x.d)}<br><a href="#" data-del="${i}">Entfernen</a></div>`);poly.on('click',()=>m.openPopup())})}
 function save(){try{localStorage.setItem('pofKarte',JSON.stringify(E))}catch(x){alert('Speicher voll – Bild kleiner wählen')}}
-show();if(E.length)map.fitBounds(L.featureGroup(E.map(x=>L.polygon(x.pts))).getBounds().pad(.4));
+show();
 document.addEventListener('click',ev=>{const a=ev.target.closest('[data-del]');if(a){ev.preventDefault();E.splice(+a.dataset.del,1);save();show();map.closePopup()}});
-async function find(){const q=$('q').value.trim();if(!q)return;try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));const j=await r.json();if(j[0])map.setView([+j[0].lat,+j[0].lon],15)}catch(x){}}
-$('go').onclick=find;$('q').onkeydown=e=>{if(e.key==='Enter')find()};
+async function find(){const q=$('q').value.trim();if(!q)return;try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));const j=await r.json();if(j[0]){$('ov').classList.remove('on');$('q').blur();karteZu();map.flyTo([+j[0].lat,+j[0].lon],15,{duration:1.1})}else $('ov').innerHTML='<div class="hint">Keinen Ort gefunden.</div>'}catch(x){$('ov').innerHTML='<div class="hint">Die Ortssuche ist gerade nicht erreichbar.</div>'}}
 /* Entwurf anlegen */
 let drawing=false,pts=[],tmp=L.layerGroup().addTo(map),img='';
-function redraw(){tmp.clearLayers();pts.forEach(p=>L.circleMarker(p,{radius:5,color:'#000',fillColor:'#fff',fillOpacity:1,weight:2}).addTo(tmp));if(pts.length>1)L.polyline(pts.concat(pts.length>2?[pts[0]]:[]),{color:'#000',weight:5}).addTo(tmp)}
-$('add').onclick=()=>{drawing=true;pts=[];img='';$('p').classList.add('on');$('add').style.display='none';redraw()};
-function end(){drawing=false;pts=[];tmp.clearLayers();$('p').classList.remove('on');$('add').style.display='';['t','y','d','im'].forEach(i=>$(i).value='')}
+function redraw(){tmp.clearLayers();pts.forEach(p=>L.circleMarker(p,{radius:5,color:TINTE(),fillColor:'#fff',fillOpacity:1,weight:2}).addTo(tmp));if(pts.length>1)L.polyline(pts.concat(pts.length>2?[pts[0]]:[]),{color:TINTE(),weight:4}).addTo(tmp)}
+$('add').onclick=()=>{drawing=true;pts=[];img='';$('p').classList.add('on');karteZu();redraw()};
+function end(){drawing=false;pts=[];tmp.clearLayers();$('p').classList.remove('on');['t','y','d','im'].forEach(i=>$(i).value='')}
 map.on('click',e=>{if(!drawing)return;pts.push([e.latlng.lat,e.latlng.lng]);redraw()});
 $('undo').onclick=()=>{pts.pop();redraw()};$('cancel').onclick=end;
 $('im').onchange=async e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const s=Math.min(1,600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);img=c.toDataURL('image/jpeg',.72);$('ph').textContent='Bild ok. Jetzt Gebiet auf der Karte antippen.'};i.src=u};
@@ -87,10 +120,11 @@ const DEFP=[
 {id:'cura',web:'archiv-a14',t:'Curatorial Studies: Utopia / Dystopia',y:'WiSe 25/26',sem:'Curatorial Studies',ort:'',ordner:'studys/bachelor/WiSe 25:26/curatorial studys',d:'Ausstellung, Grundriss, Budget'},
 {id:'stool',web:'archiv-a12',t:'Paper Construction: Hocker und Lampe',y:'WiSe 25/26',sem:'Paper Construction',ort:'',ordner:'studys/bachelor/WiSe 25:26/paper construction',d:'Lasercut Hocker und Lampe'},
 {id:'kartoffel',t:'Kartoffeldoku',y:'SoSe 24',sem:'IAK',ort:'',ordner:'studys/bachelor/SoSe 24/IAK',d:'Dokumentation'}];
+let akt=null,WEB=[];
 let PJ=DEFP.map(x=>Object.assign({},x)),pdb=null,pLayer=L.layerGroup().addTo(map),placing=null;
 function esc2(x){return String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function pShow(){pLayer.clearLayers();PJ.forEach(p=>{if(p.lat==null)return;const m=L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:'<div class="pin" style="'+(p.genau?'':'background:#fff;border:3px solid #000')+'"></div>',iconSize:[14,14]})}).addTo(pLayer);
- m.bindPopup('<div class="pop"><b>'+esc2(p.t)+'</b><br>'+esc2(p.y)+' · '+esc2(p.sem)+'<br>'+esc2(p.ort)+(p.genau?'':' <i>(ungefähr)</i>')+'<br>'+esc2(p.d)+'<br><small>Ordner: '+esc2(p.ordner)+'</small>'+(p.web?'<br><a href="../web/#'+esc2(p.web)+'" target="_top" style="color:inherit;font-weight:500">Auf der Website ansehen →</a>':'')+'<br><button class="mbb" data-mb="'+esc2(p.id)+'">Modell bauen →</button></div>')})}
+function pShow(){pLayer.clearLayers();PJ.forEach(p=>{if(p.lat==null)return;const m=L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:'<div class="pin'+(p.genau?'':' ca')+(akt&&akt.id===p.id?' an':'')+'"></div>',iconSize:[14,14]})}).addTo(pLayer);
+ m.on('click',()=>zuProjekt(p));})}
 function pList(){const mit=PJ.filter(p=>p.lat!=null),ohne=PJ.filter(p=>p.lat==null);
  const row=p=>'<div class="p" data-p="'+esc2(p.id)+'"><i class="rn">'+String(PJ.indexOf(p)+1).padStart(2,'0')+'</i><span><b>'+esc2(p.t)+'</b><small>'+esc2(p.y)+' · '+esc2(p.sem)+(p.lat!=null?' · '+esc2(p.ort):'')+'</small></span>'+(p.lat==null?'<button data-set="'+esc2(p.id)+'">Ort setzen</button>':'<button data-set="'+esc2(p.id)+'">Verschieben</button>')+'</div>';
  $('ov').innerHTML='<h2><span>Meine Projekte</span><span class="rn">'+PJ.length+'</span></h2><div class="g"><span>Auf der Karte</span><span class="rn">'+mit.length+'</span></div>'+mit.map(row).join('')+'<div class="g"><span>Ohne Ort</span><span class="rn">'+ohne.length+'</span></div>'+(ohne.map(row).join('')||'<small>Alle verortet.</small>')+'<div class="hint" style="margin-top:10px">Ein leerer Punkt heißt: Lage nur ungefähr. Tippe „Ort setzen“, dann auf die Karte.</div>'}
@@ -106,34 +140,60 @@ async function modellAuftrag(name,lat,lng,radius){
 $('mbHier').onclick=()=>{const c=map.getCenter(),b=map.getBounds();const r=Math.min(600,Math.max(80,c.distanceTo(b.getNorthEast())*0.5));modellAuftrag('Ausschnitt '+c.lat.toFixed(4)+', '+c.lng.toFixed(4),c.lat,c.lng,r)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mb]');if(!b)return;const p=PJ.find(x=>x.id===b.dataset.mb);if(p)modellAuftrag(p.t,p.lat,p.lng,250)});
 async function pSave(){try{pdb&&await pdb.doc('karte/projekte').set({list:PJ,ts:Date.now()})}catch(x){}}
-$('ovb').onclick=()=>{pList();$('ov').classList.toggle('on')};
-$('ov').addEventListener('click',ev=>{const sb=ev.target.closest('[data-set]');if(sb){placing=sb.dataset.set;$('ov').classList.remove('on');$('ph').textContent='';alert('Tippe jetzt auf die Karte, wo das Projekt liegt.');return}
- const r=ev.target.closest('[data-p]');if(r){const p=PJ.find(x=>x.id===r.dataset.p);if(p&&p.lat!=null){$('ov').classList.remove('on');map.setView([p.lat,p.lng],13)}}});
-map.on('click',e=>{if(placing&&!drawing){const p=PJ.find(x=>x.id===placing);if(p){p.lat=e.latlng.lat;p.lng=e.latlng.lng;p.genau=true;if(!p.ort)p.ort='von dir gesetzt';pSave();pShow();pList();$('ov').classList.add('on')}placing=null}});
+$('ovb').onclick=()=>{$('q').value='';pList();$('ov').classList.toggle('on')};
+/* ---- Direkt am Projekt: beim Öffnen nah dran, unten die Projektkarte, „Zufall“ springt weiter ---- */
+const mitOrt=()=>PJ.filter(p=>p.lat!=null);
+fetch('../web/projects.json').then(r=>r.json()).then(j=>{WEB=j;if(akt)pkMal()}).catch(()=>{});
+function bildVon(p){const w=p.web&&WEB.find(x=>x.id===p.web);return w&&w.i&&w.i[0]?'../web/t/'+w.i[0][0]+'.jpg':''}
+function karteZu(){akt=null;$('pk').hidden=true;pShow()}
+function pkMal(){const p=akt,M=mitOrt(),k=$('pk');if(!p){k.hidden=true;return}const b=bildVon(p);k.hidden=false;
+ k.innerHTML='<div class="pkk">'+(b?'<img src="'+esc2(b)+'" alt="">':'')+'<div class="pkt"><h2>'+esc2(p.t)+'</h2><p>'+esc2(p.d)+'</p></div></div><div class="cap"><span class="rn">'+esc2([p.y,p.ort].filter(Boolean).join(' · '))+'</span><span class="rn">'+String(M.indexOf(p)+1).padStart(2,'0')+' / '+M.length+'</span></div><div class="pkb"><button class="z" data-pk="zufall">Zufall</button>'+(p.web?'<a href="../web/#'+esc2(p.web)+'">Ansehen</a>':'')+'<button data-mb="'+esc2(p.id)+'">Modell bauen</button></div>'}
+function zuProjekt(p,sofort){if(!p||p.lat==null)return;akt=p;pShow();pkMal();const z=p.genau?16:14;
+ const hoch=$('pk').offsetHeight||0,ziel=map.unproject(map.project([p.lat,p.lng],z).add([0,hoch/2-20]),z);
+ const weit=map.distance(map.getCenter(),ziel)>3e6;
+ if(sofort||matchMedia('(prefers-reduced-motion:reduce)').matches)map.setView(ziel,z,{animate:false});else map.flyTo(ziel,z,{duration:weit?2:1.1})}
+let zuletztP=[];
+function zufall(sofort){const M=mitOrt();if(!M.length)return;let R=M.filter(p=>!zuletztP.includes(p.id));if(!R.length){zuletztP=akt?[akt.id]:[];R=M.filter(p=>!zuletztP.includes(p.id))}if(!R.length)R=M;
+ const p=R[Math.floor(Math.random()*R.length)];zuletztP.push(p.id);zuProjekt(p,sofort)}
+$('pk').addEventListener('click',e=>{if(e.target.closest('[data-pk]'))zufall()});
+/* Suche: Projekte und Fotoorte sofort beim Tippen, Enter oder letzte Zeile sucht den Ort auf der Welt */
+const nrm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+$('q').addEventListener('input',()=>{const q=nrm($('q').value.trim());if(!q){$('ov').classList.remove('on');return}
+ const P1=PJ.filter(p=>nrm([p.t,p.y,p.sem,p.ort,p.d].join(' ')).includes(q)),O=Object.keys(ORTE).filter(n=>nrm(n).includes(q));
+ $('ov').innerHTML=P1.map(p=>'<div class="p" data-p="'+esc2(p.id)+'"><i class="rn">'+String(PJ.indexOf(p)+1).padStart(2,'0')+'</i><span><b>'+esc2(p.t)+'</b><small>'+esc2([p.y,p.lat!=null?p.ort:'noch ohne Ort'].filter(Boolean).join(' · '))+'</small></span>'+(p.lat==null?'<button data-set="'+esc2(p.id)+'">Ort setzen</button>':'<span></span>')+'</div>').join('')+O.map(n=>'<div class="p" data-ort="'+esc2(n)+'"><i class="rn">Foto</i><span><b>'+esc2(n)+'</b></span><span></span></div>').join('')+'<div class="p" data-welt="1"><i class="rn">Ort</i><span><b>„'+esc2($('q').value.trim())+'“ auf der Karte suchen</b></span><span></span></div>';
+ $('ov').classList.add('on')});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const f=$('ov').querySelector('[data-p]');f&&$('ov').classList.contains('on')?(f.click(),$('q').blur()):find()}if(e.key==='Escape')$('ov').classList.remove('on')});
+$('ov').addEventListener('click',e=>{if(e.target.closest('[data-welt]')){find();return}const o=e.target.closest('[data-ort]');if(o){$('ov').classList.remove('on');karteZu();if(!fOn)fotos(true);map.flyTo(ORTE[o.dataset.ort],11,{duration:1.2})}});
+map.on('click',()=>{if(!placing&&!drawing)$('ov').classList.remove('on')});
+$('ov').addEventListener('click',ev=>{const sb=ev.target.closest('[data-set]');if(sb){placing=sb.dataset.set;$('ov').classList.remove('on');$('ph').textContent='';karteZu();meld('Tippe auf die Karte, wo das Projekt liegt.');return}
+ const r=ev.target.closest('[data-p]');if(r){const p=PJ.find(x=>x.id===r.dataset.p);if(p&&p.lat!=null){$('ov').classList.remove('on');zuProjekt(p)}}});
+map.on('click',e=>{if(placing&&!drawing){const p=PJ.find(x=>x.id===placing);if(p){p.lat=e.latlng.lat;p.lng=e.latlng.lng;p.genau=true;if(!p.ort)p.ort='von dir gesetzt';pSave();pShow();pList();$('ov').classList.add('on')}placing=null;meld('')}});
+function meld(t){let m=$('meld');if(!m){m=document.createElement('div');m.id='meld';document.body.append(m)}m.textContent=t;m.hidden=!t}
 pShow();
 // Reise-Archiv: Fotoprojekte der Website nach Ort (ohne Scans), Kreis = Anzahl
 const ORTE={'Shanghai':[31.2304,121.4737],'Beuron':[48.0522,8.9686],'Venedig':[45.4408,12.3155],'Suzhou':[31.2990,120.5853],'Braunschweig':[52.2689,10.5268],'Darlingerode':[51.8486,10.7350],'Berlin':[52.52,13.405],'Vietnam':[16.0544,108.2022],"Xi'an":[34.3416,108.9398],'Philippinen':[12.8797,121.774],'Hangzhou':[30.2741,120.1551],'Herrenhäuser Gärten, Hannover':[52.3913,9.6976],'Quedlinburg':[51.7905,11.1414],'Shenzhen':[22.5431,114.0579],'Hong Kong':[22.3193,114.1694],'Tokio':[35.6762,139.6503],'Anhui':[30.1263,118.1666],'Zhangjiajie':[29.117,110.4792],'Tibet':[29.6525,91.1721],'Hannover':[52.3759,9.732]};
 let FL=null,fOn=false;
-async function fotos(){if(!FL){FL=L.layerGroup();let PR=[];try{PR=await fetch('../web/projects.json').then(r=>r.json())}catch(e){}
+async function fotos(ohneSprung){if(!FL){FL=L.layerGroup();let PR=[];try{PR=await fetch('../web/projects.json').then(r=>r.json())}catch(e){}
   const G={};PR.filter(p=>p.k==='Digital'||p.k==='Analog').forEach(p=>{const o=ORTE[p.p];if(!o)return;(G[p.p]=G[p.p]||[]).push(p)});
   Object.keys(G).forEach(n=>{const L2=G[n],sz=18+Math.min(22,L2.length*2);const m=L.marker(ORTE[n],{icon:L.divIcon({className:'',html:'<div class="fpin" style="width:'+sz+'px;height:'+sz+'px">'+L2.length+'</div>',iconSize:[sz,sz]})}).addTo(FL);
     m.bindPopup('<div class="pop"><b>'+esc2(n)+'</b> · '+L2.length+' Projekt'+(L2.length>1?'e':'')+'<div class="fpop">'+L2.slice(0,9).map(p=>'<a href="../web/#'+esc2(p.id)+'" title="'+esc2(p.t)+'"><img loading="lazy" src="../web/t/'+esc2(p.i&&p.i[0]?p.i[0][0]:'')+'.jpg" alt=""></a>').join('')+'</div></div>')})}
-  fOn=!fOn;$('fotoB').classList.toggle('on',fOn);if(fOn){FL.addTo(map);try{map.fitBounds(L.featureGroup(FL.getLayers()).getBounds().pad(.15))}catch(e){}}else map.removeLayer(FL)}
+  fOn=!fOn;$('fotoB').classList.toggle('on',fOn);if(fOn){FL.addTo(map);if(ohneSprung!==true){karteZu();try{map.fitBounds(L.featureGroup(FL.getLayers()).getBounds().pad(.15))}catch(e){}}}else map.removeLayer(FL)}
 $('fotoB').onclick=fotos;
 (async()=>{try{const P=window.parent;if(!P||P===window||!P.claude)return;pdb=await P.claude.use('db');
  const d=await pdb.doc('karte/projekte').get();
  if(d.exists&&Array.isArray(d.data().list)&&d.data().list.length){PJ=d.data().list;let ch=false;PJ.forEach(p=>{const q=DEFP.find(x=>x.id===p.id);if(q&&q.web&&p.web!==q.web){p.web=q.web;ch=true}});if(ch)pSave()}else{await pSave()}
- pShow();const pts=PJ.filter(p=>p.lat!=null).map(p=>[p.lat,p.lng]);if(pts.length&&!E.length)map.fitBounds(L.latLngBounds(pts).pad(.3))}catch(x){}})();
+ akt=null;zuletztP=[];zufall(true)}catch(x){}})();
+if(!akt)zufall(true);
 
 /* Einführung beim ersten Besuch: wofür die Karte da ist */
 (function(){const K='pofKarteIntro1',S=[
  ['Deine Entwürfe auf der Karte','Jeder Entwurf bekommt seinen Ort: Grundstück einzeichnen, Bild dazu, Jahr. So entsteht nach und nach eine Datenbank aller deiner Projekte – sortiert nach Ort statt nach Ordner.'],
- ['So trägst du etwas ein','Unten rechts „+ Entwurf“: Titel und Bild wählen, dann auf der Karte die Ecken des Grundstücks antippen und speichern. „Projekte“ oben zeigt alles als Liste, „Fotos“ deine Fotoorte, „Modell von hier“ macht aus dem Ausschnitt ein Pappmodell.'],
+ ['So trägst du etwas ein','Oben „Entwurf eintragen“: Titel und Bild wählen, dann auf der Karte die Ecken des Grundstücks antippen und speichern. „Projekte“ zeigt alles als Liste, „Zufall“ springt zum nächsten Projekt, „Fotos“ zeigt deine Fotoorte, „Modell von hier“ macht aus dem Ausschnitt ein Pappmodell.'],
  ['Mit oder ohne Cloud','Die Karte funktioniert auch ohne Konto: Deine Einträge bleiben dann auf diesem Gerät. Mit der Cloud (in der pof-App angemeldet) sind sie auf allen Geräten gleich und du kannst sie teilen – ein Pro-Abo brauchst du dafür nicht.']];
  function zeig(){let i=0;const o=document.createElement('div');o.id='kIntro';o.innerHTML='<div class="kb"><small></small><h3></h3><p></p><div class="kr"><button class="ks">Überspringen</button><button class="kw">Weiter</button></div></div>';document.body.appendChild(o);
   const z=()=>{o.querySelector('small').textContent=(i+1)+' / '+S.length;o.querySelector('h3').textContent=S[i][0];o.querySelector('p').textContent=S[i][1];o.querySelector('.kw').textContent=i===S.length-1?'Los geht’s':'Weiter'};
   const fertig=()=>{try{localStorage.setItem(K,'1')}catch(e){}o.remove()};o.querySelector('.ks').onclick=fertig;o.querySelector('.kw').onclick=()=>{if(i<S.length-1){i++;z()}else fertig()};z()}
  const st=document.createElement('style');st.textContent='#kIntro{box-sizing:border-box;position:absolute;inset:0;z-index:3000;background:color-mix(in srgb,var(--bg) 55%,transparent);display:grid;place-items:end center;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}@media(min-width:700px){#kIntro{place-items:center}}#kIntro .kb{background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:var(--r-frame,3px);padding:20px;width:min(440px,100%);box-sizing:border-box;max-width:100%}#kIntro h3{margin:8px 0 6px;font-size:18px;font-weight:600;letter-spacing:-.02em}#kIntro p{margin:0;font-size:14px;line-height:1.5;color:var(--ink2)}#kIntro small{font:400 10.5px/1.2 var(--rand);letter-spacing:.02em;color:var(--edge)}#kIntro .kr{display:flex;justify-content:space-between;margin-top:16px}#kIntro button{border:1px solid var(--line2);color:var(--ink);border-radius:var(--r-pill,8px);padding:9px 16px;font:inherit;font-weight:500;cursor:pointer;background:none}#kIntro .kw{background:var(--ink);color:var(--bg);border-color:var(--ink)}.khelp{width:40px;flex:none;padding-left:0!important;padding-right:0!important}';document.head.appendChild(st);
- const b=document.createElement('button');b.className='khelp';b.textContent='?';b.title='Wofür ist die Karte?';b.onclick=zeig;document.querySelector('.bar').appendChild(b);
+ const b=document.createElement('button');b.className='khelp';b.textContent='?';b.title='Wofür ist die Karte?';b.onclick=zeig;document.querySelector('.chips').appendChild(b);
  let seen=null;try{seen=localStorage.getItem(K)}catch(e){}if(!seen)setTimeout(zeig,700)})();
 </script></body></html>

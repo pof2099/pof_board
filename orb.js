@@ -52,6 +52,7 @@
     + '@media(max-width:760px){#pofOrbP{left:10px!important;right:10px;width:auto;border-radius:20px}}'
     + '#pofOrbT{position:fixed;z-index:2460;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));background:#151515;color:#fff;border-radius:99px;padding:9px 16px;font:500 13px -apple-system,system-ui;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;transition:opacity .2s;pointer-events:none}'
     + '#pofOrbT.on{opacity:1}';
+  css += '#pofOrbP .tr{margin:8px 0 0;max-height:34vh;overflow:auto;border-top:1px solid rgba(128,128,128,.25)}#pofOrbP .tr[hidden]{display:none}#pofOrbP .tr button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;min-height:44px;align-items:center;text-align:left;border:0;border-bottom:1px solid rgba(128,128,128,.25);background:none;color:inherit;padding:7px 2px;font:14px/1.35 inherit;cursor:pointer}#pofOrbP .tr b{font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pofOrbP .tr em{grid-column:1/-1;font-style:normal;font-size:12.5px;color:#8b8b86;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pofOrbP .tr mark{background:none;color:inherit;font-weight:600}#pofOrbP .tr span{font-size:11.5px;color:#8b8b86;white-space:nowrap}';
   css += 'body:not(.guest) .hhead .hlogo{visibility:hidden}';
   var st = D.createElement('style'); st.id = 'pofOrbCss'; st.textContent = css; D.head.appendChild(st);
 
@@ -61,7 +62,8 @@
   orb.innerHTML = '<span class="in">' + logo + '</span>';
   var P = D.createElement('div'); P.id = 'pofOrbP'; P.setAttribute('role', 'dialog'); P.setAttribute('aria-label', 'Nachricht an Claude');
   P.innerHTML = '<div class="to"><span>Geht an</span><b class="wo">…</b><span class="seg" hidden><button type="button" data-z="board" class="on">Board</button><button type="button" data-z="chat">Chat</button></span></div>'
-    + '<textarea rows="3" placeholder="Sag oder schreib, was Claude hier machen soll …" aria-label="Nachricht"></textarea>'
+    + '<textarea rows="3" placeholder="Such etwas oder sag, was Claude machen soll …" aria-label="Nachricht"></textarea>'
+    + '<div class="tr" hidden></div>'
     + '<div class="st"><i></i><span class="sx"></span></div>'
     + '<div class="row"><button type="button" class="mic" aria-label="Sprechen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>'
     + '<button type="button" class="x">Abbrechen</button><button type="button" class="send" disabled>An Claude</button></div>';
@@ -170,6 +172,14 @@
   var NAT = function () { return window.pofNative && typeof window.pofNative.dictate === 'function'; };
   function status(t, on) { sx.textContent = t || ''; dot.classList.toggle('on', !!on); micB.classList.toggle('on', !!on); orb.classList.toggle('rec', !!on); }
   function setText(t) { ta.value = t; sendB.disabled = !ta.value.trim(); grow(); try { if (t) localStorage.setItem('pofOrbEntwurf', t); else localStorage.removeItem('pofOrbEntwurf'); } catch (e) {} }
+  /* Suchen und Sagen in einem Feld: Beim Tippen stehen Treffer aus der App darunter, Senden geht weiter an Claude */
+  var trE = P.querySelector('.tr'), trT = 0, trN = 0, trL = [];
+  function treffer() { clearTimeout(trT); var q = ta.value.trim(), n = ++trN;
+    if (gast() || !window.pofTreffer || q.length < 2 || q.length > 40 || /\n/.test(q)) { trE.hidden = true; trL = []; return; }
+    trT = setTimeout(function () { window.pofTreffer(q).then(function (R) { if (n !== trN || !offen) return; trL = (R || []).slice(0, 5); trE.hidden = !trL.length;
+      trE.innerHTML = trL.map(function (r, i) { return '<button type="button" data-n="' + i + '"><b>' + esc(r.t) + '</b><span>' + esc(r.k) + '</span>' + (r.s ? '<em>' + r.s + '</em>' : '') + '</button>'; }).join(''); placePanel(); }).catch(function () {}); }, 160); }
+  trE.addEventListener('click', function (e) { var b = e.target.closest('[data-n]'); if (!b) return; var r = trL[+b.dataset.n]; setText(''); trE.hidden = true; closePanel(true); window.pofCloseWeb && r && pofCloseWeb(); r && r.go(); });
+  ta.addEventListener('input', function () { if (recOn) stopRec(); treffer(); });   /* wer tippt, diktiert nicht mehr */
   function grow() { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, innerHeight * 0.38) + 'px'; }
   function startRec() {
     basis = ta.value ? ta.value.replace(/\s*$/, ' ') : '';
@@ -188,7 +198,7 @@
       try {
         rec = new SR(); rec.lang = 'de-DE'; rec.continuous = true; rec.interimResults = true;
         rec.onresult = function (ev) { var fin = '', zw = ''; for (var i = 0; i < ev.results.length; i++) { var r = ev.results[i]; if (r.isFinal) fin += r[0].transcript; else zw += r[0].transcript; } setText(basis + fin + zw); };
-        rec.onerror = function (ev) { recOn = false; status(ev.error === 'not-allowed' || ev.error === 'service-not-allowed' ? 'Sprechen ist hier gesperrt – tippe auf das Mikrofon der Tastatur.' : (ev.error === 'no-speech' ? 'Nichts gehört – nochmal aufs Mikro tippen.' : 'Sprechen ging nicht – nutze das Mikrofon der Tastatur.'), false); try { ta.focus(); } catch (e) {} };
+        rec.onerror = function (ev) { recOn = false; if (navigator.standalone === true && ev.error === 'service-not-allowed') { try { localStorage.setItem('pofDiktatZu', '1'); } catch (e) {} } status(ev.error === 'not-allowed' || ev.error === 'service-not-allowed' ? 'Sprechen ist hier gesperrt – tippe auf das Mikrofon der Tastatur.' : (ev.error === 'no-speech' ? 'Nichts gehört – nochmal aufs Mikro tippen.' : 'Sprechen ging nicht – nutze das Mikrofon der Tastatur.'), false); try { ta.focus(); } catch (e) {} };
         rec.onend = function () { if (recOn) { try { rec.start(); } catch (e) { stopRec(); } } };
         rec.start(); recOn = true; status('Ich höre zu …', true); haptic('medium');
       } catch (e) { status('Sprechen geht hier nicht – nutze das Mikro deiner Tastatur.', false); ta.focus(); }
@@ -216,11 +226,14 @@
   function openPanel() {
     var entwurf = ''; try { entwurf = localStorage.getItem('pofOrbEntwurf') || ''; } catch (e) {}
     kontext(); ziel = C.task ? 'board' : 'chat'; zeigeZiel(); setText(entwurf); status(entwurf ? 'Dein Entwurf ist noch da – weitersprechen oder senden.' : '', false);
-    offen = true; P.classList.add('on'); placePanel(); orb.classList.remove('idle'); haptic('light');
+    trE.hidden = true; offen = true; P.classList.add('on'); placePanel(); orb.classList.remove('idle'); haptic('light');
     var touch = matchMedia('(pointer:coarse)').matches, iosApp = navigator.standalone === true;
-    if (NAT()) { startRec(); return; }
+    if (NAT() && (function () { try { return localStorage.getItem('pofDiktat') !== 'aus'; } catch (e) { return true; } })()) { startRec(); return; }
     if (touch) { try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); } }   // im selben Tipp: Tastatur kommt sofort
-    if (SR && !iosApp) startRec();
+    /* iPhone-Home-Bildschirm: Die Tastatur lässt sich nicht von außen ins Diktat schalten. Darum hier direkt zuhören; sperrt iOS das, wird es gemerkt und die Tastatur bleibt offen. */
+    var an = 'an', zu = false; try { an = localStorage.getItem('pofDiktat') || 'an'; zu = iosApp && localStorage.getItem('pofDiktatZu') === '1'; } catch (e) {}
+    if (SR && an !== 'aus' && !zu) startRec();
+    else if (an === 'aus') { status('Tippen oder aufs Mikro drücken.', false); if (!touch) ta.focus(); }
     else if (touch) status('Tippe unten auf der Tastatur auf das Mikrofon und sprich.', false);
     else ta.focus();
   }
@@ -292,7 +305,7 @@
     var weg = (login && !login.hidden) || (su && !su.hidden) || (pp && pp.classList.contains('on')) || B.classList.contains('chat') || B.classList.contains('vorschau') || !window.pofOrbApi;
     var wv = D.getElementById('wov'); if (vbQuelle && !(wv && wv.classList.contains('on'))) { vbQuelle = null; orb.classList.remove('vbmode'); }
     orb.classList.toggle('hide', !!weg);
-    orb.setAttribute('aria-label', gast() ? 'Rückmeldung an pof' : 'Mit Claude sprechen');
+    orb.setAttribute('aria-label', gast() ? 'Rückmeldung an pof' : 'Suchen oder mit Claude sprechen');
     if (weg && offen) closePanel(true);
   }
   new MutationObserver(sichtbar).observe(B, { attributes: true, attributeFilter: ['class'] });

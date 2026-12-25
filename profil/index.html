@@ -37,13 +37,31 @@ button.y{background:var(--ink);color:var(--bg);border:0;border-radius:var(--r-pi
 .pvw{display:flex;gap:14px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:var(--r-frame,3px);padding:16px;max-width:460px}.pvw-a{width:64px;height:64px;border-radius:50%;overflow:hidden;background:var(--raise);display:grid;place-items:center;font-weight:600;font-size:24px;flex:none}.pvw-a img{width:100%;height:100%;object-fit:cover}.pvw b{display:block;font-size:17px;font-weight:600;letter-spacing:-.01em}.pvw small{font:400 10.5px/1.6 var(--rand);letter-spacing:.02em;color:var(--edge)}
 #since{font:400 10.5px/1.5 var(--rand);letter-spacing:.02em;color:var(--edge)}.einst{display:flex;justify-content:space-between;border:1px solid var(--line);background:var(--card);border-radius:var(--r-frame,3px);padding:14px 16px;color:inherit;text-decoration:none}.einst span{color:var(--mute);font-size:18px;line-height:1}
 @media(hover:hover) and (pointer:fine){.einst:hover,.ml details:hover{border-color:var(--line2)}.row button:not(.y):not(.sw):hover{border-color:var(--ink2)}}.pvw p{margin:6px 0 0;font-size:14px}
+
+/* 25.12.2026: Kopf als Filmstreifen aus den eigenen Fotos, darunter Name groß und zwölf Wochen Aktivität als Kontaktbogen */
+.kopf{margin:0 calc(-1*var(--s2)) var(--s4)}
+.film{display:flex;gap:4px;height:clamp(150px,42vw,220px);overflow:hidden;background:var(--card);border-block:1px solid var(--line);padding:10px 0;margin-top:max(56px,env(safe-area-inset-top))}
+.film img{height:100%;width:auto;flex:none;display:block;border-radius:1px}
+.film:empty{display:none}
+.kopf .me{margin:-34px var(--s2) 0;align-items:flex-end;position:relative;gap:14px}
+.kopf .av{width:104px;height:104px;border-radius:var(--r-frame,3px);border:3px solid var(--bg);font-size:44px}
+.film:empty+.me{margin-top:var(--s3)}
+.wer{min-width:0;padding-bottom:2px}.kopf .nm{margin:0;font-size:38px;font-weight:600;line-height:1.02;letter-spacing:-.045em;overflow-wrap:anywhere}.kopf .hd{margin-top:7px;font:400 10.5px/1.3 var(--rand);color:var(--edge)}
+.bio{margin:18px var(--s2) 0;font-size:17px;line-height:1.4;letter-spacing:-.01em;color:var(--ink2);max-width:46ch}
+.akt{margin-bottom:var(--s4)}.aktk{display:flex;justify-content:space-between;align-items:baseline}.akt h2{border:0;padding:0;margin:0 0 12px}
+.aktg{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);grid-auto-columns:1fr;gap:3px}
+.aktg i{aspect-ratio:1;border-radius:1px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.aktg i.a1{background:color-mix(in srgb,var(--ink) 28%,var(--bg));box-shadow:none}.aktg i.a2{background:color-mix(in srgb,var(--ink) 58%,var(--bg));box-shadow:none}.aktg i.a3{background:var(--ink);box-shadow:none}.aktg i.z{visibility:hidden}
+.akt .cap{margin-top:8px}
 </style><script src="../theme.js"></script>
 </head><body><div class="w">
-<h1>Profil <span data-ver="prof"></span></h1>
-<div class="me">
-  <div class="av" id="av" title="Profilbild ändern"><span id="avL">?</span><input type="file" id="avF" accept="image/png,image/jpeg,image/webp" aria-label="Profilbild wählen"></div>
-  <div><div class="nm" id="nm">…</div><div class="hd" id="hd"></div></div>
-</div>
+<header class="kopf">
+  <div class="film" id="film" aria-hidden="true"></div>
+  <div class="me"><div class="av" id="av" title="Profilbild ändern"><span id="avL">?</span><input type="file" id="avF" accept="image/png,image/jpeg,image/webp" aria-label="Profilbild wählen"></div>
+  <div class="wer"><h1 class="nm" id="nm">…</h1><div class="hd rn" id="hd"></div></div></div>
+  <p class="bio" id="bio" hidden></p>
+</header>
+<section class="akt" id="akt" hidden><div class="aktk"><h2>Deine letzten 12 Wochen</h2><span class="rn" id="aktN"></span></div><div class="aktg" id="aktG" role="img"></div><div class="cap"><span class="rn" id="aktV"></span><span class="rn">heute</span></div></section>
 
 <h2>Deine Zahlen</h2>
 <div class="stats">
@@ -107,6 +125,7 @@ function initial(n){return(n||'?').trim().charAt(0).toUpperCase()||'?'}
 function show(){
   var n=prof.name||(owner?'pof':who.name)||'Du';$('nm').textContent=n;$('hd').textContent='@'+(prof.handle||n).toLowerCase().replace(/\s+/g,'')+(owner?' · Besitzer':' · Gast');
   $('fN').value=prof.name||'';$('fB').value=prof.bio||'';$('avL').textContent=initial(n);
+  $('bio').textContent=prof.bio||'';$('bio').hidden=!prof.bio;
   var im=$('av').querySelector('img');
   if(prof.bild){if(!im){im=document.createElement('img');im.alt='Profilbild';$('av').insertBefore(im,$('avF'))}P.pofBlob&&P.pofBlob(prof.bild,im)}
   var s=Object.assign({},stats(),prof.stats||{}),l=stats();
@@ -118,11 +137,20 @@ function show(){
   try{$('pvw').innerHTML='<div class="pvw-a">'+(prof.bild||prof.bildLokal?'<img id="pvwI" alt="">':'<span>'+initial(n)+'</span>')+'</div><div><b>'+n.replace(/[<>&]/g,'')+'</b><small>@'+String(prof.handle||n).toLowerCase().replace(/[^a-z0-9_.]/g,'')+'</small><p>'+String(prof.bio||'Noch keine Bio.').replace(/[<>&]/g,'')+'</p></div>';var pi=$('pvwI');if(pi){if(prof.bildLokal)pi.src=prof.bildLokal;else P.pofBlob&&P.pofBlob(prof.bild,pi)}}catch(e){}
   $('since').textContent='Gezählt seit '+new Date(since).toLocaleDateString('de-DE')+'.';
 }
+/* Filmstreifen: sechs Fotos von der Website, jeden Tag andere (nur beim Besitzer, es sind seine) */
+if(owner)fetch('../web/projects.json').then(function(r){return r.json()}).then(function(L){var F=L.filter(function(p){return(p.k==='Digital'||p.k==='Analog')&&p.i&&p.i[0]});if(!F.length)return;
+  var t=Math.floor(Date.now()/864e5),h='';for(var n=0;n<Math.min(7,F.length);n++){var b=F[(t*5+n*7)%F.length].i[0];if(h.indexOf(b[0]+'.jpg')>=0)continue;h+='<img src="../web/t/'+b[0]+'.jpg" alt="" width="'+b[1]+'" height="'+b[2]+'" decoding="async">'}$('film').innerHTML=h}).catch(function(){});
+/* Aktivität: wie viele Notizen du je Tag geschrieben hast, 12 Wochen, Spalte = Woche */
+function akt(docs,me){var T={},H=new Date();H.setHours(12,0,0,0);var tag=function(d){return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()},ges=0,tage=0;
+  Object.keys(docs).forEach(function(k){(docs[k].items||[]).forEach(function(i){if(i&&i.at&&(i.type==='note'||i.type==='image')&&me(i)){var x=tag(new Date(i.at));T[x]=(T[x]||0)+1}})});
+  var wt=(H.getDay()+6)%7,A=new Date(H);A.setDate(H.getDate()-wt-77);var h='',d=new Date(A);
+  for(var n=0;n<84;n++){var c=T[tag(d)]||0,zu=d>H;if(!zu&&c){ges+=c;tage++}h+='<i class="'+(zu?'z':c>=15?'a3':c>=5?'a2':c?'a1':'')+'" title="'+d.toLocaleDateString('de-DE',{day:'numeric',month:'short'})+': '+c+'"></i>';d.setDate(d.getDate()+1)}
+  $('akt').hidden=!ges;$('aktG').innerHTML=h;$('aktG').setAttribute('aria-label',ges+' Notizen an '+tage+' Tagen');$('aktN').textContent=ges+' Notizen · '+tage+' Tage';$('aktV').textContent=A.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})}
 function count(){if(!db)return;
   // Notizen auf allen Boards, die du selbst geschrieben hast
   db.collection('tasks').onSnapshot(function(s){var n=0;var me=function(i){return owner?(i.by==='pof'||!i.by):(i.by==='gast'&&i.name===who.name)};
     var docs=P.__pofTasksCache||(P.__pofTasksCache={});s.docChanges().forEach(function(c){if(c.type==='removed')delete docs[c.doc.id];else docs[c.doc.id]=c.doc.data()});
-    Object.keys(docs).forEach(function(k){(docs[k].items||[]).forEach(function(i){if(i&&i.type==='note'&&me(i))n++})});$('sN').textContent=n});
+    Object.keys(docs).forEach(function(k){(docs[k].items||[]).forEach(function(i){if(i&&i.type==='note'&&me(i))n++})});$('sN').textContent=n;akt(docs,me)});
   db.collection('bibnotiz').onSnapshot(function(s){var n=0,c2=P.__pofBnCache||(P.__pofBnCache={});s.docChanges().forEach(function(c){if(c.type==='removed')delete c2[c.doc.id];else c2[c.doc.id]=c.doc.data()});
     Object.keys(c2).forEach(function(k){var d=c2[k];if(d.user!==key)return;(d.sets||[]).forEach(function(st){Object.keys(st.pages||{}).forEach(function(p){var pg=st.pages[p];n+=(pg.n||[]).length+((pg.s||[]).length?1:0)})})});
     if(!owner){var L=local().bibn||0;n+=L}$('sB').textContent=n});

@@ -54,6 +54,7 @@ button.y{background:var(--ink);color:var(--bg);border:0;border-radius:var(--r-pi
 <div class="opt"><span>Board-Farbe</span><div class="sws" id="bcol"><button data-v="" title="Passend zu Tag/Nacht" class="auto">A</button><button data-v="#000000" style="background:#000"></button><button data-v="#141a24" style="background:#141a24"></button><button data-v="#1c1a17" style="background:#1c1a17"></button><button data-v="#f4f3f0" style="background:#f4f3f0"></button><button data-v="#e9eef5" style="background:#e9eef5"></button><button data-v="#f3ece2" style="background:#f3ece2"></button></div></div>
 
 
+<div class="opt"><span>pof-Kugel hört sofort zu</span><div class="seg" id="dik"><button data-v="an">An</button><button data-v="aus">Erst aufs Mikro</button></div></div>
 <div class="opt"><span>Leiste links</span><div class="seg" id="rgr"><button data-v="gruppen">Gruppiert</button><button data-v="alle">Alle Bereiche</button></div></div>
 <div class="opt"><span>Selten genutzte Bereiche</span><div class="seg" id="slt"><button data-v="an">Einklappen</button><button data-v="aus">Immer zeigen</button></div></div>
 <p class="note">„Gruppiert“ zeigt nur die wichtigsten Bereiche links; alles andere findest du auf der Startseite. Selten genutzt = 14 Tage nicht geöffnet; nichts wird gelöscht.</p>
@@ -75,7 +76,7 @@ button.y{background:var(--ink);color:var(--bg);border:0;border-radius:var(--r-pi
 (function(){
 var P=window.parent,$=function(i){return document.getElementById(i)};
 function lsg(k,v){try{return localStorage.getItem(k)||v}catch(e){return v}}
-var OPTS=[['grs','pofGroesse','1'],['thm','pofTheme','auto'],['bbg','pofBoardBg','punkte'],['bcol','pofBoardCol',''],['rgr','pofRailGruppen','gruppen'],['slt','pofSelten','an']];
+var OPTS=[['grs','pofGroesse','1'],['thm','pofTheme','auto'],['bbg','pofBoardBg','punkte'],['bcol','pofBoardCol',''],['rgr','pofRailGruppen','gruppen'],['slt','pofSelten','an'],['dik','pofDiktat','an']];
 function paint(){OPTS.forEach(function(o){var v=lsg(o[1],o[2]);[].forEach.call($(o[0]).children,function(b){b.classList.toggle('on',b.dataset.v===v)})})}
 OPTS.forEach(function(o){$(o[0]).onclick=function(e){var b=e.target.closest('button');if(!b)return;
   if(P&&P!==window&&P.pofTheme&&/^pof(Theme|Groesse|BoardBg|BoardCol)$/.test(o[1]))P.pofTheme.set(o[1],b.dataset.v);else{try{localStorage.setItem(o[1],b.dataset.v)}catch(x){}}

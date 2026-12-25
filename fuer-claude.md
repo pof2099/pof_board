@@ -255,3 +255,9 @@ pof will nicht tippen, sondern antippen. Jede Frage an pof ist eine Notiz `kind:
 - **Maker Space › Lampenfuß** (`maker/lampenfuss.html`): Tisch- und Stehlampe. Fuß aus Scheiben (Kabelschlitz unten, Sand-Taschen, Sitz für den Stiel), Stiel aus Steckteilen, Kopf mit Mutterntasche für den Nippel M10×1. Die Kipp-Rechnung ist überschlagen (Schwerpunkt, Ziel mindestens 15°), nicht nach Norm geprüft. Stehlampe: Alu-Rohr Ø 12 mm als Kern. Offen: Schalterloch, Muster, Regal/Teilen/Vollbild (Vorschläge v395, v396).
 - **Angenommene Vorschläge** (`status:'ja'` in `claude/vorschlaege`) sind Aufträge. pof zählt sie als „offen“ (15.12.: 81). Bei jedem Durchgang prüfen, ob welche laut `versions.js` schon gebaut sind, und dann `fertig` + `fertigAt` setzen.
 - **Mac in der Pause**: Schläft der Mac, sind Ordner, Rhino und Ton-Aufnahme nicht erreichbar. Zugriff auf weitere Ordner vorher anfragen, solange pof noch da ist.
+
+## Neu (25.12.)
+- **Daumentest**: `python3 tools/daumentest.py [bereich …]` bedient die App am Handy mit echten Touch-Ereignissen (öffnen, Zurück tippen, vom Rand wischen). Er fand, was der Selbsttest nicht sieht: „Leute“ hatte keinen erreichbaren Schließen-Knopf. Nach Änderungen an Navigation oder neuen Bereichen laufen lassen. Anderer Port: `POF_BASE=http://localhost:8770/`.
+- **sw.js**: Seiten kommen vom Server; dauert das über 0,7 s, kommt die gespeicherte Kopie. Bilder kommen zuerst aus der Kopie: Wird ein Bild unter gleichem Namen ersetzt, die Versionsnummer in `sw.js` erhöhen.
+- **Startseite**: eigene Ordnung in `profil/startseite` {g:{g0:[…]},ts}. Neue Bereiche in `GROUPS` ergänzen, nicht ans Ende hängen (die Gruppen werden über ihre Position gemerkt).
+- **Täglicher Check**: „nichts Neues“ nur melden, wenn im Register auch nichts auf `arbeit` steht. Sonst die Zahl der ungebauten Notizen nennen.

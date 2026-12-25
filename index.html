@@ -331,7 +331,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
     if(!KEY)showLogin('');else call('ping').then(j=>{ROLE=j.role||'pof';ADMIN=!!j.admin;if(ROLE==='gast')NAME=j.name||NAME;try{document.body.classList.toggle('admin',ADMIN)}catch(e){}roleReady();poll();
       /* Sicherheit: altes Besitzer-Passwort im Speicher gegen eine Sitzung tauschen – das Passwort selbst bleibt nicht mehr im Browser */
       if(ROLE==='pof'&&!/^[mo]\./.test(KEY))call('owner_login',{password:KEY,label:(navigator.platform||'Gerät').slice(0,40)}).then(t=>{if(t&&t.ok&&t.token){KEY=t.token;try{localStorage.setItem('pof_key',t.token)}catch(e){}try{localStorage.setItem('pofAnmeldung',JSON.stringify({at:Date.now(),geraet:(navigator.platform||'Gerät').slice(0,40),browser:(navigator.userAgent.match(/(Edg|Chrome|Firefox|Safari)\/[\d.]+/)||['Browser'])[0].split('/')[0].replace('Edg','Edge')}))}catch(e){}}}).catch(()=>{})}).catch(()=>{roleReady();poll()});
-    if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+    if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});/* meistgenutzte Bereiche im Leerlauf vorladen, dann öffnen sie sofort */setTimeout(()=>{try{const n=navigator.connection;if(n&&n.saveData)return;const W={vor:'vorschlaege/',todo:'todo/',maker:'maker/',news:'news/',prof:'profil/',shop:'store/',geld:'finanzen/',web:'web/',mail:'mail/',uni:'uni/',prot:'protokolle/',karte:'karte/',lern:'lernen/',zeit:'verlauf/',drucker:'drucker/',insta:'instagram/',social:'social/'};let z={};try{z=JSON.parse(localStorage.getItem('pofNutzung')||'{}')}catch(e){}const u=Object.keys(W).sort((a,b)=>((z[b]||{}).n||0)-((z[a]||{}).n||0)).slice(0,8).map(k=>W[k]);navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage({warm:u}))}catch(e){}},5000)}
   });
 })();
 </script>
@@ -2279,7 +2279,7 @@ window.pofOrbApi={
  const geh=(k,w)=>()=>{if(w&&window.pofOpenWeb)pofOpenWeb(w);else if(window.pofHome)pofHome.go(k)};
  const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  function snip(t,q){t=String(t||'');const i=norm(t).indexOf(q);if(i<0)return esc3(t.slice(0,80));const a=Math.max(0,i-30);return (a?'…':'')+esc3(t.slice(a,i))+'<mark>'+esc3(t.slice(i,i+q.length))+'</mark>'+esc3(t.slice(i+q.length,i+q.length+60))+'…'}
- async function run(){const q=norm(inp.value.trim());if(q.length<2){res.innerHTML='<div class="su-e">Mindestens 2 Buchstaben.</div>';return}
+ async function finde(roh){const q=norm(String(roh||'').trim());if(q.length<2)return [];
    if(projs===null){projs=[];try{projs=await (await fetch('web/projects.json')).json()}catch(e){}}
    const R=[];for(const [id,t] of tasks){if(!t||id==='zugriff')continue;if(norm(t.title).includes(q)||norm(t.brief).includes(q))R.push({k:'Aufgabe',t:'#'+t.num+' '+(t.title||'Ohne Titel'),s:snip(t.brief,q),go:()=>{(window.pofHome?pofHome.go('auf'):setMode('auf'));open(id)}});
      const AR=window.pofArch?pofArch.ids(t.items,{chat:!!t.allgemein}):new Set();
@@ -2290,6 +2290,9 @@ window.pofOrbApi={
    (mails||[]).filter(m=>m&&norm([m.betreff,m.von,m.z].join(' ')).includes(q)).slice(0,10).forEach(m=>R.push({k:'Mail',t:m.betreff||'(ohne Betreff)',s:esc3([m.von,dat3(m.at)].filter(Boolean).join(' · '))+(m.z&&norm(m.z).includes(q)?' – '+snip(m.z,q):''),go:geh('mail')}));
    (auft||[]).filter(a=>a&&norm([a.w,a.k,a.dr,a.st].join(' ')).includes(q)).slice(0,10).forEach(a=>R.push({k:'Auftrag',t:a.w||a.k||'Auftrag',s:esc3([a.k,a.st,a.bis?'bis '+dat3(a.bis):''].filter(Boolean).join(' · ')),go:geh('maker','maker/auftraege.html')}));
    (drucke||[]).filter(x=>x&&norm([x.titel,x.name,x.text].join(' ')).includes(q)).slice(0,10).forEach(x=>R.push({k:x.modus==='vase'?'Vase':'Druck',t:x.titel||x.name||'Druck',s:esc3([x.text,dat3(x.at)].filter(Boolean).join(' · ')),go:geh('drucker')}));
+   return R}
+ window.pofTreffer=finde;
+ async function run(){if(inp.value.trim().length<2){res.innerHTML='<div class="su-e">Mindestens 2 Buchstaben.</div>';return}const w=inp.value,R=await finde(w);if(w!==inp.value)return;
    res.innerHTML=R.slice(0,40).map((r,n)=>`<button type="button" data-n="${n}"><span class="su-k">${r.k}</span><b>${esc3(r.t)}</b>${r.s?`<span class="su-s">${r.s}</span>`:''}</button>`).join('')||'<div class="su-e">Nichts gefunden.</div>';res._R=R}
  let tm=null;inp.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(run,120)});
  res.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;const r=res._R[+b.dataset.n];close();r&&r.go()});
@@ -3606,10 +3609,11 @@ try{if(localStorage.getItem('pof_mode')==='bib')setTimeout(()=>window.setMode('b
 .ppr label{display:flex;align-items:center;gap:10px;flex:1;cursor:pointer}
 .ppr input[type=checkbox]{width:20px;height:20px;accent-color:var(--ink)}
 .ppempty{color:var(--mute);font-size:13px;padding:8px 0}
-.ppx{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.ppx{display:flex;justify-content:flex-end;gap:8px;margin:18px -22px -22px;padding:12px 22px;position:sticky;bottom:-22px;background:var(--card);border-top:1px solid var(--line)}.ppx .xbtn{min-height:44px}
 #shareB.on{background:#e6eefc;border-color:#9fb6ee;color:#2f5fd2}
 body.guest #newTask,body.guest #cPill,body.guest #archT,body.guest #delB,body.guest #archB,body.guest .fields select,body.guest #tabbar [data-m=mFrag],body.guest #tabbar [data-m=mBib],body.guest #tabbar [data-m=mLs],body.guest #msheet button:not([data-m=mRh]):not(#logoutM),body.guest #msWeb,body.guest .rnew,body.guest .how,body.guest #peopleM,body.guest #mPeople{display:none!important}
 @media(max-width:760px){body.guest .tabbar{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.ppx{padding-bottom:12px}}
 </style>
 <div class="pp" id="pp" role="dialog" aria-modal="true" aria-labelledby="ppT"><div class="ppb">
   <h2 id="ppT">Leute</h2>
@@ -4316,8 +4320,16 @@ function closeWeb(opt){opt=(opt&&typeof opt==='object')?opt:{};if(!wov.classList
     if(m>0&&tries++<4){try{wf.contentWindow.history.go(-m)}catch(e){return fin()}let t=0;const iv=setInterval(()=>{t+=60;const n=markOf();if(my!==unw){clearInterval(iv);return}if((n!==m&&n!==-1)||t>2000){clearInterval(iv);step()}},60);return}
     fin()};
   how==='pop'?fin():step()}
-function webBack(){if(unwinding||!wov.classList.contains('on'))return;const m=markOf(),d=m>=0?m:D;
-  if(d>0){expect=null;const p=pages[d-1];if(!p||p.dn!==docN)loading(true);try{wf.contentWindow.history.back()}catch(e){closeWeb({how:'back'})}return}
+/* Nie gefangen: Reagiert der Verlauf nicht (iOS räumt Einträge im Rahmen weg, langsames Netz), führt Zurück trotzdem weiter.
+   Nach 1,2 s ohne Wirkung wird die vorige Seite direkt geladen; ein zweiter Tipp in dieser Zeit schließt das Fenster sofort. */
+let bkW=null;const bkStop=()=>{if(bkW){clearInterval(bkW.iv);bkW=null}};
+function bkWache(d,p){bkStop();const s0=S,n0=docN,d0=D,t0=Date.now(),w=bkW={};
+  w.iv=setInterval(()=>{if(bkW!==w)return clearInterval(w.iv);
+    if(S!==s0||!wov.classList.contains('on')||docN!==n0||D!==d0||(markOf()>=0&&markOf()<d))return bkStop();
+    if(Date.now()-t0<1200)return;bkStop();
+    if(p&&p.u){D=d-1;pages.length=D+1;expect='replace';loading(true,p.u);setSrc(p.u);label()}else closeWeb({how:'back'})},80)}
+function webBack(){if(unwinding||!wov.classList.contains('on'))return;if(bkW){bkStop();closeWeb({how:'back'});return}const m=markOf(),d=m>=0?m:D;
+  if(d>0){expect=null;const p=pages[d-1];if(!p||p.dn!==docN)loading(true);bkWache(d,p);try{wf.contentWindow.history.back()}catch(e){closeWeb({how:'back'})}return}
   closeWeb({how:'back'})}
 function reopenPrev(){if(!prevWeb)return false;const p=prevWeb;prevWeb=null;openWeb(p.u);return true}
 var webOpenedAt=0;
@@ -4409,7 +4421,10 @@ function edgeSwipe(win,fn,moveEl){if(!win||win.__pofSwipe)return;win.__pofSwipe=
   win.addEventListener('touchend',()=>{if(s)end()},true);
   win.addEventListener('touchcancel',()=>{s=null;const el=moveEl&&moveEl();if(el){el.style.transform=''}},true)}
 window.pofEdgeSwipe=edgeSwipe;
-edgeSwipe(window,()=>{if(wov.classList.contains('on'))webBack();else if(reopenPrev()){}else{const b=document.getElementById('navBack');if(b&&!document.body.classList.contains('is-home'))b.click()}});
+/* Offene Karten über der App (Leute, Teilen, Suche, Neu seit gestern, Zitate …): Wischen vom Rand schließt zuerst sie */
+function dialogZu(){for(const id of ['suche','sp','pp','lsBig','bInfo','rSet','neuS','zitS']){const d=document.getElementById(id);if(!d||d.hidden||d.offsetParent===null&&getComputedStyle(d).position!=='fixed')continue;const c=getComputedStyle(d);if(c.display==='none'||c.visibility==='hidden'||+c.opacity<.1||!d.getClientRects().length)continue;
+  const x=d.querySelector('#ppClose,#spClose,#biX,.x,[aria-label^="Schließ"]');if(x)x.click();else d.click();return true}return false}
+edgeSwipe(window,()=>{if(dialogZu())return;if(wov.classList.contains('on'))webBack();else if(reopenPrev()){}else{const b=document.getElementById('navBack');if(b&&!document.body.classList.contains('is-home'))b.click()}});
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;
   const u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin||!/\/(web|store)\/?$/.test(u.pathname))return;
   e.preventDefault();e.stopPropagation();openWeb(u.pathname)},true);
@@ -4943,7 +4958,6 @@ body.guest .hpage [data-g="no"],body.guest .rail [data-g="no"]{display:none!impo
   <div class="hgast" id="hGast" hidden></div>
   <div class="hstrips"><button class="hgew" id="hGew" hidden data-g="no"></button><button class="hgew" id="hUms" hidden></button></div>
   <div class="hwicht" id="hWicht" hidden></div>
-  <button class="hsuche" type="button" data-g="no" onclick="window.pofSuche&&pofSuche()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Suchen: Notizen, Aufträge, Mails, Drucke</span><kbd>⌘K</kbd></button>
   <div class="hsheet">
     <div class="htoday" id="hToday" aria-label="Heute"><div class="hbig-w"><div class="f hbig sk"></div></div><div class="hsmall"><div class="f sk"></div><div class="f sk"></div><div class="f sk"></div></div></div>
     <aside class="hcols">
@@ -4999,6 +5013,41 @@ fb:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',zeit:'<circle cx="1
  chev:'<path d="M9 5l7 7-7 7"/>',
  menu:'<path d="M4 7h16M4 12h16M4 17h10"/>'
 };
+/* 25.12.: eigene Zeichen für die Bereiche. Wenige Striche und Punkte wie die pof-Handschrift, keine Kästchen, keine Standard-Symbole. */
+Object.assign(P,{
+ auf:'<path d="M4 13.5c2 1 3.5 3 4.5 5.5C11 12 15 7.5 20.5 5"/>',
+ chat:'<path d="M4 12.5A7.5 7.5 0 0 1 11.5 5M20 11.5a7.5 7.5 0 0 1-7.5 7.5"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
+ frag:'<path d="M8 8.6a4 4 0 1 1 5.2 3.9c-1 .4-1.3 1.2-1.3 2.6"/><circle cx="11.9" cy="19" r="1.3" fill="currentColor" stroke="none"/>',
+ vor:'<path d="M12 4v5.5M5 8.5l4 3M19 8.5l-4 3"/><circle cx="12" cy="17" r="2.6" fill="currentColor" stroke="none"/>',
+ todo:'<path d="M9.5 7H20M9.5 12h6.5M9.5 17H18"/><circle cx="5" cy="7" r="1.3" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="5" cy="17" r="1.3" fill="currentColor" stroke="none"/>',
+ cockpit:'<path d="M5 5c3 4 3 10 0 14M11 5c3 4 3 10 0 14M17 5c3 4 3 10 0 14"/>',
+ mail:'<path d="M3.5 8c3 5.5 5.5 8 8.5 8s5.5-2.5 8.5-8"/><circle cx="12" cy="8" r="1.3" fill="currentColor" stroke="none"/>',
+ prot:'<path d="M5 6.5h14M5 11.5h9M5 17c3-2.5 4.5 2.5 7.500 0s4.500-1 6.500 0"/>',
+ stat:'<path d="M3.5 13c3 0 3-7.500 6-7.500S12 18.500 15 18.500s2.500-6.500 5.500-6.500"/>',
+ fb:'<path d="M5 10v4M9.700 6.500v11M14.300 9v6M19 4.500v15"/>',
+ rh:'<path d="M12 12V3.500M12 12l8 5M12 12l-8 5"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/>',
+ ls:'<path d="M4.500 17.500l13-13M9 20L20 9M4.500 10.500l6-6"/>',
+ maker:'<path d="M9 4c0 4-4 5-4 9.500S8 20 12 20s7-2 7-6.500S15 8 15 4"/>',
+ drucker:'<path d="M8.5 4l3.5 5 3.500-5M4.500 14c5-2.500 10 2.500 15 0M4.500 19c5-2.500 10 2.500 15 0"/>',
+ robot:'<path d="M5.500 19.500L8 10l7-4 4.500 6"/><circle cx="8" cy="10" r="1.7" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.7" fill="currentColor" stroke="none"/>',
+ modellbau:'<path d="M3.500 18c4-5.500 13-5.500 17 0M6.200 13c3-4 8.600-4 11.600 0M9.200 8.500c1.500-1.800 4.100-1.800 5.600 0"/>',
+ uni:'<path d="M3.500 10L12 5l8.500 5M6.500 13.500c2 4.500 9 4.500 11 0"/>',
+ kpb:'<path d="M5 19.500V8l7-3.500v15M12 12.500h7v7"/>',
+ lern:'<path d="M5.500 18.500c0-8.500 13-4 13-13"/><path d="M14.800 8.500l3.700-3 2.500 3.800"/>',
+ news:'<path d="M4 6h16M4 12h7M4 18h7"/><circle cx="17" cy="15" r="3" fill="currentColor" stroke="none"/>',
+ bib:'<path d="M3.500 6c4.500 0 7.500 2 8.500 6 1-4 4-6 8.500-6M12 12v8"/>',
+ karte:'<path d="M4.500 19c2-9 5.500 0 8.500-6.500 1.500-3.200 2.500-4.700 4.500-6"/><circle cx="19" cy="5.5" r="2" fill="currentColor" stroke="none"/>',
+ web:'<path d="M3.500 12c4-7 13-7 17 0-4 7-13 7-17 0z"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>',
+ shop:'<path d="M4.500 9h15M6.500 9c0 8 1.500 11 5.500 11s5.500-3 5.500-11M9.500 9c0-6.500 5-6.500 5 0"/>',
+ posten:'<path d="M12 20V5M5.500 11.500C9 10.500 11 8.500 12 5c1 3.500 3 5.500 6.500 6.500"/>',
+ insta:'<circle cx="6" cy="7" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="7" r="1.3" fill="currentColor" stroke="none"/><circle cx="18" cy="7" r="1.3" fill="currentColor" stroke="none"/><circle cx="6" cy="12.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12.5" r="2.6" fill="currentColor" stroke="none"/><circle cx="18" cy="12.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="6" cy="18" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="18" r="1.3" fill="currentColor" stroke="none"/><circle cx="18" cy="18" r="1.3" fill="currentColor" stroke="none"/>',
+ social:'<path d="M5 19.500V15M12 19.500V10M19 19.500V6"/><circle cx="19" cy="3.7" r="1.3" fill="currentColor" stroke="none"/>',
+ geld:'<path d="M18 6.500C13 2 6 6 6 12s7 10 12 5.500M3.500 10.300H11M3.500 13.700H10"/>',
+ prof:'<path d="M4.500 20c1.500-8.500 13.500-8.500 15 0"/><circle cx="12" cy="7" r="3" fill="currentColor" stroke="none"/>',
+ zeit:'<path d="M12 12.300c0-2 3-2 3 .4 0 3.500-6.500 3.500-6.500-1C8.500 6 18 5 18.500 12c.4 6-6 8.700-10.500 7"/>',
+ screen:'<path d="M4 10a12 12 0 0 1 16 0M7.300 14a7.500 7.500 0 0 1 9.400 0"/><circle cx="12" cy="18" r="1.7" fill="currentColor" stroke="none"/>',
+ people:'<circle cx="9" cy="12" r="5.200"/><circle cx="15" cy="12" r="5.200"/>',
+ einst:'<path d="M4 8h6.500M16.500 8H20M4 16h3.500M13.500 16H20"/><circle cx="13.5" cy="8" r="2.4" fill="currentColor" stroke="none"/><circle cx="10.5" cy="16" r="2.4" fill="currentColor" stroke="none"/>'});
 const ico=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
 /* ---- Bereiche: Name, Icon, wie aktivieren ---- */
 const AREAS={social:['Social','social'],insta:['Post-Planer','insta'],geld:['Finanzen','geld'],auf:['Aufgaben','auf','mAuf'],chat:['Chat','chat','mChat'],frag:['Fragen','frag','mFrag'],bib:['Bibliothek','bib','mBib'],stat:['Übersicht','stat','mStat'],
@@ -5052,7 +5101,7 @@ window.pofHome={go};
 /* ---- Icon-Leiste (Rechner) ---- */
 const rail=$('rail');
 /* v375 (17.12.2026): Leiste in derselben Reihenfolge wie die sieben Bereiche auf dem Start (Heute · Mit Claude · Werkstatt · Studium · Marke · Ich · Einstellungen) */
-const RAIL=['todo','cockpit','mail','prot','stat','|','auf','chat','frag','vor','fb','rh','ls','|','maker','drucker','robot','modellbau','|','uni','kpb','lern','news','bib','karte','|','web','shop','posten','insta','social','geld','zeit','screen','~','prof','einst','people','out'];
+const RAIL=['todo','cockpit','mail','prot','stat','|','auf','chat','frag','vor','fb','rh','ls','|','maker','drucker','robot','|','uni','kpb','lern','news','bib','karte','|','web','shop','posten','insta','social','geld','zeit','screen','~','prof','einst','people','out'];
 rail.innerHTML='<button class="rlogo pof-logo" data-k="home" title="Start">pof</button>'+RAIL.map(k=>k==='|'?'<span class="rsep"></span>':k==='~'?'<span class="rgrow"></span>':
   `<button class="ri" data-k="${k}" title="${AREAS[k][0]}" ${['auf','chat','rh','out'].includes(k)?'':'data-g="no"'}>${ico(AREAS[k][1])}<span>${AREAS[k][0]}</span>${k==='frag'?'<b class="bdg" hidden></b>':''}</button>`).join('');
 /* Kontaktbogen: Suche und Neue Aufgabe sitzen rechts in der Kopfleiste (nur Rechner) */
@@ -5065,7 +5114,7 @@ window.pofRailNeu=function(){let g='gruppen';try{g=localStorage.getItem('pofRail
   rail.classList.toggle('kurz',g==='gruppen');rail.querySelectorAll('.ri').forEach(b=>b.classList.toggle('nkurz',!RAIL_KURZ.includes(b.dataset.k)))};
 pofRailNeu();addEventListener('storage',e=>{if(e.key==='pofRailGruppen')pofRailNeu()});
 /* Bereich → Unterseite im Fenster (für Markierung in der Leiste) */
-const WEBK={web:'web',store:'shop',maker:'maker',uni:'uni',roboter:'robot',drucker:'drucker',karte:'karte',desktop:'screen',modellbau:'modellbau',news:'news',mail:'mail',cockpit:'cockpit',boards:'kpb',posten:'posten',finanzen:'geld',instagram:'insta',todo:'todo',vorschlaege:'vor',feedback:'fb',verlauf:'zeit',protokolle:'prot',social:'social',lernen:'lern',profil:'prof',einstellungen:'einst'};
+const WEBK={web:'web',store:'shop',maker:'maker',uni:'uni',roboter:'robot',drucker:'drucker',karte:'karte',desktop:'screen',modellbau:'maker',news:'news',mail:'mail',cockpit:'cockpit',boards:'kpb',posten:'posten',finanzen:'geld',instagram:'insta',todo:'todo',vorschlaege:'vor',feedback:'fb',verlauf:'zeit',protokolle:'prot',social:'social',lernen:'lern',profil:'prof',einstellungen:'einst'};
 const wovOn=()=>{const w=$('wov');return !!(w&&w.classList.contains('on'))};
 function webKey(){if(!wovOn())return null;const w=$('wov');let p=w.dataset.p||'';
   const base=new URL('.',location.href).pathname;if(p.startsWith(base))p=p.slice(base.length);
@@ -5115,7 +5164,7 @@ $('navR').onclick=()=>{const m=curMode();
 const MAIN=[['auf','Aufgaben'],['vor','Vorschläge'],['chat','Chat'],['new','Neue Aufgabe']];
 const GRID=['todo','cockpit','social','posten','prot','mail','vor','fb','zeit','bib','stat','rh','ls','maker','drucker','uni','kpb','lern','news','karte','screen','modellbau','robot','web','shop','prof'];
 /* v375: sieben Bereiche statt einer Kachel-Wand. Nichts fällt weg, alles hat genau einen Platz. */
-const GROUPS=[['Heute',['todo','cockpit','mail','prot','stat']],['Mit Claude',['auf','chat','frag','vor','fb','rh','ls']],['Werkstatt',['maker','drucker','robot','modellbau']],['Studium',['uni','kpb','lern','news','bib','karte']],['Marke',['web','shop','posten','insta','social','geld']],['Ich',['prof','zeit','screen','people']],['Einstellungen',['einst']]];
+const GROUPS=[['Heute',['todo','cockpit','mail','prot','stat']],['Mit Claude',['auf','chat','frag','vor','fb','rh','ls']],['Werkstatt',['maker','drucker','robot']],['Studium',['uni','kpb','lern','news','bib','karte']],['Marke',['web','shop','posten','insta','social','geld']],['Ich',['prof','zeit','screen','people']],['Einstellungen',['einst']]];
 const tileB=k=>`<button class="hg" data-k="${k}" ${!['rh','auf','chat'].includes(k)?'data-g="no"':''}><span class="tile">${ico(AREAS[k][1])}</span><span>${AREAS[k][0]}</span></button>`;
 /* Nutzung zählen: was du oft öffnest, rückt nach vorn; Claude sieht die Zahlen (claude/nutzung).
    Regel „Selten genutzt“: Bereiche, die 14 Tage lang auf keinem deiner Geräte angetippt wurden, wandern in eine eingeklappte Gruppe
@@ -5153,12 +5202,19 @@ $('hLinks').innerHTML='';/* v375: Website, Shop, Profil, Letzter Stand, Bildschi
 $('hLinks').insertAdjacentHTML('afterend','<section class="hgr hselten zu" id="hSelten" hidden><button type="button" class="hsel-t" aria-expanded="false"><span class="hsel-n">Selten genutzt</span><small></small><i aria-hidden="true">▾</i></button><div class="hsel-in"><p class="hsel-p">14 Tage nicht angetippt. Nichts ist weg – einmal benutzen, dann rückt es wieder nach oben. Abschalten: Profil › Darstellung.</p><div class="hgrid"></div><div class="hlinks"></div></div></section>');
 $('hSelten').querySelector('.hsel-t').onclick=()=>{const s=$('hSelten'),zu=!s.classList.toggle('zu');s.querySelector('.hsel-t').setAttribute('aria-expanded',String(zu))};
 /* Platz-Plan: Startseite und Leiste nach Nutzung ordnen, Seltenes einklappen. Elemente werden verschoben, nicht neu gebaut (Gast-Freigaben bleiben). */
+/* Eigene Ordnung (lange drücken, ziehen): {Gruppe:[Bereiche]}. Solange es sie gibt, sortiert auf der Startseite nichts mehr von selbst um. */
+let ORD=(()=>{try{return JSON.parse(localStorage.getItem('pofStartOrdnung')||'null')}catch(e){return null}})();
+function ordAnwenden(tiles,grids){const by={};tiles.forEach(b=>by[b.dataset.k]=b);const weg=new Set();
+  grids.forEach((g,i)=>(ORD.g[i]||[]).forEach(k=>{const b=by[k];if(b&&!weg.has(k)){weg.add(k);g.append(b)}}));
+  tiles.filter(b=>!weg.has(b.dataset.k)).forEach(b=>b._nzHome.append(b));
+  grids.forEach(g=>{const sec=g.closest('.hgr');sec&&sec.classList.toggle('nzleer',!g.children.length)})}
 function nzLayout(){nzDirty=false;nzSelt=new Set(nzSeltenListe());const A=nzAlle(),sel=$('hSelten'),sg=sel.querySelector('.hgrid'),sl=sel.querySelector('.hlinks');
   const home=[...document.querySelectorAll('#hGroups .hgrid,#hLinks')];
   const tiles=[...document.querySelectorAll('#hGroups .hgrid>[data-k],#hLinks>[data-k],#hSelten [data-k]')];
   tiles.forEach((b,i)=>{if(!b._nzHome){b._nzHome=b.parentNode;b._nzI=i}});
   const score=k=>A[k]&&A[k].n||0;let nSel=0;
-  for(const g of home){const mine=tiles.filter(b=>b._nzHome===g);const keep=mine.filter(b=>!nzSelten(b.dataset.k,A));
+  const eigen=ORD&&ORD.g&&!B.classList.contains('guest');if(eigen)ordAnwenden(tiles,home.filter(g=>g.id!=='hLinks'));
+  else for(const g of home){const mine=tiles.filter(b=>b._nzHome===g);const keep=mine.filter(b=>!nzSelten(b.dataset.k,A));
     (g.id==='hLinks'?keep.sort((a,b)=>a._nzI-b._nzI):keep.sort((a,b)=>(score(b.dataset.k)-score(a.dataset.k))||a._nzI-b._nzI)).forEach(b=>g.append(b));
     mine.filter(b=>!keep.includes(b)).forEach(b=>{(g.id==='hLinks'?sl:sg).append(b);nSel++});
     const sec=g.closest('.hgr');if(sec)sec.classList.toggle('nzleer',!g.children.length)}
@@ -5193,12 +5249,40 @@ function nzProfil(){try{if(B.classList.contains('guest'))return;const f=$('wovF'
   r.querySelector('.seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;try{localStorage.setItem('pofSelten',b.dataset.v)}catch(x){}paint();nzLayout();nzSync()};
   opt.after(r)}catch(e){}}
 {const f=$('wovF');if(f)f.addEventListener('load',()=>{nzProfil();setTimeout(nzProfil,600)})}
+/* Startseite anordnen wie auf dem iPhone: lange drücken, dann ziehen, auch in eine andere Gruppe. Gilt auf allen Geräten (Doc profil/startseite). */
+{const H=$('home'),grids=()=>[...document.querySelectorAll('#hGroups .hgrid')];let t=0,an=false,z=null,sperr=0;
+ const bar=document.createElement('div');bar.className='hordn';bar.hidden=true;bar.innerHTML='<button type="button" class="std">Standard</button><button type="button" class="ok">Fertig</button>';document.body.append(bar);
+ const speichern=async o=>{try{o?localStorage.setItem('pofStartOrdnung',JSON.stringify(o)):localStorage.removeItem('pofStartOrdnung')}catch(e){}
+   if(B.classList.contains('guest'))return;try{const d=await claude.use('db');await d.doc('profil/startseite').set({g:o?o.g.reduce((a,ks,i)=>(a['g'+i]=ks,a),{}):null,ts:o?o.ts:Date.now()})}catch(e){}};
+ const start=()=>{if(an||B.classList.contains('guest'))return;an=true;H.classList.add('ordnen');bar.hidden=false;tap('medium')};
+ const ende=()=>{if(!an)return;an=false;H.classList.remove('ordnen');bar.hidden=true;grids().forEach(g=>g.closest('.hgr').classList.toggle('nzleer',!g.children.length))};
+ const merken=()=>{ORD={g:grids().map(g=>[...g.children].map(b=>b.dataset.k).filter(Boolean)),ts:Date.now()};speichern(ORD)};
+ bar.querySelector('.ok').onclick=()=>{ende();tap('light')};
+ bar.querySelector('.std').onclick=()=>{ORD=null;speichern(null);nzLayout();ende()};
+ const heben=(b,x,y)=>{const r=b.getBoundingClientRect(),g=document.createElement('div');g.className='hgeist';g.innerHTML=b.querySelector('.tile').innerHTML;document.body.append(g);z={b,g,dx:20,dy:26};b.classList.add('zieht');ziehen(x,y)};
+ const ziehen=(x,y)=>{z.g.style.left=x-z.dx+'px';z.g.style.top=y-z.dy+'px';const hr=H.getBoundingClientRect();if(y<hr.top+70)H.scrollTop-=12;else if(y>innerHeight-110)H.scrollTop+=12;
+   const e=document.elementFromPoint(x,y);if(!e)return;const u=e.closest('#hGroups .hg');
+   if(u&&u!==z.b){const r=u.getBoundingClientRect(),vor=x<r.left+r.width/2;vor?u.before(z.b):u.after(z.b)}
+   else if(!u){const s=e.closest('#hGroups .hgr'),g=s&&s.querySelector('.hgrid');if(g&&!g.contains(z.b))g.append(z.b)}};
+ const los=()=>{if(!z)return;z.g.remove();z.b.classList.remove('zieht');z=null;sperr=Date.now()+350;merken()};
+ let p0=null;
+ H.addEventListener('pointerdown',e=>{const b=e.target.closest('#hGroups .hg');if(!b||e.button>0)return;p0={x:e.clientX,y:e.clientY,b,id:e.pointerId};
+   if(an){heben(b,e.clientX,e.clientY);return}clearTimeout(t);t=setTimeout(()=>{t=0;if(!p0)return;start();if(an)heben(p0.b,p0.x,p0.y)},480)});
+ addEventListener('pointermove',e=>{if(z&&p0&&e.pointerId===p0.id){ziehen(e.clientX,e.clientY);return}if(t&&p0&&Math.hypot(e.clientX-p0.x,e.clientY-p0.y)>9){clearTimeout(t);t=0}});
+ ['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>{clearTimeout(t);t=0;p0=null;los()}));
+ H.addEventListener('touchmove',e=>{if(z&&e.cancelable)e.preventDefault()},{passive:false});
+ H.addEventListener('contextmenu',e=>{if(e.target.closest('#hGroups .hg'))e.preventDefault()});
+ H.addEventListener('click',e=>{if(an||Date.now()<sperr){e.stopImmediatePropagation();e.preventDefault();if(an&&!e.target.closest('.hgr')&&Date.now()>sperr)ende()}},true);
+ addEventListener('keydown',e=>{if(e.key==='Escape')ende()});
+ new MutationObserver(()=>{if(!B.classList.contains('is-home'))ende()}).observe(B,{attributes:true,attributeFilter:['class']});
+ (async()=>{try{const d=await claude.use('db'),s=await d.doc('profil/startseite').get();if(!s.exists)return;const D=s.data()||{};if((D.ts||0)<=((ORD&&ORD.ts)||0))return;
+   ORD=D.g?{g:grids().map((_,i)=>D.g['g'+i]||[]),ts:D.ts}:null;try{ORD?localStorage.setItem('pofStartOrdnung',JSON.stringify(ORD)):localStorage.removeItem('pofStartOrdnung')}catch(e){}nzLayout()}catch(e){}})()}
 $('home').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){go(b.dataset.k);return}
   const r=e.target.closest('[data-task]');if(r){tap('light');B.classList.remove('is-home');if(window.pofOpenTask&&window.pofOpenTask(r.dataset.task)){if(mob())B.classList.remove('listv')}sync()}});
 $('hConnC').onclick=async()=>{const t='Du bist mein Claude für die App pof Board ('+location.origin+location.pathname.replace(/index\.html$/,'')+'). Lies zuerst '+location.origin+location.pathname.replace(/index\.html$/,'')+'fuer-claude.md und befolge Schritt 0: verbinde dich mit dem Board, schreib ein Lebenszeichen in claude/status und sag mir kurz, ob es geklappt hat oder was dir fehlt.';try{await navigator.clipboard.writeText(t);$('hConnC').textContent='Kopiert ✓ – in dein Claude einfügen'}catch(e){prompt('Diesen Satz an dein Claude schicken:',t)}setTimeout(()=>$('hConnC').textContent='Starter-Satz für Claude kopieren',3500)};
 $('hConnL').onclick=()=>window.open('fuer-claude.md','_blank','noopener');
 $('hFristA')&&($('hFristA').onclick=()=>go('uni'));$('hAll').onclick=()=>go('auf');$('hLive').onclick=()=>go('stat');$('hPeople').onclick=()=>go('people');$('hOut').onclick=()=>go('out');
-const T=new Map();let ST=null,STloaded=false,TLOADED=false,FR=[],TD=[];
+const T=new Map();let PRL=[],ST=null,STloaded=false,TLOADED=false,FR=[],TD=[];
 const STL={offen:'Offen',arbeit:'Claude arbeitet dran',frage:'Frage an dich',fertig:'Fertig'};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'gerade':m<60?`vor ${m} Min.`:m<1440?`vor ${Math.round(m/60)} Std.`:`vor ${Math.round(m/1440)} T.`};
@@ -5261,8 +5345,18 @@ function renderHome(){
     $('hConnT').textContent='Claude ist nicht verbunden';
     $('hConnS').textContent=(ST&&ST.ts?'Letztes Lebenszeichen '+ago(ST.ts)+' ':'Noch kein Lebenszeichen. ')+'Die App hat einen Hinweis aufs Board gelegt: Sobald ein Claude hineinschaut, meldet er sich hier an.';
     if(!window.__pingSent){window.__pingSent=1;(async()=>{try{const db=await window.claude.use('db');await db.doc('claude/ping').set({ts:Date.now(),need:'verbinden',text:'App wurde geöffnet, aber kein Claude ist verbunden. Lies fuer-claude.md (Schritt 0) und melde dich in claude/status.'})}catch(e){}})()}}}}
-  const log=(ST&&ST.log||[]).slice(0,5);
-  setH($('hLog'),log.length?log.map(l=>`<li class="${l.art==='warte'?'w':''}"><time>${hhmm(l.t)}</time><i>${l.art==='warte'?'…':'✓'}</i><span>${esc(l.text)}</span></li>`).join(''):'<li class="hempty">Noch nichts.</li>');
+  /* Zuletzt von Claude: nicht nur das Statusprotokoll, sondern auch Antworten auf deine Notizen, Ergebnisse auf Boards und Protokolle. Neueste zuerst, mit Tag. */
+  const kurz=x=>{x=String(x||'').replace(/\s+/g,' ').trim();return x.length>150?x.slice(0,147).replace(/\s\S*$/,'')+' …':x};
+  const LZ=(ST&&ST.log||[]).map(l=>({t:+l.t||0,text:l.text,w:l.art==='warte'}));
+  for(const [id,t] of T){if(t.archived)continue;for(const i of t.items||[]){
+    if(i.by==='claude'&&i.kind!=='frage'&&i.at&&i.text)LZ.push({t:+i.at,text:i.text,task:id});
+    if(i.ansAt&&i.answer&&i.by!=='claude')LZ.push({t:+i.ansAt,text:i.answer,task:id})}}
+  PRL.forEach(p=>{const t=+new Date(p.datum+'T'+(/^\d\d:\d\d/.test(p.bis||'')?p.bis.slice(0,5):'12:00'));if(t)LZ.push({t,text:'Protokoll: '+p.titel,k:'prot'})});
+  const jz=Date.now(),ges=new Set();LZ.sort((a,b)=>b.t-a.t);
+  const log=LZ.filter(l=>{const k=kurz(l.text).slice(0,60);if(l.t>jz+6e4||ges.has(k))return false;ges.add(k);return true}).slice(0,5);
+  const wann=t=>{const d=new Date(t),h=new Date();h.setHours(0,0,0,0);const n=Math.ceil((h-t)/864e5);return (n<=0?'heute':n===1?'gestern':d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}))+' '+hhmm(t)};
+  if(on)log.unshift({t:ST.ts,text:ST.jetzt||'arbeitet',w:true,jetzt:1});
+  setH($('hLog'),log.length?log.map(l=>`<li class="${l.w?'w':''}"${l.task?` data-task="${esc(l.task)}" style="cursor:pointer"`:l.k?` data-k="${l.k}" style="cursor:pointer"`:''}><time>${l.jetzt?'jetzt':wann(l.t)}</time><span>${esc(kurz(l.text))}</span></li>`).join(''):'<li class="hempty">Noch nichts.</li>');
   const bd=rail.querySelector('[data-k=frag] .bdg');if(bd){bd.hidden=!q;bd.textContent=q}
   /* Heute: eine Frage, eine Frist, das Neueste von Claude */
   if(TLOADED){
@@ -5286,6 +5380,7 @@ function renderHome(){
 (async()=>{try{const db=await window.claude.use('db');
   db.collection('tasks').onSnapshot(s=>{for(const c of s.docChanges()){if(c.doc.id==='zugriff')continue;if(c.type==='removed')T.delete(c.doc.id);else T.set(c.doc.id,c.doc.data())}TLOADED=true;renderHome()});
   db.doc('claude/status').onSnapshot(s=>{ST=s.exists?s.data():null;STloaded=true;renderHome()});
+  db.doc('protokolle/liste').onSnapshot(s=>{PRL=((s.exists&&s.data().list)||[]).filter(p=>p&&p.titel&&p.datum&&p.id!=='uebersicht').sort((a,b)=>(b.datum+(b.bis||'')).localeCompare(a.datum+(a.bis||''))).slice(0,6);renderHome()},()=>{});
   /* To-dos: einmal abonnieren (stand vorher im Wettbewerbe-Zuhörer und kam bei jeder Änderung neu dazu) */
   db.doc('todo/liste').onSnapshot(s=>{TD=(s.exists&&s.data().items)||[];renderHome()});
   /* Fristen aus Wettbewerbe und Studium auf der Startseite; v381: dazu Abgaben und Termine aus dem Kalender (Doc kalender/fristen, {list:[{titel,bis,ort}]}) */
@@ -5732,6 +5827,27 @@ body{background:var(--bg)}
 #home:not(.hload) #hToday{animation:pofEin 240ms var(--ease) both}
 @keyframes pofEin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#home:not(.hload) #hToday{animation:pofEinR 160ms linear both}@keyframes pofEinR{from{opacity:0}to{opacity:1}}}
+#home .hk.inv{background:var(--card);color:var(--ink)}#home .hk.inv b{color:var(--ink)}#home .hk.inv small{color:var(--mute)}#home .hk.inv .ico{color:var(--ink)}
+/* 25.12.: Startseite. Zeichen frei statt im Kasten, Kopf rückt hoch (das Logo schwebt als Kugel), Bereiche anordnen */
+#home .hg .tile{border:0;background:none;padding:6px 0 0 0;aspect-ratio:auto;height:50px;place-items:center start}
+#home .hg .tile .ico{width:36px;height:36px;color:var(--ink)}
+@media(hover:hover) and (pointer:fine){#home .hg:hover .tile{background:none}#home .hg:hover .tile .ico{color:var(--ink2)}}
+@media(max-width:760px){body:not(.guest) #home .hhead .hlogo{display:none}}
+#home .hg{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#home.ordnen .hg{touch-action:none;cursor:grab}
+#home.ordnen .hg .tile .ico{animation:pofWackel .5s ease-in-out infinite alternate}
+#home.ordnen .hg:nth-child(2n) .tile .ico{animation-delay:-.25s}
+#home.ordnen .hgrid{min-height:74px;outline:1px dashed var(--line2);outline-offset:6px;border-radius:var(--r-frame)}
+#home.ordnen .hgr.nzleer{display:block}
+#home .hg.zieht{opacity:.18}
+.hgeist{position:fixed;z-index:2300;pointer-events:none;margin:0;opacity:.95;transform:scale(1.12);color:var(--ink)}
+.hgeist .ico{width:40px;height:40px}
+@keyframes pofWackel{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.hordn{position:fixed;z-index:2350;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));display:flex;gap:8px;padding:8px;background:var(--card);border:1px solid var(--line2);border-radius:var(--r-frame)}
+.hordn[hidden]{display:none}
+.hordn button{min-height:40px;padding:0 16px;border:1px solid var(--line2);border-radius:var(--r-pill);background:none;color:var(--ink);font:500 14px var(--ui);white-space:nowrap}
+.hordn .ok{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(prefers-reduced-motion:reduce){#home.ordnen .hg .tile .ico{animation:none}}
 </style>
 <script id="rest-1612-js">
 {
