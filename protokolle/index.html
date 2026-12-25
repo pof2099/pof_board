@@ -419,14 +419,14 @@ document.addEventListener('click',function(e){var t=e.target;
   var u=t.closest('[data-tu]');if(u){var k=u.dataset.tu;
     if(k==='reset'){st.q='';st.ber='';$('suche').value='';malChips();malTage();return}
     st[k]=!st[k];if(k==='weitere')malChips();else malOben();return}
-  var f=t.closest('.lin figure img');if(f){var o=document.createElement('div');o.className='zoom';var g2=document.createElement('img');g2.src=f.src;g2.alt=f.alt;o.appendChild(g2);o.onclick=function(){o.remove()};document.body.appendChild(o)}
+  var f=t.closest('.lin figure img');if(f&&window.POF_ZOOM){POF_ZOOM.open(f.src,f.alt)}
 });
 var qt=0;$('suche').addEventListener('input',function(){clearTimeout(qt);qt=setTimeout(function(){st.q=$('suche').value.trim();malTage()},120)});
 $('schleier').onclick=schliesse;$('zu').onclick=schliesse;$('zur').onclick=schliesse;
 $('neuer').onclick=function(){blaettern(-1)};$('aelter').onclick=function(){blaettern(1)};
 $('druck').onclick=function(){window.print()};
 document.addEventListener('keydown',function(e){
-  var z=document.querySelector('.zoom');if(e.key==='Escape'&&z){z.remove();return}
+  if(window.POF_ZOOM&&POF_ZOOM.offen())return;
   if(!offen)return;
   if(e.key==='Escape'){schliesse();return}
   if(/input|textarea/i.test((e.target.tagName||'')))return;
@@ -457,4 +457,4 @@ function setze(liste){
   }catch(e){$('tage').innerHTML='<div class="leerhin">Öffne die Protokolle in pof Board.</div>'}
 })();
 })();
-</script></body></html>
+</script><script src="../zoomen.js"></script></body></html>

@@ -108,4 +108,4 @@ D.list=merged([]);drawD();
 draw();window.__todoSet=function(d){F=d;draw()};
 (async function(){try{var P=window.parent;if(!P||P===window||!P.claude)throw 0;db=await P.claude.use('db');db.doc('todo/liste').onSnapshot(function(d){if(d.exists){F=d.data();draw()}});db.doc('claude/dauer').onSnapshot(function(d){D={list:merged(d.exists&&d.data().list||[])};drawD()})}catch(e){}})();
 })();
-</script></body></html>
+</script><script src="../zoomen.js"></script></body></html>
