@@ -35,24 +35,29 @@ select{background:var(--bg);color:var(--ink);border:1px solid var(--line2);borde
 .kf{border:1px solid var(--line2);border-radius:var(--r-ctl,6px);height:38px;min-width:38px;display:grid;place-items:center;cursor:pointer}.kf svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.kb{display:flex;gap:6px;overflow-x:auto;margin:-6px 0 14px}.kb figure{margin:0;flex:none;width:84px}.kb img{width:84px;height:64px;object-fit:cover;border:1px solid var(--line);border-radius:var(--r-frame,3px);display:block}.kb figcaption{font:400 10.5px/1.2 var(--rand);letter-spacing:.02em;color:var(--edge);margin-top:5px}
 .tools{display:flex;gap:8px;margin:0 0 14px}.tools .btn{flex:1;text-align:center;padding:11px 14px;font-size:14px}
 #gal{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column}#gal.on{display:flex}
-#gal header{display:flex;align-items:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) 16px 10px}#gal header b{flex:1;font-size:17px}#gal header button{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:var(--r-pill,8px);padding:7px 14px;font:inherit;cursor:pointer}
+#gal header,#lz header{display:flex;align-items:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) 16px 10px}#gal header b,#lz header b{flex:1;font-size:20px}#gal header button,#lz header button{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:var(--r-pill,8px);padding:7px 14px;font:inherit;cursor:pointer}
 .galg{flex:1;overflow:auto;padding:4px 16px 30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-content:start}
-.galg figure{margin:0;border:1px solid var(--line);border-radius:var(--r-frame,3px);overflow:hidden;background:var(--card);cursor:pointer}.galg img{display:block;width:100%;aspect-ratio:10/7;object-fit:contain;background:#c8a57a}.galg figcaption{padding:9px 10px;font-size:13px}.galg figcaption small{display:block;font:400 10.5px/1.3 var(--rand);letter-spacing:.02em;color:var(--edge);margin-top:3px}#gal header b{font-weight:600;letter-spacing:-.01em}
+.galg figure{margin:0;border:1px solid var(--line);border-radius:var(--r-frame,3px);overflow:hidden;background:var(--card);cursor:pointer}.galg img{display:block;width:100%;aspect-ratio:10/7;object-fit:contain;background:#c8a57a}.galg figcaption{padding:9px 10px;font-size:13px}.galg figcaption small{display:block;font:400 10.5px/1.3 var(--rand);letter-spacing:.02em;color:var(--edge);margin-top:3px}#gal header b,#lz header b{font-weight:600;letter-spacing:-.025em}.galg figure{cursor:zoom-in}
 #last .pf{font:400 11px/1.75 var(--rand);letter-spacing:.02em;color:var(--ink2)}#last ol li::marker{font:400 11px var(--rand);color:var(--edge)}
 @media(hover:hover) and (pointer:fine){.btn.g:hover,.lay button:hover,.v3d button:not(.on):hover,#gal header button:hover{border-color:var(--ink2)}.galg figure:hover{border-color:var(--line2)}}
-#galOne{flex:1;overflow:auto;display:none;touch-action:pan-x pan-y pinch-zoom}#galOne img{display:block;width:calc(100% * var(--z,1));max-width:none;margin:0 auto;background:#c8a57a}
-#gal.one .galg{display:none}#gal.one #galOne{display:block}
-.zb{display:none;gap:6px}#gal.one .zb{display:flex}
 .leg{display:flex;gap:12px;flex-wrap:wrap;padding:0 16px 10px;font-size:12px;color:var(--mute)}.leg i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:5px}
+/* Laufzettel: große Häkchen, geschnittene Bögen treten zurück */
+#lz{position:fixed;inset:0;z-index:950;background:var(--bg);display:flex;flex-direction:column}#lz[hidden]{display:none}#lz header{width:100%;max-width:760px;margin:0 auto}#gal header button,#lz header button{min-height:40px}
+.lzi{flex:1;overflow:auto;overscroll-behavior:contain;width:100%;max-width:760px;margin:0 auto;padding:6px 16px 40px}
+.lzr{display:grid;grid-template-columns:104px minmax(0,1fr) 56px;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.lzi .cap{margin-bottom:10px}
+.lzr img{display:block;width:104px;aspect-ratio:10/7;object-fit:contain;background:#c8a57a;border-radius:2px;transition:opacity var(--d2) ease}.lzr b{display:block;font-weight:600;letter-spacing:-.01em}.lzr .rn{display:block;margin-top:4px}.lzr small{display:block;margin-top:6px;font-size:13px;line-height:1.45;color:var(--mute)}
+.lzr button{width:56px;height:56px;padding:0;display:grid;place-items:center;border:1.5px solid var(--line2);border-radius:var(--r-pill);background:none;color:transparent}.lzr svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lzr button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}.lzr.ok img,.lzr.ok>div{opacity:.4}.lzt{margin:16px 0 0;font-size:13.5px;line-height:1.5;color:var(--mute)}
+.w .hint{text-align:left}.tools{flex-wrap:wrap}.tools .btn{white-space:nowrap;padding:11px 10px}
 </style><script src="../theme.js"></script></head><body><div class="w">
 <h1>Modellbau <small class="ver" data-ver="modellbau" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
 <p class="s">Stell ein, was du brauchst. Claude baut daraus immer auf dieselbe Weise das Rhino-9-Modell und die Laserdatei.</p>
 
-<div id="v3w"><div id="v3"><div id="v3load">Modell wird geladen …</div><img id="v3rh" alt="Rhino-Ansicht" hidden></div>
+<div id="v3w"><div id="v3" data-nozoom><div id="v3load">Modell wird geladen …</div><img id="v3rh" alt="Rhino-Ansicht" hidden></div>
 <div class="v3bar"><div class="seg" id="v3mode"><button data-m="3d" class="on">3D</button><button data-m="rh">Rhino-Ansicht</button></div>
 <div class="lay" id="v3lay"></div></div><div class="v3bar v3d" id="v3d"></div></div>
 <div id="kleben" class="kl" hidden><button id="kP" aria-label="Schicht zurück">‹</button><span id="kT"></span><button id="kN" aria-label="Schicht vor">›</button><button id="kOk" class="ok">Geklebt</button><label class="kf" title="Foto dieser Schicht" aria-label="Foto dieser Schicht"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" id="kFoto" accept="image/*" capture="environment" hidden></label></div><div id="kBilder" class="kb"></div>
-<div class="tools"><button class="btn g" id="galB">Pappen ansehen</button><button class="btn g" id="klebenB">Kleben</button><label class="btn g" id="upL">Datei hinzufügen<input type="file" id="upF" accept=".stl,.obj,.3dm,.dxf,.png,.jpg,.jpeg,.webp" hidden></label></div>
+<div class="tools"><button class="btn g" id="galB">Pappen</button><button class="btn g" id="lzB" hidden>Laufzettel</button><button class="btn g" id="klebenB">Kleben</button><label class="btn g" id="upL">Datei<input type="file" id="upF" accept=".stl,.obj,.3dm,.dxf,.png,.jpg,.jpeg,.webp" hidden></label></div>
 <div id="upInfo" class="st" hidden></div>
 <div class="laser" id="laser"></div>
 <div class="sum"><div><b id="oMass">–</b><span>Modellgröße (Ausschnitt)</span></div><div><b id="oSch">–</b><span>Pappschichten</span></div><div><b id="oDick">–</b><span>Gesamthöhe Modell</span></div><div><b id="oStep">–</b><span>Höhenschritt in echt</span></div></div>
@@ -60,7 +65,7 @@ select{background:var(--bg);color:var(--ink);border:1px solid var(--line2);borde
 <div id="lastW" hidden><div class="sec">Letztes Modell</div>
 <div class="card" id="last"></div></div>
 <div class="sec">Maßstab und Ausschnitt</div>
-<div class="hint" id="ortL" style="margin:0 0 12px">Ort: OHLF Wolfsburg (dein Grundstück). Anderen Ort? In der Karte auf „Modell von hier“ oder bei einem Projekt auf „Modell bauen“.</div>
+<div class="hint" id="ortL" style="margin:0 0 12px">Ort: OHLF Wolfsburg (dein Grundstück). Anderer Ort: in der Karte suchen oder lange drücken, dann „Modell von hier“.</div>
 <div class="card">
 <div class="row"><label>Maßstab <b id="vMass"></b></label><input type="range" id="massstab" min="0" max="6" step="1"><small>Je kleiner die Zahl, desto größer das Modell.</small></div>
 <div class="row"><label>Rand um das Grundstück <b id="vPuf"></b></label><input type="range" id="puffer" min="-40" max="0" step="5"><small>0 m = ganzes Oval (60 m Rand). Kleiner = engerer Ausschnitt.</small></div>
@@ -86,9 +91,10 @@ select{background:var(--bg);color:var(--ink);border:1px solid var(--line2);borde
 <div class="cap" id="stCap" hidden><span class="rn" id="stZ"></span><span class="rn m" id="stM"></span></div>
 <div class="hint">Claude erstellt: ein Rhino-9-Modell (wird nur geöffnet, nicht ständig gespeichert), die Laser-DXF-Dateien im gewählten Pappformat und die Häuser als STL. Alles landet im Ordner Claude/Rhino_OHLF. Bäume baut Claude noch von Hand dazu.</div>
 </div>
-<div id="gal" role="dialog" aria-label="Pappen"><header><button id="galBack" hidden>‹ Alle</button><b id="galT">Pappen</b><span class="zb"><button id="zO">−</button><button id="zI">+</button></span><button id="galX">Schließen</button></header>
+<div id="gal" role="dialog" aria-label="Pappen"><header><b id="galT">Pappen</b><button id="galX">Schließen</button></header>
 <div class="leg"><span><i style="background:#d2462f"></i>schneiden</span><span><i style="background:#2f6fd0"></i>gravieren (Linie, Nummern)</span><span><i style="background:#222"></i>Straße gravieren</span><span><i style="background:#888"></i>Passlöcher</span></div>
-<div class="galg" id="galG"></div><div id="galOne"><img id="galImg" alt=""></div></div>
+<div class="galg" id="galG"></div></div>
+<div id="lz" role="dialog" aria-label="Laufzettel" hidden><header><b>Laufzettel</b><button id="lzP" type="button">Als PDF</button><button id="lzX" type="button">Schließen</button></header><div class="lzi" id="lzI"></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module" src="vorschau.js"></script>
 <script src="../versions.js"></script>
@@ -151,8 +157,8 @@ bind();paint();
       +'<div class="hint"><b style="color:var(--ink)">Auf dem Mac:</b><br>'+(e.dateien||[]).map(function(t){return '<span class="pf">'+esc(t)+'</span>'}).join('<br>')+'</div>'
       +(e.schritte?'<div class="hint"><b style="color:var(--ink)">So baust du es</b><ol style="margin:6px 0 0;padding-left:18px">'+e.schritte.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ol></div>':'');
   });
-  db.doc('modell/auftrag').onSnapshot(function(d){if(d.exists){var x=d.data();status(x);ORT=x.ort||null;var ol=document.getElementById('ortL');if(ol&&ORT){ol.innerHTML='Ort: <b style="color:var(--ink)">'+String(ORT.name).replace(/[<>&]/g,'')+'</b> · Radius '+ORT.radius_m+' m <button id="ortX" style="margin-left:8px;border:1px solid var(--line2);background:none;color:inherit;border-radius:var(--r-pill,8px);padding:2px 10px;cursor:pointer">zurück zu OHLF</button>';document.getElementById('ortX').onclick=function(){ORT=null;db.doc('modell/auftrag').set({id:'mb'+Date.now().toString(36),ts:Date.now(),status:'entwurf',params:P,meldung:'Wieder OHLF.'});location.reload()}}paint();if(x.params&&!window.__loaded){window.__loaded=1;P=Object.assign({},DEF,x.params);paint()}}});
+  db.doc('modell/auftrag').onSnapshot(function(d){if(d.exists){var x=d.data();status(x);ORT=x.ort||null;window.MB_ORT=ORT?ORT.name:'';var ol=document.getElementById('ortL');if(ol&&ORT){ol.innerHTML='Ort: <b style="color:var(--ink)">'+String(ORT.name).replace(/[<>&]/g,'')+'</b> · Radius '+ORT.radius_m+' m <button id="ortX" style="margin-left:8px;border:1px solid var(--line2);background:none;color:inherit;border-radius:var(--r-pill,8px);padding:2px 10px;cursor:pointer">zurück zu OHLF</button>';document.getElementById('ortX').onclick=function(){ORT=null;db.doc('modell/auftrag').set({id:'mb'+Date.now().toString(36),ts:Date.now(),status:'entwurf',params:P,meldung:'Wieder OHLF.'});location.reload()}}paint();if(x.params&&!window.__loaded){window.__loaded=1;P=Object.assign({},DEF,x.params);paint()}}});
 })();
 })();
-</script><script src="../vollbild.js" data-stage="#v3w" data-panel=".w"></script>
+</script><script src="../vollbild.js" data-stage="#v3w" data-panel=".w"></script><script src="../zoomen.js"></script>
 </body></html>

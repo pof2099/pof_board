@@ -3,21 +3,23 @@
 <!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://bvsjsqdebwnfdqietxbd.supabase.co https://nominatim.openstreetmap.org https://de.wikipedia.org https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Studium – Bewerbungen</title><meta name="theme-color" content="#000">
 <style>
-/* Kontaktbogen (16.12.2026): Programme, Wettbewerbe und Stipendien als Bildfelder in Reihe, darunter Randzeilen mit Land, Frist und Tagen.
-   Fristen bleiben orange (--amber). Unterlagen einer Bewerbung als Filmstreifen: belichtet = liegt bereit. */
+/* Studium v12 (26.12.2026): Programme, Wettbewerbe und Stipendien als schlanke Zeilen, links die Tage bis zur Frist, Einzelheiten klappen auf.
+   Fristen unter drei Wochen sind orange (--amber). Unterlagen einer Bewerbung als Filmstreifen: belichtet = liegt bereit. */
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--ui);padding:max(20px,env(safe-area-inset-top)) 18px 60px}
 .ico{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px;margin-right:3px}
 .w{max-width:980px;margin:0 auto}h1{font-size:30px;font-weight:600;margin:48px 0 6px;letter-spacing:-.03em}p.s{color:var(--mute);margin:0 0 22px;max-width:70ch}
-.f{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.f label{display:block;width:100%;font-size:12.5px;color:var(--mute);margin-top:10px}
-.c{background:var(--card);border:1px solid var(--line2);color:var(--mute);border-radius:var(--r-frame,3px);padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}.c.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.cnt{display:flex;justify-content:flex-end;margin:18px 0 0}
-/* Bogen: Bildfelder in Reihe, jedes mit Randzeile */
-.sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px;margin:10px 0 0}.sheet.s3{grid-template-columns:repeat(3,minmax(0,1fr))}.sheet>p{grid-column:1/-1}
-.fz{margin:0;display:flex;flex-direction:column;min-width:0}.fz .cap{flex-wrap:wrap;gap:4px 12px}
-.u{border:1px solid var(--line);border-radius:var(--r-frame,3px);background:var(--card);padding:16px 18px;margin:0;flex:1;display:flex;flex-direction:column;min-width:0}.u h3{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}.u .m{color:var(--mute);font-size:13px;margin:2px 0 8px}
-.u .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.u .zl{font:500 26px/1 var(--ui);letter-spacing:-.03em;color:var(--ink2);font-variant-numeric:tabular-nums;margin-top:-2px}.u .zl.bald,.rn.bald{color:var(--amber)}
-.u .fr{font-size:14px}.ok{color:var(--ok)}.chk{color:var(--warn)}.u a{color:var(--ink);font-size:13px;margin-right:14px}.u .row{display:flex;gap:6px;align-items:center;margin-top:auto;padding-top:12px;flex-wrap:wrap}
-.u input[type=checkbox]{accent-color:var(--ink);width:18px;height:18px;vertical-align:-4px}
+/* Eine Zeile für alles: Tage, Name, Einzelheiten klappen auf */
+.wahl{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin:0 0 6px}.wahl .rn{margin-left:auto}.wahl label{position:relative;display:block}.wahl label::after{content:"";position:absolute;right:2px;top:13px;width:6px;height:6px;border:solid var(--faint);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
+.wahl select{appearance:none;-webkit-appearance:none;border:0!important;background:none!important;color:var(--mute)!important;padding:0 17px 0 0;height:38px;font-size:14.5px;cursor:pointer}
+.zln{display:grid;grid-template-columns:minmax(0,1fr);border-top:1px solid var(--line)}
+.zl{border-bottom:1px solid var(--line);min-width:0}.zl summary{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:12px;align-items:center;min-height:62px;padding:9px 0;cursor:pointer;list-style:none}.zl summary::-webkit-details-marker{display:none}
+.tz{font:500 24px/1 var(--ui);letter-spacing:-.04em;font-variant-numeric:tabular-nums}.tz.bald{color:var(--amber)}.tz .rn{letter-spacing:0}
+.tt{min-width:0}.tt b{display:block;font-size:15.5px;font-weight:600;letter-spacing:-.012em;line-height:1.28}.tt small{display:block;margin-top:2px;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfl{width:14px;height:14px;fill:none;stroke:var(--faint);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform var(--d2) var(--ease)}[open]>summary .pfl{transform:rotate(180deg)}
+.zi{padding:0 0 18px 56px;font-size:14.5px;line-height:1.5}.zi p{margin:0 0 8px;color:var(--ink2)}.zi p b{font-weight:500;color:var(--ink)}.zi .mu{color:var(--mute)}
+.zk{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:12px}.zk a{color:var(--ink);font-size:14.5px;text-underline-offset:4px;text-decoration-color:var(--line2)}.zk button{min-height:38px;padding:0 13px;border:1px solid var(--line2);border-radius:var(--r-pill,8px);background:none;color:inherit;font:500 14px var(--ui);cursor:pointer}.zk label{display:inline-flex;align-items:center;gap:8px;min-height:38px;font-size:14.5px}.zk input{accent-color:var(--ink);width:20px;height:20px}
+@media(min-width:900px){.zln{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px;align-items:start}}
+@media(hover:hover) and (pointer:fine){.zl summary:hover .tt b{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}.zk button:hover{border-color:var(--ink2)}}
 /* Abschnittstitel in Satzschrift, Zähler in Randschrift rechts */
 .sec{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px;font-weight:600;letter-spacing:-.01em;color:var(--ink);margin:44px 0 12px;padding-top:14px;border-top:1px solid var(--line)}.sec #wbst{font-weight:400;font-size:13px;color:var(--mute)}
 .n{font-size:12.5px;color:var(--mute);margin-top:22px}
@@ -31,81 +33,111 @@
 .bwc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:14px}.bwc button{min-height:32px;border:1px solid var(--line2);background:none;color:var(--mute);border-radius:1px;padding:4px 6px;font:inherit;font-size:12px;line-height:1.15;cursor:pointer;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:anywhere}.bwc button.on{background:var(--ink2);color:var(--bg);border-color:var(--ink2)}
 @media(max-width:600px){.bwc{grid-template-columns:repeat(3,minmax(0,1fr))}.bwc button{min-height:36px;font-size:11.5px}}
 .bwpdf{display:inline-block;margin:12px 0 2px;font-size:13px;color:inherit;border:1px solid var(--line2);border-radius:var(--r-pill,8px);padding:6px 12px;text-decoration:none}
+/* Mappe je Uni (v111, v133): Deckblatt und Projekte in der Reihenfolge, in der sie im PDF stehen. Antippen = verschieben oder herausnehmen */
+.mpt{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:18px 0 8px;font-size:13px;font-weight:600}
+.mp{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:2px 18px 4px}.mp::-webkit-scrollbar{display:none}
+.bl{flex:none;width:132px;padding:0;border:0;background:none;color:inherit;text-align:left}.bl>span:first-child{display:block;position:relative;width:132px;aspect-ratio:1.414;box-sizing:border-box;background:#fff;border:1px solid var(--line2);border-radius:2px;overflow:hidden}
+.bl img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.bl .rn{display:block;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bl[aria-pressed=true]>span:first-child{outline:2px solid var(--ink);outline-offset:2px}
+.deck>span:first-child{padding:9px 10px;color:#121212}.deck b{display:block;font:700 15px/1 "DIN Alternate",var(--ui);letter-spacing:-.01em}.deck em{position:absolute;left:10px;right:8px;bottom:9px;font:400 7.5px/1.35 var(--ui);font-style:normal;color:#3a3a37}
+.plus>span:first-child{display:grid;place-items:center;background:none;border-style:dashed;color:var(--mute);font-size:22px}
+.mpw{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.mpw button,.mpt button{min-height:36px;padding:0 13px;border:1px solid var(--line2);border-radius:var(--r-pill,8px);background:none;color:inherit;font:500 13.5px var(--ui);cursor:pointer}.mpw button:disabled{opacity:.35}
+.mpa{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px 8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.mpa .bl,.mpa .bl>span:first-child{width:100%}
+.dn{display:flex;gap:10px;align-items:center;max-width:640px;margin:0 0 10px;font-size:13px;color:var(--mute)}.dn input{flex:1;min-width:0;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:var(--r-ctl,6px);padding:9px 11px;font:inherit;font-size:16px}
 /* Abgabe-Check: Ablagefläche, Ergebnis je Datei */
 .ac{display:block;border:1px dashed var(--line2);border-radius:var(--r-frame,3px);padding:18px;cursor:pointer;margin-bottom:10px}.ac b{display:block;font-weight:500}.ac span{font-size:13px;color:var(--mute)}.ac.drag{border-color:var(--ink2);background:var(--card)}
 .acr{display:flex;gap:10px;align-items:flex-start;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px}.acr i{font-style:normal;width:20px;color:var(--mute)}.acr i.ok{color:var(--green)}.acr i.bad{color:var(--red)}.acr small{display:block;color:var(--mute)}.acr .rn{margin-left:6px}
-@media(hover:hover) and (pointer:fine){.c:not(.on):hover,.bwc button:not(.on):hover{color:var(--ink);border-color:var(--ink2)}.ac:hover{border-color:var(--ink2)}.bwr .x:hover{color:var(--ink);border-color:var(--ink2)}}
-@media(max-width:760px){.sheet,.sheet.s3{grid-template-columns:1fr;gap:20px}.sec{margin-top:36px}}
+@media(hover:hover) and (pointer:fine){.bwc button:not(.on):hover{color:var(--ink);border-color:var(--ink2)}.ac:hover{border-color:var(--ink2)}.bwr .x:hover{color:var(--ink);border-color:var(--ink2)}}
+@media(max-width:760px){.sec{margin-top:36px}}
+.ok{color:var(--ok)}.ung{color:var(--faint)}.zl.vorbei{opacity:.5}.rn.bald{color:var(--amber)}
 </style><script src="../theme.js"></script></head><body><div class="w">
-<h1>Studium <small class="ver" data-ver="uni"></small></h1><p class="s">Master ab Wintersemester 2027/28. Wähle Fach, Land, Sprache. Darunter findest du Wettbewerbe für Architektur und Fotografie, die Claude für dich sucht.</p>
-<div class="f"><label>Fach</label><span id="fFach"></span><label>Land</label><span id="fLand"></span><label>Sprache</label><span id="fSpr"></span></div>
-<div class="cnt"><span class="rn" id="listN"></span></div>
-<div id="list" class="sheet"></div>
+<h1>Studium <small class="ver" data-ver="uni"></small></h1><p class="s">Master ab Wintersemester 2027/28, die nächste Frist zuerst. Darunter Bewerbungen, Wettbewerbe und Stipendien.</p>
+<div class="wahl"><label><select id="fFach" data-k="Fach" aria-label="Fach"></select></label><label><select id="fLand" data-k="Land" aria-label="Land"></select></label><label><select id="fSpr" data-k="Spr" aria-label="Sprache"></select></label><span class="rn" id="listN"></span></div>
+<div id="list" class="zln"></div>
 <div class="sec"><span>Abgabe-Check</span></div>
 <label class="ac" id="ac"><input type="file" id="acF" multiple hidden><b>Dateien hier ablegen oder antippen</b><span>Prüft Dateiname, Format und Größe wie bei deinen bisherigen DC-Abgaben, bevor du hochlädst.</span></label>
 <div id="acR"></div>
 <div class="sec"><span>Meine Bewerbungen</span><span class="rn" id="bwN"></span></div>
-<div class="bw"><div class="bwadd"><select id="bwU"></select><button id="bwAdd">+ Bewerbung</button></div><div id="bwL"></div>
-<p class="n">Fristen landen als To-do mit Erinnerung 7 Tage vorher. Portfolio-Sets kommen aus „Website → Portfolio als PDF“.</p></div>
-<div class="sec"><span>Wettbewerbe <span id="wbst"></span></span><span class="rn" id="wbN"></span></div><div class="f" id="wbf"></div><div class="kal" id="kal" hidden><button id="kalAbo">Alle Fristen in meinen Kalender</button><span>Erinnert 7 Tage und 1 Tag vorher. Neue Fristen kommen von selbst dazu.</span></div><div id="wb" class="sheet"></div>
-<div class="sec"><span>Stipendien</span><span class="rn" id="stipN"></span></div><div id="stip" class="sheet s3"></div>
-<p class="n">Fristen ändern sich. „geprüft“ = von der offiziellen Seite abgelesen. Alle anderen: Seite öffnen und Frist selbst bestätigen. Dein Haken „beworben“ bleibt auf diesem Gerät gespeichert.</p>
+<div class="bw"><label class="dn">Name auf dem Deckblatt<input id="bwName" placeholder="leer lassen = ohne Namen" autocomplete="off"></label><div class="bwadd"><select id="bwU"></select><button id="bwAdd">+ Bewerbung</button></div><div id="bwL"></div>
+<p class="n">Fristen landen als To-do mit Erinnerung 7 Tage vorher. Die Mappe ist dasselbe Set wie auf der Website unter „Portfolio als PDF“.</p></div>
+<div class="sec"><span>Wettbewerbe <span id="wbst"></span></span><span class="rn" id="wbN"></span></div><div class="wahl"><label><select id="wbf" aria-label="Wettbewerbe filtern"></select></label></div><div class="kal" id="kal" hidden><button id="kalAbo">Alle Fristen in meinen Kalender</button><span>Erinnert 7 Tage und 1 Tag vorher. Neue Fristen kommen von selbst dazu.</span></div><div id="wb" class="zln"></div>
+<div class="sec"><span>Stipendien</span><span class="rn" id="stipN"></span></div><div id="stip" class="zln"></div>
+<p class="n">„geprüft“ heißt: an dem Tag von der offiziellen Seite abgelesen. Bei „ungeprüft“ erst die Seite öffnen. Der Haken „beworben“ bleibt auf diesem Gerät.</p>
 </div><script>
 const g=q=>'https://www.google.com/search?q='+encodeURIComponent(q);
-const U=[
-{n:'Architektur (M.A.)',u:'TU München',l:'DE',s:['Deutsch','Englisch'],f:'Architektur',fr:'1.4. – 31.5. (nur Wintersemester)',v:1,no:'Eignungsverfahren mit Mappe',lk:'https://www.tum.de/studium/studienangebot/detail/architektur-master-of-arts-ma'},
-{n:'Master Architecture',u:'ETH Zürich',l:'CH',s:['Englisch','Deutsch'],f:'Architektur',fr:'Herbst/Winter vor Start',no:'Mappe, Gebühren moderat, Frist früh',lk:g('ETH Zürich Master Architektur Bewerbung Frist')},
-{n:'MSc Architecture, Urbanism and Building Sciences',u:'TU Delft',l:'NL',s:['Englisch'],f:'Architektur',fr:'Januar bis 1. April',no:'Mappe + Motivation, früh bewerben',lk:g('TU Delft MSc Architecture Urbanism Building Sciences application deadline')},
+/* Stand 26.12.2026. v = beim Anbieter abgelesen am …, oj = die Seite nennt kein Jahr, bis = Fristende zum Sortieren, mp = was die Mappe darf */
+const G='26.12.2026',U=[
+{n:'Architecture (Master)',u:'Aalto University',l:'FI',s:['Englisch'],f:'Architektur',bis:'2027-01-05',fr:'5.1.2027, Unterlagen bis 12.1.',v:G,no:'Zwei eigene Texte (400 und 600 Wörter) und eine Erklärung zur KI-Nutzung',mp:{s:24,h:'bis A3, mit Lebenslauf'},lk:'https://www.aalto.fi/en/study-options/masters-programme-in-architecture'},
+{n:'Architecture (MSc)',u:'KTH Stockholm',l:'SE',s:['Englisch'],f:'Architektur',bis:'2027-01-15',fr:'15.1.2027',v:G,no:'',mp:{s:10,ohne:1,h:'9 Seiten und Deckblatt, 15 MB, ohne Namen und Büroarbeit'},lk:'https://www.kth.se/en/studies/master/architecture'},
+{n:'Architecture (MSc)',u:'Lund University',l:'SE',s:['Englisch'],f:'Architektur',bis:'2027-01-15',fr:'15.1.2027',v:G,no:'',lk:'https://www.lunduniversity.lu.se/study/architecture-masters-programme-TAMAR'},
+{n:'Architecture and Urban Design (MSc)',u:'Chalmers Göteborg',l:'SE',s:['Englisch'],f:'Architektur',bis:'2027-01-15',fr:'15.1.2027',v:G,no:'',lk:'https://www.chalmers.se/en/education/application-and-admission/apply-for-masters-programmes/key-dates-for-masters-studies/'},
+{n:'Architecture (MSc)',u:'Politecnico di Milano',l:'IT',s:['Englisch'],f:'Architektur',bis:'2027-01-28',fr:'28.1.2027, zweite Runde für die EU 1.3. bis 18.3.',v:G,no:'',lk:'https://www.polimi.it/en/prospective-students/how-to-apply/admission-to-laurea-magistrale/foreign-qualification/deadlines'},
+{n:'Architecture (Master)',u:'Aarhus School of Architecture',l:'DK',s:['Englisch'],f:'Architektur',bis:'2027-02-01',fr:'1.2.',v:G,oj:1,no:'',lk:'https://aarch.dk/en/master/'},
+{n:'M ARCH: Architecture',u:'Central Saint Martins, London',l:'GB',s:['Englisch'],f:'Architektur',bis:'2027-02-17',fr:'17.2.2027',v:G,no:'',lk:'https://www.arts.ac.uk/csm/courses/postgraduate/m-arch-architecture/'},
+{n:'Architecture (MArch)',u:'The Bartlett, UCL London',l:'GB',s:['Englisch'],f:'Architektur',bis:'2027-02-26',fr:'26.2.2027',v:G,no:'Erwartet ein Jahr Büropraxis nach dem Bachelor',lk:'https://www.ucl.ac.uk/study/prospective-students/graduate/courses/architecture-march'},
+{n:'Architecture (Master)',u:'Royal Danish Academy, Kopenhagen',l:'DK',s:['Englisch'],f:'Architektur',bis:'2027-03-01',fr:'1.3.2027',v:G,no:'',lk:'https://royaldanishacademy.com/en/node/1404'},
+{n:'Architektur (Master)',u:'UdK Berlin',l:'DE',s:[],f:'Architektur',bis:'2027-03-05',fr:'5.2. bis 5.3.',v:G,oj:1,no:'',lk:'https://udk-berlin.de/en/application/applicationguide/architecture-master'},
+{n:'Architecture (MSc)',u:'EPFL Lausanne',l:'CH',s:[],f:'Architektur',bis:'2027-03-31',fr:'31.3.2027',v:G,no:'',lk:'https://www.epfl.ch/education/admission/master-admission-criteria-application/online-application/'},
+{n:'MSc Architecture, Urbanism and Building Sciences',u:'TU Delft',l:'NL',s:['Englisch'],f:'Architektur',bis:'2027-04-01',fr:'1.4.',v:G,oj:1,no:'Mappe und Motivation',lk:'https://tudelft.nl/onderwijs/toelating-en-aanmelding/msc-international-diploma/dates-deadlines'},
+{n:'Architecture, Building and Planning (MSc)',u:'TU Eindhoven',l:'NL',s:['Englisch'],f:'Architektur',bis:'2027-05-01',fr:'1.5.',v:G,oj:1,no:'',lk:'https://www.tue.nl/en/education/graduate-school/master-architecture-building-and-planning'},
+{n:'Architektur (M.A.)',u:'TU München',l:'DE',s:['Deutsch','Englisch'],f:'Architektur',bis:'2027-05-31',fr:'1.4. bis 31.5.2027',v:G,no:'Eignungsverfahren mit Mappe, nur Wintersemester',lk:'https://www.tum.de/studium/studienangebot/detail/architektur-master-of-arts-ma'},
+{n:'Architektur (Master)',u:'TU Braunschweig',l:'DE',s:['Deutsch'],f:'Architektur',bis:'2027-07-15',fr:'15.7., Mappe gleichzeitig',v:G,oj:1,no:'',mp:{s:15,ohne:1,h:'A3 quer, 30 MB, ohne Namen, mit Bachelorarbeit (Zwischenstand reicht)'},lk:'https://tu-braunschweig.de/fileadmin/Redaktionsgruppen/Fakultaeten/FK3/arch/Downloads/arch-msc-zo-2024-Nr1617-konsolidierte-Fassung-2024-11-27.pdf'},
+{n:'Master Architecture',u:'ETH Zürich',l:'CH',s:['Englisch','Deutsch'],f:'Architektur',fr:'Herbst/Winter vor Start',no:'Mappe, Frist früh',lk:g('ETH Zürich Master Architektur Bewerbung Frist')},
 {n:'Architektur (Master)',u:'TU Wien',l:'AT',s:['Deutsch'],f:'Architektur',fr:'meist bis Ende April / Anfang Mai',no:'ohne Eignungsprüfung, Nachweise hochladen',lk:g('TU Wien Master Architektur Zulassung Frist')},
 {n:'Architektur (Master)',u:'TU Graz',l:'AT',s:['Deutsch'],f:'Architektur',fr:'Frühjahr',no:'',lk:g('TU Graz Master Architektur Zulassung Frist')},
 {n:'Architektur / Urbanistik',u:'Bauhaus-Universität Weimar',l:'DE',s:['Deutsch','Englisch'],f:'Architektur',fr:'Frühjahr bis 15.7.',no:'Mappe',lk:g('Bauhaus-Universität Weimar Master Architektur Bewerbung')},
 {n:'Architektur (M.Sc.)',u:'TU Berlin',l:'DE',s:['Deutsch'],f:'Architektur',fr:'bis 15.7. über uni-assist/direkt',no:'',lk:g('TU Berlin Master Architektur Bewerbung Frist')},
-{n:'Architektur (M.Sc.)',u:'RWTH Aachen',l:'DE',s:['Deutsch'],f:'Architektur',fr:'1.3. – 15.7.',no:'Mappe möglich je nach Variante',lk:g('RWTH Aachen Master Architektur Bewerbung Frist')},
+{n:'Architektur (M.Sc.)',u:'RWTH Aachen',l:'DE',s:['Deutsch'],f:'Architektur',fr:'1.3. bis 15.7.',no:'Mappe möglich je nach Variante',lk:g('RWTH Aachen Master Architektur Bewerbung Frist')},
 {n:'Architektur (M.Sc.)',u:'Uni Stuttgart',l:'DE',s:['Deutsch'],f:'Architektur',fr:'Frühjahr bis 15.7.',no:'',lk:g('Universität Stuttgart Master Architektur Bewerbung')},
 {n:'Architektur und Stadtplanung',u:'KIT Karlsruhe',l:'DE',s:['Deutsch'],f:'Architektur',fr:'Frühjahr bis 15.7.',no:'',lk:g('KIT Karlsruhe Master Architektur Bewerbung Frist')},
-{n:'Architektur (Master)',u:'TU Braunschweig',l:'DE',s:['Deutsch'],f:'Architektur',fr:'bis 15.7. / Eignungsverfahren früher',no:'',lk:g('TU Braunschweig Master Architektur Bewerbung')},
-{n:'Architecture (MSc)',u:'KTH Stockholm',l:'SE',s:['Englisch'],f:'Architektur',fr:'Mitte Januar',no:'Portfolio, zwei Empfehlungen',lk:g('KTH Master Architecture application deadline')},
-{n:'Architecture (MSc)',u:'Chalmers Göteborg',l:'SE',s:['Englisch'],f:'Architektur',fr:'Mitte Januar',no:'Portfolio',lk:g('Chalmers Master Architecture and Urban Design application deadline')},
-{n:'Architecture (MSc)',u:'Aarhus School of Architecture',l:'DK',s:['Englisch'],f:'Architektur',fr:'Winter/Frühjahr',no:'Portfolio',lk:g('Aarhus School of Architecture Master application deadline')},
-{n:'Architecture (MSc)',u:'Politecnico di Milano',l:'IT',s:['Englisch'],f:'Architektur',fr:'mehrere Runden, früh im Jahr',no:'Portfolio, TOEFL/IELTS je nach Programm',lk:g('Politecnico di Milano Master Architecture application deadline')},
 {n:'Städtebau / Urban Design',u:'HafenCity Universität Hamburg',l:'DE',s:['Deutsch','Englisch'],f:'Städtebau',fr:'Frühjahr bis 15.7.',no:'',lk:g('HafenCity Universität Master Stadtplanung Bewerbung')},
 {n:'Landschaftsarchitektur (M.Sc.)',u:'TU Berlin',l:'DE',s:['Deutsch'],f:'Landschaftsarchitektur',fr:'bis 15.7.',no:'',lk:g('TU Berlin Master Landschaftsarchitektur Bewerbung')}];
-const S=[['DAAD Stipendien','Stipendien für Master im Ausland, auch für Deutsche','DAAD Stipendium Master Ausland Architektur'],
-['Deutschlandstipendium','300 € im Monat, wird von der Uni vergeben','Deutschlandstipendium Bewerbung Master'],
-['Studienstiftung des deutschen Volkes','Hochbegabtenförderung, Bewerbung über Vorschlag oder Selbstbewerbung','Studienstiftung des deutschen Volkes Bewerbung Master'],
-['Erasmus+','Auslandssemester und Praktikum in Europa','Erasmus+ Master Studierende Förderung'],
-['Auslands-BAföG','Für Studium im Ausland, früh beantragen','Auslands-BAföG Antrag Master'],
-['Architektur-Stiftungen','Z. B. Förderungen der Architektenkammern und Fachstiftungen','Stipendium Architektur Master Stiftung']];
+const S=[
+{n:'Konrad-Adenauer-Stiftung',d:'Mindestens vier Semester Restzeit, Bachelor und Master zählen zusammen',fr:'in der Regel 15.1., 12 Uhr',bis:'2027-01-15',v:G,oj:1,lk:'https://www.kas.de/de/web/begabtenfoerderung-und-kultur/studienfoerderung'},
+{n:'Hans-Böckler-Stiftung',d:'Bewerbung für das Wintersemester',fr:'1.2.',bis:'2027-02-01',v:G,oj:1,lk:'https://www.boeckler.de/de/bewerbungsfristen-2669.htm'},
+{n:'Stiftung der Deutschen Wirtschaft (sdw)',d:'Engagement muss belegt werden',fr:'11.1. bis 2.3.2027, 13 Uhr',bis:'2027-03-02',v:G,lk:'https://www.sdw.org/begabtenfoerderung/studienfoerderwerk/bewerbung'},
+{n:'Friedrich-Naumann-Stiftung',d:'Geht auch im letzten Bachelorsemester, wenn ein Master folgt, auch in der Schweiz. Zwei Gutachten',fr:'1.4. bis 30.4.2027',bis:'2027-04-30',v:G,lk:'https://www.freiheit.org/stipendien'},
+{n:'Friedrich-Ebert-Stiftung',d:'',fr:'30.4. laut Portalen',lk:g('Friedrich-Ebert-Stiftung Stipendium Bewerbung Frist')},
+{n:'Deutschlandstipendium',d:'300 € im Monat, wird von der Uni vergeben. TU Braunschweig 2026: Juni',fr:'je Uni',lk:g('Deutschlandstipendium Bewerbung Master')},
+{n:'DAAD',d:'Master im Ausland',fr:'je Land',lk:g('DAAD Stipendium Master Ausland Architektur')},
+{n:'Studienstiftung des deutschen Volkes',d:'Über Vorschlag oder Selbstbewerbung',fr:'siehe Seite',lk:g('Studienstiftung des deutschen Volkes Bewerbung Master')},
+{n:'Erasmus+',d:'Auslandssemester und Praktikum in Europa',fr:'je Uni',lk:g('Erasmus+ Master Studierende Förderung')},
+{n:'Auslands-BAföG',d:'Für ein Studium im Ausland, früh beantragen',fr:'jederzeit',lk:g('Auslands-BAföG Antrag Master')},
+{n:'Architektur-Stiftungen',d:'Architektenkammern und Fachstiftungen',fr:'siehe Seite',lk:g('Stipendium Architektur Master Stiftung')}];
 let F={Fach:'Architektur',Land:'Alle',Spr:'Alle'},done=JSON.parse(localStorage.getItem('uniDone')||'{}');
 const el=id=>document.getElementById(id),e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const opts={Fach:['Architektur','Städtebau','Landschaftsarchitektur'],Land:['Alle','DE','CH','AT','NL','SE','DK','IT'],Spr:['Alle','Deutsch','Englisch']};
-function chips(k,id){el(id).innerHTML=opts[k].map(o=>`<button class="c ${F[k]===o?'on':''}" data-k="${k}" data-o="${o}">${o}</button>`).join('')}
+const opts={Fach:['Architektur','Städtebau','Landschaftsarchitektur'],Land:['Alle','DE','CH','AT','NL','SE','DK','FI','IT','GB'],Spr:['Alle','Deutsch','Englisch']},LN={DE:'Deutschland',CH:'Schweiz',AT:'Österreich',NL:'Niederlande',SE:'Schweden',DK:'Dänemark',FI:'Finnland',IT:'Italien',GB:'Großbritannien'};
+function chips(k,id){el(id).innerHTML=opts[k].map(o=>`<option value="${o}"${F[k]===o?' selected':''}>${o==='Alle'?(k==='Land'?'Alle Länder':'Jede Sprache'):LN[o]||o}</option>`).join('')}
+/* Tage nach dem Kalender: am Tag der Frist steht „heute“ */
+const tagNr=x=>{const d=new Date(x);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)},tageBis=d=>d?tagNr(typeof d==='number'?d:d+'T12:00')-tagNr(Date.now()):null;
+/* Eine Zeile Herkunft: geprüft mit Datum, oder ungeprüft */
+const her=x=>x.v?`<span class="ok">geprüft ${x.v.slice(0,6)}</span>${x.oj?' · Seite ohne Jahr':''}`:'<span class="ung">ungeprüft</span>';
+/* Alle Listen dieser Seite sind dieselbe Zeile: Tage, Name, Einzelheiten klappen auf */
+const AUF=new Set(),PFL='<svg class="pfl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+const zeile=o=>`<details class="zl${o.d!=null&&o.d<0?' vorbei':''}" data-z="${e(o.id)}"${AUF.has(o.id)?' open':''}><summary><b class="tz${o.d!=null&&o.d>=0&&o.d<=21?' bald':''}">${o.d==null?'':o.d<0?'<span class="rn">vorbei</span>':o.d===0?'<span class="rn bald">heute</span>':o.d}</b><span class="tt"><b>${e(o.t)}</b><small>${e(o.s||'')}</small></span>${o.r?`<span class="rn">${e(o.r)}</span>`:''}${PFL}</summary><div class="zi">${o.h}</div></details>`;
+document.addEventListener('toggle',ev=>{const z=ev.target.dataset&&ev.target.dataset.z;if(z)ev.target.open?AUF.add(z):AUF.delete(z)},true);
+const nachFrist=(a,b)=>{const x=tageBis(a.bis),y=tageBis(b.bis);return (x==null?9e3:x<0?9e4:x)-(y==null?9e3:y<0?9e4:y)};
+const link=(u,t)=>`<a href="${e(u)}" target="_blank" rel="noopener">${t}</a>`;
 function draw(){chips('Fach','fFach');chips('Land','fLand');chips('Spr','fSpr');
- const L=U.filter(x=>x.f===F.Fach&&(F.Land==='Alle'||x.l===F.Land)&&(F.Spr==='Alle'||x.s.includes(F.Spr)));
- LL=L;zaehl();
- el('list').innerHTML=L.length?L.map((x,i)=>{const id=x.u+x.n;return `<figure class="fz"><div class="u"><h3>${e(x.u)}</h3><div class="m">${e(x.n)}</div><div class="fr">Frist: ${e(x.fr)} <span class="${x.v?'ok':'chk'}">${x.v?'geprüft':'bitte prüfen'}</span></div>${x.no?`<div class="m">${e(x.no)}</div>`:''}<div class="row"><a href="${x.lk}" target="_blank" rel="noopener">${x.v?'Offizielle Seite':'Seite suchen'} ↗</a><label style="margin-left:auto"><input type="checkbox" data-id="${e(id)}" ${done[id]?'checked':''}> beworben</label></div></div><figcaption class="cap"><span class="rn">${x.l} · ${x.s.join(', ')}</span><span class="rn">${String(i+1).padStart(2,'0')}</span></figcaption></figure>`}).join(''):'<p class="s">Für diese Auswahl habe ich noch nichts. Sag Claude, was du suchst.</p>';
- el('stip').innerHTML=S.map(s=>`<div class="u"><h3>${e(s[0])}</h3><div class="m">${e(s[1])}</div><div class="row"><a href="${g(s[2])}" target="_blank" rel="noopener">Suchen ↗</a></div></div>`).join('');el('stipN').textContent=S.length}
+ const L=U.filter(x=>x.f===F.Fach&&(F.Land==='Alle'||x.l===F.Land)&&(F.Spr==='Alle'||x.s.includes(F.Spr))).sort(nachFrist);LL=L;zaehl();
+ el('list').innerHTML=L.length?L.map(x=>{const id=x.u+x.n;return zeile({id:'u:'+id,d:tageBis(x.bis),t:x.u,s:x.n,r:done[id]?'beworben':'',h:`<p><b>Frist ${e(x.fr)}</b><br>${her(x)}</p>${x.no?`<p>${e(x.no)}</p>`:''}${x.mp?`<p>Mappe: ${x.mp.ohne?'':x.mp.s+' Seiten '}${e(x.mp.h)}</p>`:''}<p class="mu">${[LN[x.l]||x.l,x.s.join(', ')||'Sprache siehe Seite'].join(' · ')}</p><div class="zk">${link(x.lk,x.v?'Offizielle Seite':'Seite suchen')}<button type="button" data-bewirb="${U.indexOf(x)}">Bewerbung anlegen</button><label><input type="checkbox" data-id="${e(id)}" ${done[id]?'checked':''}> beworben</label></div>`})}).join(''):'<p class="n">Für diese Auswahl habe ich noch nichts.</p>';
+ el('stip').innerHTML=[...S].sort(nachFrist).map(x=>zeile({id:'s:'+x.n,d:tageBis(x.bis),t:x.n,s:x.fr,h:`${x.d?`<p>${e(x.d)}</p>`:''}<p>${her(x)}</p><div class="zk">${link(x.lk,x.v?'Offizielle Seite':'Seite suchen')}</div>`})).join('');el('stipN').textContent=S.filter(x=>x.v).length+' von '+S.length+' geprüft'}
 let LL=[];function zaehl(){el('listN').textContent=LL.length+' Programme · '+LL.filter(x=>done[x.u+x.n]).length+' beworben'}
-document.addEventListener('click',ev=>{const b=ev.target.closest('.c');if(b){F[b.dataset.k]=b.dataset.o;draw()}});
-document.addEventListener('change',ev=>{const c=ev.target.closest('input[data-id]');if(c){done[c.dataset.id]=c.checked;try{localStorage.setItem('uniDone',JSON.stringify(done))}catch(x){}zaehl()}});
+document.addEventListener('change',ev=>{const k=ev.target.dataset.k;if(k&&F[k]!=null){F[k]=ev.target.value;draw()}});
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-bewirb]');if(!b)return;document.getElementById('bwU').value=b.dataset.bewirb;document.getElementById('bwAdd').click();const n=document.querySelector('.bwr:last-child');n&&n.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+document.addEventListener('change',ev=>{const c=ev.target.closest('input[data-id]');if(c){done[c.dataset.id]=c.checked;try{localStorage.setItem('uniDone',JSON.stringify(done))}catch(x){}draw()}});
 draw();
 
 /* Wettbewerbe: Claude sucht automatisch (Architektur und Fotografie) und schreibt sie in den Eintrag uni/wettbewerbe */
 let WB={ts:0,list:[]},wbF='Alle';
 function wbDraw(){
- const fs=['Alle','Architektur','Fotografie','Bald fällig'];
- el('wbf').innerHTML=fs.map(o=>`<button class="c ${wbF===o?'on':''}" data-wb="${o}">${o}</button>`).join('');
+ const fs=['Alle','Architektur','Foto und Kunst','Bauen und Basteln','Bald fällig'],RE={'Architektur':/archit|städte|landschaft/i,'Foto und Kunst':/foto|kunst|film|illustr/i,'Bauen und Basteln':/design|maker|bast|handwerk|3d|technik|möbel/i};
+ el('wbf').innerHTML=fs.map(o=>`<option${wbF===o?' selected':''} value="${o}">${o==='Alle'?'Alle Fächer':o}</option>`).join('');
  el('wbst').textContent=WB.ts?'· Stand '+new Date(WB.ts).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}):'· Claude füllt die Liste beim nächsten Check';
- const now=Date.now();
- let L=(WB.list||[]).filter(x=>!x.bis||x.bis>=now-864e5);
- if(wbF==='Architektur'||wbF==='Fotografie')L=L.filter(x=>x.fach===wbF);
- if(wbF==='Bald fällig')L=L.filter(x=>x.bis&&x.bis-now<45*864e5);
- L.sort((a,b)=>(a.bis||9e15)-(b.bis||9e15));
+ let L=(WB.list||[]).filter(x=>{const d=tageBis(x.bis);return(d==null||d>=0)&&(!RE[wbF]||RE[wbF].test(x.fach||''))&&(wbF!=='Bald fällig'||d!=null&&d<=45)}).sort(nachFrist);
  el('wbN').textContent=(WB.list||[]).length?(wbF==='Alle'?L.length:L.length+' von '+(WB.list||[]).length):'';
- el('wb').innerHTML=L.length?L.map(x=>{const d=x.bis?Math.ceil((x.bis-now)/864e5):null;const urg=d!==null&&d<=21?' bald':'';
-  return `<figure class="fz"><div class="u"><div class="hd"><h3>${e(x.name)}</h3>${d!==null?`<b class="zl${urg}" title="Tage bis zur Frist">${Math.max(0,d)}</b>`:''}</div>${x.wer?`<div class="m">${e(x.wer)}</div>`:''}${x.passt?`<div class="m" style="margin-top:6px">Passt zu: ${e(x.passt)}</div>`:''}<div class="row"><a href="${e(x.url||'#')}" target="_blank" rel="noopener">Seite öffnen ↗</a>${x.bis?`<button class="ics" data-ics="${e(x.name)}">In Kalender</button>`:''}</div></div><figcaption class="cap"><span class="rn">${e(x.fach)} · Frist ${e(x.frist||'siehe Seite')}</span>${d!==null?`<span class="rn${urg}">${d<=0?'heute':'noch '+d+' Tage'}</span>`:''}</figcaption></figure>`}).join(''):'<div class="u"><div class="m">Keine Einträge.</div></div>'}
-document.addEventListener('click',ev=>{const b=ev.target.closest('[data-wb]');if(b){wbF=b.dataset.wb;wbDraw()}
-  const ic=ev.target.closest('[data-ics]');if(ic){const x=(WB.list||[]).find(y=>y.name===ic.dataset.ics);if(x)icsOne(x)}});
+ el('wb').innerHTML=L.length?L.map(x=>zeile({id:'w:'+x.name,d:tageBis(x.bis),t:x.name,s:[x.fach,x.empfehlung==='ja'?'bewerben':x.empfehlung==='nein'?'eher nicht':x.empfehlung].filter(Boolean).join(' · '),h:`<p><b>Frist ${e(x.frist||'siehe Seite')}</b>${x.wer?'<br>'+e(x.wer):''}</p>${x.passt?`<p>Passt zu ${e(x.passt)}</p>`:''}<div class="zk">${link(x.url||'#','Seite öffnen')}${x.bis?`<button type="button" data-ics="${e(x.name)}">In Kalender</button>`:''}</div>`})).join(''):'<p class="n">Keine Einträge.</p>'}
+el('wbf').addEventListener('change',ev=>{wbF=ev.target.value;wbDraw()});
+document.addEventListener('click',ev=>{const ic=ev.target.closest('[data-ics]');if(ic){const x=(WB.list||[]).find(y=>y.name===ic.dataset.ics);if(x)icsOne(x)}});
 /* Kalender: ein Eintrag als .ics, oder alle als Abo (aktualisiert sich selbst) */
 function icsOne(x){const d8=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,'');const q=t=>String(t||'').replace(/[\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//pof//Frist//DE','BEGIN:VEVENT','UID:'+d8(x.bis)+'-'+Date.now()+'@pof','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z'),'DTSTART;VALUE=DATE:'+d8(x.bis),'DTEND;VALUE=DATE:'+d8(x.bis+864e5),'SUMMARY:'+q('Frist: '+x.name),'DESCRIPTION:'+q([x.fach,x.frist,x.url].filter(Boolean).join('\n')),
@@ -120,6 +152,23 @@ const DOKS=['Portfolio','Motivationsschreiben','Lebenslauf','Zeugnisse','Sprachn
 let BW={list:[]},SETS=[],SETD={},bwDb=null;try{BW=JSON.parse(localStorage.getItem('pofBewerb')||'{"list":[]}')}catch(e){}
 const bwE=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 document.getElementById('bwU').innerHTML=U.map((u,i)=>`<option value="${i}">${bwE(u.u)} · ${bwE(u.n)}</option>`).join('');
+let WEB=[],MP={};fetch('../web/projects.json').then(r=>r.json()).then(j=>{WEB=j.filter(p=>p.i&&p.i[0]);bwDraw()}).catch(()=>{});
+const prj=id=>WEB.find(p=>p.id===id),uni=b=>U.find(u=>u.u===b.uni&&u.n===b.prog)||{};
+/* Sets liegen in web/portfolio_sets; die Website liest zuerst ihre Kopie auf dem Gerät, darum beide schreiben */
+function setSave(){try{const L=JSON.parse(localStorage.getItem('pofPortfolioSets')||'{}');localStorage.setItem('pofPortfolioSets',JSON.stringify(Object.assign(L,SETD)))}catch(e){}SETS=Object.keys(SETD);try{bwDb&&bwDb.doc('web/portfolio_sets').set({sets:SETD,ts:Date.now()})}catch(e){}}
+function mappeH(b){const s=SETD[b.set],u=uni(b),ohne=!!(u.mp&&u.mp.ohne);if(!WEB.length)return'';
+  if(!s)return `<div class="mpt"><span>Mappe</span><button data-mpneu>Mappe anlegen</button></div>`;
+  const ids=(s.ids||[]).filter(prj),m=MP[b.id]||{},en=(b.spr||s.lang)==='en',i=ids.indexOf(m.sel),bl=(p,k)=>`<button type="button" class="bl" data-mp="${bwE(p.id)}" aria-pressed="${m.sel===p.id}"><span><img loading="lazy" src="../web/t/${bwE(p.i[0][0])}.jpg" alt=""></span><span class="rn">${k}${bwE(p.t)}</span></button>`;
+  return `<div class="mpt"><span>Mappe</span><span class="rn">Deckblatt + ${ids.length}${b.maxS?' von '+Math.max(0,b.maxS-1):''}</span></div><div class="mp"><div class="bl deck"><span><b>portfolio</b><em>${bwE(b.uni)}<br>${bwE(b.prog)}${ohne||!BW.name?'':'<br>'+bwE(BW.name)}</em></span><span class="rn">${en?'Englisch':'Deutsch'}${ohne?' · ohne Namen':''}</span></div>${ids.map((id,k)=>bl(prj(id),String(k+1).padStart(2,'0')+' ')).join('')}<button type="button" class="bl plus" data-mpplus aria-pressed="${!!m.plus}"><span>+</span><span class="rn">Projekt</span></button></div>`+
+    (i>=0?`<div class="mpw"><button type="button" data-mv="-1"${i?'':' disabled'}>← früher</button><button type="button" data-mv="1"${i<ids.length-1?'':' disabled'}>später →</button><button type="button" data-mv="0">Herausnehmen</button></div>`:'')+
+    (m.plus?`<div class="mpa">${WEB.filter(p=>/Arch|Prakt/.test(p.k)&&!ids.includes(p.id)).concat(WEB.filter(p=>!/Arch|Prakt/.test(p.k)&&!ids.includes(p.id)).slice(0,12)).map(p=>bl(p,'')).join('')}</div>`:'')}
+/* ohneSprung: die Reihe bleibt beim Neuzeichnen dort, wo sie stand */
+function bwNeu(){const L={};document.querySelectorAll('.bwr').forEach(r=>{const m=r.querySelector('.mp');if(m)L[r.dataset.id]=m.scrollLeft});bwDraw();document.querySelectorAll('.bwr').forEach(r=>{const m=r.querySelector('.mp');if(m&&L[r.dataset.id]!=null)m.scrollLeft=L[r.dataset.id]})}
+function mappeKlick(b,t){const s=SETD[b.set],m=MP[b.id]||(MP[b.id]={});
+  if(t.closest('[data-mpneu]')){const n=b.uni;if(!SETD[n])SETD[n]={ids:['arch-5','arch-2','arch-3','arch-1','arch-4'].filter(prj),lang:b.spr||'en',max:+b.maxS||20};b.set=n;setSave();bwDraw();bwSave(true);return true}
+  if(t.closest('[data-mpplus]')){m.plus=!m.plus;m.sel='';bwNeu();return true}
+  const v=t.closest('[data-mv]');if(v&&s){const i=s.ids.indexOf(m.sel),d=+v.dataset.mv;if(i>=0){s.ids.splice(i,1);if(d)s.ids.splice(i+d,0,m.sel);else m.sel=''}setSave();bwNeu();return true}
+  const p=t.closest('[data-mp]');if(p&&s){const id=p.dataset.mp;if(t.closest('.mpa')){s.ids=(s.ids||[]).concat(id);m.sel=id;setSave()}else m.sel=m.sel===id?'':id;bwNeu();return true}return false}
 async function bwSave(todo){BW.ts=Date.now();try{localStorage.setItem('pofBewerb',JSON.stringify(BW))}catch(e){}if(!bwDb)return;try{await bwDb.doc('uni/bewerbungen').set(BW);
   if(todo){const d=await bwDb.doc('todo/liste').get(),T=d.exists?d.data():{items:[]};T.items=(T.items||[]).filter(x=>!String(x.id).startsWith('bw_'));
     BW.list.filter(b=>b.frist&&!['abgeschickt','Zusage','Absage'].includes(b.st)).forEach(b=>{const at=new Date(b.frist).getTime();const fehlt=DOKS.filter(k=>!(b.d||{})[k]);T.items.push({id:'bw_'+b.id,g:'du',t:'Bewerbung '+b.uni+' abschicken',tun:'bis '+new Date(at).toLocaleDateString('de-DE')+(fehlt.length?' · fehlt: '+fehlt.join(', '):''),bis:at,push_vorher:7,prio:1,done:false,at:Date.now()})});
@@ -129,24 +178,25 @@ function bwDraw(){document.getElementById('bwN').textContent=BW.list.length||'';
   <div class="bwg"><div><label>Frist</label><input type="date" data-f="frist" value="${b.frist||''}"></div><div><label>Status</label><select data-f="st">${STAT.map(s=>`<option${s===b.st?' selected':''}>${s}</option>`).join('')}</select></div>
   <div><label>Portfolio-Set</label><select data-f="set"><option value="">–</option>${SETS.map(s=>`<option${s===b.set?' selected':''}>${bwE(s)}</option>`).join('')}</select></div></div>
   <div class="bwg"><div><label>Max. Seiten (Uni-Vorgabe)</label><input type="number" min="1" data-f="maxS" value="${b.maxS||''}"></div><div><label>Sprache</label><select data-f="spr"><option value="">egal</option><option${b.spr==='de'?' selected':''} value="de">Deutsch</option><option${b.spr==='en'?' selected':''} value="en">Englisch</option></select></div><div><label>Prüfung</label><div class="chk">${(()=>{const S=SETD[b.set];if(!b.set||!S)return '<span style="color:var(--mute)">Set wählen</span>';const n=(S.ids||[]).length+1,ok1=!b.maxS||n<=+b.maxS,ok2=!b.spr||S.lang===b.spr,W='<svg class="ico w" viewBox="0 0 24 24" aria-label="Achtung"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5v.5"/></svg>';const H='<span class="ok">✓</span> ';return (ok1?H:W)+n+' Seiten'+(b.maxS?' / '+b.maxS:'')+'<br>'+(ok2?H:W)+(S.lang==='en'?'Englisch':'Deutsch')})()}</div></div></div>
-  ${b.set?`<a class="bwpdf" href="../web/#pdf=${encodeURIComponent(b.set)}${b.maxS?'&max='+b.maxS:''}${b.spr?'&lang='+b.spr:''}">Portfolio-PDF für ${bwE(b.uni||b.set)} bauen →</a>`:''}
+  ${mappeH(b)}${b.set&&SETD[b.set]?`<a class="bwpdf" href="../web/#pdf=${encodeURIComponent(b.set)}${b.maxS?'&max='+b.maxS:''}${b.spr?'&lang='+b.spr:''}&uni=${encodeURIComponent(b.uni)}&prog=${encodeURIComponent(b.prog)}${BW.name&&!(uni(b).mp&&uni(b).mp.ohne)?'&name='+encodeURIComponent(BW.name):''}">PDF bauen</a>`:''}
   <div class="bwc" aria-label="Unterlagen">${DOKS.map(k=>`<button data-d="${k}" class="${(b.d||{})[k]?'on':''}" aria-pressed="${!!(b.d||{})[k]}">${k}</button>`).join('')}</div></div>
   <div class="cap"><span class="rn">${n} von ${DOKS.length} Unterlagen · ${bwE(b.st||'geplant')}</span>${t!=null?`<span class="rn${t<=21?' bald':''}">${t<0?'Frist vorbei':'noch '+t+' Tage'}</span>`:''}</div></div>`}).join('')||'<p class="n" style="margin:10px 0 0">Noch keine. Uni wählen und „+ Bewerbung“.</p>'}
-document.getElementById('bwAdd').onclick=()=>{const u=U[+document.getElementById('bwU').value];BW.list.push({id:Date.now().toString(36),uni:u.u,prog:u.n,frist:'',st:'geplant',set:'',d:{}});bwDraw();bwSave(false)};
-document.getElementById('bwL').addEventListener('click',e=>{const r=e.target.closest('.bwr');if(!r)return;const b=BW.list.find(x=>x.id===r.dataset.id);if(!b)return;
+document.getElementById('bwAdd').onclick=()=>{const u=U[+document.getElementById('bwU').value];BW.list.push({id:Date.now().toString(36),uni:u.u,prog:u.n,frist:u.bis||'',st:'geplant',set:SETD[u.u]?u.u:'',d:{},maxS:u.mp?u.mp.s:'',spr:u.s.length===1?(u.s[0]==='Englisch'?'en':'de'):''});bwDraw();bwSave(false)};
+document.getElementById('bwL').addEventListener('click',e=>{const r=e.target.closest('.bwr');if(!r)return;const b=BW.list.find(x=>x.id===r.dataset.id);if(!b||mappeKlick(b,e.target))return;
   if(e.target.closest('[data-del]')){BW.list=BW.list.filter(x=>x!==b);bwDraw();bwSave(true);return}const d=e.target.closest('[data-d]');if(d){b.d=b.d||{};b.d[d.dataset.d]=!b.d[d.dataset.d];bwDraw();bwSave(true)}});
 document.getElementById('bwL').addEventListener('change',e=>{const r=e.target.closest('.bwr'),f=e.target.dataset.f;if(!r||!f)return;const b=BW.list.find(x=>x.id===r.dataset.id);b[f]=e.target.value;bwDraw();bwSave(true)});
+document.getElementById('bwName').value=BW.name||'';document.getElementById('bwName').addEventListener('change',e=>{BW.name=e.target.value.trim();bwNeu();bwSave(false)});
 bwDraw();
 (async()=>{try{const P=window.parent;if(!P||P===window||!P.claude)return;bwDb=await P.claude.use('db');
-  bwDb.doc('uni/bewerbungen').onSnapshot(d=>{if(d.exists&&(d.data().ts||0)>=(BW.ts||0)){BW=d.data();bwDraw()}});
+  bwDb.doc('uni/bewerbungen').onSnapshot(d=>{if(d.exists&&(d.data().ts||0)>=(BW.ts||0)){BW=d.data();document.getElementById('bwName').value=BW.name||'';bwNeu()}});
   bwDb.doc('web/portfolio_sets').onSnapshot(d=>{if(d.exists){SETD=d.data().sets||{};SETS=Object.keys(SETD);bwDraw()}})}catch(e){}})();
 (async()=>{try{const P=window.parent;if(!P||P===window||!P.claude)return;const db=await P.claude.use('db');db.doc('uni/wettbewerbe').onSnapshot(d=>{if(d.exists){WB=d.data();wbDraw()}})}catch(x){}})();
 </script><script src="../versions.js"></script><script>document.querySelectorAll("[data-ver]").forEach(function(e){e.textContent=window.pofVer?pofVer(e.dataset.ver):""});
-/* v175 + v134 Abgabe-Check: Name wie DC_WiSe26-27_Friedrich_Peer_5419458_Task6.pdf, sinnvolle Größe */
+/* v175 + v134 Abgabe-Check: Name wie DC_WiSe26-27_Nachname_Vorname_Matrikelnummer_Task6.pdf, sinnvolle Größe */
 (function(){var F=document.getElementById('acF'),Z=document.getElementById('ac'),R=document.getElementById('acR');if(!F)return;
- var MUSTER=/^DC_WiSe\d{2}-\d{2}_Friedrich_Peer_5419458_Task\d+(_GH)?\.(pdf|png|jpe?g|gh|3dm)$/;
+ var MUSTER=/^DC_WiSe\d{2}-\d{2}_([A-Za-zÄÖÜäöüß-]+_[A-Za-zÄÖÜäöüß-]+_\d{7})_Task\d+(_GH)?\.(pdf|png|jpe?g|gh|3dm)$/,ICH='';try{ICH=localStorage.getItem('pofAbgabeName')||''}catch(e){}
  function pruef(fs){var h='',task=null;[].forEach.call(fs,function(f){var p=[],ok=true,mb=f.size/1048576,ext=(f.name.split('.').pop()||'').toLowerCase();
-   if(!MUSTER.test(f.name)){ok=false;var m=f.name.match(/task\s*(\d+)/i);p.push('Name passt nicht. So: DC_WiSe26-27_Friedrich_Peer_5419458_Task'+(m?m[1]:'N')+'.'+ext)}else{var t=f.name.match(/Task(\d+)/)[1];if(task&&task!==t){ok=false;p.push('Andere Task-Nummer als die anderen Dateien')}task=t}
+   if(!MUSTER.test(f.name)){ok=false;var m=f.name.match(/task\s*(\d+)/i);p.push('Name passt nicht. So: DC_WiSe26-27_'+(ICH||'Nachname_Vorname_Matrikelnummer')+'_Task'+(m?m[1]:'N')+'.'+ext)}else{var wer=f.name.match(MUSTER)[1];if(!ICH){ICH=wer;try{localStorage.setItem('pofAbgabeName',wer)}catch(e){}}else if(ICH!==wer){ok=false;p.push('Name oder Nummer anders als sonst: '+ICH)}var t=f.name.match(/Task(\d+)/)[1];if(task&&task!==t){ok=false;p.push('Andere Task-Nummer als die anderen Dateien')}task=t}
    if(ext==='pdf'&&mb>20){ok=false;p.push('PDF ist '+mb.toFixed(1)+' MB – über 20 MB, beim Export komprimieren')}
    if(/png|jpe?g/.test(ext)&&mb>15){ok=false;p.push('Bild ist '+mb.toFixed(1)+' MB – kleiner speichern')}
    if(f.size<2048){ok=false;p.push('Datei ist fast leer')}
