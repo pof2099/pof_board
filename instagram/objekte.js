@@ -7,7 +7,7 @@ const FIL=[['d2462f','Rot'],['f2f0ea','Weiß'],['1f1f21','Schwarz'],['8a8d92','G
 const BG=['e9e5de','f4f3f0','ece4d9','e4e8e4','efe3e1','e3e5ec','f1ece0','e8e1ea'];
 const MUSTER={glatt:'Glatt',rippe:'Rippe',stachel:'Stachel',kapsel:'Kapsel',schuppe:'Schuppe',welle:'Welle',facette:'Facette',noppe:'Noppe',zickzack:'Zickzack',blase:'Blase',spirale:'Spirale'};
 const TYP={vase:['Vase','Behälter'],lampe:['Lampe','Objekt'],stapel:['Stapel','Objekt'],feuerzeug:['Feuerzeug-Hülle','Behälter'],pinnwand:['Pinnwand','Objekt'],desk:['Desk Organizer','Behälter'],klemme:['Klemme','Objekt']};
-const TYPEN=Object.keys(TYP);
+const TYPEN=Object.keys(TYP).filter(t=>t!=='vase'); /* keine Vasen auf Social (pof, 21.12.2026) */
 
 /* ---------- Parameter: alles aus dem Seed, einzelne Werte überschreibbar ---------- */
 function info(spec){const r=rng(spec.seed||1),pk=a=>a[Math.floor(r()*a.length)],ri=(a,b)=>a+Math.floor(r()*(b-a+1)),rf=(a,b)=>a+r()*(b-a);
@@ -148,7 +148,7 @@ const TX={vase:P=>[`${P.name}. ${P.form[0].toUpperCase()+P.form.slice(1)}-Form, 
   desk:P=>[`Desk Organizer ${P.name}: ${P.faecher.length} Fächer${P.becher?' plus Stiftebecher':''}, jedes unterschiedlich hoch. Aufgeräumt, ohne langweilig zu sein.`,`Desk, sorted.`,'#desksetup #organizer #3dprinting #studiopof'],
   pinnwand:P=>[`Pinnwand ${P.name}: Lochraster plus ${P.teile.length} Halter zum Umstecken. Alles gedruckt, alles verschiebbar.`,`Pegboard, but make it playful.`,'#pegboard #wallstorage #3dprinting #studiopof'],
   klemme:P=>[`Klemme ${P.name}: ${P.art==='kamm'?P.n+' Finger für Stifte und Kabel':'hält Rohre bis '+P.dm+' mm'}. Zwei Schrauben, fertig.`,`Tiny part, big fix.`,'#3dprinting #functionalprint #maker #studiopof']};
-function gen(seed,k=0,off,heute=new Date()){const r=rng(seed*7+3),o7=Math.floor(r()*7),typ=TYPEN[(k+(off==null?o7:off))%7],spec={typ,seed},P=info(spec),reel=r()<.45,w=WANN[Math.floor(r()*WANN.length)];
+function gen(seed,k=0,off,heute=new Date()){const r=rng(seed*7+3),o7=Math.floor(r()*7),typ=TYPEN[(k+(off==null?o7:off))%TYPEN.length],spec={typ,seed},P=info(spec),reel=r()<.45,w=WANN[Math.floor(r()*WANN.length)];
   const d=new Date(heute);d.setDate(d.getDate()+k+1);const t=TX[typ](P);
   return {id:'g'+seed,gen:1,obj:spec,art:reel?'reel':'karussell',titel:(reel?'Reel · ':'')+P.label+' '+P.name,text:t.join('\n\n'),d:d.toISOString().slice(0,10),zeit:w[0],warum:w[1],pl:['ig','tt','x','th','pin'],
     reel:'0–1 s  '+P.name+' von vorn, Licht von links\n1–5 s  eine ganze Drehung, Schatten wandert mit\n5–6 s  stehen lassen, pof-Logo'}}
