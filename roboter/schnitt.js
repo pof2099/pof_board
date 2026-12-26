@@ -66,11 +66,11 @@ export function schnitt(el,d){const W=Math.max(260,el.clientWidth||440),L=lage(d
 
 export function detail(el,d){const W=Math.max(260,el.clientWidth||440),L=lage(d.mitte),B=d.brett,R=d.pr.R||40,yn=-R,teile=kopfEbene(L),cg=Math.cos(GIER),sg=Math.sin(GIER),
     fl=(()=>{const p=KOPF.flansch,bx=cg*p[0]-sg*p[1],by=sg*p[0]+cg*p[1];return Math.sin(L.w)*bx+Math.cos(L.w)*by})();
-  const y0=Math.min(yn-160,-d.bg/2-52),y1=yn+Math.max(70,d.bw*3),tief=B<=45,z0=tief?-9:B-28,z1=Math.max(tief?d.hind+20:0,B+d.nh+KOPF.flansch[2]+22),k=W/(y1-y0),h=Math.min(250,(z1-z0)*k),X=y=>(y-y0)*k,Z=z=>h-(z-z0)*k,id='d'+Math.random().toString(36).slice(2,7),S=[defs(id)];
+  const y0=Math.min(yn-172,-d.bg/2-52),y1=yn+Math.max(70,d.bw*3),tief=B<=45,z0=tief?-9:B-28,z1=Math.max(tief?d.hind+20:0,B+d.nh+KOPF.flansch[2]+22),k=W/(y1-y0),h=Math.min(250,(z1-z0)*k),X=y=>(y-y0)*k,Z=z=>h-(z-z0)*k,id='d'+Math.random().toString(36).slice(2,7),S=[defs(id)];
   const zt=B+d.nh,rk=rot(d.pr,'kopf'),rd=rot(d.pr,'duese'),rh=rot(d.pr,'hoehe'),ku=zt+d.kopf;
   if(tief)S.push(`<rect x="0" y="${f(Z(0))}" width="${W}" height="${f(9*k)}" fill="url(#${id}h)"/><path d="M0 ${f(Z(0))}H${W}" stroke="var(--ink)" stroke-width="1.6"/>`);
   /* Brett */
-  const bl=X(-d.bg/2),bd=Math.min(18,Math.max(B,.1));S.push(`<rect x="${f(bl)}" y="${f(Z(B))}" width="${f(W-bl+4)}" height="${f(Math.max(1.5,bd*k))}" fill="var(--raise)" stroke="${rh?'var(--red)':'var(--ink)'}" stroke-width="1.4"/>`);
+  const bl=X(-d.bg/2),bd=Math.min(18,Math.max(B,.1));if(bl<W)S.push(`<rect x="${f(bl)}" y="${f(Z(B))}" width="${f(W-bl+4)}" height="${f(Math.max(1.5,bd*k))}" fill="var(--raise)" stroke="${rh?'var(--red)':'var(--ink)'}" stroke-width="1.4"/>`);
   if(B-bd>.5)S.push(`<path d="M${f(bl+14)} ${f(Z(0))}V${f(Z(B-bd))}" stroke="var(--edge)" stroke-dasharray="3 3"/>`);
   /* Leiste am Tischrand: angenommen, darum gestrichelt */
   const lx=X(-d.bg/2-34),lw=26*k;if(tief)S.push(`<rect x="${f(lx)}" y="${f(Z(d.hind))}" width="${f(lw)}" height="${f(d.hind*k)}" fill="none" stroke="var(--edge)" stroke-dasharray="4 3"/>`);
@@ -87,5 +87,6 @@ export function detail(el,d){const W=Math.max(260,el.clientWidth||440),L=lage(d.
   const mx=lx+lw/2,c1=rk?'var(--red)':'var(--ink2)';if(tief){if(Math.abs(Z(ku)-Z(d.hind))>4)S.push(mass(mx,Z(d.hind),Z(ku),c1));S.push(text(mx+8,(Z(d.hind)+Z(ku))/2+4,de(d.pr.luft)+' mm',{c:c1,h:1}))}else S.push(text(4,h-6,de(d.pr.luft)+' mm Luft bis zur Leiste',{c:c1}));
   const nx=X(yn)+Math.max(bw/2,6*k)+12,c2=rd?'var(--red)':'var(--ink2)';S.push(`<path d="M${f(X(yn)+3)} ${f(Z(zt))}H${f(nx+5)}" stroke="${c2}" stroke-width=".8" stroke-dasharray="2 2"/>`,mass(nx,Z(B),Z(zt),c2),text(nx+9,Math.min(Z(zt),Z(B)-5)-1,de(d.nh,1)+' mm',{c:c2,h:1}));
   if(bd*k>=12&&bl<W-90)S.push(text(W-6,Z(B-bd/2)+4,'Brett '+de(B,1),{a:'end',c:'var(--ink2)'}));
-  if(tief&&lx>70&&lx<W-40)S.push(text(lx-7,Z(0)-6,'Leiste '+de(d.hind),{a:'end'}));
+  /* links von der Leiste; reicht der Druck über sie hinaus, steht dort die Düse, dann nur das Maß */
+  if(tief&&lx>78&&lx<W-40)S.push(text(lx-7,Z(0)-6,(lx<X(yn)||lx>nx+118?'Leiste ':'')+de(d.hind),{a:'end'}));
   el.innerHTML=`<svg viewBox="0 0 ${W} ${f(h)}" width="${W}" height="${f(h)}" role="img" aria-label="Detail an der Düse: Abstand zum Brett und Luft unter dem Kopf" style="display:block;max-width:100%;height:auto">${S.join('')}</svg>`}
