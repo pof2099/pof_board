@@ -68,10 +68,10 @@ body.vb.vbs .rbp{display:none}
 .marken{position:relative;height:14px;margin:0 8px}.marken span{position:absolute;transform:translateX(-50%);color:var(--blue);white-space:nowrap}.marken span::before{content:"";position:absolute;left:50%;top:-9px;width:1px;height:8px;background:var(--blue)}
 .vchips.k button{min-height:36px}.lk{border:0;background:none;padding:6px 0;color:var(--ink);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.hin{display:block;color:var(--mute);font-size:13px;line-height:1.45;margin-top:7px}
 /* Druckprotokoll: Kontaktbogen */
-.pfoto{position:relative;display:grid;place-items:center;aspect-ratio:4/3;border:1px dashed var(--line2);border-radius:var(--r-frame,3px);background:var(--card2);color:var(--mute);font-size:14px;cursor:pointer;overflow:hidden;text-align:center;margin:0}.pfoto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pfoto svg,.pleer svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto 8px}.pfoto input{position:absolute;inset:0;opacity:0;cursor:pointer;height:100%}.pfoto[hidden],.pfoto img[hidden]{display:none}
+.pfoto{position:relative;display:grid;place-items:center;aspect-ratio:4/3;border:1px dashed var(--line2);border-radius:var(--r-frame,3px);background:var(--card2);color:var(--mute);font-size:14px;cursor:pointer;overflow:hidden;text-align:center;margin:0}.pfoto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pfoto svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto 8px}.pfoto input{position:absolute;inset:0;opacity:0;cursor:pointer;height:100%}.pfoto[hidden],.pfoto img[hidden]{display:none}.pfoto:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 .pbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 12px;margin-top:16px}.pbg button{border:0;background:none;padding:0;text-align:left;color:var(--ink);font:inherit;cursor:pointer;min-width:0}
 .pbg .bf{display:block;position:relative;aspect-ratio:4/3;border:1px solid var(--line);border-radius:var(--r-frame,3px);background:var(--card2);overflow:hidden}.pbg .bf img,.pbg .bf svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pbg .cap{margin-top:6px}.pbg .tx{display:block;font-size:13px;line-height:1.35;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pov{position:fixed;inset:0;z-index:950;background:var(--bg);overflow:auto;padding:max(16px,env(safe-area-inset-top)) 18px 60px}.pov .w{padding-bottom:20px}.pov .bild{display:block;width:100%;max-height:62vh;object-fit:contain;background:var(--card2);border:1px solid var(--line);border-radius:var(--r-frame,3px)}
+.pov{position:fixed;inset:0;z-index:950;background:var(--bg);overflow:auto;padding:max(16px,env(safe-area-inset-top)) 18px 60px}.pov .w{padding-bottom:20px}@media(max-width:760px){.pov{padding-top:calc(54px + env(safe-area-inset-top))}}.pov .bild{display:block;width:100%;max-height:62vh;object-fit:contain;background:var(--card2);border:1px solid var(--line);border-radius:var(--r-frame,3px)}
 .wt{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin:14px 0 0}@media(max-width:560px){.wt{grid-template-columns:1fr}}.wt div{display:flex;justify-content:space-between;gap:14px;border-top:1px solid var(--line);padding:7px 0;font-size:14px}.wt span{color:var(--mute)}.wt b{font:400 11px/1.6 var(--rand);letter-spacing:.02em;text-align:right}
 /* Wulst: gerechnet und echt nebeneinander */
 .wv{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}@media(max-width:560px){.wv{grid-template-columns:1fr}}.wv figure{margin:0;min-width:0}.wv figcaption{margin-top:6px}
@@ -99,7 +99,7 @@ body.vb.vbs .rbp{display:none}
 <details style="margin:12px 0 0;background:none"><summary>Annahmen ändern</summary><div class="grid" style="margin-top:12px">
 <div><label for="kopf">Kopf über der Düse, tiefste Stelle (mm)</label><input id="kopf" type="number" step="1" min="0" max="200"></div><div><label for="hind">Leisten und Schrauben am Tisch (mm)</label><input id="hind" type="number" step="1" min="0" max="200"></div>
 <div><label for="sich">Sicherheit unter dem Kopf (mm)</label><input id="sich" type="number" step="1" min="5" max="100"></div><div><label for="eimer">Eimer über dem Druck (mm)</label><input id="eimer" type="number" step="5" min="0" max="200"></div></div>
-<p>Kopf: aus der Pose vom 14.12., Mitte Handgelenk 78 mm über der Düse, minus Halbmesser und Halter. Leisten: aus den Fotos geschätzt. Eimer: 100 mm wie im Skript.</p></details></div>
+<p>Kopf: am Foto vom 14.12. gemessen, Unterkante Handgelenk 66 mm über der Düsenspitze, 6 mm abgezogen. Leisten: Schraubköpfe am selben Foto rund 20 mm, gerechnet mit 25. Eimer: 100 mm wie im Skript.</p></details></div>
 
 <div class="sec">Ablauf <small style="text-transform:none;letter-spacing:0">wie in Grasshopper – tippe auf einen Baustein</small></div>
 <div class="nodes" id="nodes"></div>
@@ -118,7 +118,7 @@ body.vb.vbs .rbp{display:none}
 
 
 <div class="sec" id="secTon">Ton, Luftdruck, Wulst</div>
-<div class="card"><label>Gemessene Werte einsetzen</label><div class="vchips k" id="echt" style="margin:0 0 14px"></div><div class="grid">
+<div class="card"><label>Bewährte Werte einsetzen</label><div class="vchips k" id="echt" style="margin:0 0 14px"></div><div class="grid">
 <div><label>Luftdruck <span class="val" id="vDruck">7,1 bar</span></label><input type="range" id="druck" min="1" max="8" step="0.1" value="7.1"></div>
 <div><label>Düse Ø <span class="val" id="vDd">6 mm</span></label><input type="range" id="dd" min="3" max="12" step="0.5" value="6"></div>
 <div><label>Ton</label><select id="ton"><option value="weich">weich (frisch, nass)</option><option value="mittel" selected>mittel</option><option value="fest">fest (lederhart-nah)</option></select></div>
@@ -197,7 +197,7 @@ if(window.parent===window){const s=document.createElement('button');s.id='rSend'
 </div><script>
 const $=i=>document.getElementById(i);
 /* Grundwerte wie im Skript (3 mm Schicht, 9 mm/s, Brett 250 × 9 mm) und aus der Session vom 14.12. (Druckmitte). ba = Brett-Höhe automatisch, bm = wann gemessen */
-const K='pofRobot',D={sys:'ITE-UR5',ip:'192.168.1.201',tool:'ClayExtruder',mot:'Linear',lh:3,sp:9,nh:3,bh:9,bg:250,part:1,rot:0,mx:-528,my:-190,kopf:35,hind:25,sich:15,eimer:100,kd:70,kl:220,rest:10,f0:100,ba:1,bm:null};
+const K='pofRobot',D={sys:'ITE-UR5',ip:'192.168.1.201',tool:'ClayExtruder',mot:'Linear',lh:3,sp:9,nh:3,bh:9,bg:250,part:1,rot:0,mx:-528,my:-190,kopf:60,hind:25,sich:15,eimer:100,kd:70,kl:220,rest:10,f0:100,ba:1,bm:null};
 let S=Object.assign({},D);try{const alt=JSON.parse(localStorage.getItem(K)||'{}');Object.assign(S,alt);if(alt.ba==null&&alt.bh>0)S.ba=0}catch(e){}
 const T_=['sys','ip','tool','mot'],F=Object.keys(D).filter(k=>k!=='ba'&&k!=='bm'),U={lh:'mm',sp:'mm/s',nh:'mm',bh:'mm',bg:'mm',f0:'%'};
 window.robSetz=o=>{Object.assign(S,o);save()};

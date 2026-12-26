@@ -22,7 +22,7 @@ export function schnitt(el,d){const W=Math.max(260,el.clientWidth||440),L=lage(d
   /* Punkt, an dem der Arm steht: Spitze über Tisch */
   const pose=(p,dz=0)=>{if(!u)return null;const[r,t]=L.zuRob(p.x,p.y),A=arm(d.sys,r,t,B+d.nh+p.z+dz);return A.ok?glieder(d.sys,A.q):null};
   const start=hat?d.pts[0]:{x:0,y:0,z:0},obenP={x:0,y:0,z:H},hoch=[pose(start),pose(obenP,d.eimer),pose(obenP)].filter(Boolean).flatMap(g=>[g.oben[1][2],g.unten[0][2]]);
-  const rechts=Math.max(d.bg/2,R)+((d.wechsel||[]).length?205:150),y0=u?-L.ab-125:-Math.max(d.bg/2,R)-120,y1=rechts,z0=-34,zk=d.pr.bereich.maxH!=null?d.pr.bereich.maxH:H+(hat?d.eimer:60),z1=Math.max(B+d.nh+zk+(u?318:60),B+d.nh+H+(hat?d.eimer:0)+30,...hoch.map(z=>z+75));
+  const rechts=Math.max(d.bg/2,R)+((d.wechsel||[]).length?205:150),y0=u?-L.ab-125:-Math.max(d.bg/2,R)-120,y1=rechts,z0=-34,zk=d.pr.bereich.maxH!=null?d.pr.bereich.maxH:H+(hat?d.eimer:60),z1=Math.max(B+d.nh+zk+(u?365:60),B+d.nh+H+(hat?d.eimer:0)+30,...hoch.map(z=>z+75));
   const k=Math.min(W/(y1-y0),430/(z1-z0)),w=W,h=(z1-z0)*k,ox=(W-(y1-y0)*k)/2,X=y=>ox+(y-y0)*k,Z=z=>h-(z-z0)*k,id='s'+Math.random().toString(36).slice(2,7),S=[];
   S.push(defs(id));
   /* Grenze der Reichweite: höchste Spitze je Abstand */
@@ -66,7 +66,7 @@ export function schnitt(el,d){const W=Math.max(260,el.clientWidth||440),L=lage(d
 
 export function detail(el,d){const W=Math.max(260,el.clientWidth||440),L=lage(d.mitte),B=d.brett,R=d.pr.R||40,yn=-R,teile=kopfEbene(L),cg=Math.cos(GIER),sg=Math.sin(GIER),
     fl=(()=>{const p=KOPF.flansch,bx=cg*p[0]-sg*p[1],by=sg*p[0]+cg*p[1];return Math.sin(L.w)*bx+Math.cos(L.w)*by})();
-  const y0=Math.min(yn-160,-d.bg/2-52),y1=yn+Math.max(70,d.bw*3),tief=B<=45,z0=tief?-9:B-28,z1=Math.max(tief?d.hind+20:0,B+d.nh+KOPF.flansch[2]+22),k=W/(y1-y0),h=Math.min(230,(z1-z0)*k),X=y=>(y-y0)*k,Z=z=>h-(z-z0)*k,id='d'+Math.random().toString(36).slice(2,7),S=[defs(id)];
+  const y0=Math.min(yn-160,-d.bg/2-52),y1=yn+Math.max(70,d.bw*3),tief=B<=45,z0=tief?-9:B-28,z1=Math.max(tief?d.hind+20:0,B+d.nh+KOPF.flansch[2]+22),k=W/(y1-y0),h=Math.min(250,(z1-z0)*k),X=y=>(y-y0)*k,Z=z=>h-(z-z0)*k,id='d'+Math.random().toString(36).slice(2,7),S=[defs(id)];
   const zt=B+d.nh,rk=rot(d.pr,'kopf'),rd=rot(d.pr,'duese'),rh=rot(d.pr,'hoehe'),ku=zt+d.kopf;
   if(tief)S.push(`<rect x="0" y="${f(Z(0))}" width="${W}" height="${f(9*k)}" fill="url(#${id}h)"/><path d="M0 ${f(Z(0))}H${W}" stroke="var(--ink)" stroke-width="1.6"/>`);
   /* Brett */
@@ -77,8 +77,8 @@ export function detail(el,d){const W=Math.max(260,el.clientWidth||440),L=lage(d.
   /* Wulst der ersten Schicht */
   const bw=d.bw*k,lh=d.lh*k;S.push(`<rect x="${f(X(yn)-bw/2)}" y="${f(Z(B)-lh)}" width="${f(bw)}" height="${f(lh)}" rx="${f(Math.min(bw,lh)/2)}" fill="${TON}"/>`);
   /* Handgelenk (Zylinder mit Flansch) und Kopf */
-  const wx=X(yn+fl),wr=37.5*k,wz=Z(zt+KOPF.flansch[2]);S.push(`<rect x="${f(wx-120*k)}" y="${f(wz-wr)}" width="${f(120*k)}" height="${f(2*wr)}" rx="${f(10*k)}" fill="var(--card2)" stroke="${rk?'var(--red)':'var(--edge)'}"/><rect x="${f(wx-14*k)}" y="${f(wz-wr)}" width="${f(14*k)}" height="${f(2*wr)}" fill="${rk?'var(--red)':'var(--raise)'}" stroke="${rk?'var(--red)':'var(--edge)'}"/>`);
-  S.push(`<path d="M${f(wx)} ${f(wz-wr*.86)}L${f(X(yn)-12*k)} ${f(Z(zt+112))}V${f(Z(zt+60))}L${f(wx)} ${f(wz+wr*.86)}z" fill="var(--raise)" stroke="${rk?'var(--red)':'var(--ink)'}"/>`);
+  const wx=X(yn+fl),wr=40*k,wz=Z(zt+KOPF.flansch[2]);S.push(`<rect x="${f(wx-120*k)}" y="${f(wz-wr)}" width="${f(120*k)}" height="${f(2*wr)}" rx="${f(10*k)}" fill="var(--card2)" stroke="${rk?'var(--red)':'var(--edge)'}"/><rect x="${f(wx-14*k)}" y="${f(wz-wr)}" width="${f(14*k)}" height="${f(2*wr)}" fill="${rk?'var(--red)':'var(--raise)'}" stroke="${rk?'var(--red)':'var(--edge)'}"/>`);
+  S.push(`<path d="M${f(wx)} ${f(wz-wr*.86)}L${f(X(yn)-12*k)} ${f(Z(zt+142))}V${f(Z(zt+84))}L${f(wx)} ${f(wz+wr*.86)}z" fill="var(--raise)" stroke="${rk?'var(--red)':'var(--ink)'}"/>`);
   for(const t of teile){if(/Motor|Halter$|Hals|Kartusche/.test(t.n))continue;const a=X(yn+t.a[0]),b=Z(zt+t.a[1]),c=X(yn+t.b[0]),e=Z(zt+t.b[1]);
     if(t.n==='Düse')S.push(`<path d="M${f(a-2.2*k)} ${f(b)}L${f(a+2.2*k)} ${f(b)}L${f(c+4*k)} ${f(e)}L${f(c-4*k)} ${f(e)}z" fill="${rd?'var(--red)':'var(--ink)'}"/>`);
     else S.push(flach(rohr(a,b,c,e,2*t.r*k,'var(--card)',rk&&t.n!=='Halter Düse'?'var(--red)':'var(--ink)')))}

@@ -39,7 +39,7 @@ export function mountProtokoll(o){
     $('tbL').querySelectorAll('[data-id]').forEach(b=>{const t=TB.find(x=>x.id===b.dataset.id),i=b.querySelector('img');if(i){i.onload=()=>{i.hidden=false;const s=b.querySelector('svg');if(s)s.remove()};zeigFoto(i,t)}});
     o.nachher(L)}
   /* Werte, die von selbst mitkommen */
-  function mitWerte(){const w=o.werte();$('tbW').textContent='Kommt von selbst mit: '+[w.form,de(w.hoehe)+' mm hoch',de(w.schicht,1)+' mm Schicht',de(w.tempo,1)+' mm/s',de(w.bar,1)+' bar',de(w.tonMl)+' ml Ton','Brett '+de(w.brett,1)+' mm'].filter(x=>x&&!/^ /.test(x)).join(' · ')}
+  function mitWerte(){const w=o.werte();$('tbW').textContent='Kommt von selbst mit: '+[w.form||'keine Form gewählt',w.hoehe?de(w.hoehe)+' mm hoch':'',de(w.schicht,1)+' mm Schicht',de(w.tempo,1)+' mm/s',de(w.bar,1)+' bar',w.tonMl?de(w.tonMl)+' ml Ton':'','Brett '+de(w.brett,1)+' mm'].filter(Boolean).join(' · ')}
 
   $('tbE').onchange=()=>{$('tbHz').hidden=!['sackte','abbruch'].includes($('tbE').value);$('tbHz').querySelector('label').textContent=$('tbE').value==='abbruch'?'Höhe beim Abbruch (mm)':'Höhe beim Einsacken (mm)'};
   /* Foto wird im Hintergrund verkleinert. Wer vorher „eintragen“ tippt, verliert es nicht: Eintragen wartet darauf */
@@ -63,7 +63,7 @@ export function mountProtokoll(o){
     z('Weg',w.weg?de(w.weg/1000,1)+' m, '+de(w.punkte)+' Punkte':'');z('Zeit gerechnet',w.zeit?de(w.zeit)+' min':'');z('Zeit echt',t.min?de(t.min)+' min'+(w.zeit?' (× '+de(t.min/w.zeit,1)+')':''):'');z('Tonmenge',w.tonMl?de(w.tonMl)+' ml':'');z('Kartuschen',w.kartuschen?w.kartuschen+(w.nachSchicht&&w.nachSchicht.length?', nachgefüllt nach Schicht '+w.nachSchicht.join(', '):''):'');
     z('Vorhersage',t.vor?'Einsturz bei '+de(t.vor)+' mm':t.w||t.vor===0?'steht':'');z('Roboter',w.sys||'');return Z};
   function auf(t){if(!t)return;const v=document.activeElement,d=document.createElement('div');d.className='pov';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Druck '+nr(t));
-    d.innerHTML=`<div class="w"><div class="row" style="margin:0 0 14px;justify-content:space-between"><button class="btn g" data-a="zu">Zurück</button><span class="rn">${nr(t)} · ${new Date(t.ts).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</span></div>
+    d.innerHTML=`<div class="w"><div class="row" style="margin:0 0 14px;justify-content:space-between"><span class="rn">Druck ${nr(t)} · ${new Date(t.ts).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</span><button class="btn g" data-a="zu">Schließen</button></div>
       ${t.f||t.bild?'<img class="bild" alt="Foto vom Druck">':`<label class="pfoto" style="max-height:46vh;width:100%">${umriss(t.u,320,240).replace('<svg ','<svg style="position:absolute;inset:0;width:100%;height:100%;margin:0;stroke-width:3" ')}<span style="position:absolute;bottom:14px">Foto ergänzen</span><input type="file" accept="image/*" aria-label="Foto ergänzen"></label>`}
       <h2 style="font-size:22px;font-weight:600;letter-spacing:-.02em;margin:18px 0 2px">${esc(kurz(t))}</h2>${t.n?`<p style="margin:0;color:var(--ink2)">${esc(t.n)}</p>`:''}
       <div class="wt">${zeilen(t).map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</div>

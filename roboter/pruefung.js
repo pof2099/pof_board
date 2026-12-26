@@ -1,7 +1,10 @@
 /* pof Roboter: Rechnungen ohne Oberfläche. Maße in mm, Volumen in ml, Zeit in s. Hier wird nichts gesendet.
    Woher die Werte kommen (nichts davon ist erfunden, Geschätztes steht dabei):
    - Arm: Kinematik (DH) von Universal Robots. Geprüft an der echten Pose vom 14.12.2026 (Abweichung 2,6 mm).
-   - Kopf: TCP-Versatz aus der Steuerung (14.12.): Handgelenk-Mitte liegt 60 | 60 | 78 mm neben und über der Düsenspitze.
+   - Kopf: am waagerechten Foto vom 14.12. gemessen (Maßstab: Düse fuhr 13,3 mm, 28 px): Handgelenk-Mitte 106 mm, Unterkante 66 mm über der Düsenspitze.
+     Die Steuerung kennt nur 79 mm: ihr TCP sitzt oben an der 26-mm-Düse. Die Roboter-Basis liegt um dieselbe Länge über dem Tisch,
+     darum ist die gemeldete Höhe z zugleich die Höhe der Spitze über dem Tisch (Papierprobe: 9,06 mm auf dem 9-mm-Brett).
+   - Schraubköpfe auf den Leisten: am selben Foto rund 20 mm hoch, gerechnet wird mit 25.
    - Kartusche: Ø 70 × 220 mm, geschätzt aus dem Foto mit Messschieber in „Use of the Pugmill“. Einmal nachmessen.
    - Tonfluss: Zylinder Ø 52 vom 14.12. (Auftrag vase2_1): 7,1 bar, Düse 6 mm, 11 mm/s, Schicht 1,8 mm. Wand am Foto gemessen: 6,5 mm
      (oberer Rand innen 81 px, außen 105 px, Bahn Ø 52), also rund 0,13 ml/s. Der kleine Turm (Ø 12) kam nur auf 0,07 ml/s: halbes Tempo, 8 mm Wand.
@@ -37,21 +40,22 @@ export function rueckwaerts(u,T,zweig=[1,1,1]){
   const T34=mul(inv(mul(dh(u,1,q2),dh(u,2,q3))),T14),q4=Math.atan2(T34[4],T34[0]);
   const q=[q1,q2,q3,q4,q5,q6];q.streck=l/(Math.abs(a2)+Math.abs(a3));return q}
 /* Düsenspitze (Roboter-Koordinaten) → Arm. gier = Drehung des Werkzeugs um die Senkrechte (14.12.: −7,96°) */
+export const SOCKEL=27; // Basis über dem Tisch, nur für Zeichnung und 3D
 export const GIER=-0.13897,STRECK=.985; // nie ganz gestreckt: 1,5 % Reserve
 export function arm(sys,x,y,z,gier=GIER){const u=UR[sys];if(!u)return null;const c=Math.cos(gier),s=Math.sin(gier);
   const T=mul([c,-s,0,x,s,c,0,y,0,0,1,z,0,0,0,1],TCPI),q=rueckwaerts(u,T);if(!q||q.length!==6||q.streck>STRECK)return{ok:false};
   return{ok:true,q,streck:q.streck,T}}
-/* Gelenkpunkte und Achsen für Zeichnung und 3D */
-export function glieder(sys,q){const u=UR[sys],L=vorwaerts(u,q),P=L.map(M=>[M[3],M[7],M[11]]),ax=[L[1][2],L[1][6],L[1][10]],plus=(p,k)=>p.map((v,i)=>v+ax[i]*k),o=u.quer[0],w=u.quer[0]+u.quer[1];
+/* Gelenkpunkte und Achsen für die Zeichnung, z über dem Tisch */
+export function glieder(sys,q){const u=UR[sys],L=vorwaerts(u,q),P=L.map(M=>[M[3],M[7],M[11]+SOCKEL]),ax=[L[1][2],L[1][6],L[1][10]],plus=(p,k)=>p.map((v,i)=>v+ax[i]*k),o=u.quer[0],w=u.quer[0]+u.quer[1];
   return{L,P,ax,oben:[plus(P[1],o),plus(P[2],o)],unten:[plus(P[2],w),plus(P[3],w)],hand:[P[3],P[4],P[5],P[6]]}}
 
 /* ---------- 2 Druckkopf: Teile neben der Düse, Koordinaten ab Düsenspitze (x weg vom Flansch negativ, z oben) ---------- */
-const N=47*Math.PI/180,K=(s)=>[0,Math.sin(N)*s,85+Math.cos(N)*s];
-export const KOPF={flansch:[60,60.3,78.4],neigung:47,teile:[
-  {n:'Düse',a:[0,0,0],b:[0,0,26],r:4},{n:'Halter Düse',a:[0,0,26],b:[0,0,58],r:12},{n:'Schnecke',a:[0,0,58],b:[0,0,190],r:17},{n:'Motor',a:[0,0,196],b:[0,0,256],r:29},
-  {n:'Hals',a:K(20),b:K(85),r:22},{n:'Kartusche',a:K(85),b:K(310),r:48},{n:'Halter',a:[18,20,82],b:[56,58,80],r:26}]};
-/* tiefste Stelle des Kopfs neben der Düse: Handgelenk-Mitte 78,4 minus Halbmesser 37,5, dazu 6 mm für Halter und Kabel */
-export const KOPF_UNTEN=35;
+const N=47*Math.PI/180,K=s=>[0,Math.sin(N)*s,113+Math.cos(N)*s];
+export const KOPF={flansch:[60,60.3,105.4],neigung:47,teile:[
+  {n:'Düse',a:[0,0,0],b:[0,0,28],r:4},{n:'Halter Düse',a:[0,0,28],b:[0,0,72],r:12},{n:'Schnecke',a:[0,0,72],b:[0,0,218],r:17},{n:'Motor',a:[0,0,224],b:[0,0,284],r:29},
+  {n:'Hals',a:K(20),b:K(85),r:22},{n:'Kartusche',a:K(85),b:K(310),r:48},{n:'Halter',a:[18,20,112],b:[56,58,108],r:26}]};
+/* tiefste Stelle des Kopfs neben der Düse: am Foto 66 mm, minus 6 mm für Kabel und Messfehler */
+export const KOPF_UNTEN=60;
 
 /* ---------- 3 Standardwerte und Annahmen ---------- */
 export const ANN={kopf:KOPF_UNTEN,hind:25,sich:15,eimer:100,rand:25,brettMin:9,kd:70,kl:220,rest:10};

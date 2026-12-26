@@ -9,7 +9,7 @@ import {mountProtokoll} from './protokoll.js';
 import {mountWulstfoto} from './wulstfoto.js';
 const $=i=>document.getElementById(i);
 /* Einstellungen: das Skript der Seite hält sie, hier nur lesen. Beim ersten Mal gelten die Grundwerte aus index.html */
-const GRUND={lh:3,sp:9,sys:'ITE-UR5',rot:0,nh:3,bh:9,bg:250,mx:-528,my:-190,kopf:35,hind:25,sich:15,eimer:100,kd:70,kl:220,rest:10,f0:100,ba:1,bm:null};
+const GRUND={lh:3,sp:9,sys:'ITE-UR5',rot:0,nh:3,bh:9,bg:250,mx:-528,my:-190,kopf:60,hind:25,sich:15,eimer:100,kd:70,kl:220,rest:10,f0:100,ba:1,bm:null};
 const S=()=>{let a={};try{a=JSON.parse(localStorage.getItem('pofRobot')||'{}')}catch(e){}const s=Object.assign({},GRUND,a);if(a.ba==null&&a.bh>0)s.ba=0;return s};
 const LAGE=()=>{const s=S();return P.lage([Number(s.mx)||0,Number(s.my)||0])};
 const REACH={'ITE-UR10':1300,'ITE-UR5':850,'ITE-UR16e':900,'ITE-Staubli':1000,'ITE-Mill':1000,'Fraese':1000};
@@ -92,7 +92,7 @@ const gelenk=(par,z0,z1,r,t)=>{par.add(zyl([0,0,z0],[0,0,z1],r,mGrau));const zk=
 let GL=[],armSys='';
 function buildRobot(){const sys=P.UR[S().sys]?S().sys:'ITE-UR5';armSys=sys;rob.clear();const u=P.UR[sys],[r1,r2,r3,r4]=u.r,o=u.quer[0],w=u.quer[0]+u.quer[1],d=u.d;
   GL=Array.from({length:7},()=>{const g=new THREE.Group();g.matrixAutoUpdate=false;rob.add(g);return g});const[g0,g1,g2,g3,g4,g5,g6]=GL,a2=-u.a[1],a3=-u.a[2];
-  g0.add(zyl([0,0,0],[0,0,12],r1+4,mD),zyl([0,0,12],[0,0,d[0]*.7],r1*.84,mGrau),zyl([0,0,d[0]*.7],[0,0,d[0]*.7+6],r1*.86,mB));
+  g0.add(zyl([0,0,-P.SOCKEL],[0,0,0],r1+24,mD),zyl([0,0,0],[0,0,12],r1+4,mD),zyl([0,0,12],[0,0,d[0]*.7],r1*.84,mGrau),zyl([0,0,d[0]*.7],[0,0,d[0]*.7+6],r1*.86,mB));
   gelenk(g1,-r2*1.05,o-r2*.98,r2,-1);g1.add(zyl([0,-d[0]*.3,0],[0,0,0],r1*.82,mGrau));                              // Schulter
   const s2=new THREE.Group();s2.position.x=a2;g2.add(s2);gelenk(s2,o-r2*.97,o+r2*1.02,r2,1);                        // Oberarm
   g2.add(zyl([a2-r2*.7,0,o],[r2*.7,0,o],r2*.74,mRohr),zyl([a2-r2*.95,0,o],[a2-r2*.8,0,o],r2*.77,mB),zyl([r2*.8,0,o],[r2*.95,0,o],r2*.77,mB));
@@ -104,14 +104,14 @@ function buildRobot(){const sys=P.UR[S().sys]?S().sys:'ITE-UR5';armSys=sys;rob.c
 const toolG=new THREE.Group();scene.add(toolG);
 {const T=P.KOPF.teile.reduce((o,t)=>(o[t.n]=t,o),{}),k=T['Kartusche'],h=T['Hals'],an=t=>k.a.map((v,i)=>v+(k.b[i]-v)*t);
  const glas=new THREE.MeshPhysicalMaterial({color:0xe9ecee,roughness:.16,metalness:0,transparent:true,opacity:.3,depthWrite:false,clearcoat:.8}),gruen=new THREE.MeshStandardMaterial({color:0xc6d79a,roughness:.5});
- toolG.add(zyl([0,0,0],[0,0,26],3,gruen,4.6,24),zyl([0,0,26],[0,0,40],12,mB),zyl([0,0,40],[0,0,58],11,mSt,13,6),zyl([0,0,58],[0,0,150],17,mSt),zyl([0,0,150],[0,0,156],27,mSt),zyl([0,0,156],[0,0,196],9,mD));
- for(let i=0;i<4;i++){const w=Math.PI/4+i*Math.PI/2,x=20*Math.cos(w),y=20*Math.sin(w);toolG.add(zyl([x,y,156],[x,y,196],3,mSt,3,12))}
- bx(57,57,14,0,0,203,mSt,toolG);bx(57,57,36,0,0,228,mB,toolG);bx(57,57,14,0,0,253,mSt,toolG);                        // Schrittmotor
+ toolG.add(zyl([0,0,0],[0,0,28],3,gruen,4.4,24),zyl([0,0,28],[0,0,44],9,mB),zyl([0,0,44],[0,0,58],12,mSt,12,6),zyl([0,0,58],[0,0,72],14,mSt,12,6),zyl([0,0,72],[0,0,178],17,mSt),zyl([0,0,178],[0,0,184],27,mSt),zyl([0,0,184],[0,0,224],9,mD));
+ for(let i=0;i<4;i++){const w=Math.PI/4+i*Math.PI/2,x=20*Math.cos(w),y=20*Math.sin(w);toolG.add(zyl([x,y,184],[x,y,224],3,mSt,3,12))}
+ bx(57,57,14,0,0,231,mSt,toolG);bx(57,57,36,0,0,256,mB,toolG);bx(57,57,14,0,0,281,mSt,toolG);                        // Schrittmotor
  toolG.add(zyl(h.a,h.b,14,mSt,26),zyl(k.a,an(.1),51,mSt),zyl(an(.9),k.b,51,mSt));                                   // Hals, Deckel der Kartusche
  const rohr=zyl(an(.1),an(.9),47,glas);rohr.castShadow=false;rohr.renderOrder=3;const ton=zyl(an(.1),an(.9),41,M(0x9a6448,.9));toolG.add(rohr,ton);toolG.userData.ton={o:ton,a:an(.1),b:an(.9)};
  toolG.add(zyl(k.b,an(1.1),9,mSt,9,6),zyl(an(1.1),an(1.17),6,new THREE.MeshStandardMaterial({color:0x2a50b8,roughness:.4}),6,20));
  const s0=new THREE.Vector3(...an(1.17)),s1=new THREE.Vector3(...an(1.42)),sch=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([s0,s1,s1.clone().add(new THREE.Vector3(70,10,-5)),s1.clone().add(new THREE.Vector3(120,-20,-150))]),40,4,10),mB);sch.castShadow=true;toolG.add(sch); // Druckluft
- const f=P.KOPF.flansch;toolG.add(zyl([f[0]-16,f[1],f[2]],[f[0],f[1],f[2]],40,mRot));const arm=bx(78,26,50,24,32,86,mRot,toolG);arm.rotation.z=Math.PI/3.3;bx(40,42,48,2,4,86,mRot,toolG)}
+ const f=P.KOPF.flansch;toolG.add(zyl([f[0]-16,f[1],f[2]],[f[0],f[1],f[2]],39,mRot));const arm=bx(78,26,50,24,32,110,mRot,toolG);arm.rotation.z=Math.PI/3.3;bx(40,42,48,2,4,112,mRot,toolG)}
 /* Ton in der Kartusche, 0..1: läuft nach unten zur Schnecke leer */
 function setTon(v){const t=toolG.userData.ton;v=Math.max(.004,Math.min(1,v));t.o.scale.y=v;t.o.position.set(...t.a.map((x,i)=>x+(t.b[i]-x)*v/2))}
 const nozzle=toolG; // Kompatibilität
@@ -119,7 +119,7 @@ const RUHE={x:0,y:0,z:200};let tL=0;
 let armOk=true,armRot=null,PR=null,KA=null,SN=null,bereit=false,tLauf=0,letzt='',PROT=null,WF=null,EICH=null;try{EICH=JSON.parse(localStorage.getItem('pofTonFluss')||'null')}catch(e){} // Eichung aus dem Wulst-Foto: Faktor auf den Tonfluss
 /* p = Punkt der Bahn (Mitte des Drucks 0|0, z ab Brett). absolut = z über dem Tisch, so wie der Roboter sie meldet */
 function setNozzle(p,absolut){const L=LAGE(),z=absolut?p.z:p.z+ZB()+ND();toolG.position.set(p.x,p.y,z);toolG.rotation.z=L.w+P.GIER;
-  rob.position.set(0,-L.ab,0);rob.rotation.z=L.w;const[rx,ry]=L.zuRob(p.x,p.y),A=P.arm(armSys,rx,ry,z);armOk=!!(A&&A.ok);
+  rob.position.set(0,-L.ab,P.SOCKEL);rob.rotation.z=L.w;const[rx,ry]=L.zuRob(p.x,p.y),A=P.arm(armSys,rx,ry,z);armOk=!!(A&&A.ok);
   if(armOk)P.vorwaerts(P.UR[armSys],A.q).forEach((m,i)=>{GL[i].matrix.set(...m);GL[i].matrixWorldNeedsUpdate=true});faerbArm()}
 /* Rot, was laut Prüfung trifft: Arm (Reichweite), Kopf oder Düse, Brett */
 function faerbArm(){const b=(...ids)=>!!(PR&&PR.zeilen.some(z=>ids.includes(z.id)&&z.st==='bad')),v=[!armOk||b('arm'),b('kopf','duese'),b('brett','hoehe')],k=v.join();if(k===armRot)return;armRot=k;
@@ -363,7 +363,7 @@ $('ghExp').onclick=()=>{const st=S(),cfg={erstellt:new Date().toISOString(),quel
 function wulst(){const cv=$('wulst');if(!cv)return;const g=cv.getContext('2d'),W=cv.width,H=cv.height,tok=n=>getComputedStyle(cv).getPropertyValue(n).trim();g.clearRect(0,0,W,H);
   const lh=Number($('lhS').value)||3,soll=BW(),b=Math.max(.3,WB||soll),echt=WF&&WF.ist?WF.ist():0,sc=Math.min((W-150)/Math.max(b,soll,echt),(H-110)/(lh*3)),cx=W/2,y0=H-54,h=lh*sc,bw=b*sc,sw=soll*sc;
   g.strokeStyle=tok('--line2');g.lineWidth=2;g.beginPath();g.moveTo(40,y0);g.lineTo(W-40,y0);g.stroke();
-  for(let k=0;k<3;k++){const y=y0-(k+1)*h,r=Math.min(bw,h)/2;g.beginPath();g.roundRect(cx-bw/2,y+1,bw,h-2,r);g.globalAlpha=k===2?1:.78;g.fillStyle='#b06f4d';g.fill()}g.globalAlpha=1;
+  for(let k=0;k<3;k++){const y=y0-(k+1)*h,r=Math.min(bw,h)/2;g.beginPath();g.roundRect?g.roundRect(cx-bw/2,y+1,bw,h-2,r):g.rect(cx-bw/2,y+1,bw,h-2);g.globalAlpha=k===2?1:.78;g.fillStyle='#b06f4d';g.fill()}g.globalAlpha=1;
   g.strokeStyle=tok('--ink');g.lineWidth=2.5;g.setLineDash([9,8]);g.beginPath();for(const x of[cx-sw/2,cx+sw/2]){g.moveTo(x,y0-3*h-16);g.lineTo(x,y0+8)}g.stroke();g.setLineDash([]);
   if(echt){const ew=echt*sc;g.strokeStyle='#e2261a';g.lineWidth=5;g.beginPath();for(const x of[cx-ew/2,cx+ew/2]){g.moveTo(x,y0-3*h);g.lineTo(x,y0-2)}g.stroke();g.globalAlpha=.16;g.fillStyle='#e2261a';g.fillRect(cx-ew/2,y0-3*h,ew,3*h);g.globalAlpha=1}
   g.font='400 21px Rand,monospace';g.textAlign='center';g.fillStyle=tok('--edge');g.fillText('Soll '+de(soll,1)+' mm',cx,H-16);g.fillStyle=tok('--ink');g.fillText(de(b,1)+' mm',cx,y0-3*h-26);
@@ -432,7 +432,7 @@ $('echt').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const[,a
 /* ---------- Druckprotokoll und Wulst-Foto ---------- */
 function werte(){const s=S(),b=GEO&&GEO.boundingBox,n=BODEN.length,u=[];if(n){let v=null;for(const p of BODEN){if(!v||v[3]!==p.s){v=[1e9,-1e9,p.z,p.s];u.push(v)}if(p.y<v[0])v[0]=p.y;if(p.y>v[1])v[1]=p.y}}
   const st=Math.max(1,Math.ceil(u.length/24));
-  return{form:VSEL!=null&&VPRE[VSEL]?VPRE[VSEL][2]:GEO?DATEI||'STL':'',hoehe:PR?PR.H:0,breiteX:b?b.max.x-b.min.x:0,breiteY:b?b.max.y-b.min.y:0,schicht:LH,schichten:KA?KA.N.schichten:0,soll:BW(),wulst:WB,tempo:+s.sp,bar:+$('druck').value,duese:+$('dd').value,nh:ND(),brett:ZB(),gemessen:!s.ba&&!!s.bm,bg:+s.bg,mitte:[+s.mx,+s.my],
+  return{form:VSEL!=null&&VPRE[VSEL]?VPRE[VSEL][2]:GEO?DATEI||'STL':'',hoehe:PR?PR.H:0,breiteX:b?b.max.x-b.min.x:0,breiteY:b?b.max.y-b.min.y:0,schicht:PTS.length?LH:Number($('lhS').value)||3,schichten:KA?KA.N.schichten:0,soll:BW(),wulst:WB,tempo:+s.sp,bar:+$('druck').value,duese:+$('dd').value,nh:ND(),brett:ZB(),gemessen:!s.ba&&!!s.bm,bg:+s.bg,mitte:[+s.mx,+s.my],
     ton:{weich:'weich',mittel:'mittel',fest:'fest'}[$('ton').value],pause:+$('pause').value||0,spirale:$('spir').checked,punkte:PTS.length,weg:Math.round(WEG),zeit:Math.round(WEG/(+s.sp||9)/60),tonMl:KA?Math.round(KA.N.gesamt):0,kartuschen:PTS.length&&KA?KA.N.kartuschen:0,nachSchicht:KA?KA.N.wechsel.map(w=>w.nachSchicht):[],
     vor:PH&&PH.fall?Math.round(PH.fall.z):0,pruefung:PR?PR.stufe:'',sys:s.sys,umriss:u.filter((x,i)=>i%st===0||i===u.length-1).map(x=>[+x[0].toFixed(1),+x[1].toFixed(1),+(x[2]+LH).toFixed(1)])}}
 let DATEI='';$('stl').addEventListener('change',e=>{const f=e.target.files[0];if(f){DATEI=f.name.replace(/\.stl$/i,'').slice(0,40);VSEL=null;[...$('vpre').children].forEach(b=>b.classList.remove('on'))}});
