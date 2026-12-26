@@ -119,6 +119,8 @@ function bauen(){const W=P.w,Dd=P.d,H=P.h,r=Math.min(P.r,W/2-1,Dd/2-1),nx=Math.r
     nb.set(e.p,(nb.get(e.p)||[]).concat(e.q));nb.set(e.q,(nb.get(e.q)||[]).concat(e.p))}
   const start=nb.keys().next().value,loop=[start],seen=new Set([start]);let cur=start,prev=-1;
   for(let g=0;g<nb.size+2;g++){const nx2=(nb.get(cur)||[]).find(v=>v!==prev&&!seen.has(v));if(nx2===undefined)break;loop.push(nx2);seen.add(nx2);prev=cur;cur=nx2}
+  /* jeder Randpunkt einer Rundung genau auf den Bogen: vorher blieben Kerben bis 0,5 mm, in der Ansicht dunkle Streifen */
+  if(r>0)for(const k of loop){const x=pos[3*k],y=pos[3*k+1];if(Math.abs(x-W/2)>W/2-r&&Math.abs(y-Dd/2)>Dd/2-r){const cx=x<W/2?r:W-r,cy=y<Dd/2?r:Dd-r,l=Math.hypot(x-cx,y-cy)||1;pos[3*k]=cx+(x-cx)/l*r;pos[3*k+1]=cy+(y-cy)/l*r}}
   const V=pos.slice(),F=top.slice(),n0=pos.length/3;
   // Boden: Randpunkte auf z=0, dreiecksweise gefüllt
   const bi=loop.map(k=>{V.push(pos[3*k],pos[3*k+1],0);return V.length/3-1});
@@ -142,8 +144,8 @@ new ResizeObserver(resize).observe($('stage'));addEventListener('resize',resize)
 pofLoop(()=>ctl.update(),()=>R.render(scene,cam));
 mountKontext(THREE,{scene,cam,ctl,stage:$('stage'),hide:[ground],light:dl,mode:'stand',key:'desk',minView:200,size:()=>({w:P.w,d:P.d,h:P.h})});
 // ---- Panel
-function slider(par,id,lab,min,max,st,u,val,on){const d=document.createElement('div');d.className='slider';d.innerHTML=`<label>${lab}</label><input type="range" min="${min}" max="${max}" step="${st}" value="${val}"><span class="v">${val} ${u}</span>`;
-  const i=d.querySelector('input');i.oninput=()=>{d.querySelector('.v').textContent=(+i.value)+' '+u;on(+i.value)};par.appendChild(d)}
+function slider(par,id,lab,min,max,st,u,val,on){const d=document.createElement('div');d.className='slider';d.innerHTML=`<label>${lab}</label><input type="range" min="${min}" max="${max}" step="${st}" value="${val}"><span class="v">${String(val).replace('.',',')} ${u}</span>`;
+  const i=d.querySelector('input');i.oninput=()=>{d.querySelector('.v').textContent=String(+i.value).replace('.',',')+' '+u;on(+i.value)};par.appendChild(d)}
 let tB=0;const neu=()=>{clearTimeout(tB);tB=setTimeout(()=>{zeigen();save()},60);zeichne()};
 function gparUi(){$('gpar').innerHTML='';GP.forEach(([k,l,mi,ma,st,u])=>slider($('gpar'),k,l,mi,ma,st,u,P[k],v=>{P[k]=v;P.items.forEach(it=>{it.x=Math.min(P.w,it.x);it.y=Math.min(P.d,it.y)});neu();try{ikeaUi()}catch(e){}}))}gparUi();
 $('adds').innerHTML=Object.entries(TYP).map(([k,t])=>`<button data-t="${k}">${t.n}<small>${t.s}</small></button>`).join('');
