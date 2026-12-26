@@ -152,8 +152,8 @@ let GEL=null;
 function gelLayers(){/* Teil aus dem Geländer-Werkzeug: steht aufrecht, jede Schicht ist ein Querschnitt */
   let G={...GEL0,sel:0};try{Object.assign(G,JSON.parse(localStorage.getItem('pofGelaender')||'{}'))}catch(e){}
   const S=stationen(G),T=gelTeile(G),k=Math.min(T.length-1,Math.max(0,G.sel|0)),[y0,y1]=T[k];GEL={k,n:T.length,y0,y1};
-  const L=[];for(let z=0;z<=y1-y0+1e-6;z+=P.lh){const q=schnitt(G,S,y0+Math.min(z,y1-y0));
-    /* Querschnitt (x | z) liegt jetzt auf dem Brett als (x | y); doppelte Punkte (scharfe Ecken) raus */
+  const L=[];for(let z=0;z<=y1-y0+1e-6;z+=P.lh){const q=schnitt(G,S,y0+Math.min(z,y1-y0)).map(p=>[p[0],-p[1]]);
+    /* Querschnitt (x | z) liegt jetzt auf dem Brett als (x | −z): gedreht, nicht gespiegelt, wie in gelaender-geo.js; doppelte Punkte (scharfe Ecken) raus */
     const pts=[];for(const p of q){const l=pts[pts.length-1];if(!l||Math.hypot(p[0]-l[0],p[1]-l[1])>1e-4)pts.push([p[0],p[1]])}
     if(Math.hypot(pts[0][0]-pts[pts.length-1][0],pts[0][1]-pts[pts.length-1][1])<1e-4)pts.pop();L.push({z,loops:[pts]})}
   return L}
