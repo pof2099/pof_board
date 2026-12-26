@@ -24,9 +24,7 @@
 @media(max-width:560px){.hero{padding:16px 16px 18px}.pz b{font-size:36px}.kv{grid-template-columns:repeat(3,minmax(0,1fr))}.kv div:nth-child(4){border-left:0;padding-left:0}.kv div:nth-child(n+4){border-top:1px solid var(--line)}.kv b{font-size:15px}}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .btn,.w .btn:not(.g):not(.r){display:inline-flex;align-items:center;justify-content:center;min-height:36px;background:var(--ink);color:var(--bg);border:1px solid var(--ink);border-radius:var(--r-pill,8px);padding:7px 16px;font:inherit;font-size:14px;font-weight:500;cursor:pointer}.btn.g{background:none;color:var(--ink);border:1px solid var(--line2)}.btn.r{background:none;color:var(--bad);border:1px solid var(--bad)}.btn[disabled]{opacity:.35;cursor:default}
-@media(hover:hover) and (pointer:fine){.btn.g:not([disabled]):hover{border-color:var(--ink2)}.tools a:hover{border-color:var(--line2)}}
-.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:560px){.tools{grid-template-columns:repeat(2,1fr)}}
-.tools a{display:flex;flex-direction:column;justify-content:space-between;min-height:78px;border:1px solid var(--line);border-radius:var(--r-frame,3px);background:var(--card);padding:14px 14px 13px;color:var(--ink);text-decoration:none;font-weight:500;transition:border-color var(--d2) var(--ease)}.tools a span{display:block;font:400 10.5px/1.3 var(--rand);letter-spacing:.02em;color:var(--edge);margin-top:12px}
+@media(hover:hover) and (pointer:fine){.btn.g:not([disabled]):hover{border-color:var(--ink2)}.wz a:hover .bi{border-color:var(--ink2)}}
 .list{display:flex;flex-direction:column;gap:8px}.it{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:var(--r-frame,3px);background:var(--card);padding:12px 14px}
 .it .m{flex:1;min-width:0}.it b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it small{color:var(--mute);font-size:12.5px}.it small .rn{margin-right:2px}
 .chip{font-size:12px;border-radius:var(--r-frame,3px);padding:3px 8px;border:1px solid var(--line2);color:var(--mute);white-space:nowrap}.chip.ok{color:var(--ok);border-color:var(--ok)}.chip.bad{color:var(--bad);border-color:var(--bad)}.chip.on{color:var(--ink2);border-color:var(--line2)}
@@ -39,13 +37,19 @@ details{border:1px solid var(--line);border-radius:var(--r-frame,3px);background
 
 .sw{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid var(--line2);vertical-align:-1px;margin-right:6px}
 .ams{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 14px}@media(max-width:560px){.ams{grid-template-columns:repeat(2,1fr)}}
-.ams .fr,.ams>.leer{border:1px solid var(--line);border-radius:var(--r-frame,3px);background:var(--card);padding:10px 10px 12px}.ams .k{height:52px;border-radius:1px;margin-bottom:10px;border:1px solid var(--line2)}.ams b{display:block;font-weight:500;font-size:14px}.ams small{display:block;margin-top:2px;color:var(--mute);font-size:12.5px}
+.ams .fr{display:flex;flex-direction:column;align-items:center;text-align:center;border:1px solid var(--line);border-radius:var(--r-frame,3px);background:var(--card);padding:16px 10px 12px}.ams .fr svg{margin-bottom:10px}.ams .cap .weg{color:var(--red)}.ams .cap .knapp{color:var(--amber)}
+.ams select{width:100%;min-height:36px;margin-top:8px;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:var(--r-ctl,6px);padding:6px 8px;font:inherit;font-size:13px}.ams b{display:block;font-weight:500;font-size:14px}.ams small{display:block;margin-top:2px;color:var(--mute);font-size:12.5px}
+/* Neuer Druck: Werkzeuge als Bildfelder, darunter das Druck-Profil, das beim nächsten Druck gilt */
+.wz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 14px}@media(max-width:560px){.wz{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}}
+.wz a{display:block;min-width:0;color:var(--ink);text-decoration:none}.wz .bi{display:block;aspect-ratio:4/3;border:1px solid var(--line);border-radius:var(--r-frame,3px);background:#eeede9;overflow:hidden;transition:border-color var(--d2) var(--ease)}.wz .bi img{display:block;width:100%;height:100%;object-fit:cover}
+.wz b{display:block;margin-top:8px;font-weight:500;font-size:13.5px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wz span.rn{display:flex;flex-wrap:wrap;gap:0 9px;margin-top:3px}
+.hin{color:var(--mute);font-size:13px;margin:12px 0 0}
 .q{display:flex;gap:12px;align-items:center}.q .n{width:22px;flex:none;font:400 10.5px/1 var(--rand);letter-spacing:.02em;color:var(--edge)}
 .tip{border:1px solid var(--line2);background:var(--card);border-radius:var(--r-frame,3px);padding:12px 14px;margin:0 0 10px;font-size:14px;color:var(--ink)}
 .tip.m b::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mark);margin-right:8px;vertical-align:1px}
 .kosten{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--mute);font-size:13px;margin-top:10px}.kosten input{width:64px;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:var(--r-ctl,6px);padding:5px 8px;font:inherit}
 #kamZ{font:400 10.5px/1.3 var(--rand);letter-spacing:.02em;color:var(--edge)}
-</style><script src="../theme.js"></script></head><body><div class="w">
+</style><script src="../theme.js"></script><script src="../maker/druck.js?r=2"></script><script src="../maker/oberflaeche.js?r=2"></script></head><body><div class="w">
 <h1>Drucker <span class="ver" data-ver="drucker"></span></h1><p class="s">Bambu Lab X2D · steuert über die Drucker-Brücke auf deinem Mac, auch vom iPhone aus.</p>
 
 <div id="frei"></div>
@@ -67,7 +71,8 @@ details{border:1px solid var(--line);border-radius:var(--r-frame,3px);background
 <div class="row" style="margin:10px 4px 4px"><button class="btn g" id="kamB">Neues Foto</button><span class="job" id="kamZ" style="margin:auto 0"></span></div></div>
 
 <div class="sec">Neuer Druck</div>
-<div class="tools"><a href="../maker/vasen.html">Vase<span>Spiralvase</span></a><a href="../maker/feuerzeug.html">Feuerzeug-Hülle<span>2 Wände</span></a><a href="../maker/pinnwand.html">Pinnwand<span>Add-ons</span></a><a href="../maker/stapel.html">Stapel<span>alle Teile</span></a></div>
+<div class="wz" id="wz"></div>
+<p class="hin">Unter jedem Bild steht das Profil, mit dem gedruckt wird. Ändern kannst du es beim Drucken unter „Druck-Profil“.</p>
 
 <div class="sec" id="qSec" style="display:none">Warteschlange</div><div id="qTip"></div><div class="list" id="queue"></div>
 <div class="sec">Aufträge</div><div class="list" id="auf"><div class="leer">Noch keine Aufträge aus der App.</div></div>
@@ -93,13 +98,10 @@ const NAMEN={IDLE:'Bereit',FINISH:'Fertig',RUNNING:'Druckt',PREPARE:'Bereitet vo
 const STUFE={wartet:['wartet auf den Mac','on'],abgeholt:['Mac lädt','on'],projekt:['wird vorbereitet','on'],slicen:['wird geslict','on'],hochladen:['geht an den Drucker','on'],starten:['startet','on'],laeuft:['gestartet','ok'],fertig:['fertig','ok'],fehler:['Fehler','bad']};
 let ST=null,VOR=null;
 const hexF=h=>/^[0-9A-Fa-f]{6}/.test(h||'')?'#'+h.slice(0,6):'#555';
-function farbName(h){h=(h||'').slice(0,6);if(h.length<6)return'';const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16),mx=Math.max(r,g,b),mn=Math.min(r,g,b);
-  if(mx<45)return'Schwarz';if(mn>205)return'Weiß';if(mx-mn<24)return mx>150?'Hellgrau':'Grau';
-  const d=mx-mn;let hu=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;hu=(hu*60+360)%360;const l=(mx+mn)/510;
-  const n=hu<15||hu>=345?'Rot':hu<40?'Orange':hu<68?'Gelb':hu<160?'Grün':hu<200?'Türkis':hu<255?'Blau':hu<290?'Violett':'Pink';
-  return(l<.28?'Dunkel':l>.7?'Hell':'')+(l<.28||l>.7?n.toLowerCase():n)}
+const R=window.pofRollen,farbName=h=>R?R.farbName(h):'';
+let LA={lager:[]},AUF=null;   /* Lager (maker/auftraege) und Druckaufträge */
 const slotInfo=n=>{const f=((ST&&ST.faecher)||[]).find(x=>x.fach===+n);return f?{farbe:hexF(f.farbe),text:'Fach '+n+' · '+(farbName(f.farbe)||'?')+' '+(f.typ||'')}:{farbe:'#555',text:'Fach '+n}};
-const eurKg=()=>{const v=parseFloat((localStorage.getItem('pofFilamentEurKg')||'22').replace(',','.'));return isFinite(v)&&v>0?v:22};
+const eurKg=()=>window.pofEurKg?pofEurKg():22;
 const eur=v=>v.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
 let LETZT=null;
 function hinweis(t){try{(TOP.pofToast||window.pofToast||(()=>{}))(t)}catch(e){}try{if('Notification' in window&&Notification.permission==='granted')new Notification('Drucker',{body:t})}catch(e){}}
@@ -120,22 +122,34 @@ function zeigeStatus(st){ST=st;const d=(st&&st.druck)||{};const alt=st?Date.now(
   if(LETZT!==null&&LETZT!==gs&&da){if(gs==='FINISH'&&lauf===false&&['RUNNING','PAUSE'].includes(LETZT))hinweis('Druck fertig'+(d.subtask_name?': '+d.subtask_name:'')+'. Bett leeren, dann kann der nächste.');
     else if(d.print_error&&+d.print_error>0&&LETZT!=='x')hinweis('Druckfehler gemeldet ('+d.print_error+')')}
   LETZT=gs;
-  $('ams').innerHTML=(st&&st.faecher&&st.faecher.length)?st.faecher.map(f=>`<div><div class="fr"><div class="k" style="background:${hexF(f.farbe)}"></div><b>${esc(farbName(f.farbe)||'Farbe ?')}</b><small>${esc(f.name||f.typ||'')}</small></div><div class="cap"><span class="rn">Fach ${f.fach}</span><span class="rn">${f.rest!=null&&f.rest>=0?f.rest+' % übrig':'?'}</span></div></div>`).join(''):'<div class="leer">Noch keine Daten vom AMS.</div>';
+  zeigeAms(st);
   const kh=$('kamHilfe');if(st&&st.ffmpeg===false&&!st.kamera_zeit){kh.innerHTML=`<div class="tip" style="border-color:var(--warn)"><b>Kamera einrichten (einmalig)</b><br>Dem Mac fehlt das Programm ffmpeg. Es kommt über Homebrew. ${st.kamera_fehler&&/Homebrew/.test(st.kamera_fehler)?'Homebrew ist noch nicht installiert: Terminal öffnen, diese Zeile einfügen und dein Mac-Passwort eingeben (das tippst du selbst):<br><code style="user-select:all;white-space:normal;word-break:break-all">/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</code><br>':''}Danach hier tippen:<div class="row" style="margin-top:10px"><button class="btn g" id="ffB">ffmpeg jetzt installieren lassen</button></div></div>`;
     const b=$('ffB');if(b)b.onclick=()=>befehl('ffmpeg',b)}else kh.innerHTML=''}
+/* AMS: je Fach die Rolle mit ihrem Rest. Bambu-Rollen melden Prozent, bei anderen zählt die Rolle aus dem Lager, die du dem Fach zuordnest (v411). */
+let AMS_H=null;
+function zeigeAms(st){if(!R)return;const h=[1,2,3,4].map(f=>{const r=R.rest(f,st,LA),x=((st&&st.faecher)||[]).find(y=>+y.fach===f),k=!r.leer&&r.g!=null&&r.g<150?(r.g<=0?'fehlt':'knapp'):'';
+    return`<div><div class="fr">${R.bild(r.g,r.farbe,{s:84,leer:r.leer,stand:k})}<b>${esc(r.leer?'leer':r.name||'Rolle?')}</b><small>${esc(r.leer?'':x&&(x.name||x.typ)||(r.rolle&&r.rolle.m)||'nicht zugeordnet')}</small></div><div class="cap"><span class="rn">Fach ${f}</span><span class="rn ${k==='fehlt'?'weg':k}">${r.leer?'':r.g==null?'Rest ?':(r.quelle==='ams'?r.g/10+' % · ':'≈ ')+Math.round(r.g)+' g'}</span></div>${!r.leer&&r.quelle!=='ams'&&LA.lager.length?`<select data-fach="${f}" aria-label="Rolle in Fach ${f}"><option value="">${r.rolle?'Andere Rolle …':'Rolle wählen …'}</option>${R.optionen(LA,r.farbe)}${r.rolle?'<option value="-">Keine</option>':''}</select>`:''}</div>`}).join('');
+  if(AMS_H!==h){AMS_H=h;$('ams').innerHTML=h}}
+$('ams').onchange=async e=>{const s=e.target.closest('[data-fach]');if(!s||!s.value)return;const D=await R.lager();R.zuordnen(D,s.value==='-'?'':s.value,+s.dataset.fach);LA=D;AMS_H=null;zeigeAms(ST);try{await R.sichern(D)}catch(x){}};
+/* Neuer Druck: Werkzeuge mit ihrem Druck-Profil (v400, Tabelle in maker/oberflaeche.js) */
+function zeigeWz(){const O=window.pofOberflaeche;if(!O||!O.alle)return;const da={};$('wz').innerHTML=O.alle().filter(w=>w.direkt&&!da[w.seite]&&(da[w.seite]=1)).map(w=>`<a href="../maker/${w.seite}.html"><span class="bi"><img src="../maker/bilder/wz/${w.seite}-480.jpg" srcset="../maker/bilder/wz/${w.seite}-480.jpg 480w, ../maker/bilder/wz/${w.seite}.jpg 960w" sizes="(max-width:560px) 33vw, 190px" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span><b>${esc(w.kurz||w.titel)}</b><span class="rn"><span>${esc(w.profil)}</span><span>${esc(w.hoehe)}</span></span></a>`).join('')}
+zeigeWz();if(window.pofOberflaeche&&pofOberflaeche.bereit)pofOberflaeche.bereit.then(zeigeWz);
+/* „Nochmal“: der Verbrauch ist vom letzten Mal bekannt, also vorher prüfen, ob das Fach reicht */
+const zuWenig=a=>{if(!R||!a.info||!a.info.gramm||(a.teile||[]).some(t=>t.slot))return'';const f=a.slot||1,r=R.rest(f,ST,LA),u=R.urteil(a.info.gramm,r,true);return u==='leer'?`Fach ${f} ist leer.`:u==='fehlt'?`Fach ${f} reicht nicht: braucht ${Math.round(a.info.gramm)} g, da sind ${Math.round(r.g)} g.`:''};
+const GEFRAGT=new Set();
 function zeigeAuf(A){const L=(A&&A.list)||[];
-  const WART=['wartet','abgeholt','projekt','slicen','hochladen','starten'];const Q=L.filter(a=>WART.includes(a.stufe)).slice().reverse();
+  const WART=['wartet','abgeholt','projekt','slicen','hochladen','starten'];const Q=L.filter(a=>WART.includes(a.stufe)&&!a.trocken).slice().reverse();
   $('qSec').style.display=Q.length?'':'none';
   const gs=((ST&&ST.druck)||{}).gcode_state;
   $('qTip').innerHTML=Q.length&&gs==='FINISH'?'<div class="tip m"><b>Bett frei?</b> Der letzte Druck ist fertig. Nimm ihn vom Bett (Foto unten prüfen), dann geht es mit „'+esc(Q[0].titel||Q[0].name)+'“ weiter.</div>':Q.length&&['RUNNING','PREPARE','PAUSE'].includes(gs)?'<div class="tip">Es druckt gerade. Der nächste Auftrag startet, sobald der Drucker frei ist und das Bett leer ist.</div>':'';
   $('queue').innerHTML=Q.map((a,i)=>{const sl=slotInfo(a.slot||1),s2=STUFE[a.stufe]||[a.stufe,''];return `<div class="it q"><span class="n">${String(i+1).padStart(2,'0')}</span><div class="m"><b>${esc(a.titel||a.name)}</b><small><span class="sw" style="background:${sl.farbe}"></span>${esc(sl.text)}${a.info&&a.info.sekunden?' · ca. '+fmtMin(a.info.sekunden/60):''}</small></div><span class="chip ${s2[1]}">${s2[0]}</span></div>`}).join('');
   if(!L.length)return;
-  $('auf').innerHTML=L.slice(0,25).map(a=>{const s=STUFE[a.stufe]||[a.stufe,''];const w=new Date(a.at);
-    return `<div class="it"><div class="m"><b>${esc(a.titel||a.name)}</b><small><span class="rn">${w.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})} ${w.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</span> · <span class="sw" style="background:${slotInfo(a.slot||1).farbe}"></span>${esc(slotInfo(a.slot||1).text)}${a.info&&a.info.sekunden?' · ca. '+fmtMin(a.info.sekunden/60):''}${a.info&&a.info.gramm?', '+Math.round(a.info.gramm)+' g · Material ca. '+eur(a.info.gramm/1000*eurKg()):''}${a.text&&a.stufe!=='laeuft'?' · '+esc(a.text):''}</small></div><span class="chip ${s[1]}">${s[0]}</span>${['laeuft','fertig','fehler'].includes(a.stufe)?`<button class="btn g" data-n="${a.id}">Nochmal</button>`:''}</div>`}).join('');
-  {const nun=new Date(),m=L.filter(a=>a.info&&a.info.gramm&&['laeuft','fertig'].includes(a.stufe)&&new Date(a.at).getMonth()===nun.getMonth()&&new Date(a.at).getFullYear()===nun.getFullYear());const g=m.reduce((x,a)=>x+a.info.gramm,0);
-   $('auf').insertAdjacentHTML('beforeend',`<div class="kosten">Diesen Monat: ${m.length} Drucke, ${Math.round(g)} g, Material ca. <b>${eur(g/1000*eurKg())}</b> · Preis pro kg <input id="kg" value="${String(eurKg()).replace('.',',')}"> €</div>`);
+  $('auf').innerHTML=L.slice(0,25).map(a=>{const s=a.trocken&&a.stufe==='fertig'?[a.info?'nur gerechnet':'am Mac offen','']:STUFE[a.stufe]||[a.stufe,''],eng=GEFRAGT.has(a.id)?zuWenig(a):'';const w=new Date(a.at);
+    return `<div class="it"><div class="m"><b>${esc(a.titel||a.name)}</b><small><span class="rn">${w.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})} ${w.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</span> · <span class="sw" style="background:${slotInfo(a.slot||1).farbe}"></span>${esc(slotInfo(a.slot||1).text)}${a.info&&a.info.sekunden?' · ca. '+fmtMin(a.info.sekunden/60):''}${a.info&&a.info.gramm?', '+Math.round(a.info.gramm)+' g · Material ca. '+eur(a.info.gramm/1000*eurKg()):''}${a.text&&a.stufe!=='laeuft'&&!(a.trocken&&a.info)?' · '+esc(a.text):''}</small>${eng?`<small style="display:block;color:var(--red)">${eng}</small>`:''}</div><span class="chip ${s[1]}">${s[0]}</span>${['laeuft','fertig','fehler'].includes(a.stufe)?`<button class="btn g" data-n="${a.id}">${eng?'Trotzdem':a.trocken?'Nochmal rechnen':'Nochmal'}</button>`:''}</div>`}).join('');
+  {const nun=new Date(),m=L.filter(a=>a.info&&a.info.gramm&&!a.trocken&&['laeuft','fertig'].includes(a.stufe)&&new Date(a.at).getMonth()===nun.getMonth()&&new Date(a.at).getFullYear()===nun.getFullYear());const g=m.reduce((x,a)=>x+a.info.gramm,0);
+   $('auf').insertAdjacentHTML('beforeend',`<div class="kosten">Diesen Monat: ${m.length} Drucke, ${Math.round(g)} g, Material ca. <b>${eur(g/1000*eurKg())}</b> · ${LA.lager.some(r=>r.p>0)?`${eur(eurKg())} je kg, aus deinem Lager`:`Preis pro kg <input id="kg" value="${String(eurKg()).replace('.',',')}"> €`}</div>`);
    const ki=$('kg');if(ki)ki.onchange=()=>{try{localStorage.setItem('pofFilamentEurKg',ki.value)}catch(e){}zeigeAuf(A)}}
-  $('auf').querySelectorAll('[data-n]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='…';try{const r=await fn('nochmal',{id:b.dataset.n});b.textContent=r.ok?'Gesendet ✓':'Ging nicht'}catch(e){b.textContent='Ging nicht'}laden()})}
+  $('auf').querySelectorAll('[data-n]').forEach(b=>b.onclick=async()=>{const a=L.find(x=>x.id===b.dataset.n);if(a&&!a.trocken&&!GEFRAGT.has(a.id)&&zuWenig(a)){GEFRAGT.add(a.id);return zeigeAuf(A)}b.disabled=true;b.textContent='…';try{const r=await fn('nochmal',{id:b.dataset.n});b.textContent=r.ok?'Gesendet ✓':'Ging nicht'}catch(e){b.textContent='Ging nicht'}laden()})}
 const GEZOGEN=new Set();let FREI_H=null;
 function zeigeFrei(G){const L=((G&&G.list)||[]).filter(g=>!g.ok);
   const h=L.map(g=>`<div class="it frei" style="margin-bottom:26px"><div class="m"><b>Mac „${esc(g.name)}“ möchte drucken</b><small>Das ist deine Drucker-Brücke. Erst nach „Erlauben“ holt sie Aufträge ab.</small></div><button class="btn" data-ok="${g.hash}">Erlauben</button><button class="btn g" data-no="${g.hash}">Ablehnen</button></div>`).join('');
@@ -154,7 +168,7 @@ async function kamera(){try{const r=await fn('kamera');if(r.fehler&&!r.zeit){$('
   if(r.zeit)$('kamZ').textContent='Foto von '+new Date(r.zeit).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+(r.fehler?' · '+r.fehler:'')}catch(e){}}
 $('kamB').onclick=async()=>{const b=$('kamB');b.disabled=true;b.textContent='Foto kommt …';try{await fn('befehl',{befehl:'foto'})}catch(e){}
   for(let i=0;i<8;i++){await new Promise(r=>setTimeout(r,4000));const z=kamZeit;await kamera();if(kamZeit!==z)break}b.disabled=false;b.textContent='Neues Foto'};
-async function laden(){const [st,A,G]=await Promise.all([doc('drucker/status'),doc('drucker/auftraege'),doc('drucker/geraete')]);zeigeStatus(st);zeigeAuf(A);zeigeFrei(G)}
+async function laden(){const [st,A,G,D]=await Promise.all([doc('drucker/status'),doc('drucker/auftraege'),doc('drucker/geraete'),R?R.lager():null]);if(D){LA=D;/* Direktdrucke vom Lager abziehen, jeder genau einmal */if(A&&TOP.pofFn&&R.abziehen(D,A))R.sichern(D).catch(()=>{})}zeigeStatus(st);zeigeAuf(A);zeigeFrei(G)}
 try{if('Notification' in window&&Notification.permission==='default')document.addEventListener('click',()=>Notification.requestPermission(),{once:true})}catch(e){}
 laden();kamera();setInterval(()=>{if(!document.hidden)laden()},4000);setInterval(()=>{if(!document.hidden)kamera()},15000);
 if(!TOP.pofFn){$('stT').textContent='Öffne den Drucker-Tab in deiner pof App';}

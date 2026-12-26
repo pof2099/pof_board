@@ -11,8 +11,32 @@ h1{font-size:30px;font-weight:600;margin:48px 0 6px;letter-spacing:-.03em}p.s{co
 .r{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.r:last-child{border:0}
 .r b{display:block}.r small{color:var(--mute);font-size:13px}
 .sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;border:1px solid var(--line2)}
-/* Rest der Rolle als Filmstreifen: je 100 g ein belichtetes Bild (pof.css .film-fr); knapp = orange, leer = rot */
-.lg,.lg.w{max-width:260px;margin:8px 0 0;padding:0;gap:3px}.lg i{height:12px}.lg.w i.x{background:var(--warn);border-color:var(--warn)}.lg.b i{border-color:var(--bad)}
+/* Lager als Kontaktbogen: jede Rolle ein Bildfeld, der Wickel ist so dick wie ihr Rest (pofRollen.bild in druck.js). Rand orange = unter 150 g, rot = leer */
+.rollen{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}@media(max-width:640px){.rollen{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
+.ro{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;padding:16px 8px 11px;border:1px solid var(--line);border-radius:var(--r-frame,3px);background:var(--card);color:var(--ink)}
+.ro b{display:block;max-width:100%;margin-top:9px;font-weight:500;font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;text-align:center}
+.ro .rn,.ro u{font:400 10.5px/1.4 var(--rand);letter-spacing:.02em;color:var(--edge);font-variant-numeric:tabular-nums;text-decoration:none}.ro u{position:absolute;left:8px;top:6px}.ro.knapp .rn{color:var(--amber)}.ro.leer .rn{color:var(--red)}
+.pr-rolle{display:block;flex:none}
+/* Fenster: Rolle, Foto-Messung */
+.dlg{position:fixed;inset:0;z-index:950;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}@media(min-width:700px){.dlg{align-items:center}}
+.dk2{box-sizing:border-box;width:100%;max-width:460px;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame,3px);padding:18px 18px calc(16px + env(safe-area-inset-bottom))}
+.rk{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin-bottom:6px}.rk>div:last-child{flex:1 1 150px;min-width:0}.rk h2{font-size:20px;font-weight:600;letter-spacing:-.02em}.rk p{margin:4px 0 0;color:var(--mute);font-size:13px}.rk .crop{position:relative;width:116px;height:116px;flex:none;border-radius:50%;overflow:hidden;border:1px solid var(--line2);background:var(--card2)}.rk .crop img{position:absolute;max-width:none}
+.seg3{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.seg3 button{min-height:38px;padding:6px 0;border-radius:var(--r-frame,3px);color:var(--mute)}.seg3 button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#lFoto{display:inline-flex;align-items:center;gap:7px}.dk2 .acts{margin-top:14px}.dk2 .acts .weg{margin-right:auto;color:var(--red)}.dk2 button,.sec button,.vsd button{min-height:36px}
+.fo{position:fixed;inset:0;z-index:950;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;background:var(--bg)}
+.fo header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(10px,env(safe-area-inset-top)) 16px 10px}.fo header b{font-size:16px;font-weight:600;letter-spacing:-.01em}@media(max-width:760px){.fo header{justify-content:flex-end}.fo header b{display:none}}
+.fb{position:relative;overflow:hidden;background:#0a0a0a;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}.fb .fl{position:absolute;left:0;top:0;transform-origin:0 0}.fb img{display:block;max-width:none;-webkit-user-drag:none;pointer-events:none}.fb svg.ri{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.fh{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:88%;padding:7px 12px;border-radius:var(--r-frame,3px);background:rgba(10,10,10,.78);color:#f2f2ef;font-size:13px;line-height:1.35;text-align:center;pointer-events:none}
+.fu{border-top:1px solid var(--line);background:var(--card);padding:12px 16px calc(14px + env(safe-area-inset-bottom))}.fu>div{max-width:760px;margin:0 auto}
+.fz{display:flex;align-items:center;gap:14px;min-height:64px}.fz .gz{flex:1;min-width:0}.fz .gz b{display:block;font-size:26px;font-weight:500;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}.fz .gz small{display:block;margin-top:4px;color:var(--mute);font-size:13px}
+.fs{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;margin:10px -16px 0;padding:2px 16px 8px;scrollbar-width:none}.fs::-webkit-scrollbar{display:none}.fs button{flex:none;width:84px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;border:1px solid var(--line);border-radius:var(--r-frame,3px);font-size:12px;color:var(--ink2)}.fs button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);color:var(--ink)}.fs button:disabled{opacity:.35}.fs span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fu .acts{margin-top:8px;align-items:center}.fu .acts p{margin:0 auto 0 0;color:var(--mute);font-size:12.5px}
+/* Versand: Karton und Porto je Auftrag */
+.vsd{border:1px solid var(--line);border-top:0;border-radius:0 0 var(--r-frame,3px) var(--r-frame,3px);background:var(--card);padding:14px 16px}
+.vsm{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.vsm label{font-size:12px;color:var(--mute)}.vsm input,.vsm select{display:block;width:100%;margin-top:4px;padding:8px 9px;border:1px solid var(--line2);border-radius:var(--r-ctl,6px);background:transparent;color:var(--ink);font:inherit;font-size:14px}@media(max-width:560px){.vsm{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.vsk{display:flex;align-items:center;gap:14px;margin:14px 0 6px}.vsk b{display:block;font-size:17px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.vsk small{color:var(--mute);font-size:13px}.vsk svg{flex:none}
+.vst{display:grid;gap:6px;margin-top:10px}.vst button{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center;text-align:left;padding:9px 12px;border-color:var(--line);border-radius:var(--r-frame,3px)}.vst button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.vst b{font-weight:500}.vst small{grid-column:1;color:var(--mute);font-size:12.5px}.vst i{grid-row:1 / span 2;grid-column:2;font-style:normal;font-size:17px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.vsd p{margin:10px 0 0;color:var(--mute);font-size:12.5px}.vsd p a{color:inherit}
 .r small.rn{display:block;margin-top:4px;font:400 10.5px/1.3 var(--rand);letter-spacing:.02em;color:var(--edge)}
 button,.btn{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:var(--r-pill,8px);padding:7px 13px;font:inherit;font-size:13.5px;cursor:pointer}
 .btn.y{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
@@ -30,7 +54,7 @@ button,.btn{border:1px solid var(--line2);background:none;color:var(--ink);borde
 .form{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:12px 0}.form label{font-size:12px;color:var(--mute)}.form input,.form select{width:100%;background:transparent;color:inherit;border:1px solid var(--line2);border-radius:var(--r-ctl,6px);padding:8px 10px;font:inherit}
 .form label{display:block;margin-bottom:4px}.form .full{grid-column:1/-1}.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .empty{color:var(--mute);padding:14px 0}
-</style><script src="../theme.js"></script></head><body><div class="w">
+</style><script src="../theme.js"></script><script src="druck.js?r=2"></script></head><body><div class="w">
 <h1>Aufträge & Lager</h1>
 <p class="s">Jede Bestellung wird ein Druckauftrag. Jeder Druck zieht Filament ab. Verschickt = Einnahme in Finanzen.</p>
 <div class="sec">Druck-Warteschlange <button id="aNeu">+ Auftrag</button></div>
@@ -46,14 +70,14 @@ button,.btn{border:1px solid var(--line2);background:none;color:var(--ink);borde
 <div class="card" id="aL"></div>
 <div class="sec">Bewertungen <small style="font-weight:400;color:var(--mute,#888)">erst nach deinem OK im Shop sichtbar</small></div>
 <div class="card" id="bwL"><div class="empty">Noch keine Bewertungen.</div></div>
-<div class="sec">Filament-Lager <button id="lNeu">+ Rolle</button></div>
+<div class="sec">Filament-Lager <span class="acts"><button id="lFoto"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Foto</button><button id="lNeu">+ Rolle</button></span></div><input type="file" id="fIn" accept="image/*" hidden>
 <div class="card" id="lForm" hidden><div class="form">
   <div><label>Farbe</label><input id="rF" placeholder="Rot"></div><div><label>Farbcode</label><input id="rC" type="color" value="#d2462f"></div>
   <div><label>Material</label><select id="rM"><option>PLA</option><option>PLA Silk</option><option>PETG</option><option>Ton (kg)</option></select></div>
   <div><label>Rest (g)</label><input id="rG" type="number" value="1000"></div><div><label>Preis je Rolle €</label><input id="rP" type="number" step="0.5" value="22"></div>
   <div class="full acts"><button id="rX">Abbrechen</button><button class="btn y" id="rOk">Rolle anlegen</button></div></div></div>
-<div class="card" id="lL"></div>
-<p class="s" style="font-size:12.5px;margin-top:14px">Unter 150 g wird die Rolle orange, leer rot. „Nachkaufen“ trägt die Ausgabe in Finanzen ein.</p>
+<div class="rollen" id="lL"></div>
+<p class="s" id="lStand" style="font-size:12.5px;margin-top:14px"></p>
 </div>
 <script>
 (function(){
@@ -61,17 +85,24 @@ var $=function(i){return document.getElementById(i)},esc=function(s){return Stri
 var D={auf:[],lager:[]},db=null;try{D=JSON.parse(localStorage.getItem('pofAuftraege')||'null')||D}catch(e){}
 var ST=['offen','druckt','fertig','verschickt'];
 function save(){D.ts=Date.now();try{localStorage.setItem('pofAuftraege',JSON.stringify(D))}catch(e){}if(db)db.doc('maker/auftraege').set(D).catch(function(){})}
-async function buchen(b){try{var F=JSON.parse(localStorage.getItem('pofFinanzen')||'null')||{buch:[],chk:{},prod:[],s:{}};if(db){var d=await db.doc('finanzen/buch').get();if(d.exists)F=d.data()}
-  F.buch=F.buch||[];F.buch.push(Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:new Date().toISOString().slice(0,10)},b));F.ts=Date.now();
+async function buchen(L){L=[].concat(L);try{var F=JSON.parse(localStorage.getItem('pofFinanzen')||'null')||{buch:[],chk:{},prod:[],s:{}};if(db){var d=await db.doc('finanzen/buch').get();if(d.exists)F=d.data()}
+  F.buch=F.buch||[];L.forEach(function(b){F.buch.push(Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:new Date().toISOString().slice(0,10)},b))});F.ts=Date.now();
   try{localStorage.setItem('pofFinanzen',JSON.stringify(F))}catch(e){}if(db)await db.doc('finanzen/buch').set(F)}catch(e){}}
+var R=window.pofRollen,VOFF=null,STILL=0,eu=function(v){return (+v).toFixed(2).replace('.',',')+' €'};
+/* Rollen nach Farbe: bunt nach Farbton, dann Grau von hell nach dunkel */
+function ton(r){var c=(R.hex(r.c)||'#888888').slice(1).match(/../g).map(function(x){return parseInt(x,16)/255}),mx=Math.max.apply(0,c),mn=Math.min.apply(0,c),d=mx-mn,s=mx?d/mx:0;if(s<.16||mx<.16)return 1000-mx*100;var h=mx===c[0]?((c[1]-c[2])/d)%6:mx===c[1]?(c[2]-c[0])/d+2:(c[0]-c[1])/d+4;return ((h*60+360)%360+15)%360}
+var geschaetzt=function(r){return /gesch|gemessen/i.test(r.q||'')},gz=function(r){var g=Math.max(0,Math.round(r.g)),n=Math.max(0,Math.ceil(g/1000)-1);return (geschaetzt(r)?'≈ ':'')+(g-n*1000)+' g'+(n?' + '+n+(n>1?' Rollen':' Rolle'):'')};
 function draw(){var A=D.auf.filter(function(a){return a.st!=='verschickt'}).sort(function(a,b){return (a.bis||'9')<(b.bis||'9')?-1:1}),V=D.auf.filter(function(a){return a.st==='verschickt'}).length;
   $('aL').innerHTML=(A.length?A.map(function(a,i){var t=a.bis?Math.ceil((new Date(a.bis)-Date.now())/864e5):null,r=D.lager.find(function(x){return x.id===a.fil});
-    return '<div class="ab'+(a.st==='offen'?' wartet':'')+'"><div class="r"><div><b>'+esc(a.w)+'</b><small>'+(a.k?esc(a.k)+' · ':'')+esc(a.dr)+(a.g?' · '+a.g+' g':'')+(a.min?' · ≈ '+(a.min>=60?Math.floor(a.min/60)+' h '+(a.min%60)+' min':a.min+' min'):'')+(r?' · <span class="sw" style="background:'+esc(r.c)+'"></span>'+esc(r.f):'')+(t!=null?' · '+(t<0?'<span style="color:var(--bad)">überfällig</span>':'in '+t+' T.'):'')+'</small></div><div class="acts"><button data-pz="'+a.id+'" title="Packzettel und Dankeskarte drucken">Packzettel</button><button data-bw="'+a.id+'" title="Link für eine Bewertung kopieren – nach ca. 7 Tagen an den Kunden schicken">Bewertung</button><span class="st '+a.st+'">'+a.st+'</span><button data-n="'+a.id+'">'+(a.st==='offen'?'Drucken':a.st==='druckt'?'Fertig':'Verschickt')+'</button></div></div>'
+    return '<div class="ab'+(a.st==='offen'?' wartet':'')+'"><div class="r"><div><b>'+esc(a.w)+'</b><small>'+(a.k?esc(a.k)+' · ':'')+esc(a.dr)+(a.g?' · '+a.g+' g':'')+(a.min?' · ≈ '+(a.min>=60?Math.floor(a.min/60)+' h '+(a.min%60)+' min':a.min+' min'):'')+(r?' · <span class="sw" style="background:'+esc(r.c)+'"></span>'+esc(r.f):'')+(a.porto?' · '+esc(a.porto.n)+' '+eu(a.porto.p):'')+(t!=null?' · '+(t<0?'<span style="color:var(--bad)">überfällig</span>':'in '+t+' T.'):'')+'</small></div><div class="acts"><button data-vs="'+a.id+'" aria-expanded="'+(VOFF===a.id)+'" title="Karton und Porto">Versand</button><button data-pz="'+a.id+'" title="Packzettel und Dankeskarte drucken">Packzettel</button><button data-bw="'+a.id+'" title="Link für eine Bewertung kopieren – nach ca. 7 Tagen an den Kunden schicken">Bewertung</button><span class="st '+a.st+'">'+a.st+'</span><button data-n="'+a.id+'">'+(a.st==='offen'?'Drucken':a.st==='druckt'?'Fertig':'Verschickt')+'</button></div></div>'+(VOFF===a.id?'<div class="vsd" data-vsd="'+a.id+'">'+versand(a)+'</div>':'')
       +'<div class="cap"><span class="rn">'+String(i+1).padStart(2,'0')+(a.at?' · '+new Date(a.at).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}):'')+'</span><span class="rn">'+(a.p?(+a.p).toFixed(2).replace('.',',')+' €':'–')+'</span></div></div>'}).join(''):'<div class="empty">Keine offenen Aufträge.</div>')+(V?'<p class="rn vs">'+V+' verschickt</p>':'');
   schlinge();
-  $('lL').innerHTML=D.lager.length?D.lager.map(function(r){var p=Math.min(100,r.g/10),c=r.g<=0?'b':r.g<150?'w':'';return '<div class="r"><div><b><span class="sw" style="background:'+esc(r.c)+'"></span>'+esc(r.f)+' <small>'+esc(r.m)+'</small></b><small class="rn">'+Math.max(0,Math.round(r.g))+' g übrig'+(r.p>0?' · '+(r.p/1000).toFixed(3).replace('.',',')+' € je g':'')+'</small><div class="film-fr lg '+c+'">'+[0,1,2,3,4,5,6,7,8,9].map(function(k){return '<i'+(k<Math.round(p/10)?' class="x"':'')+'></i>'}).join('')+'</div></div><div class="acts"><button data-r="'+r.id+'">Nachkaufen</button><button data-x="'+r.id+'">×</button></div></div>'}).join(''):'<div class="empty">Noch keine Rollen. „+ Rolle“.</div>';
+  $('lL').innerHTML=D.lager.length&&R?D.lager.slice().sort(function(a,b){return ton(a)-ton(b)}).map(function(r){var c=r.g<=0?'leer':r.g<150?'knapp':'';
+    return '<button type="button" class="ro '+c+'" data-ro="'+esc(r.id)+'" title="'+esc(r.f+' · '+r.m)+'">'+(r.fach?'<u>AMS '+(+r.fach)+'</u>':'')+R.bild(r.g,r.c,{s:76,stand:c==='leer'?'fehlt':c})+'<b>'+esc(R.kurz(r))+'</b><span class="rn">'+gz(r)+'</span></button>'}).join(''):'<div class="empty" style="grid-column:1/-1">Noch keine Rollen. „+ Rolle“.</div>';
+  var kg=D.lager.reduce(function(s,r){return s+Math.max(0,r.g)},0)/1000,mess=D.lager.filter(function(r){return r.ts}).sort(function(a,b){return b.ts-a.ts}),aug=D.lager.filter(function(r){return /gesch/i.test(r.q||'')}).length;
+  $('lStand').textContent=D.lager.length?D.lager.length+' Rollen, zusammen etwa '+kg.toFixed(1).replace('.',',')+' kg.'+(aug?' ≈ heißt: '+(aug===D.lager.length?'alle Mengen sind':aug+' davon sind')+' nach Augenmaß geschätzt. Ein Foto macht sie genauer.':'')+(mess.length?' Zuletzt nachgemessen am '+new Date(mess[0].ts).toLocaleDateString('de-DE',{day:'numeric',month:'numeric'})+'.':''):'';
   /* v382 (17.12.2026): Preis pro Gramm aus deinen Rollen (Preis je 1-kg-Rolle). Die Druck-Vorschau (v364) rechnet damit. */
-  try{var PR=D.lager.filter(function(r){return r.p>0});if(PR.length)localStorage.setItem('pofPreisG',String(PR.reduce(function(s,r){return s+r.p},0)/PR.length/1000))}catch(e){}
+  try{var PR=D.lager.filter(function(r){return r.p>0});if(PR.length)localStorage.setItem('pofPreisG',String(PR.reduce(function(s,r){return s+r.p},0)/PR.length/1000));else localStorage.removeItem('pofPreisG')}catch(e){}
   $('fF').innerHTML='<option value="">–</option>'+D.lager.map(function(r){return '<option value="'+r.id+'">'+esc(r.f)+' ('+Math.round(r.g)+' g)</option>'}).join('')}
 var gezogen=false,versuche=0;function schlinge(){var el=$('aL').querySelector('.ab.wartet > .r');if(!el)return;if(!window.pofFettstift){if(versuche++<40)setTimeout(schlinge,100);return}
   window.pofFettstift(el,gezogen?{}:{zieh:1});gezogen=true}
@@ -81,7 +112,7 @@ $('fOk').onclick=function(){var w=$('fW').value.trim();if(!w)return;D.auf.push({
 function packzettel(a){var r=D.lager.find(function(x){return x.id===a.fil})||{},d=new Date().toLocaleDateString('de-DE'),w=window.open('','_blank');if(!w){alert('Bitte Pop-ups erlauben.');return}
   var e=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
   w.document.write('<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Packzettel '+e(a.w)+'</title><style>@page{size:A5 landscape;margin:0}body{margin:0;font:12px/1.5 "Avenir Next",Avenir,Helvetica,sans-serif;color:#111}.p{display:grid;grid-template-columns:1fr 1fr;width:210mm;height:148mm}.l,.k{padding:12mm}.l{border-right:1px dashed #999}h1{font-size:22px;margin:0 0 2mm;font-weight:900;letter-spacing:-.02em}table{width:100%;border-collapse:collapse;margin-top:6mm}td{padding:2mm 0;border-bottom:1px solid #ddd}td:first-child{color:#777;width:32%}.c{display:inline-block;width:3.5mm;height:3.5mm;border:1px solid #111;margin-right:2mm;vertical-align:-.5mm}.k{display:flex;flex-direction:column;justify-content:space-between}.k .logo{font-weight:900;font-size:28px;letter-spacing:-.04em}.k p{font-size:15px;line-height:1.55;margin:0}.k small{color:#777}</style></head><body><div class="p"><div class="l"><h1>Packzettel</h1><small>'+e(d)+' · Auftrag '+e(a.id)+'</small><table>'+
-   '<tr><td>Objekt</td><td><b>'+e(a.w)+'</b></td></tr><tr><td>Für</td><td>'+e(a.k||'–')+'</td></tr><tr><td>Material</td><td>'+e(r.f||'PLA')+(r.m?' · '+e(r.m):'')+'</td></tr><tr><td>Gewicht</td><td>'+(a.g?a.g+' g':'–')+'</td></tr><tr><td>Preis</td><td>'+(a.p?a.p.toFixed(2).replace('.',',')+' €':'–')+'</td></tr></table>'+
+   '<tr><td>Objekt</td><td><b>'+e(a.w)+'</b></td></tr><tr><td>Für</td><td>'+e(a.k||'–')+'</td></tr><tr><td>Material</td><td>'+e(r.f||'PLA')+(r.m?' · '+e(r.m):'')+'</td></tr><tr><td>Gewicht</td><td>'+(a.g?a.g+' g':'–')+'</td></tr><tr><td>Preis</td><td>'+(a.p?a.p.toFixed(2).replace('.',',')+' €':'–')+'</td></tr>'+(a.porto?'<tr><td>Versand</td><td>'+e(a.porto.n)+(a.karton?' · Karton '+a.karton.join(' × ')+' cm':'')+'</td></tr>':'')+'</table>'+
    '<p style="margin-top:7mm"><span class="c"></span>Objekt geprüft (keine Fäden, Boden glatt)<br><span class="c"></span>In Seidenpapier gewickelt<br><span class="c"></span>Dankeskarte beigelegt<br><span class="c"></span>Etsy: als versendet markiert</p></div>'+
    '<div class="k"><div class="logo">pof</div><p>Danke, '+e((a.k||'').split(' ')[0]||'dass du bestellt hast')+(a.k?',':'')+'<br>dieses Stück wurde für dich in meinem Studio gedruckt – Schicht für Schicht, '+(a.g?'aus '+a.g+' g ':'aus ')+e(r.f||'Filament')+'.<br><br>Ich freue mich über ein Foto, wo es jetzt steht.</p><div style="display:flex;gap:12px;align-items:flex-end"><div id="qr" style="width:22mm;height:22mm"></div><small>Pflege: trocken abwischen, nicht in die Spülmaschine, nicht über 50 °C.<br>Scan: Pflegehinweise &amp; @studio_pof</small></div></div></div><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>try{new QRCode(document.getElementById("qr"),{text:"https://instagram.com/studio_pof",width:84,height:84,correctLevel:QRCode.CorrectLevel.M})}catch(e){}setTimeout(function(){print()},700)<\/script></body></html>');w.document.close()}
 
@@ -96,11 +127,165 @@ $('bwL').onclick=async function(e){var f=e.target.closest('[data-bf]'),x=e.targe
 $('aL').addEventListener('click',function(e){var b=e.target.closest('[data-pz]');if(!b)return;e.stopPropagation();var a=D.auf.find(function(x){return x.id===b.dataset.pz});if(a)packzettel(a)},true);
 $('aL').onclick=function(e){var b=e.target.closest('[data-n]');if(!b)return;var a=D.auf.find(function(x){return x.id===b.dataset.n});var i=ST.indexOf(a.st);a.st=ST[Math.min(3,i+1)];
   if(a.st==='druckt'){var r=D.lager.find(function(x){return x.id===a.fil});if(r)r.g-=a.g}
-  if(a.st==='verschickt'&&a.p)buchen({t:'Verkauf: '+a.w+(a.k?' ('+a.k+')':''),k:a.quelle==='shop'?'shop':'etsy',b:a.p});save();draw()};
-$('lNeu').onclick=function(){$('lForm').hidden=false};$('rX').onclick=function(){$('lForm').hidden=true};
+  if(a.st==='verschickt'){var B=[];if(a.p)B.push({t:'Verkauf: '+a.w+(a.k?' ('+a.k+')':''),k:a.quelle==='shop'?'shop':'etsy',b:a.p});if(a.porto&&a.porto.p)B.push({t:'Porto: '+a.porto.n+' · '+a.w,k:'versand',b:-a.porto.p});if(B.length)buchen(B)}save();draw()};
+/* ---------- Fenster ----------
+   Jedes Fenster legt einen Verlaufseintrag an: „Zurück“ und Wischen vom Rand schließen zuerst das Fenster, nicht die ganze Seite (wie Laufzettel und Modellbau).
+   halt() = true hält es offen. Der neue Eintrag kommt dann erst nach 0,3 s, sonst hält die App (index.html › bkWache) das Zurück für hängend und lädt die Seite neu. */
+function ebene(weg,halt){var tief=0,ein=function(){try{history.pushState({fenster:1},'');tief=1}catch(e){tief=0}},los=function(){if(halt&&halt()){setTimeout(ein,300);return}removeEventListener('popstate',los);tief=0;weg()};ein();addEventListener('popstate',los);return function(){if(tief)history.back();else los()}}
+function fenster(html,label){var m=document.createElement('div');m.className='dlg';m.innerHTML='<div class="dk2" role="dialog" aria-modal="true" aria-label="'+esc(label)+'">'+html+'</div>';document.body.appendChild(m);
+  var tast=function(e){if(e.key==='Escape')zu()},zu=ebene(function(){removeEventListener('keydown',tast);m.remove()});addEventListener('keydown',tast);m.addEventListener('click',function(e){if(e.target===m||e.target.closest('[data-zu]'))zu()});m.zu=zu;return m}
+/* Eine Rolle: ansehen, Rest und Fach ändern, nachkaufen, löschen */
+$('lL').onclick=function(e){var b=e.target.closest('[data-ro]');if(b){var r=D.lager.find(function(x){return x.id===b.dataset.ro});if(r)rolle(r)}};
+function rolle(r){var ort=(String(r.f).match(/\(([^)]*)\)\s*$/)||[])[1]||'',fach=+r.fach||0,foto=r.mess&&r.mess.foto,her=r.q?r.q+(r.ts?', '+new Date(r.ts).toLocaleDateString('de-DE',{day:'numeric',month:'numeric'}):''):'';
+  var m=fenster('<div class="rk">'+(foto?'<div class="crop"><img alt="Die Rolle auf dem Foto"></div>':'')+R.bild(r.g,r.c,{s:116,stand:r.g<=0?'fehlt':r.g<150?'knapp':''})+'<div><h2>'+esc(R.kurz(r))+'</h2><p>'+esc([r.m,ort].filter(Boolean).join(' · '))+'</p><p>'+gz(r)+(her?'<br>'+esc(her):'')+'</p></div></div>'
+    +'<div class="form"><div><label for="roG">Rest (g)</label><input id="roG" type="number" inputmode="decimal" min="0" value="'+Math.max(0,Math.round(r.g))+'"></div><div><label for="roP">Preis je Rolle €</label><input id="roP" type="number" inputmode="decimal" step="0.5" min="0" value="'+(r.p||'')+'"></div>'
+    +'<div><label for="roF">Name</label><input id="roF" value="'+esc(r.f)+'"></div><div><label for="roM">Material</label><input id="roM" value="'+esc(r.m)+'"></div>'
+    +'<div class="full"><label>Liegt im AMS, Fach</label><div class="seg3">'+[0,1,2,3,4].map(function(n){return '<button type="button" data-fa="'+n+'" class="'+(n===fach?'on':'')+'" aria-pressed="'+(n===fach)+'">'+(n||'nein')+'</button>'}).join('')+'</div></div></div>'
+    +'<div class="acts"><button type="button" class="weg" data-weg>Löschen</button><button type="button" data-kauf>Nachkaufen</button><button type="button" class="btn y" data-gut>Sichern</button></div>','Rolle '+R.kurz(r));
+  /* während das Fenster offen ist, kann ein anderes Gerät gespeichert haben: immer den aktuellen Datensatz ändern */
+  var frisch=function(){r=D.lager.find(function(x){return x.id===r.id})||r};
+  if(foto)ausschnitt(m.querySelector('.crop'),r.mess);
+  m.querySelector('.seg3').onclick=function(e){var b=e.target.closest('[data-fa]');if(!b)return;fach=+b.dataset.fa;m.querySelectorAll('[data-fa]').forEach(function(x){var an=x===b;x.classList.toggle('on',an);x.setAttribute('aria-pressed',an)})};
+  m.querySelector('[data-gut]').onclick=function(){var alt=r.g,g=+m.querySelector('#roG').value;frisch();if(isFinite(g)&&g>=0&&Math.round(g)!==Math.max(0,Math.round(alt))){r.g=g;r.q='von Hand eingetragen';r.ts=Date.now();delete r.tol;delete r.mess}
+    r.p=+m.querySelector('#roP').value||0;r.f=m.querySelector('#roF').value.trim()||r.f;r.m=m.querySelector('#roM').value.trim()||r.m;R.zuordnen(D,r.id,fach);save();draw();m.zu()};
+  m.querySelector('[data-kauf]').onclick=function(){frisch();r.g=Math.max(0,r.g)+1000;buchen({t:'Filament '+R.kurz(r)+' '+r.m,k:'material',b:-(r.p||0)});save();draw();m.zu()};
+  var sicher=false;m.querySelector('[data-weg]').onclick=function(e){if(!sicher){sicher=true;e.currentTarget.textContent='Wirklich löschen?';return}D.lager=D.lager.filter(function(x){return x.id!==r.id});save();draw();m.zu()}}
+/* Rolle aus dem gespeicherten Foto ausschneiden (mess: Mitte und Radius als Anteil der Bildbreite) */
+function ausschnitt(box,k){var im=box.querySelector('img');im.onload=function(){var s=box.clientWidth/2/(k.ra*1.06)/im.naturalWidth;im.style.width=im.naturalWidth*s+'px';im.style.left=(box.clientWidth/2-k.x*im.naturalWidth*s)+'px';im.style.top=(box.clientHeight/2-k.y*im.naturalWidth*s)+'px'};im.onerror=function(){box.remove()};
+  try{(window.parent.pofThumb||window.parent.pofBlob)(k.foto,im)}catch(e){box.remove()}setTimeout(function(){if(!im.naturalWidth)box.remove()},9000)}
+$('lNeu').onclick=function(){$('lForm').hidden=false;$('rF').focus()};$('rX').onclick=function(){$('lForm').hidden=true};
 $('rOk').onclick=function(){D.lager.push({id:Date.now().toString(36),f:$('rF').value.trim()||'Rolle',c:$('rC').value,m:$('rM').value,g:+$('rG').value||1000,p:+$('rP').value||0});$('lForm').hidden=true;save();draw()};
-$('lL').onclick=function(e){var b=e.target.closest('[data-r]'),x=e.target.closest('[data-x]');if(x){D.lager=D.lager.filter(function(r){return r.id!==x.dataset.x});save();draw();return}if(!b)return;var r=D.lager.find(function(q){return q.id===b.dataset.r});r.g+=1000;buchen({t:'Filament '+r.f+' '+r.m,k:'material',b:-(r.p||0)});b.textContent='+1 Rolle ✓';save();setTimeout(draw,900)};
+
+/* ---------- v390 (26.12.2026): Lager per Foto auffrischen ----------
+   Ein Foto vom Regal, dann je Rolle zwei Kreise: außen der Rand der Spule, innen der Wickel. Aus dem Verhältnis folgt der Durchmesser des Wickels
+   (Rand = 200 mm) und daraus die Gramm: gleiche Formel wie im Bild der Rolle (pofRollen.gramm). Klappt von der Seite und von vorn, weil nur Durchmesser verglichen werden.
+   Antippen vergrößert die Rolle; die Kreise rasten an runden Kanten ein (einrasten), von Hand nachziehen geht immer. Welche Rolle es ist, schlägt die Farbe im Foto vor. Es rechnet nur das Gerät, kein Dienst sieht das Bild; nichts ändert sich vor „Übernehmen“. */
+$('lFoto').onclick=function(){if(!D.lager.length){$('lForm').hidden=false;$('rF').focus();return}$('fIn').value='';$('fIn').click()};
+$('fIn').onchange=function(){var f=$('fIn').files[0];if(f)foto(f)};
+function hsv(c){var mx=Math.max.apply(0,c)/255,mn=Math.min.apply(0,c)/255,d=mx-mn,h=0,r=c[0]/255,g=c[1]/255,b=c[2]/255;if(d)h=(mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4)*60;return [(h+360)%360,mx?d/mx:0,mx]}
+/* Farbabstand, der Licht und Schatten im Foto verzeiht: bei bunten Farben zählt der Ton, bei grauen die Helligkeit */
+function farbe2(a,b){a=hsv(a);b=hsv(b);var bunt=Math.min(1,Math.min(a[1],b[1])*2.2),h=Math.abs(a[0]-b[0]);h=Math.min(h,360-h)/180;return bunt*h*3.2+Math.abs(a[1]-b[1])*.35+Math.abs(a[2]-b[2])*(1-bunt*.7)}
+function foto(file){var url=URL.createObjectURL(file),im=new Image();im.onerror=function(){URL.revokeObjectURL(url);alert('Das Bild lässt sich nicht öffnen.')};im.onload=function(){messen(im,url)};im.src=url}
+function messen(im,url){
+  var W=im.naturalWidth,H=im.naturalHeight,M=[],ak=-1,s=1,tx=0,ty=0,P={},zug=null,letzt=Math.min(W,H)*.16,vh=.8,kennt=0,probe=null;
+  var o=document.createElement('div');o.className='fo';o.setAttribute('role','dialog');o.setAttribute('aria-label','Lager per Foto auffrischen');
+  o.innerHTML='<header><b>Lager auffrischen</b><button type="button" data-zu>Schließen</button></header><div class="fb"><div class="fl"><svg class="ri" viewBox="0 0 '+W+' '+H+'"></svg></div><div class="fh"></div></div><div class="fu"><div><div class="fz"></div><div class="fs" aria-label="Welche Rolle ist das?"></div><div class="acts"><p></p><button type="button" data-weg hidden>Verwerfen</button><button type="button" data-naechste hidden>Nächste Rolle</button><button type="button" class="btn y" data-gut disabled>Übernehmen</button></div></div></div>';
+  document.body.appendChild(o);var q=function(x){return o.querySelector(x)},box=q('.fb'),fl=q('.fl'),svg=q('svg.ri');fl.insertBefore(im,svg);im.style.width=W+'px';im.style.height=H+'px';im.alt='Foto vom Regal';im.draggable=false;fl.style.width=W+'px';fl.style.height=H+'px';
+  try{var pc=document.createElement('canvas'),pk=Math.min(1,900/Math.max(W,H));pc.width=Math.max(1,Math.round(W*pk));pc.height=Math.max(1,Math.round(H*pk));var pg=pc.getContext('2d',{willReadFrequently:true});pg.drawImage(im,0,0,pc.width,pc.height);probe={k:pk,w:pc.width,h:pc.height,d:pg.getImageData(0,0,pc.width,pc.height).data,f:1};
+    /* dunkles Foto ausgleichen: die hellsten 3 % sollen fast weiß sein (nur für den Farbvergleich) */
+    for(var hi=new Uint32Array(256),n=0,v=255,p=0;p<probe.d.length;p+=4){hi[Math.max(probe.d[p],probe.d[p+1],probe.d[p+2])]++;n++}for(p=0;v>1&&(p+=hi[v])<n*.03;)v--;probe.f=Math.min(2,Math.max(1,235/v))}catch(e){}
+  var fertig=0,zu=ebene(function(){removeEventListener('keydown',tast);removeEventListener('resize',lage0);o.remove();URL.revokeObjectURL(url)},function(){return M.length&&!fertig&&!confirm(M.length===1?'Messung verwerfen?':M.length+' Messungen verwerfen?')});
+  function tast(e){if(e.key==='Escape')zu();else if(ak>=0&&/^Arrow/.test(e.key)&&!/INPUT|SELECT/.test((e.target||{}).tagName)){var m=M[ak],d=(e.shiftKey?6:1.5)/s;m[e.altKey?'ra':'ri']+=/Up|Right/.test(e.key)?d:-d;grenzen(m);e.preventDefault();mal()}}
+  addEventListener('keydown',tast);addEventListener('resize',lage0);
+  function lage0(w){unten();var b=box.getBoundingClientRect();s=Math.min(b.width/W,b.height/H);tx=(b.width-W*s)/2;ty=(b.height-H*s)/2;w===1?weich():lage()}
+  function lage(){fl.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';mal()}
+  function halten(){var b=box.getBoundingClientRect(),f=function(t,g,k){return g<=k?(k-g)/2:Math.min(0,Math.max(k-g,t))};tx=f(tx,W*s,b.width);ty=f(ty,H*s,b.height)}
+  function zoom(cx,cy,n){var b=box.getBoundingClientRect(),min=Math.min(b.width/W,b.height/H);n=Math.max(min,Math.min(min*14,n));tx=cx-(cx-tx)*n/s;ty=cy-(cy-ty)*n/s;s=n;halten();lage()}
+  /* Rolle in die Mitte holen, so groß, dass beide Kreise unter den Finger passen */
+  function hin(m){unten();var b=box.getBoundingClientRect(),min=Math.min(b.width/W,b.height/H);s=Math.max(min,Math.min(min*14,Math.min(b.width,b.height)*.37/m.ra));tx=b.width/2-m.x*s;ty=b.height/2-m.y*s;halten();weich()}
+  function weich(){if(!matchMedia('(prefers-reduced-motion:reduce)').matches){fl.style.transition='transform .28s cubic-bezier(.23,1,.32,1)';clearTimeout(weich.t);weich.t=setTimeout(function(){fl.style.transition=''},320)}lage()}
+  function ganz(){ak=-1;lage0(1)}
+  function bei(e){var b=box.getBoundingClientRect();return {x:(e.clientX-b.left-tx)/s,y:(e.clientY-b.top-ty)/s,sx:e.clientX-b.left,sy:e.clientY-b.top}}
+  function grenzen(m){m.ra=Math.max(18/s,m.ra);m.ri=Math.max(m.ra*R.MASS.kern/R.MASS.rand,Math.min(m.ra*.97,m.ri))}
+  /* Gramm aus den zwei Kreisen, aber nur, wenn beide bestimmt sind (okA Rand, okI Wickel: eingerastet oder von Hand gezogen), sonst ein Fragezeichen statt einer erfundenen Zahl. ± : 2,5 mm Messfehler am Radius, 4 mm solange die Rolle nur von vorn geschätzt ist */
+  function werte(m){if(!m.okA||!m.okI)return {g:null,tol:0};var r=m.ri/m.ra*R.MASS.rand,g=Math.max(0,Math.min(1000,R.gramm(r))),K=R.MASS.voll*R.MASS.voll-R.MASS.kern*R.MASS.kern;return {g:Math.round(g/10)*10,tol:Math.max(20,Math.round((m.rund||m.hand?2.5:4)*2*r/K*1000/10)*10)}}
+  function px(x,y){x=Math.round(x*probe.k);y=Math.round(y*probe.k);if(x<0||y<0||x>=probe.w||y>=probe.h)return null;var p=(y*probe.w+x)*4;return [0,1,2].map(function(i){return Math.min(255,probe.d[p+i]*probe.f)})}
+  /* Farbproben vom Wickel: Ring zwischen Kern und Wickelrand, dazu ein senkrechter Streifen in der Mitte (Rolle von vorn) */
+  function proben(m){var L=[],a=m.ra*.44,z=Math.max(a+1,m.ri*.96);if(!probe)return L;for(var i=0;i<36;i++)for(var j=0;j<4;j++){var w=i/36*Math.PI*2,r=a+(z-a)*(j+.5)/4,c=px(m.x+Math.cos(w)*r,m.y+Math.sin(w)*r);if(c)L.push(c)}
+    for(i=-9;i<=9;i++)for(j=-1;j<=1;j++){c=px(m.x+j*m.ra*.12,m.y+i/9*m.ri*.9);if(c)L.push(c)}return L}
+  /* Jede Probe stimmt für die Rollen, deren Farbe passt; bunte Proben zählen mehr, weil Wand und Regal selten bunt sind */
+  function vorschlag(m){var L=proben(m),be={};M.forEach(function(x){if(x!==m&&x.id)be[x.id]=1});m.reihe=D.lager.map(function(r){var f=(R.hex(r.c)||'#888888').slice(1).match(/../g).map(function(h){return parseInt(h,16)}),v=0;L.forEach(function(p){var d=farbe2(p,f);if(d<.24)v+=(1-d/.24)*(1+3*hsv(p)[1])});return {r:r,v:v/Math.max(1,L.length),be:!!be[r.id]}}).sort(function(a,b){return (a.be-b.be)||b.v-a.v});
+    if(!m.fest){var a=m.reihe[0],b=m.reihe[1];m.id=a&&!a.be&&a.v>.35&&(!b||b.be||a.v>b.v*1.3)?a.r.id:null}}
+  /* Runde Kanten suchen. Eine Kante ist rund, wenn auf mindestens der Hälfte des Umfangs innen dieselbe Farbe liegt und außen eine andere.
+     Rand = größter solcher Kreis um den Tipp herum (Mitte wird mitgesucht), Wickel = der äußerste darin bis 86 % des Randes.
+     Findet sich nichts Rundes (Rolle von vorn, wildes Bild), bleiben die Kreise, wie sie waren. Geprüft an einem Regalbild mit bekannten Mengen: seitliche Rollen auf 90 g genau. */
+  function einrasten(m){if(!probe)return;var q=1/probe.k,mn=Math.min(W,H),N=40,C=[],B={},R0=[],i,j,l,r,a=new Uint8Array(N*3),z=new Uint8Array(N*3),so=new Uint8Array(N);for(i=0;i<N;i++)C.push(Math.cos(i/N*6.283185),Math.sin(i/N*6.283185));
+    function hol(A,x,y,r){for(var i=0;i<N;i++){var X=Math.round((x+C[i*2]*r)*probe.k),Y=Math.round((y+C[i*2+1]*r)*probe.k);X=X<0?0:X>=probe.w?probe.w-1:X;Y=Y<0?0:Y>=probe.h?probe.h-1:Y;var p=(Y*probe.w+X)*4;A[i]=probe.d[p];A[N+i]=probe.d[p+1];A[2*N+i]=probe.d[p+2]}}
+    function mitte(k){so.set(a.subarray(k*N,k*N+N));so.sort();return (so[N/2-1]+so[N/2])/2}
+    function kante(x,y,r,b){hol(a,x,y,r-b);hol(z,x,y,r+b);var u=mitte(0),v=mitte(1),w=mitte(2),n=0;for(var i=0;i<N;i++)if(Math.abs(a[i]-z[i])+Math.abs(a[N+i]-z[N+i])+Math.abs(a[2*N+i]-z[2*N+i])>42&&Math.abs(a[i]-u)+Math.abs(a[N+i]-v)+Math.abs(a[2*N+i]-w)<70)n++;return n/N}
+    for(r=mn*.05;r<mn*.5;r+=Math.max(2.6*q,r*.028))R0.push(r);
+    for(i=-5;i<=5;i++)for(j=-5;j<=5;j++)R0.forEach(function(r,n){var x=m.x+i*3.4*q,y=m.y+j*3.4*q,f=kante(x,y,r,Math.max(2.6*q,r*.025));if(f>=.5&&(!B[n]||f>B[n].f))B[n]={f:f,x:x,y:y}});
+    var erst=0,best={f:0};for(var n=R0.length-1;n>=0;n--){if(!B[n])continue;r=R0[n];if(erst&&r<erst*.86)break;var g={f:-1};for(i=-4;i<=4;i++)for(j=-4;j<=4;j++)for(l=-2;l<=2;l++){var x=B[n].x+i*q,y=B[n].y+j*q,Q=r+l*1.5*q,f=kante(x,y,Q,1.5*q);if(f>g.f)g={f:f,x:x,y:y,r:Q}}if(g.f>=.62&&!erst)erst=r;if(g.f>best.f)best=g}
+    if(!erst)return vorn(m);m.x=best.x;m.y=best.y;m.ra=best.r;m.ri=best.r*.8;m.okA=1;kennt=1;var S=[],F=[];for(r=best.r*.9;r>best.r*.42;r-=.7*q){S.push(r);F.push(kante(best.x,best.y,r,1.5*q))}
+    /* die Kante ist einige Bildpunkte breit: ihr Schwerpunkt ist der Wickelrand */
+    for(i=0;i<S.length;i++)if(S[i]<=best.r*.862&&F[i]>=.5){var mx=0,su=0,ge=0;for(j=i;j<S.length&&F[j]>.3;j++)mx=Math.max(mx,F[j]);for(l=i;l<j;l++)if(F[l]>=mx*.6){su+=S[l]*F[l];ge+=F[l]}m.ri=su/ge;m.okI=1;break}
+    letzt=m.ra;if(m.okI)vh=m.ri/m.ra;m.rund=1;grenzen(m)}
+  /* Rolle von vorn: vom Tipp aus senkrecht nach oben und unten, solange die Farbe weitergeht. Das ist nur ein Startwert für den Wickel (Schatten täuschen), ziehen muss man ihn selbst; der Rand kommt von der letzten Rolle auf diesem Foto. */
+  function vorn(m){var q=1/probe.k,E=[];[-1,1].forEach(function(d){var c=px(m.x,m.y),y=m.y,aus=0;if(!c)return;for(var n=1;n<probe.h;n++){var p=px(m.x,m.y+d*n*q);if(!p)break;if(Math.abs(p[0]-c[0])+Math.abs(p[1]-c[1])+Math.abs(p[2]-c[2])<44){y=m.y+d*n*q;aus=0;for(var i=0;i<3;i++)c[i]+=(p[i]-c[i])*.2}else if(++aus>3)break}E.push(Math.abs(y-m.y))});
+    var r=(E[0]+E[1])/2;if(!(r>H*.015&&r<H*.48))return;m.y+=(E[1]-E[0])/2;m.ri=r;if(kennt&&letzt>r*1.03&&letzt<r*2.45){m.ra=letzt;m.okA=1}else m.ra=r/.8;grenzen(m)}
+  function mal(){var k=1/s,h='',txt=function(x,y,g,w){return '<text x="'+x+'" y="'+y+'" font-size="'+g*k+'" text-anchor="middle" dominant-baseline="central" fill="#fff" stroke="#0a0a0a" stroke-width="'+3.5*k+'" paint-order="stroke" style="font-family:var(--rand)">'+w+'</text>'};
+    M.forEach(function(m,i){var an=i===ak,g=werte(m),fa=an||m.id&&g.g!=null?'#fff':'var(--mark)',li=function(r,b,x){return '<circle cx="'+m.x+'" cy="'+m.y+'" r="'+r+'" fill="none" stroke="#0a0a0a" stroke-opacity=".55" stroke-width="'+(b+2.5)*k+'"/><circle cx="'+m.x+'" cy="'+m.y+'" r="'+r+'" fill="none" stroke="'+fa+'" stroke-width="'+b*k+'"'+(x||'')+'/>'};
+      h+=li(m.ra,an||fa!=='#fff'?2:1.2)+li(m.ri,an?2:1.2,' stroke-dasharray="'+7*k+' '+5*k+'"');
+      if(an)[[m.ra,-Math.PI/4,'Rand'],[m.ri,Math.PI*3/4,'Wickel']].forEach(function(z){var x=m.x+z[0]*Math.cos(z[1]),y=m.y+z[0]*Math.sin(z[1]);h+='<circle cx="'+x+'" cy="'+y+'" r="'+9*k+'" fill="#fff" stroke="#0a0a0a" stroke-width="'+1.5*k+'"/>'+txt(x+(z[2]==='Rand'?30:-36)*k,y+(z[2]==='Rand'?-14:14)*k,11,z[2])});
+      h+=txt(m.x,m.y,m.ra*s<46?10.5:13,g.g==null?'?':m.ra*s<46?g.g:g.g+' g')});
+    svg.innerHTML=h;unten()}
+  function unten(){var m=M[ak],gilt=function(x){return x.id&&x.okA&&x.okI},n=M.filter(gilt).length,z=q('.fz');q('[data-weg]').hidden=!m;q('[data-naechste]').hidden=!m;var gut=q('[data-gut]');gut.disabled=!n;gut.textContent=n>1?n+' Rollen übernehmen':'Übernehmen';
+    q('.fh').textContent=!m?(M.length?'Tippe auf die nächste Rolle.':'Tippe auf die Mitte einer Rolle.'):!m.okA&&!m.okI?'Äußeren Kreis an den Rand der Spule ziehen, dann den gestrichelten an den Wickel.':!m.okA?'Äußeren Kreis an den Rand der Spule ziehen.':!m.okI?'Gestrichelten Kreis an den Wickel ziehen.':m.neu?'Sitzen beide Kreise? Sonst nachziehen.':'';q('.fh').hidden=!q('.fh').textContent;
+    q('.acts p').textContent=!m&&M.length>n?(M.length-n===1?'Eine markierte Rolle':(M.length-n)+' markierte Rollen')+' antippen und fertig machen.':'';gut.hidden=!M.length;
+    if(!m){z.innerHTML=M.length?'<div class="gz"><b>'+n+(n===1?' Rolle':' Rollen')+'</b><small>gemessen. Geändert wird erst mit „Übernehmen“.</small></div>':'<div class="gz"><small>Gut ist ein Foto von der Seite oder gerade von vorn, auf dem man den Wickel sieht. Mehrere Rollen auf einem Bild sind kein Problem.</small></div>';q('.fs').innerHTML='';q('.fs').dataset.sig='';return}
+    var w=werte(m),r=D.lager.find(function(x){return x.id===m.id});
+    z.innerHTML=R.bild(w.g,r?r.c:'#8e8e89',{s:64})+'<div class="gz"><b>'+(w.g==null?'? g':'≈ '+w.g+' g')+'</b><small>'+(w.g==null?'noch nicht gemessen':'± '+w.tol+' g')+(r?' · '+esc(R.kurz(r))+', bisher '+Math.max(0,Math.round(r.g))+' g':' · Welche Rolle ist das?')+'</small></div>';
+    var L=q('.fs'),sig=m.nr+'|'+(m.reihe||[]).map(function(x){return x.r.id+(x.be?1:0)}).join();if(L.dataset.sig!==sig){L.dataset.sig=sig;L.scrollLeft=0;L.innerHTML=(m.reihe||[]).map(function(x){return '<button type="button" data-id="'+esc(x.r.id)+'"'+(x.be?' disabled':'')+' title="'+esc(x.r.f+' · '+x.r.m)+'">'+R.bild(x.r.g,x.r.c,{s:38})+'<span>'+esc(R.kurz(x.r))+'</span></button>'}).join('')}
+    L.querySelectorAll('[data-id]').forEach(function(b){var an=b.dataset.id===m.id;b.classList.toggle('on',an);b.setAttribute('aria-pressed',an)})}
+  q('.fs').onclick=function(e){var b=e.target.closest('[data-id]');if(!b||ak<0)return;M[ak].id=b.dataset.id;M[ak].fest=1;unten()};
+  q('[data-zu]').onclick=zu;q('[data-naechste]').onclick=ganz;q('[data-weg]').onclick=function(){if(ak<0)return;M.splice(ak,1);M.forEach(vorschlag);ganz()};
+  /* Finger: Ring anfassen = Radius, Mitte = verschieben, daneben = Foto schieben, kurzer Tipp = neue Rolle, zwei Finger = vergrößern */
+  box.addEventListener('pointerdown',function(e){try{box.setPointerCapture(e.pointerId)}catch(x){}P[e.pointerId]=bei(e);var L=Object.keys(P);if(L.length===2){var a=P[L[0]],b=P[L[1]];zug={art:'zoom',d:Math.hypot(a.sx-b.sx,a.sy-b.sy)||1,s:s};return}if(L.length>2)return;
+    var p=P[e.pointerId],T=(e.pointerType==='touch'?30:16)/s,m=M[ak];zug={art:'leer',sx:p.sx,sy:p.sy,tx:tx,ty:ty};
+    if(m){var d=Math.hypot(p.x-m.x,p.y-m.y),da=Math.abs(d-m.ra),di=Math.abs(d-m.ri);if(Math.min(da,di)<T){var w=da<=di?'ra':'ri';zug={art:w,m:m,d:d,r0:m[w],v:m.ri/m.ra};return}if(d<m.ri){zug={art:'mitte',m:m,dx:m.x-p.x,dy:m.y-p.y};return}}
+    for(var i=0;i<M.length;i++)if(Math.hypot(p.x-M[i].x,p.y-M[i].y)<M[i].ra*(M[i].rund?.95:.4)){ak=i;zug={art:'nichts'};hin(M[i]);return}});
+  box.addEventListener('pointermove',function(e){if(!P[e.pointerId]||!zug)return;var p=P[e.pointerId]=bei(e);if(zug.art==='zoom'){var L=Object.keys(P);if(L.length<2)return;var a=P[L[0]],b=P[L[1]];zoom((a.sx+b.sx)/2,(a.sy+b.sy)/2,zug.s*(Math.hypot(a.sx-b.sx,a.sy-b.sy)||1)/zug.d);return}
+    if(zug.art==='leer'){if(!zug.weit&&Math.hypot(p.sx-zug.sx,p.sy-zug.sy)<8)return;zug.weit=1;tx=zug.tx+p.sx-zug.sx;ty=zug.ty+p.sy-zug.sy;halten();lage();P[e.pointerId]=bei(e);return}
+    var m=zug.m;if(!m)return;m.neu=0;if(zug.art==='mitte'){m.x=Math.max(0,Math.min(W,p.x+zug.dx));m.y=Math.max(0,Math.min(H,p.y+zug.dy))}else{m[zug.art]=Math.max(18/s,zug.r0+Math.hypot(p.x-m.x,p.y-m.y)-zug.d);if(zug.art==='ra'){m.okA=1;if(!m.okI)m.ri=m.ra*zug.v}else m.okI=1;grenzen(m)}mal()});
+  function los(e){if(!P[e.pointerId])return;var p=P[e.pointerId];delete P[e.pointerId];if(!zug)return;if(zug.art==='zoom'){if(!Object.keys(P).length)zug=null;else zug={art:'nichts'};return}
+    if(zug.art==='leer'&&!zug.weit&&e.type==='pointerup'&&p.x>=0&&p.y>=0&&p.x<=W&&p.y<=H){var m={x:p.x,y:p.y,ra:letzt,ri:letzt*vh,neu:1,nr:Date.now()};M.push(m);ak=M.length-1;einrasten(m);vorschlag(m);hin(m)}
+    else if(zug.m){if(zug.art!=='mitte'){zug.m.hand=1;if(zug.m.okA){letzt=zug.m.ra;kennt=1}if(zug.m.okA&&zug.m.okI)vh=zug.m.ri/zug.m.ra}M.forEach(vorschlag);mal()}zug=null}
+  box.addEventListener('pointerup',los);box.addEventListener('pointercancel',los);
+  box.addEventListener('wheel',function(e){e.preventDefault();var p=bei(e);zoom(p.sx,p.sy,s*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0022)))},{passive:false});
+  q('[data-gut]').onclick=async function(){var b=q('[data-gut]'),L=M.filter(function(m){return m.id&&m.okA&&m.okI}),id=null;if(!L.length)return;b.disabled=true;b.textContent='Speichere …';
+    /* Foto anhängen: verkleinert über den Bilder-Speicher der App. Ohne Verbindung gelten die Mengen trotzdem. */
+    try{var k=Math.min(1,1600/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);var bl=await new Promise(function(r){c.toBlob(r,'image/jpeg',.84)});var as=await window.parent.claude.use('assets');id=(await as.upload(new File([bl],'lager.jpg',{type:'image/jpeg'}))).id}catch(e){}
+    var jetzt=Date.now();L.forEach(function(m){var r=D.lager.find(function(x){return x.id===m.id}),w=werte(m);if(!r)return;r.g=Math.max(0,Math.ceil(r.g/1000)-1)*1000+w.g;r.q='per Foto gemessen';r.tol=w.tol;r.ts=jetzt;delete r.mess;if(id)r.mess={foto:id,x:+(m.x/W).toFixed(4),y:+(m.y/W).toFixed(4),ra:+(m.ra/W).toFixed(4),ri:+(m.ri/W).toFixed(4)}});
+    fertig=1;save();draw();zu()};
+  requestAnimationFrame(lage0)}
+
+/* ---------- v168 (26.12.2026): Karton und Porto ----------
+   Aus Maßen und Gewicht des Stücks: Karton = Maße + Polster rundum + 4 mm Pappe je Seite, auf ganze Zentimeter gerundet, mindestens 15 × 11 × 1 cm (kleiner nimmt DHL nicht). Gewicht = Stück + Pappe + Füllung (geschätzt).
+   Preise: Online-Preise für Privatkunden, am Prüftag auf den Seiten selbst gelesen. DHL ändert Preise und Formate zum 1.1.2027, beide Listen stehen hier, das Datum entscheidet.
+   DHL: dhl.de „Preise national“ (bis 31.12.2026) und deutschepost.de „Änderungen 2027“ (Preise dort unter Vorbehalt der Genehmigung). Hermes: myhermes.de, seit 2.3.2026, Zustellung an die Haustür. */
+var PORTO={am:'2026-12-26',
+  dhl:[['DHL Päckchen S',35,25,10,2,4.19,0,0],['DHL Päckchen M',60,30,15,2,5.19,0,0],['DHL Paket 2 kg',60,30,15,2,6.19,1,500],['DHL Paket 5 kg',120,60,60,5,7.69,1,500],['DHL Paket 10 kg',120,60,60,10,10.49,1,500]],
+  dhl27:[['DHL Päckchen S',35,25,5,1,4.49,1,20],['DHL Päckchen M',60,30,15,1,5.19,1,20],['DHL Paket 2 kg',60,30,15,2,6.19,1,500],['DHL Paket 5 kg',120,60,60,5,7.69,1,500],['DHL Paket 10 kg',120,60,60,10,11.49,1,500]],
+  hermes:[['Hermes Päckchen',37,5.19,50],['Hermes S-Paket',50,5.79,500],['Hermes M-Paket',80,6.99,500],['Hermes L-Paket',120,10.99,500]]};
+function karton(a){var m=(a.mass||[]).map(Number).filter(function(x){return x>0});if(m.length!==3||!(a.g>0))return null;m.sort(function(x,y){return y-x});var p=a.polster||(m[2]<20?1:2),k=m.map(function(x,i){return Math.max([15,11,1][i],Math.ceil((x+p*20+8)/10))}),
+  fl=2*(k[0]*k[1]+k[0]*k[2]+k[1]*k[2])/1e4,kg=(+a.g+fl*550*1.35+Math.max(0,k[0]*k[1]*k[2]-m[0]*m[1]*m[2]/1000)/1000*10)/1000;return {k:k,kg:kg,p:p}}
+function tarife(k,kg,tag){var L=[],d=tag>='2027-01-01'?PORTO.dhl27:PORTO.dhl;
+  d.forEach(function(t){if(k[0]<=t[1]&&k[1]<=t[2]&&k[2]<=t[3]&&k[0]+2*k[1]+2*k[2]<=300&&kg<=t[4])L.push({n:t[0],p:t[5],v:t[6],h:t[7],w:'dhl'})});var h=PORTO.hermes.find(function(t){return k[0]+k[2]<=t[1]&&kg<=25});if(h)L.push({n:h[0],p:h[2],v:1,h:h[3],w:'hermes'});
+  /* je Dienst nur das Günstigste, dazu das Günstigste mit Verfolgung und voller Haftung */
+  var A=[];['dhl','hermes'].forEach(function(w){var X=L.filter(function(t){return t.w===w}).sort(function(a,b){return a.p-b.p});[X[0],X.find(function(t){return t.v}),X.find(function(t){return t.h>=500})].forEach(function(t){if(t&&A.indexOf(t)<0)A.push(t)})});return A.sort(function(a,b){return a.p-b.p})}
+/* Karton als Kasten, maßstäblich */
+function kasten(k){var f=74/(k[0]*.87+k[1]*.87),h=Math.max(f*k[2],2),a=k[0]*.87*f,b=k[1]*.87*f,ya=k[0]*.5*f,yb=k[1]*.5*f,H=Math.ceil(ya+yb+h+4),l=2,v=ya+2;/* links vorn, Mitte unten, rechts */
+  var p=function(x,y){return x.toFixed(1)+','+y.toFixed(1)},A=[l,v],B=[l+b,v-ya+0+yb],o=[[l,ya+2],[l+a,2],[l+a+b,yb+2],[l+b,ya+yb+2]],u=o.map(function(q){return [q[0],q[1]+h]});
+  return '<svg viewBox="0 0 80 '+H+'" width="80" height="'+H+'" fill="none" stroke="var(--ink2)" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M'+o.map(function(q){return p(q[0],q[1])}).join('L')+'Z"/><path d="M'+p(o[0][0],o[0][1])+'L'+p(u[0][0],u[0][1])+'L'+p(u[3][0],u[3][1])+'L'+p(u[2][0],u[2][1])+'L'+p(o[2][0],o[2][1])+'M'+p(o[3][0],o[3][1])+'L'+p(u[3][0],u[3][1])+'"/></svg>'}
+function heute(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function versand(a){var m=a.mass||['','',''],k=karton(a),h='<div class="vsm">'+['Länge mm','Breite mm','Höhe mm'].map(function(l,i){return '<label>'+l+'<input type="number" inputmode="numeric" min="1" data-m="'+i+'" value="'+esc(m[i]||'')+'"></label>'}).join('')
+    +'<label>Gewicht g<input type="number" inputmode="numeric" min="1" data-m="g" value="'+esc(a.g||'')+'"></label><label>Polster<select data-m="p">'+[1,2,3,5].map(function(p){return '<option value="'+p+'"'+(p===(a.polster||(k?k.p:2))?' selected':'')+'>'+p+' cm</option>'}).join('')+'</select></label></div>';return h+'<div data-erg>'+ergebnis(a)+'</div>'}
+function ergebnis(a){var k=karton(a),h='';
+  if(!k)return h+'<p>Maße und Gewicht des Stücks eintragen, dann stehen hier Karton und Porto.</p>';
+  var T=tarife(k.k,k.kg,heute());h+='<div class="vsk">'+kasten(k.k)+'<div><b>'+k.k.join(' × ')+' cm</b><small>Karton außen, gepackt etwa '+(k.kg<1?Math.round(k.kg*100)*10+' g':k.kg.toFixed(1).replace('.',',')+' kg')+'</small></div></div>';
+  if(!T.length)return h+'<p>Zu groß oder zu schwer für ein normales Paket (DHL bis 120 × 60 × 60 cm und 10 kg).</p>';
+  h+='<div class="vst">'+T.map(function(t){var an=a.porto&&a.porto.n===t.n;return '<button type="button" data-tf="'+esc(t.n)+'" data-p="'+t.p+'" class="'+(an?'on':'')+'" aria-pressed="'+!!an+'"><b>'+esc(t.n)+'</b><small>'+(t.v?'mit Verfolgung, ':'ohne Verfolgung, ')+(t.h?'Haftung '+t.h+' €':'keine Haftung')+'</small><i>'+eu(t.p)+'</i></button>'}).join('')+'</div>';
+  var alt=(Date.now()-new Date(PORTO.am).getTime())/864e5>150;return h+'<p>Online-Preise, geprüft am '+PORTO.am.split('-').reverse().map(Number).join('.')+(alt?'. Das ist lange her, bitte vor dem Kauf nachsehen':'')+': <a href="https://www.dhl.de/de/privatkunden/pakete-versenden/deutschlandweit-versenden/preise-national.html" target="_blank" rel="noopener">dhl.de</a>, <a href="https://www.myhermes.de/preise/paeckchen-paket/" target="_blank" rel="noopener">myhermes.de</a>.'+(a.porto?' Mit „Verschickt“ geht das Porto als Ausgabe in Finanzen.':'')+'</p>'}
+$('aL').addEventListener('click',function(e){var b=e.target.closest('[data-vs]'),t=e.target.closest('[data-tf]');if(b){e.stopPropagation();VOFF=VOFF===b.dataset.vs?null:b.dataset.vs;draw();var x=$('aL').querySelector('.vsd input');if(x&&!x.value)x.focus();return}
+  if(t){e.stopPropagation();var a=D.auf.find(function(x){return x.id===VOFF}),k=a&&karton(a);if(!a)return;if(a.porto&&a.porto.n===t.dataset.tf){delete a.porto;delete a.karton}else{a.porto={n:t.dataset.tf,p:+t.dataset.p,am:PORTO.am};a.karton=k.k}save();draw()}},true);
+$('aL').addEventListener('change',function(e){var i=e.target.closest('[data-m]'),v=e.target.closest('[data-vsd]');if(!i||!v)return;var a=D.auf.find(function(x){return x.id===v.dataset.vsd}),n=+i.value;if(!a)return;if(i.dataset.m==='g')a.g=n||0;else if(i.dataset.m==='p')a.polster=n;else{a.mass=(a.mass||[0,0,0]).slice();a.mass[+i.dataset.m]=n||0}
+  /* Porto passt nur zu diesen Maßen: neu wählen lassen, wenn sich der Karton ändert */
+  var k=karton(a);if(a.porto&&(!k||!tarife(k.k,k.kg,heute()).some(function(t){return t.n===a.porto.n&&t.p===a.porto.p}))){delete a.porto;delete a.karton}else if(a.porto)a.karton=k.k;
+  /* nur das Ergebnis neu zeichnen: Felder, Fokus und Tastatur bleiben */
+  STILL=1;save();STILL=0;v.querySelector('[data-erg]').innerHTML=ergebnis(a)});
 draw();
-(async function(){try{var P=window.parent;if(!P||P===window||!P.claude)throw 0;db=await P.claude.use('db');db.doc('maker/auftraege').onSnapshot(function(d){if(d.exists&&(d.data().ts||0)>=(D.ts||0)){D=d.data();D.auf=D.auf||[];D.lager=D.lager||[];draw()}})}catch(e){}})();
+(async function(){try{var P=window.parent;if(!P||P===window||!P.claude)throw 0;db=await P.claude.use('db');db.doc('maker/auftraege').onSnapshot(function(d){if(d.exists&&(d.data().ts||0)>=(D.ts||0)){D=d.data();D.auf=D.auf||[];D.lager=D.lager||[];if(!STILL)draw()}
+  /* Direktdrucke aus der App vom Lager abziehen, jeder genau einmal (druck.js › pofRollen.abziehen) */
+  db.doc('drucker/auftraege').get().then(function(a){if(R&&a.exists&&R.abziehen(D,a.data())){save();draw()}}).catch(function(){})})}catch(e){}})();
 })();
 </script></body></html>
