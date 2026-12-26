@@ -120,9 +120,9 @@ function paket(P){var gut=/^[\w-]{1,40}$/,bi=/^data:image\/(png|jpeg);base64,[A-
 function melde(n){alert(n<0?'Das ist kein Kartenpaket.':n?n+' neue Karten. Heute dran ist, was der Lernplan sagt.':'Alles schon da. Dein Lernstand bleibt.');geh('start')}
 $('#paket').onchange=function(){var f=this.files[0];this.value='';if(f)f.text().then(function(x){var n=-1;try{n=paket(JSON.parse(x))}catch(e){}melde(n)})};
 /* Fertige Stapel: liegen neben dieser Seite. Knopf verschwindet, sobald der Stapel da ist. */
-var STAPEL=[['bauphysik.json','Bauphysik',80],['gebaeudetechnik.json','Gebäudetechnik',86]];
-function stapel(){var da=JSON.parse(localStorage.getItem('pofStapel')||'[]');return '<div class="zeile" style="margin-bottom:14px;flex-wrap:wrap">'+STAPEL.filter(function(s){return da.indexOf(s[0])<0}).map(function(s){return '<button class="b" data-stapel="'+s[0]+'">'+s[1]+' · '+s[2]+' Karten</button>'}).join('')+'<button class="b" data-stapel="">Aus Datei</button></div>'}
-function holen(d){return fetch(d).then(function(r){return r.json()}).then(function(p){var n=paket(p);if(n>=0){var da=JSON.parse(localStorage.getItem('pofStapel')||'[]');if(da.indexOf(d)<0)da.push(d);localStorage.setItem('pofStapel',JSON.stringify(da))}melde(n)}).catch(function(){melde(-1)})}
+var STAPEL=[['bauphysik.json','Bauphysik',80],['gebaeudetechnik.json','Gebäudetechnik',86],['geschichte.json','Geschichte',84]];
+function stapel(){var da=JSON.parse(localStorage.getItem('pofLernStapel')||'[]');return '<div class="zeile" style="margin-bottom:14px;flex-wrap:wrap">'+STAPEL.filter(function(s){return da.indexOf(s[0])<0}).map(function(s){return '<button class="b" data-stapel="'+s[0]+'">'+s[1]+' · '+s[2]+' Karten</button>'}).join('')+'<button class="b" data-stapel="">Aus Datei</button></div>'}
+function holen(d){return fetch(d).then(function(r){return r.json()}).then(function(p){var n=paket(p);if(n>=0){var da=JSON.parse(localStorage.getItem('pofLernStapel')||'[]');if(da.indexOf(d)<0)da.push(d);localStorage.setItem('pofLernStapel',JSON.stringify(da))}melde(n)}).catch(function(){melde(-1)})}
 window.__lern={paket:paket,S:function(){return S},set:function(s){S=s;sichern();mal()},geh:geh,lade:lade};
 oeffnen().then(function(){mal();var l=new URLSearchParams(location.search).get('laden');if(l&&/^[\w-]+\.json$/.test(l)){history.replaceState(null,'',location.pathname);holen(l)}});
 })();
