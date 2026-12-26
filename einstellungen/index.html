@@ -2,94 +2,294 @@
 <!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://bvsjsqdebwnfdqietxbd.supabase.co https://nominatim.openstreetmap.org https://de.wikipedia.org https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Einstellungen</title><meta name="theme-color" content="#000000">
 <style>
-/* Kontaktbogen (16.12.2026): Einstellungen in Bildfeldern mit Haarlinien, Abschnitte in Satzschrift, Zeiten und Stand in Randschrift. */
-*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--ui)}
-.w{max-width:640px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) var(--s2) 80px}
-h1{font-size:30px;font-weight:600;margin:48px 0 var(--s3);letter-spacing:-.03em}
-.me{display:flex;align-items:center;gap:var(--s2);margin-bottom:var(--s4)}
-.av{width:88px;height:88px;border-radius:50%;background:var(--raise);border:1px solid var(--line2);overflow:hidden;flex:none;position:relative;cursor:pointer;display:grid;place-items:center;color:var(--faint);font-size:32px;font-weight:600}
-.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.av input{position:absolute;inset:0;opacity:0;cursor:pointer}
-.me .nm{font-size:22px;font-weight:600;letter-spacing:-.01em}.me .hd{color:var(--mute);font-size:14px}
-h2{font-size:14px;font-weight:600;letter-spacing:-.01em;color:var(--ink);margin:var(--s4) 0 12px;padding-top:14px;border-top:1px solid var(--line)}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s1)}
-@media(min-width:560px){.stats{grid-template-columns:repeat(4,1fr)}}
-.st{background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame,3px);padding:14px}
-.st b{display:block;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.st span{color:var(--mute);font-size:12.5px}
-label{display:block;font-size:13px;color:var(--mute);margin:var(--s2) 0 6px}
-input[type=text],textarea{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:var(--r-ctl,6px);padding:10px 12px;font:inherit;font-size:15px}
-textarea{min-height:72px;resize:vertical}
-.row{display:flex;gap:var(--s1);align-items:center;margin-top:var(--s2)}
-button.y{background:var(--ink);color:var(--bg);border:0;border-radius:var(--r-pill,8px);padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
-.msg{color:var(--mute);font-size:13px}
-.soon{border:1px dashed var(--line2);border-radius:var(--r-frame,3px);padding:var(--s2);color:var(--mute);font-size:14px}
-.soon b{color:var(--ink);font-weight:500}
-.tg{display:flex;align-items:center;justify-content:space-between;margin-top:12px;color:var(--faint)}
-.sw{width:42px;height:24px;border-radius:var(--r-pill,8px);background:var(--line);position:relative;border:0;padding:0;cursor:pointer}.sw.on{background:var(--ink)}.sw.on:after{left:21px;background:var(--bg)}.ml{display:grid;gap:8px}.ml details{border:1px solid var(--line2);border-radius:var(--r-frame,3px);padding:10px 14px}.ml summary{cursor:pointer;display:flex;gap:10px;align-items:center;list-style:none}.ml summary::-webkit-details-marker{display:none}.ml i{width:34px;height:34px;border-radius:50%;background:var(--raise);display:grid;place-items:center;font-style:normal}.ml small{color:var(--mute)}.ml p{margin:8px 0 0;font-size:14px}.sw:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--faint);transition:left var(--d1) var(--ease)}
-.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;flex-wrap:wrap}.opt>span{color:var(--ink2);font-size:14px}
-.grp{background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame,3px);padding:2px 16px}.grp .opt{margin:0;padding:11px 0;border-top:1px solid var(--line)}.grp .opt:first-child{border-top:0}.grp .note{margin:-4px 0 0;padding:0 0 12px}
-.seg{display:flex;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-pill,8px);padding:3px}.seg button{border:0;background:none;color:var(--mute);border-radius:5px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}.seg button.on{background:var(--ink);color:var(--bg)}
-.sws{display:flex;gap:6px}.sws button{width:28px;height:28px;border-radius:50%;border:2px solid var(--line2);cursor:pointer;font:600 11px/1 inherit;color:var(--mute);background:var(--card)}.sws button.on{border-color:var(--ink)}
-.note{color:var(--faint);font-size:12.5px;margin-top:var(--s1)}
-.mehrz{margin-top:10px}.mehrz summary{cursor:pointer;font-size:14px;color:var(--mute);padding:6px 0}
-.abz{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}.ab{display:inline-flex;gap:6px;align-items:center;border:1px dashed var(--line2);border-radius:var(--r-pill,8px);padding:5px 11px;font-size:12.5px;opacity:.45}.ab.an{opacity:1;border-style:solid}.ab i{font-style:normal;display:inline-flex}.ab svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.pvw{display:flex;gap:14px;align-items:center;border:1px solid var(--line2);border-radius:var(--r-frame,3px);padding:16px;max-width:460px}.pvw-a{width:64px;height:64px;border-radius:50%;overflow:hidden;background:var(--raise);display:grid;place-items:center;font-weight:600;font-size:24px;flex:none}.pvw-a img{width:100%;height:100%;object-fit:cover}.pvw b{display:block;font-size:17px}.pvw small{color:var(--mute)}.pvw p{margin:6px 0 0;font-size:14px}
-
-.lnk{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:var(--r-frame,3px);padding:14px 16px;color:var(--ink);text-decoration:none;margin:8px 0;cursor:pointer;font:inherit;width:100%;text-align:left}.lnk small{color:var(--mute);display:block;font-size:12.5px}.lnk>span:last-child{color:var(--mute);font-size:18px}
-.sich{background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame,3px);padding:16px}#alleAb[hidden],.sich p[hidden]{display:none}html[data-theme=light] .w .btn{background:none;color:var(--ink)}
-#anmV{margin-top:14px;font-size:13.5px}#anmV .anh{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0 8px;border-top:1px solid var(--line)}#anmV .anh b{font-weight:600}#anmV .an{display:grid;grid-template-columns:118px 1fr;gap:12px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line)}#anmV .an .rn{color:var(--edge)}#anmV .anf{color:var(--mute);margin-top:8px;font-size:13px}
-#vers{font:400 10.5px/1.5 var(--rand);letter-spacing:.02em;color:var(--edge)}
-@media(hover:hover) and (pointer:fine){.lnk:hover{border-color:var(--line2)}.seg button:not(.on):hover{color:var(--ink)}}
-.opt .seg button.on{background:var(--ink);color:var(--bg)}
-</style><script src="../theme.js"></script></head><body><div class="w">
+/* Einstellungen (26.12.2026): eine ruhige Liste wie in anderen Apps. Jede Zeile zeigt rechts ihren Stand, Antippen klappt sie auf.
+   Schalter stehen nur da, wenn sie etwas tun. Was dieses Gerät oder diese Fassung nicht kann, fehlt oder steht als Satz da. */
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--ui)}
+.w{max-width:640px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) var(--s2) calc(110px + env(safe-area-inset-bottom))}
+h1{font-size:30px;font-weight:600;margin:48px 0 6px;letter-spacing:-.03em}
+.e-u{margin:0 0 var(--s3);color:var(--mute);font-size:13.5px}
+h2{margin:0;font:inherit;font-weight:500;letter-spacing:-.006em;color:var(--ink)}
+/* Gruppe und Zeile */
+.e-g{background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame,3px);margin:0 0 var(--s2)}
+.e-s+.e-s,.e-g>a+a,.e-g>a+button,.e-g>button+a,.e-g>.e-z+.e-z{border-top:1px solid var(--line)}
+.e-k{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px var(--s2);border:0;border-radius:0;background:none;color:var(--ink);font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.e-k:active{transform:none;background:var(--hover)}.e-k:focus-visible{outline-offset:-2px}
+@media(hover:hover) and (pointer:fine){.e-k:hover{background:var(--hover)}}
+.e-k>svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;color:var(--ink2)}
+.e-w{margin-left:auto;color:var(--mute);font-size:13.5px;text-align:right;display:inline-flex;align-items:center;gap:8px}
+.e-k>svg.e-p{width:14px;height:14px;margin-left:-2px;color:var(--edge);transition:transform var(--d3) var(--ease)}.auf>.e-k>svg.e-p{transform:rotate(90deg)}
+/* Aufklappen: fließend, geschlossen nicht erreichbar */
+.e-i{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows var(--d3) var(--ease),visibility 0s var(--d3)}
+.auf>.e-i{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows var(--d3) var(--ease),visibility 0s}
+.still .e-i,.still .e-p{transition:none!important}
+.e-ii{min-height:0;overflow:hidden}.e-in{padding:2px var(--s2) var(--s2)}@media(min-width:700px){.e-in{padding-left:48px}}
+/* Zeile mit Bedienung */
+.e-z{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;padding:10px 0}.e-in>.e-z+.e-z,.e-in>.e-n+.e-z{border-top:1px solid var(--line)}
+.e-g>.e-z{padding:10px var(--s2)}.e-z>span{font-size:14.5px;color:var(--ink2)}.e-z>em{font-style:normal;color:var(--mute);font-size:13.5px}
+.e-n{margin:0;padding:0 0 12px;color:var(--mute);font-size:13px;line-height:1.5}.e-n:last-child{padding-bottom:0}
+.seg{display:inline-flex;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-pill,8px);padding:3px}html[data-theme=light] .seg{background:var(--bg)}
+.seg button{border:0;background:none;color:var(--mute);border-radius:5px;min-height:34px;padding:5px 12px;font:inherit;font-size:13px;line-height:1.2;cursor:pointer}.seg button.on{background:var(--ink);color:var(--bg)}
+@media(hover:hover) and (pointer:fine){.seg button:not(.on):hover{color:var(--ink)}}
+.btn{font-size:13.5px;padding:7px 14px}
+#grs button{min-width:50px;font-weight:500}#grs [data-v="1.12"]{font-size:16px}#grs [data-v="1.25"]{font-size:19px}
+/* Helligkeit als Bild: Film, Papier oder beides */
+.e-th{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:var(--s2) var(--s2) 6px}
+.e-th button{display:block;border:0;background:none;padding:0 0 8px;color:var(--mute);font:inherit;font-size:13.5px;text-align:center;cursor:pointer}
+.e-th svg{display:block;width:100%;height:auto;border-radius:3px;margin:0 0 10px;box-shadow:0 0 0 1px var(--line2)}
+.e-th .on{color:var(--ink);font-weight:500}.e-th .on svg{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+@media(min-width:700px){.e-th{padding:20px 48px 8px;gap:24px}}
+/* Board: Muster so, wie sie auf dem Board aussehen */
+.e-mu{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:4px 0 12px}.e-mu button{display:block;border:0;background:none;padding:0;color:var(--mute);font:inherit;font-size:12.5px;text-align:center;cursor:pointer}
+.e-mu i{display:block;height:58px;border-radius:3px;margin:0 0 8px;background-color:var(--bf);box-shadow:0 0 0 1px var(--line2)}.e-mu .on{color:var(--ink);font-weight:500}.e-mu .on i{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+:root{--bd:#2a2a2a;--bk:%233a3a3a}html[data-theme=light]{--bd:#cfcbc3}
+.e-mu [data-v=punkte] i{background-image:radial-gradient(var(--bd) 1.1px,transparent 1.2px);background-size:22px 22px}
+.e-mu [data-v=raster] i{background-image:linear-gradient(var(--bd) 1px,transparent 1px),linear-gradient(90deg,var(--bd) 1px,transparent 1px);background-size:22px 22px}
+.e-mu [data-v=kreuze] i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M11 8v6M8 11h6' stroke='%233a3a3a' stroke-width='1'/%3E%3C/svg%3E")}
+html[data-theme=light] .e-mu [data-v=kreuze] i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M11 8v6M8 11h6' stroke='%23bdb8af' stroke-width='1'/%3E%3C/svg%3E")}
+.e-fa{display:flex;gap:8px;flex-wrap:wrap}.e-fa button{width:32px;height:32px;border-radius:50%;border:0;padding:0;cursor:pointer;font:500 12px/1 var(--ui);color:var(--mute);background:var(--bg);box-shadow:inset 0 0 0 1px var(--edge)}.e-fa .on{box-shadow:inset 0 0 0 1px var(--edge),0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+/* Ampel und Listen */
+.e-pt{flex:none;display:inline-block;width:9px;height:9px;border-radius:50%;background:none;box-shadow:inset 0 0 0 1.5px var(--edge)}.e-pt.g{background:var(--green);box-shadow:none}.e-pt.y{background:var(--amber);box-shadow:none}.e-pt.r{background:var(--red);box-shadow:none}
+.e-l{list-style:none;margin:0;padding:0}.e-l li{display:grid;grid-template-columns:9px minmax(0,1fr) auto;gap:0 12px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.e-l b{font-weight:400}.e-l span{color:var(--mute);font-size:13px;text-align:right}
+.e-l p{grid-column:2/-1;margin:3px 0 0;color:var(--mute);font-size:13px;line-height:1.5}.e-l.zwei li{grid-template-columns:minmax(0,1fr) auto}.e-l.zwei p{grid-column:1/-1}.e-l small{display:block;color:var(--mute);font-size:13px}.e-l .rn{font:400 10.5px/1.4 var(--rand);color:var(--edge)}
+.e-kopf{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 0 10px;font-size:14.5px}.e-kopf b{font-weight:500}.e-kopf .rn{text-align:right}
+.e-l+.e-kopf,.e-n+.e-kopf{padding-top:18px}.e-kn{padding:14px 0 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.e-aus{width:100%;min-height:48px;background:none;border:1px solid var(--line);border-radius:var(--r-frame,3px);color:var(--ink);font:inherit;font-weight:500;cursor:pointer}
+@media(hover:hover) and (pointer:fine){.e-aus:hover{border-color:var(--line2)}}
+/* Hilfe, Datenschutz, Impressum im Blatt */
+#blatt h2{font-size:15px;font-weight:600;margin:26px 0 6px}#blatt p{margin:0 0 10px;color:var(--ink2);line-height:1.6}#blatt a{color:var(--ink);text-underline-offset:3px}#blatt small{color:var(--mute)}#blatt h1{margin-bottom:var(--s3);line-height:1.2}#blatt .box{background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame,3px);padding:14px var(--s2);margin:10px 0}#blattZ{margin-top:20px}
+@media(max-width:699px){#ordT{order:3;flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){.e-i,.e-p{transition:none!important}}
+</style><script src="../theme.js"></script></head><body><div class="w" id="liste">
 <h1>Einstellungen <span data-ver="einst"></span></h1>
-<p class="note" style="margin-top:-8px">Alles, was die App betrifft, an einem Ort. Gilt für dieses Gerät; Helligkeit und Größe folgen auch dem Rest der App.</p>
-<h2>Darstellung</h2>
-<div class="grp">
-<div class="opt"><span>Größe</span><div class="seg" id="grs"><button data-v="1">Normal</button><button data-v="1.12">Groß</button><button data-v="1.25">Sehr groß</button></div></div>
-<div class="opt"><span>Helligkeit</span><div class="seg" id="thm"><button data-v="auto">Automatisch</button><button data-v="hell">Tag</button><button data-v="dunkel">Nacht</button></div></div>
-<p class="note">Automatisch folgt deinem Mac oder Handy (hell am Tag, dunkel in der Nacht, wenn du das dort so eingestellt hast).</p>
-<div class="opt"><span>Board-Hintergrund</span><div class="seg" id="bbg"><button data-v="punkte">Punkte</button><button data-v="kreuze">Kreuze</button><button data-v="raster">Raster</button><button data-v="leer">Schwebend</button></div></div>
-<div class="opt"><span>Board-Farbe</span><div class="sws" id="bcol"><button data-v="" title="Passend zu Tag/Nacht" class="auto">A</button><button data-v="#000000" style="background:#000"></button><button data-v="#141a24" style="background:#141a24"></button><button data-v="#1c1a17" style="background:#1c1a17"></button><button data-v="#f4f3f0" style="background:#f4f3f0"></button><button data-v="#e9eef5" style="background:#e9eef5"></button><button data-v="#f3ece2" style="background:#f3ece2"></button></div></div>
+<p class="e-u">Gilt für dieses Gerät.</p>
 
-
-<div class="opt"><span>pof-Kugel hört sofort zu</span><div class="seg" id="dik"><button data-v="an">An</button><button data-v="aus">Erst aufs Mikro</button></div></div>
-<div class="opt"><span>Leiste links</span><div class="seg" id="rgr"><button data-v="gruppen">Gruppiert</button><button data-v="alle">Alle Bereiche</button></div></div>
-<div class="opt"><span>Selten genutzte Bereiche</span><div class="seg" id="slt"><button data-v="an">Einklappen</button><button data-v="aus">Immer zeigen</button></div></div>
-<p class="note">„Gruppiert“ zeigt nur die wichtigsten Bereiche links; alles andere findest du auf der Startseite. Selten genutzt = 14 Tage nicht geöffnet; nichts wird gelöscht.</p>
-</div>
-<h2>Konto & Claude</h2>
-<a class="lnk" href="../profil/" id="lProf"><span>Profil, Name und Bild<small>Auch: Satz und Schlüssel für dein Claude</small></span><span>›</span></a>
-<h2>Sicherheit</h2>
-<div class="sich">
-<p style="color:var(--mute);font-size:14px;margin:0 0 12px">Handy verloren oder an einem fremden Rechner angemeldet? Hier meldest du alle anderen Geräte ab – dieses bleibt angemeldet.</p>
-<button id="alleAb" class="btn">Alle anderen Geräte abmelden</button> <span id="alleAbM" style="color:var(--mute);font-size:13px"></span>
-<div id="anmV"></div>
+<div class="e-g">
+ <div class="e-th" id="thm" role="group" aria-label="Helligkeit"><button type="button" data-v="auto"><svg viewBox="0 0 96 60" aria-hidden="true"></svg>Automatisch</button><button type="button" data-v="hell"><svg viewBox="0 0 96 60" aria-hidden="true"></svg>Tag</button><button type="button" data-v="dunkel"><svg viewBox="0 0 96 60" aria-hidden="true"></svg>Nacht</button></div>
+ <div class="e-z"><span>Größe</span><div class="seg" id="grs" role="group" aria-label="Größe"><button type="button" data-v="1" aria-label="Normal">Aa</button><button type="button" data-v="1.12" aria-label="Groß">Aa</button><button type="button" data-v="1.25" aria-label="Sehr groß">Aa</button></div></div>
+ <div class="e-z"><span>Bewegung</span><em id="bewT"></em><div class="seg" id="bew" role="group" aria-label="Bewegung" hidden><button type="button" data-v="auto">Wie dein Gerät</button><button type="button" data-v="ruhig">Ruhig</button></div></div>
 </div>
 
-<h2>Info</h2>
-<p class="note" id="vers"></p>
+<div class="e-g">
+ <div class="e-s" id="start"><button type="button" class="e-k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg><h2>Start und Leiste</h2><span class="e-w" id="startW"></span></button><div class="e-i"><div class="e-ii"><div class="e-in">
+  <div class="e-z" id="sltZ"><span>Seltenes auf dem Start</span><div class="seg" id="slt" role="group" aria-label="Seltenes auf dem Start"><button type="button" data-v="an">Einklappen</button><button type="button" data-v="aus">Immer zeigen</button></div></div>
+  <p class="e-n" id="sltN">Selten heißt: 14 Tage nicht geöffnet. Nichts wird gelöscht.</p>
+  <div class="e-z" id="rgrZ"><span>Leiste oben</span><div class="seg" id="rgr" role="group" aria-label="Leiste oben"><button type="button" data-v="gruppen">Gruppiert</button><button type="button" data-v="alle">Alle Bereiche</button></div></div>
+  <div class="e-z" id="ordZ" hidden><span>Symbole ordnen</span><em id="ordT">lange drücken, dann ziehen</em><button type="button" class="btn" id="ord" hidden>Auf Standard</button></div>
+ </div></div></div></div>
+
+ <div class="e-s" id="boards"><button type="button" class="e-k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg><h2>Boards</h2><span class="e-w" id="boardsW"></span></button><div class="e-i"><div class="e-ii"><div class="e-in">
+  <div class="e-mu" id="bbg" role="group" aria-label="Muster"><button type="button" data-v="punkte"><i></i>Punkte</button><button type="button" data-v="kreuze"><i></i>Kreuze</button><button type="button" data-v="raster"><i></i>Raster</button><button type="button" data-v="leer"><i></i>Schwebend</button></div>
+  <div class="e-z"><span>Farbe</span><div class="e-fa" id="bcol" role="group" aria-label="Farbe"><button type="button" data-v="" aria-label="Passend zu Tag und Nacht" title="Passend zu Tag und Nacht">A</button><button type="button" data-v="#000000" aria-label="Schwarz" title="Schwarz" style="background:#000"></button><button type="button" data-v="#141a24" aria-label="Nachtblau" title="Nachtblau" style="background:#141a24"></button><button type="button" data-v="#1c1a17" aria-label="Umbra" title="Umbra" style="background:#1c1a17"></button><button type="button" data-v="#f4f3f0" aria-label="Papier" title="Papier" style="background:#f4f3f0"></button><button type="button" data-v="#e9eef5" aria-label="Himmel" title="Himmel" style="background:#e9eef5"></button><button type="button" data-v="#f3ece2" aria-label="Sand" title="Sand" style="background:#f3ece2"></button></div></div>
+  <p class="e-n" id="bcolN" hidden>Am Tag bleibt das Board hell. Deine Farbe siehst du bei Nacht.</p>
+ </div></div></div></div>
+
+ <div class="e-s" id="sprache"><button type="button" class="e-k"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.5" width="6" height="10.5" rx="3"/><path d="M5.5 11.500a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg><h2>Sprechen und Sprache</h2><span class="e-w">Deutsch</span></button><div class="e-i"><div class="e-ii"><div class="e-in">
+  <div class="e-z" id="dikZ"><span>pof-Kugel hört sofort zu</span><div class="seg" id="dik" role="group" aria-label="pof-Kugel hört sofort zu"><button type="button" data-v="an">An</button><button type="button" data-v="aus">Erst aufs Mikro</button></div></div>
+  <p class="e-n" id="dikN" hidden>Zuhören sperrt das iPhone in dieser App. Nimm das Mikrofon der Tastatur.</p>
+  <div class="e-z"><span>Website und Shop</span><div class="seg" id="spr" role="group" aria-label="Sprache von Website und Shop"><button type="button" data-v="">Wie dein Gerät</button><button type="button" data-v="de">Deutsch</button><button type="button" data-v="en">English</button></div></div>
+  <p class="e-n">Gilt, wenn du sie hier öffnest. Besucher wählen selbst. Die App spricht nur Deutsch.</p>
+ </div></div></div></div>
+
+ <div class="e-s" id="meldungen"><button type="button" class="e-k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><h2>Benachrichtigungen</h2><span class="e-w" id="meldungenW"></span></button><div class="e-i"><div class="e-ii"><div class="e-in">
+  <div class="e-z" id="zahlZ" hidden><span>Zahl am App-Symbol</span><div class="seg" id="zahl" role="group" aria-label="Zahl am App-Symbol"><button type="button" data-v="an">An</button><button type="button" data-v="aus">Aus</button></div></div>
+  <p class="e-n" id="zahlN" hidden>So viele Fragen warten auf dich.</p>
+  <div class="e-z" id="druZ" hidden><span>Drucker fertig oder Fehler</span><em id="druT"></em><button type="button" class="btn" id="dru"></button></div>
+  <p class="e-n" id="druN" hidden></p>
+  <p class="e-n">Bei geschlossener App kommt noch nichts an. Dafür fehlt der Push-Dienst.</p>
+ </div></div></div></div>
 </div>
+
+<div class="e-g">
+ <div class="e-s" id="sicherheit" hidden><button type="button" class="e-k"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="1"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.5"/></svg><h2>Sicherheit</h2><span class="e-w" id="sicherheitW">wird gelesen</span></button><div class="e-i"><div class="e-ii"><div class="e-in" id="ampel"></div></div></div></div>
+
+ <div class="e-s" id="geraete"><button type="button" class="e-k"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg><h2>Geräte</h2><span class="e-w" id="geraeteW"></span></button><div class="e-i"><div class="e-ii"><div class="e-in" id="gerL"></div></div></div></div>
+
+ <div class="e-s" id="speicher"><button type="button" class="e-k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v5h16v-5"/><path d="M12 4v11M8 11l4 4 4-4"/></svg><h2>Speicher und Sicherung</h2><span class="e-w" id="speicherW"></span></button><div class="e-i"><div class="e-ii"><div class="e-in">
+  <div class="e-z"><span>Zwischenspeicher</span><em id="spT"></em><button type="button" class="btn" id="leer">Leeren</button></div>
+  <p class="e-n" id="leerN">Kopien von Bildern und Seiten, damit alles schnell öffnet. Deine Entwürfe bleiben.</p>
+  <div class="e-z" id="siZ" hidden><span>Sicherung</span><button type="button" class="btn" id="si">Herunterladen</button></div>
+  <p class="e-n" id="siN" hidden></p>
+ </div></div></div></div>
+</div>
+
+<div class="e-g" id="ueber">
+ <a class="e-k" href="../profil/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><h2>Profil und dein Claude</h2></a>
+ <button type="button" class="e-k" id="leute" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></svg><h2>Leute mit Zugang</h2><span class="e-w" id="leuteW"></span></button>
+</div>
+
+<div class="e-g">
+ <a class="e-k" href="../app/hilfe.html" data-seite="hilfe"><h2>Hilfe und Kontakt</h2></a>
+ <a class="e-k" href="../app/datenschutz.html" data-seite="datenschutz"><h2>Datenschutz</h2></a>
+ <a class="e-k" href="../store/impressum.html" data-seite="impressum"><h2>Impressum</h2></a>
+ <div class="e-z" style="min-height:54px;border-top:1px solid var(--line)"><span style="color:var(--ink);font-size:15px;font-weight:500">App-Version</span><em id="vers"></em><button type="button" class="btn" id="versB" hidden>Neue laden</button></div>
+</div>
+<button type="button" class="e-aus" id="aus" hidden>Abmelden</button>
+</div>
+<article class="w" id="blatt" hidden><button type="button" class="btn" id="blattZ">‹ Einstellungen</button><h1 id="blattT"></h1><div id="blattI"></div></article>
 <script src="../versions.js"></script>
 <script>
 (function(){
-var P=window.parent,$=function(i){return document.getElementById(i)};
-function lsg(k,v){try{return localStorage.getItem(k)||v}catch(e){return v}}
-var OPTS=[['grs','pofGroesse','1'],['thm','pofTheme','auto'],['bbg','pofBoardBg','punkte'],['bcol','pofBoardCol',''],['rgr','pofRailGruppen','gruppen'],['slt','pofSelten','an'],['dik','pofDiktat','an']];
-function paint(){OPTS.forEach(function(o){var v=lsg(o[1],o[2]);[].forEach.call($(o[0]).children,function(b){b.classList.toggle('on',b.dataset.v===v)})})}
-OPTS.forEach(function(o){$(o[0]).onclick=function(e){var b=e.target.closest('button');if(!b)return;
-  if(P&&P!==window&&P.pofTheme&&/^pof(Theme|Groesse|BoardBg|BoardCol)$/.test(o[1]))P.pofTheme.set(o[1],b.dataset.v);else{try{localStorage.setItem(o[1],b.dataset.v)}catch(x){}}
-  if(P&&P!==window&&P.pofRailNeu&&o[1]==='pofRailGruppen')try{P.pofRailNeu()}catch(x){}
-  paint()}});
-paint();
-document.querySelectorAll('[data-ver]').forEach(function(e){var t=window.pofVer&&pofVer(e.dataset.ver);if(t)e.textContent=t});
-try{var v=window.POF_VERS||{};$('vers').textContent='App-Bereiche: '+Object.keys(v).length+' · Stand '+new Date().toLocaleDateString('de-DE')}catch(e){}
-(function(){var b=document.getElementById('alleAb');if(!b)return;var who=P&&P!==window&&P.pofWho&&P.pofWho();if(!who||who.role!=='pof'){b.hidden=true;var s=b.previousElementSibling;if(s)s.hidden=true;return}
-  (async function(){try{const db=await P.claude.use('db');const d=await db.doc('claude/anmeldungen').get();const L=((d&&d.data())||{}).list||[];const el=document.getElementById('anmV');if(!L.length){el.innerHTML='<span style="color:var(--mute)">Anmelde-Verlauf: noch leer – jede neue Anmeldung erscheint hier.</span>';return}
-    const e=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));el.innerHTML='<div class="anh"><b>Anmelde-Verlauf</b><span class="rn">letzte '+Math.min(10,L.length)+'</span></div>'+L.slice(0,10).map(a=>'<div class="an"><span class="rn">'+new Date(a.at).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</span><span>'+e(a.geraet)+' · '+e(a.browser)+'</span></div>').join('')+'<div class="anf">Etwas Unbekanntes dabei? Dann „Alle anderen Geräte abmelden“ und Passwort ändern.</div>'}catch(x){}})();
-  b.onclick=async function(){if(!confirm('Alle anderen Geräte abmelden? Dort musst du dich danach neu anmelden.'))return;try{var k=P.localStorage.getItem('pof_key')||'';if(!/^o\./.test(k)){document.getElementById('alleAbM').textContent='Erst einmal neu anmelden, dann geht es.';return}var r=await P.pofApi('owner_sessions_end',{});document.getElementById('alleAbM').textContent=r&&r.ok?'Erledigt ✓ – nur dieses Gerät ist noch angemeldet.':'Ging nicht.'}catch(e){document.getElementById('alleAbM').textContent='Ging nicht.'}}})();
+var P=window.parent||window,inApp=false;try{inApp=P!==window&&typeof P.pofApi==='function'}catch(e){P=window}
+var $=function(i){return document.getElementById(i)},alle=function(q,w){return [].slice.call((w||document).querySelectorAll(q))};
+var esc=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var ls=function(k,v){try{return localStorage.getItem(k)||v}catch(e){return v}},merk=function(k,v){try{v===''?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+var hat=function(n){try{return inApp&&typeof P[n]==='function'}catch(e){return false}};
+var wer=hat('pofWho')?P.pofWho():{role:'',name:''},pof=wer.role==='pof',gast=wer.role==='gast';
+var ua=navigator.userAgent,ipad=/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),handy=ipad||/iPhone|iPod|Android/.test(ua),nativ=inApp&&!!P.pofNative;
+var hell=function(){return document.documentElement.getAttribute('data-theme')==='light'};
+var am=function(t){return new Date(t).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})},uhr=function(t){return new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})};
+var viele=function(n,e,m){return n+' '+(n===1?e:m)};
 
+/* ---------- Aufklappen ---------- */
+var auf=[];try{auf=JSON.parse(sessionStorage.getItem('pofEinstAuf')||'[]')||[]}catch(e){}
+alle('.e-k').forEach(function(b){b.insertAdjacentHTML('beforeend','<svg class="e-p" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>');if(!b.querySelector('.e-w'))b.lastChild.style.marginLeft='auto'});
+function klapp(s,an){s.classList.toggle('auf',an);s.querySelector('.e-k').setAttribute('aria-expanded',String(an));auf=auf.filter(function(x){return x!==s.id});if(an)auf.push(s.id);try{sessionStorage.setItem('pofEinstAuf',JSON.stringify(auf))}catch(e){}}
+alle('.e-s').forEach(function(s){var b=s.querySelector('.e-k'),i=s.querySelector('.e-i');i.id=s.id+'I';b.setAttribute('aria-controls',i.id);b.setAttribute('aria-expanded','false');b.addEventListener('click',function(){klapp(s,!s.classList.contains('auf'))})});
+document.body.classList.add('still');auf.slice().forEach(function(id){var s=$(id);if(s&&s.classList.contains('e-s'))klapp(s,true)});
+/* Direkt zu einer Zeile: einstellungen/#boards. „Board-Aussehen“ am Board öffnet dieselbe Zeile */
+var ziel=location.hash.slice(1);try{if(!ziel&&inApp&&P.document.activeElement&&P.document.activeElement.id==='boardEinst')ziel='boards'}catch(e){}
+if(ziel&&$(ziel)&&$(ziel).classList.contains('e-s')){klapp($(ziel),true);setTimeout(function(){$(ziel).scrollIntoView({block:'center'})},60)}
+setTimeout(function(){document.body.classList.remove('still')},80);
+
+/* ---------- Bilder für Tag und Nacht ---------- */
+function blatt(h){var c=h?['#f4f4f1','#121212','#ffffff','#c9c7c0','#77746c']:['#0a0a0a','#f2f2ef','#1d1d1d','#353535','#9a978f'];
+ return '<rect width="96" height="60" fill="'+c[0]+'"/><rect x="10" y="11" width="30" height="4" fill="'+c[1]+'"/>'+[10,36.5,63].map(function(x){return '<rect x="'+(x+.4)+'" y="24.4" width="22.2" height="16.2" fill="'+c[2]+'" stroke="'+c[3]+'" stroke-width=".8"/><rect x="'+x+'" y="45" width="10" height="1.6" fill="'+c[4]+'"/>'}).join('')}
+alle('#thm svg').forEach(function(s,i){s.innerHTML=i===1?blatt(true):i===2?blatt(false):blatt(true)+'<clipPath id="halb"><path d="M66 0H96V60H30z"/></clipPath><g clip-path="url(#halb)">'+blatt(false)+'</g>'});
+
+/* ---------- Schalter: Knopfgruppe → Schlüssel im Speicher dieses Geräts ---------- */
+var S=[['thm','pofTheme','auto'],['grs','pofGroesse','1'],['bew','pofBewegung','auto'],['slt','pofSelten','an'],['rgr','pofRailGruppen','gruppen'],['bbg','pofBoardBg','punkte'],['bcol','pofBoardCol',''],['dik','pofDiktat','an'],['spr','pofLang','']];
+S.forEach(function(s){$(s[0]).addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(!b)return;var k=s[1],v=b.dataset.v;
+ if(inApp&&P.pofTheme&&P.pofTheme.set&&/^pof(Theme|Groesse|BoardBg|BoardCol|Bewegung)$/.test(k))P.pofTheme.set(k,v);else{merk(k,v);if(window.pofTheme&&pofTheme.apply)pofTheme.apply()}
+ if(k==='pofRailGruppen'&&hat('pofRailNeu'))P.pofRailNeu();
+ if(k==='pofSelten'&&hat('pofNutzungLayout'))P.pofNutzungLayout();
+ malen()})});
+function drueck(id,v){alle('[data-v]',$(id)).forEach(function(b){var an=b.dataset.v===v;b.classList.toggle('on',an);b.setAttribute('aria-pressed',String(an))})}
+/* Farbe, die das Board wirklich hat (aus der App gelesen, nicht vermutet) */
+function boardFarbe(){try{var w=inApp&&P.document.querySelector('.boardw');if(w)return P.getComputedStyle(w).backgroundColor}catch(e){}return ls('pofBoardCol','')||(hell()?'#f4f3f0':'#060606')}
+var rgb=function(h){return 'rgb('+[1,3,5].map(function(i){return parseInt(h.substr(i,2),16)}).join(', ')+')'};
+function malen(){S.forEach(function(s){drueck(s[0],ls(s[1],s[2]))});
+ var f=boardFarbe(),c=ls('pofBoardCol','');$('bbg').style.setProperty('--bf',f);$('bcolN').hidden=!(c&&f.charAt(0)==='r'&&f!==rgb(c));
+ $('boardsW').textContent=({punkte:'Punkte',kreuze:'Kreuze',raster:'Raster',leer:'Schwebend'})[ls('pofBoardBg','punkte')]||'';
+ $('startW').textContent=gast?'':ls('pofSelten','an')==='aus'?'alles gezeigt':'Seltenes eingeklappt';
+ var ruhig=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;$('bewT').textContent=ruhig?'ruhig, wie dein Gerät':'fließend, wie dein Gerät'}
+try{['(prefers-color-scheme: light)','(prefers-reduced-motion: reduce)'].forEach(function(q){matchMedia(q).addEventListener('change',function(){setTimeout(malen,60)})})}catch(e){}
+
+/* ---------- Was es hier nicht gibt, steht auch nicht da ---------- */
+var breit=true;try{breit=P.innerWidth>760}catch(e){}
+$('sltZ').hidden=$('sltN').hidden=gast;$('rgrZ').hidden=!breit;
+$('ordZ').hidden=gast||!inApp;$('ord').hidden=!hat('pofStartStandard');if(!breit)$('start').querySelector('h2').textContent='Start';
+$('start').hidden=gast&&!breit;
+if(inApp&&P.pofTheme&&P.pofTheme.bewegung){$('bew').hidden=false;$('bewT').hidden=true}
+var hoert=false,sperre=false;try{hoert=!inApp||!!(P.SpeechRecognition||P.webkitSpeechRecognition||(P.pofNative&&P.pofNative.dictate));sperre=P.navigator.standalone===true&&ls('pofDiktatZu','')==='1'}catch(e){}
+$('dikZ').hidden=!hoert||sperre;$('dikN').hidden=!sperre;
+$('ord').onclick=async function(){this.disabled=true;var ok=true;try{await P.pofStartStandard()}catch(e){ok=false}$('ordT').textContent=ok?'steht wieder auf Standard':'ging nicht';this.disabled=ok};
+
+/* ---------- Benachrichtigungen ---------- */
+var zahlGeht=hat('pofZahlAmSymbol');
+function zahlAn(){try{if(typeof P.pofZahlAmSymbol.an==='boolean')return P.pofZahlAmSymbol.an}catch(e){}return ls('pofSymbolZahl','aus')==='an'}
+/* Der Bereich Drucker meldet über den Browser. Das können nur Browser am Rechner, nicht iPhone, Android oder die Mac-App */
+var druGeht=pof&&!handy&&!nativ&&'Notification' in window;
+function meldungen(){var an=[];$('zahlZ').hidden=$('zahlN').hidden=!zahlGeht;if(zahlGeht){var z=zahlAn();drueck('zahl',z?'an':'aus');if(z)an.push('Zahl')}
+ $('druZ').hidden=$('druN').hidden=!druGeht;if(druGeht){var r=Notification.permission;$('druT').textContent=r==='granted'?'an':r==='denied'?'gesperrt':'';$('dru').hidden=r==='denied';$('dru').textContent=r==='granted'?'Testen':'Erlauben';
+  $('druN').textContent=r==='denied'?'Dein Browser sperrt Meldungen von pof Board. Freigeben kannst du sie in seinen Website-Einstellungen.':'Kommt, solange der Bereich Drucker offen ist.'+(r==='granted'?' Abschalten kannst du es im Browser.':'');if(r==='granted')an.push('Drucker')}
+ $('meldungenW').textContent=an.length?an.join(' und '):(zahlGeht||druGeht)?'aus':'noch keine'}
+$('zahl').addEventListener('click',async function(e){var b=e.target.closest('[data-v]');if(!b)return;var will=b.dataset.v==='an',ok=false;try{ok=await P.pofZahlAmSymbol(will)}catch(x){}
+ merk('pofSymbolZahl',will&&ok?'an':'aus');meldungen();if(will&&!ok)$('zahlN').textContent='Ging nicht: Dein Gerät erlaubt es nicht oder die App liegt nicht auf dem Home-Bildschirm.'});
+$('dru').onclick=async function(){try{if(Notification.permission==='granted')new Notification('pof Board',{body:'So sieht eine Meldung vom Drucker aus.'});else await Notification.requestPermission()}catch(e){}meldungen()};
+
+/* ---------- Sicherheits-Ampel (nur Anzeige): Mac-Check aus drucker/sicherheit, dazu der Schlüssel auf diesem Gerät ---------- */
+function ampel(D,K,jetzt){var L=[],z=function(n,f,w,tun){L.push({n:n,f:f,w:w,tun:tun||''})},t=function(x){return String(x==null?'':x)},leer=function(x){return !t(x)||/^(error|fehler)|could not|does not exist/i.test(t(x))};
+ if(D&&D.zeit){var SE='Systemeinstellungen › ',x=t(D.filevault);
+  if(/ is on/i.test(x))z('Festplatte verschlüsselt','g','an');else if(/ is off/i.test(x))z('Festplatte verschlüsselt','r','aus',SE+'Datenschutz & Sicherheit › FileVault einschalten.');else z('Festplatte verschlüsselt','','nicht lesbar',SE+'Datenschutz & Sicherheit › FileVault.');
+  x=t(D.firewall);if(/enabled|state = [12]/i.test(x))z('Firewall','g','an'+(/ off/i.test(t(D.tarnmodus))?', Tarnmodus aus':''));else if(/disabled|state = 0/i.test(x))z('Firewall','r','aus',SE+'Netzwerk › Firewall einschalten.');else z('Firewall','','nicht lesbar',SE+'Netzwerk › Firewall.');
+  var gk=t(D.gatekeeper),si=t(D.sip);if(/enabled/i.test(gk)&&/enabled/i.test(si))z('Systemschutz','g','an');else if(/disabled/i.test(gk+si))z('Systemschutz','r','aus','Apples Schutz vor fremden Programmen ist abgeschaltet. Bitte Claude zeigen.');else z('Systemschutz','','nicht lesbar');
+  z('Zugriff von außen (SSH)',D.ssh_an?'y':'g',D.ssh_an?'an':'aus',D.ssh_an?'Ausschalten, wenn du ihn nicht brauchst: '+SE+'Allgemein › Teilen.':'');
+  var o=(Array.isArray(D.offene_ports_extern)?D.offene_ports_extern:[]).map(function(p){return t(p).split(' ')[0]}).filter(function(p,i,a){return p&&a.indexOf(p)===i}),fremd=o.filter(function(p){return !/^(rapportd|ControlCe|sharingd|identitys|remoted|AirPlay)/i.test(p)});
+  z('Offene Anschlüsse',fremd.length?'y':'g',fremd.length?viele(fremd.length,'Programm','Programme'):o.length?'nur Apple-Dienste':'keine',fremd.length?'Im selben WLAN erreichbar: '+fremd.slice(0,4).join(', ')+'.':'');
+  if(t(D.auto_login)==='aus'||leer(D.auto_login))z('Automatische Anmeldung','g','aus');else z('Automatische Anmeldung','r','an',SE+'Benutzer:innen & Gruppen › Automatisch anmelden ausschalten.');
+  x=t(D.auto_updates).trim();if(x==='1')z('Updates','g','automatisch');else if(x==='0')z('Updates','y','nicht automatisch',SE+'Allgemein › Softwareupdate › Automatische Updates.');else z('Updates','','nicht lesbar',(/^[\d.]+$/.test(t(D.macos))?'Beim Check lief macOS '+D.macos+'. ':'')+'Selbst nachsehen: '+SE+'Allgemein › Softwareupdate.');
+  x=t((D.bildschirmsperre||{}).askForPassword).trim();if(x==='1')z('Bildschirmsperre','g','an');else if(x==='0')z('Bildschirmsperre','y','aus',SE+'Sperrbildschirm › Passwort sofort verlangen.');else z('Bildschirmsperre','','nicht lesbar','Selbst nachsehen: '+SE+'Sperrbildschirm.');
+  var n=(D.geheimnis_funde||[]).length,m=+D.geprueft_dateien||0;if(n)z('Passwörter in Dateien','r',viele(n,'Fund','Funde'),'Bitte Claude im Chat, dir die Stellen zu zeigen.');else if(m)z('Passwörter in Dateien','g','keine in '+m.toLocaleString('de-DE')+' Dateien');else z('Passwörter in Dateien','','nicht geprüft','Der Mac-Check hat 0 Dateien gelesen.');
+  var alt=Math.floor((jetzt-D.zeit)/864e5);if(alt>14)z('Mac-Check','y',alt+' Tage alt','Bitte Claude im Chat um einen neuen.')}
+ else z('Mac-Check','','noch keiner','Er kommt von der Drucker-Brücke auf deinem Mac.');
+ if(K==='sitzung')z('Schlüssel auf dem Gerät','g','eigener, 64 Zeichen');
+ else if(K){z('Schlüssel auf dem Gerät','y','Haupt-Passwort','Besser ist eine eigene Sitzung je Gerät. Der Server nimmt sie noch nicht an, darum fehlt auch der Knopf zum Abmelden der anderen. Claude ändert das mit deinem Ja.');
+  z('Haupt-Passwort',K==='lang'?'g':'y',K==='lang'?'16 Zeichen oder mehr':'unter 16 Zeichen',K==='lang'?'':'Ein längeres ist sicherer. Claude tauscht es nur mit deinem Ja.')}
+ var R={r:0,y:1,'':2,g:3};return L.map(function(e,i){return[e,i]}).sort(function(a,b){return R[a[0].f]-R[b[0].f]||a[1]-b[1]}).map(function(e){return e[0]})}
+/* Nur die Art des Schlüssels, nie der Wert */
+function schluessel(){var k='';try{k=P.localStorage.getItem('pof_key')||''}catch(e){}return !k?'':/^[om]\.[0-9a-f]{64}$/.test(k)?'sitzung':k.length>=16?'lang':'kurz'}
+var FARBE={g:'in Ordnung',y:'offen',r:'dringend','':'nicht geprüft'};
+function zeigeAmpel(D){var L=ampel(D,schluessel(),Date.now()),n={r:0,y:0,'':0,g:0};L.forEach(function(e){n[e.f]++});
+ var f=n.r?'r':n.y?'y':D&&D.zeit?'g':'';$('sicherheitW').innerHTML='<i class="e-pt '+f+'"></i>'+(n.r?viele(n.r,'Punkt','Punkte')+' dringend':n.y?viele(n.y,'Punkt','Punkte')+' offen':f?'in Ordnung':'noch kein Check');
+ $('ampel').innerHTML='<div class="e-kopf"><b>'+(n.r||n.y?'Bitte ansehen':f?'Nichts offen':'Noch nicht geprüft')+'</b><span class="rn">'+(D&&D.zeit?'Mac-Check vom '+am(D.zeit):'')+'</span></div><ul class="e-l">'+
+  L.map(function(e){return '<li><i class="e-pt '+e.f+'" role="img" aria-label="'+FARBE[e.f]+'"></i><b>'+esc(e.n)+'</b><span>'+esc(e.w)+'</span>'+(e.tun?'<p>'+esc(e.tun)+'</p>':'')+'</li>'}).join('')+'</ul>'}
+
+/* ---------- Geräte ---------- */
+var NAME={ios:'iPhone',ipados:'iPad',android:'Android',mac:'Mac',windows:'Windows',linux:'Linux',chromeos:'Chromebook'};
+var art=ipad?'ipados':/iPhone|iPod/.test(ua)?'ios':/Android/.test(ua)?'android':/CrOS/.test(ua)?'chromeos':/Windows/.test(ua)?'windows':/Macintosh/.test(ua)?'mac':/Linux/.test(ua)?'linux':'';
+var womit=/Edg\//.test(ua)?'Edge':/OPR\//.test(ua)?'Opera':/Firefox|FxiOS/.test(ua)?'Firefox':/Chrome|CriOS/.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':'';
+function geraetName(g){var s=String(g||'');return /iPhone/i.test(s)?'iPhone':/iPad/i.test(s)?'iPad':/^Mac/i.test(s)?'Mac':/^Win/i.test(s)?'Windows':/arm|android/i.test(s)?'Android':/linux/i.test(s)?'Linux':s||'Gerät'}
+function zeigeGeraete(G,A){var app=false;try{app=P.matchMedia('(display-mode: standalone)').matches||P.navigator.standalone===true||nativ}catch(e){}
+ var h='<ul class="e-l zwei"><li style="border-top:0"><b>'+esc(NAME[art]||'Dieses Gerät')+'<small>'+esc([womit,app?'als App':'im Browser'].filter(Boolean).join(', '))+'</small></b><span>dieses Gerät</span></li></ul>';
+ /* Zuerst geöffnet: jedes Gerät meldet sich genau einmal */
+ var M={},K=[];(G||[]).forEach(function(g){var k=[g.wer||'',g.plattform||'',g.browser||''].join('|');if(!M[k]){M[k]={g:g,n:0,seit:g.at||0};K.push(k)}M[k].n++;M[k].seit=Math.min(M[k].seit,g.at||M[k].seit)});
+ if(K.length)h+='<div class="e-kopf" style="padding-top:18px"><b>Als App geöffnet</b><span class="rn">zuerst am</span></div><ul class="e-l zwei">'+K.slice(0,8).map(function(k){var m=M[k],g=m.g;return '<li><b>'+esc(NAME[g.plattform]||'Unbekanntes Gerät')+(m.n>1?' ('+m.n+')':'')+'<small>'+esc(g.wer?g.wer:'ohne Anmeldung')+(g.browser&&g.browser!=='Browser'?', '+esc(g.browser):'')+'</small></b><span class="rn">'+am(m.seit)+'</span></li>'}).join('')+'</ul>'+(K.length>8?'<p class="e-n" style="padding-top:8px">und '+(K.length-8)+' weitere</p>':'');
+ if((A||[]).length)h+='<div class="e-kopf" style="padding-top:18px"><b>Letzte Anmeldungen</b><span class="rn">'+Math.min(6,A.length)+' von '+A.length+'</span></div><ul class="e-l zwei">'+A.slice(0,6).map(function(a){return '<li><b>'+esc(geraetName(a.geraet))+'<small>'+esc(a.browser||'')+'</small></b><span class="rn">'+am(a.at)+' '+uhr(a.at)+'</span></li>'}).join('')+'</ul>';
+ /* Abmelden geht nur mit einer eigenen Sitzung auf diesem Gerät, sonst fehlt der Knopf */
+ if(pof&&schluessel()==='sitzung')h+='<div class="e-kn"><button type="button" class="btn" id="alleAb">Alle anderen Geräte abmelden</button><span id="alleAbM">Handy weg oder fremder Rechner? Dieses Gerät bleibt angemeldet.</span></div>';
+ $('gerL').innerHTML=h;$('geraeteW').textContent=NAME[art]||'';
+ var b=$('alleAb');if(b)b.onclick=async function(){if(!confirm('Alle anderen Geräte abmelden? Dort musst du dich danach neu anmelden.'))return;b.disabled=true;var ok=false;try{var r=await P.pofApi('owner_sessions_end',{});ok=!!(r&&r.ok)}catch(e){}$('alleAbM').textContent=ok?'Erledigt. Nur dieses Gerät ist noch angemeldet.':'Ging nicht. Bitte später noch einmal.';b.disabled=false}}
+
+/* ---------- Speicher, Sicherung, Version ---------- */
+async function belegt(){try{var e=await navigator.storage.estimate(),u=e.usageDetails&&e.usageDetails.caches!=null?e.usageDetails.caches:e.usage;if(u!=null)return u<1e6?Math.max(0,Math.round(u/1e3))+' KB':(u/1e6).toLocaleString('de-DE',{maximumFractionDigits:u<1e7?1:0})+' MB'}catch(e){}
+ try{var n=0;for(const k of await caches.keys())n+=(await (await caches.open(k)).keys()).length;return viele(n,'Datei','Dateien')}catch(e){return ''}}
+async function speicher(){var t=await belegt();$('spT').textContent=$('speicherW').textContent=t}
+$('leer').onclick=async function(){var b=this;b.disabled=true;try{for(const k of await caches.keys())await caches.delete(k);
+  /* Hülle gleich wieder ablegen, damit die App auch ohne Netz startet */
+  var r=await navigator.serviceWorker.getRegistration();if(r&&r.active)r.active.postMessage({warm:['./','einstellungen/']})}catch(e){}
+ $('leerN').textContent='Geleert. Bilder und Seiten laden beim nächsten Öffnen neu.';setTimeout(function(){speicher();b.disabled=false},1500)};
+if(inApp){$('siZ').hidden=$('siN').hidden=false;$('siN').textContent='Alle Boards, Listen und Texte in einer Datei, ohne Bilder.'+(pof?' Auch Mails und Finanzen sind drin, also gut weglegen.':'')}
+$('si').onclick=async function(){var b=this;b.disabled=true;b.textContent='Wird geholt';try{var j=await P.pofApi('list',{}),L=(j.docs||[]).filter(function(d){return !d.deleted}).map(function(d){return{path:d.path,stand:d.updated_at,data:d.data}});
+  for(var i=0;gast&&i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('pofGast_')===0)try{L.push({path:k.slice(8),data:JSON.parse(localStorage.getItem(k))})}catch(e){}}
+  var tag=new Date().toLocaleDateString('sv-SE'),t=JSON.stringify({app:'pof Board',stand:new Date().toISOString(),dokumente:L},function(k,v){return /hash|token|passw|secret|schluessel/i.test(k)?undefined:v},1),f=new File([t],'pof-board-sicherung-'+tag+'.json',{type:'application/json'});
+  if(handy&&navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else{var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},5000)}
+  $('siN').textContent=viele(L.length,'Dokument','Dokumente')+' gesichert, '+Math.max(1,Math.round(t.length/1e3)).toLocaleString('de-DE')+' KB.'}catch(e){if(!e||e.name!=='AbortError')$('siN').textContent='Ging nicht. Bitte noch einmal.'}b.textContent='Herunterladen';b.disabled=false};
+/* Installierte Fassung (Kopie auf dem Gerät) gegen die auf dem Server */
+(async function(){var hier=0,neu=0,stand='';try{(await caches.keys()).forEach(function(k){var m=k.match(/^pof-board-v(\d+)$/);if(m)hier=Math.max(hier,+m[1])})}catch(e){}
+ try{neu=+((await (await fetch('../sw.js',{cache:'no-store'})).text()).match(/pof-board-v(\d+)/)||[])[1]||0}catch(e){}
+ try{Object.keys(POF_VERS).forEach(function(k){var d=(POF_VERS[k].log[0]||[])[1]||'';if(d>stand)stand=d})}catch(e){}
+ var alt=hier&&neu&&hier<neu;$('vers').textContent=(hier||neu||'')+(alt?', neu ist '+neu:stand?' vom '+stand.slice(3)+'.'+stand.slice(0,2)+'.':'');$('versB').hidden=!alt})();
+$('versB').onclick=async function(){this.disabled=true;try{var r=await navigator.serviceWorker.getRegistration();r&&await r.update()}catch(e){}setTimeout(function(){P.location.reload()},700)};
+
+/* ---------- Hilfe, Datenschutz, Impressum: zeigt die schon veröffentlichten Seiten, in dieser Datei steht nichts davon ---------- */
+var SEITEN={hilfe:'../app/hilfe.html',datenschutz:'../app/datenschutz.html',impressum:'../store/impressum.html'},oben=0;
+function seiteVon(u){for(var k in SEITEN)if(u.origin===location.origin&&new URL(SEITEN[k],location.href).pathname===u.pathname)return k;return ''}
+async function zeigSeite(k,neu){var q=new URL(SEITEN[k],location.href),m=null;try{m=new DOMParser().parseFromString(await (await fetch(q.href)).text(),'text/html').querySelector('main')}catch(e){}
+ if(!m){location.href=q.href;return}
+ alle('.back,script,style,link',m).forEach(function(x){x.remove()});
+ alle('a[href]',m).forEach(function(a){var u=new URL(a.getAttribute('href'),q.href),s=seiteVon(u);if(s)a.setAttribute('data-seite',s);a.setAttribute('href',s?'#'+s:u.href)});
+ var h=m.querySelector('h1');$('blattT').textContent=h?h.textContent:'';if(h)h.remove();
+ $('blattI').textContent='';while(m.firstChild)$('blattI').appendChild(m.firstChild);
+ if(!$('liste').hidden)oben=window.scrollY;if(neu)history.pushState({seite:k},'','#'+k);/* vor dem Rollen, sonst merkt sich der Browser die falsche Stelle */
+ $('liste').hidden=true;$('blatt').hidden=false;scrollTo(0,0)}
+function zurListe(){$('blatt').hidden=true;$('liste').hidden=false;scrollTo(0,oben)}
+document.body.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-seite]');if(!a||e.metaKey||e.ctrlKey)return;e.preventDefault();zeigSeite(a.dataset.seite,true)});
+addEventListener('popstate',function(){var k=location.hash.slice(1);if(SEITEN[k])zeigSeite(k,false);else if(!$('blatt').hidden)zurListe()});
+$('blattZ').hidden=inApp;$('blattZ').onclick=function(){if(history.state&&history.state.seite)history.back();else{history.replaceState(null,'',location.pathname+location.search);zurListe()}};
+if(SEITEN[ziel])zeigSeite(ziel,false);
+
+/* ---------- Leute, Abmelden ---------- */
+$('leute').onclick=function(){P.pofHome.go('people');P.pofCloseWeb&&P.pofCloseWeb({how:'rail'})};
+$('aus').hidden=!(inApp&&P.pofHome);$('aus').onclick=function(){P.pofHome.go('out')};
+
+malen();meldungen();speicher();zeigeGeraete([],[]);
+if(pof){$('sicherheit').hidden=$('leute').hidden=false;
+ (async function(){var hol=async function(p){try{var d=await db.doc(p).get();return d&&d.exists?d.data():null}catch(e){return null}},db=null;
+  /* Beim allerersten Laden steht die Rolle noch auf pof: erst abwarten, was der Server sagt */
+  try{if(!(await (await P.claude.use('user')).isOwner())){$('sicherheit').hidden=$('leute').hidden=true;return}db=await P.claude.use('db')}catch(e){}
+  var D=await hol('drucker/sicherheit'),G=await hol('claude/geraete'),A=await hol('claude/anmeldungen');zeigeAmpel(D);zeigeGeraete((G||{}).list||[],(A||{}).list||[])})();
+ P.pofApi('members_list').then(function(j){$('leuteW').textContent=(j.members||[]).length||'niemand'}).catch(function(){})}
+window.pofEinst={ampel:ampel,geraete:zeigeGeraete,zeigeAmpel:zeigeAmpel};
 })();
 </script>
 </body></html>
