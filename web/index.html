@@ -11,6 +11,7 @@
 <meta name="theme-color" content="#0a0a0a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Ctext x='16' y='21' font-family='Arial' font-weight='700' font-size='13' fill='%23ddd' text-anchor='middle'%3Epof%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../pof.css" data-pof-css>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
 <style>
 :root{--bg:#0a0a0a;--ink:#e6e5e0;--mute:#8e8e89;--line:#262626;--edge:#9a978f;--pad:clamp(14px,2vw,26px);--ui:'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;--rand:'Rand','Geist Mono',ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0;margin:0;padding:0}
@@ -122,7 +123,17 @@ body.mn:not(.po) .menu{transform:none}
 /* Titelseite (wie im Portfolio) */
 .tp{width:100%;max-width:1600px;display:grid;grid-template-columns:1.1fr 1.3fr 1fr;gap:clamp(18px,3vw,48px);align-items:end;min-height:min(78vh,760px);padding:clamp(10px,2vw,24px) 0 10px;border-bottom:1px solid var(--line)}
 .tp .hero{grid-column:1/-1;display:flex;justify-content:center;align-items:center;min-height:0}
-.tp .hero img{width:min(100%,var(--b)*1px,46vh*var(--ar));height:auto;aspect-ratio:var(--ar);background:none;cursor:zoom-in}
+.tp .hero{--hh:46vh}.tp .hero.dreht{--hh:48vh}
+.tp .hero img,.modell{width:min(100%,var(--b)*1px,var(--hh)*var(--ar));height:auto;aspect-ratio:var(--ar)}
+.tp .hero img{background:none;cursor:zoom-in}
+.tp .hero{position:relative;flex-direction:column}
+.modell{position:relative}.tp .hero .modell img{width:100%}
+.modell canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline-offset:-2px}
+.modell canvas:active{cursor:grabbing}
+.mk{display:inline-flex;align-items:center;gap:7px;min-height:36px;margin-top:4px;padding:0 10px;font:400 11px/1 var(--rand);letter-spacing:.02em;color:var(--edge);transition:color var(--d2,.2s) ease}
+.mk svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mk:disabled{cursor:default;opacity:1}.mk.fertig svg{display:none}
+@media(hover:hover) and (pointer:fine){.mk:not(:disabled):hover{color:var(--ink)}}
 .flug{position:fixed;left:0;top:0;z-index:23;transform-origin:0 0;pointer-events:none;will-change:transform}
 .tp .nr{font-size:14px;color:var(--mute);letter-spacing:.06em}
 .tp h1{font-size:clamp(30px,4.2vw,58px);font-weight:600;line-height:1.02;margin:6px 0 6px;letter-spacing:-.02em}
@@ -131,7 +142,7 @@ body.mn:not(.po) .menu{transform:none}
 .tp dl{margin:0;text-align:right;font-size:14px;line-height:1.5;color:#cfcfcf}
 .tp dt{color:var(--mute);font-size:12.5px;margin-top:12px}.tp dt:first-child{margin-top:0}
 .tp dd{margin:0}
-@media(max-width:800px){.tp{grid-template-columns:1fr;min-height:0;align-items:start}.tp dl{text-align:left;display:grid;grid-template-columns:auto 1fr;column-gap:14px;row-gap:6px}.tp dt{margin:0;padding-top:2px}.tp .hero img{width:min(100%,var(--b)*1px,38vh*var(--ar))}}
+@media(max-width:800px){.tp{grid-template-columns:1fr;min-height:0;align-items:start}.tp dl{text-align:left;display:grid;grid-template-columns:auto 1fr;column-gap:14px;row-gap:6px}.tp dt{margin:0;padding-top:2px}.tp .hero{--hh:38vh}.tp .hero.dreht{--hh:46vh}}
 /* Bild groß ansehen und zoomen */
 .pvb figure img{cursor:zoom-in}
 .zb{position:fixed;inset:0;z-index:40;background:#000;display:none;touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none}
@@ -482,9 +493,8 @@ function heim(i){
 function openP(i,push=true,von=null){
   const p=P[i];if(!p)return;const neu=!$('pv').classList.contains('on');cur=i;if(neu)last=document.activeElement;
   $('pvt').textContent=p.t;$('pvm').textContent=[p.k,meta(p)].filter(Boolean).join(' · ');
-  
-  const imgs=p.skip1&&p.i.length>1?p.i.slice(1):p.i,mass=(w,h)=>`style="--b:${w};--ar:${(w/h).toFixed(4)}" width="${w}" height="${h}"`;
-  const tp=(p.desc!==undefined||p.inst)?`<section class="tp">${p.c?`<div class="hero"><img src="img/${p.c[0]}.${p.c[1]}" ${mass(p.c[2],p.c[3])} alt="${esc(p.t)}"></div>`:''}<div><div class="nr">${esc(p.n||'')}</div><h1>${esc(p.t)}</h1><div class="sub">${esc(p.sub||p.p||'')}</div></div><div class="ds">${esc(p.desc||'')}</div><dl>${[['Institute',[p.inst,p.prof,p.uni].filter(Boolean).join('<br>')],['Project',[p.typ,p.sem].filter(Boolean).map(esc).join('<br>')],['Team',[p.group,p.mit?('with '+esc(p.mit)):''].filter(Boolean).map(esc).join('<br>')],['My part',esc(p.eigen||'')]].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${r[0]==='Institute'?r[1].split('<br>').map(esc).join('<br>'):r[1]}</dd>`).join('')}</dl></section>`:'';
+  modellAus();const imgs=p.skip1&&p.i.length>1?p.i.slice(1):p.i,mass=(w,h)=>`style="--b:${w};--ar:${(w/h).toFixed(4)}" width="${w}" height="${h}"`;
+  const tp=(p.desc!==undefined||p.inst)?`<section class="tp">${p.c?`<div class="hero${p.m?' dreht':''}"><img src="img/${p.c[0]}.${p.c[1]}" ${mass(p.c[2],p.c[3])} alt="${esc(p.t)}">${p.m?`<button class="mk" id="mk" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12c0-2.2 3.6-4 8-4s8 1.8 8 4-3.6 4-8 4"/><path d="M14.5 13.5L12 16l2.5 2.5"/></svg><span id="mkT"><span lang="de">In 3D drehen</span><span lang="en">Turn in 3D</span></span></button>`:''}</div>`:''}<div><div class="nr">${esc(p.n||'')}</div><h1>${esc(p.t)}</h1><div class="sub">${esc(p.sub||p.p||'')}</div></div><div class="ds">${esc(p.desc||'')}</div><dl>${[['Institute',[p.inst,p.prof,p.uni].filter(Boolean).join('<br>')],['Project',[p.typ,p.sem].filter(Boolean).map(esc).join('<br>')],['Team',[p.group,p.mit?('with '+esc(p.mit)):''].filter(Boolean).map(esc).join('<br>')],['My part',esc(p.eigen||'')]].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${r[0]==='Institute'?r[1].split('<br>').map(esc).join('<br>'):r[1]}</dd>`).join('')}</dl></section>`:'';
   $('pvb').innerHTML=tp+imgs.map((x,k)=>`<figure><img ${mass(x[1],x[2])} src="${big(x[0])}" alt="${esc(p.t)} ${k+1}" ${k>1?'loading="lazy"':''} decoding="async" data-k="${k}"><figcaption>${String(k+1).padStart(2,'0')} / ${String(imgs.length).padStart(2,'0')}</figcaption></figure>`).join('');
   zo=tp&&p.c?1:0;ZL=(zo?['img/'+p.c[0]+'.'+p.c[1]]:[]).concat(imgs.map(x=>big(x[0])));
   const s=seq(),j=Math.max(0,s.indexOf(i)),pr=P[s[(j-1+s.length)%s.length]],nx=P[s[(j+1)%s.length]];
@@ -500,10 +510,19 @@ function openP(i,push=true,von=null){
 function closeP(push=true){if(!$('pv').classList.contains('on'))return;
   const k=RM||taste?null:kopf(),a=k&&k.getBoundingClientRect(),z=a&&a.bottom>a.height*.4&&a.top<innerHeight*.8?heim(cur):null;
   if(z){const src=k.complete&&k.naturalWidth?k.currentSrc||k.src:titel(P[cur]);flug(src,a,z.getBoundingClientRect(),260,z,k)}
-  $('pv').classList.remove('on');document.body.classList.remove('po','mn');document.body.style.overflow='';cur=-1;
+  $('pv').classList.remove('on');document.body.classList.remove('po','mn');document.body.style.overflow='';cur=-1;modellAus();
   $('burger').setAttribute('aria-label','Menü');
   if(push&&location.hash)history.pushState(null,'',view==='arch'?'#archiv':location.pathname+location.search);last&&last.focus&&last.focus({preventScroll:true})}
 addEventListener('keydown',e=>{if(cur<0)return;if(e.key==='Escape')closeP();if(e.key==='ArrowRight')$('pvn').click();if(e.key==='ArrowLeft')$('pvp').click()});
+/* Drehbares Modell (Feld m im Projekt): lädt erst nach dem Antippen, das Titelbild ist das Standbild und bleibt, wenn etwas nicht geht */
+let modell3d=null,modellNr=0;
+function modellAus(){modellNr++;if(modell3d){modell3d.ende();modell3d=null}}
+async function modellAn(){const p=P[cur],kn=$('mk'),im=$('pvb').querySelector('.tp .hero img');if(!p||!p.m||!kn||kn.disabled)return;
+  const nr=++modellNr,txt=(de,en)=>{$('mkT').innerHTML=`<span lang="de">${de}</span><span lang="en">${en}</span>`};kn.disabled=true;txt('lädt','loading');
+  let kasten=im.closest('.modell');if(!kasten){kasten=document.createElement('div');kasten.className='modell';kasten.style.cssText=im.style.cssText;im.before(kasten);kasten.appendChild(im)}
+  try{const {modell}=await import('./modell.js');const m=await modell(kasten,p.m,{ruhig:RM,melde:t=>{if(nr===modellNr&&$('mkT'))txt('lädt '+Math.round(t*100)+' %','loading '+Math.round(t*100)+' %')}});
+    if(nr!==modellNr){m.ende();return}modell3d=m;im.style.visibility='hidden';kn.classList.add('fertig');txt('ziehen zum Drehen','drag to turn')}
+  catch(e){if(nr!==modellNr)return;kn.disabled=false;txt('3D geht gerade nicht','3D is not available right now')}}
 /* Nach unten wischen, ganz oben auf der Seite: die Projektseite löst sich und das Bild fliegt zurück */
 {const pv=$('pv'),pb=$('pvb');let x0=0,y0=0,dy=0,zieht=false;
 const bewegt=e=>{if(e.touches.length!==1)return ende();const x=e.touches[0].clientX-x0,y=e.touches[0].clientY-y0;
@@ -527,7 +546,7 @@ function zclamp(){const W=innerWidth,H=innerHeight,w=zi.naturalWidth*zs,h=zi.nat
 function zto(f,cx,cy){const ns=Math.max(zmin,Math.min(zmin*8,zs*f));zx=cx-(cx-zx)*ns/zs;zy=cy-(cy-zy)*ns/zs;zs=ns;zclamp();zap()}
 function zopen(k){if(!ZL.length)return;zk=(k+ZL.length)%ZL.length;try{const p=P[cur],b=$('zbuy'),im=(p.skip1&&p.i.length>1?p.i.slice(1):p.i)[zk-zo];b.hidden=!(p&&p.k==='Digital'&&im);if(im)b.href='../store/?druck='+encodeURIComponent(p.id)+'&bild='+encodeURIComponent(im[0])}catch(e){}zi.onload=zfit;zi.src=ZL[zk];if(zi.complete)zfit();zb.classList.add('on');$('zn').textContent=zk<zo?'':(zk+1-zo)+' / '+(ZL.length-zo);$('zp').hidden=$('zq').hidden=ZL.length<2}
 function zclose(){zb.classList.remove('on')}
-$('pvb').addEventListener('click',e=>{const im=e.target.closest('figure img');if(im){zopen(+im.dataset.k+zo);return}if(e.target.closest('.tp .hero img'))zopen(0)});
+$('pvb').addEventListener('click',e=>{if(e.target.closest('#mk')||(P[cur].m&&!modell3d&&e.target.closest('.tp .hero img'))){modellAn();return}const im=e.target.closest('figure img');if(im){zopen(+im.dataset.k+zo);return}if(e.target.closest('.tp .hero img'))zopen(0)});
 $('zx').onclick=zclose;$('zp').onclick=e=>{e.stopPropagation();zopen(zk-1)};$('zq').onclick=e=>{e.stopPropagation();zopen(zk+1)};
 const zp=new Map();let zpin=0,zlast=0,zmoved=0;
 zb.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;zb.setPointerCapture(e.pointerId);zp.set(e.pointerId,{x:e.clientX,y:e.clientY});zmoved=0;if(zp.size===2){const [a,b]=[...zp.values()];zpin=Math.hypot(a.x-b.x,a.y-b.y)}});
