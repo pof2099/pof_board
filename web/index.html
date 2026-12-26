@@ -62,6 +62,8 @@ body.vb{overflow:hidden}
 /* Archiv: Kontaktbogen nach Semester (v432). Offen ist das neueste, ältere liegen zugeklappt als Streifen darunter. */
 .arch{display:none;max-width:1680px;margin:0 auto;padding:calc(var(--pad) + env(safe-area-inset-top) + clamp(84px,9vw,120px)) var(--pad) calc(60px + env(safe-area-inset-bottom))}
 body.va .arch{display:block}
+/* Handy: Jahreszahlen liefen beim Scrollen unter Logo und Umschalter durch. Verlauf statt Glas, wie auf den Boards */
+@media(max-width:760px){body.va:not(.po)::before{content:"";position:fixed;z-index:15;left:0;right:0;top:0;height:calc(var(--pad) + 64px + env(safe-area-inset-top));background:linear-gradient(var(--bg) 0,var(--bg) 72%,color-mix(in srgb,var(--bg) 0%,transparent) 100%);pointer-events:none}}
 .ay{display:grid;grid-template-columns:clamp(128px,14vw,220px) minmax(0,1fr);gap:0 var(--pad);align-items:start;border-top:1px solid var(--line2);padding:16px 0 clamp(14px,2.2vw,30px)}
 .ay.zu{padding-bottom:16px;cursor:pointer}
 .ay h2{position:sticky;top:calc(var(--pad) + 64px);font:inherit}
