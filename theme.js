@@ -19,11 +19,13 @@
   css+='html::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 34px);z-index:900;pointer-events:none;background:linear-gradient(to bottom,#0a0a0a 0,#0a0a0a env(safe-area-inset-top),rgba(10,10,10,.72) calc(env(safe-area-inset-top) + 12px),rgba(10,10,10,0) 100%)}'
    +'html[data-theme=light]::before{background:linear-gradient(to bottom,#f4f4f1 0,#f4f4f1 env(safe-area-inset-top),rgba(244,244,241,.72) calc(env(safe-area-inset-top) + 12px),rgba(244,244,241,0) 100%)}'
    +'@media(min-width:761px){html::before{display:none}}';
+  css+='html.pof-ruhig *,html.pof-ruhig *::before,html.pof-ruhig *::after{animation-duration:1ms!important;animation-delay:0s!important;transition-duration:1ms!important;transition-delay:0s!important;scroll-behavior:auto!important}';
   /* Handy: Tippflächen nicht kleiner als ein Finger (Klicktest 14.12.) */
   css+='@media(max-width:700px){.seg button,.chip,.c,.btn,button.y{min-height:36px}input[type=checkbox]{min-width:20px;min-height:20px}a[target=_blank]{display:inline-block;padding:6px 0}}';
   var st=document.createElement('style');st.id='pofThemeSub';st.textContent=css;(document.head||d).appendChild(st);
-  function apply(){var t=get('pofTheme','auto');var light=t==='hell'||(t==='auto'&&mq&&mq.matches);d.setAttribute('data-theme',light?'light':'dark');
-    var g=parseFloat(get('pofGroesse','1'))||1;var top=true;try{top=window.parent===window}catch(e){}d.style.zoom=(top||g===1)?(top&&g!==1?String(g):''):String(g)}
+  function apply(){var t=get('pofTheme','auto');var light=t==='hell'||(t==='auto'&&mq&&mq.matches);d.setAttribute('data-theme',light?'light':'dark');d.classList.toggle('pof-ruhig',get('pofBewegung','')==='ruhig');
+    var g=parseFloat(get('pofGroesse','1'))||1,erbt=1;try{if(window.parent!==window){window.frameElement.getBoundingClientRect();erbt=devicePixelRatio/window.parent.devicePixelRatio}}catch(e){}
+    d.style.zoom=g===1||Math.abs(erbt-g)<.02?'':String(g)}
   apply();if(mq&&mq.addEventListener)mq.addEventListener('change',apply);
   addEventListener('storage',function(e){if(e.key==='pofTheme'||e.key==='pofGroesse')apply()});
   window.pofTheme={apply:apply};

@@ -58,12 +58,14 @@ vase:{n:'Vasen',v:30,log:[['v30','12-17','Die Vorschau färbt die Vase in der Fa
 (function(){var V=window.POF_VERS||{};for(var k in V){var o=V[k];o.log.forEach(function(l){var m=/^v(\d+)$/.exec(l[0]);if(m)l[0]='1.'+(+m[1]-1)});o.s=o.log[0][0]}})();
 window.pofVer=function(k){var o=window.POF_VERS&&window.POF_VERS[k];return o?o.s:''};
 /* Infos je Bereich: kleines (i) statt großer Versions-Plakette. Tippen zeigt Version und Änderungen. */
+var POF_RJ=(document.currentScript&&document.currentScript.src||'').replace(/versions\.js.*$/,'regeln.js');
 window.pofInfo=function(k){var o=window.POF_VERS&&window.POF_VERS[k];if(!o)return;var d=document,old=d.getElementById('pofInfo');if(old)old.remove();
  var e=function(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
  var w=d.createElement('div');w.id='pofInfo';w.setAttribute('role','dialog');w.setAttribute('aria-label','Infos '+o.n);
  w.innerHTML='<div class="pi-c"><div class="pi-h"><b>'+e(o.n)+'</b><span>Version '+e(o.s)+'</span><button aria-label="Schließen">✕</button></div><ol>'+o.log.map(function(l){return'<li><i>'+e(l[0])+'</i><span>'+e(l[2])+'<small>'+e(l[1])+'</small></span></li>'}).join('')+'</ol></div>';
  var zu=function(){w.remove();d.removeEventListener('keydown',esc)},esc=function(ev){if(ev.key==='Escape')zu()};d.addEventListener('keydown',esc);
- w.onclick=function(ev){if(ev.target===w||ev.target.closest('button'))zu()};d.body.appendChild(w)};
+ w.onclick=function(ev){if(ev.target===w||ev.target.closest('button'))zu()};d.body.appendChild(w);
+ w.dataset.k=k;/* v356 feste Wünsche: regeln.js lädt erst beim ersten Tipp */if(window.pofRegelnIn)pofRegelnIn(k,w);else if(POF_RJ){var s=d.createElement('script');s.src=POF_RJ;d.head.appendChild(s)}};
 (function(){var css='[data-ver]{all:unset!important;display:inline-grid!important;place-items:center!important;width:18px!important;height:18px!important;border-radius:50%!important;border:1px solid rgba(150,145,138,.45)!important;color:rgba(150,145,138,.9)!important;font:400 9.5px "Rand","Geist Mono",ui-monospace,monospace!important;cursor:pointer!important;vertical-align:middle!important;margin-left:8px!important;box-sizing:border-box!important;position:relative!important}[data-ver]::after{content:"";position:absolute;inset:-12px}'
  +'html[data-theme=light] #pofInfo .pi-c{background:#fff;color:#121212;border-color:#dedcd6}html[data-theme=light] #pofInfo li{border-top-color:#dedcd6}html[data-theme=light] #pofInfo .pi-h button{background:#ecebe6;color:#3a3a37}html[data-theme=light] #pofInfo li small,html[data-theme=light] #pofInfo li i,html[data-theme=light] #pofInfo .pi-h span{color:#77746c}'
  +'#pofInfo{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;font-family:"Geist",ui-sans-serif,system-ui,-apple-system,sans-serif}'

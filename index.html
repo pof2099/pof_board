@@ -20,12 +20,12 @@
 <script>/* Darstellung früh setzen: Tag / Nacht / Automatisch, Board-Hintergrund */
 (function(){var d=document.documentElement;function get(k,v){try{return localStorage.getItem(k)||v}catch(e){return v}}
  var mq=window.matchMedia&&matchMedia('(prefers-color-scheme: light)');
- function apply(){var t=get('pofTheme','auto');var light=t==='hell'||(t==='auto'&&mq&&mq.matches);d.setAttribute('data-theme',light?'light':'dark');
+ function apply(){var t=get('pofTheme','auto');var light=t==='hell'||(t==='auto'&&mq&&mq.matches);d.setAttribute('data-theme',light?'light':'dark');d.classList.toggle('pof-ruhig',get('pofBewegung','')==='ruhig');
    d.setAttribute('data-board',get('pofBoardBg','punkte'));var c=get('pofBoardCol','');if(c)d.style.setProperty('--bbg',c);else d.style.removeProperty('--bbg');
    var g=parseFloat(get('pofGroesse','1'))||1;d.style.zoom=g===1?'':String(g);d.setAttribute('data-gross',g>1?'1':'0');
    var m=document.querySelector('meta[name=theme-color]');if(m)m.content=light?'#f4f3f0':'#000000'}
  apply();if(mq&&mq.addEventListener)mq.addEventListener('change',apply);
- window.pofTheme={apply:apply,set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}
+ window.pofTheme={bewegung:1,apply:apply,set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}
    var los=function(){apply();try{document.querySelectorAll('iframe').forEach(function(f){f.contentWindow.pofTheme&&f.contentWindow.pofTheme.apply()})}catch(e){}};
    /* Tag und Nacht blenden ineinander über statt umzuspringen */
    if(k==='pofTheme'&&document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.startViewTransition(los);else los()}};
@@ -554,7 +554,7 @@ body.stat .statv{display:block;grid-row:1/-1}
   <nav class="dnav" id="dnav" aria-label="Schreibtisch-Sortierer"><a href="#d-status">Status</a><a href="#d-plan">Zeitplan</a><a href="#d-quellen">Ordner</a><a href="#d-regeln">Regeln</a><a href="#d-aus">Ausnahmen</a><a href="#d-log">Protokoll</a></nav>
   <nav class="vnav" id="vnav" aria-label="Vasen-Studio"><a href="#" data-p="vpMap" aria-current="true">Mindmap</a><a href="#" data-p="vpInsp">Inspiration</a><a href="#" data-p="vpFiles">Druckdateien</a></nav>
   <ol class="tlist" id="tlist" aria-label="Aufgaben nach Priorität"></ol>
-  <div class="sfoot"><button class="linkb" id="newFolder">+ Ordner</button><button class="linkb" id="archT" aria-pressed="false">Archiv anzeigen</button><button class="linkb" id="boardEinst" onclick="window.pofHome&&pofHome.go('einst')">Board-Aussehen</button><button class="linkb" id="installB" hidden>Als App installieren</button><button class="linkb" id="logoutB">Abmelden</button></div>
+  <div class="sfoot"><button class="linkb" id="newFolder">+ Ordner</button><button class="linkb" id="archT" aria-pressed="false">Archiv anzeigen</button><button class="linkb" id="boardEinst" onclick="window.pofOpenWeb&&pofOpenWeb('einstellungen/#boards')">Board-Aussehen</button><button class="linkb" id="installB" hidden>Als App installieren</button><button class="linkb" id="logoutB">Abmelden</button></div>
 </aside>
 
 <style>
@@ -4657,7 +4657,7 @@ if(host){const sec=document.createElement('section');sec.className='anf';sec.inn
 (function(){const V=window.POF_VERS;const host=document.querySelector('#statv .swrap');if(!V||!host)return;
  const e=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const sec=document.createElement('section');sec.className='vers';
- sec.innerHTML='<h2>Versionen</h2>'+Object.keys(V).map(k=>{const o=V[k];return '<details><summary><b>'+e(o.n)+'</b><span>'+e(o.log[0][2])+'</span><em class="ver">'+e(o.s||('v'+o.v))+'</em></summary><ol>'+o.log.map(l=>'<li><b>'+e(l[0])+'</b><i>'+e(l[1])+'</i><span>'+e(l[2])+'</span></li>').join('')+'</ol></details>'}).join('');
+ sec.innerHTML='<h2>Versionen</h2>'+Object.keys(V).map(k=>{const o=V[k];return '<details><summary><b>'+e(o.n)+'</b><span>'+e(o.log[0][2])+'</span><em class="ver" data-ver="'+k+'"></em></summary><ol>'+o.log.map(l=>'<li><b>'+e(l[0])+'</b><i>'+e(l[1])+'</i><span>'+e(l[2])+'</span></li>').join('')+'</ol></details>'}).join('');
  const anf=host.querySelector('.anf');(anf&&anf.nextSibling)?host.insertBefore(sec,anf.nextSibling):host.appendChild(sec)})();
 </script>
 <div class="wov" id="wov" aria-hidden="true"><button class="back" id="wovBack" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span id="wovBackT">App</span></button><iframe id="wovF" title="Website" allow="fullscreen; clipboard-write; clipboard-read; microphone; camera; web-share"></iframe></div>
@@ -5967,9 +5967,10 @@ html[data-theme=light] .bibv{background:var(--bg)}html[data-theme=light] .bbook 
 html[data-theme=light] .chatq{background:rgba(196,134,18,.07)}html[data-theme=light] .cq-a input{background:#fff}html[data-theme=light] .cq-a button{background:#151515;color:#fff}
 html[data-theme=light] .rann{background:#e9e8e4}html[data-theme=light] .rs-c{background:#fff;color:#151515;border-color:#ddd}html[data-theme=light] .rs-b{background:#151515;color:#fff}html[data-theme=light] .rs-b.ghost{background:transparent;color:#555}
 html[data-theme=light] .bub.gu{background:#eef1f6;border-color:#dde3ef;color:var(--ink)}html[data-theme=light] .bub.cl{background:#fff;color:var(--ink)}html[data-theme=light] .bub.me .tm{color:rgba(255,255,255,.65)}html[data-theme=light] .cday{background:#fff}
+html.pof-ruhig *,html.pof-ruhig *::before,html.pof-ruhig *::after{animation-duration:1ms!important;animation-delay:0s!important;transition-duration:1ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
 /* ===== Board-Hintergrund (Muster und Farbe) ===== */
 html .boardw{background-color:var(--bbg,#060606)!important}
-html[data-theme=light] .boardw{--bbg:#f4f3f0}
+html[data-theme=light]{--bbg:#f4f3f0}
 html[data-board=punkte] .boardw,html:not([data-board]) .boardw{background-image:radial-gradient(var(--bdot,#2a2a2a) 1.1px,transparent 1.2px)!important}
 html[data-board=kreuze] .boardw{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M11 8v6M8 11h6' stroke='%233a3a3a' stroke-width='1'/%3E%3C/svg%3E")!important}
 html[data-theme=light][data-board=kreuze] .boardw{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M11 8v6M8 11h6' stroke='%23bdb8af' stroke-width='1'/%3E%3C/svg%3E")!important}
