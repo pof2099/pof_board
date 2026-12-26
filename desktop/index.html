@@ -46,6 +46,7 @@ function paint(){
   else{$('emp').hidden=false;$('emp').textContent=ctl.pause?'Pausiert.':alive?'Warte auf das erste Bild …':'Kein Bild. Mac-Helfer starten.'}
 }
 $('zm').onclick=function(){$('scr').classList.toggle('zoom');$('zm').classList.toggle('on')};
+/* iPhone: Webseiten dürfen dort kein Bild auf den ganzen Schirm legen, der Knopf täte nichts */if(!document.fullscreenEnabled&&!document.webkitFullscreenEnabled)$('fs').hidden=true;
 $('fs').onclick=function(){var e=$('scr');if(e.requestFullscreen)e.requestFullscreen().catch(function(){});else if(e.webkitRequestFullscreen)e.webkitRequestFullscreen()};
 $('ps').onclick=function(){ctl.pause=!ctl.pause;paint();try{db.doc('desktop/ctl').set({pause:ctl.pause,ts:Date.now()})}catch(e){}};
 (async function(){

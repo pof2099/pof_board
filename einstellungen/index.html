@@ -180,7 +180,7 @@ $('sltZ').hidden=$('sltN').hidden=gast;$('rgrZ').hidden=!breit;
 $('ordZ').hidden=gast||!inApp;$('ord').hidden=!hat('pofStartStandard');if(!breit)$('start').querySelector('h2').textContent='Start';
 $('start').hidden=gast&&!breit;
 if(inApp&&P.pofTheme&&P.pofTheme.bewegung){$('bew').hidden=false;$('bewT').hidden=true}
-var hoert=false,sperre=false;try{hoert=!inApp||!!(P.SpeechRecognition||P.webkitSpeechRecognition||(P.pofNative&&P.pofNative.dictate));sperre=P.navigator.standalone===true&&ls('pofDiktatZu','')==='1'}catch(e){}
+var hoert=false,sperre=false;try{hoert=!inApp||!!(P.SpeechRecognition||P.webkitSpeechRecognition||(P.pofNative&&P.pofNative.dictate));sperre=P.navigator.standalone===true&&Date.now()-(+ls('pofDiktatZu','')||0)<12096e5}catch(e){}/* orb.js merkt sich die Sperre mit Uhrzeit, zwei Wochen lang */
 $('dikZ').hidden=!hoert||sperre;$('dikN').hidden=!sperre;
 $('ord').onclick=async function(){this.disabled=true;var ok=true;try{await P.pofStartStandard()}catch(e){ok=false}$('ordT').textContent=ok?'steht wieder auf Standard':'ging nicht';this.disabled=ok};
 

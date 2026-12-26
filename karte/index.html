@@ -310,7 +310,7 @@ $('q').addEventListener('input',()=>{const q=nrm($('q').value.trim());$('ovb').s
   listeAuf(P1.map(zeile).join('')+O.map(n=>'<div class="p" data-ort="'+esc(n)+'"><span class="rn">Foto</span><span><b>'+esc(n)+'</b></span><span></span></div>').join('')+'<div class="p" data-welt="1"><span class="rn">Ort</span><span><b>„'+esc($('q').value.trim())+'“ auf der Karte suchen</b></span><span></span></div>')});
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const f=!$('ov').hidden&&$('ov').querySelector('[data-p],[data-ort]');$('q').blur();f?f.click():welt()}if(e.key==='Escape'){$('q').value='';listeZu();$('q').blur()}});
 $('ov').addEventListener('click',e=>{const t=e.target,s=t.closest('[data-set]');
-  if(s){setze=s.dataset.set;listeZu();$('pk').hidden=true;kreisL.clearLayers();meld('Tippe auf die Karte, wo das Projekt liegt.');return}
+  if(s){setze=s.dataset.set;listeZu();$('pk').hidden=true;kreisL.clearLayers();meld('Tippe auf die Karte, wo das Projekt liegt. Zurück bricht ab.');return}
   if(t.closest('[data-hilfe]')){listeZu();einfuehrung();return}
   if(t.closest('[data-welt]')){welt();return}
   const o=t.closest('[data-ort]');if(o){listeZu(true);fotoOrt(fotoOrte().find(x=>x.n===o.dataset.ort)||{n:o.dataset.ort,l:[]});return}
@@ -329,6 +329,8 @@ let setze=null,drawing=false,pts=[],img='',datei=null;const tmp=L.layerGroup().a
 map.on('click',e=>{if(drawing){pts.push([e.latlng.lat,e.latlng.lng]);ecken();return}
   if(setze){const p=PJ.find(x=>x.id===setze);setze=null;meld('');if(p){p.lat=e.latlng.lat;p.lng=e.latlng.lng;p.genau=true;delete p.r;if(!p.ort)p.ort='von dir gesetzt';pSave();zu(p)}return}
   if(!$('ov').hidden)listeZu()});
+/* Zurück in der App schließt erst, was gerade offen ist (Ort setzen, Entwurf eintragen, Liste), danach erst die Karte */
+window.pofEbeneZu=()=>{if(setze){setze=null;meld('')}else if(!drawing){if($('ov').hidden&&!$('q').value)return false;listeZu(true);return true}$('cancel').click();return true};
 function ecken(){tmp.clearLayers();const ink=tok('ink');if(pts.length>1)L.polyline(pts.concat(pts.length>2?[pts[0]]:[]),{color:ink,weight:4}).addTo(tmp);pts.forEach(p=>L.circleMarker(p,{radius:6,color:ink,fillColor:tok('bg'),fillOpacity:1,weight:2}).addTo(tmp));
   $('ph').textContent=pts.length<3?'Tippe die Ecken des Grundstücks auf die Karte. '+(pts.length?'Noch '+(3-pts.length)+'.':'Mindestens drei.'):'Grundstück steht. Weitere Ecken gehen auch.'}
 function eintragen(){const an=akt;drawing=true;pts=[];img='';datei=null;listeZu();$('pk').hidden=true;if(fOn)fotos(false);kreisL.clearLayers();pinL.clearLayers();$('p').hidden=false;ecken();if(an&&an.hier)$('t').focus({preventScroll:true})}

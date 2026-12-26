@@ -123,7 +123,7 @@ function setNozzle(p,absolut){const L=LAGE(),z=absolut?p.z:p.z+ZB()+ND();toolG.p
   if(armOk)P.vorwaerts(P.UR[armSys],A.q).forEach((m,i)=>{GL[i].matrix.set(...m);GL[i].matrixWorldNeedsUpdate=true});faerbArm()}
 /* Rot, was laut Prüfung trifft: Arm (Reichweite), Kopf oder Düse, Brett */
 function faerbArm(){const b=(...ids)=>!!(PR&&PR.zeilen.some(z=>ids.includes(z.id)&&z.st==='bad')),v=[!armOk||b('arm'),b('kopf','duese'),b('brett','hoehe')],k=v.join();if(k===armRot)return;armRot=k;
-  const rot=(m,an)=>{m.emissive.setHex(an?0xc8281a:0);m.emissiveIntensity=.65};armMat.forEach(m=>rot(m,v[0]));kopfMat.forEach(m=>rot(m,v[1]));if(brett)rot(brett.material,v[2])}
+  const rot=(m,an)=>{if(!m.emissive)return;/* „Technisch“ und „S/W“ tauschen das Material, dort leuchtet nichts */m.emissive.setHex(an?0xc8281a:0);m.emissiveIntensity=.65};armMat.forEach(m=>rot(m,v[0]));kopfMat.forEach(m=>rot(m,v[1]));if(brett)rot(brett.material,v[2])}
 function umgBar(){const u=$('umg');if(!u)return;u.innerHTML=Object.entries(RAUM).map(([k,v])=>`<button data-r="${k}" class="${k===raum?'on':''}">${v.n}</button>`).join('')+'<span class="sep"></span><button data-t="bahn" class="'+(zeigBahn?'on':'')+'">Bahn</button><button data-t="reich" class="'+(reach&&reach.visible?'on':'')+'">Reichweite</button><button data-t="fit">Ansicht zurück</button><button data-t="video">Video</button>'}
 let zeigBahn=false;try{zeigBahn=localStorage.getItem('pofRobBahn')==='1'}catch(e){}
 $('umg')&&($('umg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r){setRaum(b.dataset.r);return}
