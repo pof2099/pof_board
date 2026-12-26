@@ -6032,7 +6032,11 @@ body{background:var(--bg)}
   body.wov-vb .wov{top:0}
   .checks{top:var(--barh)}
 }
-@media(min-width:1181px) and (max-width:1300px){.rail .rneu span{display:none}.rail .rneu{padding:0 9px}.rail .ri{padding:0 6px}.rail .ri span{font-size:12.5px}.rail .ri[aria-current=true]::after{left:6px;right:6px}.rail .rsep{margin:0 4px}}
+/* Der offene Bereich kommt als eigener Reiter dazu: so passt die Leiste auch dann bis zum Abmelden. „button.ri“, sonst gewinnt der breite Abstand von oben.
+   Große Schrift zoomt die Seite, davon weiß die Fensterbreite nichts: darum eigene Stufen für data-gross */
+@media(min-width:1181px) and (max-width:1439px){.rail .rneu span{display:none}.rail .rneu{padding:0 9px}.rail button.ri,.rail a.ri{padding:0 6px}.rail .ri span{font-size:12.5px}.rail .ri[aria-current=true]::after{left:6px;right:6px}.rail .rsep{margin:0 4px}}
+@media(min-width:1181px) and (max-width:1799px){[data-gross="1"] .rail .rneu span{display:none}[data-gross="1"] .rail .rneu{padding:0 9px}[data-gross="1"] .rail .ri[data-k]{padding:0 6px}[data-gross="1"] .rail .ri span{font-size:12.5px}[data-gross="1"] .rail .ri[aria-current=true]::after{left:6px;right:6px}}
+@media(min-width:1181px) and (max-width:1519px){[data-gross="1"] .rail .rlogo{padding-right:10px}[data-gross="1"] .rail .ri[data-k]{padding:0 4px}[data-gross="1"] .rail .ri span{font-size:12px}[data-gross="1"] .rail .ri[aria-current=true]::after{left:4px;right:4px}}
 .rail .rbar{display:none}
 @media(min-width:1181px){.rail .rbar{display:flex}}
 
