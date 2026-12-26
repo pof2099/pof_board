@@ -137,7 +137,7 @@ h1,h2,h3{font-family:var(--ui);font-weight:600;letter-spacing:-.025em;margin:0}
 .pvimg img{width:100%;height:auto;max-height:76vh;object-fit:contain}
 .pvimg.frame img{box-shadow:0 2px 0 #fff,0 0 0 12px #fff,0 0 0 13px #d9cdb8,0 18px 40px -12px rgba(0,0,0,.35)}
 .pvimg.vase{aspect-ratio:3/4}
-.pvimg.roomon{padding:0;aspect-ratio:4/3;display:block;position:relative}
+.pvimg.roomon{padding:0;aspect-ratio:4/3;min-height:0;display:block;position:relative}
 .room{position:absolute;inset:0;overflow:hidden}
 .room .floor{position:absolute;left:0;right:0;bottom:0;height:16%;box-shadow:0 -1px 0 rgba(0,0,0,.08)}
 .room .bench{position:absolute;left:30%;right:30%;bottom:16%;height:8%;background:linear-gradient(180deg,#3a3631,#2b2824);border-radius:3px 3px 0 0;box-shadow:0 10px 24px rgba(0,0,0,.25)}
@@ -455,7 +455,7 @@ h1,h2,h3{font-family:var(--ui);font-weight:600;letter-spacing:-.03em}
 .sw{border-color:rgba(255,255,255,.22);width:18px;height:18px;margin-right:7px}
 .rooms button,.arb{min-height:36px;border:1px solid var(--line2);border-radius:var(--r-ctl);background:transparent;color:var(--ink2);font-size:13px}
 .rooms button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.room .scale{font-size:10px;background:rgba(10,10,10,.55);border-radius:var(--r-frame)}
+.room .scale{font-size:10px;background:rgba(10,10,10,.55);border-radius:var(--r-frame)}@media(max-width:700px){.room .scale .wm{display:none}}
 .qty{height:44px;border:1px solid var(--line2);border-radius:var(--r-pill);background:transparent}
 .qty button{height:42px}
 .qty span{font-family:var(--rand);font-size:13px}
@@ -498,6 +498,7 @@ h1,h2,h3{font-family:var(--ui);font-weight:600;letter-spacing:-.03em}
 .stfsatz{margin:22px 0 6px;color:var(--mute);font-size:15px}
 .stfrand{margin:0;font:400 10.5px/1.5 var(--rand);letter-spacing:.02em;color:var(--edge)}
 .stfbald{font:400 11px/1 var(--rand);letter-spacing:.02em;color:var(--edge);padding:14px 0}
+body.vorschau .cfoot p.hint,body.vorschau #zLogos{display:none}
 .pvimg.stf{aspect-ratio:1/1;background:var(--card2)}
 .pvimg.stf img{width:100%;height:100%;max-height:none;object-fit:cover}
 .stfbilder{display:flex;gap:8px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
@@ -747,8 +748,8 @@ body.seite .seiten{opacity:1;visibility:visible;transition:opacity var(--d2) var
       <div id="cartPdz"></div><div class="row" id="cartRab" hidden><span>Set-Rabatt (Print + Objekt)</span><span>−5 €</span></div><div class="row"><span>Zwischensumme</span><span id="cartSub">0 €</span></div><div class="row"><span>Versand (DHL, Deutschland)</span><span id="cartShip">5,90 €</span></div>
       <div class="row"><span>Gesamt</span><b id="cartTotal">0 €</b></div><div id="cartLief" style="text-align:right;color:var(--mute);font-size:13px"></div>
       <p class="hint" style="margin:6px 0 10px">Gemäß § 19 UStG wird keine Umsatzsteuer berechnet. Mit der Bestellung gelten unsere <a href="agb.html" style="color:inherit">AGB</a>; du hast ein <a href="widerruf.html" style="color:inherit">Widerrufsrecht</a>. Eingaben kannst du bis zum Klick unten jederzeit ändern.</p>
-      <button class="checkout" id="checkout">Zahlungspflichtig bestellen</button>
-      <div class="hint" id="zahlHint">Bezahlen mit Karte, Apple Pay oder Google Pay – PayPal folgt bald. Du wirst zur sicheren Zahlungsseite weitergeleitet.</div><div class="zlogos" id="zLogos"></div>
+      <button class="checkout" id="checkout" disabled>Bestellen geht noch nicht</button>
+      <div class="hint" id="zahlHint">Vorschau: Dein Warenkorb bleibt in diesem Browser gespeichert.</div><div class="zlogos" id="zLogos"></div>
     </div>
   </div>
 </div>
@@ -967,6 +968,14 @@ let toastT;function toast(m){$('toast').textContent=m;$('toast').classList.add('
 
 /* Produktansicht (Print oder Vase) */
 let cur=null,sel={};
+/* Vorschau (22.12.2026): offen ist der Shop erst, wenn die Kasse bereit ist und nicht im Testmodus steht (op=status). Bis dahin kein Lieferdatum und kein Bezahl-Knopf.
+   Der Knopf sammelt dann bewusst keine E-Mails: Der Datenschutztext dazu ist noch ein Entwurf (26.12.2026). */
+let OFFEN=false;
+function vorschauMal(){const b=$('checkout');document.body.classList.toggle('vorschau',!OFFEN);b.textContent=OFFEN?'Zahlungspflichtig bestellen':'Bestellen geht noch nicht';b.disabled=!OFFEN;/* deutsch, sprache.js übersetzt */
+  if(!OFFEN){$('zahlHint').textContent='Vorschau: Dein Warenkorb bleibt in diesem Browser gespeichert.';$('zLogos').innerHTML=''}
+  if(cur&&$('pv').classList.contains('on'))lieferZeile();renderCart()}
+function lieferZeile(){const l=$('pvLief');if(!l||!cur)return;const st=cur.type==='staffage';
+  l.textContent=cur.type==='ton'||(st&&cur.status!=='verfuegbar')?'':!OFFEN?'Vorschau · Bestellen geht noch nicht':st?stfTx('Download-Link nach der Zahlung per E-Mail','Download link by email after payment'):cur.type==='gut'?'':T('Bei dir ca.')+' '+lieferDatum()+' · '+T('Versand 5,90 €')}
 function openP(kind,id){{const f=$('pv3d');if(f)f.remove();const h=$('pv3dH');if(h)h.remove();$('pvImg').style.visibility=''}
   cur=kind==='staffage'?(window.STAFFAGE||[]).find(p=>p.id===id):kind==='print'?PRINTS.find(p=>p.id===id):kind==='kat'?KAT.find(v=>v.id===id):(kind==='gut'||kind==='ton')?EXTRA.find(v=>v.id===id):VASES.find(v=>v.id===id);if(!cur)return;
   const w=$('pvImgWrap');$('pvImg').src=cur.img;$('pvImg').alt=cur.name;$('pvName').textContent=cur.name;$('pvEy').textContent=cur.ey;
@@ -992,7 +1001,7 @@ function openP(kind,id){{const f=$('pv3d');if(f)f.remove();const h=$('pv3dH');if
     $('pvSpec').innerHTML='<dt>Höhe</dt><dd>'+(cur.hoch||20)+' cm</dd><dt>Verfahren</dt><dd>Spiral-3D-Druck</dd><dt>Material</dt><dd>PLA, auf Wunsch PETG</dd><dt>Pflege</dt><dd>Glas für Schnittblumen</dd>';
   }
   {const st=cur.type==='staffage';$('pvAdd').hidden=st&&cur.status!=='verfuegbar';document.querySelector('.buy .qty').hidden=st;const bb=$('pvBald');if(bb)bb.hidden=!(st&&cur.status!=='verfuegbar');{const g=$('pvBilder');if(g&&!st)g.hidden=true}}
-  $('pvAdd').textContent=cur.type==='staffage'?stfTx('In den Warenkorb','Add to cart'):cur.type==='ton'?T('Bescheid geben, wenn es sie gibt'):ETSY[cur.id]?'Auf Etsy kaufen ↗':T('In den Warenkorb');{const l=$('pvLief');if(l){l.textContent=cur.type==='staffage'?(cur.status==='verfuegbar'?stfTx('Download-Link nach der Zahlung per E-Mail','Download link by email after payment'):''):cur.type==='ton'||cur.type==='gut'?'':T('Bei dir ca.')+' '+lieferDatum()+' · '+T('Versand 5,90 €')}}if(kind!=='print')ROOM='';$('pvRooms').hidden=kind!=='print';$('pvAR').hidden=kind!=='print';$('pvEtsy').hidden=kind!=='print'||!window.POF_IN_APP;$('qVal').textContent='1';updatePrice();applyFrame();$('pv').classList.add('on');$('pv').scrollTop=0;location.hash=kind+'-'+id;
+  $('pvAdd').textContent=cur.type==='staffage'?stfTx('In den Warenkorb','Add to cart'):cur.type==='ton'?T('Bescheid geben, wenn es sie gibt'):ETSY[cur.id]?'Auf Etsy kaufen ↗':T('In den Warenkorb');lieferZeile();if(kind!=='print')ROOM='';$('pvRooms').hidden=kind!=='print';$('pvAR').hidden=kind!=='print';$('pvEtsy').hidden=kind!=='print'||!window.POF_IN_APP;$('qVal').textContent='1';updatePrice();applyFrame();$('pv').classList.add('on');$('pv').scrollTop=0;location.hash=kind+'-'+id;
 }
 function optBlock(label,key,arr,swatch,start){start=start||0;
   return `<div class="opt"><div class="lab">${label}</div><div class="chips" data-key="${key}">`+
@@ -1019,7 +1028,7 @@ function drawRoom(){const r=$('pvRoom'),im=$('pvImg');[...$('pvRooms').children]
   const gross=sel.size>=2,mitte=(2.2-1.45)/2.4*100;
   r.style.background='#ddd url('+RIMG+') center/cover no-repeat';
   r.innerHTML=`<div class="pp${gross?' gross':''}${fr?' fr':''}" style="width:${pw}%;top:${mitte}%;--ar:${hcm/wcm}"><div class="mat"><img src="${esc(cur.img)}" alt="${esc(cur.name)} an der Wand"></div>${gross?'<i class="clip l"></i><i class="clip r"></i>':''}</div>
-   <div class="scale">${T('Wand 3,2 m breit · Sideboard 1,8 m')} · Print ${String(wcm).replace('.',',')} × ${String(hcm).replace('.',',')} cm</div>`}
+   <div class="scale"><span class="wm">${T('Wand 3,2 m breit · Sideboard 1,8 m')} · </span>Print ${String(wcm).replace('.',',')} × ${String(hcm).replace('.',',')} cm</div>`}
 /* Etsy-Bilder (nur in der pof-App): im Raum, gerahmt, Detail – je 2000 × 2000 px */
 window.POF_IN_APP=(()=>{try{return window.parent!==window&&!!window.parent.claude}catch(e){return false}})();
 $('pvEtsy').onclick=async()=>{const b=$('pvEtsy');b.textContent='Baue …';try{
@@ -1083,7 +1092,7 @@ function liveSet(){const f=$('pv3d');if(!f||!cur||cur.type!=='vase')return;try{f
 const _closeP=closeP;closeP=function(){const f=$('pv3d');if(f)f.remove();const h=$('pv3dH');if(h)h.remove();$('pvImg').style.visibility='';_closeP()};$('pvBack').onclick=closeP;
 
 /* Zahlarten live aus Stripe: sobald PayPal eingeschaltet ist, steht es hier – ohne dass jemand den Shop anfassen muss */
-fetch(KASSE_URL+'?op=status').then(r=>r.json()).then(d=>{const z=d.zahlarten;if(!z)return;const N=[['karte','Karte'],['paypal','PayPal'],['apple','Apple Pay'],['google','Google Pay'],['klarna','Klarna']].filter(x=>z[x[0]]).map(x=>x[1]);
+fetch(KASSE_URL+'?op=status').then(r=>r.json()).then(d=>{OFFEN=!!d.bereit&&d.test===false;vorschauMal();const z=d.zahlarten;if(!OFFEN||!z)return;const N=[['karte','Karte'],['paypal','PayPal'],['apple','Apple Pay'],['google','Google Pay'],['klarna','Klarna']].filter(x=>z[x[0]]).map(x=>x[1]);
   if(!N.length)return;const t=(window.LANG==='en'?'Pay with ':'Bezahlen mit ')+N.slice(0,-1).join(', ')+(N.length>1?(window.LANG==='en'?' or ':' oder ')+N[N.length-1]:N[0])+(window.LANG==='en'?'. You will be taken to a secure payment page.':'. Du wirst zur sicheren Zahlungsseite weitergeleitet.');
   const h=$('zahlHint');if(h)h.textContent=t;const L=$('zLogos');if(L)L.innerHTML=N.map(n=>'<span>'+n+'</span>').join('');window.__pofZahl=N}).catch(()=>{});
 /* FAQ */
@@ -1123,7 +1132,7 @@ function addToCart(){
 function save(){try{localStorage.setItem('pof_cart2',JSON.stringify(cart))}catch(e){}{const n=cart.reduce((n,i)=>n+i.qty,0);$('cartN').textContent=n;const n2=$('cartN2');if(n2)n2.textContent=n}}
 function renderCart(){
   $('citems').innerHTML=cart.length?cart.map((it,k)=>`<div class="citem"><img src="${it.img}" alt=""><div><div class="t">${esc(it.name)}</div><div class="m">${esc(it.opts)} · ${it.qty}×</div><button class="rm" data-k="${k}">Entfernen</button></div><div>${eur(it.unit*it.qty)}</div></div>`).join(''):'<div class="cempty">Dein Warenkorb ist leer.</div>';
-  {const rab=setRabatt();const sub=cart.reduce((s,i)=>s+i.unit*i.qty,0)-rab;{const r=$('cartRab');if(r){r.hidden=!rab}}$('cartSub').textContent=eur(sub);{const l=$('cartLief');if(l)l.textContent=versandNoetig()?T('Bei dir ca.')+' '+lieferDatum():''}const pd=$('cartPdz');if(pd)pd.innerHTML=passtDazu();$('cartShip').textContent=versandNoetig()?'5,90 €':'–';$('cartTotal').textContent=cart.length?(sub+(versandNoetig()?5.9:0)).toLocaleString('de-DE',{style:'currency',currency:'EUR'}):eur(0)}$('cartN').textContent=cart.reduce((n,i)=>n+i.qty,0);
+  {const rab=setRabatt();const sub=cart.reduce((s,i)=>s+i.unit*i.qty,0)-rab;{const r=$('cartRab');if(r){r.hidden=!rab}}$('cartSub').textContent=eur(sub);{const l=$('cartLief');if(l)l.textContent=OFFEN&&versandNoetig()?T('Bei dir ca.')+' '+lieferDatum():''}const pd=$('cartPdz');if(pd)pd.innerHTML=passtDazu();$('cartShip').textContent=versandNoetig()?'5,90 €':'–';$('cartTotal').textContent=cart.length?(sub+(versandNoetig()?5.9:0)).toLocaleString('de-DE',{style:'currency',currency:'EUR'}):eur(0)}$('cartN').textContent=cart.reduce((n,i)=>n+i.qty,0);
 }
 document.getElementById('cart').addEventListener('click',e=>{const pz=e.target.closest('[data-pdz]');if(pz){const [t,id]=pz.dataset.pdz.split(':');closeCart();openP(t,id)}});
 $('citems').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){cart.splice(+b.dataset.k,1);save();renderCart()}});
@@ -1132,9 +1141,10 @@ function openCart(){renderCart();$('cart').classList.add('on')}
 function closeCart(){$('cart').classList.remove('on')}
 $('openCart').onclick=openCart;{const pc=$('pvCart');if(pc){pc.onclick=openCart;pc.onkeydown=e=>{if(e.key==='Enter')openCart()}}}save();$('openCart').onkeydown=e=>{if(e.key==='Enter')openCart()};
 $('closeCart').onclick=closeCart;$('cart').addEventListener('click',e=>{if(e.target===$('cart'))closeCart()});
+vorschauMal();
 /* Kasse: Stripe Checkout über unsere Funktion – Preise rechnet der Server, Bestellung landet automatisch als Auftrag in der App */
 const KASSE='https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse';
-$('checkout').onclick=async()=>{if(!cart.length){toast('Noch nichts im Warenkorb');return}
+$('checkout').onclick=async()=>{if(!OFFEN)return;if(!cart.length){toast(T('Noch nichts im Warenkorb'));return}
   const b=$('checkout');b.textContent='Kasse öffnet …';
   try{const r=await fetch(KASSE+'?op=checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lang:LANG,items:cart.map(i=>({k:i.k,id:i.id,name:i.name,qty:i.qty,wert:i.wert??0,size:i.size??0,paper:i.paper??0,frame:i.frame??0,color:i.color??0,mat:i.mat??0}))})});
     const d=await r.json();if(d.url){location.href=d.url;return}
