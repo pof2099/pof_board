@@ -6,18 +6,44 @@
 <!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>pof Lampenfuß</title>
+<script>/* Vollbild war an: bis vollbild.js übernimmt nichts zeigen (kein Zwischenstand), und der App sofort Bescheid geben */try{if(localStorage.getItem('pofVollbild_'+location.pathname)==='1'){document.documentElement.classList.add('vb-pre');try{if(parent!==window)parent.postMessage({pofVollbild:true},'*')}catch(e){}}}catch(e){}</script><style>html.vb-pre body>*{visibility:hidden}</style>
 <link rel="stylesheet" href="maker.css">
 <style>
-.amp{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:12.5px;font-variant-numeric:tabular-nums}
-.amp b{font-weight:500;text-align:right}.amp .ok{color:var(--green)}.amp .warn{color:var(--amber)}.amp .bad{color:var(--red)}
-.note{background:var(--card2);border:1px solid var(--line);border-radius:var(--r-ctl,6px);padding:10px 12px;font-size:12px;line-height:1.5;color:var(--mute)}
-.teile{display:grid;gap:6px}.teile button{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left}
-.teile button span{white-space:nowrap}
-.teile button small{opacity:.7;font-variant-numeric:tabular-nums;min-width:0;text-align:right;line-height:1.3}
+.amp{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--mute)}
+#panel .amp b{font-weight:500;text-align:right}
+.stand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin:0 0 8px}.stand i{width:12px;height:12px;border-radius:50%;flex:none}
+.warn{border:1px solid var(--amber);border-radius:var(--r-frame,3px);padding:10px 12px;margin:0 0 10px;font-size:12.5px;line-height:1.45;color:var(--ink)}
+.warn b{display:block;font-weight:600;margin-bottom:2px}.warn[hidden]{display:none}
+/* Teile: Bildfelder zum Auswählen, gewählt = belichtet */
+.teile{display:grid;gap:4px}
+.teile button{display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:36px;padding:7px 10px;text-align:left;border:1px solid var(--line2);border-radius:var(--r-frame,3px);background:transparent;color:var(--ink2);font:inherit;font-size:13px;cursor:pointer}
+.teile button small{text-align:right;white-space:nowrap}
+.teile button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#panel .teile button.on small{color:inherit;opacity:.72}
+#panel .teile button.zu:not(.on) small{color:var(--amber)}
+#panel .slider label{flex:0 0 96px}
+/* Schirme: Umrisse als kleine Bildfelder, die Reihe scrollt */
+.schirme{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:8px}.schirme::-webkit-scrollbar{display:none}
+.schirme button,.schirme a{flex:0 0 72px;display:grid;justify-items:center;gap:4px;padding:6px 4px;border:1px solid var(--line2);border-radius:var(--r-frame,3px);background:var(--card);color:var(--mute);font:inherit;cursor:pointer;text-decoration:none}
+.schirme svg{width:56px;height:56px}.schirme svg path{stroke:var(--faint);stroke-width:1;stroke-linejoin:round}.schirme svg .leer{fill:none;stroke-width:1.6;stroke-linecap:round}
+.schirme small{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}.schirme .on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);color:var(--ink)}
+/* Set drucken: Liste der Druckplatten im Druckdialog */
+.setl{display:grid;gap:4px}.setl>div{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r-frame,3px);color:var(--mute)}.setl>.an{border-color:var(--ink2)}
+.setl span{flex:1;min-width:0}.setl b{display:block;font-weight:500;color:var(--ink)}.setl small{font:400 10.5px/1.4 var(--rand);letter-spacing:.02em;color:var(--edge)}.setl .ok b{color:var(--mute)}
+.setl button{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:var(--r-pill,8px);min-height:36px;padding:0 12px;font:inherit;font-size:13px;cursor:pointer}.setl button.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}.setl button:disabled{opacity:.4;cursor:default}
+.setl .hk{width:24px;height:24px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;flex:none;position:relative}.setl .hk::after{content:"";position:absolute;inset:-8px}.setl .hk svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:0}.setl .ok .hk{background:var(--ink2);color:var(--bg);border-color:var(--ink2)}.setl .ok .hk svg{opacity:1}
+@media(max-width:480px){.setl>div{gap:8px;padding:8px}.setl button:not(.hk){padding:0 10px}}
+.note{background:var(--card2);border:1px solid var(--line);border-radius:var(--r-ctl,6px);padding:10px 12px;font-size:12.5px;line-height:1.5;color:var(--mute);margin:12px 0 0}
+.note b{color:var(--ink);font-weight:600}.note ol{margin:4px 0 8px;padding-left:18px}.note li{margin:2px 0}
 /* #panel davor: theme.js färbt .chk in Hell sonst orange (Regel für eine andere Seite) */
 #panel .chk{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--mute);margin-top:8px;cursor:pointer}
+/* Eine Stehlampe gehört nicht aufs Regal oder auf den Tisch: dort gibt es keine Umgebung */
+#stage.steh .kx-bar:not(.kx-d){display:none}
+@media(max-width:760px){#stage .size{font-size:9.5px;padding:4px 7px;top:50px}#stage .size span{display:none}#stage.steh .kx-bar.kx-d{bottom:44px}}
+@media(hover:hover) and (pointer:fine){.teile button:not(.on):hover{border-color:var(--ink2)}}
 </style>
 <script src="leise.js"></script><script src="../theme.js"></script>
+<script src="teilen.js"></script><script src="regal.js"></script>
 <link rel="stylesheet" href="kontaktbogen.css">
 </head>
 <body>
@@ -25,24 +51,32 @@
   <aside id="panel">
     <div>
       <h1>Lampenfuß <span data-ver="lampenfuss"></span></h1>
-      <p class="sub">Fuß und Stiel für Tisch- und Stehlampe, passend zum Lampenschirm aus dem Vasen-Studio. Das Kabel läuft innen durch den Stiel und unten im Fuß nach außen.</p>
-      <p class="muted kabelhinweis" style="margin:8px 0 0;border-left:2px solid var(--ink2);padding:2px 0 2px 10px">Schalter am Kabel (Schnurschalter), kein Loch im Fuß. Kern: Alu-Rohr Ø 12 mm (innen 10 mm), Kabelkanal 12,5 mm.</p>
+      <p class="sub">Fuß und Stiel für Tisch- und Stehlampe, dazu der Schirm. Das Kabel läuft innen, der Schalter sitzt am Kabel.</p>
     </div>
     <div class="grp"><h2>Welche Lampe?</h2><div class="seg" id="art"><button data-k="tisch" class="on">Tischlampe</button><button data-k="steh">Stehlampe</button></div></div>
+    <div class="grp"><h2>Muster auf dem Stiel</h2><div class="seg" id="mus"><button data-k="glatt">Glatt</button><button data-k="rippe">Rippe</button><button data-k="kapsel">Kapsel</button><button data-k="schuppe">Schuppe</button></div><div id="pMus" style="margin-top:6px"></div></div>
+    <div class="grp"><h2>Schirm</h2><div class="schirme" id="schirme" role="radiogroup" aria-label="Schirm"></div><div id="offenW" hidden><div class="seg" id="offen"><button data-k="unten">Klassisch</button><button data-k="oben">Kelch</button></div></div><div id="pSch"></div><p class="muted" id="schInfo" style="margin:8px 0 0"></p></div>
     <div class="grp"><h2>Maße</h2><div id="params"></div></div>
     <div class="grp"><h2>Gewicht im Fuß</h2>
       <div class="seg" id="bal"><button data-k="sand" class="on">Taschen für Sand</button><button data-k="voll">Massiv drucken</button></div>
       <p class="muted" id="balInfo"></p>
       <div id="params2"></div></div>
-    <div class="grp"><h2>Steht sie sicher?</h2><div class="amp" id="amp"></div><p class="muted" id="ampInfo"></p></div>
+    <div class="grp"><h2>Steht sie sicher?</h2><p class="stand" id="stand"></p><div class="amp" id="amp"></div><p class="muted" id="ampInfo"></p></div>
     <div class="grp"><h2>Farbe</h2><div class="sw" id="fil"></div>
       <label class="chk"><input type="checkbox" id="schirm" checked> Schirm, Fassung und Kabel zeigen</label>
       <label class="chk"><input type="checkbox" id="expl"> Teile auseinanderziehen</label></div>
     <div class="grp"><h2>Teile und Export</h2>
+      <button class="btn primary" id="setDr" style="margin:0 0 12px">Set drucken (X2D)</button>
+      <div class="warn" id="zuGross" hidden></div>
       <div class="teile" id="teile"></div>
+      <p class="muted" id="teilTipp" style="margin:8px 0 0"></p>
+      <button class="btn" id="expStl">STL herunterladen</button>
+      <p class="muted" id="direktInfo" style="margin:8px 0 0" hidden></p>
+      <button class="btn" id="expAll">Alle Teile herunterladen</button>
       <div id="druckInfo"></div>
+      <div id="pKauf" style="margin-top:10px"></div><p class="muted" id="kosten" style="margin:4px 0 0"></p>
       <button class="btn" id="gedruckt">Gedruckt ✓ (in Meine Drucke)</button>
-      <p class="note" id="bau"></p></div>
+      <div class="note" id="bau"></div></div>
   </aside>
   <main id="stage">
     <div class="topbar"><a href="./">‹ Maker Space</a><span class="brand">Lampenfuß</span></div>
@@ -53,149 +87,394 @@
 </div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
 <script src="../versions.js"></script>
+<script>
+/* Lampenfuß, reine Geometrie (ohne three). Z ist oben, Maße in mm. Jedes Teil ist EIN geschlossener Körper: jede Kante gehört genau zwei Dreiecken.
+   lampeMasse(P) rechnet alle Maße aus den Reglern, lampeTeile(P,g,fein,dreiecke) baut die Teile in der Lage, in der sie in der Lampe sitzen. */
+const LK={deckel:2,schlitz:7,kante:4,decke:4,mutter:5,luft:0.2,rohr:12,bohr:9};   /* rohr = Alu-Rohr außen, bohr = Bohrung unter dem Anschlag */
+function lampeMasse(P){const g={},sand=P.bal==='sand',zw=(v,a,b)=>Math.max(a,Math.min(b,v));
+  g.H=P.H;g.hf=P.hf;g.Rb=P.D/2;g.rc=P.dc/2;g.rk=Math.min(g.rc,LK.bohr/2);          /* Kanal im Stiel, Bohrung und Kabelschlitz im Fuß */
+  const stufe=g.rc-g.rk>0.4;
+  g.sp=P.art==='steh'?32:18;                                                        /* Zapfen: die Fugen der Stehlampe tragen mehr */
+  g.rh=(P.sw+0.3)/2/Math.cos(Math.PI/6);g.rm=g.rh+0.25;                             /* Sechskant der Mutter; darunter so weit, dass sie von unten durchpasst */
+  g.rs=Math.max((P.ds/2+g.rc)/2,g.rm+0.1);g.rb=g.rs+LK.luft;g.ro=Math.max(P.ds/2,g.rb+2.6);   /* Zapfen, Buchse, Stiel außen */
+  g.t0=sand?LK.deckel:0;g.zs=g.t0+LK.schlitz;                                       /* Decke des Kabelschlitzes */
+  g.s=zw(P.hf-g.zs-(stufe?LK.kante:3),8,18);g.zi=P.hf-g.s;                          /* so tief steckt der Stiel im Fuß */
+  g.zr=stufe?Math.min(g.zs+LK.kante,g.zi):g.zs;                                     /* Anschlag: hier steht das Rohr, das Kabel im Schlitz bleibt frei */
+  g.hk=Math.ceil(LK.decke+LK.mutter+2+g.sp+0.6);g.zk=P.H-g.hk;                      /* Kopf */
+  g.Lt=g.zk-g.zi;g.n=Math.max(1,Math.ceil(g.Lt/(P.lmax-g.sp)-1e-6));g.Ls=g.Lt/g.n;   /* lmax ist die echte Druckhöhe, mit Zapfen */
+  g.rohr=2*g.rc>=LK.rohr+0.3?Math.floor((P.H-LK.decke-LK.mutter-2-g.zr)/5)*5:0;     /* auf 5 mm abgerundet, endet unter der Mutter */
+  /* Sand-Taschen: Kreise im Ring zwischen Stiel und Rand, der Kabelschlitz bleibt frei */
+  g.tz=P.hf-4;g.taschen=[];if(sand){const ri=g.ro+LK.luft+5,ra=g.Rb-4.5,W=ra-ri,ST=3;   /* ST = Steg zwischen den Taschen */
+    if(W>=14){const nr=Math.max(1,Math.floor((W+ST)/(26+ST))),pr=(W-ST*(nr-1))/(2*nr);
+      for(let j=0;j<nr;j++){const rp=ri+pr+j*(2*pr+ST),n=Math.floor(Math.PI/Math.asin(Math.min(1,(2*pr+ST)/(2*rp))));
+        for(let i=0;i<n;i++){const a=(i+(j%2?0:.5))/n*2*Math.PI,x=rp*Math.cos(a),y=rp*Math.sin(a);if(x>0&&Math.abs(y)<g.rk+pr+2.5)continue;g.taschen.push([x,y,pr])}}}}
+  return g}
+/* Muster auf dem Stiel: Formeln wie buildSleeve (feuerzeug.html) und wie am Lampenschirm. Hier so gestreckt, dass sie nach jedem Stiel-Teil
+   genau aufgehen: Das Muster läuft über die Fugen durch, und alle mittleren Teile sind gleich. Reihen nie flacher als 45° Überhang. */
+function lampeMuster(P,g){if(P.muster==='glatt'||!(P.tiefe>0))return null;
+  const N=P.muster==='kapsel'?2*Math.round(P.cols/2):Math.round(P.cols),b=2*Math.PI*g.ro/N,L=g.Ls,T=P.tiefe,pi=Math.PI,ab=z=>(((z-g.hf)%L)+L)%L/L;
+  if(P.muster==='rippe')return {N,dz:0,f:u=>Math.pow(Math.abs(Math.cos(pi*N*u)),0.6)};
+  if(P.muster==='kapsel'){const R=2*Math.max(1,Math.floor(L/(2*Math.max(1.9*b,3.5*T))));
+    return {N,dz:L/R,f:(u,z)=>{const q=ab(z)*R,i=Math.floor(q);return Math.sqrt(Math.max(0,Math.cos(pi*N*u+(i%2)*pi/2)))*Math.sin(pi*(q-i))}}}
+  const M=Math.max(1,Math.floor(L/Math.max(6*b,7.2*T)));                             /* lange Rauten wie am Vorbild */
+  return {N,dz:L/M/1.6,f:(u,z)=>{const w=2*pi*N*u,t=2*pi*M*ab(z);return Math.pow(Math.max(0,Math.cos(w+t),Math.cos(w-t)),2.2)}}}
+/* Rotationskörper aus Ringen [z, Radius oder Radius je Winkel]. Das Profil läuft geschlossen gegen den Uhrzeigersinn (r nach rechts, z nach oben). */
+function ringNetz(R,NT){const n=R.length,V=new Float32Array(n*NT*3),F=new Uint32Array(n*NT*6),c=[],s=[];for(let j=0;j<NT;j++){const a=j/NT*2*Math.PI;c.push(Math.cos(a));s.push(Math.sin(a))}
+  let v=0,f=0;for(const [z,r] of R)for(let j=0;j<NT;j++){const q=typeof r==='number'?r:r[j];V[v++]=q*c[j];V[v++]=q*s[j];V[v++]=z}
+  for(let i=0;i<n;i++){const o=i*NT,p=(i+1)%n*NT,a=R[i][1],b=R[(i+1)%n][1],q=typeof a!=='number'&&typeof b!=='number';
+    for(let j=0;j<NT;j++){const k=(j+1)%NT,quer=q&&Math.abs(a[k]-b[j])<Math.abs(a[j]-b[k]);   /* Diagonale entlang der Grate legen: glatte Kanten in beide Richtungen */
+      if(quer){F[f++]=o+j;F[f++]=o+k;F[f++]=p+j;F[f++]=o+k;F[f++]=p+k;F[f++]=p+j}else{F[f++]=o+j;F[f++]=o+k;F[f++]=p+k;F[f++]=o+j;F[f++]=p+k;F[f++]=p+j}}}
+  return {V,F}}
+/* Außenhaut von Stiel und Kopf zwischen za und zb: glatt im Fuß, dann Muster, oben wieder glatt */
+function mantel(P,g,fein){const m=lampeMuster(P,g);
+  const NT=m?m.N*(fein?12:8)*Math.ceil((fein?160:112)/(m.N*(fein?12:8))):(fein?192:120),nz=fein?14:8;
+  const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},maske=z=>sm((z-g.hf-0.4)/3)*sm((g.H-1-z)/3);
+  const R=(z,ab=0)=>{if(!m)return g.ro-ab;const k=P.tiefe*maske(z),r=new Float64Array(NT);for(let j=0;j<NT;j++)r[j]=g.ro-ab+(k?k*m.f(j/NT,z):0);return r};
+  const hoehen=(za,zb)=>{const Z=[za,zb];if(m){for(let q=0;q<=6;q++)Z.push(g.hf+0.4+q/2,g.H-4+q/2);
+      if(m.dz){const d=m.dz/nz;for(let k=Math.ceil((za-g.hf)/d);k*d+g.hf<zb;k++)Z.push(g.hf+k*d)}}
+    return Z.filter(z=>z>=za-1e-9&&z<=zb+1e-9).sort((a,b)=>a-b).filter((z,i,A)=>!i||z-A[i-1]>0.02)};
+  return {NT,R,hoehen}}
+/* Stiel-Teil i (0 = unten im Fuß). Zapfen oben, Buchse unten: so druckt es aufrecht ohne Stützen, die Buchse schließt mit 45°. */
+function stielNetz(P,g,i,fein){const h=mantel(P,g,fein),a=g.zi+i*g.Ls,b=a+g.Ls,r=[[a,i?g.rb+0.6:g.rc+0.5],[a,h.R(a,0.4)]];
+  for(const z of h.hoehen(a+0.4,b))r.push([z,h.R(z)]);
+  r.push([b,g.rs],[b+g.sp-1,g.rs],[b+g.sp,g.rs-1],[b+g.sp,g.rc+0.5],[b+g.sp-0.5,g.rc]);
+  if(i)r.push([a+g.sp+0.6+g.rb-g.rc,g.rc],[a+g.sp+0.6,g.rb],[a+0.6,g.rb]);else r.push([a+0.5,g.rc]);
+  return ringNetz(r,h.NT)}
+/* Kopf: Buchse unten, darüber die Tasche für die Mutter M10×1, oben die Decke mit Loch Ø 10,3 für den Nippel. Druckt kopfüber ohne Stützen. */
+function kopfNetz(P,g,fein){const h=mantel(P,g,fein),a=g.zk,H=g.H,NT=h.NT%6?h.NT*3:h.NT,r=[[a,g.rb+0.6]];
+  const hex=new Float64Array(NT);for(let j=0;j<NT;j++){const w=j/NT*360%60;hex[j]=(P.sw+0.3)/2/Math.cos((w-30)*Math.PI/180)}
+  const weit=q=>typeof q==='number'||NT===h.NT?q:Float64Array.from({length:NT},(_,j)=>{const x=j*h.NT/NT,i=Math.floor(x),t=x-i;return q[i]*(1-t)+q[(i+1)%h.NT]*t});
+  r.push([a,weit(h.R(a,0.4))]);for(const z of h.hoehen(a+0.4,H-1))r.push([z,weit(h.R(z))]);
+  r.push([H,g.ro-1],[H,5.55],[H-0.4,5.15],[H-LK.decke,5.15],[H-LK.decke,hex],[H-LK.decke-LK.mutter,hex],[H-LK.decke-LK.mutter,g.rm],[a+g.sp+0.6,g.rm],[a+g.sp+0.6,g.rb],[a+0.6,g.rb]);
+  return ringNetz(r,NT)}
+/* Fuß und Deckel: Flächen aus Umrissen mit Löchern, Wände dazwischen. dreiecke(umriss,loecher) kommt von three (ShapeUtils). */
+function platteBauer(g,dreiecke){const V=[],F=[],pi=Math.PI,NA=232,NI=4,NB=48,p=(x,y,z)=>{V.push(x,y,z);return V.length/3-1};
+  const o={NB,punkt:p,
+    /* Rand gegen den Uhrzeigersinn, von der oberen Schlitzkante außen herum zur unteren; quer = das Stück vor dem Schlitz */
+    rand(r,z){const a=Math.asin(g.rk/r),I=[];for(let k=0;k<=NA;k++){const w=a+(2*pi-2*a)*k/NA;I.push(p(r*Math.cos(w),r*Math.sin(w),z))}return I},
+    quer(r,z){const a=Math.asin(g.rk/r),I=[];for(let k=1;k<NI;k++){const w=-a+2*a*k/NI;I.push(p(r*Math.cos(w),r*Math.sin(w),z))}return I},
+    bogen(z,von,n0,n1){const I=[];for(let k=n0;k<=n1;k++){const w=von-pi*k/(NB/2);I.push(p(g.rk*Math.cos(w),g.rk*Math.sin(w),z))}return I},   /* rundes Schlitz-Ende, im Uhrzeigersinn */
+    kreis(x,y,r,z,n){const I=[];for(let k=0;k<n;k++){const w=1.5*pi-2*pi*k/n;I.push(p(x+r*Math.cos(w),y+r*Math.sin(w),z))}return I},             /* Loch, im Uhrzeigersinn */
+    wand(A,B){const n=A.length;for(let i=0;i<n;i++){const k=(i+1)%n;F.push(A[i],A[k],B[k],A[i],B[k],B[i])}},                                       /* Körper liegt links vom Weg */
+    flaeche(U,L,hoch){const pt=I=>I.map(i=>[V[3*i],V[3*i+1]]),alle=U.concat(...L);
+      for(const [a,b,c] of dreiecke(pt(U),L.map(pt))){const i=alle[a],j=alle[b],k=alle[c],q=(V[3*j]-V[3*i])*(V[3*k+1]-V[3*i+1])-(V[3*j+1]-V[3*i+1])*(V[3*k]-V[3*i]);if(q>0===hoch)F.push(i,j,k);else F.push(i,k,j)}},
+    fertig(){return {V:new Float32Array(V),F:new Uint32Array(F)}}};
+  o.umriss=(r,z)=>o.rand(r,z).concat(o.bogen(z,1.5*pi,0,NB/2));return o}
+function fussNetz(P,g,dreiecke){const b=platteBauer(g,dreiecke),pi=Math.PI,NB=b.NB,U0=b.umriss(g.Rb-0.5,g.t0),U1=b.umriss(g.Rb,g.t0+0.5),U2=b.umriss(g.Rb,g.zs),nr=U2.length-NB/2-1;
+  const T0=g.taschen.map(([x,y,r])=>b.kreis(x,y,r,g.t0,40)),T1=g.taschen.map(([x,y,r])=>b.kreis(x,y,r,g.tz,40));
+  b.flaeche(U0,T0,false);b.wand(U0,U1);b.wand(U1,U2);T0.forEach((t,i)=>{b.wand(t,T1[i]);b.flaeche(T1[i],[],false)});
+  /* Decke des Schlitzes, dann der volle Rand mit gebrochener Oberkante */
+  const Q=b.quer(g.Rb,g.zs),links=U2.slice(nr),rechts=b.bogen(g.zs,pi/2,1,NB/2-1);
+  b.flaeche([links[0],U2[nr-1],...Q,U2[0],links[NB/2],...rechts],[],false);
+  const voll=(r,z)=>b.rand(r,z).concat(b.quer(r,z)),A=U2.slice(0,nr).concat(Q),C=voll(g.Rb,g.hf-1.5),D=voll(g.Rb-1.5,g.hf);b.wand(A,C);b.wand(C,D);
+  /* Mitte: Bohrung Ø 9, Anschlag fürs Rohr, Kanal, Sitz für den Stiel */
+  const ringe=[[g.rk,g.zr]];if(g.zr<g.zi-0.01)ringe.push([g.rc,g.zr],[g.rc,g.zi]);if(g.zr<=g.zs+0.01)ringe.splice(0,ringe.length,[g.rk,g.zi]);ringe.push([g.ro+LK.luft,g.zi],[g.ro+LK.luft,g.hf]);
+  let I=links.concat(rechts);for(const [r,z] of ringe){const J=b.kreis(0,0,r,z,NB);b.wand(I,J);I=J}
+  b.flaeche(D,[I],true);return b.fertig()}
+function deckelNetz(P,g,dreiecke){const b=platteBauer(g,dreiecke),A=b.umriss(g.Rb-1,0),B=b.umriss(g.Rb-1,LK.deckel);b.flaeche(A,[],false);b.wand(A,B);b.flaeche(B,[],true);return b.fertig()}
+/* ---------- Schirm ----------
+   Gleiche Formeln wie im Studio (vasen.html, Verwendung „Lampenschirm“), damit ein eigener Schirm hier genauso aussieht und genauso gedruckt wird. */
+const FA={h:56,r:20,auf:28,loch:20.25,birne:30,bh:88,wand:0.6};   /* E27-Fassung: Höhe, Radius, Auflage des Schirmrings über dem Kopf, Loch dafür. Birne A60: Radius, Höhe über der Fassung */
+const SFORM=['bauch','zylinder','kegel','tulpe','flasche','schale','eigen'],SMUS=['glatt','rippe','kapsel','schuppe','stachel'],SEG=['bauch','zylinder','kegel','einzug','welle','kante'];
+/* Fremde Daten (Regal, Link): nur Bekanntes übernehmen, Zahlen begrenzen. Kein Lampenschirm = null */
+function schirmPruefen(s,knoten){if(!s||typeof s!=='object'||s.lampe!==true)return null;const z=(v,a,b,n)=>{v=+v;return isFinite(v)?Math.max(a,Math.min(b,v)):n};
+  const o={lampe:true,form:SFORM.includes(s.form)?s.form:'bauch',muster:SMUS.includes(s.muster)?s.muster:'glatt',h:z(s.h,60,256,200),d:z(s.d,40,256,110),oben:z(s.oben,20,256,54),tiefe:z(s.tiefe,0,5,2),cols:Math.round(z(s.cols,3,60,18)),dreh:z(s.dreh,0,180,0),fil:Math.round(z(s.fil,0,0xffffff,0xf2f0ea)),
+    klein:!!s.schaleKlein||!!s.klein,sanft:!!s.sanft,ton:!!(s.ton&&s.ton.on)||s.ton===true};
+  if(Array.isArray(s.segs))o.segs=s.segs.slice(0,12).filter(g=>g&&SEG.includes(g.k)).map(g=>({k:g.k,a:z(g.a,.2,4,1),w:z(g.w,.2,1.6,.8)}));
+  if(Array.isArray(s.nodes))o.nodes=s.nodes.slice(0,20).filter(n=>n&&!n.off&&Object.prototype.hasOwnProperty.call(knoten||{},n.t)).map(n=>{const p={};for(const k in n.p||{}){const v=+n.p[k];if(isFinite(v)&&/^[a-z]+$/i.test(k))p[k]=v}return {t:n.t,p}});
+  return o}
+/* Außenradius r(u,f): u rundum 0…1, f Höhe 0…1. lauf = runForm aus knoten.js */
+function schirmRadius(S,lauf){const r0=S.d/2,r1=S.oben/2,pi=Math.PI,pow=Math.pow,sin=Math.sin,cos=Math.cos,min=Math.min,max=Math.max;
+  const eigen=f=>{const A=S.segs&&S.segs.length?S.segs:[{k:'bauch',a:1,w:.8}],T=A.reduce((t,x)=>t+x.a,0);let ab=0,rs=r0;
+    for(let i=0;i<A.length;i++){const g=A[i],an=g.a/T,re=r0*g.w;if(f<=ab+an||i===A.length-1){const u=min(1,max(0,(f-ab)/an)),lin=rs+(re-rs)*u,sm=rs+(re-rs)*(u*u*(3-2*u)),R0=max(rs,re);
+        return g.k==='bauch'?sm+R0*.28*sin(pi*u):g.k==='einzug'?sm-min(rs,re)*.3*sin(pi*u):g.k==='welle'?lin+R0*.08*sin(pi*4*u):g.k==='kante'?lin+R0*.12*Math.exp(-pow((u-.5)/.12,2)):g.k==='kegel'?lin:sm}ab+=an;rs=re}return rs};
+  const prof=s=>{const F=S.form;if(F==='eigen')return max(4,eigen(s));if(F==='zylinder')return r0+(r1-r0)*s;if(F==='kegel')return r0+(r1-r0)*pow(s,.9);
+    if(F==='tulpe')return r0*.85+(r1-r0*.85)*s+r0*.22*sin(pi*min(1,s*1.15));if(F==='schale'&&S.klein)return r0+(r1-r0)*s*(1.2-.2*s)-r1*.025*pow(s,8);
+    if(F==='schale'){const t=max(r1,r0*1.9),k=S.sanft?s*(1+.15*(1-s)):1-pow(1-s,2.2);return r0*.55+(t-r0*.55)*k-t*.04*pow(s,6)}
+    if(F==='flasche'){const n=min(1,max(0,(s-.55)/.25)),m=n*n*(3-2*n);return r0*(1+.12*sin(pi*min(1,s/.55)))*(1-m)+r1*m}return r0*(1+.28*sin(pi*min(1,s*1.05)))*(1-s)+r1*s+r0*.05*s};
+  const pat=(u,f)=>{const ph=2*pi*S.cols*u+S.dreh*pi/180*f*2,M=S.muster;if(M==='glatt')return 0;if(M==='rippe')return pow(Math.abs(cos(ph/2)),.6);
+    if(M==='stachel'){const n=max(5,Math.round(S.h/11)),i=Math.floor(f*n);return pow(max(0,cos(ph+(i%2)*pi)),4)*pow(sin(pi*((f*n)%1)),2)*1.6}
+    if(M==='kapsel'){const n=max(4,Math.round(S.h/18)),i=Math.floor(f*n);return Math.sqrt(max(0,cos(ph/2+(i%2)*pi/2)))*sin(pi*((f*n)%1))}
+    const t=2*pi*f*1.65;return pow(max(0,cos(ph+t),cos(ph-t)),2.2)};
+  const FL=max(4,S.tiefe*1.6),kn=S.nodes&&S.nodes.length&&lauf;
+  return (u,f)=>{const z=f*S.h,st=kn?lauf(S.nodes,{r:prof(f),u,f,H:S.h}):{r:prof(f),u},q=st.r+S.tiefe*pat(st.u,f)*min(1,z/FL)*min(1,(S.h-z)/FL);return q>3?q:3}}
+/* Wie sitzt der Schirm auf der Fassung?
+   unten = weite Seite nach unten: Er legt sich von oben über einen Träger mit drei Armen und klemmt dort, wo er enger wird.
+   oben  = umgedreht wie ein Kelch: Die Öffnung sitzt mit einem Ring auf der Fassung. */
+function schirmSitz(S,R,H,wunsch){const innen=z=>{const f=Math.max(0,Math.min(1,z/S.h));let m=1e9;for(let j=0;j<60;j++)m=Math.min(m,R(j/60,f));return m-FA.wand};
+  let unten=null,oben=null;const auf=H+FA.auf;
+  {const ziel=Math.min(55,Math.max(30,S.h-126));let eng=1e9;for(let z=0;z<=ziel;z+=2)eng=Math.min(eng,innen(z));
+   for(let z=ziel;z<=S.h-40&&!unten;z++){const r=innen(z),q=innen(z+4);if(r<=eng+.01&&q<r-.12&&r>40)unten={art:'unten',z0:auf-z,r1:r-.25,r2:q-.25}}}
+  {const r=innen(S.h)+FA.wand;if(r>=21)oben={art:'oben',z0:auf+(r>24.5?2.4:0),ro:r,ring:r>24.5}}
+  /* Platz für die Birne: Luft rundum und wie weit sie oben herausschaut. Ohne Wunsch gewinnt die Lage, in der sie besser Platz hat, bei Gleichstand die klassische */
+  const b0=H+FA.h+25,b1=H+FA.h+FA.bh,birne=s=>{if(!s)return;let l=1e9;for(let z=b0;z<=b1;z+=5){const x=s.art==='unten'?z-s.z0:S.h-(z-s.z0);if(x>=0&&x<=S.h)l=Math.min(l,innen(x)-FA.birne)}s.luft=l===1e9?null:Math.max(0,l);s.raus=Math.max(0,b1-(s.z0+S.h));s.note=Math.min(12,s.luft||0)-Math.max(0,s.raus-4)};
+  birne(unten);birne(oben);const s=wunsch==='oben'&&oben||wunsch==='unten'&&unten||(unten&&oben?unten.note>=oben.note-.5?unten:oben:unten||oben);
+  return s?{...s,innen,beide:!!(unten&&oben)}:{art:'',beide:false,z0:auf,innen}}
+/* Schirm als Körper: voll für den Spiral-Modus (der Slicer druckt nur die Außenhaut), offen nur zum Ansehen */
+function schirmNetz(S,R,fein,offen){const NT=Math.max(fein?240:96,S.cols*(fein?S.cols>24?12:16:8)),NZ=Math.max(24,Math.round(S.h/(fein?1:3))),V=[],F=[];
+  for(let i=0;i<=NZ;i++)for(let j=0;j<NT;j++){const a=j/NT*2*Math.PI,r=R(j/NT,i/NZ);V.push(r*Math.cos(a),r*Math.sin(a),i/NZ*S.h)}
+  for(let i=0;i<NZ;i++)for(let j=0;j<NT;j++){const k=(j+1)%NT,a=i*NT+j,b=i*NT+k,c=a+NT,d=b+NT;F.push(a,b,d,a,d,c)}
+  const haut=F.length/3;if(!offen){const u=V.length/3;V.push(0,0,0,0,0,S.h);for(let j=0;j<NT;j++){const k=(j+1)%NT;F.push(u,k,j,u+1,NZ*NT+j,NZ*NT+k)}}
+  return {V:new Float32Array(V),F:new Uint32Array(F),haut}}                          /* haut = Dreiecke der Außenhaut, ohne Boden und Decke */
+/* Ring für den Kelch: Kragen liegt auf der Fassung, die Hülse steckt in der Öffnung */
+function ringTeil(s){const i=Math.max(FA.loch+2,s.ro-1.8),a=s.ro-.25;return ringNetz([[0,FA.loch],[0,s.ro+6],[2.4,s.ro+6],[2.4,a],[8.4,a],[8.4,i],[2.4,i],[2.4,FA.loch]],144)}
+/* Träger: Nabe auf der Fassung, drei Arme, Reif mit der Schräge des Schirms */
+function traegerTeil(s,dreiecke){const b=platteBauer({rk:1},dreiecke),pi=Math.PI,D=4,p=(r,a,z)=>b.punkt(r*Math.cos(a),r*Math.sin(a),z),rund=(r,z,n)=>Array.from({length:n},(_,k)=>p(r,2*pi*k/n,z));
+  const ri=FA.loch+7,ra=s.r2-8,seite=(r,z)=>{const L=[b.kreis(0,0,FA.loch,z,96)];   /* Löcher: Mitte und drei Fenster zwischen den Armen */
+    if(ra-ri>8)for(let k=0;k<3;k++){const m=pi/2+pi/3+k*2*pi/3,wa=pi/3-Math.asin(5/ra),wi=pi/3-Math.asin(5/ri),I=[];for(let i=0;i<=28;i++)I.push(p(ri,m-wi+2*wi*i/28,z));for(let i=0;i<=28;i++)I.push(p(ra,m+wa-2*wa*i/28,z));L.push(I)}
+    return {U:rund(r,z,192),L}};
+  const A=seite(s.r1,0),B=seite(s.r2,D);b.wand(A.U,B.U);A.L.forEach((l,i)=>b.wand(l,B.L[i]));b.flaeche(A.U,A.L,false);b.flaeche(B.U,B.L,true);return b.fertig()}
+/* Teileliste. kopf = wird kopfüber gedruckt */
+function lampeTeile(P,g,fein,dreiecke){const T=[{k:'fuss',n:'Fuß',z:1,tipp:'Unterseite auf die Platte',...fussNetz(P,g,dreiecke)}];
+  if(g.t0)T.push({k:'deckel',n:'Deckel',z:1,tipp:'Flach auf die Platte',...deckelNetz(P,g,dreiecke)});
+  T.push({k:'stiel0',n:g.n>1?'Stiel unten':'Stiel',z:1,tipp:'Aufrecht, Zapfen oben',...stielNetz(P,g,0,fein)});
+  if(g.n>1)T.push({k:'stiel1',n:'Stiel',z:g.n-1,tipp:'Aufrecht, Zapfen oben',...stielNetz(P,g,1,fein)});
+  T.push({k:'kopf',n:'Kopf',z:1,kopf:true,tipp:'Kopfüber, die Mutter kommt später von unten hinein',...kopfNetz(P,g,fein)});
+  for(const t of T)grenzen(t);return T}
+/* Größe eines Teils: b = Breite, h = Höhe */
+function grenzen(t){{let a=1e9,b=-1e9,c=1e9,d=-1e9,e=1e9,f=-1e9;for(let i=0;i<t.V.length;i+=3){const x=t.V[i],y=t.V[i+1],z=t.V[i+2];if(x<a)a=x;if(x>b)b=x;if(y<c)c=y;if(y>d)d=y;if(z<e)e=z;if(z>f)f=z}t.b=Math.max(b-a,d-c);t.h=f-e;t.z0=e;t.z1=f}return t}
+/* Teil so hinlegen, wie es gedruckt wird: steht auf z = 0, Mitte auf 0/0 */
+function druckLage(t){const V=new Float32Array(t.V);for(let i=0;i<V.length;i+=3){if(t.kopf){V[i+1]=-V[i+1];V[i+2]=t.z1-V[i+2]}else V[i+2]-=t.z0}return V}
+</script>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {STLExporter} from 'three/addons/exporters/STLExporter.js';
+import {mountKontext} from './kontext.js';
+import {runForm,FORM_NODES} from './knoten.js';
 const $=id=>document.getElementById(id);
 const de=(v,n=0)=>v.toLocaleString('de-DE',{minimumFractionDigits:n,maximumFractionDigits:n});
 const FIL=[['f4f2ee','Weiß'],['efe4d2','Creme'],['8f9093','Grau'],['232323','Schwarz'],['2443c9','Blau'],['f26a21','Orange'],['d8432f','Rot'],['f5c400','Gelb'],['1f7a4d','Grün'],['2a8f8a','Petrol'],['f19bb5','Rosa'],['b9a7e0','Lila']];
-/* Vorgaben je Lampe. Alle Maße in mm. */
-const ART={tisch:{H:380,D:170,hf:26,ds:26,top:350,dc:9},steh:{H:1400,D:300,hf:34,ds:36,top:550,dc:12.5}};
-let P={art:'tisch',...ART.tisch,sw:14,bal:'sand',fuell:20,lmax:230,c:'f4f2ee'};
-try{Object.assign(P,JSON.parse(localStorage.getItem('pofLampenfuss')||'{}'))}catch(e){}
+/* Vorgaben je Lampe. Alle Maße in mm. Jedes Teil passt auf A1 und X2D (Druckbett 256 × 256 mm). */
+const ART={tisch:{H:380,D:170,hf:26,ds:26,top:350,dc:9,sd:190,sh:170,kauf:15},steh:{H:1400,D:240,hf:45,ds:36,top:550,dc:12.5,sd:240,sh:250,kauf:25}};
+const VOR={art:'tisch',...ART.tisch,muster:'glatt',tiefe:1.6,cols:18,sw:14,bal:'sand',fuell:20,lmax:230,c:'f4f2ee',schirm:'passend',offen:'',sdat:null,v:2};
 const PAR=()=>P.art==='steh'
- ?[['H','Höhe bis zur Fassung',1000,1800,10,'mm'],['D','Fuß-Ø',220,380,5,'mm'],['hf','Fußhöhe',24,50,1,'mm'],['ds','Stiel-Ø',28,50,1,'mm'],['dc','Kabelkanal-Ø',7,13,0.5,'mm'],['sw','Mutter M10×1, Schlüsselweite',13,17,0.5,'mm'],['lmax','Druckhöhe je Teil',120,300,10,'mm']]
- :[['H','Höhe bis zur Fassung',200,650,10,'mm'],['D','Fuß-Ø',110,260,5,'mm'],['hf','Fußhöhe',24,45,1,'mm'],['ds','Stiel-Ø',20,40,1,'mm'],['dc','Kabelkanal-Ø',7,13,0.5,'mm'],['sw','Mutter M10×1, Schlüsselweite',13,17,0.5,'mm'],['lmax','Druckhöhe je Teil',120,300,10,'mm']];
-const PAR2=()=>[['top','Gewicht oben (Schirm, Fassung, Birne)',100,1500,10,'g']].concat(P.bal==='voll'?[['fuell','Füllung im Fuß',15,100,5,'%']]:[]);
-const RHO=1.24,SAND=1.6;            /* g/cm³: PLA, trockener Sand */
-const TD=2,SLOT=7,HK=26,CAP=4,NUT=5;   /* Deckel, Kabelschlitz, Kopf, Kopfdecke, Mutterntasche */
-/* ---- Geometrie-Werte aus den Reglern (eine Stelle, damit Vorschau, Export und Rechnung dasselbe benutzen) ---- */
-function G(){const g={};g.sp=P.art==='steh'?32:18;   /* Zapfenlänge: bei der Stehlampe länger, die Fugen tragen mehr */
-  g.t0=P.bal==='sand'?TD:0;g.Rb=P.D/2;g.rc=P.dc/2;g.ro=Math.max(P.ds/2,g.rc+4.2);g.rseat=g.ro+0.15;
-  g.s=Math.max(8,Math.min(18,P.hf-g.t0-SLOT-3));g.ySlot=g.t0+SLOT;g.ySeat=P.hf-g.s;g.yPock=P.hf-4;
-  g.rs=(g.ro+g.rc)/2;                                  /* Zapfen sitzt mitten in der Wand */
-  g.rn=P.sw/2/Math.cos(Math.PI/6)+0.5;g.rk=Math.max(g.ro,g.rn+2.6);   /* Kopf: Platz für die Mutter */
-  g.yKopf=P.H-HK;g.Lt=g.yKopf-g.ySeat;g.n=Math.max(1,Math.ceil(g.Lt/P.lmax));g.Ls=g.Lt/g.n;
-  /* Sand-Taschen: Kreise im Ring zwischen Stiel und Rand, der Kabelschlitz bleibt frei */
-  g.pock=[];if(P.bal==='sand'){const rin=g.rseat+5,rout=g.Rb-4.5,W=rout-rin,ST=3;          /* ST = Steg zwischen den Taschen */
-    if(W>=14){const nr=Math.max(1,Math.floor((W+ST)/(2*13+ST))),pr=(W-ST*(nr-1))/(2*nr);
-      for(let j=0;j<nr;j++){const rp=rin+pr+j*(2*pr+ST),n=Math.floor(2*Math.PI*rp/(2*pr+ST));
-        for(let i=0;i<n;i++){const a=(i+(j%2?0:.5))/n*2*Math.PI,x=rp*Math.cos(a),y=rp*Math.sin(a);if(x>0&&Math.abs(y)<g.rc+pr+2.5)continue;g.pock.push([x,y,pr])}}}}
-  return g}
-const circ=(x,y,r)=>{const h=new THREE.Path();h.absarc(x,y,r,0,Math.PI*2,true);return h};
-function disk(g,slot){const s=new THREE.Shape();
-  if(slot){const a0=Math.asin(g.rc/g.Rb);s.absarc(0,0,g.Rb,a0,2*Math.PI-a0,false);s.lineTo(0,-g.rc);s.absarc(0,0,g.rc,-Math.PI/2,Math.PI/2,true);s.lineTo(g.Rb*Math.cos(a0),g.rc)}
-  else s.absarc(0,0,g.Rb,0,Math.PI*2,false);return s}
-/* Scheibe von ya bis yb (y = oben), Form in der Ebene */
-function slab(shape,ya,yb){const geo=new THREE.ExtrudeGeometry(shape,{depth:yb-ya,bevelEnabled:false,curveSegments:72});geo.rotateX(-Math.PI/2);geo.translate(0,ya,0);return geo}
-function lathe(pts){const g=new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),96);return g}
-function fussGeo(g){const out=[],E=0.02;
-  const cuts=[[g.t0,g.ySlot],[g.ySlot,g.ySeat],[g.ySeat,g.yPock],[g.yPock,P.hf]];
-  for(const [ya,yb] of cuts){if(yb-ya<0.05)continue;const slot=yb<=g.ySlot+1e-6,sh=disk(g,slot);
-    if(!slot)sh.holes.push(circ(0,0,ya>=g.ySeat-1e-6?g.rseat:g.rc));
-    if(yb<=g.yPock+1e-6)for(const [x,y,r] of g.pock)sh.holes.push(circ(x,y,r));
-    out.push(slab(sh,ya,Math.min(P.hf,yb+E)))}
-  return out}
-function deckelGeo(g){return [slab(disk(g,true),0,TD)]}
-/* Stiel-Teil: unten Zapfen (außer beim untersten), oben Buchse für den nächsten Zapfen */
-function stielGeo(g,i){const y0=g.ySeat+i*g.Ls,y1=y0+g.Ls,rb=g.rs+0.15,p=[];
-  if(i>0){p.push([g.rc,y0-g.sp],[g.rs,y0-g.sp],[g.rs,y0])}else p.push([g.rc,y0]);
-  p.push([g.ro,y0],[g.ro,y1],[rb,y1],[rb,y1-g.sp-0.5],[g.rc,y1-g.sp-0.5],p[0]);return [lathe(p)]}
-/* Kopf: Zapfen unten, innen Platz für die Mutter, Decke mit Loch Ø 10,3 für den Gewindenippel M10×1 */
-function kopfGeo(g){const y0=g.yKopf,yt=P.H,p=[[g.rc,y0-g.sp],[g.rs,y0-g.sp],[g.rs,y0],[g.rk,y0],[g.rk,yt],[5.15,yt],[5.15,yt-CAP],[g.rn,yt-CAP],[g.rn,y0],[g.rc,y0],[g.rc,y0-g.sp]];
-  const hex=new THREE.Shape();hex.absarc(0,0,g.rn+0.3,0,Math.PI*2,false);const h=new THREE.Path(),rh=(P.sw+0.3)/2/Math.cos(Math.PI/6);
-  for(let k=0;k<=6;k++){const a=-k*Math.PI/3;k?h.lineTo(rh*Math.cos(a),rh*Math.sin(a)):h.moveTo(rh*Math.cos(a),rh*Math.sin(a))}hex.holes.push(h);
-  return [lathe(p),slab(hex,yt-CAP-NUT,yt-CAP+0.02)]}
-/* Teileliste: [Schlüssel, Name, Anzahl, Geometrien, Druckhöhe, Hinweis] */
-function teile(g){const T=[['fuss','Fuß',1,fussGeo(g),P.hf-g.t0,'wie gezeigt drucken']];
-  if(g.t0)T.push(['deckel','Deckel',1,deckelGeo(g),TD,'nach dem Füllen aufkleben']);
-  T.push(['stiel0','Stiel unten',1,stielGeo(g,0),g.Ls,'steckt im Fuß']);
-  if(g.n>1)T.push(['stiel1','Stiel mit Zapfen',g.n-1,stielGeo(g,1),g.Ls+g.sp,'Zapfen nach oben drucken']);
-  T.push(['kopf','Kopf',1,kopfGeo(g),HK+g.sp,'auf dem Kopf drucken, Mutter einlegen']);return T}
-/* ---- Standsicherheit: Schwerpunkt und Kippwinkel (alles geschätzt, Massen in g) ---- */
-function rechne(g){const cm3=v=>v/1000,pi=Math.PI;
-  const vPock=g.pock.reduce((s,p)=>s+pi*p[2]*p[2]*(g.yPock-g.t0),0);
-  const vFuss=pi*g.Rb*g.Rb*(P.hf-g.t0)-vPock-pi*g.rseat*g.rseat*g.s-pi*g.rc*g.rc*(g.ySeat-g.t0)-SLOT*2*g.rc*g.Rb;
-  const fuell=P.bal==='voll'?P.fuell/100:0.2,fak=0.3+0.7*fuell;         /* Schale + Füllung, grob */
-  const mFuss=cm3(vFuss)*RHO*fak+(g.t0?cm3(pi*g.Rb*g.Rb*TD)*RHO:0),mSand=cm3(vPock)*SAND;
-  const w=g.ro-g.rc,fs=w>2.6?(2.52+0.15*(w-2.52))/w:1;                 /* Stiel: 3 Wände innen und außen, dazwischen 15 % Füllung */
-  const mStiel=cm3(pi*(g.ro*g.ro-g.rc*g.rc)*g.Lt)*RHO*fs,mKopf=cm3(pi*(g.rk*g.rk-g.rn*g.rn)*HK)*RHO+12;
-  const zTop=P.H+(P.art==='steh'?110:80);                               /* Schwerpunkt von Schirm und Birne über der Fassung */
-  const M=mFuss+mSand+mStiel+mKopf+P.top;
-  const zc=(mFuss*(P.hf/2)+mSand*((g.yPock+g.t0)/2)+mStiel*(g.ySeat+g.Lt/2)+mKopf*(P.H-HK/2)+P.top*zTop)/M;
-  return {mFuss,mSand,mStiel,mKopf,M,zc,kipp:Math.atan(g.Rb/zc)*180/pi,druck:mFuss+mStiel+mKopf}}
-/* ---- three ---- */
+ ?[['H','Höhe bis zur Fassung',1000,1800,10,'mm'],['D','Fuß-Ø',180,380,5,'mm'],['hf','Fußhöhe',24,60,1,'mm'],['ds','Stiel-Ø',28,50,1,'mm'],['dc','Kabelkanal-Ø',7,13,0.5,'mm'],['sw','Mutter, Schlüsselweite',13,17,0.5,'mm'],['lmax','Druckhöhe je Teil',120,300,10,'mm']]
+ :[['H','Höhe bis zur Fassung',200,650,10,'mm'],['D','Fuß-Ø',110,260,5,'mm'],['hf','Fußhöhe',24,45,1,'mm'],['ds','Stiel-Ø',24,40,1,'mm'],['dc','Kabelkanal-Ø',7,13,0.5,'mm'],['sw','Mutter, Schlüsselweite',13,17,0.5,'mm'],['lmax','Druckhöhe je Teil',120,300,10,'mm']];
+const PAR2=()=>P.bal==='voll'?[['fuell','Füllung im Fuß',15,100,5,'%']]:[];
+const PARS=()=>P.schirm==='passend'?[['sd','Schirm-Ø',120,250,5,'mm'],['sh','Schirmhöhe',110,250,5,'mm']]:P.schirm==='anderer'?[['top','Schirm mit Birne',100,1500,10,'g']]:[];
+const PARK=()=>[['kauf','Fassung, Kabel, Birne',0,80,1,'€']];
+const PARM=()=>P.muster==='glatt'?[]:[['tiefe','Mustertiefe',0.4,2.6,0.1,'mm'],['cols','Muster rundum',6,32,2,'']];
+const WAHL={art:['tisch','steh'],muster:['glatt','rippe','kapsel','schuppe'],bal:['sand','voll'],schirm:['passend','anderer','eigen'],offen:['','unten','oben']};
+let P={...VOR};
+/* Gespeicherten oder geteilten Entwurf übernehmen: nur bekannte Werte, Zahlen im Bereich der Regler. Links können von Fremden kommen. */
+function uebernehmen(s){if(!s||typeof s!=='object')return;P={...VOR};
+  for(const k in WAHL)if(WAHL[k].includes(s[k]))P[k]=s[k];Object.assign(P,ART[P.art]);if(/^[0-9a-f]{6}$/i.test(s.c||''))P.c=s.c;
+  P.sdat=schirmPruefen(s.sdat,FORM_NODES);if(P.schirm==='eigen'&&!P.sdat)P.schirm='passend';
+  /* bis v3 hatte die Stehlampe Ø 300 und 34 mm Fußhöhe, das passt auf kein Druckbett: unveränderte Vorgabe durch die neue ersetzen */
+  if(!s.v&&P.art==='steh'&&+s.D===300&&+s.hf===34)s={...s,D:ART.steh.D,hf:ART.steh.hf};
+  for(const [k,,a,b] of [...PAR(),['tiefe',,0.4,2.6],['cols',,6,32],['top',,100,1500],['fuell',,15,100],['sd',,120,250],['sh',,110,250],['kauf',,0,80]]){const v=+s[k];if(s[k]!=null&&isFinite(v))P[k]=Math.max(a,Math.min(b,v))}}
+try{uebernehmen(JSON.parse(localStorage.getItem('pofLampenfuss')||'null'))}catch(e){}
+const dreiecke=(u,l)=>{const v=p=>p.map(q=>new THREE.Vector2(q[0],q[1]));return THREE.ShapeUtils.triangulateShape(v(u),l.map(v))};
+
+/* ---- Gewicht und Standsicherheit (Massen in g) ----
+   Gedruckte Teile: Schale aus 2 Wänden plus 15 % Füllung, geeicht an echten Bambu-Studio-Slices (26.12.2026, Abweichung unter 5 %). */
+const RHO=1.25,SAND=1.6,ROHR=0.93,KABEL=0.5;                      /* PLA und trockener Sand in g/cm³, Rohr Ø 12 × 1 und Kabel in g/cm */
+function netzMass(t){const V=t.V,F=t.F;let v=0,a=0;for(let i=0;i<F.length;i+=3){const p=3*F[i],q=3*F[i+1],r=3*F[i+2],ax=V[p],ay=V[p+1],az=V[p+2],bx=V[q]-ax,by=V[q+1]-ay,bz=V[q+2]-az,cx=V[r]-ax,cy=V[r+1]-ay,cz=V[r+2]-az,
+    nx=by*cz-bz*cy,ny=bz*cx-bx*cz,nz=bx*cy-by*cx;v+=(ax*nx+ay*ny+az*nz)/6;a+=Math.hypot(nx,ny,nz)/2}return {v:v/1000,a:a/100}}
+function gewicht(t,fuell){if(t.vase)return RHO*.054*netzMass({V:t.V,F:t.F.subarray(0,3*t.haut)}).a;                /* Spiral-Modus: eine Linie (X2D-Profil 0,6 mm breit), geeicht am Slice */
+  const m=netzMass(t),h=Math.min(m.v,m.a*0.084);return RHO*(h+(m.v-h)*fuell)}
+function rechne(g,T){const pi=Math.PI,t=k=>T.find(x=>x.k===k),w=(k,f=0.15)=>t(k)?gewicht(t(k),f)*t(k).z:0;
+  const mFuss=w('fuss',P.bal==='voll'?P.fuell/100:0.15)+w('deckel'),mSand=g.taschen.reduce((s,p)=>s+pi*p[2]*p[2]*(g.tz-g.t0),0)/1000*SAND;
+  const mStiel=w('stiel0')+w('stiel1'),mKopf=w('kopf')+12,mRohr=g.rohr/10*ROHR,mKabel=P.H/10*KABEL;
+  const mTop=P.schirm==='anderer'?P.top:w('schirm')+w('traeger')+w('ring')+120,zTop=P.H+(P.art==='steh'?110:80);   /* Schirm, Fassung und Birne (zusammen 120 g), ihr Schwerpunkt über dem Kopf */
+  const M=mFuss+mSand+mStiel+mKopf+mRohr+mKabel+mTop;
+  const zc=(mFuss*P.hf/2+mSand*(g.tz+g.t0)/2+mStiel*(g.zi+g.Lt/2)+mKopf*(P.H-g.hk/2)+mRohr*(g.zr+g.rohr/2)+mKabel*P.H/2+mTop*zTop)/M;
+  return {mFuss,mSand,mStiel,mKopf,mRohr,M,zc,kipp:Math.atan(g.Rb/zc)*180/pi,druck:mFuss+mStiel+mKopf-12+w('schirm')+w('traeger')+w('ring')}}
+
+/* ---- Schirm: passend zum Stiel, ein eigener aus dem Studio, oder ein gekaufter (nur Gewicht) ---- */
+const schirmDaten=()=>P.schirm==='anderer'?null:P.schirm==='eigen'?P.sdat:{lampe:true,form:'kegel',muster:P.muster,h:P.sh,d:P.sd,oben:2*Math.round(P.sd*.31),tiefe:P.muster==='glatt'?0:2.2,cols:Math.min(60,2*P.cols),dreh:0,fil:0xf4f2ee};
+function schirmBau(){const S=schirmDaten();if(!S)return null;const R=schirmRadius(S,runForm);return {S,R,sitz:schirmSitz(S,R,P.H,P.offen)}}
+/* Alle gedruckten Teile der Lampe */
+function alleTeile(g,X,fein){const T=lampeTeile(P,g,fein,dreiecke);if(X&&X.sitz.art){const s=X.sitz;T.push(grenzen({k:'schirm',n:'Schirm',z:1,vase:true,tipp:'Im Spiral-Modus, Bodenschichten auf 0',...schirmNetz(X.S,X.R,fein)}));
+    if(s.art==='unten')T.push(grenzen({k:'traeger',n:'Schirmträger',z:1,tipp:'Flach auf die Platte, in der Farbe vom Schirm',...traegerTeil(s,dreiecke)}));if(s.ring)T.push(grenzen({k:'ring',n:'Schirmring',z:1,tipp:'Kragen auf die Platte',...ringTeil(s)}))}return T}
+
+/* ---- three, Z oben wie in den anderen Werkzeugen ---- */
 const canvas=$('c'),stage=$('stage');
-const R=new THREE.WebGLRenderer({canvas,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.5:2));R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xe9e7e3);
-scene.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),0.04).texture;
-const cam=new THREE.PerspectiveCamera(30,1,1,12000);
+const R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.5:2));R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xe2dfd9);
+{const raum=new RoomEnvironment();raum.rotation.x=Math.PI/2;scene.environment=new THREE.PMREMGenerator(R).fromScene(raum,0.04).texture}   /* Lichtraum mitdrehen: Decke = +Z */
+const cam=new THREE.PerspectiveCamera(30,1,1,12000);cam.up.set(0,0,1);
 const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;
-const key=new THREE.DirectionalLight(0xffffff,1.6);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);scene.add(key.target);
+const key=new THREE.DirectionalLight(0xffffff,1.6);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-0.0006;scene.add(key);scene.add(key.target);
 scene.add(new THREE.HemisphereLight(0xffffff,0xcfcac2,.55));
+const boden=new THREE.ShadowMaterial({opacity:.16}),floor=new THREE.Mesh(new THREE.PlaneGeometry(9000,9000),boden);floor.position.z=-0.05;floor.receiveShadow=true;scene.add(floor);
 const root=new THREE.Group();scene.add(root);
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(9000,9000),new THREE.ShadowMaterial({opacity:.16}));floor.rotation.x=-Math.PI/2;floor.position.y=-0.05;floor.receiveShadow=true;scene.add(floor);
-let cur=null,lastArt='',lastH=0;
-function build(){const g=G(),grp=new THREE.Group(),T=teile(g);
-  const mat=new THREE.MeshPhysicalMaterial({color:parseInt(P.c,16),roughness:.55,clearcoat:.15,sheen:.3,side:THREE.DoubleSide});
-  const ex=$('expl').checked?1:0,gap=Math.max(24,P.H*0.05);
-  const off={fuss:0,deckel:-gap*.6*ex,stiel0:gap*ex,kopf:gap*(g.n+1)*ex};
-  for(const [k,,cnt,geos] of T){if(k==='stiel1'){for(let i=1;i<g.n;i++)for(const ge of stielGeo(g,i)){const m=new THREE.Mesh(ge,mat);m.position.y=gap*(i+1)*ex;m.castShadow=true;grp.add(m)}continue}
-    for(const ge of geos){const m=new THREE.Mesh(ge,mat);m.position.y=off[k]||0;m.castShadow=true;m.receiveShadow=true;grp.add(m)}}
-  /* Trennfugen sichtbar machen (dünne dunkle Ringe), damit man die Teile erkennt */
-  if(!ex){const fm=new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.22});for(let i=1;i<=g.n;i++){const y=g.ySeat+i*g.Ls;const r=new THREE.Mesh(new THREE.CylinderGeometry(g.ro+0.06,g.ro+0.06,0.5,64,1,true),fm);r.position.y=y;grp.add(r)}}
-  if($('schirm').checked&&!ex){const gh=new THREE.Group(),steh=P.art==='steh';
-    const fas=new THREE.Mesh(new THREE.CylinderGeometry(20,20,56,48),new THREE.MeshStandardMaterial({color:0x2a2a2a,roughness:.6}));fas.position.y=P.H+28;gh.add(fas);
-    const bir=new THREE.Mesh(new THREE.SphereGeometry(30,32,24),new THREE.MeshStandardMaterial({color:0xfff3d6,emissive:0xffe2a8,emissiveIntensity:.6,roughness:.3}));bir.position.y=P.H+56+34;gh.add(bir);
-    const rb=steh?210:150,rt=steh?150:95,hs=steh?270:200,yb=P.H+(steh?-30:-20);
-    const sm=new THREE.MeshPhysicalMaterial({color:0xfaf6ee,transparent:true,opacity:.42,roughness:.9,side:THREE.DoubleSide,depthWrite:false});
-    const sh=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,hs,64,1,true),sm);sh.position.y=yb+hs/2;gh.add(sh);
-    /* Kabel: innen durch den Stiel, im Schlitz unter dem Fuß nach außen */
-    const yk=g.t0+SLOT/2,pts=[new THREE.Vector3(0,P.H,0),new THREE.Vector3(0,yk+12,0),new THREE.Vector3(4,yk+2,0),new THREE.Vector3(14,yk,0),new THREE.Vector3(g.Rb+10,yk,0),new THREE.Vector3(g.Rb+70,2.6,20),new THREE.Vector3(g.Rb+150,2.6,70)];
-    const kab=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'catmullrom',.2),80,2.6,10),new THREE.MeshStandardMaterial({color:0x1c1c1c,roughness:.7}));kab.castShadow=true;gh.add(kab);
-    grp.add(gh)}
-  return {grp,g,T}}
-function fmtKipp(k){return k>=15?['ok','steht sicher']:k>=6?['warn','kippelig, bitte schwerer oder breiter']:['bad','kippt, so nicht bauen']}
-function rebuild(){if(cur){root.remove(cur.grp);cur.grp.traverse(o=>o.geometry&&o.geometry.dispose())}cur=build();root.add(cur.grp);const g=cur.g,r=rechne(g);
-  $('size').textContent=`${P.art==='steh'?'Stehlampe':'Tischlampe'} · ${de(P.H)} mm hoch · Fuß Ø ${de(P.D)} mm · ${g.n} Stiel-${g.n>1?'Teile':'Teil'}`;
-  const [cl,tx]=fmtKipp(r.kipp);
-  $('amp').innerHTML=`<span>Kippt ab einer Neigung von</span><b class="${cl}">${de(r.kipp,0)}°</b><span>Schwerpunkt über dem Boden</span><b>${de(r.zc,0)} mm</b><span>Gewicht gesamt</span><b>${de(r.M/1000,2)} kg</b><span>davon Sand</span><b>${de(r.mSand/1000,2)} kg</b><span>Filament (3 Wände, 15 % Füllung)</span><b>${de(r.druck,0)} g</b>`;
-  $('ampInfo').textContent=`Ergebnis: ${tx}. Ziel sind mindestens 15°. Als Richtwert gilt für Leuchten, die man hinstellt, eine Kipp-Probe auf 6° schräger Fläche (Prüfgedanke der EN 60598-2-4, hier überschlagen und nicht nach Norm geprüft).`;
-  $('balInfo').textContent=P.bal==='sand'?(g.pock.length?`${g.pock.length} Taschen, von unten offen. Fuß umdrehen, mit trockenem Sand füllen, Deckel aufkleben. Fasst etwa ${de(r.mSand/1000,2)} kg.`:'Für Taschen ist der Fuß zu klein: Fuß-Ø größer oder Stiel dünner wählen.'):'Der Fuß wird ohne Taschen gedruckt. Mehr Füllung macht ihn schwerer, braucht aber viel Filament.';
-  $('teile').innerHTML=cur.T.map(([k,n,c,,h,t])=>`<button class="btn${k==='fuss'?' primary':''}" data-t="${k}"><span>${c>1?c+' × ':''}${n} · STL</span><small>${de(h,0)} mm hoch · ${t}</small></button>`).join('');
-  $('bau').innerHTML=(P.art==='steh'?`<b>Kern.</b> Bei der Stehlampe tragen die Steckfugen allein nicht sicher. Ein Alu-Rohr Ø 12 mm (innen 10 mm), etwa ${de(P.H-g.t0-SLOT-CAP-NUT-2,0)} mm lang, durch alle Stiel-Teile schieben: Kabelkanal dafür auf 12,5 mm stellen. Das Kabel läuft im Rohr.<br>`:'')+`<b>Zusammenbau.</b> 1 Kabel von unten durch Fuß und Stiel fädeln, bevor Stecker oder Fassung dran sind. 2 Stiel-Teile zusammenstecken und kleben, unten in den Fuß. 3 Mutter M10×1 in den Kopf legen, Fassung E27 mit Gewindenippel von oben einschrauben. 4 Sand einfüllen, Deckel aufkleben, Filz darunter.<br><b>Strom.</b> Der Schalter sitzt am Kabel, nicht im Fuß (Entscheidung 17.12.). Fertiges Lampenkabel mit Schnurschalter und Stecker nehmen oder den Anschluss von einer Fachkraft machen lassen. Nur LED-Birnen: PLA wird ab etwa 55 °C weich.`;
-  key.position.set(-P.H*.35-150,P.H*1.7+420,P.H*.45+220);key.target.position.set(0,P.H/2,0);const sc=P.H*.9+320;Object.assign(key.shadow.camera,{left:-sc,right:sc,top:sc,bottom:-sc,near:10,far:P.H*4+2000});key.shadow.camera.updateProjectionMatrix();
-  if(lastArt!==P.art||Math.abs(lastH-P.H)>P.H*.25){lastArt=P.art;lastH=P.H;const Ht=P.H+(P.art==='steh'?260:200),d=(Ht*2.15+260)*(stage.clientHeight<480?1.3:1);ctl.target.set(0,Ht*.47,0);cam.position.set(d*.6,Ht*.55+90,d*.8);ctl.update()}
-  ui();try{localStorage.setItem('pofLampenfuss',JSON.stringify(P))}catch(e){}pofWant();
-  clearTimeout(window.__dk);window.__dk=setTimeout(()=>{if(!window.pofDruck)return;const pos=[];for(const [, ,c,geos] of cur.T)for(let q=0;q<c;q++)for(const ge of geos){const n=ge.index?ge.toNonIndexed():ge;const a=n.attributes.position.array;for(let k=0;k<a.length;k++)pos.push(a[k])}try{pofDruck($('druckInfo'),pos,null,'normal')}catch(e){}},300)}
-function sl(L){return L.map(([k,l,mn,mx,st,u])=>`<div class="slider"><label>${l}</label><input type="range" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${P[k]}"><span class="v">${String(P[k]).replace('.',',')} ${u}</span></div>`).join('')}
+const mat=new THREE.MeshPhysicalMaterial({color:parseInt(P.c,16),roughness:.55,clearcoat:.15,envMapIntensity:.8});
+/* Netz zeigen: weiche Flächen, harte Kanten ab 35° (Normalen je Ecke aus den Nachbarflächen) */
+function zeige(t){const V=t.V,F=t.F,n=F.length/3,N=new Float32Array(n*3),L=new Float32Array(n),an=new Uint32Array(V.length/3+1);
+  for(let f=0;f<n;f++){const a=3*F[3*f],b=3*F[3*f+1],c=3*F[3*f+2],ux=V[b]-V[a],uy=V[b+1]-V[a+1],uz=V[b+2]-V[a+2],vx=V[c]-V[a],vy=V[c+1]-V[a+1],vz=V[c+2]-V[a+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;
+    N[3*f]=x;N[3*f+1]=y;N[3*f+2]=z;L[f]=Math.hypot(x,y,z)||1;for(let k=0;k<3;k++)an[F[3*f+k]+1]++}
+  for(let i=1;i<an.length;i++)an[i]+=an[i-1];const pos=an.slice(),nb=new Uint32Array(F.length);for(let i=0;i<F.length;i++)nb[pos[F[i]]++]=i/3|0;
+  const p=new Float32Array(F.length*3),q=new Float32Array(F.length*3);
+  for(let i=0;i<F.length;i++){const f=i/3|0,v=F[i],nx=N[3*f],ny=N[3*f+1],nz=N[3*f+2];let x=0,y=0,z=0;
+    for(let k=an[v];k<an[v+1];k++){const g=nb[k],d=nx*N[3*g]+ny*N[3*g+1]+nz*N[3*g+2];if(d>0.82*L[f]*L[g]){x+=N[3*g];y+=N[3*g+1];z+=N[3*g+2]}}
+    const l=Math.hypot(x,y,z)||1;p[3*i]=V[3*v];p[3*i+1]=V[3*v+1];p[3*i+2]=V[3*v+2];q[3*i]=x/l;q[3*i+1]=y/l;q[3*i+2]=z/l}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(q,3));return g}
+const spalt=()=>Math.max(24,P.H*0.05);                              /* Abstand beim Auseinanderziehen */
+let cur=null,kx=null,gesetzt=false,lastArt='',lastH=0,wahl='fuss';
+function build(){const g=lampeMasse(P),X=schirmBau(),T=alleTeile(g,X,false),grp=new THREE.Group(),ex=$('expl').checked?1:0,gap=spalt();
+  const hoch={fuss:0,deckel:-gap*.6,stiel0:gap,kopf:gap*(g.n+1)};
+  for(const t of T){if(t.vase||t.k==='traeger'||t.k==='ring')continue;const geo=zeige(t);for(let i=0;i<t.z;i++){const m=new THREE.Mesh(geo,mat);m.castShadow=m.receiveShadow=true;m.position.z=(t.k==='stiel1'?i*g.Ls:0)+ex*(t.k==='stiel1'?gap*(i+2):hoch[t.k]);grp.add(m)}}
+  if(ex&&g.t0)grp.position.z=gap*.6;                                /* Deckel nicht unter den Boden ziehen */
+  const oben=X&&X.sitz.art?Math.max(X.sitz.z0+X.S.h,P.H+FA.h+FA.bh):P.H+(P.art==='steh'?240:180),breit=X&&X.sitz.art?T.find(t=>t.vase).b:P.art==='steh'?420:300;
+  if($('schirm').checked&&!ex)grp.add(schirm(g,X,T));
+  return {grp,g,T,X,oben,breit}}
+/* Fassung, Birne und Kabel zur Ansicht, dazu der echte Schirm auf seinem Träger. Gekaufter Schirm: nur ein Umriss */
+function schirm(g,X,T){const G=new THREE.Group(),steh=P.art==='steh',auf=(m,z)=>{m.rotation.x=Math.PI/2;m.position.z=z;G.add(m);return m},licht=c=>new THREE.MeshPhysicalMaterial({color:c,transparent:true,opacity:.8,roughness:.8,side:THREE.DoubleSide,depthWrite:false,envMapIntensity:.9});
+  auf(new THREE.Mesh(new THREE.CylinderGeometry(FA.r,FA.r,FA.h,48),new THREE.MeshStandardMaterial({color:0x2a2a2a,roughness:.6})),P.H+FA.h/2);
+  const birne=new THREE.MeshStandardMaterial({color:0xfff3d6,emissive:0xffe2a8,emissiveIntensity:.6,roughness:.3}),b=new THREE.Mesh(new THREE.SphereGeometry(FA.birne,32,24),birne);b.position.z=P.H+FA.h+FA.bh-FA.birne;G.add(b);auf(new THREE.Mesh(new THREE.CylinderGeometry(24,14,34,32,1,true),birne),P.H+FA.h+17);
+  if(X&&X.sitz.art){const s=X.sitz,m=new THREE.Mesh(zeige(schirmNetz(X.S,X.R,false,true)),licht(X.S.fil));m.renderOrder=2;if(s.art==='oben'){m.rotation.x=Math.PI;m.position.z=s.z0+X.S.h}else m.position.z=s.z0;G.add(m);
+    const t=T.find(t=>t.k==='traeger'||t.k==='ring');if(t){const q=new THREE.Mesh(zeige(t),new THREE.MeshStandardMaterial({color:X.S.fil,roughness:.7}));q.position.z=P.H+FA.auf;G.add(q)}}
+  else{const ru=steh?210:150,ro=steh?150:95,h=steh?270:200;auf(new THREE.Mesh(new THREE.CylinderGeometry(ro,ru,h,64,1,true),licht(0xfaf6ee)),P.H-(steh?30:20)+h/2).material.opacity=.42}
+  /* Kabel: innen durch den Stiel, im Schlitz unter dem Fuß nach außen */
+  const y=g.t0+LK.schlitz/2,p=[[0,0,P.H],[0,0,y+12],[4,0,y+2],[14,0,y],[g.Rb+10,0,y],[g.Rb+70,-20,2.6],[g.Rb+150,-70,2.6]].map(q=>new THREE.Vector3(...q));
+  const k=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p,false,'catmullrom',.2),80,2.6,10),new THREE.MeshStandardMaterial({color:0x1c1c1c,roughness:.7}));k.castShadow=true;G.add(k);return G}
+function licht(){key.position.set(-P.H*.35-150,-P.H*.45-220,P.H*1.7+420);key.target.position.set(0,0,P.H/2);const s=P.H*.9+320;Object.assign(key.shadow.camera,{left:-s,right:s,top:s,bottom:-s,near:10,far:P.H*4+2000});key.shadow.camera.updateProjectionMatrix()}
+/* Kamera so, dass die Lampe zwischen den Leisten steht: oben Zurück-Knopf und Maß, unten Hinweis, am Handy auch die Umgebungs-Leisten */
+function kamera(){const steh=P.art==='steh',ex=$('expl').checked&&cur,h=ex?P.H+spalt()*(cur.g.n+1.6)+20:cur.oben+10,b=Math.max(cur.breit,P.D)+(steh?60:90),W=stage.clientWidth||800,H=stage.clientHeight||600,handy=innerWidth<=760,o=handy?82:56,u=handy?(steh?86:134):66,t=2*Math.tan(Math.PI/12);
+  const mm=Math.max(h/Math.max(120,H-o-u),b/(W*.86)),d=mm*H/t;                    /* mm = Millimeter je Bildpunkt in der Mitte */
+  /* pofs Blickrichtung behalten, nur Abstand und Mitte anpassen */
+  const r=gesetzt?cam.position.clone().sub(ctl.target).normalize():new THREE.Vector3(.58,-.8,.12).normalize();gesetzt=true;
+  ctl.target.set(0,0,h/2-(u-o)/2*mm);cam.position.copy(ctl.target).addScaledVector(r,d);ctl.update()}
+
+/* ---- Passt es auf den Drucker? Nicht nur die Höhe, auch die Breite ---- */
+const drucker=()=>{try{const D=pofDruckerWahl;return D.liste()[D.get()]}catch(e){return {n:'Bambu A1',b:[256,256,256]}}};
+const passt=(t,b)=>t.b>Math.min(b[0],b[1])?'breit':t.h>b[2]?'hoch':'';
+const mass=t=>`Ø ${de(t.b)} × ${de(t.h)} mm`;
+function pruefe(){if(!cur)return;const d=drucker(),zu=cur.T.filter(t=>passt(t,d.b));
+  $('zuGross').hidden=!zu.length;if(zu.length)$('zuGross').innerHTML=`<b>Passt nicht auf ${d.n.replace(/[<>&]/g,'')} (${d.b.join(' × ')} mm)</b>${zu.map(t=>`${t.n}: ${passt(t,d.b)==='breit'?`${de(t.b)} mm breit`:`${de(t.h)} mm hoch`}`).join(' · ')}<button class="btn" id="passend">Passend machen</button>`;
+  $('teile').innerHTML=cur.T.map(t=>`<button type="button" role="radio" aria-checked="${t.k===wahl}" class="${t.k===wahl?'on':''}${passt(t,d.b)?' zu':''}" data-t="${t.k}"><span>${t.z>1?t.z+' × ':''}${t.n}</span><small>${passt(t,d.b)?'zu '+passt(t,d.b)+' · ':''}${mass(t)}</small></button>`).join('');
+  const t=teil();$('teilTipp').textContent=`${t.tipp}, keine Stützen.${t.z>1?` Davon brauchst du ${t.z} Stück.`:''}`;$('expStl').textContent=`${t.n} als STL`;$('expAll').textContent=`Alle ${cur.T.length} als STL`;$('direktInfo').hidden=true}
+const teil=()=>cur.T.find(t=>t.k===wahl)||cur.T[0];
+$('teile').setAttribute('role','radiogroup');$('teile').onclick=e=>{const b=e.target.closest('[data-t]');if(b){wahl=b.dataset.t;pruefe()}};
+$('zuGross').onclick=e=>{if(!e.target.closest('#passend'))return;const b=drucker().b;P.D=Math.min(P.D,Math.max(110,Math.floor((Math.min(b[0],b[1])-10)/10)*10));P.lmax=Math.max(120,Math.min(P.lmax,Math.floor((b[2]-6)/10)*10));uiSig='';rebuild()};
+window.addEventListener('pofdrucker',pruefe);
+
+const STAND=k=>k>=14.95?['green','Steht sicher']:k>=6?['amber','Kippelig: Fuß schwerer oder breiter']:['red','Kippt, so nicht bauen'];
+function rebuild(){if(cur){root.remove(cur.grp);cur.grp.traverse(o=>o.geometry&&o.geometry.dispose())}cur=build();root.add(cur.grp);const g=cur.g,r=rechne(g,cur.T);mat.color.setHex(parseInt(P.c,16));
+  if(!cur.T.some(t=>t.k===wahl))wahl='fuss';stage.classList.toggle('steh',P.art==='steh');
+  $('size').innerHTML=`${de(cur.oben)} mm hoch<span> · Schirm Ø ${de(cur.breit)} mm</span> · Fuß Ø ${de(P.D)} mm`;schirmText();
+  const [f,tx]=STAND(r.kipp);$('stand').innerHTML=`<i style="background:var(--${f})"></i>${tx}`;
+  $('amp').innerHTML=`<span>Kippt ab einer Neigung von</span><b>${de(r.kipp,1)}°</b><span>Gewicht gesamt</span><b>${de(r.M/1000,1)} kg</b>${r.mSand?`<span>davon Sand</span><b>${de(r.mSand/1000,1)} kg</b>`:''}<span>Schwerpunkt über dem Boden</span><b>${de(r.zc)} mm</b>`;
+  $('ampInfo').textContent='Ziel sind mindestens 15°. Überschlagen, nicht nach Norm geprüft (die EN 60598-2-4 stellt die Leuchte auf eine 6° schräge Fläche).';
+  $('balInfo').textContent=P.bal==='sand'?(g.taschen.length?`${g.taschen.length} Taschen, von unten offen. Sie fassen ${de(r.mSand/1000,1)} kg trockenen Sand.`:'Für Taschen ist der Fuß zu klein: Fuß-Ø größer oder Stiel dünner wählen.'):'Ohne Taschen. Die Füllung stellst du im Slicer ein, „Jetzt drucken“ nimmt immer 15 %.';
+  bauText(g,r);pruefe();
+  const inRaum=kx&&kx.get()!=='cube';if(P.art==='steh'&&inRaum)kx.set('cube');if(!inRaum||P.art==='steh')licht();
+  if(lastArt!==P.art||Math.abs(lastH-cur.oben)>cur.oben*.07){if(lastArt!==P.art)gesetzt=false;lastArt=P.art;lastH=cur.oben;if(!kx||kx.get()==='cube')kamera()}
+  ui();sichern();pofWant();clearTimeout(window.__dk);window.__dk=setTimeout(schaetze,300)}
+const sichern=()=>{try{localStorage.setItem('pofLampenfuss',JSON.stringify(P))}catch(e){}};
+/* Druckzeit und Filament der ganzen Lampe: alle Teile in Drucklage, damit auch die Höhe stimmt */
+function schaetze(){if(!window.pofDruck||!cur)return;let n=0;cur.T.forEach(t=>n+=t.F.length*3*t.z);const A=new Float32Array(n);let o=0;
+  for(const t of cur.T){const V=druckLage(t);for(let k=0;k<t.z;k++)for(const i of t.F){A[o++]=V[3*i];A[o++]=V[3*i+1];A[o++]=V[3*i+2]}}
+  /* druck.js schätzt für jedes Werkzeug gleich und liegt hier rund 20 % zu hoch: auf das geeichte Gewicht umrechnen, dann steht überall dieselbe Zahl */
+  try{const s=pofDruckStats(A,null),h=Math.min(s.vol,s.area*.12),er=(h+.15*Math.max(0,s.vol-h))*1.24;pofDruck($('druckInfo'),A,null,'normal',rechne(cur.g,cur.T).druck/er);kosten()}catch(e){}}
+/* Kosten je Lampe. Etsy-Preis wie im Preisrechner (Finanzen): 0,18 € + 0,30 € + 10,5 % Gebühren, darauf 19 % Umsatzsteuer, 0,80 € Verpackung, danach sollen 40 % übrig bleiben */
+function kosten(){const f=(window.pofSchaetzung||{}).eur||0,m=f+P.kauf,etsy=5*Math.ceil((m+.8+.48*1.19)/(1-.105*1.19-.4)/5);$('kosten').innerHTML=`<b>Diese Lampe kostet dich ${de(m)} €</b> (Filament ${de(f)} €). Etsy ab ${de(etsy)} €, dann bleiben 40 %.`}
+function bauText(g,r){const rohr=g.rohr>0,steh=P.art==='steh',L=de(g.rohr),sitz=cur.X&&cur.X.sitz.art;
+  $('bau').innerHTML=`<b>Dazu kaufen</b><ol style="list-style:none;padding:0">${rohr?`<li>Alu-Rohr Ø 12 × 1 mm, ${L} mm lang</li>`:''}<li>Fassung E27${sitz?' mit Schirmring (Außengewinde Ø 40 mm)':''}, Nippel und Mutter M10×1</li><li>Kabel mit Mantel, Schalter und Stecker</li>${P.bal==='sand'?`<li>${de(Math.ceil(r.mSand/100)/10,1)} kg trockener Sand</li>`:''}</ol>`
+   +(steh&&!rohr?'<p style="margin:0 0 8px;color:var(--amber)">Ohne Rohr trägt der Stiel nicht sicher. Kabelkanal auf 12,5 mm stellen, dann passt Alu-Rohr Ø 12 hinein.</p>':'')
+   +`<b>Zusammenbauen</b><ol>${P.bal==='sand'?'<li>Fuß umdrehen, Sand in die Taschen, Deckel aufkleben.</li>':''}${rohr?'<li>Rohr sägen, beide Enden entgraten. Es steht im Fuß auf einer Kante über dem Kabel.</li>':''}<li>Stiel-Teile aufstecken und kleben.</li><li>Mutter von unten in den Kopf, Nippel von oben eindrehen, Kopf aufkleben.</li><li>Kabel durch Schlitz und Stiel nach oben ziehen.</li>${sitz==='unten'?'<li>Träger auf die Fassung legen, Schirmring festdrehen, Schirm von oben auflegen.</li>':sitz==='oben'?`<li>${cur.X.sitz.ring?'Ring in die Öffnung stecken, ':''}Schirm auf die Fassung setzen, Schirmring festdrehen.</li>`:''}</ol>`
+   +'<b>Strom</b><br>Fassung von einer Fachkraft anschließen lassen. Nur LED bis 8 W, PLA wird ab etwa 55 °C weich.'}
+
+/* ---- Bedienfeld ---- */
+const zeigW=(k,u)=>String(+(+P[k]).toFixed(1)).replace('.',',')+(u?' '+u:'');
+const sl=L=>L.map(([k,l,a,b,s,u])=>`<div class="slider"><label for="p_${k}">${l}</label><input type="range" id="p_${k}" data-k="${k}" min="${a}" max="${b}" step="${s}" value="${P[k]}"><span class="v">${zeigW(k,u)}</span></div>`).join('');
 let uiSig='';
-function ui(){const sig=P.art+'|'+P.bal;if(sig!==uiSig){uiSig=sig;$('params').innerHTML=sl(PAR());$('params2').innerHTML=sl(PAR2())}
-  [...$('art').children].forEach(b=>b.classList.toggle('on',b.dataset.k===P.art));[...$('bal').children].forEach(b=>b.classList.toggle('on',b.dataset.k===P.bal));[...$('fil').children].forEach(b=>b.classList.toggle('on',b.dataset.c===P.c))}
+function ui(){const s=[P.art,P.bal,P.muster==='glatt',P.schirm].join('|');if(s!==uiSig){uiSig=s;$('params').innerHTML=sl(PAR());$('params2').innerHTML=sl(PAR2());$('pMus').innerHTML=sl(PARM());$('pSch').innerHTML=sl(PARS());$('pKauf').innerHTML=sl(PARK())}
+  for(const [id,k] of [['art','art'],['bal','bal'],['mus','muster']])[...$(id).children].forEach(b=>b.classList.toggle('on',b.dataset.k===P[k]));[...$('fil').children].forEach(b=>b.classList.toggle('on',b.dataset.c===P.c))}
 const soon=pofSoon(rebuild);
-function onSl(e){const k=e.target.dataset.k;if(!k)return;P[k]=+e.target.value;const d=PAR().concat(PAR2()).find(x=>x[0]===k);e.target.nextElementSibling.textContent=String(P[k]).replace('.',',')+' '+d[5];soon()}
-$('params').addEventListener('input',onSl);$('params2').addEventListener('input',onSl);
+const onSl=e=>{const k=e.target.dataset.k;if(!k)return;P[k]=+e.target.value;const d=[...PAR(),...PAR2(),...PARM(),...PARS(),...PARK()].find(x=>x[0]===k);e.target.nextElementSibling.textContent=zeigW(k,d&&d[5]);soon()};
+for(const id of ['params','params2','pMus','pSch','pKauf'])$(id).addEventListener('input',onSl);
 $('art').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||b.dataset.k===P.art)return;P.art=b.dataset.k;Object.assign(P,ART[P.art]);uiSig='';rebuild()};
-$('bal').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;P.bal=b.dataset.k;rebuild()};
-$('fil').innerHTML=FIL.map(([c,n])=>`<button title="${n}" data-c="${c}" style="background:#${c}"></button>`).join('');
-$('fil').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;P.c=b.dataset.c;rebuild()};
-$('schirm').onchange=rebuild;$('expl').onchange=rebuild;
-/* Export: ein STL je Teil, aufrecht (z = oben), so gedreht, wie es gedruckt wird */
-$('teile').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=cur.T.find(x=>x[0]===b.dataset.t);if(!t)return;const grp=new THREE.Group();
-  for(const ge of t[3]){const c=ge.clone();const m=new THREE.Mesh(c);grp.add(m)}
-  const kopf=t[0]==='kopf'||t[0]==='stiel1';grp.rotation.x=kopf?-Math.PI/2:Math.PI/2;
-  const sc=new THREE.Scene();sc.add(grp);sc.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(grp);grp.position.set(-(bb.min.x+bb.max.x)/2,-(bb.min.y+bb.max.y)/2,-bb.min.z);sc.updateMatrixWorld(true);
-  const stl=new STLExporter().parse(sc,{binary:true});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([stl],{type:'model/stl'}));a.download=`pof_lampenfuss_${P.art}_${t[0]}_H${P.H}_D${P.D}.stl`;document.body.append(a);a.click();a.remove()};
-$('gedruckt').onclick=()=>window.pofGedruckt&&pofGedruckt({snap:()=>{R.render(scene,cam);return canvas.toDataURL('image/jpeg',.88)},titel:`${P.art==='steh'?'Stehlampe':'Tischlampe'} Fuß ${P.H} mm`,art:'lampenfuss',daten:{...P}});
+$('bal').onclick=e=>{const b=e.target.closest('[data-k]');if(b){P.bal=b.dataset.k;rebuild()}};
+$('mus').onclick=e=>{const b=e.target.closest('[data-k]');if(b){P.muster=b.dataset.k;rebuild()}};
+$('fil').innerHTML=FIL.map(([c,n])=>`<button title="${n}" aria-label="${n}" data-c="${c}" style="background:#${c}"></button>`).join('');
+$('fil').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;P.c=b.dataset.c;mat.color.setHex(parseInt(P.c,16));ui();sichern();pofWant()};
+/* Schirm-Auswahl: Umrisse zum Antippen. Aus dem Regal und dem Studio kommen nur Entwürfe, die dort „Lampenschirm“ sind. */
+let EIGEN=[];const hex=n=>'#'+(n>>>0).toString(16).padStart(6,'0');
+function umriss(S,dreh){const R=schirmRadius(S,runForm),n=28,L=[],B=[];let m=1;for(let i=0;i<=n;i++){const l=R(.5,i/n),r=R(0,i/n);m=Math.max(m,l,r);L.push(l);B.push(r)}const k=Math.min(44/(2*m),40/S.h),y=i=>(dreh?28-S.h*k/2+S.h*k*i/n:28+S.h*k/2-S.h*k*i/n).toFixed(1);
+  return `<svg viewBox="0 0 56 56" aria-hidden="true"><path d="M${B.map((r,i)=>(28+r*k).toFixed(1)+' '+y(i)).join('L')}L${L.map((r,i)=>(28-r*k).toFixed(1)+' '+y(i)).reverse().join('L')}Z" fill="${hex(S.fil)}"/></svg>`}
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+function kacheln(){const pass=P.schirm==='passend',eig=JSON.stringify(P.sdat),L=EIGEN.slice();if(P.schirm==='eigen'&&!L.some(e=>JSON.stringify(e.S)===eig))L.unshift({n:'Aus dem Entwurf',S:P.sdat});
+  const auf=(k,an,bild,n)=>`<button type="button" role="radio" aria-checked="${an}" class="${an?'on':''}" data-s="${k}">${bild}<small>${esc(n)}</small></button>`,S={lampe:true,form:'kegel',muster:'glatt',h:P.sh,d:P.sd,oben:2*Math.round(P.sd*.31),tiefe:0,cols:36,dreh:0,fil:0xf4f2ee};
+  $('schirme').innerHTML=auf('passend',pass,umriss(S),'Passend')+L.map((e,i)=>auf(i,P.schirm==='eigen'&&JSON.stringify(e.S)===eig,umriss(e.S),e.n)).join('')+auf('anderer',P.schirm==='anderer','<svg viewBox="0 0 56 56" aria-hidden="true"><path d="M20 12h16l8 32H12z" class="leer"/></svg>','Gekauft')+'<a href="vasen.html"><svg viewBox="0 0 56 56" aria-hidden="true"><path d="M28 18v20M18 28h20" class="leer"/></svg><small>Eigener</small></a>';$('schirme').__L=L}
+$('schirme').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;P.offen='';if(k==='passend'||k==='anderer')P.schirm=k;else{P.schirm='eigen';P.sdat=$('schirme').__L[+k].S;const m=P.sdat.muster;P.muster=m==='stachel'?'kapsel':m}   /* Stiel im Muster vom Schirm */uiSig='';kacheln();rebuild()};
+$('offen').onclick=e=>{const b=e.target.closest('[data-k]');if(b){P.offen=b.dataset.k;rebuild()}};
+function eigene(L){const da=new Set(EIGEN.map(e=>JSON.stringify(e.S)));for(const [n,d] of L){let v=d;try{if(typeof v==='string')v=JSON.parse(v)}catch(e){continue}const S=schirmPruefen(v,FORM_NODES),j=JSON.stringify(S);if(S&&!da.has(j)){da.add(j);EIGEN.push({n:String(n||'Schirm').slice(0,24),S})}}kacheln()}
+const regalSchirme=L=>(Array.isArray(L)?L:[]).filter(x=>x&&x.wz==='vasen'&&x.daten).map(x=>[x.name,x.daten]);
+const ls=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+eigene([['Zuletzt',ls('pofVase3')],...regalSchirme(ls('pofRegal'))]);
+(async()=>{try{const W=window.parent;if(W===window||!W.claude)return;const db=await W.claude.use('db'),hol=async p=>{const d=await db.doc(p).get();return d.exists?d.data():{}},[r,l]=await Promise.all([hol('maker/regal'),hol('maker/letzte')]);eigene([...(l.vasen?[['Zuletzt',l.vasen.daten]]:[]),...regalSchirme(r.list)])}catch(e){}})();
+/* Maße abgleichen: sitzt er auf der Fassung, hat die Birne Platz? */
+function schirmText(){const X=cur.X,s=X&&X.sitz,w=[],t=[];$('offenW').hidden=!(s&&s.beide);if(s)[...$('offen').children].forEach(b=>b.classList.toggle('on',b.dataset.k===s.art));
+  if(!X)t.push('Nur das Gewicht zählt für die Standsicherheit.');
+  else if(!s.art)w.push('Passt nicht auf die Fassung: Die Öffnung braucht mindestens 42 mm.');
+  else{t.push(s.art==='unten'?'Liegt auf einem Träger, der auf der Fassung sitzt.':s.ring?'Steckt mit einem Ring auf der Fassung.':'Passt direkt auf die Fassung.');
+    if(s.luft===null){}else if(s.luft<5)w.push(`Zu eng für die Birne (${de(s.luft)} mm Luft).`);else if(s.luft<12)w.push(`Nur ${de(s.luft)} mm Luft um die Birne: kleine LED (Ø 45 mm) nehmen.`);else t.push(`Birne hat ${de(s.luft)} mm Luft.`);
+    if(s.raus>4)w.push(`Die Birne schaut ${de(s.raus)} mm oben heraus.`);if(X.S.ton)w.push('Ton-Look fehlt hier: diesen Schirm im Studio drucken.')}
+  $('schInfo').innerHTML=(w.length?`<span style="color:var(--amber)">${w.join(' ')}</span> `:'')+t.join(' ')}
+$('schirm').onchange=rebuild;$('expl').onchange=()=>{rebuild();if(!kx||kx.get()==='cube')kamera()};
+
+/* ---- Export: ein STL je Teil, so gedreht, wie es gedruckt wird ---- */
+function stlBlob(V,F){const n=F.length/3,buf=new ArrayBuffer(84+n*50),d=new DataView(buf),h='pof lampenfuss';for(let i=0;i<h.length;i++)d.setUint8(i,h.charCodeAt(i));d.setUint32(80,n,true);let o=84;
+  for(let f=0;f<n;f++){const a=3*F[3*f],b=3*F[3*f+1],c=3*F[3*f+2],ux=V[b]-V[a],uy=V[b+1]-V[a+1],uz=V[b+2]-V[a+2],vx=V[c]-V[a],vy=V[c+1]-V[a+1],vz=V[c+2]-V[a+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx,l=Math.hypot(x,y,z)||1;
+    for(const q of [x/l,y/l,z/l]){d.setFloat32(o,q,true);o+=4}for(const p of [a,b,c])for(let k=0;k<3;k++){d.setFloat32(o,V[p+k],true);o+=4}o+=2}return new Blob([buf],{type:'model/stl'})}
+let feinSig='',feinT=null;
+const feine=()=>{const s=JSON.stringify(P);if(s!==feinSig){feinSig=s;feinT=alleTeile(lampeMasse(P),schirmBau(),true)}return feinT};
+const stamm=()=>`pof_lampenfuss_${P.art}_H${P.H}_D${P.D}${P.muster==='glatt'?'':'_'+P.muster}`;
+function ladeTeil(k,einzeln){const t=feine().find(x=>x.k===k);if(!t)return;const blob=stlBlob(druckLage(t),t.F);
+  for(let i=0;i<(einzeln?t.z:1);i++){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${stamm()}_${t.n.toLowerCase().replace(/ß/g,'ss').replace(/ä/g,'ae').replace(/ /g,'_')}${t.z>1?(einzeln?`_${i+1}_von_${t.z}`:`_${t.z}x`):''}.stl`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}}
+$('expStl').onclick=()=>ladeTeil(teil().k);
+$('expAll').onclick=()=>cur.T.forEach((t,i)=>setTimeout(()=>ladeTeil(t.k),i*450));
+$('gedruckt').onclick=()=>window.pofGedruckt&&pofGedruckt({snap:()=>{R.render(scene,cam);return canvas.toDataURL('image/jpeg',.88)},titel:`${P.art==='steh'?'Stehlampe':'Tischlampe'} ${de(P.H)} mm · ${P.muster}`,art:'lampenfuss',daten:{...P}});
+/* Foto fürs Regal (regal.js): die ganze Lampe von schräg vorn, ohne Boden und Raum, durchsichtiger Hintergrund. Alles in einem Zug, auf der Bühne sieht man nichts davon. */
+window.pofFreiFoto=m=>{const steh=P.art==='steh',h=cur.oben+10,b=Math.max(cur.breit,P.D)*1.25+160,H=Math.round(m),W=Math.round(H*b/h),raum=scene.getObjectByName('kontext'),alt={bg:scene.background,p:cam.position.clone(),t:ctl.target.clone(),a:cam.aspect,pr:R.getPixelRatio(),r:raum&&raum.visible,f:floor.visible};
+  scene.background=null;floor.visible=false;if(raum)raum.visible=false;R.setPixelRatio(1);R.setSize(W,H,false);cam.aspect=W/H;const d=h*1.12/(2*Math.tan(Math.PI/12));cam.position.set(d*.5,-d*.84,h/2+d*.2);cam.lookAt(0,0,h/2-h*.01);cam.updateProjectionMatrix();R.render(scene,cam);
+  const k=document.createElement('canvas');k.width=W;k.height=H;const x=k.getContext('2d',{willReadFrequently:true});x.drawImage(canvas,0,0);
+  scene.background=alt.bg;floor.visible=alt.f;if(raum)raum.visible=alt.r;R.setPixelRatio(alt.pr);cam.position.copy(alt.p);cam.lookAt(alt.t);cam.aspect=alt.a;resize();R.render(scene,cam);
+  /* auf die Lampe zuschneiden, etwas Rand lassen */
+  const D=x.getImageData(0,0,W,H).data;let x0=W,x1=0,y0=H,y1=0;for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(D[4*(j*W+i)+3]>12){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
+  if(x1<=x0)return null;const r=8,o=document.createElement('canvas');o.width=x1-x0+1+2*r;o.height=y1-y0+1+2*r;o.getContext('2d').drawImage(k,r-x0,r-y0);return o};
 function resize(){pofWant();const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);resize();rebuild();
+kx=mountKontext(THREE,{scene,cam,ctl,stage,hide:[floor],light:key,mode:'stand',key:'lampenfuss',minView:300,size:()=>({w:Math.max(cur.breit,P.D),d:Math.max(cur.breit,P.D),h:cur.oben}),onChange:k=>{const raum=scene.getObjectByName('kontext'),steh=P.art==='steh';if(raum)raum.visible=!steh;if(steh)floor.visible=true;if(k==='cube')licht()}});   /* „Fotos für Etsy“ stellt sonst auch die Stehlampe aufs Regal */
+if(P.art==='steh'&&kx.get()!=='cube')kx.set('cube');
+/* in der Technisch-Ansicht wäre der Boden eine graue Fläche: dort weglassen */
+pofLoop(()=>ctl.update(),()=>{floor.visible=floor.material===boden&&(kx.get()==='cube'||P.art==='steh');R.render(scene,cam)});
+
+/* ---- Direktdruck: das gewählte Teil, mehrere gleiche in einem Auftrag ----
+   Bis zur Brücke 2026.12.26 ordnet Bambu Studio am X2D selbst an und lehnt dabei alles über Ø 200 mm ab, und jeder Schirm bekäme einen Boden. */
+try{const b=pofDruckKnopf('expStl',()=>{const t=teil();return {name:`${stamm()}_${t.k}`,titel:`Lampe: ${t.z>1?t.z+' × ':''}${t.n}`,modus:t.vase?'vase':'normal',export:()=>ladeTeil(t.k,true)}}),los=b.onclick,X=[256,256,256];
+  b.onclick=async()=>{const t=teil(),sag=x=>{$('direktInfo').textContent=x;$('direktInfo').hidden=false};$('direktInfo').hidden=true;
+    if(passt(t,X))return sag(`${t.n} ist zu ${passt(t,X)} für den X2D: ${mass(t)}, Platz ${X.join(' × ')} mm.`);
+    if(t.vase||t.b>200){let v='';try{v=String((await pofDrucker.status()||{}).bruecke||'')}catch(e){}if(v<'2026.12.26')return sag(`${t.n} geht noch nicht direkt. STL laden, in Bambu Studio in die Mitte legen${t.vase?', Spiral-Modus an, Bodenschichten auf 0':''}, drucken.`)}
+    los()}}catch(e){}
+/* ---- Set drucken (v395): die ganze Lampe Platte für Platte. Ein Drucker kann immer nur eine Platte, also führt die Liste durch und merkt sich, was fertig ist ---- */
+const platten=()=>{const T=cur.T,hat=k=>T.some(t=>t.k===k),t=k=>T.find(x=>x.k===k),v=t('schirm'),tr=t('traeger')||t('ring'),st=T.filter(x=>/^stiel|^kopf/.test(x.k));
+  return [v&&{k:'schirm',n:'Schirm',i:'eine Wand, ohne Boden',T:[v],vase:true},tr&&{k:tr.k,n:tr.n,i:mass(tr),T:[tr]},{k:'fuss',n:'Fuß',i:mass(t('fuss')),T:[t('fuss')]},hat('deckel')&&{k:'deckel',n:'Deckel',i:mass(t('deckel')),T:[t('deckel')]},{k:'stiel',n:'Stiel und Kopf',i:`${st.reduce((s,x)=>s+x.z,0)} Teile, ${de(Math.max(...st.map(x=>x.h)))} mm hoch`,T:st}].filter(Boolean)};
+const setStand=()=>{const sig=stamm()+JSON.stringify([P.schirm,P.sdat,P.sd,P.sh,P.offen,P.tiefe,P.cols,P.hf,P.ds,P.bal]),a=ls('pofLampeSet');return a&&a.sig===sig&&Array.isArray(a.fertig)?a:{sig,fertig:[]}};
+async function setDrucken(){let br='';try{br=String((await pofDrucker.status()||{}).bruecke||'')}catch(e){}const neu=br>='2026.12.26',S=setStand(),m=document.createElement('div');m.className='pdr-m';document.body.appendChild(m);
+  const zu=()=>{m.remove();removeEventListener('keydown',taste)},taste=e=>{if(e.key==='Escape')zu()},merk=()=>{try{localStorage.setItem('pofLampeSet',JSON.stringify(S))}catch(e){}};addEventListener('keydown',taste);
+  const direkt=p=>!p.T.some(t=>passt(t,[256,256,256]))&&(neu||!p.vase&&!p.T.some(t=>t.b>200)),haken='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const mal=()=>{const L=platten(),f=L.filter(p=>S.fertig.includes(p.k)).length,n=L.find(p=>!S.fertig.includes(p.k));
+    m.innerHTML=`<div class="pdr-k" role="dialog" aria-label="Set drucken"><h3>${n?`Set drucken · ${f+1} von ${L.length}`:'Alles gedruckt'}</h3><p>${n?'Eine Platte nach der anderen. Fertige abhaken.':'Jetzt zusammenbauen, die Schritte stehen unten im Werkzeug.'}</p><div class="film-fr" style="margin:12px 0">${L.map(p=>`<i class="${S.fertig.includes(p.k)?'x':''}"></i>`).join('')}</div>
+      <div class="setl">${L.map(p=>`<div class="${S.fertig.includes(p.k)?'ok':p===n?'an':''}"><button type="button" class="hk" data-h="${p.k}" role="checkbox" aria-checked="${S.fertig.includes(p.k)}" aria-label="${p.n} fertig">${haken}</button><span><b>${p.n}</b><small>${p.i}</small></span><button type="button" data-stl="${p.k}">STL</button><button type="button" data-dr="${p.k}"${direkt(p)?p===n?' class="p"':'':' disabled'}>Drucken</button></div>`).join('')}</div>
+      ${L.some(p=>!direkt(p))?'<p>Schirm und Teile über Ø 200 mm gehen direkt, sobald die Drucker-Brücke auf dem Mac aktualisiert ist. Bis dahin: STL laden, in Bambu Studio in die Mitte legen'+(L.some(p=>p.vase)?', beim Schirm Spiral-Modus an und Bodenschichten auf 0':'')+'.</p>':''}<div class="pdr-r"><button type="button" data-x>Schließen</button></div></div>`};mal();
+  m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]'))return zu();const b=e.target.closest('button');if(!b)return;const p=platten().find(p=>p.k===(b.dataset.h||b.dataset.stl||b.dataset.dr));if(!p)return;
+    if(b.dataset.h){S.fertig=S.fertig.includes(p.k)?S.fertig.filter(k=>k!==p.k):[...S.fertig,p.k];merk();mal()}
+    if(b.dataset.stl)p.T.forEach((t,i)=>setTimeout(()=>ladeTeil(t.k),i*450));
+    if(b.dataset.dr){zu();pofDrucker.drucken({name:stamm()+'_'+p.k,titel:'Lampe: '+p.n,modus:p.vase?'vase':'normal',export:()=>p.T.forEach(t=>ladeTeil(t.k,true))});
+      /* Druck gestartet: Haken setzen (der Druckdialog meldet es auf seinem Knopf) */
+      let n=0;const w=setInterval(()=>{const g=document.querySelector('.pdr-m [data-go]');if(!g&&++n>3)return clearInterval(w);if(g&&/Druckt|Fertig/.test(g.textContent)){clearInterval(w);S.fertig=[...new Set([...S.fertig,p.k])];merk()}},1000)}}}
+$('setDr').onclick=setDrucken;
 document.querySelectorAll('[data-ver]').forEach(e=>{const v=window.POF_VERS&&POF_VERS[e.dataset.ver];if(v)e.textContent='v'+v.v});
-window.__lfP=P;window.__lfRe=rebuild;window.__lfG=G;window.__lfRechne=()=>rechne(G());window.__lfTeile=()=>cur.T;
-pofLoop(()=>ctl.update(),()=>R.render(scene,cam));
+/* für Prüfungen */
+window.__lfP=P;window.__lfSet=o=>{uebernehmen({v:2,...o});uiSig='';window.__lfP=P;rebuild()};window.__lfTeile=()=>cur.T;window.__lfG=()=>cur.g;window.__lfRechne=()=>rechne(cur.g,cur.T);window.__lfFein=()=>feine();window.__lfSitz=()=>{const {innen,...s}=cur.X?cur.X.sitz:{};return s};window.__lfEigene=()=>EIGEN;window.__lfGewicht=t=>gewicht(t,.15);
 </script>
 <script src="druck.js"></script><script src="filament.js"></script>
 <script src="drucke.js"></script>
+<script src="../vollbild.js" data-stage="#stage" data-panel="#panel"></script>
+<script src="oberflaeche.js"></script><script src="drucker.js"></script>
 </body>
 </html>
