@@ -91,6 +91,66 @@
    "status": "bald"
   },
   {
+   "id": "baeume",
+   "titel": "Bäume und Pflanzen",
+   "titel_en": "Trees and plants",
+   "text": "40 Bäume und Pflanzen für Lageplan, Schnitt und Modell: Linde, Platane, Eiche, Ahorn, Birke, Pappel, Kiefer, Hainbuche und mehr, die wichtigsten alt und jung mit Dreibock. Dazu Hecken, Gräser, Kübel und Planungshilfen für Baumscheibe, Wurzelbereich, Fassade, Leitung und Lichtraum, jede mit Quelle. Kahl gewachsen, jede Art am Wuchs zu erkennen, die Laubbäume in Größen der GALK-Liste. Jedes als 3D-Block, Grundriss (mit und ohne Schatten) und zwei Ansichten, in Metern, mit Beispielstraße 30 × 20 m und Schnitt.",
+   "text_en": "40 trees and plants for site plans, sections and models: lime, plane, oak, maple, birch, poplar, pine, hornbeam and more, the main ones old and young with stakes. Plus hedges, grasses, planters and planning aids for tree pit, root area, facade, pipe and clearance, each with its source. Bare winter trees, every species recognisable by its habit, deciduous trees sized by the German GALK list. Each as a 3D block, plan (with or without shadow) and two elevations, in metres, with an example street of 30 × 20 m and a section.",
+   "beschreibung": "40 Bäume und Pflanzen für Lageplan, Schnitt und Modell: Linde, Platane, Eiche, Ahorn, Birke, Pappel, Kiefer, Hainbuche und mehr, die wichtigsten alt und jung mit Dreibock. Dazu Hecken, Gräser, Kübel und Planungshilfen für Baumscheibe, Wurzelbereich, Fassade, Leitung und Lichtraum, jede mit Quelle. Kahl gewachsen, jede Art am Wuchs zu erkennen, die Laubbäume in Größen der GALK-Liste. Jedes als 3D-Block, Grundriss (mit und ohne Schatten) und zwei Ansichten, in Metern, mit Beispielstraße 30 × 20 m und Schnitt.",
+   "beschreibung_en": "40 trees and plants for site plans, sections and models: lime, plane, oak, maple, birch, poplar, pine, hornbeam and more, the main ones old and young with stakes. Plus hedges, grasses, planters and planning aids for tree pit, root area, facade, pipe and clearance, each with its source. Bare winter trees, every species recognisable by its habit, deciduous trees sized by the German GALK list. Each as a 3D block, plan (with or without shadow) and two elevations, in metres, with an example street of 30 × 20 m and a section.",
+   "objekte": 40,
+   "anzahl": 40,
+   "formate": [
+    ".3dm",
+    ".dwg"
+   ],
+   "rhino": "Rhino 7, 8 und 9",
+   "groesse_mb": 14.2,
+   "preis": 12,
+   "bild": "img/staffage/baeume_01_titel.jpg",
+   "bilder": [
+    "img/staffage/baeume_01_titel.jpg",
+    "img/staffage/baeume_02_uebersicht_3d.jpg",
+    "img/staffage/baeume_03_grundriss.jpg",
+    "img/staffage/baeume_04_nah.jpg",
+    "img/staffage/baeume_05_ansichten.jpg",
+    "img/staffage/baeume_06_beispiel_grundriss.jpg"
+   ],
+   "lizenz": "Für eigene Projekte, auch Wettbewerbe, Uni und Kundenarbeiten. Die Dateien selbst nicht weitergeben oder weiterverkaufen.",
+   "lizenz_en": "For your own projects, including competitions, university and client work. Do not pass on or resell the files themselves.",
+   "status": "bald"
+  },
+  {
+   "id": "buero",
+   "titel": "Büro",
+   "titel_en": "Office",
+   "text": "40 Teile fürs Büro: Schreibtische, Sitz-Steh-Tische, Vierer-Bench, Drehstuhl, Besprechung für 4 bis 12, Telefonkabine, Schränke, Drucker, Bildschirme, Empfang, Lounge und Teeküche, dazu Bewegungsfläche und Gang nach ASR als Planungshilfe. Jedes als 3D-Block, Grundriss und zwei Ansichten, in echten Maßen (Meter), mit einem Beispielbüro von 16 × 8 m.",
+   "text_en": "40 pieces for offices: desks, sit-stand desks, a bench for four, task chair, meeting tables for 4 to 12, phone booth, cabinets, printer, displays, reception, lounge and kitchenette, plus clear floor space and aisle (German ASR rules) as a planning aid. Each as a 3D block, plan and two elevations, real-world sizes in metres, with an example office of 16 × 8 m.",
+   "beschreibung": "40 Teile fürs Büro: Schreibtische, Sitz-Steh-Tische, Vierer-Bench, Drehstuhl, Besprechung für 4 bis 12, Telefonkabine, Schränke, Drucker, Bildschirme, Empfang, Lounge und Teeküche, dazu Bewegungsfläche und Gang nach ASR als Planungshilfe. Jedes als 3D-Block, Grundriss und zwei Ansichten, in echten Maßen (Meter), mit einem Beispielbüro von 16 × 8 m.",
+   "beschreibung_en": "40 pieces for offices: desks, sit-stand desks, a bench for four, task chair, meeting tables for 4 to 12, phone booth, cabinets, printer, displays, reception, lounge and kitchenette, plus clear floor space and aisle (German ASR rules) as a planning aid. Each as a 3D block, plan and two elevations, real-world sizes in metres, with an example office of 16 × 8 m.",
+   "objekte": 40,
+   "anzahl": 40,
+   "formate": [
+    ".3dm",
+    ".dwg"
+   ],
+   "rhino": "Rhino 7, 8 und 9",
+   "groesse_mb": 17.5,
+   "preis": 12,
+   "bild": "img/staffage/buero_01_titel.jpg",
+   "bilder": [
+    "img/staffage/buero_01_titel.jpg",
+    "img/staffage/buero_02_uebersicht_3d.jpg",
+    "img/staffage/buero_03_grundriss.jpg",
+    "img/staffage/buero_04_nah.jpg",
+    "img/staffage/buero_05_ansichten.jpg",
+    "img/staffage/buero_06_beispiel_grundriss.jpg"
+   ],
+   "lizenz": "Für eigene Projekte, auch Wettbewerbe, Uni und Kundenarbeiten. Die Dateien selbst nicht weitergeben oder weiterverkaufen.",
+   "lizenz_en": "For your own projects, including competitions, university and client work. Do not pass on or resell the files themselves.",
+   "status": "bald"
+  },
+  {
    "id": "wohnen",
    "titel": "Wohnen",
    "titel_en": "Home",
@@ -115,6 +175,66 @@
     "img/staffage/wohnen_04_nah.jpg",
     "img/staffage/wohnen_05_ansichten.jpg",
     "img/staffage/wohnen_06_beispiel_grundriss.jpg"
+   ],
+   "lizenz": "Für eigene Projekte, auch Wettbewerbe, Uni und Kundenarbeiten. Die Dateien selbst nicht weitergeben oder weiterverkaufen.",
+   "lizenz_en": "For your own projects, including competitions, university and client work. Do not pass on or resell the files themselves.",
+   "status": "bald"
+  },
+  {
+   "id": "fahrrad",
+   "titel": "Fahrräder und Stellplätze",
+   "titel_en": "Bikes and parking",
+   "text": "40 Teile für Fahrradabstellplätze, Vorplatz und Parken: Stadtrad, Rennrad, E-Bike, Lastenräder, Bügel, Doppelstockparker, Fahrradbox, Autos, Ladesäule und die Stellflächen als blaue Planungshilfe, jede mit Quelle, auch barrierefrei. Jedes als 3D-Block, Grundriss und zwei Ansichten. In echten Maßen (Meter), mit einem Beispiel-Vorplatz 25 × 15 m.",
+   "text_en": "40 pieces for bike parking, forecourts and car spaces: city bike, road bike, e-bike, cargo bikes, stands, two-tier rack, bike locker, cars, charging station and planning spaces in blue, each with its source, accessible ones included. Each as a 3D block, plan and two elevations. Real-world sizes in metres, with an example forecourt of 25 × 15 m.",
+   "beschreibung": "40 Teile für Fahrradabstellplätze, Vorplatz und Parken: Stadtrad, Rennrad, E-Bike, Lastenräder, Bügel, Doppelstockparker, Fahrradbox, Autos, Ladesäule und die Stellflächen als blaue Planungshilfe, jede mit Quelle, auch barrierefrei. Jedes als 3D-Block, Grundriss und zwei Ansichten. In echten Maßen (Meter), mit einem Beispiel-Vorplatz 25 × 15 m.",
+   "beschreibung_en": "40 pieces for bike parking, forecourts and car spaces: city bike, road bike, e-bike, cargo bikes, stands, two-tier rack, bike locker, cars, charging station and planning spaces in blue, each with its source, accessible ones included. Each as a 3D block, plan and two elevations. Real-world sizes in metres, with an example forecourt of 25 × 15 m.",
+   "objekte": 40,
+   "anzahl": 40,
+   "formate": [
+    ".3dm",
+    ".dwg"
+   ],
+   "rhino": "Rhino 7, 8 und 9",
+   "groesse_mb": 12.5,
+   "preis": 12,
+   "bild": "img/staffage/fahrrad_01_titel.jpg",
+   "bilder": [
+    "img/staffage/fahrrad_01_titel.jpg",
+    "img/staffage/fahrrad_02_uebersicht_3d.jpg",
+    "img/staffage/fahrrad_03_grundriss.jpg",
+    "img/staffage/fahrrad_04_nah.jpg",
+    "img/staffage/fahrrad_05_ansichten.jpg",
+    "img/staffage/fahrrad_06_beispiel_grundriss.jpg"
+   ],
+   "lizenz": "Für eigene Projekte, auch Wettbewerbe, Uni und Kundenarbeiten. Die Dateien selbst nicht weitergeben oder weiterverkaufen.",
+   "lizenz_en": "For your own projects, including competitions, university and client work. Do not pass on or resell the files themselves.",
+   "status": "bald"
+  },
+  {
+   "id": "stadtmoebel",
+   "titel": "Stadtmöbel",
+   "titel_en": "Street furniture",
+   "text": "40 Teile für Platz, Straße und Haltestelle: Bänke, Rundbank, Picknicktische, Leuchten, Poller, Pflanztröge, Abfallbehälter, Wartehallen, Litfaßsäule und die Planungshilfen nach DIN 18040-3 (Gehbahn 180, Leitstreifen, Einstiegsfeld). Jedes als 3D-Block, Grundriss und zwei Ansichten, lesbar bis 1:200. In echten Maßen (Meter), mit bemaßtem Beispiel: Haltestelle mit Platz, 25 × 12 m.",
+   "text_en": "40 pieces for squares, streets and bus stops: benches, circular bench, picnic tables, lights, bollards, planters, litter bins, shelters, an advertising column and DIN 18040-3 planning aids (clear walkway 180, guide strip, boarding field). Each as a 3D block, plan and two elevations, readable down to 1:200. Real-world sizes in metres, with a dimensioned example: bus stop with square, 25 × 12 m.",
+   "beschreibung": "40 Teile für Platz, Straße und Haltestelle: Bänke, Rundbank, Picknicktische, Leuchten, Poller, Pflanztröge, Abfallbehälter, Wartehallen, Litfaßsäule und die Planungshilfen nach DIN 18040-3 (Gehbahn 180, Leitstreifen, Einstiegsfeld). Jedes als 3D-Block, Grundriss und zwei Ansichten, lesbar bis 1:200. In echten Maßen (Meter), mit bemaßtem Beispiel: Haltestelle mit Platz, 25 × 12 m.",
+   "beschreibung_en": "40 pieces for squares, streets and bus stops: benches, circular bench, picnic tables, lights, bollards, planters, litter bins, shelters, an advertising column and DIN 18040-3 planning aids (clear walkway 180, guide strip, boarding field). Each as a 3D block, plan and two elevations, readable down to 1:200. Real-world sizes in metres, with a dimensioned example: bus stop with square, 25 × 12 m.",
+   "objekte": 40,
+   "anzahl": 40,
+   "formate": [
+    ".3dm",
+    ".dwg"
+   ],
+   "rhino": "Rhino 7, 8 und 9",
+   "groesse_mb": 12.2,
+   "preis": 12,
+   "bild": "img/staffage/stadtmoebel_01_titel.jpg",
+   "bilder": [
+    "img/staffage/stadtmoebel_01_titel.jpg",
+    "img/staffage/stadtmoebel_02_uebersicht_3d.jpg",
+    "img/staffage/stadtmoebel_03_grundriss.jpg",
+    "img/staffage/stadtmoebel_04_nah.jpg",
+    "img/staffage/stadtmoebel_05_ansichten.jpg",
+    "img/staffage/stadtmoebel_06_beispiel_grundriss.jpg"
    ],
    "lizenz": "Für eigene Projekte, auch Wettbewerbe, Uni und Kundenarbeiten. Die Dateien selbst nicht weitergeben oder weiterverkaufen.",
    "lizenz_en": "For your own projects, including competitions, university and client work. Do not pass on or resell the files themselves.",
