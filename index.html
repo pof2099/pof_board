@@ -5445,6 +5445,10 @@ function go(k){
   sync();
 }
 window.pofHome={go};
+/* Was verdeckt ist, erreicht auch die Tastatur nicht: Tab lief auf der Startseite erst 40 Schritte durch das Board dahinter, bis zu „Archivieren“ und „Löschen“.
+   Der Lesemodus der Bibliothek liegt in derselben Hülle und geht auch von der Startseite aus auf (Zitat): dann bleibt sie frei */
+{const app=document.querySelector('.app'),heim=$('home'),web=$('wov'),vorn=['reader','bInfo','bNew','lsBig'].map($).filter(Boolean),an=e=>e.classList.contains('on'),still=()=>{const zu=an(web);app.inert=(zu||B.classList.contains('is-home'))&&!vorn.some(an);heim.inert=zu};
+  for(const e of [B,web,...vorn])new MutationObserver(still).observe(e,{attributes:true,attributeFilter:['class']});still()}
 /* Für die Suche in der pof-Kugel: Zeichen und Bereiche mit Nebenwörtern (Gäste sehen nur Freigegebenes) */
 window.pofZeichen=k=>AREAS[k]?ico(AREAS[k][1]):'';
 const NEBEN={auf:'board boards auftrag',todo:'todo zu tun',news:'nachrichten zeitung wettbewerbe',geld:'geld buchhaltung steuer gründung umsatz etsy',bib:'bücher',uni:'uni semester fristen',maker:'werkstatt lampe regal modellbau aufträge',web:'webseite portfolio fotos',insta:'instagram kalender posts',posten:'reels story',einst:'dunkel hell nacht tag größe optionen',prof:'konto name bild',people:'einladen personen freunde',karte:'orte',zeit:'zeitleiste timeline',ls:'mac programme',screen:'mac live',fb:'rückmeldung tester',frag:'rückfragen',stat:'statistik zahlen versionen',lern:'karteikarten abitur',drucker:'bambu filament',robot:'arm ton',vor:'ideen',prot:'berichte',kpb:'konstruktion pläne',mail:'post gmail',cockpit:'chats',social:'zahlen likes'};
