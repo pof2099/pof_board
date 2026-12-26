@@ -1,95 +1,16 @@
 {
- "stand": "2026-12-25T21:38",
+ "stand": "2026-12-26T21:38",
  "annahme": 25,
  "tage": [
   {
-   "tag": "2026-12-16",
-   "aenderungen": 15,
-   "zeilen": 23741,
-   "mitClaudeStd": 3.4,
-   "frueherStd": 950,
-   "bild": "tage/2026-12-16.jpg",
-   "handy": "tage/2026-12-16-handy.jpg",
-   "liste": [
-    {
-     "t": "17:16",
-     "msg": "Website: Serie Lampen entfernt"
-    },
-    {
-     "t": "18:09",
-     "msg": "Neuer Bereich Social: Aufrufe, Likes, Kommentare und Klicks je App"
-    },
-    {
-     "t": "18:24",
-     "msg": "Website und Shop: Links zu allen Social-Media-Profilen"
-    },
-    {
-     "t": "18:57",
-     "msg": "Social: Knopf Aktualisieren holt YouTube, TikTok und Threads sofort"
-    },
-    {
-     "t": "19:00",
-     "msg": "App am Handy: alte Fassung beim Öffnen erkennen und einmal neu laden"
-    },
-    {
-     "t": "21:38",
-     "msg": "Verlauf 2026-12-16"
-    },
-    {
-     "t": "21:18",
-     "msg": "Startseite ohne Sprung, Wasser im Verlauf, Shop/Website im Kontaktbogen, Diktat am Logo, Icons, Übergänge, Als Nächstes posten, Feedback per Sprache, Boards vorbereitet, Protokoll-Grafiken"
-    },
-    {
-     "t": "21:40",
-     "msg": "Shop als unendliche Fläche wie die Website (Prints, freigestellte Vasen), Bereich Staffage vorbereitet"
-    },
-    {
-     "t": "22:08",
-     "msg": "Maker: Geländer und Druckbahn (HiWi-Skripte) eingebunden"
-    },
-    {
-     "t": "22:35",
-     "msg": "Shop: Staffage-Paket Küche (bald), quadratische Bildfelder"
-    },
-    {
-     "t": "22:44",
-     "msg": "Kontaktbogen auf den letzten Seiten: Partner, Kalender, Klemmen, Protokolle"
-    },
-    {
-     "t": "22:45",
-     "msg": "E-Mails: so benannt, Arbeits-Mails ausgeblendet, nur mit Login"
-    },
-    {
-     "t": "22:47",
-     "msg": "Cockpit: drei Chats nebeneinander, Aufgabe sagen oder tippen"
-    },
-    {
-     "t": "22:52",
-     "msg": "KP-Board: 38 Felder mit Analysen, Plänen, Fotos, V3-Bildern"
-    },
-    {
-     "t": "23:45",
-     "msg": "sw v165"
-    }
-   ]
-  },
-  {
    "tag": "2026-12-17",
-   "aenderungen": 29,
-   "zeilen": 1748,
-   "mitClaudeStd": 5.0,
-   "frueherStd": 70,
+   "aenderungen": 27,
+   "zeilen": 25115,
+   "mitClaudeStd": 4.5,
+   "frueherStd": 1005,
    "bild": "tage/2026-12-17.jpg",
    "handy": "tage/2026-12-17-handy.jpg",
    "liste": [
-    {
-     "t": "00:08",
-     "msg": "Posten: alle geplanten Posts als Kalender, mit Weg-Knopf"
-    },
-    {
-     "t": "00:23",
-     "msg": "Posten: Titelbilder als kleine JPG-Dateien statt in der Datenbank"
-    },
     {
      "t": "00:38",
      "msg": "Staffage Café im Shop (bald), ohne lokalen ZIP-Pfad; shop v34, sw v167"
@@ -294,9 +215,9 @@
   },
   {
    "tag": "2026-12-22",
-   "aenderungen": 5,
-   "zeilen": 18,
-   "mitClaudeStd": 1.5,
+   "aenderungen": 6,
+   "zeilen": 20,
+   "mitClaudeStd": 1.9,
    "frueherStd": 1,
    "bild": "tage/2026-12-22.jpg",
    "handy": "tage/2026-12-22-handy.jpg",
@@ -320,6 +241,10 @@
     {
      "t": "21:38",
      "msg": "Verlauf 2026-12-22"
+    },
+    {
+     "t": "23:26",
+     "msg": "Website und Shop: Instagram und Threads führen wieder zu @studio_pof, dazu Vorschaubilder bis 28.2."
     }
    ]
   },
@@ -350,6 +275,448 @@
     {
      "t": "21:38",
      "msg": "Verlauf 2026-12-24"
+    }
+   ]
+  },
+  {
+   "tag": "2026-12-25",
+   "aenderungen": 3,
+   "zeilen": 560,
+   "mitClaudeStd": 0.9,
+   "frueherStd": 22,
+   "bild": "tage/2026-12-25.jpg",
+   "handy": "tage/2026-12-25-handy.jpg",
+   "liste": [
+    {
+     "t": "21:38",
+     "msg": "Verlauf 2026-12-25"
+    },
+    {
+     "t": "23:16",
+     "msg": "Protokolle v4: Grafiken zoomen, zoomen.js in 16 Unterseiten"
+    },
+    {
+     "t": "23:33",
+     "msg": "App-Notizen: Zurück-Fallen behoben, Vorladen, Startseite anordnen, neue Zeichen, Suche in der Kugel, Newsletter, Karte, Profil, Modellbau im Maker Space, Daumentest"
+    }
+   ]
+  },
+  {
+   "tag": "2026-12-26",
+   "aenderungen": 105,
+   "zeilen": 9018,
+   "mitClaudeStd": 5.6,
+   "frueherStd": 361,
+   "bild": "tage/2026-12-26.jpg",
+   "handy": "tage/2026-12-26-handy.jpg",
+   "liste": [
+    {
+     "t": "14:52",
+     "msg": "Posten: Vorschaubilder für März und Silvester"
+    },
+    {
+     "t": "15:34",
+     "msg": "Website: Direktlink nach Archiv, Archiv ohne Beschnitt, Jahre, X statt Strich, Impressum, Print statt Vase auf dem Board, Platzhalter auch für Hochformat"
+    },
+    {
+     "t": "16:00",
+     "msg": "Website: 14 Titelbilder neu aus den Originalen freigestellt, feine helle Randlinie an 106 Fotos entfernt, Prüfwerkzeug misst Titelbilder, Randlinien und Maße"
+    },
+    {
+     "t": "16:06",
+     "msg": "Einstellungen als ruhige Liste mit Sicherheits-Ampel (v358, v372), feste Wünsche in regeln.js (v356), Geschäftskonten im Vergleich (v289)"
+    },
+    {
+     "t": "16:07",
+     "msg": "Roboter: Passt der Druck? (Brett-Höhe, Kollision, Kartusche), Druckprotokoll mit Foto, Wulst-Foto, echter UR5"
+    },
+    {
+     "t": "16:09",
+     "msg": "Server-Funktion newsfeed: 32 RSS-Feeds und eingefügte Links für den Newsletter (v383, v422, v434, v428, v432), noch nicht eingespielt"
+    },
+    {
+     "t": "16:10",
+     "msg": "Abnahme der App-Notizen vom 25.12.: Zeichen aus dem Strich des pof-Logos, Startseite ruhiger und ohne Abzeichen, Suchen und Sagen in einer Karte, Ladezeichen nur bis zum ersten Bild, weiche Übergänge, Anordnen mit Nachrücken, Zuletzt von Claude aus allen Quellen, Bilder nie ewig alt"
+    },
+    {
+     "t": "16:11",
+     "msg": "Boards: Schieber für vorher und nachher auf jedem Board (v110), Tagebuch als Zeitstrahl (v360), Kopfleiste in der App frei vom Zurück-Knopf"
+    },
+    {
+     "t": "16:12",
+     "msg": "Druckbahn prüft Kurven (offene Linien, Sprünge, weiter ab Punkt), Nicht-planar prüft den Kopf des X2D"
+    },
+    {
+     "t": "16:14",
+     "msg": "Bereiche: Karte als Schwarzplan, Newsletter und Wettbewerbe ruhiger, Profil mit eigenem Foto und Kontaktbogen, Zoom in einer Geste, Modellbau-Laufzettel, Protokolle als PDF, Studium mit geprüften Fristen"
+    },
+    {
+     "t": "16:14",
+     "msg": "To-do und Vorschläge: höchstens drei Sachen oben, der Rest nach Ort und Dauer, Go-Karte, erkannte To-dos annehmen (v419, v431); eine Warteschlange mit Heute bauen (v431, v423, v429)"
+    },
+    {
+     "t": "16:14",
+     "msg": "Bibliothek: Zoom im Leser, in den Notizen und in der ganzen Hülle, Kurse auf dem Board und als Ordner, eine Seite je Buch; Leute: Rollen beim Einladen (v409, v297, v398, v298, v249)"
+    },
+    {
+     "t": "16:15",
+     "msg": "Shop, Post-Planer, Posten, Social, Lernkarten: Reparaturen vom 22.12. übernommen, Stand richtig gezählt"
+    },
+    {
+     "t": "16:15",
+     "msg": "newsfeed: größere Bilder für BauNetz und DER SPIEGEL, Links aus geteiltem Text, Anleitung"
+    },
+    {
+     "t": "16:15",
+     "msg": "Lampenfuß v4: passt auf A1 und X2D, Anschlag fürs Rohr, Muster auf dem Stiel, geschlossene Netze, Regal/Teilen/Vollbild/Direktdruck; Teilen und Ins Regal in sechs weiteren Werkzeugen; Etsy-Fotos zeigen wieder verschiedene Ansichten"
+    },
+    {
+     "t": "16:15",
+     "msg": "Zusammengeführt: listen"
+    },
+    {
+     "t": "16:16",
+     "msg": "Drucken: Rolle reicht? vor dem Start (v411), Druck-Profil je Werkzeug (v400), Lager per Foto messen (v390), Karton und Porto (v168), Bettbreite in druck.js"
+    },
+    {
+     "t": "16:16",
+     "msg": "Zusammengeführt: newsfeed"
+    },
+    {
+     "t": "16:19",
+     "msg": "Einstellungen: Rolle abwarten; regeln.js gegen Seiten-Stile gehärtet; ING-Grundpreis genau"
+    },
+    {
+     "t": "16:20",
+     "msg": "Zusammengeführt: durchsicht"
+    },
+    {
+     "t": "16:24",
+     "msg": "Boards: Nummer und Name im Leuchttisch frei vom Zurück-Knopf"
+    },
+    {
+     "t": "16:26",
+     "msg": "Zusammengeführt: einstellungen"
+    },
+    {
+     "t": "16:27",
+     "msg": "Website: Bild wächst aus dem Ball und fliegt zurück (v345), Archiv nach Semester mit zugeklappten älteren (v432)"
+    },
+    {
+     "t": "16:27",
+     "msg": "Bibliothek und Leute: Feinschliff (Safari-sichere Berührungen, Leisten auf dem Tablet, Rollen-Knöpfe)"
+    },
+    {
+     "t": "16:27",
+     "msg": "Website: Digital Heritage zum Drehen, Scan der Säule als GLB mit 2,7 MB, lädt erst nach dem Antippen"
+    },
+    {
+     "t": "16:28",
+     "msg": "Zusammengeführt: bibliothek"
+    },
+    {
+     "t": "16:28",
+     "msg": "Druckbahn: Hinweis auf Motion Linear, keine leeren Kästchen, Knopf bleibt beim Umschalten stehen"
+    },
+    {
+     "t": "16:29",
+     "msg": "Maker: Kippt es? (Schwerpunkt und Kippwinkel aus der STL, v421), Geländer als geschlossene druckfertige Teile"
+    },
+    {
+     "t": "16:29",
+     "msg": "Roboter: Kopfmaße und Tonfluss am Foto vom 14.12. geeicht, Rest der Kartusche übernehmen, Foto nachträglich, Messschieber fürs Wulst-Foto"
+    },
+    {
+     "t": "16:31",
+     "msg": "Website: Wischgeste zum Schließen auch für Safari"
+    },
+    {
+     "t": "16:34",
+     "msg": "Board und Fragen: mehrere Zettel per Rahmen verschieben (v158), alte Antworten abhaken (v426), Teilweise fertig zugeklappt (v443), Antworten nach Bereich (v430)"
+    },
+    {
+     "t": "16:36",
+     "msg": "Startseite: nächste drei Fristen, Zitate merken und Fächer wählen (v359, v427, v403, v399). Kugel: Bild der Stelle geht mit, zwei Finger lang drücken meldet einen Fehler (v102, v156), nach dem Chat bleibt sie sichtbar"
+    },
+    {
+     "t": "16:38",
+     "msg": "Website: Monatsfeld heißt mo, damit der PDF-Baukasten es nicht als Beschreibung druckt"
+    },
+    {
+     "t": "16:42",
+     "msg": "Zusammengeführt: board"
+    },
+    {
+     "t": "16:42",
+     "msg": "Zusammengeführt: druckbahn"
+    },
+    {
+     "t": "16:42",
+     "msg": "Zusammengeführt: kippt"
+    },
+    {
+     "t": "16:42",
+     "msg": "Zusammengeführt: roboter"
+    },
+    {
+     "t": "16:42",
+     "msg": "Zusammengeführt: boards"
+    },
+    {
+     "t": "16:43",
+     "msg": "Druckbahn: Geländer-Teil nicht mehr gespiegelt auf dem Brett"
+    },
+    {
+     "t": "16:44",
+     "msg": "Lernkarten: Karten aus einer Datei dazulegen (Bauphysik, 80 Karten)"
+    },
+    {
+     "t": "16:47",
+     "msg": "Bereiche nach zweiter Prüfung: runder Kreis und ganzes Blatt auf der Karte, Fristen Master 2027 geprüft, Zoom gibt Text frei, Logo im Profil glatt, Laufzettel-Kopf frei"
+    },
+    {
+     "t": "16:48",
+     "msg": "Drucken: Foto-Messung rastet ein und rät nie, Zurück schließt erst das Fenster, „Am Mac öffnen“ druckt nie, Prüfung für die nächste Brücke"
+    },
+    {
+     "t": "16:50",
+     "msg": "Lampe als Ganzes: echter Schirm auf dem Fuß mit Träger oder Ring, Set drucken Platte für Platte, Kosten je Lampe in einer Zeile (v395, v118); Pinnwand: Gravur hinten, halbrunder Korb hat vorn wieder eine Wand (v123)"
+    },
+    {
+     "t": "16:50",
+     "msg": "Zusammengeführt: start"
+    },
+    {
+     "t": "16:52",
+     "msg": "Einstellungen verbunden: feste Wünsche hinter dem (i), Bewegung ruhig, Board-Farbe auch am Tag"
+    },
+    {
+     "t": "16:52",
+     "msg": "Zusammengeführt: lampe"
+    },
+    {
+     "t": "16:52",
+     "msg": "Zusammengeführt: drucken"
+    },
+    {
+     "t": "16:52",
+     "msg": "Lampe und Drucken verbunden: Regal kennt die neuen Werkzeuge, Versandmaße, Drucker-Brücke 2026.12.26, Entwurfsnamen werden nicht mehr als HTML gelesen"
+    },
+    {
+     "t": "17:00",
+     "msg": "Website: Architektur mit 157 einzelnen Bildern und echtem Text statt PDF-Blättern (arch.json), fünf Titelbilder scharf aus den Originalen, Prüfwerkzeug prüft beides"
+    },
+    {
+     "t": "17:13",
+     "msg": "Website: Bildunterschriften stehen auch auf sehr breiten Bildschirmen genau unter dem Bild"
+    },
+    {
+     "t": "17:16",
+     "msg": "Lernkarten: fertige Stapel Bauphysik und Gebäudetechnik zum Antippen, Karten aus Datei geprüft laden"
+    },
+    {
+     "t": "17:17",
+     "msg": "Zusammengeführt: website"
+    },
+    {
+     "t": "17:17",
+     "msg": "Bereiche am iPhone-Simulator geprüft: Suchfeld und Überschriften frei vom Zurück-Knopf, Zoom nach dem Zusammenziehen zuverlässig, Karte ohne Textmarkierung, Pappen mit Beschriftung"
+    },
+    {
+     "t": "17:18",
+     "msg": "Versionstexte, Notizen für Claude, Selbsttest um 20 Seiten erweitert, DESIGN.md nachgezogen"
+    },
+    {
+     "t": "17:24",
+     "msg": "Studium: Mappen für Unis ohne Namensnennung auch ohne Logo"
+    },
+    {
+     "t": "17:35",
+     "msg": "Zusammengeführt: bereiche"
+    },
+    {
+     "t": "17:35",
+     "msg": "Bereiche eingebaut, Lernkarten: Stapel Geschichte, eigener Speichername statt dem des Stapel-Studios"
+    },
+    {
+     "t": "17:40",
+     "msg": "Maker: Pflanzenstecker hat wieder seinen Stiel (fehlte in Vorschau und STL), Gramm unter den Farbknöpfen laufen nicht mehr ineinander, der Zurück-Knopf verdeckt am Rechner nicht mehr das Ende der Bedienfelder"
+    },
+    {
+     "t": "17:54",
+     "msg": "Halber Schirm (864 px): Boards-Reiter schieben sich auch bei großer Schrift nicht mehr übereinander, Leinwand hat Platz (Checkliste zu), Maker-Bühne schneidet nichts ab, Maße und Hinweise liegen frei. Abgeschickte Wettbewerbe sind keine Frist mehr (Start, Newsletter, Studium)"
+    },
+    {
+     "t": "18:00",
+     "msg": "Sicherheit: geteilte Roboter-Links und Postfach-Entwürfe können kein HTML mehr einschleusen, Kartenpaket prüft Fach und Termin, kein Bild der Stelle auf geteilten Boards, Admin-Hinweis nennt den Chat, Drucker-Brücke spielt nur ganz geladene Updates ein, newsfeed prüft auch Weiterleitungen fester Feeds"
+    },
+    {
+     "t": "18:09",
+     "msg": "Abnahme Handy: Größe Groß und Sehr groß wieder bedienbar (Kugel, Chat-Eingabe, Leisten im Bild), Zurück schließt erst Produkt, Korb und Blätter, Wischen öffnet kein Bild mehr, Lernkarten erreichbar mit Tag/Nacht, Buchungen passen ins Bild, Übersicht ohne zerbrochene Namen und Rahmen, Fragebogen im Stil der App, ohne Netz keine App in der App"
+    },
+    {
+     "t": "18:09",
+     "msg": "Zusammengeführt: fassung-2026-12-26 in Abnahme Handy (ein Konflikt: Vorschläge, Zeichen-Strich)"
+    },
+    {
+     "t": "18:11",
+     "msg": "Zusammengeführt: abnahme-sicher"
+    },
+    {
+     "t": "18:11",
+     "msg": "Website: drei Luftbilder ohne Quellenangabe herausgenommen"
+    },
+    {
+     "t": "18:12",
+     "msg": "Wettbewerbe zeigen Kosten, Abgabe, Preis und Bildrechte"
+    },
+    {
+     "t": "18:16",
+     "msg": "Roboter: Leisten-Maß im Schnitt nicht mehr abgeschnitten oder über der Düse, kein Fehler bei zu großem Druck. Website: Kopfzeile und Mailfeld auf Englisch"
+    },
+    {
+     "t": "18:16",
+     "msg": "Website: Kopfzeile bleibt wie sie war (Übersetzung griff bei Direktlinks nicht)"
+    },
+    {
+     "t": "18:17",
+     "msg": "Zusammengeführt: abnahme-rechner"
+    },
+    {
+     "t": "18:18",
+     "msg": "Abnahme Handy: Finanzen-Reiter passen ins Bild, KP-Reiter lassen sich bei sehr großer Schrift ziehen, Abzeichen verdeckt den Titel der Protokoll-Grafik nicht mehr, Chat-Feld kürzt den Hinweis"
+    },
+    {
+     "t": "18:18",
+     "msg": "Zusammengeführt: abnahme-handy"
+    },
+    {
+     "t": "18:18",
+     "msg": "Shop: Paket Wohnen als bald, neue Bilder für Küche, Café und Bad"
+    },
+    {
+     "t": "18:24",
+     "msg": "Shop, Link-Seite und Bewertung ohne Vasen: Prints, Staffage und Gutschein"
+    },
+    {
+     "t": "18:28",
+     "msg": "Drucken: Solange der X2D druckt oder der Mac einen Auftrag vorbereitet, geht kein zweiter raus (er ging bisher verloren, gemeldet wurde „Druck läuft“). Gilt im Druckdialog, auf der Drucker-Seite und in der Druck-Bibliothek"
+    },
+    {
+     "t": "18:30",
+     "msg": "Maker Space: Kacheln Schilder (mit Stiel), Desk Organizer und Schachbrett neu fotografiert, nichts mehr angeschnitten"
+    },
+    {
+     "t": "18:32",
+     "msg": "Maker: Rundungen am Desk Organizer ohne Kerben, Werte an allen Reglern mit Komma"
+    },
+    {
+     "t": "18:34",
+     "msg": "Abnahme Handy: Website-Archiv, Jahreszahlen laufen am Handy nicht mehr unter Logo und Umschalter durch. Kugel-Karte steht am iPhone über dem Home-Balken"
+    },
+    {
+     "t": "18:39",
+     "msg": "Druckbahn: Schichthöhe einer geladenen Kurve bleibt nicht mehr an Zylinder und Vase hängen"
+    },
+    {
+     "t": "18:39",
+     "msg": "Zusammengeführt: abnahme-handy"
+    },
+    {
+     "t": "18:39",
+     "msg": "Zusammengeführt: abnahme-rechner"
+    },
+    {
+     "t": "18:43",
+     "msg": "Abnahme Handy: Verlauf sagt „1 Änderung“, Pfad unter Bildschirm bleibt lesbar"
+    },
+    {
+     "t": "18:45",
+     "msg": "Kopfleiste: Einstellungen und Abmelden bleiben zwischen 1181 und 1439 px und bei großer Schrift im Bild (enge Abstände griffen nie)"
+    },
+    {
+     "t": "18:49",
+     "msg": "Tastatur: Tab läuft auf der Startseite nicht mehr durch das verdeckte Board dahinter (bis zu „Archivieren“ und „Löschen“)"
+    },
+    {
+     "t": "18:51",
+     "msg": "Aufträge: Bewertungstext und Dankeskarte sprechen niemanden mehr mit Bestellnummer an, Lagernotizen bleiben vom Packzettel weg"
+    },
+    {
+     "t": "18:53",
+     "msg": "Druck-Bibliothek: Gedrucktes steht nicht mehr für immer als „läuft“, nur am Mac Geöffnetes gilt nicht mehr als gelungen"
+    },
+    {
+     "t": "18:58",
+     "msg": "Lernen: drei Klausur-Kacheln mit Mappe, Karten und Tagen; Bücher lassen sich von außen aufschlagen"
+    },
+    {
+     "t": "18:58",
+     "msg": "Finanzen: Datumsfeld zeigt das ganze Jahr, keine „-0,00 €“, Buchung ohne Art heißt nicht mehr „undefined“"
+    },
+    {
+     "t": "18:58",
+     "msg": "Fassung 2026-12-26 hereingeholt (Finanzen: beide Änderungen behalten)"
+    },
+    {
+     "t": "19:00",
+     "msg": "Aufträge: vor „Verschickt“ eine Rückfrage mit den Beträgen, der Knopf lag eben noch als „Fertig“ an derselben Stelle"
+    },
+    {
+     "t": "19:00",
+     "msg": "Maker Space: Einführung nennt wieder, was es gibt (Einstellungen, Werkzeuge)"
+    },
+    {
+     "t": "19:01",
+     "msg": "Lernen: die fertigen Karten (Bauphysik, Gebäudetechnik, Geschichte) stehen ganz oben statt unter dem Bildrand, Kacheln passen auch bei sehr großer Schrift"
+    },
+    {
+     "t": "19:03",
+     "msg": "Zusammengeführt: fassung-2026-12-26 in Abnahme Handy, Lernen mit den drei Klausur-Kacheln der Fassung"
+    },
+    {
+     "t": "19:14",
+     "msg": "Zusammengeführt: abnahme-rechner"
+    },
+    {
+     "t": "19:14",
+     "msg": "Zusammengeführt: abnahme-handy"
+    },
+    {
+     "t": "19:15",
+     "msg": "Mappe aus Lernen: Schließen führt zurück zu Lernen; Wisch schließt Leute, statt ein Zeichen zu wählen"
+    },
+    {
+     "t": "19:19",
+     "msg": "Website: neue Ansicht Zeichnungen, 16 Handzeichnungen als weiße Linie auf Schwarz auf einer Grundlinie, Antippen zeigt das Original. Menü bleibt auch in niedrigen Fenstern ganz erreichbar"
+    },
+    {
+     "t": "19:30",
+     "msg": "Zeichnungen: in der App rücken Stadt, Titel und Pfeile über den Zurück-Knopf"
+    },
+    {
+     "t": "19:36",
+     "msg": "Zusammengeführt: zeichnungen"
+    },
+    {
+     "t": "20:00",
+     "msg": "Shop: Raumbilder und Gutschein ohne Vasen neu gerechnet. Rahmen in Eiche und im Maßstab, Maße als Randzeile unter dem Bild, Etsy-Raum aus demselben 3D-Raum"
+    },
+    {
+     "t": "20:03",
+     "msg": "Zusammengeführt: raumbilder"
+    },
+    {
+     "t": "20:03",
+     "msg": "AGB: Hinweis zu PLA ohne Vasen"
+    },
+    {
+     "t": "20:03",
+     "msg": "Website: „Als Print kaufen“ im großen Foto geht auch mit der Maus, Maße des Vorschaubilds beim Teilen stimmen"
+    },
+    {
+     "t": "20:07",
+     "msg": "Update: Lernen mit Klausuren, Shop ohne Vasen, acht Staffage-Pakete, Versionen"
     }
    ]
   }
