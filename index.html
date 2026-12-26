@@ -134,8 +134,6 @@ body.guest #hToday,body.guest .hgr.leer{display:none!important}
 .login input{font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-ctl,6px);background:var(--card)}
 .login button{font-size:16px;padding:12px;border:0;border-radius:var(--r-ctl,6px);background:var(--ink);color:var(--bg);font-weight:600;min-height:44px}
 .login .msg{min-height:1.4em;color:var(--red)}
-html.offline #home .hwrap::before{content:"Kein Netz. Neues kommt, sobald es wieder da ist.";display:block;margin:0 0 10px;font-size:13px;color:var(--amber)}
-html.offline .side::before{content:"Offline – Änderungen werden gesendet, sobald du wieder Netz hast";display:block;background:var(--red);color:#fff;font-size:12px;padding:6px 12px}
 .menub{display:none}
 @media(max-width:760px){
  .app{grid-template-columns:minmax(0,1fr)!important}
@@ -159,59 +157,252 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 @media(max-width:760px){.checks.closed{width:0;box-shadow:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script>/* pof Board: eigener Speicher (Supabase) statt Claude */
+<script>/* pof Board: eigener Speicher (Supabase) statt Claude.
+   Geht auch ohne Netz (v2, 26.12.2026): Der letzte Stand aller Dokumente liegt auf dem Gerät (IndexedDB „pofDaten“) und ist sofort da, danach kommt Neues vom Server.
+   Eine Änderung gilt sofort, liegt dann in der Schlange auf dem Gerät und geht genau einmal raus, sobald Netz da ist. Ist der Server inzwischen weiter,
+   wird feldweise zusammengeführt (misch). Passt eine Stelle nicht zusammen, gilt die vom Server, die eigene bleibt als Kopie (Einstellungen › Speicher).
+   Dateien und Bilder für unterwegs: vorrat.js und sw.js. */
 (function(){
   const API='https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/board';
-  let KEY='',NAME='',ROLE='pof',ADMIN=false;try{KEY=localStorage.getItem('pof_key')||'';NAME=localStorage.getItem('pof_name')||''}catch(e){}
-  const store=new Map();            // path -> {data, v}
+  let KEY='',NAME='',ROLE='pof',ADMIN=false,WER=null;try{KEY=localStorage.getItem('pof_key')||'';NAME=localStorage.getItem('pof_name')||'';WER=KEY&&JSON.parse(localStorage.getItem('pofWer')||'null')||null}catch(e){}
+  if(WER){ROLE=WER.role||'pof';ADMIN=!!WER.admin;if(ROLE==='gast')NAME=WER.name||NAME}/* wer hier angemeldet ist, ohne den Server zu fragen */
+  const store=new Map();            // path -> {data, v}: was die App zeigt, samt eigener Änderungen
+  const warte=new Map();            // path -> {basis, v, mein, weg, seit}: eigene Änderung, die der Server noch nicht hat, und der Stand, auf dem sie beruht
   const docL=new Map();             // path -> Set(listener)
   const colL=new Map();             // col  -> Set(listener)
-  let INV='';let since=null,ready=false,readyWait=[],pollT=null,failN=0;const inflight=new Map();
+  let INV='';let since=null,ready=false,readyWait=[],pollT=null,failN=0;
+  const pause=ms=>new Promise(r=>setTimeout(r,ms));
 
+  /* ---- Netz: gibt es Kontakt zum Server, und von wann ist der Stand? Meldet sich als Ereignis „pofnetz“ ---- */
+  const NETZ={an:null,frisch:false,krank:false,stand:0,geschickt:0};let standT=0,erstOk;const erst=new Promise(r=>erstOk=r);
+  try{NETZ.stand=+localStorage.getItem('pofStand')||0}catch(e){}
+  const ohneNetz=()=>NETZ.an===false||(NETZ.an===null&&navigator.onLine===false);
+  const netzF=t=>Object.assign(new Error(t||'Kein Netz'),{netz:true});
+  const DAFUER='Dafür braucht es Netz.';
+  const melde=()=>{document.documentElement.classList.toggle('offline',NETZ.an===false);try{dispatchEvent(new Event('pofnetz'))}catch(e){}};
+  function kontakt(ok,krank){const vor=NETZ.an+'|'+NETZ.krank,neu=ok&&!NETZ.frisch;NETZ.an=ok;NETZ.krank=!ok&&!!krank;if(ok){NETZ.frisch=true;nixT=0;NETZ.stand=Date.now();if(NETZ.stand-standT>20000)standMerken()}erstOk();if(neu||vor!==NETZ.an+'|'+NETZ.krank){melde();if(ok&&warte.size)setTimeout(poll,0)}if(ok&&fehlt.size)bilderNachholen()}/* wieder da: Wartendes gleich senden, nicht erst beim nächsten Takt */
+  function standMerken(){if(!NETZ.frisch||!KEY)return;standT=NETZ.stand;try{localStorage.setItem('pofStand',String(NETZ.stand))}catch(e){}}
+  addEventListener('offline',()=>kontakt(false));
+  /* Vor allem, was nur mit Netz geht: Ist es vielleicht schon wieder da? */
+  let nixT=0;const netzDa=async()=>{if(!ohneNetz())return true;if(navigator.onLine===false||!KEY||Date.now()-nixT<5000)return false;try{await Promise.race([holen(),pause(4000).then(()=>{throw 0})]);return true}catch(e){nixT=Date.now();return false}};
+
+  /* Ein Server, der nicht antwortet (WLAN ohne Internet, Funkloch), hält nichts auf: nach dieser Zeit gilt es als kein Netz */
+  const GEDULD={ping:15000,list:15000,set:30000,delete:20000,sign:15000,upload:240000};
+  const kopf=()=>Object.assign({'x-board-key':KEY},NAME?{'x-name':encodeURIComponent(NAME)}:{});
   async function call(op,body,extra){
-    const k0=KEY;   /* ohne Anmeldung: Login still zeigen, keine rote Meldung beim ersten Start */
-    const r=await fetch(API+'?op='+op,{method:'POST',headers:Object.assign({'x-board-key':KEY},NAME?{'x-name':encodeURIComponent(NAME)}:{},extra&&extra.headers||{'content-type':'application/json'}),body:extra&&extra.raw!==undefined?extra.raw:JSON.stringify(body||{})});
-    let j=null;try{j=await r.json()}catch(e){}
-    if(r.status===401){showLogin(k0?'Passwort stimmt nicht.':'');throw Object.assign(new Error('auth'),{code:'auth'})}
-    if(!r.ok)throw Object.assign(new Error(j&&j.message||('Fehler '+r.status)),{code:j&&j.error});
-    return j;
+    const k0=KEY,ab=new AbortController();let t=setTimeout(()=>ab.abort(),GEDULD[op]||30000);   /* ohne Anmeldung: Login still zeigen, keine rote Meldung beim ersten Start */
+    try{
+      let r,j=null;
+      try{r=await fetch(API+'?op='+op,{method:'POST',signal:ab.signal,headers:Object.assign(kopf(),extra&&extra.headers||{'content-type':'application/json'}),body:extra&&extra.raw!==undefined?extra.raw:JSON.stringify(body||{})})}catch(e){throw netzF()}
+      clearTimeout(t);t=setTimeout(()=>ab.abort(),120000);/* die Antwort läuft schon: auf schwachem Netz darf sie dauern */
+      try{j=await r.json()}catch(e){if(r.ok)throw netzF()}
+      if(r.status===401){if(WER&&k0&&k0===KEY&&!(await wirklichAb()))throw netzF('Server antwortet nicht');if(k0&&k0===KEY&&WER)await LA.abgemeldet();showLogin(k0?(WER?'Bitte neu anmelden.'+(warte.size?' '+wieviele(warte.size)+(warte.size===1?' geht':' gehen')+' danach raus.':''):'Passwort stimmt nicht.'):'');throw Object.assign(new Error('auth'),{code:'auth'})}
+      if(!r.ok)throw Object.assign(new Error(j&&j.message||('Fehler '+r.status)),{code:j&&j.error,status:r.status},r.status>=500||r.status===429||r.status===408?{netz:true,krank:true}:{});
+      return j;
+    }finally{clearTimeout(t)}
   }
+  /* Ein einzelnes „nicht angemeldet“ kann ein Schluckauf der Datenbank sein. Erst wenn es dabei bleibt, wird abgemeldet und das Gerät geleert */
+  let abP=null;const wirklichAb=()=>abP||(abP=(async()=>{for(let i=0;i<2;i++){await pause(1500);const r=await fetch(API+'?op=ping',{method:'POST',headers:Object.assign(kopf(),{'content-type':'application/json'}),body:'{}'}).catch(()=>null);if(!r||r.status!==401)return false}return true})().finally(()=>{abP=null}));
   const clone=o=>JSON.parse(JSON.stringify(o));
   const colOf=p=>p.split('/')[0], idOf=p=>p.split('/')[1];
+  const wieviele=n=>n===1?'1 Änderung':n+' Änderungen';
+
+  /*MISCH*/
+  /* ---- Zusammenführen: basis = worauf meine Änderung beruht, mein = meine Fassung, dort = der Server jetzt ----
+     Felder und Listen-Einträge (nach id) einzeln. Nur auf einer Seite geändert: diese gilt. Auf beiden verschieden: der Server gilt, meine Stelle kommt in streit.
+     Nie verloren: neue Einträge beider Seiten; was der eine löscht und der andere ändert, bleibt. Die Reihenfolge der Felder ist egal (Postgres sortiert sie um). */
+  function gleich(a,b){if(a===b)return true;if(a==null||b==null)return a==null&&b==null&&(a===undefined)===(b===undefined);if(typeof a!=='object'||typeof b!=='object')return false;
+    if(Array.isArray(a)!==Array.isArray(b))return false;if(Array.isArray(a)){if(a.length!==b.length)return false;for(let i=0;i<a.length;i++)if(!gleich(a[i],b[i]))return false;return true}
+    let n=0;for(const k in a){if(a[k]===undefined)continue;n++;if(!gleich(a[k],b[k]))return false}for(const k in b)if(b[k]!==undefined)n--;return n===0}
+  const LAGE=new Set(['x','y','w','h','x1','y1','x2','y2','z','pts','p','order']),STEMPEL=new Set(['by','name','ed','edName','edAt','at']),ZEIT=/^(ts|at|updated|stand|t)$|(At|_ts|_at)$/;
+  const KENN=['id','key','k','path','uid','fach','name','n','titel','title','t','url','u','at','ts','datum','d'];
+  const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+  function misch(basis,mein,dort,art){const streit=[];
+    /* dieselbe Textstelle an zwei verschiedenen Orten geändert: beides übernehmen. Nur Fließtext, nie Daten oder Kennungen */
+    const text=(b,m,s)=>{if(b.length<12||![b,m,s].every(x=>/\s/.test(x)))return null;const d=x=>{let a=0;while(a<b.length&&a<x.length&&b[a]===x[a])a++;let e=0;while(e<b.length-a&&e<x.length-a&&b[b.length-1-e]===x[x.length-1-e])e++;return{a,z:b.length-e,neu:x.slice(a,x.length-e)}};
+      let p=d(m),q=d(s);if(p.a>q.a)[p,q]=[q,p];return p.z<q.a?b.slice(0,p.a)+p.neu+b.slice(p.z,q.a)+q.neu+b.slice(q.z):null};
+    const eins=(b,m,s,pf)=>{const k=pf[pf.length-1];
+      if(LAGE.has(k)&&(typeof m==='number'||Array.isArray(m)))return m;/* Platz auf dem Board: deiner */
+      if(typeof m==='number'&&typeof s==='number'&&m>1e11&&s>1e11&&ZEIT.test(k))return Math.max(m,s);
+      if(typeof b==='string'&&typeof m==='string'&&typeof s==='string'){const t=text(b,m,s);if(t!==null)return t}
+      streit.push({pf,meine:m,andere:s});return s};
+    const reihe=(H,N)=>{const o=H.slice(),da=new Set(H);N.forEach((id,i)=>{if(da.has(id))return;let p=i-1;while(p>=0&&!da.has(N[p]))p--;o.splice(p<0?0:o.indexOf(N[p])+1,0,id);da.add(id)});return o};
+    const nachK=(b,m,s,kv,pf,schritt)=>{const I=L=>new Map(L.map(x=>[kv(x),x])),Bm=I(b),Mm=I(m),Sm=I(s);
+      const um=L=>{const g=[...Bm.keys()].filter(k=>L.has(k)),h=[...L.keys()].filter(k=>Bm.has(k));return g.some((k,i)=>k!==h[i])};
+      const O=um(Mm)&&!um(Sm)?reihe([...Mm.keys()],[...Sm.keys()]):reihe([...Sm.keys()],[...Mm.keys()]),aus=[];
+      for(const k of O){const bb=Bm.get(k),mm=Mm.get(k),ss=Sm.get(k);let v;
+        if(mm!==undefined&&ss!==undefined)v=drei(bb,mm,ss,pf.concat([schritt(k)]));else if(mm!==undefined)v=bb!==undefined&&gleich(bb,mm)?undefined:mm;else v=bb!==undefined&&gleich(bb,ss)?undefined:ss;
+        if(v!==undefined)aus.push(v)}return aus};
+    const liste=(b,m,s,pf)=>{const alle=b.concat(m,s),eind=(L,f)=>new Set(L.map(f)).size===L.length;
+      if(alle.every(x=>typeof x==='string'))return [b,m,s].every(L=>eind(L,x=>x))?nachK(b,m,s,x=>x,pf,k=>k):eins(b,m,s,pf);
+      if(!alle.every(obj))return eins(b,m,s,pf);
+      const k=KENN.find(k=>alle.every(x=>x[k]!=null&&x[k]!==''&&typeof x[k]!=='object')&&[b,m,s].every(L=>eind(L,x=>x[k])));
+      if(k)return nachK(b,m,s,x=>x[k],pf,v=>({[k]:v}));
+      if(b.length===m.length&&m.length===s.length)return m.map((x,i)=>drei(b[i],x,s[i],pf.concat([i])));
+      const js=x=>obj(x)?'{'+Object.keys(x).sort().map(q=>q+':'+js(x[q]))+'}':JSON.stringify(x),z=()=>{const n={};return x=>{const j=js(x);n[j]=(n[j]||0)+1;return j+'#'+n[j]}};
+      const K=new Map();for(const L of [b,m,s]){const f=z();for(const x of L)K.set(x,f(x))}return nachK(b,m,s,x=>K.get(x),pf,()=>'')};
+    const drei=(b,m,s,pf)=>{if(gleich(m,s)||gleich(m,b))return s;if(gleich(s,b))return m;if(m===undefined)return s;if(s===undefined)return m;
+      if(obj(m)&&obj(s)){const g=obj(b)?b:{},r={};for(const k of new Set(Object.keys(s).concat(Object.keys(m)))){const v=art==='board'&&STEMPEL.has(k)?s[k]:drei(g[k],m[k],s[k],pf.concat([k]));if(v!==undefined)r[k]=v}return r}/* wer und wann stempelt der Server */
+      if(Array.isArray(m)&&Array.isArray(s))return liste(Array.isArray(b)?b:[],m,s,pf);
+      return eins(b,m,s,pf)};
+    return{wert:drei(basis==null?undefined:basis,mein,dort,[]),streit}}
+  /*ENDE MISCH*/
+
+  /* ---- Lager auf dem Gerät: docs (Stand vom Server), wartet (Schlange), kopien (eigene Fassungen nach einem Streit), meta ----
+     Gehört immer nur dem, der angemeldet ist: Abmelden und neu Anmelden leeren es. Dokumente mit Schlüsseln darin kommen nie hinein. */
+  const LA=(()=>{let dbP=null,t=0,dringend=false,voll=false,geht=false;const TAB=Math.random().toString(36).slice(2),NAME_DB='pofDaten',schmutz=new Set(),lauf=new Map(),NOT='pofNot_';
+    const NIE=/^backup\//,HEISS=new Set(['hash','token','secret','password','passwort','pw','schluessel','apikey','api_key','access_code','accesscode','key_sha256']);
+    const heiss=x=>{if(!x||typeof x!=='object')return false;for(const k in x){const v=x[k];if(typeof v==='string'?v.length>11&&HEISS.has(k.toLowerCase()):heiss(v))return true}return false};
+    const auf=()=>dbP||(dbP=new Promise((ok,no)=>{const z=setTimeout(()=>no(new Error('Lager öffnet nicht')),6000);const r=indexedDB.open(NAME_DB,1);
+      r.onupgradeneeded=()=>{for(const n of ['docs','wartet','kopien','meta'])if(!r.result.objectStoreNames.contains(n))r.result.createObjectStore(n)};
+      r.onsuccess=()=>{clearTimeout(z);const d=r.result;d.onclose=()=>{dbP=null};d.onversionchange=()=>{d.close();dbP=null};ok(d)};r.onerror=()=>{clearTimeout(z);no(r.error)}}).catch(e=>{dbP=null;throw e}));
+    /* Das iPhone kappt die Verbindung zum Lager manchmal, wenn die App lange im Hintergrund war: dann einmal neu öffnen */
+    async function tx(namen,art,f){for(let v=0;;v++){try{const d=await auf();return await new Promise((ok,no)=>{const q=d.transaction(namen,art);let r;q.oncomplete=()=>ok(r&&r.wert!==undefined?r.wert:r);q.onabort=q.onerror=()=>no(q.error||new Error('Lager'));r=f(n=>q.objectStore(n))})}
+      catch(e){if(e&&/Quota/i.test(e.name))throw e;dbP=null;if(v)throw e}}}
+    /* Speicher voll: zuletzt gesehene Bilder weichen den eigenen Änderungen */
+    async function schreibe(namen,f){try{await tx(namen,'readwrite',f)}catch(e){try{for(const c of ['pof-gesehen-1','pof-bilder-1'])await caches.delete(c);await tx(namen,'readwrite',f)}catch(x){if(!voll){voll=true;melde()}throw x}}if(voll){voll=false;melde()}}
+    async function laden(){const L=await tx(['docs','wartet','meta'],'readonly',o=>{const r={wert:{}},w=r.wert,h=(n,q,k)=>{o(n)[q]().onsuccess=e=>{w[k]=e.target.result}};h('docs','getAllKeys','dk');h('docs','getAll','dv');h('wartet','getAllKeys','wk');h('wartet','getAll','wv');o('meta').get('stand').onsuccess=e=>{w.stand=e.target.result};return r});
+      L.docs=new Map(L.dk.map((k,i)=>[k,L.dv[i]]));L.wartet=new Map(L.wk.map((k,i)=>[k,Object.assign(L.wv[i],{anker:L.wv[i].mein})]));
+      /* Notizen aus dem Moment, in dem die App zuging */
+      try{for(const k of Object.keys(localStorage))if(k.startsWith(NOT)){const p=k.slice(NOT.length),n=JSON.parse(localStorage.getItem(k)),a=L.wartet.get(p);if(a)Object.assign(n,{marke:a.marke,anker:a.mein});L.wartet.set(p,n);schmutzW.add(p)}}catch(e){}
+      return L}
+    const schmutzW=new Set();
+    const notiere=(p,e)=>{try{localStorage.setItem(NOT+p,JSON.stringify({basis:e.basis,v:e.v,mein:e.mein,weg:!!e.weg,seit:e.seit}))}catch(x){}},notizWeg=p=>{try{localStorage.removeItem(NOT+p)}catch(x){}};
+    /* Eine Änderung sichern. Kommen mehrere kurz nacheinander, zählt die letzte; ein anderes Fenster, das dasselbe Dokument geändert hat, wird eingemischt */
+    function schlange(p){const l=lauf.get(p);if(l){l.nochmal=true;if(geht&&warte.has(p))notiere(p,warte.get(p));return l.p}const l2={nochmal:false};if(geht&&warte.has(p))notiere(p,warte.get(p));
+      l2.p=(async()=>{try{do{l2.nochmal=false;await einZeile(p)}while(l2.nochmal);notizWeg(p)}catch(e){}finally{lauf.delete(p)}})();lauf.set(p,l2);return l2.p}
+    const uebernimm=(p,a)=>{const had=store.get(p);warte.set(p,Object.assign({},a,{anker:a.mein}));if(a.weg){store.delete(p);if(had)fireCol(colOf(p),[{type:'removed',path:p,data:had.data}],true)}else{store.set(p,{data:a.mein,v:a.v});fireCol(colOf(p),[{type:had?'modified':'added',path:p,data:a.mein}],true)}fireDoc(p,true)};
+    async function einZeile(p){const e=warte.get(p);let fremd=false,m,m0;if(!e){await schreibe(['wartet'],o=>{o('wartet').delete(p)});return}
+      await schreibe(['wartet'],o=>{const s=o('wartet');fremd=false;s.get(p).onsuccess=q=>{const a=q.target.result;m=m0=e.mein;
+          if(a&&a.marke!==e.marke&&!a.weg&&!e.weg&&!gleich(a.mein,m)){m=misch(e.anker===undefined?e.basis:e.anker,m,a.mein,artVon(p)).wert;fremd=true}
+          s.put({basis:e.basis,v:e.v,mein:m,weg:!!e.weg,seit:e.seit,unklar:!!e.unklar,marke:TAB+(++nr)},p)}});
+      e.marke=TAB+nr;e.anker=m;if(fremd&&warte.get(p)===e){m=e.mein=e.mein===m0?m:misch(m0,e.mein,m,artVon(p)).wert;store.set(p,{data:m,v:e.v});fireCol(colOf(p),[{type:'modified',path:p,data:m}],true);fireDoc(p,true)}
+      if(funk)funk.postMessage(p)}
+    /* Andere Fenster derselben App: gleich dieselbe Änderung zeigen */
+    let funk=null,nr=0;const holW=p=>tx(['wartet'],'readonly',o=>{const r={wert:null};o('wartet').get(p).onsuccess=q=>{r.wert=q.target.result||null};return r});
+    try{funk=new BroadcastChannel('pof-daten');funk.onmessage=async e=>{const p=e.data;if(typeof p!=='string'||!ready||!KEY)return;try{const a=await holW(p),w=warte.get(p);if(!a||w&&(w.marke===a.marke||gleich(w.mein,a.mein)&&!w.weg===!a.weg))return;if(w)schlange(p);else{uebernimm(p,a);melde()}}catch(x){}}}catch(e){}
+    /* Vor dem Senden: Was ein anderes Fenster schon geschickt hat, fällt hier raus, was es noch liegen ließ, kommt dazu */
+    async function abgleich(){let L;try{L=await tx(['wartet'],'readonly',o=>{const r={wert:{}};o('wartet').getAllKeys().onsuccess=e=>{r.wert.k=e.target.result};o('wartet').getAll().onsuccess=e=>{r.wert.w=e.target.result};return r})}catch(e){return}
+      const da=new Map(L.k.map((k,i)=>[k,L.w[i]]));for(const [p,e] of [...warte])if(e.marke&&!da.has(p)&&!lauf.has(p)&&e.mein===e.anker){warte.delete(p);(e.ruf||[]).forEach(x=>x.ok())}for(const [p,a] of da)if(!warte.has(p)&&!lauf.has(p))uebernimm(p,a)}
+    let sDa=null;
+    async function spuele(){clearTimeout(t);t=0;if(!KEY||!ready||!since||(!schmutz.size&&since===sDa))return;const P=[...schmutz],s=since;schmutz.clear();
+      try{await schreibe(['docs','meta'],o=>{const D=o('docs');for(const p of P){const w=warte.get(p),e=w?(w.basis==null?null:{data:w.basis,v:w.v}):store.get(p);if(!e||NIE.test(p)||heiss(e.data)){D.delete(p);continue}
+          D.get(p).onsuccess=q=>{const a=q.target.result;if(!a||a.v<=e.v)D.put({d:e.data,v:e.v},p)}}
+        const M=o('meta');M.get('stand').onsuccess=q=>{const a=q.target.result||{};M.put({since:a.since>s?a.since:s,voll:Math.max(a.voll||0,vollT)},'stand')}});sDa=s}
+      catch(e){P.forEach(p=>schmutz.add(p))}}
+    /* Stand sichern: gleich nach dem Arbeiten, Live-Bilder (Rhino, Bildschirm) seltener */
+    function bald(p){if(p){schmutz.add(p);if(!/^(rhino|desktop|drucker)\//.test(p))dringend=true}if(t&&!dringend)return;clearTimeout(t);const d=dringend?900:12000;dringend=false;t=setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>spuele(),{timeout:2000}),d)}
+    async function leeren(auch){clearTimeout(t);t=0;schmutz.clear();sDa=null;const N=auch===false?['docs','meta']:['docs','wartet','kopien','meta'];try{await tx(N,'readwrite',o=>{N.forEach(n=>o(n).clear())})}catch(e){}if(auch!==false)try{for(const k of Object.keys(localStorage))if(k.startsWith(NOT))localStorage.removeItem(k)}catch(e){}}
+    /* Alles von diesem Gerät: Dokumente, Schlange, Bilder, Lernstand, Entwürfe. Bleibt: die App selbst und wie sie aussieht */
+    const BLEIBT=/^(pofTheme|pofGroesse|pofBewegung|pofBoardBg|pofBoardCol|pofLang|pofSat|pofSab|pofGeraetId|pofGemeldet_.*|pofInstallZu|pofIntro.*|pofStil)$/;
+    async function allesWeg(){geht=false;await leeren();try{if(dbP)(await dbP).close()}catch(e){}dbP=null;await Promise.all(['pofBib','lernkarten','pofRobot',NAME_DB].map(n=>new Promise(ok=>{setTimeout(ok,900);try{const r=indexedDB.deleteDatabase(n);r.onsuccess=r.onerror=ok}catch(e){ok()}})));
+      try{for(const c of await caches.keys())if(!/^pof-(board|fremd)-/.test(c))await caches.delete(c)}catch(e){}
+      try{for(const k of Object.keys(localStorage))if(/^pof/i.test(k)&&!BLEIBT.test(k)||k==='uniDone')localStorage.removeItem(k);sessionStorage.clear()}catch(e){}}
+    /* Von anderswo abgemeldet („Alle anderen Geräte abmelden“): alles vom Server ist hier weg. Was nur hier lag (Lernstand, Entwürfe, noch nicht
+       Gesendetes), wartet auf dieselbe Person; meldet sich jemand anderes an, geht auch das */
+    const ABBILD=/^(pofFinanzen|pofAuftraege|pofInsta|pofInstaGen|pofBewerb|pofPortfolioSets|pofNewsPrefs|pofRegal|pofMakerLetzte|pofLeute.*|pofOrbQ|pofBibNotiz_.*|pofStand)$/;
+    async function abgemeldet(){await Promise.all([...warte.keys()].map(schlange));await leeren(false);try{for(const c of await caches.keys())if(!/^pof-(board|fremd)-/.test(c))await caches.delete(c);
+      for(const k of Object.keys(localStorage))if(ABBILD.test(k))localStorage.removeItem(k);localStorage.setItem('pofZuletzt',WER.role+':'+(WER.name||''))}catch(e){}}
+    const lies=(n,k)=>tx([n],'readonly',o=>{const r={wert:null};(k===undefined?o(n).getAll():o(n).get(k)).onsuccess=e=>{r.wert=e.target.result===undefined?null:e.target.result};return r}).catch(()=>null);
+    addEventListener('pagehide',()=>{geht=true;for(const p of lauf.keys())if(warte.has(p))notiere(p,warte.get(p));standMerken();spuele()});addEventListener('pageshow',()=>{geht=false});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){geht=true;standMerken();spuele()}else geht=false});
+    return{laden,schlange,abgleich,bald,leeren,allesWeg,abgemeldet,lies,schmutzW,setze:(n,k,w)=>tx([n],'readwrite',o=>{w===undefined?o(n).delete(k):o(n).put(w,k)}).catch(()=>{}),get voll(){return voll}}})();
+  let vollT=0;
+  const artVon=p=>/^g?tasks\//.test(p)?'board':'';
+
   function snapDoc(path,pending){const e=store.get(path);return{id:idOf(path),exists:!!e,data:()=>e?clone(e.data):undefined,metadata:{fromCache:!ready,hasPendingWrites:!!pending}}}
   function fireDoc(path,pending){const s=docL.get(path);if(s)for(const f of s){try{f(snapDoc(path,pending))}catch(e){console.error(e)}}}
   function fireCol(col,changes,pending){const s=colL.get(col);if(!s||!changes.length)return;
     for(const l of s){try{l({metadata:{fromCache:!ready,hasPendingWrites:!!pending},docChanges:()=>changes.map(c=>({type:c.type,doc:{id:idOf(c.path),data:()=>clone(c.data||{})}})),docs:[...store.keys()].filter(p=>colOf(p)===col).map(p=>({id:idOf(p),data:()=>clone(store.get(p).data)}))})}catch(e){console.error(e)}}}
+  /* Zwei Geräte im selben Moment: Das andere hat seine Fassung geschickt, ohne meine zu kennen, dann fehlt meine Änderung darin. Sie kommt noch einmal dazu.
+     gesendet: Dokument -> was ich zuletzt geschickt habe (mein) und worauf es beruhte (basis) */
+  const gesendet=new Map(),LEISE=/^(claude\/(nutzung|anmeldungen)|maker\/(letzte|regal_status))$/;/* LEISE: schreibt die App von selbst, dort gibt es keinen Streit zu melden */
+  function merkeGesendet(p,basis,mein,r){const h=store.get(p),at=Date.parse(r.updated_at)||0,G=gesendet.get(p),jung=G&&at-G.at<4000&&at-G.ab<12000;if(!at||h&&h.v>r.version)return;
+    gesendet.delete(p);gesendet.set(p,{basis:jung?G.basis:basis,mein,v:r.version,at,ab:jung?G.ab:at});if(gesendet.size>40)gesendet.delete(gesendet.keys().next().value)}
+  function ueberholt(p,r,w){const G=gesendet.get(p);if(!G||!(r.version>G.v))return w;gesendet.delete(p);
+    if(r.deleted||LEISE.test(p)||Math.abs((Date.parse(r.updated_at)||0)-G.at)>3000)return w;/* später als 3 Sekunden: Wer dann ändert, hat meine Fassung gesehen */
+    if(w){if(!w.weg)w.basis=G.basis;return w}
+    if(gleich(misch(G.basis,G.mein,r.data,artVon(p)).wert,r.data))return w;
+    const n={basis:G.basis,v:G.v,mein:G.mein,weg:false,seit:Date.now()};warte.set(p,n);return n}
+  /* Neues vom Server. Liegt dazu eine eigene Änderung in der Schlange, wird zusammengeführt statt überschrieben */
   function apply(rows){
-    const byCol=new Map();
+    const byCol=new Map(),merk=(p,x)=>{const c=colOf(p);(byCol.get(c)||byCol.set(c,[]).get(c)).push(Object.assign({path:p},x))};
     for(const r of rows){
-      if(!since||r.updated_at>since)since=r.updated_at;
-      if(inflight.get(r.path))continue;
-      const had=store.get(r.path);
-      if(r.deleted){if(had){store.delete(r.path);(byCol.get(r.col)||byCol.set(r.col,[]).get(r.col)).push({type:'removed',path:r.path,data:had.data})}}
-      else{if(had&&had.v>=r.version)continue;store.set(r.path,{data:r.data,v:r.version});(byCol.get(r.col)||byCol.set(r.col,[]).get(r.col)).push({type:had?'modified':'added',path:r.path,data:r.data})}
+      if(r.updated_at&&(!since||r.updated_at>since))since=r.updated_at;
+      const p=r.path,had=store.get(p),w=ueberholt(p,r,warte.get(p));
+      if(w){if(r.version>w.v){einarbeiten(p,w,r.deleted?undefined:r.data,r.version);const e=store.get(p);LA.bald(p);if(e)merk(p,{type:had?'modified':'added',data:e.data});else if(had)merk(p,{type:'removed',data:had.data})}continue}
+      if(r.deleted){if(had){store.delete(p);LA.bald(p);merk(p,{type:'removed',data:had.data});aufraeumen()}}
+      else{if(had&&had.v>=r.version)continue;store.set(p,{data:r.data,v:r.version});LA.bald(p);merk(p,{type:had?'modified':'added',data:r.data})}
     }
     for(const [col,ch] of byCol){fireCol(col,ch,false);for(const c of ch)fireDoc(c.path,false)}
   }
+  /* Der Server ist weiter als der Stand, auf dem meine Änderung beruht */
+  function einarbeiten(p,w,dort,v){w.v=v;
+    if(w.weg){if(dort!==undefined){streitMerken(p,dort,[{pf:[],meine:null,andere:null,weg:1}]);store.set(p,{data:dort,v})}fertig(p,w);return}
+    if(dort===undefined){if(ROLE==='gast'){streitMerken(p,w.mein,[{pf:[],meine:w.mein,andere:null}]);store.delete(p);fertig(p,w);return}w.basis=null;LA.schlange(p);return}/* dort gelöscht, hier geändert: bleibt */
+    const m=misch(w.basis,w.mein,dort,artVon(p));if(artVon(p))freiPlatz(dort,m.wert);if(m.streit.length&&!LEISE.test(p))streitMerken(p,m.wert,m.streit);
+    w.basis=dort;w.mein=m.wert;store.set(p,{data:m.wert,v});if(gleich(m.wert,dort))fertig(p,w);else LA.schlange(p)}
+  function fertig(p,w,f){if(warte.get(p)===w)warte.delete(p);LA.schlange(p);const R=w.ruf||[];w.ruf=null;R.forEach(x=>f?x.no(f):x.ok())}
+  const ruhe=()=>{for(const w of warte.values()){const R=w.ruf||[];w.ruf=null;R.forEach(x=>x.ok())}};/* sicher auf dem Gerät: wer wartet, darf weiter */
+  /* Eigene Fassung einer Stelle behalten, die auf zwei Geräten verschieden geändert wurde */
+  const WO={todo:'To-do',tasks:'Board',gtasks:'Board',bib:'Bibliothek',bibnotiz:'Buch-Notizen',finanzen:'Finanzen',maker:'Maker Space',profil:'Profil',insta:'Post-Planer',posten:'Posten',claude:'Claude',uni:'Studium',karte:'Karte',modell:'Modellbau',roboter:'Roboter',cockpit:'Cockpit',news:'Newsletter',ordner:'Ordner',web:'Website',shop:'Shop',kalender:'Kalender',vorschlaege:'Vorschläge',boards:'KP-Board',drucker:'Drucker'};
+  const kurz=(x,n)=>{x=(typeof x==='string'?x:x==null?'':obj(x)?String(x.kurz||x.text||x.t||x.title||x.titel||x.name||'')||JSON.stringify(x):JSON.stringify(x)).replace(/\s+/g,' ').trim();return x.length>n?x.slice(0,n-1)+'…':x};
+  const nur=(x,s)=>{if(x==null)return undefined;if(!obj(s))return x[s];const k=Object.keys(s)[0];return Array.isArray(x)?x.find(y=>y&&y[k]===s[k]):undefined};
+  function streitMerken(p,data,L){const at=Date.now();L.slice(0,40).forEach((s,i)=>{let x=data,n='';for(const q of s.pf.slice(0,-1)){x=nur(x,q);if(obj(q)&&x)n=kurz(x,60)}if(n===kurz(s.andere,60))n='';
+      LA.setze('kopien',at+'-'+i,{id:at+'-'+i,at,path:p,pf:s.pf,wo:(WO[colOf(p)]||colOf(p))+(artVon(p)&&data&&data.title?' „'+kurz(data.title,40)+'“':''),was:n,meine:s.meine,andere:s.andere,weg:s.weg})});
+    NETZ.streit=(NETZ.streit||0)+L.length;melde()}
+
+  let holP=null,letzt=0,neuT=0,gastDa=false,raumT=0;
+  /* Verschwindet ein Dokument, gehen auch seine Bilder vom Gerät (vorrat.js) */
+  const aufraeumen=()=>{clearTimeout(raumT);raumT=setTimeout(()=>window.pofAufraeumen&&pofAufraeumen(),2500)};
+  const holen=ganz=>holP||(holP=(async()=>{
+      /* Beim ersten Mal 15 Sekunden überlappen: Was zur gleichen Zeit geschrieben wurde, kann sonst durchrutschen */
+      const s=ganz?null:since,z=Date.parse(s),ab=s&&!NETZ.frisch&&z?new Date(z-15000).toISOString():s;
+      const j=await call('list',ab?{since:ab}:{});if(!j||!Array.isArray(j.docs))throw netzF();
+      const first=!ready,R=j.docs;ready=true;
+      if(!s){vollT=Date.now();const da=new Set(R.map(r=>r.path));for(const [p,w] of warte)if(w.v&&!da.has(p))R.push({path:p,version:w.v+.5,deleted:true});for(const p of store.keys())if(!da.has(p)&&!warte.has(p))R.push({path:p,deleted:true})}
+      apply(R);letzt=Date.now();LA.bald();if(first)ersteLieferung();kontakt(true)})().finally(()=>{holP=null}));
+  /* erste Lieferung (vom Gerät oder vom Server): leere Sammlungen und fehlende Dokumente auch melden */
+  function ersteLieferung(){
+    for(const [col,s] of colL){if([...store.keys()].some(p=>colOf(p)===col))continue;for(const l of s){try{l({metadata:{fromCache:false,hasPendingWrites:false},docChanges:()=>[],docs:[]})}catch(e){}}}
+    for(const p of docL.keys())if(!store.has(p))fireDoc(p,false);
+    readyWait.splice(0).forEach(f=>f())}
   async function poll(){
     clearTimeout(pollT);
     if(!KEY){return}
-    try{
-      const j=await call('list',since?{since}:{});
-      const first=!ready;ready=true;
-      apply(j.docs||[]);
-      if(first){
-        // erste Lieferung: leere Sammlungen und fehlende Dokumente auch melden
-        for(const [col,s] of colL){if([...store.keys()].some(p=>colOf(p)===col))continue;for(const l of s){try{l({metadata:{fromCache:false,hasPendingWrites:false},docChanges:()=>[],docs:[]})}catch(e){}}}
-        for(const p of docL.keys())if(!store.has(p))fireDoc(p,false);
-        readyWait.splice(0).forEach(f=>f());
-      }
-      failN=0;setOnline(true);
-    }catch(e){if(e.code==='auth')return;failN++;setOnline(false)}
-    pollT=setTimeout(poll,document.hidden?15000:(failN?Math.min(30000,3000*failN):2500));
+    try{await holen();failN=0;if(warte.size)senden();
+      /* Ab und zu alles neu holen, damit sich nichts Altes festsetzt. Gäste bei jedem Start: Was nicht mehr geteilt ist, verschwindet vom Gerät */
+      if((Date.now()-vollT>(ROLE==='gast'?6e5:432e5)||ROLE==='gast'&&!gastDa)&&!neuT)neuT=setTimeout(()=>{neuT=0;holen(true).then(()=>{gastDa=true;aufraeumen()}).catch(()=>{})},ROLE==='gast'?800:15000)}
+    catch(e){if(e.code==='auth')return;if(!e.netz)console.error(e);failN++;ruhe();kontakt(false,e.krank);if(LA.voll)for(const p of warte.keys())LA.schlange(p)}
+    clearTimeout(pollT);pollT=setTimeout(poll,document.hidden?15000:(failN?Math.min(warte.size?12000:30000,3000*failN):2500));
   }
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
-  window.addEventListener('online',()=>poll());
+  window.addEventListener('online',()=>{failN=0;poll()});
+
+  /* ---- Senden: ein Dokument nach dem anderen, in einem Fenster zur Zeit. Vorher nachsehen, was der Server Neues hat ---- */
+  let sendP=null;
+  /* Wer die App verlässt, gibt das Schloss sofort frei: Safari legt Seiten schlafen, die es sonst mitnehmen. Nach 4 s geht es auch ohne (doppelt Gesendetes erkennt der Vergleich) */
+  let wegOk;const weg=()=>new Promise(r=>{wegOk=r});addEventListener('pagehide',()=>wegOk&&wegOk());addEventListener('pageshow',e=>{if(e.persisted){sendP=null;poll()}});
+  const schloss=f=>{if(!navigator.locks)return f();const ab=new AbortController(),t=setTimeout(()=>ab.abort(),4000);return navigator.locks.request('pof-senden',{signal:ab.signal},()=>{clearTimeout(t);return Promise.race([f(),weg()])}).catch(e=>{if(e&&e.name==='AbortError')return f();throw e})};
+  function senden(){return sendP||(sendP=schloss(async()=>{await LA.abgleich();for(let i=0;i<60&&warte.size;i++){if(i)await pause(Math.min(4000,i*150));if(Date.now()-letzt>200)await holen();for(const p of [...warte.keys()]){if(Date.now()-letzt>1000)await holen();const w=warte.get(p);if(w)await einSenden(p,w)}}})
+    .then(()=>true,e=>{if(e&&e.code==='auth')return false;failN=failN||1;ruhe();kontakt(false,e&&e.krank);return false}).then(ok=>{sendP=null;melde();if(ok&&warte.size)senden()}))}
+  async function einSenden(p,w){const g=w.mein,weg=w.weg,b0=w.basis;let r;
+    try{r=await call(weg?'delete':'set',weg?{path:p,basis:w.v}:{path:p,data:g,basis:w.v})}
+    catch(e){if(e.netz){w.unklar=true;LA.schlange(p);throw e}/* vielleicht angekommen: beim nächsten Mal zeigt der Vergleich es */
+      if(e.code==='auth')throw e;if(e.code==='neuer'){letzt=0;if((w.neu=(w.neu||0)+1)>2){w.neu=0;await holen(true)}return}/* jemand war schneller: Stand holen, zusammenführen, noch einmal */
+      /* Der Server will es nicht (zu groß, nicht erlaubt): seinen Stand zeigen, die eigene Fassung behalten */
+      if(!(w.ruf&&w.ruf.length)||/^too_/.test(e.code))streitMerken(p,g||w.basis,[{pf:[],meine:g,andere:null,grund:e.message}]);const had=store.get(p);if(w.basis!=null)store.set(p,{data:w.basis,v:w.v});else store.delete(p);fertig(p,w,e);
+      fireCol(colOf(p),[w.basis!=null?{type:had?'modified':'added',path:p,data:w.basis}:{type:'removed',path:p,data:had&&had.data}],false);fireDoc(p,false);return}
+    NETZ.geschickt++;NETZ.an=true;if(!weg&&r&&r.version)merkeGesendet(p,b0,r.data||g,r);
+    if(warte.get(p)!==w)return;/* die Abfrage war schneller und hat es schon abgehakt */
+    if(weg){if(w.weg)fertig(p,w);else{w.basis=null;w.unklar=false;LA.schlange(p)}LA.bald(p);return}
+    if(!r||!(r.version>w.v)){if(r&&w.mein===g)fertig(p,w);return}
+    const s=r.data||g;w.v=r.version;w.basis=s;w.unklar=false;LA.bald(p);
+    if(w.mein===g&&!w.weg){store.set(p,{data:s,v:r.version});fertig(p,w)}
+    else if(!w.weg){w.mein=misch(g,w.mein,s,artVon(p)).wert;store.set(p,{data:w.mein,v:r.version});if(gleich(w.mein,s))fertig(p,w);else LA.schlange(p)}
+    if(store.has(p)&&!gleich(store.get(p).data,g)){fireCol(colOf(p),[{type:'modified',path:p,data:store.get(p).data}],false);fireDoc(p,false)}}
+  /* Nur jetzt oder gar nicht: Befehle und Lebenszeichen an laufende Geräte. Ein Rhino-Befehl von heute früh darf nicht heute Abend losgehen */
+  const NURJETZT=/^(rhino\/(cmd|watch)|desktop\/(ctl|watch)|claude\/ping|news\/anfrage|drucker\/befehle)$/,sofort=p=>NURJETZT.test(p)||ROLE==='gast'&&!/^tasks\//.test(p);/* Gäste dürfen nur geteilte Aufgaben ändern */
 
   /* Gäste (v1.27): Maker Space, Profil usw. speichern für Gäste auf ihrem eigenen Gerät (nicht auf dem Server).
      So kann ein Beta-Tester alles benutzen und speichern, ohne pofs Daten zu sehen oder zu ändern. */
@@ -239,14 +430,20 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
       let done=false;for(let y=0;y<60000&&!done;y+=40)for(let x=0;x<=1400&&!done;x+=280){const r=[x,y,x+w,y+h];if(!hit(r)){i.x=x;i.y=y;B.push(r);done=true}}}}catch(e){}}
   function docRef(path){if(lokal(path))return localRef(path);return{
     id:idOf(path),
-    async get(){if(!ready)await new Promise(r=>readyWait.push(r));return snapDoc(path,false)},
-    async set(data){const d=clone(data);const had=store.get(path);if(/^tasks\//.test(path))freiPlatz(had&&had.data,d);store.set(path,{data:d,v:had?had.v:0});
+    /* Lesen: der Stand vom Gerät. Direkt nach dem Start höchstens eine Sekunde auf den Server warten, damit niemand auf einem alten Stand weiterschreibt */
+    async get(){if(!ready)await new Promise(r=>readyWait.push(r));if(!NETZ.frisch&&!ohneNetz())await Promise.race([erst,pause(1000)]);return snapDoc(path,false)},
+    async set(data){const d=clone(data);const had=store.get(path);if(artVon(path))freiPlatz(had&&had.data,d);
+      if(sofort(path)){if(!(await netzDa()))throw netzF(DAFUER);const r=await call('set',{path,data:d});store.set(path,{data:r.data||d,v:r.version});LA.bald(path);fireCol(colOf(path),[{type:had?'modified':'added',path,data:d}],false);fireDoc(path,false);return}
+      let w=warte.get(path);if(!w){if(had&&gleich(had.data,d))return;w={basis:had?had.data:null,v:had?had.v:0,seit:Date.now()};warte.set(path,w)}
+      w.mein=d;w.weg=false;store.set(path,{data:d,v:w.v});
       fireCol(colOf(path),[{type:had?'modified':'added',path,data:d}],true);fireDoc(path,true);
-      inflight.set(path,(inflight.get(path)||0)+1);
-      try{const r=await call('set',{path,data:d});const e=store.get(path);
-        if(e&&e.v<r.version){e.v=r.version;if(r.data&&JSON.stringify(r.data)!==JSON.stringify(e.data)){e.data=r.data;fireCol(colOf(path),[{type:'modified',path,data:r.data}],false);fireDoc(path,false)}}}
-      finally{const n=inflight.get(path)-1;if(n>0)inflight.set(path,n);else inflight.delete(path)}},
-    async delete(){const had=store.get(path);store.delete(path);if(had)fireCol(colOf(path),[{type:'removed',path,data:had.data}],true);fireDoc(path,true);await call('delete',{path})},
+      const da=LA.schlange(path);if(ohneNetz()){melde();if(navigator.onLine!==false)poll();await da;return}
+      const raus=new Promise((ok,no)=>{(w.ruf||(w.ruf=[])).push({ok,no})});senden();await Promise.race([raus,pause(2500).then(()=>da)])},
+    async delete(){const had=store.get(path);let w=warte.get(path);store.delete(path);if(had)fireCol(colOf(path),[{type:'removed',path,data:had.data}],true);fireDoc(path,true);
+      if(!w&&!had){await call('delete',{path});return}
+      if(w&&!w.v&&!w.unklar){fertig(path,w);LA.bald(path);melde();return}/* der Server hat es nie gesehen */
+      if(!w){w={basis:had.data,v:had.v,seit:Date.now()};warte.set(path,w)}w.weg=true;w.mein=null;const da=LA.schlange(path);if(ohneNetz()){melde();await da;return}
+      const raus=new Promise((ok,no)=>{(w.ruf||(w.ruf=[])).push({ok,no})});senden();await Promise.race([raus,pause(2500).then(()=>da)])},
     onSnapshot(cb,err){const S=(docL.get(path)||docL.set(path,new Set()).get(path));S.add(cb);track(S,cb);if(ready)setTimeout(()=>cb(snapDoc(path,false)),0);return()=>docL.get(path).delete(cb)}
   }}
   function colRef(col){return{
@@ -262,72 +459,119 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
       const sc=Math.min(1,2400/mx);const c=document.createElement('canvas');c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);
       c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close&&bm.close();
       const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));return b&&b.size<file.size?new File([b],'bild.jpg',{type:'image/jpeg'}):file}catch(e){return file}}
+  const OHNE_HOCH='Bilder hochladen geht erst wieder mit Netz.';
   const assets={async upload(file,opt){const t=(file.type||'').toLowerCase();const audio=/^audio\/(mp4|webm|ogg|aac|mpeg|x-m4a)$/.test(t);
     if(!audio&&!/^image\/(png|jpeg|gif|webp)$/.test(t))throw Object.assign(new Error('Nur PNG, JPG, GIF oder WebP.'),{code:'unsupported_type'});
+    if(!(await netzDa()))throw Object.assign(netzF(audio?'Sprachnachrichten gehen erst wieder mit Netz.':OHNE_HOCH),{code:'ohne_netz'});
     const f=audio||(opt&&opt.roh)?file:await shrink(file);
-    return call('upload',null,{headers:{'content-type':(f.type||t)},raw:f})}};
-  let roleReady;const roleP=new Promise(r=>roleReady=r);
+    try{return await call('upload',null,{headers:{'content-type':(f.type||t)},raw:f})}catch(e){if(e.netz&&!e.code)throw Object.assign(e,{message:OHNE_HOCH,code:'ohne_netz'});throw e}}};
+  let roleReady;const roleP=new Promise(r=>roleReady=r);if(WER)roleReady();
   const user={isOwner:async()=>{await roleP;return ROLE==='pof'},id:async()=>{await roleP;return ROLE==='pof'?'pof':(NAME||'gast')}};
 
-  /* Bilder: kurzlebige Links holen, gesammelt */
-  const urls=new Map(),want=new Map();let signT=null;
+  /* ---- Bilder: kurzlebige Links holen, gesammelt. Die Links wechseln, die Kennung nie: Der Service Worker legt jedes Bild unter seiner Kennung ab.
+     Ohne Netz bekommt jede Kennung, deren Bild auf dem Gerät liegt, einen Ersatz-Link, den nur er versteht. ---- */
+  const SPEICHER=API.replace(/functions\/.*$/,'storage/v1/object/sign/blobs/');
+  const swDa=()=>{try{return !!navigator.serviceWorker.controller}catch(e){return false}};
+  let daT=0,daS=null;
+  async function bilderDa(){if(daS&&Date.now()-daT<3000)return daS;const S=new Map();try{for(const c of ['pof-thumbs-v1','pof-gesehen-1','pof-fest-1'])if(await caches.has(c))for(const k of await (await caches.open(c)).keys()){const m=/^https:\/\/pof-(?:bild|thumb)\/([0-9a-f]{32})$/.exec(k.url);if(m)S.set(m[1],c)}}catch(e){}daT=Date.now();return daS=S}
+  async function ersatz(id,c){if(swDa())return SPEICHER+id+'?token=ohne-netz';try{const r=await (await caches.open(c)).match('https://pof-'+(c==='pof-thumbs-v1'?'thumb':'bild')+'/'+id);return r?URL.createObjectURL(await r.blob()):''}catch(e){return ''}}/* iPhone-App ohne Service Worker: das Bild selbst */
+  /* echt: der wirkliche Link, für alles außerhalb des Browsers (die Mac-App spiegelt damit die Board-Bilder) */
+  async function signiere(ids,echt){const out={},F=echt?null:window.pofFest,rest=[];for(const id of ids){if(F&&F.has(id)&&swDa())out[id]=SPEICHER+id+'?token=ohne-netz';else rest.push(id)}
+    if(rest.length){try{if(ohneNetz())throw netzF();for(let i=0;i<rest.length;i+=200){const j=await call('sign',{ids:rest.slice(i,i+200)});for(const k in j.urls||{})if(j.urls[k])out[k]=j.urls[k]}}
+      catch(e){if(!e.netz||echt)throw e;const D=await bilderDa();for(const id of rest)if(!out[id]&&D.has(id))out[id]=await ersatz(id,D.get(id))}}return{urls:out}}
+  const urls=new Map(),want=new Map(),wantP=new Map();let signT=null;
+  /* Bild, das ohne Netz nicht da ist: leeres Feld statt kaputtem Bild, kommt von selbst nach */
+  const fehlt=new Map(),LEERBILD='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="121" height="91" viewBox="0 0 120 90"><path d="M52 52l7-8 5 5 3-3 5 6zM50 36h20v18H50z" fill="none" stroke="#8e8e89" stroke-opacity=".55" stroke-linejoin="round"/></svg>');
+  function bildFehlt(id,im,art){if(!im||!im.tagName||!ohneNetz())return;fehlt.set(im,{id,art});im.src=LEERBILD}
+  function bilderNachholen(){const F=[...fehlt];fehlt.clear();for(const [im,x] of F)if(im.isConnected&&im.getAttribute('src')===LEERBILD)x.art==='klein'?pofThumb(x.id,im):pofBlob(x.id,im)}
   /* Vorschaubilder: Board und Chat laden eine kleine Kopie (max. 1400 px), einmal erzeugt und im Gerät gespeichert.
      Ein Bild nach dem anderen, damit das Handy nicht mehrere riesige Bilder gleichzeitig entpacken muss. */
   const thumbs=new Map(),tQ=[],tWait=new Map();let tBusy=false;
   async function thumbJob(){if(tBusy)return;tBusy=true;
     while(tQ.length){const id=tQ.shift();const set=tWait.get(id);tWait.delete(id);if(!set)continue;
       try{let blob=null;const ck='https://pof-thumb/'+id;let cache=null;try{cache=await caches.open('pof-thumbs-v1');const hit=await cache.match(ck);if(hit)blob=await hit.blob()}catch(e){}
-        if(!blob){const u=await new Promise(res=>{const tmp={set src(v){res(v)},getAttribute(){return''}};pofBlobRaw(id,tmp)});
-          const r=await fetch(u);const big=await r.blob();
+        if(!blob){const u=await bildLink(id);if(!u)throw netzF();
+          const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw netzF();const big=await r.blob();/* am Service Worker vorbei: Hier wird nur die kleine Fassung behalten */
           let bm;try{bm=await createImageBitmap(big)}catch(e){bm=null}
           if(bm){const mx=Math.max(bm.width,bm.height),sc=Math.min(1,1400/mx);
             if(sc<1||big.size>900e3){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*sc));c.height=Math.max(1,Math.round(bm.height*sc));
               c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close&&bm.close();blob=await new Promise(rr=>c.toBlob(rr,'image/jpeg',.84));c.width=c.height=0}
             else{bm.close&&bm.close();blob=big}}else blob=big;
           try{cache&&blob&&await cache.put(ck,new Response(blob,{headers:{'content-type':blob.type||'image/jpeg'}}))}catch(e){}}
-        const ou=URL.createObjectURL(blob);thumbs.set(id,ou);for(const im of set)im.src=ou}catch(e){for(const im of set)pofBlobRaw(id,im)}
+        const ou=URL.createObjectURL(blob);thumbs.set(id,ou);for(const im of set)im.src=ou}catch(e){for(const im of set)if(ohneNetz())bildFehlt(id,im,'klein');else window.pofBlob(id,im)}
       await new Promise(r=>setTimeout(r,20))}
     tBusy=false}
   window.pofThumb=function(id,img){if(!id||!img)return;img.decoding='async';const t=thumbs.get(id);if(t){if(img.src!==t)img.src=t;return}
     (tWait.get(id)||tWait.set(id,new Set()).get(id)).add(img);if(!tQ.includes(id))tQ.push(id);thumbJob()};
+  const linkDa=id=>{const u=urls.get(id);return u&&u.t>Date.now()?u.url:''},frag=()=>{clearTimeout(signT);signT=setTimeout(sign,30)};
   window.pofBlob=function(id,img){
-    if(!id)return;const u=urls.get(id);
-    if(u&&u.t>Date.now()){if(img.getAttribute('src')!==u.url)img.src=u.url;return}
-    (want.get(id)||want.set(id,new Set()).get(id)).add(img);
-    clearTimeout(signT);signT=setTimeout(sign,30);
+    if(!id)return;const u=linkDa(id);
+    if(u){if(img.getAttribute('src')!==u)img.src=u;return}
+    (want.get(id)||want.set(id,new Set()).get(id)).add(img);frag()
   };
-  const pofBlobRaw=(id,img)=>window.pofBlob(id,img);
+  const bildLink=id=>{const u=linkDa(id);return u?Promise.resolve(u):new Promise(r=>{(wantP.get(id)||wantP.set(id,[]).get(id)).push(r);frag()})};
   /* Sprachnachrichten: Datei holen und mit ihrem echten Typ (mime im Zettel) abspielbar machen – klappt auch, wenn sie unter Bild-Kennung gespeichert ist */
   const aud=new Map(),audOk=new Map();
   window.pofAudioSofort=id=>audOk.get(id)||null;
   window.pofAudioMerk=(id,blob,mime)=>{try{audOk.set(id,URL.createObjectURL(new Blob([blob],{type:mime||blob.type})))}catch(e){}};
   window.pofAudioUrl=function(id,mime){if(audOk.has(id))return Promise.resolve(audOk.get(id));if(aud.has(id))return aud.get(id);
-    const p=(async()=>{const j=await call('sign',{ids:[id]});const u=j&&j.urls&&j.urls[id];if(!u)throw new Error('Datei nicht gefunden');
+    const p=(async()=>{const j=await signiere([id]);const u=j&&j.urls&&j.urls[id];if(!u)throw new Error(ohneNetz()?'Liegt nicht auf diesem Gerät, kommt mit Netz':'Datei nicht gefunden');
       const r=await fetch(u);if(!r.ok)throw new Error('Laden fehlgeschlagen ('+r.status+')');const b=await r.blob();
       const ou=URL.createObjectURL(new Blob([b],{type:mime||'audio/mp4'}));audOk.set(id,ou);return ou})();
     aud.set(id,p);p.catch(()=>aud.delete(id));return p};
-  async function sign(){const ids=[...want.keys()];if(!ids.length||!KEY)return;const w=new Map(want);want.clear();
-    try{const j=await call('sign',{ids});for(const [id,set] of w){const u=j.urls&&j.urls[id];if(!u)continue;urls.set(id,{url:u,t:Date.now()+11*3600e3});for(const im of set)if(im.isConnected||true)im.src=u}}catch(e){}}
+  async function sign(){const w=new Map(want),wp=new Map(wantP),ids=[...new Set([...w.keys(),...wp.keys()])];want.clear();wantP.clear();if(!ids.length)return;let U={};
+    try{if(KEY)U=(await signiere(ids)).urls}catch(e){}
+    for(const id of ids){const u=U[id];if(u)urls.set(id,{url:u,t:Date.now()+(/ohne-netz$/.test(u)?6e4:11*3600e3)});for(const f of wp.get(id)||[])f(u||'');for(const im of w.get(id)||[])if(u)im.src=u;else bildFehlt(id,im,'')}}
 
-  window.pofApi=(op,body)=>call(op,body);
-  window.pofFn=async(fn,body)=>{const r=await fetch(API.replace(/board$/,fn),{method:'POST',headers:{'x-board-key':KEY,'content-type':'application/json'},body:JSON.stringify(body||{})});return r.json()};window.pofWho=()=>({role:ROLE,name:NAME,admin:ADMIN});
+  /* Listen, die nur der Server kennt (Leute, Rhino-Dateien, Letzter Stand): die letzte Antwort merken und ohne Netz zeigen */
+  const MERKT=/^(leute|members_list|rhino_list|snap_list|adm_vorschlaege)$/;
+  window.pofApi=async(op,body)=>{if(op==='sign')return signiere((body&&body.ids)||[],body&&body.echt);
+    try{if(!(await netzDa()))throw netzF();const j=await call(op,body);if(MERKT.test(op)&&j&&!j.error)LA.setze('meta','antwort:'+op,JSON.parse(JSON.stringify(j).replace(/\?token=[^"&]+/g,'?token=ohne-netz')));return j}
+    catch(e){if(!e.netz)throw e;if(op==='ping')return{ok:true,role:ROLE,name:NAME||ROLE,admin:ADMIN,ohneNetz:true};
+      if(op==='list'&&ready&&!(body&&body.since))return{ohneNetz:true,docs:[...store].map(([p,x])=>({path:p,col:colOf(p),doc_id:idOf(p),data:clone(x.data),version:x.v,deleted:false,updated_at:new Date(NETZ.stand).toISOString()}))};
+      if(MERKT.test(op)){const a=await LA.lies('meta','antwort:'+op);if(a)return Object.assign(a,{ohneNetz:true})}throw Object.assign(e,{message:DAFUER})}};
+  window.pofFn=async(fn,body)=>{if(!(await netzDa()))throw netzF(DAFUER);const ab=new AbortController(),t=setTimeout(()=>ab.abort(),90000);try{const r=await fetch(API.replace(/board$/,fn),{method:'POST',signal:ab.signal,headers:{'x-board-key':KEY,'content-type':'application/json'},body:JSON.stringify(body||{})});return await r.json()}catch(e){throw netzF(DAFUER)}finally{clearTimeout(t)}};window.pofWho=()=>({role:ROLE,name:NAME,admin:ADMIN});
   window.claude={use:async n=>n==='db'?db:n==='assets'?assets:n==='user'?user:null};
+  /* Für die Anzeige (vorrat.js), die Einstellungen und das Board */
+  window.pofNetz=()=>({ohne:ohneNetz(),frisch:NETZ.frisch,krank:NETZ.krank,stand:NETZ.stand,wartet:warte.size,geschickt:NETZ.geschickt,streit:NETZ.streit||0,voll:LA.voll,leer:!ready,an:!!KEY});
+  window.pofMisch=(b,m,s)=>misch(b,m,s,'board').wert;window.pofGleich=gleich;
+  window.pofLager={docs:()=>[...store].map(([p,x])=>[p,x.data]),wartet:()=>[...warte].map(([p,w])=>({path:p,seit:w.seit,wo:(WO[colOf(p)]||colOf(p))+(artVon(p)&&w.mein&&w.mein.title?' „'+kurz(w.mein.title,40)+'“':'')})),lies:LA.lies,setze:LA.setze,kurz,
+    /* Einträge, die der Server noch nicht hat (für „wartet auf Netz“ im Chat) */
+    offen:p=>{const w=warte.get(p);if(!w||!w.mein)return new Set();const B=new Map(((w.basis||{}).items||[]).map(i=>[i.id,i]));return new Set((w.mein.items||[]).filter(i=>i&&!gleich(B.get(i.id),i)).map(i=>i.id))},
+    kopien:()=>LA.lies('kopien').then(L=>(L||[]).sort((a,b)=>b.at-a.at)),kopieWeg:id=>LA.setze('kopien',id),
+    /* „Meine nehmen“: die eigene Fassung an genau dieser Stelle einsetzen */
+    async kopieNimm(k){const s=await db.doc(k.path).get(),d=s.exists?s.data():null;if(k.weg){await db.doc(k.path).delete()}else if(!k.pf.length||!d)await db.doc(k.path).set(k.meine);else{let x=d;for(const q of k.pf.slice(0,-1)){x=nur(x,q);if(x==null)throw new Error('Die Stelle gibt es nicht mehr.')}const q=k.pf[k.pf.length-1];if(obj(q)){const n=Object.keys(q)[0],i=x.findIndex(y=>y&&y[n]===q[n]);if(i<0)x.push(k.meine);else x[i]=k.meine}else if(k.meine===undefined)delete x[q];else x[q]=k.meine;await db.doc(k.path).set(d)}await LA.setze('kopien',k.id)},
+    /* Kopien leeren (Einstellungen): der Stand kommt neu vom Server, nicht Gesendetes bleibt */
+    async leeren(){await LA.leeren(false);if(!ohneNetz()){vollT=0;for(const p of store.keys())LA.bald(p)}}};
+  /* Abmelden: Server Bescheid geben, dann ist auf diesem Gerät nichts mehr da */
+  window.pofAbmelden=async()=>{let l=0;try{l=(await new Promise(ok=>{setTimeout(()=>ok(null),1200);const r=indexedDB.open('lernkarten');r.onupgradeneeded=()=>r.transaction.abort();r.onerror=()=>ok(null);r.onsuccess=()=>{try{const q=r.result.transaction('k').objectStore('k').get('s');q.onsuccess=()=>{ok(q.result);r.result.close()};q.onerror=()=>ok(null)}catch(e){ok(null)}}})||{karten:[]}).karten.filter(k=>(k.fach||1)>1||k.wann).length}catch(e){}
+    const eigen=ROLE==='gast'&&Object.keys(localStorage).some(k=>k.startsWith(LK));
+    if(!confirm('Abmelden? Auf diesem Gerät wird alles aus der App gelöscht. Auf dem Server bleibt es.'+(warte.size?'\n\nAchtung: '+wieviele(warte.size)+(warte.size===1?' ist':' sind')+' noch nicht gesendet und '+(warte.size===1?'geht':'gehen')+' verloren.':'')+(l?'\n\nDein Lernstand der Lernkarten liegt nur hier und geht mit weg.':'')+(eigen?'\n\nDeine eigenen Entwürfe liegen nur hier und gehen mit weg.':'')))return false;
+    clearTimeout(pollT);try{if(!ohneNetz())await Promise.race([call('logout'),pause(2500)])}catch(e){}KEY='';warte.clear();await LA.allesWeg();location.reload();return true};
 
   /* Anmeldung */
-  function setOnline(ok){document.documentElement.classList.toggle('offline',!ok)}
+  function merkeWer(){const n={role:ROLE,name:ROLE==='gast'?NAME:'',admin:ADMIN};try{localStorage.setItem('pofWer',JSON.stringify(n))}catch(e){}WER=n}
   function showLogin(msg){KEY='';try{localStorage.removeItem('pof_key')}catch(e){}
     const o=document.getElementById('login');if(!o)return;o.hidden=false;const m=document.getElementById('loginMsg');m.textContent=msg||'';
     setTimeout(()=>document.getElementById('loginPw').focus(),50)}
+  /* Start vom Gerät: alles, was beim letzten Mal da war, ohne den Server. Klemmt das Lager, geht es nach 1,5 s ohne weiter */
+  const vomGeraet=KEY&&WER?Promise.race([LA.laden().catch(()=>null),pause(1500).then(()=>null)]).then(L=>{if(!L||!KEY||ready)return;const st=L.stand||{};if(!st.since&&!L.wartet.size)return;
+      for(const [p,x] of L.docs)store.set(p,{data:x.d,v:x.v});for(const [p,w] of L.wartet){warte.set(p,w);if(w.weg)store.delete(p);else store.set(p,{data:w.mein,v:w.v})}LA.schmutzW.forEach(p=>LA.schlange(p));
+      since=st.since||null;vollT=st.voll||0;if(!st.since)return;ready=true;const C=new Map();for(const [p,x] of store){const c=colOf(p);(C.get(c)||C.set(c,[]).get(c)).push({type:'added',path:p,data:x.data})}
+      for(const [c,ch] of C)fireCol(c,ch,false);for(const p of docL.keys())if(store.has(p))fireDoc(p,false);ersteLieferung();melde()}):Promise.resolve();
   window.addEventListener('DOMContentLoaded',()=>{
     const f=document.getElementById('loginForm');
     f.addEventListener('submit',async e=>{e.preventDefault();const pw=document.getElementById('loginPw').value.trim();if(!pw)return;
-      const b=f.querySelector('button');b.disabled=true;document.getElementById('loginMsg').textContent='Prüfe …';
+      const b=f.querySelector('button');b.disabled=true;document.getElementById('loginMsg').textContent='Prüfe …';WER=null;
       const nm=(document.getElementById('loginName').value||'').trim();
       try{let key=pw;
         if(INV){const j=await call('join',{code:INV,password:pw});if(!j.ok){document.getElementById('loginMsg').textContent=j.message||'Ging nicht.';b.disabled=false;return}key=j.token}
         else if(nm){const j=await call('login',{name:nm,password:pw});if(!j.ok){document.getElementById('loginMsg').textContent=j.message||'Name oder Passwort falsch.';b.disabled=false;return}key=j.token}
         else{const j=await call('owner_login',{password:pw,label:(navigator.platform||'Gerät').slice(0,40)}).catch(()=>null);if(j&&j.ok){key=j.token;try{localStorage.setItem('pofAnmeldung',JSON.stringify({at:Date.now(),geraet:(navigator.platform||'Gerät').slice(0,40),browser:(navigator.userAgent.match(/(Edg|Chrome|Firefox|Safari)\/[\d.]+/)||['Browser'])[0].split('/')[0].replace('Edg','Edge')}))}catch(e){}}}
-        KEY=key;NAME='';const j=await call('ping');ROLE=j.role||'pof';ADMIN=!!j.admin;if(ROLE==='gast')NAME=j.name||'';try{localStorage.setItem('pof_key',key);localStorage.removeItem('pof_name')}catch(e){}
+        KEY=key;NAME='';const j=await call('ping');ROLE=j.role||'pof';ADMIN=!!j.admin;if(ROLE==='gast')NAME=j.name||'';
+        /* Neue Anmeldung, leeres Gerät. Nur wer hier von anderswo abgemeldet wurde, bekommt seine Schlange und seinen Lernstand zurück */
+        let vor='';try{vor=localStorage.getItem('pofZuletzt')||''}catch(e){}if(vor&&vor===ROLE+':'+(ROLE==='gast'?NAME:''))await LA.leeren(false);else if(vor)await LA.allesWeg();else await LA.leeren();try{localStorage.removeItem('pofZuletzt')}catch(e){}merkeWer();
+        try{localStorage.setItem('pof_key',key);localStorage.removeItem('pof_name')}catch(e){}
         document.getElementById('login').hidden=true;if(INV)history.replaceState(null,'',location.pathname);location.reload()}
       catch(err){if(err.code!=='auth'){document.getElementById('loginMsg').textContent='Keine Verbindung. Internet prüfen.';KEY=''}}
       b.disabled=false});
@@ -337,10 +581,14 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
         if(j&&j.ok){h.textContent='Hallo '+j.name+'!';p.textContent='Du wurdest zum pof Board eingeladen. Wähl dir ein Passwort (mind. 8 Zeichen). Später meldest du dich mit „'+j.name+'“ und diesem Passwort an.';f.querySelector('button').textContent='Beitreten'}
         else{h.textContent='Einladung ungültig';p.textContent='Der Link ist abgelaufen oder wurde schon benutzt. Bitte pof um einen neuen.';INV='';pw.hidden=true;f.querySelector('button').hidden=true}}).catch(()=>{});
       showLogin('');return}
-    if(!KEY)showLogin('');else call('ping').then(j=>{ROLE=j.role||'pof';ADMIN=!!j.admin;if(ROLE==='gast')NAME=j.name||NAME;try{document.body.classList.toggle('admin',ADMIN)}catch(e){}roleReady();poll();
+    try{document.body.classList.toggle('admin',ADMIN)}catch(e){}
+    if(!KEY)showLogin('');else{vomGeraet.then(()=>poll());call('ping').then(async j=>{const r=j.role||'pof',n=r==='gast'?j.name||NAME:'';
+        /* Auf dem Gerät liegt der Stand von jemand anderem: weg damit, neu anfangen */
+        if(WER&&(WER.role!==r||(WER.name||'')!==n)){ROLE=r;NAME=n;ADMIN=!!j.admin;merkeWer();await LA.leeren();location.reload();return}
+        ROLE=r;ADMIN=!!j.admin;if(ROLE==='gast')NAME=n;merkeWer();try{document.body.classList.toggle('admin',ADMIN)}catch(e){}roleReady();
       /* Sicherheit: altes Besitzer-Passwort im Speicher gegen eine Sitzung tauschen – das Passwort selbst bleibt nicht mehr im Browser */
-      if(ROLE==='pof'&&!/^[mo]\./.test(KEY))call('owner_login',{password:KEY,label:(navigator.platform||'Gerät').slice(0,40)}).then(t=>{if(t&&t.ok&&t.token){KEY=t.token;try{localStorage.setItem('pof_key',t.token)}catch(e){}try{localStorage.setItem('pofAnmeldung',JSON.stringify({at:Date.now(),geraet:(navigator.platform||'Gerät').slice(0,40),browser:(navigator.userAgent.match(/(Edg|Chrome|Firefox|Safari)\/[\d.]+/)||['Browser'])[0].split('/')[0].replace('Edg','Edge')}))}catch(e){}}}).catch(()=>{})}).catch(()=>{roleReady();poll()});
-    if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});/* meistgenutzte Bereiche im Leerlauf vorladen, dann öffnen sie sofort */setTimeout(()=>{try{const n=navigator.connection;if(n&&n.saveData)return;const W={vor:'vorschlaege/',todo:'todo/',maker:'maker/',news:'news/',prof:'profil/',shop:'store/',geld:'finanzen/',web:'web/',mail:'mail/',uni:'uni/',prot:'protokolle/',karte:'karte/',lern:'lernen/',zeit:'verlauf/',drucker:'drucker/',insta:'instagram/',social:'social/',robot:'roboter/',kpb:'boards/',posten:'posten/',cockpit:'cockpit/',einst:'einstellungen/',fb:'feedback/',screen:'desktop/'};let z={};try{z=JSON.parse(localStorage.getItem('pofNutzung')||'{}')}catch(e){}const u=Object.keys(W).sort((a,b)=>((z[b]||{}).n||0)-((z[a]||{}).n||0)).slice(0,10).map(k=>W[k]);navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage({warm:u}))}catch(e){}},5000)}
+      if(ROLE==='pof'&&!/^[mo]\./.test(KEY))call('owner_login',{password:KEY,label:(navigator.platform||'Gerät').slice(0,40)}).then(t=>{if(t&&t.ok&&t.token){KEY=t.token;try{localStorage.setItem('pof_key',t.token)}catch(e){}try{localStorage.setItem('pofAnmeldung',JSON.stringify({at:Date.now(),geraet:(navigator.platform||'Gerät').slice(0,40),browser:(navigator.userAgent.match(/(Edg|Chrome|Firefox|Safari)\/[\d.]+/)||['Browser'])[0].split('/')[0].replace('Edg','Edge')}))}catch(e){}}}).catch(()=>{})}).catch(e=>{if(e.code!=='auth')roleReady()})}
+    if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})
   });
 })();
 </script>
@@ -359,6 +607,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 <script src="fragebogen.js" defer></script>
 <script src="einrichten.js" defer></script>
 <script src="autoupdate.js" defer></script>
+<script src="vorrat.js" defer></script>
 <script src="intro.js"></script>
 <script>try{if(localStorage.getItem('pof_key')&&!/[?&]nointro/.test(location.search))document.addEventListener('DOMContentLoaded',function(){if(matchMedia('(max-width:760px)').matches)pofIntro(['#pofOrb .pofmark','#home .hlogo .pofmark'],'app')})}catch(e){}</script>
 <style id="pof-todotipp">
@@ -1239,6 +1488,13 @@ html[data-theme=light] .bibfil{background:rgba(255,255,255,.9)}
 .binfo h3{margin:12px 0 2px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);font-weight:500}
 .binfo p{margin:0;font-size:14px;line-height:1.5;color:var(--ink2,var(--ink))}
 .binfo .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+/* Ohne Netz lesen: Schalter je Buch */
+.bi-o{border:solid var(--line);border-width:1px 0;margin:6px 0 0;padding:3px 0}.bi-o[hidden]{display:none}
+.bi-n{display:flex;align-items:center;gap:14px;min-height:48px;cursor:pointer}.bi-n>span{flex:1;min-width:0}.bi-n b{display:block;font-weight:500;font-size:14px}.bi-n small{display:block;margin-top:2px;font:400 10.5px/1.3 var(--rand);letter-spacing:.02em;color:var(--edge)}
+.bi-n input{position:absolute;opacity:0;width:1px;height:1px}.bi-n i{flex:none;position:relative;width:42px;height:26px;border-radius:13px;background:var(--line2);transition:background-color var(--d1,120ms) var(--ease,ease)}.bi-n i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--bg);transition:transform var(--d2,200ms) var(--ease,ease)}
+.bi-n input:checked+i{background:var(--ink)}.bi-n input:checked+i::after{transform:translateX(16px)}.bi-n input:focus-visible+i{outline:2px solid var(--ink);outline-offset:2px}
+.rleer{max-width:300px;text-align:center;color:var(--ink2)}.rleer b{font-weight:500}.rleer p{margin:6px 0 0;color:var(--mute);font-size:14px;line-height:1.5}
+.rpage.fehlt{background:#f4f4f1}.rpage.fehlt img{visibility:hidden}.rpage.fehlt::after{content:"Diese Seite liegt nicht auf dem Gerät";position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:0 18%;color:#77746c;font:400 13px/1.4 var(--ui)}
 .binfo .row a{text-decoration:none;display:inline-flex;align-items:center}
 /* v298 Eine Seite je Buch: Cover, worum es geht, drei Gedanken mit Seite zum Hinspringen, wofür */
 .binfo .bi-k{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;padding-right:34px}.binfo .bi-k .bi-f,.binfo .bi-k h2{padding-right:0}
@@ -1298,7 +1554,7 @@ html[data-theme=light] .bibfil{background:rgba(255,255,255,.9)}
   <div class="fn" id="bFn"></div>
   <div class="row"><button type="button" class="xbtn" id="bCancel">Abbrechen</button><button type="submit" class="xbtn dark" id="bGo">Hochladen</button></div>
 </form></div>
-<div class="binfo" id="bInfo" role="dialog" aria-modal="true" aria-labelledby="biT"><div class="bi-c"><button class="bi-x" id="biX" aria-label="Schließen"><svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="bi-k"><span id="biC"></span><div><div class="bi-f" id="biF"></div><h2 id="biT"></h2><div class="bi-s" id="biS"></div></div></div><div id="biB"></div><div class="row" id="biA"></div></div></div>
+<div class="binfo" id="bInfo" role="dialog" aria-modal="true" aria-labelledby="biT"><div class="bi-c"><button class="bi-x" id="biX" aria-label="Schließen"><svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="bi-k"><span id="biC"></span><div><div class="bi-f" id="biF"></div><h2 id="biT"></h2><div class="bi-s" id="biS"></div></div></div><div class="bi-o" id="biO" hidden></div><div id="biB"></div><div class="row" id="biA"></div></div></div>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1348,7 +1604,9 @@ const COLS=['#2d3b34','#3b2e29','#28323f','#3d3427','#342a3b','#22383a','#40302b
 function genCover(b){let h=0;for(const ch of String(b.fach||b.title||''))h=(h*31+ch.charCodeAt(0))|0;const y=yearOf(b);
   const org=String(b.author||b.quelle||'').replace(y,'').replace(/[\s,·–(-]+$/,'').replace(/\(\s*\)/,'').trim();
   return `<div class="gc" style="--gcb:${COLS[Math.abs(h)%COLS.length]};aspect-ratio:1/${b.ratio||1.414}">${b.fach?`<div class="gf">${esc(b.fach)}</div>`:''}<div class="gt">${esc(b.title||'Ohne Titel')}</div>${org?`<div class="go">${esc(org)}</div>`:''}<div class="gy"><span>${esc(y)}</span>${isLink(b)?'<span class="gl">Link ↗</span>':''}</div></div>`}
-const baText=b=>{const n=pageCount(b);return[b.author||(kindOf(b)==='quelle'?b.quelle:''),n?n+' S.':'',b.frei?'frei':''].filter(Boolean).join(' · ')};
+const baText=b=>{const n=pageCount(b);return[b.author||(kindOf(b)==='quelle'?b.quelle:''),n?n+' S.':'',b.frei?'frei':'',window.pofBuchDa&&pofBuchDa(b)?'auf dem Gerät':''].filter(Boolean).join(' · ')};
+/* Ohne Netz fehlt, was nicht auf dem Gerät liegt: das sagen, statt leere Seiten zu zeigen */
+const ohneNetz=()=>!!(window.pofNetz&&pofNetz().ohne),rLeer=b=>{$('rSub').textContent='nicht auf diesem Gerät';if(PF){try{PF.destroy()}catch(e){}PF=null}const h=$('rBook'),n=Object.assign(document.createElement('div'),{id:'rBook',className:'rbook'});n.innerHTML='<div class="rleer"><b>Liegt nicht auf diesem Gerät</b><p>Mit Netz geht es wieder. Damit es auch unterwegs da ist: im Infoblatt „Ohne Netz lesen“ einschalten.</p></div>';if(h)h.replaceWith(n);else $('rStage').insertBefore(n,$('rNext'));$('rRange').max=0;$('rRange').value=0;$('rPg').textContent=''};
 function openLinkB(b){try{window.open(b.link,'_blank','noopener')}catch(e){location.href=b.link}}
 /* Infoblatt: Zusammenfassung, warum lesen, Quelle, Lizenz */
 function openInfo(b){if(!b)return;const n=pageCount(b);
@@ -1367,7 +1625,7 @@ function openInfo(b){if(!b)return;const n=pageCount(b);
     +(b.pdf?`<a class="xbtn" href="${safe(b.pdf)}" target="_blank" rel="noopener">Original-PDF ↗</a>`:'')
     +(b.link&&!isLink(b)?`<a class="xbtn" href="${safe(b.link)}" target="_blank" rel="noopener">Online ↗</a>`:'')
     +(b.web?`<a class="xbtn" href="${safe(b.web)}" target="_blank" rel="noopener">Webseite ↗</a>`:'');
-  $('biA').dataset.b=b.id;$('bInfo').classList.add('on');setTimeout(()=>$('biX').focus(),30)}
+  $('biA').dataset.b=b.id;$('biO').hidden=true;window.pofBuchNetz&&pofBuchNetz(b,$('biO'));$('bInfo').classList.add('on');setTimeout(()=>$('biX').focus(),30)}
 const closeInfo=()=>$('bInfo').classList.remove('on');
 $('biB').onclick=e=>{const x=e.target.closest('[data-seite]');if(!x)return;const id=$('biA').dataset.b,i=+x.dataset.seite,da=cur&&cur.id===id&&$('reader').classList.contains('on');closeInfo();if(da&&PF){ZL.sprung(null,1);lazyPages(i);PF.turnToPage(i);setPg(i)}else openBook(id,i)};
 $('biX').onclick=closeInfo;$('bInfo').onclick=e=>{if(e.target.id==='bInfo')closeInfo()};
@@ -1400,7 +1658,8 @@ function slot(i){const W=innerWidth<=760?2:4;return{x:(i%W)*230,y:Math.floor(i/W
 function freeSlot(){const els=[...$('bibW').querySelectorAll('.bbook')].map(e=>({x:e.offsetLeft,y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight+40}));
   for(let i=0;i<500;i++){const p=slot(i);if(!els.some(r=>p.x<r.x+r.w+20&&p.x+200>r.x&&p.y<r.y+r.h&&p.y+300>r.y))return p}return slot(0)}
 let SRCH={q:'',books:new Set(),hits:[]},srchT=null;
-function bibSearch(q){clearTimeout(srchT);srchT=setTimeout(async()=>{try{const j=await window.pofFn('bibsuche',{q});if($('bibQ').value.trim().toLowerCase()!==q)return;SRCH={q,books:new Set(j.books||[]),hits:j.hits||[]};draw()}catch(e){}},300)}
+function bibSearch(q){clearTimeout(srchT);srchT=setTimeout(async()=>{try{const j=await window.pofFn('bibsuche',{q});if($('bibQ').value.trim().toLowerCase()!==q)return;SRCH={q,books:new Set(j.books||[]),hits:j.hits||[]};draw()}catch(e){if(e.netz&&$('bibQ').value.trim().toLowerCase()===q){SRCH={q,books:new Set(),hits:[],ohne:1};draw()}}},300)}
+addEventListener('pofnetz',()=>{if(SRCH.ohne&&!pofNetz().ohne){SRCH={q:'',books:new Set(),hits:[]};draw()}});
 function draw(){
   const q=$('bibQ').value.trim().toLowerCase();
   const all=[...BOOKS.values()].sort((a,b)=>(a.at||0)-(b.at||0));
@@ -1439,7 +1698,7 @@ function draw(){
   let hb=$('bibHits');if(!hb){hb=document.createElement('div');hb.id='bibHits';hb.className='bibhits';$('bibv').append(hb)}
   const hits=[];if(q.length>2){if(SRCH.q!==q)bibSearch(q);else for(const h of SRCH.hits){const b=BOOKS.get(h.book);if(b)hits.push({b,i:h.page,sn:h.sn})}
     for(const b of list){(b.texte||[]).forEach((t,i)=>{if(!t)return;const k=t.toLowerCase().indexOf(q);if(k>=0&&hits.length<40)hits.push({b,i,sn:t.slice(Math.max(0,k-50),k+q.length+70)})})}}
-  hb.hidden=!hits.length;hb.innerHTML=hits.length?`<b>${hits.length>=40?'40+':hits.length} Treffer im Text</b>`+hits.map(h=>`<button data-hb="${esc(h.b.id)}" data-hp="${h.i}"><span>${esc(h.b.title||'Buch')} · S. ${h.i+1}</span>${esc(h.sn).replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),m=>'<mark>'+m+'</mark>')}</button>`).join(''):'';
+  const oN=q.length>2&&SRCH.q===q&&SRCH.ohne;hb.hidden=!hits.length&&!oN;if(!hb.hidden){const v=$('bibv'),y=v.getBoundingClientRect().top;let u=0;for(const e of [v.querySelector('.bibbar'),$('bibFil')])if(e&&!e.hidden&&e.offsetParent)u=Math.max(u,e.getBoundingClientRect().bottom-y);if(u)hb.style.top=u+8+'px'}/* unter Suche und Filter, nicht darunter versteckt */hb.innerHTML=oN&&!hits.length?'<b style="margin:0">Im Text suchen braucht Netz. Titel gehen auch so.</b>':hits.length?`<b>${hits.length>=40?'40+':hits.length} Treffer im Text</b>`+hits.map(h=>`<button data-hb="${esc(h.b.id)}" data-hp="${h.i}"><span>${esc(h.b.title||'Buch')} · S. ${h.i+1}</span>${esc(h.sn).replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),m=>'<mark>'+m+'</mark>')}</button>`).join(''):'';
   bSync();
 }
 function fit(){const els=[...$('bibW').querySelectorAll('.bbook,.bgh')];const v=$('bibv');if(!els.length){cam={x:40,y:90,z:1};applyCam();return}
@@ -1679,9 +1938,9 @@ async function openBook(id,page){const b=BOOKS.get(id);if(!b)return;
   if(page==null){try{page=+localStorage.getItem('pofLese_'+id)||0}catch(e){page=0}}cur=b;$('reader').classList.add('on');$('rEdit').classList.remove('on');$('rEditB').hidden=!canEdit;$('rInfoB').hidden=!hasInfo(b);
   $('rTitle').textContent=b.title||'Ohne Titel';
   if(b.pdf){$('rSub').textContent='PDF wird geladen …';const rb=$('rBook');if(rb)rb.innerHTML='';
-    try{await ensurePdf(b)}catch(e){if(cur===b)$('rSub').textContent='PDF ließ sich nicht laden – „Info“ › Original-PDF';return}if(cur!==b)return}
+    try{await ensurePdf(b)}catch(e){if(cur===b)$('rSub').textContent='PDF ließ sich nicht laden – „Info“ › Original-PDF';if(cur===b&&ohneNetz())rLeer(b);return}if(cur!==b)return}
   $('rSub').textContent=[b.author||b.quelle,pageCount(b)+' Seiten',b.lizenz].filter(Boolean).join(' · ');
-  await mountFlip(b);if(cur!==b)return;annOpen(b);if(page>0)setTimeout(()=>{try{lazyPages(page);PF&&PF.turnToPage(page)}catch(e){}},400)}
+  await mountFlip(b);if(cur!==b)return;if(!b.pdf&&ohneNetz()&&!document.querySelector('#rBook .rpage:not(.fehlt)')){rLeer(b);return}annOpen(b);if(page>0)setTimeout(()=>{try{lazyPages(page);PF&&PF.turnToPage(page)}catch(e){}},400)}
 async function mountFlip(b){ZL.weg();hdWeg();const ratio=b.ratio||1.414,n=pageCount(b);
   const urls=b.pdf?[]:await signIds(b.pages||[]);const get=i=>b.pdf?pdfPage(b.pdf,i):Promise.resolve(urls[i]||'');
   if(PF){try{PF.destroy()}catch(e){}PF=null}
@@ -1691,7 +1950,7 @@ async function mountFlip(b){ZL.weg();hdWeg();const ratio=b.ratio||1.414,n=pageCo
   let ph=H,pw=ph/ratio;if((portrait?pw:pw*2)>W){pw=portrait?W:W/2;ph=pw*ratio}
   $('rRange').max=Math.max(0,n-1);
   try{await loadScript('https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js');
-    for(let i=0;i<n;i++){const d=document.createElement('div');d.className='rpage';d.innerHTML=b.pdf?`<img data-pg="${i}" alt="" decoding="async">`:`<img data-src="${esc(urls[i])}" alt="" decoding="async">`;el.append(d)}
+    for(let i=0;i<n;i++){const d=document.createElement('div');d.className=b.pdf||urls[i]?'rpage':'rpage fehlt';d.innerHTML=b.pdf?`<img data-pg="${i}" alt="" decoding="async">`:`<img data-src="${esc(urls[i])}" alt="" decoding="async">`;el.append(d)}
     PF=new St.PageFlip(el,{width:Math.round(pw),height:Math.round(ph),size:'fixed',showCover:true,usePortrait:portrait,maxShadowOpacity:.45,mobileScrollSupport:false,flippingTime:700,drawShadow:true});
     el.querySelectorAll('.rpage').forEach((d,i)=>{d.dataset.i=i;d.insertAdjacentHTML('beforeend','<svg class="ann" aria-hidden="true"></svg>')});annPaintAll();
     PF.loadFromHTML(el.querySelectorAll('.rpage'));PF.on('flip',e=>{setPg(e.data);lazyPages(e.data)});setPg(0);lazyPages(0)}
@@ -1720,6 +1979,9 @@ $('rClose').onclick=closeR;
 addEventListener('keydown',e=>{if(!$('reader').classList.contains('on')||e.target.closest('input'))return;const z=$('rAnn').classList.contains('on')?ZA:ZL;if(e.key==='Escape'){if(z.s>1)z.sprung(null,1);else closeR()}if(e.key==='ArrowRight')rBlatt(1);if(e.key==='ArrowLeft')rBlatt(-1);
   if(e.metaKey||e.ctrlKey||e.altKey||e.target.closest('textarea'))return;if(e.key==='+'||e.key==='=')z.sprung(null,z.s*1.5);if(e.key==='-')z.sprung(null,z.s/1.5);if(e.key==='0')z.sprung(null,1)});
 addEventListener('resize',()=>{if(cur&&$('reader').classList.contains('on')){clearTimeout(window._rrz);window._rrz=setTimeout(()=>{const i=curIdx;mountFlip(cur).then(()=>{PF&&PF.turnToPage&&PF.turnToPage(i);lazyPages(i)})},250)}});
+/* Wieder Netz: Seiten nachholen, die eben noch fehlten */
+addEventListener('pofnetz',()=>{if(cur&&!cur.pdf&&!ohneNetz()&&$('reader').classList.contains('on')&&!$('rAnn').classList.contains('on')&&document.querySelector('#rBook .rpage.fehlt,#rBook .rleer')){const b=cur,i=curIdx;mountFlip(b).then(()=>{if(cur!==b)return;$('rSub').textContent=[b.author||b.quelle,pageCount(b)+' Seiten',b.lizenz].filter(Boolean).join(' · ');PF&&PF.turnToPage&&PF.turnToPage(i);lazyPages(i)})}});
+{let t=0;addEventListener('pofvorrat',()=>{clearTimeout(t);t=setTimeout(()=>{if(!inited||!$('bibv').offsetParent)return;const S=[...BOOKS.values()].filter(b=>window.pofBuchDa&&pofBuchDa(b)).map(b=>b.id).join();if(S!==bDa){bDa=S;draw()}},900)});let bDa=''}
 /* ---- Notizen im Buch: zeichnen, markieren, Zettel; je Person gespeichert, mehrere Notiz-Sätze ---- */
 let AN=null,anSet=null,anTool={t:'pen',c:'#111'},anPage=0,anUndo=[],anSaveT=null,annAbbruch=()=>{};
 const anUser=()=>{const w=window.pofWho&&pofWho();return !w||w.role==='pof'?'pof':'gast-'+String(w.name||'gast').toLowerCase().replace(/[^a-z0-9]+/g,'-')};
@@ -1956,6 +2218,7 @@ let tasks=new Map();        // id -> data (editable copy)
 let pending=new Map();      // id -> timer
 let saving=new Set();
 let colOf=new Map(),moving=new Set();        // id -> 'tasks' | 'gtasks' (geteilt)
+const gesehen=new Map();                      // id -> der Stand, den das Board zuletzt vom Speicher bekommen hat
 let isOwner=true,me=null,userNS=null;
 let cur=null;               // current task id
 let showArchive=false,areaFilter=null,loaded=false;
@@ -1969,16 +2232,15 @@ let view={x:0,y:0,z:1};
 const views={};
 
 /* ---------- Speichern ---------- */
-let ohneNetz=false;addEventListener('online',()=>flushAll());
 const queueSave=(id,ms=600)=>{clearTimeout(pending.get(id));pending.set(id,setTimeout(()=>save(id),ms))};
 async function save(id){
   pending.delete(id);if(!db)return;
   if(saving.has(id)){queueSave(id,300);return}
   const t=tasks.get(id);if(!t)return;
   saving.add(id);
-  try{t.updated=Date.now();await db.doc((colOf.get(id)||'tasks')+'/'+id).set(JSON.parse(JSON.stringify(t)));ohneNetz=false}
-  /* Kein Netz (Fehler ohne Kennung): merken und nochmal versuchen, bis es klappt. Die Liste verspricht genau das */
-  catch(e){if(!e.code){queueSave(id,6000);if(!ohneNetz){ohneNetz=true;toast('Kein Netz. Das wird gespeichert, sobald es wieder da ist.')}}else toast(e.code==='quota_exceeded'?'Speicher voll: bitte alte Aufgaben löschen.':'Konnte nicht speichern ('+(e.code||'Fehler')+').')}
+  /* Ohne Netz liegt die Änderung in der Schlange auf dem Gerät und geht von selbst raus: hier kommt dann kein Fehler */
+  try{t.updated=Date.now();await db.doc((colOf.get(id)||'tasks')+'/'+id).set(JSON.parse(JSON.stringify(t)))}
+  catch(e){toast(e.code==='quota_exceeded'?'Speicher voll: bitte alte Aufgaben löschen.':'Konnte nicht speichern ('+(e.code||'Fehler')+').')}
   finally{saving.delete(id)}
 }
 const touch=(id=cur,ms)=>{if(id===cur)recordHist();queueSave(id,ms);renderList()};
@@ -2863,7 +3125,7 @@ async function addImage(file,p){
   toast('Bild wird hochgeladen …');
   queueSave(taskId,50);
   try{const r=await assets.upload(file);const t2=tasks.get(taskId);const it2=t2&&t2.items.find(x=>x.id===it.id);if(it2)it2.asset=r.id;else if(t2)t2.items.push({...it,asset:r.id});if(taskId===cur)renderBoard();queueSave(taskId,100);renderList();toast('Bild gespeichert.')}
-  catch(err){const t2=tasks.get(taskId);if(t2)t2.items=t2.items.filter(x=>x.id!==it.id);queueSave(taskId,100);if(taskId===cur)renderBoard();toast(err&&err.code==='unsupported_type'?err.message:'Hochladen fehlgeschlagen.')}
+  catch(err){const t2=tasks.get(taskId);if(t2)t2.items=t2.items.filter(x=>x.id!==it.id);queueSave(taskId,100);if(taskId===cur)renderBoard();toast(err&&/^(unsupported_type|ohne_netz)$/.test(err.code)?err.message:'Hochladen fehlgeschlagen.')}
 }
 
 /* ---------- Daten laden ---------- */
@@ -2883,10 +3145,11 @@ const loadTimer=setTimeout(()=>{if(!loaded)toast('Aufgaben können gerade nicht 
     for(const ch of snap.docChanges()){
       const id=ch.doc.id;if(id==='zugriff')continue;
       if(ch.type==='removed'){if(colOf.get(id)===COL&&!snap.metadata.hasPendingWrites&&!pending.has(id)&&!saving.has(id)&&!moving.has(id)){tasks.delete(id);colOf.delete(id)}continue}
-      if(pending.has(id)||saving.has(id))continue;  // eigene Änderung läuft noch
-      const d=JSON.parse(JSON.stringify(ch.doc.data()));d.items=d.items||[];d.todos=d.todos||[];
+      let d=JSON.parse(JSON.stringify(ch.doc.data()));d.items=d.items||[];d.todos=d.todos||[];
       for(const i of d.items)if(i&&!i.type&&i.text!=null)i.type='note';/* Antworten von Claude ohne Typ standen als leerer roter Rahmen auf der Leinwand und fehlten in der Liste */
-      const old=tasks.get(id);
+      const old=tasks.get(id),vor=gesehen.get(id);gesehen.set(id,JSON.parse(JSON.stringify(d)));
+      /* Eigene Änderung läuft noch: Was inzwischen von Claude oder einem anderen Gerät kam, wird eingemischt. Übergehen hieße, es beim nächsten Speichern zu löschen */
+      if(old&&(pending.has(id)||saving.has(id))){if(!vor)continue;const m=pofMisch(vor,old,d);if(pofGleich(m,old))continue;d=JSON.parse(JSON.stringify(m))}
       if(old&&id===cur&&document.activeElement&&itemsEl.contains(document.activeElement)){ // gerade am Tippen: eigenen Text behalten
         const fid=document.activeElement.closest('.it')?.dataset.id;const mine=old.items.find(i=>i.id===fid);const i2=d.items.findIndex(i=>i.id===fid);
         if(mine&&i2>=0)d.items[i2]=mine;}
@@ -3811,7 +4074,7 @@ const who=v=>v.by==='claude'?'Claude':v.by_name||v.by;
 /* ---- Rhino ---- */
 let RF=[],ME={},open=new Set(),rhT=null;
 window.pofRhReload=()=>rhLoad();
-async function rhLoad(){try{const j=await api('rhino_list');RF=j.files||[];ME=j.me||{};rhDraw()}catch(e){$('rhMsg').textContent='Konnte die Liste nicht laden.'}}
+async function rhLoad(){try{const j=await api('rhino_list');RF=j.files||[];ME=j.me||{};rhDraw()}catch(e){$('rhMsg').textContent=e.netz?'Ohne Netz. Die Liste kommt, sobald es wieder da ist.':'Konnte die Liste nicht laden.'}}
 function lockBadge(f){const l=f.lock;if(!l)return'<span class="rlock free"><i></i>frei</span>';
   const mine=l.by===ME.role&&(l.name===ME.name);const n=l.by==='claude'?'Claude':l.name;
   return `<span class="rlock ${mine?'mine':'busy'}"><i></i>${mine?'du bearbeitest':esc(n)+' arbeitet gerade'} · seit ${esc(when(l.at))}</span>`}
@@ -3858,7 +4121,7 @@ $('rhList').addEventListener('click',async e=>{const b=e.target.closest('[data-a
     if(a==='up'){const f=await pickFile();if(f)await uploadVersion(fid,f,false,'')}
     if(a==='rel'){await api('rhino_unlock',{file_id:fid});$('rhMsg').textContent='Freigegeben.'}
     if(a==='force'){if(confirmBox('Sperre wirklich aufheben? Die Person kann dann nicht mehr speichern.')){await api('rhino_unlock',{file_id:fid,force:true});$('rhMsg').textContent='Sperre aufgehoben.'}}
-  }catch(err){$('rhMsg').textContent='Fehler: '+(err.message||err)}
+  }catch(err){$('rhMsg').textContent=(err.netz?'':'Fehler: ')+(err.message||err)}
   b.disabled=false;rhLoad()});
 function confirmBox(t){return window.matchMedia&&true?(()=>{try{return window.confirm(t)}catch(_){return true}})():true}
 $('rhAdd').onclick=async()=>{const proj=$('rhProj').value.trim(),file=$('rhFile').files[0];
@@ -3866,11 +4129,11 @@ $('rhAdd').onclick=async()=>{const proj=$('rhProj').value.trim(),file=$('rhFile'
   $('rhAdd').disabled=true;try{const j=await api('rhino_lock',{project:proj,name:file.name});
     if(!j.ok){$('rhMsg').textContent='Diese Datei bearbeitet gerade '+(j.lock&&j.lock.name||'jemand')+'.'}
     else if(await uploadVersion(j.file_id,file,true,'hochgeladen in der App')){$('rhFile').value=''}
-  }catch(err){$('rhMsg').textContent='Fehler: '+(err.message||err)}$('rhAdd').disabled=false;rhLoad()};
+  }catch(err){$('rhMsg').textContent=(err.netz?'':'Fehler: ')+(err.message||err)}$('rhAdd').disabled=false;rhLoad()};
 
 /* ---- Letzter Stand ---- */
 let SN=[],lsT=null;
-async function lsLoad(){try{const j=await api('snap_list');SN=j.snaps||[];lsDraw()}catch(e){}}
+async function lsLoad(){try{const j=await api('snap_list');SN=j.snaps||[];lsDraw()}catch(e){if(!SN.length)$('lsGrid').innerHTML='<div class="lsempty">Ohne Netz. Die Bilder von deinem Mac kommen, sobald es wieder da ist.</div>'}}
 function lsDraw(){
   if(!SN.length){$('lsGrid').innerHTML='<div class="lsempty">Noch keine Bilder. Sobald der Helfer auf deinem Mac läuft, erscheint hier automatisch, woran du zuletzt gearbeitet hast.</div>';return}
   const groups=new Map();for(const s of SN){const k=s.app+'|'+s.machine;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(s)}
@@ -4138,7 +4401,7 @@ async function zgSave(){const names={};M.forEach(m=>names[m.id]=m.name);
   await api('set',{path:'tasks/zugriff',data:{system:true,archived:true,title:'',num:0,items:[],todos:[],features:ZG.features,names,pending:ZG.pending||{},admin:ZG.admin||{}}});
   if(M.length)await api('share',{path:'tasks/zugriff',shared:M.map(m=>m.id)})}
 /* Sobald jemand beitritt: vorgemerkte Bereiche automatisch freischalten (läuft, solange deine App offen ist) */
-async function freischalten(){if(!isPof())return;try{const db=await window.claude.use('db');const zs=await db.doc('tasks/zugriff').get();const zd=(zs.exists&&zs.data())||{};
+async function freischalten(){if(!isPof()||(window.pofNetz&&pofNetz().ohne))return;try{const db=await window.claude.use('db');const zs=await db.doc('tasks/zugriff').get();const zd=(zs.exists&&zs.data())||{};
   ZG={features:zd.features||{},pending:zd.pending||{},admin:zd.admin||{}};const P=ZG.pending;await load();let ch=false,neuAdm=false;
   for(const m of M){const lc=String(m.name).toLowerCase();if(P[lc]){const f=P[lc].filter(x=>x!=='admin');if(P[lc].includes('admin')){ZG.admin[m.id]=true;ZG.features[m.id]=f;neuAdm=true}else if(!ZG.features[m.id]||!ZG.features[m.id].length)ZG.features[m.id]=f;delete P[lc];ch=true;window.pofToast&&pofToast(m.name+' ist beigetreten – '+(ZG.admin[m.id]?'als Admin':'Bereiche')+' freigeschaltet')}}
   if(ch)await zgSave();if(neuAdm)adminSync();
@@ -4149,7 +4412,7 @@ async function freischalten(){if(!isPof())return;try{const db=await window.claud
 window.pofFreischalten=freischalten;setTimeout(freischalten,4000);setInterval(()=>{if(!document.hidden)freischalten()},45000);
 $('ppF').onsubmit=async e=>{e.preventDefault();const n=$('ppN').value.trim();if(!n)return;
   const adm=gleich([...FF],ADMX);if(adm&&!confirm(n+' als Admin einladen? Sieht nach dem Beitritt alle Aufgaben-Boards, auch deinen Chat mit Claude (#7), und fast alle Bereiche. Nicht dabei: Finanzen, Mails, Leute verwalten, Schlüssel.'))return;
-  const j=await api('invite_create',{name:n,features:[...FF]});
+  const j=await api('invite_create',{name:n,features:[...FF]}).catch(e=>({ok:false,message:e.message}));
   if(j&&j.ok){try{await loadAccess();ZG.pending=ZG.pending||{};ZG.pending[n.toLowerCase()]=[...(adm?['admin']:[]),...FF];await zgSave()}catch(x){}if(adm){FF=new Set(ROLLEN[0][2]);drawFF()}}if(!j.ok){$('ppL').classList.add('on');$('ppLt').textContent=j.message||'Ging nicht.';$('ppLc').textContent='';return}
   link=location.origin+location.pathname+'#einladung='+j.code;$('ppN').value='';
   $('ppLt').textContent=`Einladung für ${j.name} – 14 Tage gültig, nur einmal nutzbar. Schick ${j.name} diesen Link:`;$('ppLc').textContent=link;$('ppL').classList.add('on');
@@ -4211,7 +4474,7 @@ const ms=document.querySelector('.side .modesw');ms.insertBefore(lb,$('webL'));
 const mb=document.createElement('button');mb.id='peopleM';mb.innerHTML='<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5M16 5.2a3 3 0 0 1 0 5.6M18 14.8c1.6.7 2.7 2.4 3 5.2"/></svg>Leute einladen';mb.onclick=()=>{$('msheet').classList.remove('on');openPeople()};
 const lo=document.createElement('button');lo.id='logoutM';lo.innerHTML='<svg viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></svg>Abmelden';
 const sh=document.querySelector('#msheet .sh');sh.insertBefore(mb,$('msWeb'));sh.append(lo);
-const logout=async()=>{if(!confirm('Abmelden?'))return;try{await api('logout')}catch(e){}try{localStorage.removeItem('pof_key');localStorage.removeItem('pof_name')}catch(e){}location.reload()};
+const logout=()=>window.pofAbmelden();/* leert auch das Gerät */
 $('logoutB').onclick=logout;lo.onclick=logout;
 }
 </script>
@@ -4373,7 +4636,8 @@ function draw(){
   const ARC=window.pofArch?pofArch.ids(chatData.items,{chat:true}):new Set(),arcOn=!!(window.pofArch&&pofArch.zeig.chat);
   const akt=items.filter(i=>!ARC.has(i.id)),arc=items.filter(i=>ARC.has(i.id));
   w.innerHTML='';let lastDay='';
-  const knopf=(it,b,an)=>{if(role!=='pof'||it.by==='claude'||!b)return;const k=document.createElement('button');k.type='button';k.className='carc';k.dataset.arc=it.id;k.textContent=an?'Zurückholen':'Archivieren';b.append(k)};
+  const oN=pofNetz().ohne?pofLager.offen('tasks/'+chatId):null;/* noch nicht beim Server: am Zettel sagen, dass er wartet */
+  const knopf=(it,b,an)=>{if(oN&&oN.has(it.id)&&b){const tm=b.querySelector('.tm');if(tm)tm.textContent+=' · wartet auf Netz'}if(role!=='pof'||it.by==='claude'||!b)return;const k=document.createElement('button');k.type='button';k.className='carc';k.dataset.arc=it.id;k.textContent=an?'Zurückholen':'Archivieren';b.append(k)};
   if(arc.length){const t=document.createElement('button');t.type='button';t.className='carch';t.setAttribute('aria-pressed',arcOn);t.textContent=(arcOn?'Archiv ausblenden':'Archiv')+' ('+arc.length+')';t.title='Erledigte Nachrichten, sortiert nach Datum';w.append(t);
     if(arcOn){for(const it of arc){const day=fmtD(tOf(it));if(day!==lastDay){lastDay=day;const c=document.createElement('div');c.className='cday';c.textContent=day;w.append(c)}
         const b=bubble(it);if(b){b.classList.add('arch');knopf(it,b,true);w.append(b)}}
@@ -4413,6 +4677,7 @@ async function init(){
 }
 window.chatInit=init;
 addEventListener('pofreg',()=>{try{if(chatData)draw()}catch(e){}});
+addEventListener('pofnetz',()=>{try{if(chatData&&(pofNetz().wartet||$('chatWrap').innerText.includes('wartet auf Netz')))draw()}catch(e){}});
 $('chatWrap').addEventListener('click',async e=>{const t=e.target.closest('.carch');if(t){pofArch.zeig.chat=!pofArch.zeig.chat;draw();if(pofArch.zeig.chat)requestAnimationFrame(()=>requestAnimationFrame(()=>{$('chatScroll').scrollTop=0}));return}
   const k=e.target.closest('.carc');if(!k){const b=e.target.closest('.bub');if(b&&!e.target.closest('a,button,audio'))b.classList.toggle('zeig');return}
   if(!chatData||!chatId)return;const nd=JSON.parse(JSON.stringify(chatData));const it=(nd.items||[]).find(i=>i.id===k.dataset.arc);if(!it)return;
@@ -4435,17 +4700,19 @@ function todoTipp(text){let bar=$('todoTipp');if(!bar){bar=document.createElemen
 window.pofTodoTipp=todoTipp;
 async function send(){
   const text=ta.value.trim();if((!text&&!att)||!chatId||!chatData)return;
-  $('cSend').disabled=true;const items=(chatData.items||[]).slice();const now=Date.now();
+  $('cSend').disabled=true;const now=Date.now();let bild='';
   try{
     const mine=role==='pof'?{by:'pof'}:{by:'gast',name:myName};
-    if(att){const a=await window.claude.use('assets');const r=await a.upload(att);items.push({id:'m'+now.toString(36)+'i',type:'image',asset:r.id,w:900,h:900,x:0,y:0,at:now,...mine})}
+    if(att){const a=await window.claude.use('assets');bild=(await a.upload(att)).id}
+    const items=(chatData.items||[]).slice();/* erst nach dem Hochladen: solange kann etwas Neues gekommen sein */
+    if(bild)items.push({id:'m'+now.toString(36)+'i',type:'image',asset:bild,w:900,h:900,x:0,y:0,at:now,...mine});
     if(text)items.push({id:'m'+now.toString(36),type:'note',text,x:0,y:0,w:240,h:160,at:now+1,...mine});
     const nd={...chatData,items};chatData=nd;draw();
     ta.value='';att=null;$('cFile').value='';$('cAtt').classList.remove('on');grow();
     await db.doc('tasks/'+chatId).set(nd);
     requestAnimationFrame(()=>$('chatScroll').scrollTop=$('chatScroll').scrollHeight);
     if(text&&/(muss (ich )?(noch|unbedingt)|dazu komm\w* ich noch|nicht vergessen|sollte ich noch|ich will (noch|mal)|erinner\w* mich)/i.test(text))todoTipp(text);
-  }catch(e){$('cSend').disabled=false;window.pofToast&&pofToast('Konnte nicht senden.');}
+  }catch(e){$('cSend').disabled=false;window.pofToast&&pofToast(e&&e.code==='ohne_netz'?e.message+' Text geht.':'Konnte nicht senden.');}
 }
 $('cSend').onclick=send;
 /* Nach-unten-Knopf: erscheint, sobald man im Chat hochgescrollt hat */
@@ -5005,7 +5272,6 @@ body.desk .sfoot,body.vase .sfoot{display:none}
 .dnav a:hover,.vnav a:hover{background:var(--hover)}
 .vnav a[aria-current=true]{background:var(--card2);box-shadow:none;color:var(--ink)}
 .empty{color:var(--mute)}
-html.offline .side::before{background:var(--red)}
 
 /* ---------- Aufgabe: Kopf ---------- */
 .thead{border-bottom:1px solid var(--line);padding:16px 22px 14px}
@@ -5753,7 +6019,7 @@ function renderHome(){
   const live=$('hLive'),on=!!(ST&&ST.aktiv&&Date.now()-(ST.ts||0)<20*60e3);live.classList.toggle('on',on);
   $('hLiveT').textContent=ST?(ST.jetzt||'…'):'Noch keine Meldung';$('hLiveW').textContent=(ST?(on?'Claude arbeitet':'Claude pausiert'):'Claude')+(ST&&ST.ts?' · '+ago(ST.ts):'');
   /* Claude-Verbindung: ohne Lebenszeichen sofort sichtbar + Hinweis aufs Board */
-  {const fresh=!!(ST&&ST.ts&&Date.now()-ST.ts<12*36e5),cb=$('hConn');
+  {const fresh=!!(ST&&ST.ts&&Date.now()-ST.ts<12*36e5)||!(window.pofNetz&&pofNetz().frisch&&!pofNetz().ohne),cb=$('hConn');
    if(cb){if(fresh||!STloaded){cb.hidden=true}else{cb.hidden=false;
     $('hConnT').textContent='Claude ist nicht verbunden';
     $('hConnS').textContent=(ST&&ST.ts?'Letztes Lebenszeichen '+ago(ST.ts)+' ':'Noch kein Lebenszeichen. ')+'Die App hat einen Hinweis aufs Board gelegt: Sobald ein Claude hineinschaut, meldet er sich hier an.';
@@ -5796,7 +6062,7 @@ window.pofZahlAmSymbol=async an=>{try{if(!navigator.setAppBadge)return false;if(
   db.doc('uni/wettbewerbe').onSnapshot(s=>{WBL=(s.exists&&s.data().list)||[];fristen()},()=>{});
   db.doc('kalender/fristen').onSnapshot(s=>{KAL=(s.exists&&s.data().list)||[];fristen()},()=>{});
 }catch(e){}})();
-setInterval(renderHome,30e3);setInterval(()=>{try{renderPill()}catch(e){}},30e3);
+setInterval(renderHome,30e3);setInterval(()=>{try{renderPill()}catch(e){}},30e3);{let fr=false;addEventListener('pofnetz',()=>{const n=pofNetz();if(n.frisch!==fr){fr=n.frisch;renderHome()}})}
 /* Seitenleiste: Titel statt Logo, passend zum Bereich */
 const sh=document.querySelector('.shead');let stt=null;if(sh&&!sh.querySelector('.stitle')){stt=document.createElement('span');stt.className='stitle';stt.textContent='Aufgaben';sh.prepend(stt)}
 /* ---- Zustand spiegeln: aktiver Bereich, Titel, Knöpfe ---- */
@@ -5890,7 +6156,8 @@ $('hToday').addEventListener('click',e=>{if(e.target.closest('[data-fb]')){e.sto
    const dot=$('rlDot'),st=$('rlStat'),img=$('rlImg'),emp=$('rlEmpty');if(!dot)return;
    const pAge=Pu&&Pu.ts?Date.now()-Pu.ts:1e12,online=pAge<25000,warm=L&&L.ts&&Date.now()-L.ts<20000;
    dot.className='rldot'+(online?' on':'');
-   if(online)st.textContent='live · '+(Pu.doc||'Rhino')+(Pu.objs?(' · '+Pu.objs.toLocaleString('de-DE')+' Objekte'):'')+(warm?'':' · Bild kommt …');
+   if(window.pofNetz&&pofNetz().ohne)st.textContent='Ohne Netz.'+(Pu&&Pu.ts?' Zuletzt live vor '+rlAgo(pAge)+'.':'');
+   else if(online)st.textContent='live · '+(Pu.doc||'Rhino')+(Pu.objs?(' · '+Pu.objs.toLocaleString('de-DE')+' Objekte'):'')+(warm?'':' · Bild kommt …');
    else st.textContent=(Pu&&Pu.ts?'zuletzt live vor '+rlAgo(pAge)+'. ':'')+'Rhino ist zu oder der Mac schläft. Sobald Rhino 9 offen ist, startet die Live-Ansicht von selbst.';
    if(!L||!L.img)return;
    if(L.img&&L.img!==img.dataset.cur){img.src=L.img;img.dataset.cur=L.img;img.hidden=false;if(emp)emp.style.display='none'}
@@ -5907,7 +6174,7 @@ $('hToday').addEventListener('click',e=>{if(e.target.closest('[data-fb]')){e.sto
      const q=(cur.q||[]).slice(-40);q.push({id:'c'+seq,seq,op,arg,ts:Date.now(),by:'pof'});
      await d.doc('rhino/cmd').set({seq,q});
      if(hint){hint.textContent='an Rhino geschickt ✓';setTimeout(()=>{if(hint.textContent.indexOf('✓')>=0)hint.textContent=''},2500)}
-   }catch(e){if(hint)hint.textContent='ging nicht: '+(e.message||e)}}
+   }catch(e){if(hint)hint.textContent=(e.netz?'':'ging nicht: ')+(e.message||e)}}
  document.addEventListener('click',e=>{const b=e.target.closest('#rlive [data-c]');if(b){e.preventDefault();sendCmd(b.dataset.c)}});
  document.addEventListener('submit',e=>{if(e.target&&e.target.id==='rlCmdF'){e.preventDefault();const v=$('rlCmd').value.trim();if(v){sendCmd('cmd:'+v);$('rlCmd').value=''}}});
  /* Mit dem Finger/Maus auf dem Bild drehen; zwei Finger oder Mausrad = zoomen */
@@ -5957,7 +6224,7 @@ async function spiegel(){
     if(window.pofNative&&typeof window.pofNative.spiegelUrl==='function'){
       const todo=imgs.filter(im=>!done[im.f]);
       for(let i=0;i<todo.length;i+=50){const part=todo.slice(i,i+50);
-        try{const sg=await window.pofApi('sign',{ids:part.map(x=>x.asset)});
+        try{const sg=await window.pofApi('sign',{ids:part.map(x=>x.asset),echt:1});
           for(const im of part){const u=sg.urls&&sg.urls[im.asset];if(!u)continue;window.pofNative.spiegelUrl(im.f,u);done[im.f]=1}
           localStorage.setItem('pof_spiegel_done',JSON.stringify(done))}catch(e){}}
       return}

@@ -105,8 +105,11 @@ html[data-theme=light] .e-mu [data-v=kreuze] i{background-image:url("data:image/
  <div class="e-s" id="geraete"><button type="button" class="e-k"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg><h2>Geräte</h2><span class="e-w" id="geraeteW"></span></button><div class="e-i"><div class="e-ii"><div class="e-in" id="gerL"></div></div></div></div>
 
  <div class="e-s" id="speicher"><button type="button" class="e-k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v5h16v-5"/><path d="M12 4v11M8 11l4 4 4-4"/></svg><h2>Speicher und Sicherung</h2><span class="e-w" id="speicherW"></span></button><div class="e-i"><div class="e-ii"><div class="e-in">
-  <div class="e-z"><span>Zwischenspeicher</span><em id="spT"></em><button type="button" class="btn" id="leer">Leeren</button></div>
-  <p class="e-n" id="leerN">Kopien von Bildern und Seiten, damit alles schnell öffnet. Deine Entwürfe bleiben.</p>
+  <div id="spL"></div>
+  <div class="e-z" id="unZ" hidden><span>Für unterwegs</span><em id="unT"></em><button type="button" class="btn" id="un">Laden</button></div>
+  <p class="e-n" id="unN" hidden>KP-Board, Lernmappen und Lernkarten, damit sie ohne Netz da sind. Andere Bücher: in der Bibliothek auf das i, dann „Ohne Netz lesen“.</p>
+  <div class="e-z"><span>Kopien auf diesem Gerät</span><em id="spT"></em><button type="button" class="btn" id="leer">Leeren</button></div>
+  <p class="e-n" id="leerN">Auf dem Server bleibt alles. Deine Entwürfe und was noch nicht gesendet ist, bleiben auch hier.</p>
   <div class="e-z" id="siZ" hidden><span>Sicherung</span><button type="button" class="btn" id="si">Herunterladen</button></div>
   <p class="e-n" id="siN" hidden></p>
  </div></div></div></div>
@@ -238,22 +241,40 @@ function zeigeGeraete(G,A){var app=false;try{app=P.matchMedia('(display-mode: st
  /* Abmelden geht nur mit einer eigenen Sitzung auf diesem Gerät, sonst fehlt der Knopf */
  if(pof&&schluessel()==='sitzung')h+='<div class="e-kn"><button type="button" class="btn" id="alleAb">Alle anderen Geräte abmelden</button><span id="alleAbM">Handy weg oder fremder Rechner? Dieses Gerät bleibt angemeldet.</span></div>';
  $('gerL').innerHTML=h;$('geraeteW').textContent=NAME[art]||'';
- var b=$('alleAb');if(b)b.onclick=async function(){if(!confirm('Alle anderen Geräte abmelden? Dort musst du dich danach neu anmelden.'))return;b.disabled=true;var ok=false;try{var r=await P.pofApi('owner_sessions_end',{});ok=!!(r&&r.ok)}catch(e){}$('alleAbM').textContent=ok?'Erledigt. Nur dieses Gerät ist noch angemeldet.':'Ging nicht. Bitte später noch einmal.';b.disabled=false}}
+ var b=$('alleAb');if(b)b.onclick=async function(){if(!confirm('Alle anderen Geräte abmelden? Dort wird alles aus der App gelöscht, sobald sie wieder Netz haben. Danach musst du dich dort neu anmelden.'))return;b.disabled=true;var ok=false;try{var r=await P.pofApi('owner_sessions_end',{});ok=!!(r&&r.ok)}catch(e){}$('alleAbM').textContent=ok?'Erledigt. Nur dieses Gerät ist noch angemeldet.':'Ging nicht. Bitte später noch einmal.';b.disabled=false}}
 
 /* ---------- Speicher, Sicherung, Version ---------- */
-async function belegt(){try{var e=await navigator.storage.estimate(),u=e.usageDetails&&e.usageDetails.caches!=null?e.usageDetails.caches:e.usage;if(u!=null)return u<1e6?Math.max(0,Math.round(u/1e3))+' KB':(u/1e6).toLocaleString('de-DE',{maximumFractionDigits:u<1e7?1:0})+' MB'}catch(e){}
+var V=null;try{V=inApp&&P.pofVorrat}catch(e){}
+var mb=function(b){return b<1e6?Math.max(b?1:0,Math.round(b/1e3))+' KB':(b/1e6).toLocaleString('de-DE',{maximumFractionDigits:b<1e7?1:0})+' MB'};
+async function belegt(){try{var e=await navigator.storage.estimate();if(e.usage!=null)return mb(e.usage)}catch(e){}
  try{var n=0;for(const k of await caches.keys())n+=(await (await caches.open(k)).keys()).length;return viele(n,'Datei','Dateien')}catch(e){return ''}}
-async function speicher(){var t=await belegt();$('spT').textContent=$('speicherW').textContent=t}
-$('leer').onclick=async function(){var b=this;b.disabled=true;try{for(const k of await caches.keys())await caches.delete(k);
-  /* Hülle gleich wieder ablegen, damit die App auch ohne Netz startet */
-  var r=await navigator.serviceWorker.getRegistration();if(r&&r.active)r.active.postMessage({warm:['./','einstellungen/']})}catch(e){}
- $('leerN').textContent='Geleert. Bilder und Seiten laden beim nächsten Öffnen neu.';setTimeout(function(){speicher();b.disabled=false},1500)};
+/* Was liegt hier, was wartet auf Netz, wo gibt es zwei Fassungen (vorrat.js, pofLager in index.html) */
+var kopien=[],zeile=function(t,w,p){return '<li><b>'+esc(t)+'</b><span>'+esc(w)+'</span>'+(p?'<p>'+esc(p)+'</p>':'')+'</li>'},wannT=function(t){var h=new Date().toDateString()===new Date(t).toDateString();return (h?'':am(t)+' ')+uhr(t)};
+var spP=0;async function speicher(){var t=await belegt();$('spT').textContent=$('speicherW').textContent=t;if(!V)return;var my=++spP,s;try{s=await V.stand()}catch(e){return}if(my!==spP)return;
+ var g=s.gruppen,x=function(k){return g[k]||{n:0,by:0}},da=s.buecher.filter(function(b){return b.von&&b.da>=b.von}),teil=s.buecher.filter(function(b){return b.da<b.von}),h='';
+ h+='<div class="e-kopf"><b>Ohne Netz da</b><span class="rn">'+(s.netz.stand?'Stand '+wannT(s.netz.stand):'')+'</span></div><ul class="e-l zwei">'+zeile('Boards, Listen, Texte',s.netz.leer?'noch nichts':viele(s.docs,'Dokument','Dokumente')+', '+mb(s.docsBy));
+ if(s.app)h+=zeile('Alle Seiten der App',s.app.da>=s.app.von?'vollständig':s.app.da+' von '+s.app.von);
+ if(x('kp').n)h+=zeile('KP-Board',viele(x('kp').n,'Bild','Bilder')+', '+mb(x('kp').by));if(x('karten').n)h+=zeile('Lernkarten',viele(x('karten').n,'Stapel','Stapel')+', '+mb(x('karten').by));
+ if(da.length)h+=zeile('Bücher',da.length+', '+mb(da.reduce(function(n,b){return n+b.by},0)),da.map(function(b){return b.t}).join(' · '));if(teil.length)h+=zeile('Bücher, noch nicht ganz',teil.map(function(b){return b.da+' von '+b.von}).join(', '),teil.map(function(b){return b.t}).join(' · '));
+ var an={n:x('boards').n+x('fotos').n+x('cover').n,by:x('boards').by+x('fotos').by+x('cover').by};if(an.n)h+=zeile('Bilder der anderen Seiten',an.n+', '+mb(an.by));
+ if(s.gesehen.n)h+=zeile('Zuletzt gesehene Bilder',s.gesehen.n+', etwa '+mb(s.gesehen.by));h+='</ul>';
+ if(s.wartet.length)h+='<div class="e-kopf" style="padding-top:18px"><b>Wartet auf Netz</b><span class="rn">'+s.wartet.length+'</span></div><ul class="e-l zwei">'+s.wartet.slice(0,12).map(function(w){return zeile(w.wo,'seit '+wannT(w.seit))}).join('')+'</ul>'+(s.wartet.length>12?'<p class="e-n" style="padding-top:8px">und '+(s.wartet.length-12)+' weitere</p>':'');
+ kopien=s.kopien;var kz=function(v){return esc(P.pofLager.kurz(v,160)||'leer')};
+ if(kopien.length)h+='<div class="e-kopf" style="padding-top:18px"><b>Zwei Fassungen</b><span class="rn">'+kopien.length+'</span></div><ul class="e-l zwei">'+kopien.slice(0,10).map(function(k,i){return '<li><b>'+esc(k.wo)+(k.was?'<small>'+esc(k.was)+'</small>':'')+'</b><span class="rn">'+wannT(k.at)+'</span><p>'+(k.weg?'Du hast es gelöscht, inzwischen wurde es geändert. Es ist noch da.':k.grund?'Ging nicht: '+esc(k.grund)+'<br>Deine Fassung: '+kz(k.meine):'Deine: '+kz(k.meine)+'<br>Gilt jetzt: '+kz(k.andere))+'</p><div class="e-kn" style="grid-column:1/-1;padding:8px 0 4px"><button type="button" class="btn" data-ko="'+i+'" data-w="meine">'+(k.weg?'Trotzdem löschen':'Meine nehmen')+'</button><button type="button" class="btn" data-ko="'+i+'" data-w="weg">'+(k.weg?'Behalten':'So lassen')+'</button></div></li>'}).join('')+'</ul>';
+ $('spL').innerHTML=h;$('speicherW').textContent=kopien.length?kopien.length+' doppelt':s.wartet.length?s.wartet.length+(s.wartet.length===1?' wartet':' warten'):t;
+ var fehlt=s.gross?s.gross.mb:0;$('unZ').hidden=$('unN').hidden=!s.pof||!s.sw;/* iPhone-App ohne Service Worker: dort bleiben nur Boards, Listen und Texte */$('un').hidden=!s.laeuft&&fehlt<.5&&!!s.gross;$('un').disabled=s.laeuft||s.netz.ohne;
+ $('unT').textContent=s.voll?'kein Platz mehr':s.laeuft&&s.lauf?s.lauf.da+' von '+s.lauf.von:s.gross&&fehlt<.5?'liegt hier':s.netz.ohne?'braucht Netz':fehlt?'fehlt, etwa '+mb(fehlt*1e6):'';$('un').textContent=s.laeuft?'Lädt':'Laden'}
+$('un').onclick=function(){this.disabled=true;this.textContent='Lädt';V.laden().then(speicher)};
+if(V){var spT=0,neuSp=function(){clearTimeout(spT);spT=setTimeout(speicher,300)};['pofvorrat','pofnetz'].forEach(function(n){P.addEventListener(n,neuSp)});addEventListener('pagehide',function(){clearTimeout(spT);['pofvorrat','pofnetz'].forEach(function(n){P.removeEventListener(n,neuSp)})})}
+$('spL').addEventListener('click',async function(e){var b=e.target.closest('[data-ko]');if(!b)return;var k=kopien[+b.dataset.ko];alle('[data-ko="'+b.dataset.ko+'"]',$('spL')).forEach(function(x){x.disabled=true});try{if(b.dataset.w==='meine')await P.pofLager.kopieNimm(k);else await P.pofLager.kopieWeg(k.id)}catch(x){alert(x&&x.message||'Ging nicht.')}speicher()});
+$('leer').onclick=async function(){var b=this,aus=false;try{aus=P.pofNetz().ohne}catch(e){}if(aus&&!confirm('Ohne Netz ist danach nichts mehr da, bis du wieder Netz hast. Trotzdem leeren?'))return;b.disabled=true;try{if(V)await V.leeren();else for(const k of await caches.keys())if(!/^pof-(board|fremd)-/.test(k))await caches.delete(k)}catch(e){}
+ $('leerN').textContent='Geleert. Bilder und Bücher kommen neu, wenn du sie öffnest.';setTimeout(function(){speicher();b.disabled=false},900)};
 if(inApp){$('siZ').hidden=$('siN').hidden=false;$('siN').textContent='Alle Boards, Listen und Texte in einer Datei, ohne Bilder.'+(pof?' Auch Mails und Finanzen sind drin, also gut weglegen.':'')}
 $('si').onclick=async function(){var b=this;b.disabled=true;b.textContent='Wird geholt';try{var j=await P.pofApi('list',{}),L=(j.docs||[]).filter(function(d){return !d.deleted}).map(function(d){return{path:d.path,stand:d.updated_at,data:d.data}});
   for(var i=0;gast&&i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('pofGast_')===0)try{L.push({path:k.slice(8),data:JSON.parse(localStorage.getItem(k))})}catch(e){}}
   var tag=new Date().toLocaleDateString('sv-SE'),t=JSON.stringify({app:'pof Board',stand:new Date().toISOString(),dokumente:L},function(k,v){return /hash|token|passw|secret|schluessel/i.test(k)?undefined:v},1),f=new File([t],'pof-board-sicherung-'+tag+'.json',{type:'application/json'});
   if(handy&&navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else{var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},5000)}
-  $('siN').textContent=viele(L.length,'Dokument','Dokumente')+' gesichert, '+Math.max(1,Math.round(t.length/1e3)).toLocaleString('de-DE')+' KB.'}catch(e){if(!e||e.name!=='AbortError')$('siN').textContent='Ging nicht. Bitte noch einmal.'}b.textContent='Herunterladen';b.disabled=false};
+  $('siN').textContent=viele(L.length,'Dokument','Dokumente')+' gesichert, '+Math.max(1,Math.round(t.length/1e3)).toLocaleString('de-DE')+' KB.'+(j.ohneNetz?' Ohne Netz: der Stand von diesem Gerät.':'')}catch(e){if(!e||e.name!=='AbortError')$('siN').textContent='Ging nicht. Bitte noch einmal.'}b.textContent='Herunterladen';b.disabled=false};
 /* Installierte Fassung (Kopie auf dem Gerät) gegen die auf dem Server */
 (async function(){var hier=0,neu=0,stand='';try{(await caches.keys()).forEach(function(k){var m=k.match(/^pof-board-v(\d+)$/);if(m)hier=Math.max(hier,+m[1])})}catch(e){}
  try{neu=+((await (await fetch('../sw.js',{cache:'no-store'})).text()).match(/pof-board-v(\d+)/)||[])[1]||0}catch(e){}

@@ -186,6 +186,8 @@ const Plan=L.GridLayer.extend({createTile(c,fertig){const t=L.DomUtil.create('ca
 const map=L.map('map',{zoomControl:false,attributionControl:false,center:[52.27,10.52],zoom:13,minZoom:1,maxZoom:18,worldCopyJump:true,tapHold:true/* lange drücken, auch in der iPhone-App */});
 L.control.attribution({prefix:false}).addTo(map);if(breit.matches)L.control.zoom({position:'topright',zoomInTitle:'Näher',zoomOutTitle:'Weiter weg'}).addTo(map);
 const plan=new Plan({tileSize:fein?128:256,attribution:'© OpenStreetMap',keepBuffer:1,updateWhenZooming:false}).addTo(map);
+/* Ohne Netz fehlen die Kacheln: einmal sagen, die Orte sind trotzdem da */
+plan.on('tileerror',()=>{if(plan._sagt)return;plan._sagt=1;let o=navigator.onLine===false;try{o=o||parent.pofNetz().ohne}catch(e){}if(o)meld('Ohne Netz: deine Orte, aber keine Häuser und Straßen.',6000)});
 const strassen=L.tileLayer(OSM+'{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap',className:'strassen',updateWhenZooming:false});
 let namen=false;$('namB').onclick=()=>{namen=!namen;$('namB').setAttribute('aria-pressed',namen);map.addLayer(namen?strassen:plan);map.removeLayer(namen?plan:strassen)};
 new MutationObserver(()=>{FARB=farben();plan.redraw();pins();kreisMal()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
@@ -316,9 +318,9 @@ $('ov').addEventListener('click',e=>{const t=e.target,s=t.closest('[data-set]');
   const o=t.closest('[data-ort]');if(o){listeZu(true);fotoOrt(fotoOrte().find(x=>x.n===o.dataset.ort)||{n:o.dataset.ort,l:[]});return}
   const r=t.closest('[data-p]');if(r){const p=alle().find(x=>x.id===r.dataset.p);if(p.lat!=null)zu(p);else r.querySelector('[data-set]').click()}});
 /* Ortssuche in der Welt: Treffer bekommt denselben Kreis wie ein Projekt */
-async function welt(){const q=$('q').value.trim();if(!q)return;try{const j=await(await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q))).json();
+async function welt(){const q=$('q').value.trim();if(!q)return;try{const j=await(await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q),{signal:AbortSignal.timeout(9000)})).json();
   if(j[0])hier(+j[0].lat,+j[0].lon,String(j[0].display_name||q).split(',').slice(0,2).join(','),/city|town|state|country|county|region|administrative/.test(j[0].type+' '+j[0].addresstype)?1500:0);
-  else listeAuf('<p class="txt">Diesen Ort finde ich nicht.</p>')}catch(x){listeAuf('<p class="txt">Die Ortssuche ist gerade nicht erreichbar.</p>')}}
+  else listeAuf('<p class="txt">Diesen Ort finde ich nicht.</p>')}catch(x){{let o=false;try{o=parent.pofNetz().ohne}catch(e){}listeAuf('<p class="txt">'+(o?'Orte in der Welt suchen braucht Netz. Deine Projekte findest du auch so.':'Die Ortssuche ist gerade nicht erreichbar.')+'</p>')}}}
 function hier(lat,lng,t,r){listeZu();if(fOn)fotos(false);zu({id:'hier',hier:1,genau:true,t:t||'Dieser Ort',lat,lng,r:r||0})}
 const fernBild=()=>$('map').classList.toggle('welt',map.getZoom()<4);map.on('zoomend',fernBild);
 map.on('zoomend',()=>{if(akt&&akt.rad&&!drawing&&!setze)kreisMal()});

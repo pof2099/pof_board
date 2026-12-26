@@ -1,5 +1,5 @@
-"""Version eines Bereichs erhöhen: python3 tools/vers.py <bereich> "Text"   (erhöht v, trägt oben ins Log ein, erhöht den sw.js-Cache)"""
-import re, sys, datetime
+"""Version eines Bereichs erhöhen: python3 tools/vers.py <bereich> "Text"   (erhöht v, trägt oben ins Log ein, erhöht den sw.js-Cache, schreibt vorrat.json für „ohne Netz“ neu)"""
+import re, sys, datetime, subprocess
 k, text = sys.argv[1], sys.argv[2]
 f = 'versions.js'; s = open(f, encoding='utf-8').read()
 m = re.search(r"(\n %s:\{n:'[^']*',v:)(\d+)(,log:\[)" % re.escape(k), s)
@@ -13,3 +13,4 @@ w2 = re.sub(r"(const C=')([^']*?)(\d+)(')", lambda x: x.group(1) + x.group(2) + 
 if w2 == w: print('sw.js: Cache-Name nicht erkannt, bitte von Hand erhöhen')
 open('sw.js', 'w', encoding='utf-8').write(w2)
 print(k, 'v%d' % v)
+subprocess.run([sys.executable, 'tools/offline.py'])

@@ -164,10 +164,10 @@ sendB.onclick=function(){
   var api=P&&P!==window&&P.pofOrbApi;var ctx={wo:'Feedback',seite:'feedback/',via:'feedback',gesprochen:gesprochen,zeit:Date.now()};
   var notiz='['+(gesprochen?'Feedback · gesprochen':'Feedback')+'] '+text;
   if(!api||!api.addToBoardId){sag('Absenden geht nur in der pof-App. Dein Text bleibt hier gespeichert.','err');return}
-  if(!navigator.onLine){var Q=[];try{Q=JSON.parse(localStorage.getItem('pofOrbQ')||'[]')}catch(e){}Q.push({text:notiz,ctx:ctx,ziel:'board',task:'betafeedback'});
+  if(!navigator.onLine&&!P.pofNetz){var Q=[];try{Q=JSON.parse(localStorage.getItem('pofOrbQ')||'[]')}catch(e){}Q.push({text:notiz,ctx:ctx,ziel:'board',task:'betafeedback'});
     try{localStorage.setItem('pofOrbQ',JSON.stringify(Q))}catch(e){}ta.value='';gesprochen=false;upd();sag('Kein Netz – geht automatisch raus, sobald du wieder online bist.','ok');return}
   var ok=false;try{ok=api.addToBoardId('betafeedback',notiz,ctx)}catch(e){ok=false}
-  if(ok){ta.value='';gesprochen=false;upd();sag('An pof geschickt – danke!','ok');hap('success')}
+  if(ok){ta.value='';gesprochen=false;upd();sag(P.pofNetz&&P.pofNetz().ohne?'Danke! Geht raus, sobald Netz da ist.':'An pof geschickt – danke!','ok');hap('success')}
   else sag('Ging nicht – das Board „Beta-Feedback“ ist hier nicht offen. Dein Text bleibt gespeichert.','err')};
 /* Tutorial-Schritt beim ersten Besuch: zeigt den Sprach-Knopf */
 setTimeout(function(){try{window.pofTutorial&&window.pofTutorial({ids:['sprachfb']})}catch(e){}},700);

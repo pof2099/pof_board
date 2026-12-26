@@ -52,4 +52,8 @@ with sync_playwright() as p:
 import subprocess, os
 r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), 'web_bilder.py'), 'pruefen'], capture_output=True, text=True)
 if r.returncode: funde.append({'wo': 'Website-Bilder', 'geraet': '-', 'text': 'Weißer Rand: ' + r.stdout.strip().split('\n')[0][:120]}); n += 1
+# Liste für „ohne Netz“ aktuell? (siehe tools/offline.py)
+try:
+    if subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), 'offline.py'), 'pruefen'], capture_output=True).returncode: funde.append({'wo': 'Ohne Netz', 'geraet': '-', 'text': 'vorrat.json ist veraltet: python3 tools/offline.py'}); n += 1
+except NameError: pass
 print(json.dumps({'ts': int(time.time()*1000), 'seiten': n, 'fehler': len(funde), 'funde': funde[:40]}, ensure_ascii=False))
