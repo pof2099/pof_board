@@ -1,199 +1,382 @@
 <!doctype html><html lang="de"><head>
 <meta charset="utf-8">
 <!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://bvsjsqdebwnfdqietxbd.supabase.co https://nominatim.openstreetmap.org https://de.wikipedia.org https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
-<!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Karte – Entwürfe</title><meta name="theme-color" content="#fff">
+<!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Karte – Entwürfe</title><meta name="theme-color" content="#0a0a0a">
 <link rel="stylesheet" href="../pof.css" data-pof-css>
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-/* Kontaktbogen (16.12.2026): Die Karte selbst bleibt wie sie ist (graue Kacheln, schwarze Punkte, das ist die Sache).
-   Die Bedienung darum folgt Film und Abzug: Bildfelder mit Haarlinie, Knöpfe aus pof.css, Projektliste mit Bildnummern am Rand. */
-html,body{height:100%;margin:0;background:var(--bg);font:14px/1.4 var(--ui);color:var(--ink)}
-#map{position:absolute;inset:0;background:#fff}
-.leaflet-tile-pane{filter:grayscale(1) contrast(1.9) brightness(1.18)}
-.leaflet-container .leaflet-control-attribution{font:400 9px/1.6 var(--rand);letter-spacing:.02em;background:var(--card);color:var(--edge);padding:0 6px;border-top-left-radius:var(--r-frame,3px)}.leaflet-container .leaflet-control-attribution a{color:var(--mute)}
-.leaflet-container .leaflet-bar{border:1px solid var(--line2);border-radius:var(--r-pill,8px);box-shadow:none;overflow:hidden}.leaflet-container .leaflet-bar a{background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);font-weight:400}.leaflet-container .leaflet-bar a:last-child{border-bottom:0}.leaflet-container .leaflet-bar a.leaflet-disabled{color:var(--faint);background:var(--card)}
-.leaflet-container .leaflet-popup-content-wrapper{background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:var(--r-frame,3px);box-shadow:none}.leaflet-container .leaflet-popup-tip{background:var(--card);box-shadow:none}.leaflet-container .leaflet-popup-content{font:14px/1.45 var(--ui);margin:13px 16px}.leaflet-container a.leaflet-popup-close-button{color:var(--mute)}
-.bar{position:absolute;z-index:1000;top:max(12px,env(safe-area-inset-top));left:56px;right:12px;display:flex;gap:8px}
-.bar input{flex:1;min-width:0;border:1px solid var(--line2);border-radius:var(--r-ctl,6px);padding:10px 14px;font:inherit;background:var(--card);color:var(--ink)}
-.bar button,.fab{border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:var(--r-pill,8px);padding:10px 16px;font:inherit;font-size:14px;font-weight:500;cursor:pointer}
-.fab{position:absolute;z-index:1000;right:14px;bottom:max(18px,env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.panel{position:absolute;z-index:1100;left:0;right:0;bottom:0;background:var(--card);color:var(--ink);border-top:1px solid var(--line2);padding:18px 16px max(18px,env(safe-area-inset-bottom));max-height:80%;overflow:auto;display:none}
-.panel.on{display:block}.panel h2{margin:0 0 10px;font-size:17px;font-weight:600;letter-spacing:-.02em}
-.panel input,.panel textarea{width:100%;box-sizing:border-box;border:1px solid var(--line2);border-radius:var(--r-ctl,6px);padding:10px;font:inherit;margin:4px 0 8px;background:var(--bg);color:var(--ink)}
-.panel .r{display:flex;gap:8px}.panel .r button{flex:1;border:1px solid var(--line2);background:none;color:var(--ink);border-radius:var(--r-pill,8px);padding:10px;font:inherit;font-weight:500;cursor:pointer}.panel .r button.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-/* Projektliste: ein Bildfeld, Einträge mit Bildnummer am Rand */
-.ov{position:absolute;z-index:1050;top:max(62px,calc(env(safe-area-inset-top) + 50px));left:12px;right:12px;max-width:620px;max-height:55%;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:var(--r-frame,3px);padding:14px 16px;display:none;box-sizing:border-box}
-.ov.on{display:block}.ov h2{font-size:15px;font-weight:600;letter-spacing:-.01em;margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline}.ov h2 .rn{font-weight:400}
-.ov .g{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:500;color:var(--ink2);margin:16px 0 2px;padding-bottom:6px;border-bottom:1px solid var(--line)}
-.ov .p{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}.ov .p>i{font-style:normal;align-self:start;padding-top:3px}.ov .p b{font-size:14px;font-weight:500}.ov .p small{color:var(--mute);display:block;font-size:12.5px}
-.ov .p button{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:var(--r-pill,8px);padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
-.bar #fotoB.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.fpin{background:#121212;color:#fff;border:2px solid #fff;border-radius:3px;font:500 10.5px/1 var(--rand);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
-.fpop{display:grid;grid-template-columns:repeat(3,64px);gap:4px;margin-top:6px}.fpop a img{width:64px;height:64px;object-fit:cover;display:block;border-radius:2px}
-@media(max-width:600px){.bar #mbHier{padding:10px 10px;font-size:13px}}
-.hint{font-size:12.5px;color:var(--mute);margin:2px 0 8px}
-.pin{width:14px;height:14px;background:#000;border:2px solid #fff;border-radius:50%}
-.pop img{max-width:220px;display:block;margin:6px 0;border-radius:2px}.pop small{color:var(--mute)}
-.mbb{margin-top:8px;border:0;background:var(--ink);color:var(--bg);border-radius:var(--r-pill,8px);padding:7px 13px;font:inherit;font-size:12.5px;font-weight:500;cursor:pointer}
-@media(hover:hover) and (pointer:fine){.bar button:not(.on):hover,.ov .p button:hover,.panel .r button:not(.p):hover{border-color:var(--ink2)}.ov .p:hover b{text-decoration:underline;text-underline-offset:3px}.leaflet-container .leaflet-bar a:hover{background:var(--raise);color:var(--ink)}}
-@media(max-width:700px){.leaflet-control-zoom{display:none}.bar{left:12px;flex-wrap:wrap;top:calc(max(12px,env(safe-area-inset-top)) + 52px)}.bar input{flex:1 1 100%}.bar button{flex:1 1 auto;padding:9px 10px;font-size:13px;white-space:nowrap}.ov{top:max(164px,calc(env(safe-area-inset-top) + 152px))}}
-.kaus{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:#444;z-index:500}
+/* Karte v13 (26.12.2026): Schwarzplan. Häuser schwarz auf Papier (Abzug) oder als Negativ (Film), sonst nur Wege und Wasser.
+   Um das Projekt steht ein runder Ausschnitt in voller Stärke, der Rest tritt zurück; genau dieser Kreis geht als „Modell bauen“ an den Modellbau.
+   Am Handy: Suche oben, Projektkarte unten. Am Rechner: alles in einer Spalte links, unten links bleibt Platz für „Zurück“. */
+html,body{height:100%;margin:0;background:var(--bg);font:15px/1.45 var(--ui);color:var(--ink);overflow:hidden}
+[hidden]{display:none!important}
+/* Langes Drücken wählt einen Ort: Das iPhone soll dabei keinen Text markieren */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text}
+#map{position:absolute;inset:0;background:var(--bg);font-family:var(--ui);transition:opacity 140ms ease}
+#map.weg{opacity:0}#map.welt{background:var(--line)}html:not([data-theme=light]) #map.welt{background:var(--raise)}
+#map canvas.leaflet-tile{box-sizing:content-box;padding:0 .4px .4px 0;margin:0}
+.strassen{filter:grayscale(1) contrast(1.25) brightness(1.06)}
+html:not([data-theme=light]) .strassen{filter:grayscale(1) invert(1) contrast(1.15) brightness(.82)}
+.leaflet-container .leaflet-control-attribution{font:400 9px/1.6 var(--rand);letter-spacing:.02em;background:var(--bg);color:var(--edge);padding:0 6px}
+.leaflet-container .leaflet-control-attribution a{color:var(--mute)}
+.leaflet-container .leaflet-bar{border:1px solid var(--line2);border-radius:var(--r-pill);box-shadow:none;overflow:hidden}
+.leaflet-container .leaflet-bar a{width:38px;height:38px;line-height:38px;background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);font-weight:400}
+.leaflet-container .leaflet-bar a:last-child{border-bottom:0}
+.leaflet-container .leaflet-bar a.leaflet-disabled{color:var(--faint);background:var(--card)}
 
-/* 25.12.2026: Karte neu. Kacheln folgen Film und Abzug, oben ein Suchfeld, unten das Projekt als Bildfeld */
-#map{background:var(--bg)}
-html:not([data-theme=light]) .leaflet-tile-pane{filter:grayscale(1) invert(1) contrast(1.15) brightness(.82)}
-html[data-theme=light] .leaflet-tile-pane{filter:grayscale(1) contrast(1.25) brightness(1.06)}
-.leaflet-tooltip,.leaflet-popup{font-family:var(--ui)}
-.bar{top:max(12px,env(safe-area-inset-top))!important;left:112px!important;right:12px!important;max-width:460px}
-.such{flex:1;display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;background:var(--card);border:1px solid var(--line2);border-radius:var(--r-pill,8px);box-sizing:border-box;min-width:0}
+/* Bedienung */
+#ui{position:absolute;inset:0;z-index:1000;pointer-events:none}
+#ui>*{pointer-events:auto;box-sizing:border-box}
+.such{position:absolute;top:calc(10px + env(safe-area-inset-top));left:var(--zur,12px);right:12px;display:flex;align-items:center;gap:9px;height:44px;padding:0 13px;background:var(--card);border:1px solid var(--line2);border-radius:var(--r-pill)}
 .such:focus-within{border-color:var(--ink2)}
 .such svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--mute);stroke-width:1.6;stroke-linecap:round}
-.such input{border:0;background:none;padding:0;font-size:16px;outline:0;min-width:0;width:100%}
-.chips{position:absolute;z-index:1000;top:calc(max(12px,env(safe-area-inset-top)) + 54px);left:0;right:0;padding:0 12px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chips button{flex:none;height:36px;padding:0 13px!important;width:auto!important;border:1px solid var(--line2);border-radius:var(--r-pill,8px);background:var(--card);color:var(--ink);font:500 13.5px var(--ui);cursor:pointer}
-.chips #fotoB.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.ov{top:calc(max(12px,env(safe-area-inset-top)) + 98px);z-index:1060}
-.ov>.p:last-child{border-bottom:0}
-.pin{box-sizing:border-box;width:14px;height:14px;background:var(--ink);border:2px solid var(--bg);transition:transform .2s var(--ease)}
-.pin.ca{background:var(--bg);border:3px solid var(--ink)}
-.pin.an{transform:scale(1.9)}
-.pk{position:absolute;z-index:1000;left:12px;right:12px;bottom:max(14px,env(safe-area-inset-bottom));max-width:460px;box-sizing:border-box;padding:12px;background:var(--card);border:1px solid var(--line2);border-radius:var(--r-frame,3px);color:var(--ink)}
-.pk[hidden]{display:none}
-.pkk{display:flex;gap:14px;align-items:flex-start}.pkk img{width:108px;height:81px;object-fit:cover;border-radius:2px;flex:none;background:var(--raise)}
-.pkt{min-width:0}.pkt h2{margin:0;font:600 17px/1.2 var(--ui);letter-spacing:-.02em}.pkt p{margin:5px 0 0;font-size:13.5px;color:var(--ink2)}
+.such input,html[data-theme=light] .such input{flex:1;min-width:0;border:0;background:none;padding:0;font-size:16px;outline:0;color:var(--ink)}
+.such input::-webkit-search-cancel-button{-webkit-appearance:none}
+.chips{position:absolute;top:calc(62px + env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:6px}
+.chips button{height:36px;padding:0 12px;border:1px solid var(--line2);border-radius:var(--r-pill);background:var(--card);font:500 13.5px var(--ui);white-space:nowrap}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* Projektkarte: das Bild führt */
+.pk{position:absolute;left:12px;right:12px;bottom:max(24px,calc(env(safe-area-inset-bottom) + 8px));background:var(--card);border:1px solid var(--line2);border-radius:var(--r-frame);overflow:hidden}
+.pk .bi{position:absolute;right:14px;top:14px;width:118px;height:70px;overflow:hidden;box-sizing:border-box;border:1px solid var(--line);border-radius:1px;background:var(--raise)}.pk .bi img{display:block;width:100%;height:100%;max-width:none;object-fit:cover}
+.pk .bi.blatt img{width:340%;height:auto;margin:-47% 0 0 -208%}.pk .bi.blatt.archiv img{width:327%;margin:-3% 0 0 -193.2%}
+.pk .bi~.in h2{margin-right:130px;min-height:44px}.pk .bi~.in p{margin-right:130px;-webkit-line-clamp:2}
+.pk .in{padding:14px 14px 12px}
+.pk h2{margin:0;font:600 19px/1.2 var(--ui);letter-spacing:-.025em}
+.pk p{margin:4px 0 0;font-size:14px;line-height:1.4;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pk .cap{margin-top:10px}.pk .cap .rn:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pk .cap .rn:last-child{flex:none}
-.pkb{display:flex;gap:8px;margin-top:12px}
-.pkb button,.pkb a{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 10px;border:1px solid var(--line2);border-radius:var(--r-pill,8px);background:none;color:var(--ink);font:500 14px var(--ui);text-decoration:none;cursor:pointer;white-space:nowrap}
-.pkb .z{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#meld{position:absolute;z-index:1200;left:50%;transform:translateX(-50%);bottom:max(24px,env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:var(--r-pill,8px);font-size:14px;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box}#meld[hidden]{display:none}
-.panel{z-index:1300}
-@media(min-width:761px){.bar{left:12px!important;width:460px}.leaflet-top.leaflet-right{margin-top:4px}}
-</style></head><body><div id="map"></div>
-<div class="bar"><label class="such"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><input id="q" type="search" placeholder="Projekt oder Ort suchen" enterkeyhint="search" autocomplete="off" aria-label="Projekt oder Ort suchen"></label></div>
-<div class="chips"><button id="ovb">Projekte</button><button id="fotoB">Fotos</button><button id="add">Entwurf eintragen</button><button id="mbHier">Modell von hier</button></div>
+.kn{display:flex;gap:8px;margin-top:12px}
+.kn button,.kn a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 8px;box-sizing:border-box;border:1px solid var(--line2);border-radius:var(--r-pill);background:none;color:var(--ink);font:500 14.5px var(--ui);text-decoration:none;white-space:nowrap}
+.kn .z{flex:1.25;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.kn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fst{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}.fst::-webkit-scrollbar{display:none}
+.fst a{flex:none;display:block}.fst img{display:block;height:92px;width:auto;border-radius:1px;background:var(--raise)}
+
+/* Zeitstreifen: je Projekt ein Bild auf dem Film, je Semester ein Stück. Bild antippen = hin, Semester antippen = aus- und einblenden */
+.zs{display:flex;gap:10px;margin:10px -14px 0;padding:0 14px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}.zs::-webkit-scrollbar{display:none}
+.zs div{display:flex;gap:3px}
+.zs i{flex:1;min-width:12px;height:36px;padding:7px 0;box-sizing:border-box;cursor:pointer}
+.zs i::before{content:"";display:block;height:100%;box-sizing:border-box;border:1px solid var(--line2);border-radius:1px;transition:background-color var(--d2) ease}
+.zs i.an::before{background:var(--ink);border-color:var(--ink)}
+.zs button{display:block;width:100%;border:0;background:none;padding:2px 0 14px;margin-bottom:-6px;min-height:36px;text-align:left;white-space:nowrap}
+.zs section.aus i{pointer-events:none}.zs section.aus i::before{border-style:dashed;opacity:.5}.zs section.aus .rn{color:var(--faint);text-decoration:line-through}
+
+/* Liste: Projekte und Suchtreffer */
+.ov{position:absolute;top:calc(106px + env(safe-area-inset-top));left:12px;right:12px;max-height:56%;overflow:auto;overscroll-behavior:contain;z-index:3;background:var(--card);border:1px solid var(--line2);border-radius:var(--r-frame);padding:6px 16px}
+.ov .g{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:600;letter-spacing:-.01em;padding:12px 0 8px;border-bottom:1px solid var(--line)}
+.ov .p>.rn:first-child{white-space:nowrap}.ov .p{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:52px;padding:8px 0;box-sizing:border-box;border-bottom:1px solid var(--line);cursor:pointer}
+.ov .p:last-of-type{border-bottom:0}.ov .p>.rn:first-child{align-self:start;padding-top:4px}
+.ov .p b{display:block;font-size:14.5px;font-weight:500;line-height:1.3}.ov .p small{display:block;color:var(--mute);font-size:12.5px}
+.ov .p button{border:1px solid var(--line2);background:none;border-radius:var(--r-pill);min-height:36px;padding:0 11px;font-size:12.5px;white-space:nowrap}
+.ov .p button.still{width:36px;padding:0;border-color:transparent;color:var(--mute);display:grid;place-items:center}.ov .p button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.ov .txt{margin:10px 0;font-size:13px;line-height:1.5;color:var(--mute);text-align:left}.ov .txt button{border:0;background:none;padding:6px 0;text-decoration:underline;text-underline-offset:3px;color:var(--ink2);font-size:13px}
+
+/* Auf der Karte */
+.nr{display:grid;place-items:center;width:100%;height:100%}
+.nr span,.mass span{display:block;padding:4px 6px 3px;background:var(--card);border:1px solid var(--line2);border-radius:2px;font:500 10.5px/1 var(--rand);letter-spacing:.02em;color:var(--ink);white-space:nowrap}
+.nr.an span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mass{display:grid;place-items:center;width:100%;height:100%;pointer-events:none}.mass span{font-weight:400;color:var(--edge)}
+.fpin{position:relative;width:100%;height:100%;box-sizing:border-box;border:1px solid var(--ink);background:var(--card);border-radius:2px;overflow:hidden}
+.fpin img{display:block;width:100%!important;height:100%!important;object-fit:cover}
+.fpin span{position:absolute;right:0;bottom:0;padding:3px 4px 2px;background:var(--card);font:400 9.5px/1 var(--rand);color:var(--ink)}
+.leaflet-marker-icon:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* Entwurf eintragen */
+.panel{position:absolute;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line2);padding:16px 16px max(18px,env(safe-area-inset-bottom));max-height:70%;overflow:auto}
+.panel h2{margin:0 0 4px;font-size:17px;font-weight:600;letter-spacing:-.02em}
+.panel input,.panel textarea{width:100%;box-sizing:border-box;margin:8px 0 0;font-size:16px}
+.panel .zwei{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.panel label.bi2{display:flex;align-items:center;min-height:44px;margin-top:8px;padding:0 12px;border:1px dashed var(--line2);border-radius:var(--r-ctl);color:var(--ink2);font-size:14px;cursor:pointer}
+.panel .txt{margin:0;font-size:13px;line-height:1.45;color:var(--mute)}
+
+#meld{position:absolute;z-index:1200;left:50%;transform:translateX(-50%);bottom:max(30px,calc(env(safe-area-inset-bottom) + 12px));background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:var(--r-pill);font-size:14px;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box}
+.kaus{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:var(--mute);z-index:500}
+
+@media(hover:hover) and (pointer:fine){
+ .chips button:not([aria-pressed=true]):hover,.kn>:not(.z):hover,.ov .p button:hover{border-color:var(--ink2);color:var(--ink)}
+ .ov .p:hover b{text-decoration:underline;text-underline-offset:3px}
+ .zs i:hover::before{border-color:var(--ink2)}
+ .leaflet-container .leaflet-bar a:hover{background:var(--raise);color:var(--ink)}
+}
+/* Rechner: eine Spalte links, die Karte bleibt frei */
+@media(min-width:761px){
+ #ui{inset:12px auto auto 12px;width:380px;display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 92px)}
+ .such,.chips,.pk,.ov,.panel{position:static;flex:none}
+ .such{margin-top:var(--zuo,0)}
+ .pk .bi{position:static;display:block;width:100%;height:auto;aspect-ratio:2.05;border-width:0 0 1px;border-radius:0}.pk .bi.blatt{aspect-ratio:auto;padding:14px 16px;background:#fff}.pk .bi.blatt img,.pk .bi.blatt.archiv img{width:100%;height:auto;margin:0}.pk .bi~.in h2{margin-right:0;min-height:0}.pk .bi~.in p{margin-right:0;-webkit-line-clamp:2}
+ .pk .in{padding:18px 18px 16px}.pk h2{font-size:22px}.zs{margin:10px -18px 0;padding:0 18px}
+ .fst{margin:0 -18px;padding:0 18px}
+ .ov{flex:0 1 auto;min-height:0;max-height:none}
+ .panel{border:1px solid var(--line2);border-radius:var(--r-frame);max-height:none}
+}
+/* Handy quer: Spalte statt Karte über die ganze Breite */
+@media(max-width:1000px) and (max-height:520px){.pk{right:auto;width:340px;bottom:14px}.pk .bi,.pk p,.zs{display:none}}
+@media(prefers-reduced-motion:reduce){#map{transition:none}}
+</style></head><body><div id="map" data-nozoom></div>
+<div id="ui">
+<label class="such"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><input id="q" type="search" placeholder="Projekt oder Ort suchen" enterkeyhint="search" autocomplete="off" aria-label="Projekt oder Ort suchen"></label>
+<div class="chips"><button id="ovb" aria-pressed="false">Projekte</button><button id="fotoB" aria-pressed="false">Fotos</button><button id="namB" aria-pressed="false">Straßen</button><button id="add">Eintragen</button></div>
+<div class="ov" id="ov" hidden></div>
 <section class="pk" id="pk" aria-live="polite" hidden></section>
-<div class="ov" id="ov"></div>
-<div class="panel" id="p"><h2>Entwurf verorten</h2>
-<input id="t" placeholder="Titel"><input id="y" placeholder="Jahr / Semester"><textarea id="d" rows="2" placeholder="Kurzbeschreibung"></textarea>
-<input id="im" type="file" accept="image/*"><div class="hint" id="ph">1. Bild wählen. 2. Auf die Karte tippen: Eckpunkte des Gebiets setzen (mind. 3), dicke Linie. 3. „Speichern“.</div>
-<div class="r"><button id="undo">Punkt zurück</button><button id="cancel">Abbrechen</button><button class="p" id="save">Speichern</button></div></div>
+<form class="panel" id="p" hidden><h2>Entwurf eintragen</h2><p class="txt" id="ph"></p>
+<div class="zwei"><input id="t" placeholder="Titel" aria-label="Titel"><input id="y" placeholder="WiSe 26/27" aria-label="Jahr oder Semester"></div><textarea id="d" rows="2" placeholder="Ein Satz dazu" aria-label="Kurzbeschreibung"></textarea>
+<label class="bi2"><span id="imT">Bild wählen</span><input id="im" type="file" accept="image/*" hidden></label>
+<div class="kn"><button type="submit" class="z" id="save">Speichern</button><button type="button" id="undo">Punkt zurück</button><button type="button" id="cancel">Abbrechen</button></div></form>
+</div>
+<div id="meld" role="status" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-if(!window.L){document.getElementById('map').innerHTML='<div class="kaus"><div><b>Karte lädt gerade nicht.</b><br>Dafür braucht es Internet. Prüf die Verbindung und öffne die Karte noch einmal.</div></div>';throw new Error('Karte: keine Verbindung')}
-const map=L.map('map',{zoomControl:false,center:[52.27,10.52],zoom:13});
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
-if(matchMedia('(min-width:761px)').matches)L.control.zoom({position:'topright'}).addTo(map);
-const TINTE=()=>getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#000';
-let E=[];try{E=JSON.parse(localStorage.getItem('pofKarte')||'[]')}catch(x){}
-const layer=L.layerGroup().addTo(map);
-const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function show(){layer.clearLayers();E.forEach((x,i)=>{const poly=L.polygon(x.pts,{color:TINTE(),weight:4,fill:true,fillColor:TINTE(),fillOpacity:.06}).addTo(layer);
- const c=poly.getBounds().getCenter();const m=L.marker(c,{icon:L.divIcon({className:'',html:'<div class="pin"></div>',iconSize:[14,14]})}).addTo(layer);
- m.bindPopup(`<div class="pop"><b>${esc(x.t)}</b><br>${esc(x.y)}${x.img?`<img src="${x.img}">`:''}${esc(x.d)}<br><a href="#" data-del="${i}">Entfernen</a></div>`);poly.on('click',()=>m.openPopup())})}
-function save(){try{localStorage.setItem('pofKarte',JSON.stringify(E))}catch(x){alert('Speicher voll – Bild kleiner wählen')}}
-show();
-document.addEventListener('click',ev=>{const a=ev.target.closest('[data-del]');if(a){ev.preventDefault();E.splice(+a.dataset.del,1);save();show();map.closePopup()}});
-async function find(){const q=$('q').value.trim();if(!q)return;try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));const j=await r.json();if(j[0]){$('ov').classList.remove('on');$('q').blur();karteZu();map.flyTo([+j[0].lat,+j[0].lon],15,{duration:1.1})}else $('ov').innerHTML='<div class="hint">Keinen Ort gefunden.</div>'}catch(x){$('ov').innerHTML='<div class="hint">Die Ortssuche ist gerade nicht erreichbar.</div>'}}
-/* Entwurf anlegen */
-let drawing=false,pts=[],tmp=L.layerGroup().addTo(map),img='';
-function redraw(){tmp.clearLayers();pts.forEach(p=>L.circleMarker(p,{radius:5,color:TINTE(),fillColor:'#fff',fillOpacity:1,weight:2}).addTo(tmp));if(pts.length>1)L.polyline(pts.concat(pts.length>2?[pts[0]]:[]),{color:TINTE(),weight:4}).addTo(tmp)}
-$('add').onclick=()=>{drawing=true;pts=[];img='';$('p').classList.add('on');karteZu();redraw()};
-function end(){drawing=false;pts=[];tmp.clearLayers();$('p').classList.remove('on');['t','y','d','im'].forEach(i=>$(i).value='')}
-map.on('click',e=>{if(!drawing)return;pts.push([e.latlng.lat,e.latlng.lng]);redraw()});
-$('undo').onclick=()=>{pts.pop();redraw()};$('cancel').onclick=end;
-$('im').onchange=async e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const s=Math.min(1,600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);img=c.toDataURL('image/jpeg',.72);$('ph').textContent='Bild ok. Jetzt Gebiet auf der Karte antippen.'};i.src=u};
-$('save').onclick=()=>{if(pts.length<3){$('ph').textContent='Mindestens 3 Punkte auf der Karte setzen.';return}E.push({t:$('t').value||'Ohne Titel',y:$('y').value,d:$('d').value,img,pts});save();end();show()};
+if(!window.L){$('map').innerHTML='<div class="kaus"><div><b>Karte lädt gerade nicht.</b><br>Dafür braucht es Internet. Prüf die Verbindung und öffne die Karte noch einmal.</div></div>';$('ui').hidden=true;throw new Error('Karte: keine Verbindung')}
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nrm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const breit=matchMedia('(min-width:761px)'),ruhig=matchMedia('(prefers-reduced-motion:reduce)');
+const tok=n=>getComputedStyle(document.documentElement).getPropertyValue('--'+n).trim();
+const hell=()=>document.documentElement.dataset.theme==='light';
 
-/* ---- Meine Projekte (Claude hat sie aus den Dateien auf dem Mac gelesen und verortet) ---- */
+/* ---------- Schwarzplan: rechnet eine Kachel der Standardkarte um ----------
+   Jede ruhige Farbfläche der Karte steht für eine Sache (Haus, Wasser, Weg, Land). Schrift, Symbole und Kanten sind keine Flächen:
+   sie bekommen, was am nächsten liegt. Läuft im Helfer-Thread, damit Schieben und Zoomen ruckelfrei bleibt. */
+function schwarzplan(px,F,z){
+  const N=256,A=N*N,lab=new Uint8Array(A),q=new Int32Array(A),fern=z<15;let qn=0;
+  const nah=(p,R,G,B,t)=>Math.abs(px[p]-R)<=t&&Math.abs(px[p+1]-G)<=t&&Math.abs(px[p+2]-B)<=t;
+  for(let y=0,i=0;y<N;y++)for(let x=0;x<N;x++,i++){const p=i*4,r=px[p],g=px[p+1],b=px[p+2];let ruhe=0,k=0;
+    for(let d=0;d<4;d++){if(d===0&&!x||d===1&&x===255||d===2&&!y||d===3&&y===255){ruhe+=.75;continue}
+      const o=p+(d===0?-4:d===1?4:d===2?-1024:1024);if(Math.abs(px[o]-r)<3&&Math.abs(px[o+1]-g)<3&&Math.abs(px[o+2]-b)<3)ruhe++}
+    const fl=ruhe>=(fern?1:2);
+    if((nah(p,217,208,201,4)||nah(p,196,182,171,5))&&(fl||fern))k=fern?5:4;
+    else if(nah(p,170,211,223,5)&&(fl||fern))k=3;
+    else if((nah(p,255,255,255,1)||nah(p,247,250,191,6)||nah(p,252,214,164,6)||nah(p,249,178,156,8)||nah(p,232,146,162,8)||nah(p,221,221,232,2)||nah(p,237,237,237,1))&&fl)k=2;
+    else if(fern&&nah(p,224,223,223,3))k=5;
+    else if(ruhe>=(fern?2:3)&&.299*r+.587*g+.114*b>165)k=1;
+    lab[i]=k}
+  for(let i=0;i<A;i++)if(lab[i]===4)q[qn++]=i;for(let i=0;i<A;i++)if(lab[i]&&lab[i]!==4)q[qn++]=i;/* Häuser zuerst: gerade Kanten */
+  if(!qn)lab.fill(1);else for(let a=0;a<qn;a++){const i=q[a],x=i&255,k=lab[i];
+    if(x>0&&!lab[i-1]){lab[i-1]=k;q[qn++]=i-1}if(x<255&&!lab[i+1]){lab[i+1]=k;q[qn++]=i+1}
+    if(i>=N&&!lab[i-N]){lab[i-N]=k;q[qn++]=i-N}if(i<A-N&&!lab[i+N]){lab[i+N]=k;q[qn++]=i+N}}
+  /* Krümel weg, Löcher (Hausnummern) zu: zusammenhängende Flecken unter min Pixeln wechseln die Seite */
+  const putz=(w,min,neu)=>{const seh=new Uint8Array(A);for(let s=0;s<A;s++){if(seh[s]||(lab[s]===w)!==(neu===1))continue;let n=0,rand=false;q[n++]=s;seh[s]=1;
+    for(let a=0;a<n;a++){const i=q[a],x=i&255;if(x===0||x===255||i<N||i>=A-N)rand=true;
+      if(x>0&&!seh[i-1]&&(lab[i-1]===w)===(neu===1)){seh[i-1]=1;q[n++]=i-1}if(x<255&&!seh[i+1]&&(lab[i+1]===w)===(neu===1)){seh[i+1]=1;q[n++]=i+1}
+      if(i>=N&&!seh[i-N]&&(lab[i-N]===w)===(neu===1)){seh[i-N]=1;q[n++]=i-N}if(i<A-N&&!seh[i+N]&&(lab[i+N]===w)===(neu===1)){seh[i+N]=1;q[n++]=i+N}}
+    if(n<(rand?min/2:min))for(let a=0;a<n;a++)lab[q[a]]=neu===1?1:w}};
+  const g=z>16?1:z>15?.35:.18;/* Hausgröße in Pixeln je Stufe */
+  if(!fern){putz(4,44*g,1);putz(4,80*g,0);putz(2,90,1);putz(3,60,1)}else{putz(5,z<9?1e6:14,1);if(z<9)putz(2,1e6,1)}
+  /* weiche Kanten: Anteil jeder Sache im Umfeld (5×5, glockenförmig) */
+  const S=new Float32Array(A),T=new Float32Array(A),land=F.land;for(let i=0;i<A;i++){const p=i*4;px[p]=land[0];px[p+1]=land[1];px[p+2]=land[2];px[p+3]=255}
+  const mal=(w,c,lo,hi)=>{let da=0;for(let i=0;i<A;i++)da|=lab[i]===w;if(!da)return;
+    for(let y=0;y<N;y++){const o=y*N;for(let x=0;x<N;x++){const v=d=>lab[o+(x+d<0?0:x+d>255?255:x+d)]===w?1:0;T[o+x]=(v(-2)+4*v(-1)+6*v(0)+4*v(1)+v(2))/16}}
+    for(let x=0;x<N;x++)for(let y=0;y<N;y++){const v=d=>T[(y+d<0?0:y+d>255?255:y+d)*N+x];S[y*N+x]=(v(-2)+4*v(-1)+6*v(0)+4*v(1)+v(2))/16}
+    for(let i=0;i<A;i++){let a=(S[i]-lo)/(hi-lo);if(a<=0)continue;if(a>1)a=1;const p=i*4;px[p]+=(c[0]-px[p])*a;px[p+1]+=(c[1]-px[p+1])*a;px[p+2]+=(c[2]-px[p+2])*a}};
+  if(fern){mal(5,F.ort,.25,.6);mal(3,F.wasserF,.1,.5);mal(2,F.wegF,.08,.4)}else{mal(3,F.wasser,.3,.7);mal(2,F.weg,.3,.7);mal(4,F.haus,.3,.7)}}
+const rgb=h=>{h=h.replace('#','');if(h.length===3)h=[...h].map(c=>c+c).join('');return [0,2,4].map(i=>parseInt(h.substr(i,2),16))};
+const farben=()=>({land:rgb(tok('bg')),weg:rgb(tok(hell()?'card':'raise')),wasser:rgb(tok(hell()?'line':'card2')),haus:rgb(tok('ink')),
+  /* von weit weg: Siedlung als Fläche, Wege als Linie */ ort:rgb(tok('line2')),wegF:rgb(tok(hell()?'mute':'edge')),wasserF:rgb(tok(hell()?'line':'raise'))});
+let FARB=farben(),helfer=null,wid=0;const warte=new Map();
+try{helfer=new Worker(URL.createObjectURL(new Blob(['const f='+schwarzplan+';onmessage=e=>{const d=e.data,p=new Uint8ClampedArray(d.b);f(p,d.F,d.z);postMessage({i:d.i,b:d.b},[d.b])}'],{type:'text/javascript'})));
+  helfer.onmessage=e=>{const f=warte.get(e.data.i);warte.delete(e.data.i);f&&f(new Uint8ClampedArray(e.data.b))};helfer.onerror=()=>{helfer=null}}catch(e){helfer=null}
+function rechne(px,z,fertig){if(!helfer){schwarzplan(px,FARB,z);fertig(px);return}const i=++wid;warte.set(i,fertig);helfer.postMessage({i,b:px.buffer,F:FARB,z},[px.buffer])}
+const fein=devicePixelRatio>1;/* scharfe Bildschirme: eine Stufe feinere Kacheln, halb so groß gezeigt */
+const OSM='https://tile.openstreetmap.org/';
+const Plan=L.GridLayer.extend({createTile(c,fertig){const t=L.DomUtil.create('canvas','');t.width=t.height=256;const im=new Image(),z=c.z+(fein?1:0);im.crossOrigin='anonymous';
+  im.onload=()=>{const g=t.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);let d;try{d=g.getImageData(0,0,256,256)}catch(e){fertig(null,t);return}
+    rechne(d.data,z,p=>{g.putImageData(new ImageData(p,256,256),0,0);fertig(null,t)})};
+  im.onerror=()=>fertig(new Error('Kachel'),t);im.src=OSM+z+'/'+c.x+'/'+c.y+'.png';return t}});
+const map=L.map('map',{zoomControl:false,attributionControl:false,center:[52.27,10.52],zoom:13,minZoom:1,maxZoom:18,worldCopyJump:true,tapHold:true/* lange drücken, auch in der iPhone-App */});
+L.control.attribution({prefix:false}).addTo(map);if(breit.matches)L.control.zoom({position:'topright',zoomInTitle:'Näher',zoomOutTitle:'Weiter weg'}).addTo(map);
+const plan=new Plan({tileSize:fein?128:256,attribution:'© OpenStreetMap',keepBuffer:1,updateWhenZooming:false}).addTo(map);
+const strassen=L.tileLayer(OSM+'{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap',className:'strassen',updateWhenZooming:false});
+let namen=false;$('namB').onclick=()=>{namen=!namen;$('namB').setAttribute('aria-pressed',namen);map.addLayer(namen?strassen:plan);map.removeLayer(namen?plan:strassen)};
+new MutationObserver(()=>{FARB=farben();plan.redraw();pins();kreisMal()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ---------- Projekte (Claude hat sie aus den Dateien auf dem Mac gelesen und verortet). r = Ausschnitt in Metern, wo die Stadt nicht reicht ---------- */
 const DEFP=[
 {id:'ohlf',t:'OHLF Wolfsburg',y:'WiSe 26/27',sem:'ITE · KP',ort:'Wolfsburg (Stadt, Lage ungefähr)',lat:52.4227,lng:10.7865,genau:false,ordner:'studys/bachelor/WiSe 26:27/ITE/KP',d:'Ausschnittmodell und Entwurf Ortskern'},
 {id:'heritage',web:'archiv-a13',t:'Digital Heritage: 1933 (altes Schlachthaus)',y:'WiSe 25/26',sem:'Digital Heritage',ort:'Shanghai, Hongkou (Lage ungefähr)',lat:31.2606,lng:121.4903,genau:false,ordner:'studys/bachelor/WiSe 25:26/digitel heritage',d:'Scans, Rhino, Karte, Video'},
 {id:'human',web:'archiv-a15',t:'Human Centered: Studienpunkte',y:'WiSe 25/26',sem:'Human Centered',ort:'Shanghai (Koordinaten aus deiner Tabelle)',lat:31.2667,lng:121.4979,genau:true,ordner:'studys/bachelor/WiSe 25:26/human centered',d:'Tag- und Nachtfotos je Studienpunkt'},
-{id:'village',web:'arch-2',t:'Better Village: RE:Trail, Yuanxicun',y:'WiSe 25/26',sem:'Better Village',ort:'Provinz Anhui, China (Dorf noch nicht genau verortet)',lat:30.5,lng:118.2,genau:false,ordner:'studys/bachelor/WiSe 25:26/better village',d:'Dorf in Anhui wiederbeleben'},
-{id:'guate',t:'Studio Guatemala: Mujeres de la luna',y:'WiSe 25/26',sem:'Better Village (Referenz)',ort:'Santa Cruz, Guatemala (Lage ungefähr)',lat:14.7378,lng:-91.6330,genau:false,ordner:'studys/bachelor/WiSe 25:26/better village/pp/pictures',d:'Referenzstudio'},
+{id:'village',web:'arch-2',t:'Better Village: RE:Trail, Yuanxicun',y:'WiSe 25/26',sem:'Better Village',ort:'Provinz Anhui, China (Dorf noch nicht genau verortet)',lat:30.5,lng:118.2,genau:false,r:5000,ordner:'studys/bachelor/WiSe 25:26/better village',d:'Dorf in Anhui wiederbeleben'},
+{id:'guate',t:'Studio Guatemala: Mujeres de la luna',y:'WiSe 25/26',sem:'Better Village (Referenz)',ort:'Santa Cruz, Guatemala (Lage ungefähr)',lat:14.7378,lng:-91.6330,genau:false,r:5000,ordner:'studys/bachelor/WiSe 25:26/better village/pp/pictures',d:'Referenzstudio'},
 {id:'garden',t:'Garden Comparison: Mirabellgarten',y:'WiSe 25/26',sem:'Garden Comparison',ort:'Salzburg, Mirabellgarten',lat:47.8056,lng:13.0427,genau:true,ordner:'studys/bachelor/WiSe 25:26/garden comparison',d:'Barocker Garten, Vergleich'},
 {id:'goslar',t:'Goslar-Woche: Raumbuch Wand C',y:'SoSe 24',sem:'IB',ort:'Goslar',lat:51.9061,lng:10.4294,genau:false,ordner:'studys/bachelor/SoSe 24/IB/Goslar-Woche',d:'Bauaufnahme Wand C'},
 {id:'prince',web:'archiv-a11',t:'Little Prince',y:'WiSe 25/26',sem:'Little Prince',ort:'',ordner:'studys/bachelor/WiSe 25:26/little prince',d:'Lageplan, Mauer, Konzept'},
 {id:'cura',web:'archiv-a14',t:'Curatorial Studies: Utopia / Dystopia',y:'WiSe 25/26',sem:'Curatorial Studies',ort:'',ordner:'studys/bachelor/WiSe 25:26/curatorial studys',d:'Ausstellung, Grundriss, Budget'},
 {id:'stool',web:'archiv-a12',t:'Paper Construction: Hocker und Lampe',y:'WiSe 25/26',sem:'Paper Construction',ort:'',ordner:'studys/bachelor/WiSe 25:26/paper construction',d:'Lasercut Hocker und Lampe'},
 {id:'kartoffel',t:'Kartoffeldoku',y:'SoSe 24',sem:'IAK',ort:'',ordner:'studys/bachelor/SoSe 24/IAK',d:'Dokumentation'}];
-let akt=null,WEB=[];
-let PJ=DEFP.map(x=>Object.assign({},x)),pdb=null,pLayer=L.layerGroup().addTo(map),placing=null;
-function esc2(x){return String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function pShow(){pLayer.clearLayers();PJ.forEach(p=>{if(p.lat==null)return;const m=L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:'<div class="pin'+(p.genau?'':' ca')+(akt&&akt.id===p.id?' an':'')+'"></div>',iconSize:[14,14]})}).addTo(pLayer);
- m.on('click',()=>zuProjekt(p));})}
-function pList(){const mit=PJ.filter(p=>p.lat!=null),ohne=PJ.filter(p=>p.lat==null);
- const row=p=>'<div class="p" data-p="'+esc2(p.id)+'"><i class="rn">'+String(PJ.indexOf(p)+1).padStart(2,'0')+'</i><span><b>'+esc2(p.t)+'</b><small>'+esc2(p.y)+' · '+esc2(p.sem)+(p.lat!=null?' · '+esc2(p.ort):'')+'</small></span>'+(p.lat==null?'<button data-set="'+esc2(p.id)+'">Ort setzen</button>':'<button data-set="'+esc2(p.id)+'">Verschieben</button>')+'</div>';
- $('ov').innerHTML='<h2><span>Meine Projekte</span><span class="rn">'+PJ.length+'</span></h2><div class="g"><span>Auf der Karte</span><span class="rn">'+mit.length+'</span></div>'+mit.map(row).join('')+'<div class="g"><span>Ohne Ort</span><span class="rn">'+ohne.length+'</span></div>'+(ohne.map(row).join('')||'<small>Alle verortet.</small>')+'<div class="hint" style="margin-top:10px">Ein leerer Punkt heißt: Lage nur ungefähr. Tippe „Ort setzen“, dann auf die Karte.</div>'}
-/* Modell direkt aus der Karte: Ausschnitt geht als Auftrag an den Modellbau */
-async function modellAuftrag(name,lat,lng,radius){
-  if(!pdb){alert('Bitte über die pof-App öffnen.');return}
-  const ts=Date.now(),id='mb'+ts.toString(36);
-  let old={};try{const d=await pdb.doc('modell/auftrag').get();if(d.exists)old=d.data().params||{}}catch(e){}
+let PJ=DEFP.map(x=>Object.assign({},x)),pdb=null,WEB=[],akt=null,aus=new Set();
+/* Selbst eingetragene Entwürfe auf diesem Gerät (ohne Anmeldung); mit Anmeldung stehen sie in der Projektliste */
+let E=[];try{E=JSON.parse(localStorage.getItem('pofKarte')||'[]')}catch(x){}
+const lokalSichern=()=>{try{localStorage.setItem('pofKarte',JSON.stringify(E));return true}catch(x){meld('Speicher voll. Nimm ein kleineres Bild.',4000);return false}};
+const mitte=pts=>{const b=L.latLngBounds(pts).getCenter();return {lat:b.lat,lng:b.lng}};
+const eigene=()=>E.map((x,i)=>Object.assign({id:'e'+i,eigen:i,genau:true,ort:x.ort||''},x,mitte(x.pts)));
+/* Zeitfolge aus „SoSe 24“, „WiSe 25/26“ oder einer Jahreszahl */
+const zeit=p=>{const m=/(SoSe|WiSe)\D*(\d\d)/i.exec(p.y||'');if(m)return +m[2]+(/wise/i.test(m[1])?.75:.25);const j=/(?:20)?(\d\d)\b/.exec(p.y||'');return j?+j[1]:99};
+const alle=()=>PJ.concat(eigene());
+const mitOrt=()=>alle().filter(p=>p.lat!=null).sort((a,b)=>zeit(a)-zeit(b));
+const sicht=()=>mitOrt().filter(p=>!aus.has(p.y||''));
+const nr=p=>{const i=mitOrt().findIndex(x=>x.id===p.id);return i<0?'':String(i+1).padStart(2,'0')};
+const ortKurz=p=>String(p.ort||'').replace(/\s*\(.*\)\s*$/,'');
+const webVon=p=>p.web&&WEB.find(x=>x.id===p.web);
+const bildVon=p=>{if(p.img)return p.img;const w=webVon(p);return w&&w.i&&w.i[0]?'../web/t/'+w.i[0][0]+'.jpg':''};
+async function pSave(){try{pdb&&await pdb.doc('karte/projekte').set({list:PJ,ts:Date.now()})}catch(x){}}
+function meld(t,ms){const m=$('meld');m.textContent=t||'';m.hidden=!t;clearTimeout(meld.t);if(t&&ms)meld.t=setTimeout(()=>{m.hidden=true},ms)}
+
+/* ---------- Ausschnitt: Kreis in voller Stärke, der Rest tritt zurück ---------- */
+const kreisL=L.layerGroup().addTo(map),pinL=L.layerGroup().addTo(map),glas=L.svg({padding:.7});
+map.createPane('kreuz').style.cssText='z-index:610;mix-blend-mode:difference;pointer-events:none';
+const RUND=[100,150,200,250,300,400,500,600,750,1000,1500,2000,2500,3000,4000,5000,7500,10000,15000];
+const mpp=(lat,z)=>156543.03392*Math.cos(lat*Math.PI/180)/2**z;
+/* freier Teil der Karte: zwischen Suche und Projektkarte (Handy) oder rechts neben der Spalte (Rechner) */
+function frei(){const s=map.getSize(),m=$('map').getBoundingClientRect(),k=$('pk').getBoundingClientRect(),c=document.querySelector('.chips').getBoundingClientRect();
+  if(breit.matches)return{x:c.right-m.left,y:0,w:s.x-(c.right-m.left),h:s.y};
+  if(innerHeight<=520)return{x:k.width?k.right:0,y:c.bottom,w:s.x-(k.width?k.right:0),h:s.y-c.bottom};
+  const u=k.height?k.top-m.top:s.y;return{x:0,y:c.bottom-m.top,w:s.x,h:u-(c.bottom-m.top)}}
+function ausschnitt(p){const f=frei(),rp=Math.max(80,Math.min(340,Math.min(f.w-28,f.h-44)/2)),soll=p.pts?Math.max(120,1.3*Math.max(...p.pts.map(x=>map.distance(x,[p.lat,p.lng])))):p.r||270;
+  const z=Math.max(3,Math.min(18,Math[p.pts?'floor':'round'](Math.log2(mpp(p.lat,0)*rp/soll)))),r=rp*mpp(p.lat,z);
+  return{z,r:RUND.filter(x=>x<=r).pop()||100,mx:f.x+f.w/2,my:f.y+f.h/2}}
+/* Papier mit rundem Loch: Rechteck und Kreis in einem Pfad. Als Vieleck wäre der Rand eckig, Leaflet rundet jede Ecke auf ganze Punkte */
+const Decke=L.Circle.extend({_updatePath(){const q=this._point,r=Math.max(Math.round(this._radius),1),r2=Math.max(Math.round(this._radiusY),1)||r,a='a'+r+','+r2+' 0 1,0 ';
+  this._renderer._setPath(this,'M-99999-99999h199998v199998h-199998z'+(this._empty()?'':'M'+(q.x-r)+','+q.y+a+2*r+',0 '+a+-2*r+',0'))}});
+const kmm=r=>2*r>=1000?String(2*r/1000).replace('.',',')+' km':2*r+' m';
+const zeichen=(html,w,h,cls)=>L.divIcon({className:'',html:'<div class="'+cls+'">'+html+'</div>',iconSize:[w,h]});
+function kreisMal(){kreisL.clearLayers();const p=akt;if(!p||!p.rad)return;const ink=tok('ink'),a=p.rad/111320,nah=p.rad/mpp(p.lat,map.getZoom())>56;
+  if(!nah){L.marker([p.lat,p.lng],{interactive:false,keyboard:false,zIndexOffset:900,icon:zeichen('<span>'+(p.hier?esc(p.t):nr(p))+'</span>',p.hier?200:44,24,'nr an')}).addTo(kreisL);return}
+  new Decke([p.lat,p.lng],{renderer:glas,radius:p.rad,stroke:false,fillColor:tok('bg'),fillOpacity:hell()?.8:.76,interactive:false}).addTo(kreisL);
+  L.circle([p.lat,p.lng],{renderer:glas,radius:p.rad,fill:false,color:ink,weight:1.6,dashArray:p.genau?null:'2 7',lineCap:'round',interactive:false}).addTo(kreisL);
+  if(p.pts)L.polygon(p.pts,{renderer:glas,color:ink,weight:4,fillColor:tok('bg'),fillOpacity:.35,interactive:false}).addTo(kreisL);
+  else if(p.genau)L.marker([p.lat,p.lng],{pane:'kreuz',interactive:false,icon:L.divIcon({className:'',html:'<svg width="22" height="22" viewBox="0 0 22 22" style="display:block" stroke="#fff" stroke-width="1.6"><path d="M11 1v20M1 11h20"/></svg>',iconSize:[22,22]})}).addTo(kreisL);
+  if(!p.hier)L.marker([p.lat+a,p.lng],{interactive:false,keyboard:false,icon:zeichen('<span>'+nr(p)+'</span>',44,24,'nr an')}).addTo(kreisL);
+  L.marker([p.lat-a,p.lng],{interactive:false,keyboard:false,icon:zeichen('<span>Ø '+kmm(p.rad)+(p.genau?'':' · ungefähr')+'</span>',170,24,'mass')}).addTo(kreisL)}
+function pins(){pinL.clearLayers();if(fOn)return;sicht().forEach(p=>{if(akt&&akt.id===p.id)return;
+  L.marker([p.lat,p.lng],{title:p.t,alt:p.t,icon:zeichen('<span>'+nr(p)+'</span>',40,40,'nr')}).on('click',()=>zu(p)).addTo(pinL)})}
+
+/* ---------- Hin zum Projekt: nah dran, ohne Umweg. Weite Sprünge blenden über, statt um die Welt zu fliegen ---------- */
+function hin(ll,z,mx,my,sofort){const s=map.getSize(),ziel=map.unproject(map.project(ll,z).subtract([mx-s.x/2,my-s.y/2]),z);
+  const nahe=!sofort&&map.getZoom()===z&&map.project(map.getCenter(),z).distanceTo(map.project(ziel,z))<900;
+  if(ruhig.matches||sofort){map.setView(ziel,z,{animate:false});return}
+  if(nahe){map.panTo(ziel,{duration:.28});return}
+  const m=$('map');m.classList.add('weg');clearTimeout(hin.t);
+  const da=()=>{clearTimeout(hin.t);(namen?strassen:plan).off('load',da);m.classList.remove('weg')};
+  setTimeout(()=>{map.setView(ziel,z,{animate:false});(namen?strassen:plan).on('load',da);hin.t=setTimeout(da,1100)},150)}
+function zu(p,sofort){if(!p||p.lat==null)return;if(fOn)fotos(false);listeZu(true);akt=Object.assign({},p);karteMal();
+  const a=ausschnitt(p);akt.rad=a.r;hin([p.lat,p.lng],a.z,a.mx,a.my,sofort);setTimeout(()=>{pins();kreisMal()},sofort||ruhig.matches?0:150)}
+/* Größe geändert (Drehen, Fenster, Schrift geladen): denselben Ausschnitt neu einpassen. Nicht, während jemand sucht oder zeichnet (Tastatur!) */
+function einpassen(){if(!akt||akt.lat==null||akt.foto||drawing||setze||!$('ov').hidden||document.activeElement===$('q'))return;const a=ausschnitt(akt);akt.rad=a.r;hin([akt.lat,akt.lng],a.z,a.mx,a.my,true);kreisMal()}
+let zuletzt=[];
+function zufall(sofort){const M=fOn?fotoOrte():sicht();if(!M.length)return;const k=x=>x.id||x.n;let R=M.filter(p=>!zuletzt.includes(k(p)));
+  if(!R.length){zuletzt=akt&&k(akt)?[k(akt)]:[];R=M.filter(p=>!zuletzt.includes(k(p)));if(!R.length)R=M}
+  const p=R[Math.floor(Math.random()*R.length)];zuletzt.push(k(p));fOn?fotoOrt(p):zu(p,sofort)}
+
+/* ---------- Projektkarte ---------- */
+const WUERFEL='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r=".9"/><circle cx="15.5" cy="15.5" r=".9"/><circle cx="12" cy="12" r=".9"/></svg>';
+const kopf=(t,d,l,r)=>'<h2>'+esc(t)+'</h2>'+(d?'<p>'+esc(d)+'</p>':'')+'<div class="cap"><span class="rn">'+esc(l)+'</span><span class="rn">'+esc(r||'')+'</span></div>';
+function streifen(){const M=mitOrt(),G=[];M.forEach(p=>{const y=p.y||'';let g=G.find(x=>x.y===y);if(!g)G.push(g={y,l:[]});g.l.push(p)});if(M.length<3)return '';
+  return '<div class="zs" role="group" aria-label="Projekte nach Semester">'+G.map(g=>'<section class="'+(aus.has(g.y)?'aus':'')+'" style="flex:'+g.l.length+' 0 '+Math.max(g.y.length*6.6+2,g.l.length*17)+'px"><div>'+g.l.map(p=>'<i role="button" tabindex="0" data-hin="'+esc(p.id)+'" title="'+esc(p.t)+'" aria-label="'+esc(p.t)+'"'+(akt&&akt.id===p.id?' class="an"':'')+'></i>').join('')+'</div><button class="rn" data-sem="'+esc(g.y)+'" aria-pressed="'+!aus.has(g.y)+'" title="Ein- oder ausblenden">'+esc(g.y||'ohne Jahr')+'</button></section>').join('')+'</div>'}
+function karteMal(){const p=akt,k=$('pk');if(!p||drawing){k.hidden=true;return}k.hidden=false;const M=mitOrt(),b=p.hier?'':bildVon(p),z='<button class="z" data-pk="zufall">'+WUERFEL+'Zufall</button>';
+  if(p.welt){k.innerHTML='<div class="in">'+kopf('Fotos','',p.orte+' Orte · '+p.serien+' Serien','')+'<div class="kn">'+z+'</div></div>';return}
+  if(p.foto){k.innerHTML='<div class="in">'+'<div class="fst">'+p.foto.map(f=>'<a href="../web/#'+esc(f.id)+'" title="'+esc(f.t)+'"><img loading="lazy" src="../web/t/'+esc(f.i[0][0])+'.jpg" width="'+Math.round(92*f.i[0][1]/f.i[0][2])+'" height="92" alt="'+esc(f.t)+'"></a>').join('')+'</div><div style="height:12px"></div>'+kopf(p.t,'',p.foto.length+(p.foto.length>1?' Serien':' Serie'),'')+'<div class="kn">'+z+'<button data-pk="welt">Alle Orte</button></div></div>';return}
+  k.innerHTML=(b?'<div class="bi'+(/\/arch\//.test(b)?' blatt':'')+(/archiv/.test(b)?' archiv':'')+'"><img src="'+esc(b.replace('/t/arch','/img/arch'))+'" alt="'+esc(p.t)+'"></div>':'')+'<div class="in">'+
+    (p.hier?kopf(p.t,'',p.lat.toFixed(4)+', '+p.lng.toFixed(4),''):kopf(p.t,p.d,ortKurz(p)||p.y||'',nr(p)+' / '+M.length))+(p.hier?'':streifen())+
+    '<div class="kn">'+z+(p.web?'<a href="../web/#'+esc(p.web)+'">Ansehen</a>':'')+(p.eigen!=null?'<button data-pk="weg">Entfernen</button>':'')+'<button data-pk="modell">'+(p.hier?'Modell von hier':p.web||p.eigen!=null?'Modell':'Modell bauen')+'</button>'+(p.hier?'<button data-pk="eintragen">Eintragen</button>':'')+'</div></div>';
+  const zs=k.querySelector('.zs'),an=zs&&zs.querySelector('.an');if(an&&zs.scrollWidth>zs.clientWidth)zs.scrollLeft=an.offsetLeft-zs.offsetLeft-zs.clientWidth/2;
+  if(p.asset){const d=document.createElement('div'),im=document.createElement('img');d.className='bi';im.alt=p.t;d.append(im);try{parent.pofBlob&&parent.pofBlob(p.asset,im);k.prepend(d)}catch(e){}}}
+$('pk').addEventListener('click',e=>{const h=e.target.closest('[data-hin]');if(h){zu(mitOrt().find(p=>p.id===h.dataset.hin));return}
+  const s=e.target.closest('[data-sem]');if(s){const y=s.dataset.sem;aus.has(y)?aus.delete(y):aus.add(y);if(!sicht().length)aus.clear();const da=akt&&sicht().some(p=>p.id===akt.id);if(da){karteMal();pins()}else zufall();return}
+  const b=e.target.closest('[data-pk]');if(!b)return;const w=b.dataset.pk;
+  if(w==='zufall')zufall();
+  else if(w==='modell')modellAuftrag(akt.hier&&akt.t==='Dieser Ort'?'Ausschnitt '+akt.lat.toFixed(4)+', '+akt.lng.toFixed(4):akt.t,akt.lat,akt.lng,Math.min(600,akt.rad||250));
+  else if(w==='eintragen')eintragen();
+  else if(w==='welt')fotos(true);
+  else if(w==='weg'){if(!b.dataset.ja){b.dataset.ja=1;b.textContent='Wirklich?';setTimeout(()=>{if(b.isConnected){delete b.dataset.ja;b.textContent='Entfernen'}},3000);return}E.splice(akt.eigen,1);lokalSichern();akt=null;zufall()}});
+$('pk').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-hin]')){e.preventDefault();e.target.click()}});
+fetch('../web/projects.json').then(r=>r.json()).then(j=>{WEB=j;if(akt&&!akt.foto&&!akt.welt&&$('ov').hidden){const h=$('pk').offsetHeight;karteMal();if($('pk').offsetHeight!==h&&!breit.matches)einpassen()}if(fOn)fotos(true)}).catch(()=>{});
+/* Ausschnitt geht als Auftrag an den Modellbau (Entwurf, dort prüfen und senden) */
+async function modellAuftrag(name,lat,lng,radius){if(!pdb){meld('Bitte über die pof-App öffnen.',3500);return}
+  const ts=Date.now(),id='mb'+ts.toString(36);let old={};try{const d=await pdb.doc('modell/auftrag').get();if(d.exists)old=d.data().params||{}}catch(e){}
   const params=Object.assign({massstab:1000,pappe_mm:0.5,grundplatte_mm:2,glaettung:2.2,strasse_extra:true,haeuser:true,blatt_mm:[1000,700],passloecher:true,rand_mm:5,abstand_mm:3},old,{ausschnitt_puffer_m:0});
   await pdb.doc('modell/auftrag').set({id,ts,status:'entwurf',ort:{name,lat:+lat.toFixed(6),lng:+lng.toFixed(6),radius_m:Math.round(radius)},params,meldung:'Ort aus der Karte. Maßstab prüfen und senden.'});
-  try{window.parent.pofOpenWeb('modellbau/')}catch(e){location.href='../modellbau/'}
-}
-$('mbHier').onclick=()=>{const c=map.getCenter(),b=map.getBounds();const r=Math.min(600,Math.max(80,c.distanceTo(b.getNorthEast())*0.5));modellAuftrag('Ausschnitt '+c.lat.toFixed(4)+', '+c.lng.toFixed(4),c.lat,c.lng,r)};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-mb]');if(!b)return;const p=PJ.find(x=>x.id===b.dataset.mb);if(p)modellAuftrag(p.t,p.lat,p.lng,250)});
-async function pSave(){try{pdb&&await pdb.doc('karte/projekte').set({list:PJ,ts:Date.now()})}catch(x){}}
-$('ovb').onclick=()=>{$('q').value='';pList();$('ov').classList.toggle('on')};
-/* ---- Direkt am Projekt: beim Öffnen nah dran, unten die Projektkarte, „Zufall“ springt weiter ---- */
-const mitOrt=()=>PJ.filter(p=>p.lat!=null);
-fetch('../web/projects.json').then(r=>r.json()).then(j=>{WEB=j;if(akt)pkMal()}).catch(()=>{});
-function bildVon(p){const w=p.web&&WEB.find(x=>x.id===p.web);return w&&w.i&&w.i[0]?'../web/t/'+w.i[0][0]+'.jpg':''}
-function karteZu(){akt=null;$('pk').hidden=true;pShow()}
-function pkMal(){const p=akt,M=mitOrt(),k=$('pk');if(!p){k.hidden=true;return}const b=bildVon(p);k.hidden=false;
- k.innerHTML='<div class="pkk">'+(b?'<img src="'+esc2(b)+'" alt="">':'')+'<div class="pkt"><h2>'+esc2(p.t)+'</h2><p>'+esc2(p.d)+'</p></div></div><div class="cap"><span class="rn">'+esc2([p.y,p.ort].filter(Boolean).join(' · '))+'</span><span class="rn">'+String(M.indexOf(p)+1).padStart(2,'0')+' / '+M.length+'</span></div><div class="pkb"><button class="z" data-pk="zufall">Zufall</button>'+(p.web?'<a href="../web/#'+esc2(p.web)+'">Ansehen</a>':'')+'<button data-mb="'+esc2(p.id)+'">Modell bauen</button></div>'}
-function zuProjekt(p,sofort){if(!p||p.lat==null)return;akt=p;pShow();pkMal();const z=p.genau?16:14;
- const hoch=$('pk').offsetHeight||0,ziel=map.unproject(map.project([p.lat,p.lng],z).add([0,hoch/2-20]),z);
- const weit=map.distance(map.getCenter(),ziel)>3e6;
- if(sofort||matchMedia('(prefers-reduced-motion:reduce)').matches)map.setView(ziel,z,{animate:false});else map.flyTo(ziel,z,{duration:weit?2:1.1})}
-let zuletztP=[];
-function zufall(sofort){const M=mitOrt();if(!M.length)return;let R=M.filter(p=>!zuletztP.includes(p.id));if(!R.length){zuletztP=akt?[akt.id]:[];R=M.filter(p=>!zuletztP.includes(p.id))}if(!R.length)R=M;
- const p=R[Math.floor(Math.random()*R.length)];zuletztP.push(p.id);zuProjekt(p,sofort)}
-$('pk').addEventListener('click',e=>{if(e.target.closest('[data-pk]'))zufall()});
-/* Suche: Projekte und Fotoorte sofort beim Tippen, Enter oder letzte Zeile sucht den Ort auf der Welt */
-const nrm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-$('q').addEventListener('input',()=>{const q=nrm($('q').value.trim());if(!q){$('ov').classList.remove('on');return}
- const P1=PJ.filter(p=>nrm([p.t,p.y,p.sem,p.ort,p.d].join(' ')).includes(q)),O=Object.keys(ORTE).filter(n=>nrm(n).includes(q));
- $('ov').innerHTML=P1.map(p=>'<div class="p" data-p="'+esc2(p.id)+'"><i class="rn">'+String(PJ.indexOf(p)+1).padStart(2,'0')+'</i><span><b>'+esc2(p.t)+'</b><small>'+esc2([p.y,p.lat!=null?p.ort:'noch ohne Ort'].filter(Boolean).join(' · '))+'</small></span>'+(p.lat==null?'<button data-set="'+esc2(p.id)+'">Ort setzen</button>':'<span></span>')+'</div>').join('')+O.map(n=>'<div class="p" data-ort="'+esc2(n)+'"><i class="rn">Foto</i><span><b>'+esc2(n)+'</b></span><span></span></div>').join('')+'<div class="p" data-welt="1"><i class="rn">Ort</i><span><b>„'+esc2($('q').value.trim())+'“ auf der Karte suchen</b></span><span></span></div>';
- $('ov').classList.add('on')});
-$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const f=$('ov').querySelector('[data-p]');f&&$('ov').classList.contains('on')?(f.click(),$('q').blur()):find()}if(e.key==='Escape')$('ov').classList.remove('on')});
-$('ov').addEventListener('click',e=>{if(e.target.closest('[data-welt]')){find();return}const o=e.target.closest('[data-ort]');if(o){$('ov').classList.remove('on');karteZu();if(!fOn)fotos(true);map.flyTo(ORTE[o.dataset.ort],11,{duration:1.2})}});
-map.on('click',()=>{if(!placing&&!drawing)$('ov').classList.remove('on')});
-$('ov').addEventListener('click',ev=>{const sb=ev.target.closest('[data-set]');if(sb){placing=sb.dataset.set;$('ov').classList.remove('on');$('ph').textContent='';karteZu();meld('Tippe auf die Karte, wo das Projekt liegt.');return}
- const r=ev.target.closest('[data-p]');if(r){const p=PJ.find(x=>x.id===r.dataset.p);if(p&&p.lat!=null){$('ov').classList.remove('on');zuProjekt(p)}}});
-map.on('click',e=>{if(placing&&!drawing){const p=PJ.find(x=>x.id===placing);if(p){p.lat=e.latlng.lat;p.lng=e.latlng.lng;p.genau=true;if(!p.ort)p.ort='von dir gesetzt';pSave();pShow();pList();$('ov').classList.add('on')}placing=null;meld('')}});
-function meld(t){let m=$('meld');if(!m){m=document.createElement('div');m.id='meld';document.body.append(m)}m.textContent=t;m.hidden=!t}
-pShow();
-// Reise-Archiv: Fotoprojekte der Website nach Ort (ohne Scans), Kreis = Anzahl
+  try{window.parent.pofOpenWeb('modellbau/')}catch(e){location.href='../modellbau/'}}
+
+/* ---------- Suche und Liste ---------- */
+const ZIEL='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.5"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/></svg>';
+const zeile=p=>'<div class="p" data-p="'+esc(p.id)+'"><span class="rn">'+(nr(p)||'–')+'</span><span><b>'+esc(p.t)+'</b><small>'+esc([p.y,p.lat!=null?ortKurz(p):'noch ohne Ort'].filter(Boolean).join(' · '))+'</small></span>'+(p.eigen!=null?'<span></span>':(p.lat==null?'<button data-set="'+esc(p.id)+'">Ort setzen</button>':'<button class="still" data-set="'+esc(p.id)+'" title="Verschieben" aria-label="'+esc(p.t)+' verschieben">'+ZIEL+'</button>'))+'</div>';
+function listeZu(leer){if(leer){$('q').value='';$('q').blur()}$('ov').hidden=true;$('ovb').setAttribute('aria-pressed','false');if(breit.matches&&akt)$('pk').hidden=false}
+function listeAuf(h){$('ov').innerHTML=h;$('ov').hidden=false;$('ov').scrollTop=0;if(breit.matches)$('pk').hidden=true}
+function liste(){const mit=mitOrt(),ohne=PJ.filter(p=>p.lat==null);
+  listeAuf('<div class="g"><span>Auf der Karte</span><span class="rn">'+mit.length+'</span></div>'+mit.map(zeile).join('')+(ohne.length?'<div class="g"><span>Noch ohne Ort</span><span class="rn">'+ohne.length+'</span></div>'+ohne.map(zeile).join(''):'')+'<p class="txt">Gestrichelter Kreis: Lage nur ungefähr. Lange auf die Karte drücken: Modell von dort oder Entwurf dort eintragen.<br><button data-hilfe>Wofür ist die Karte?</button></p>');$('ovb').setAttribute('aria-pressed','true')}
+$('ovb').onclick=()=>{if($('ovb').getAttribute('aria-pressed')==='true'){listeZu();return}$('q').value='';liste()};
+$('q').addEventListener('input',()=>{const q=nrm($('q').value.trim());$('ovb').setAttribute('aria-pressed','false');if(!q){listeZu();return}
+  const P1=alle().filter(p=>nrm([p.t,p.y,p.sem,p.ort,p.d].join(' ')).includes(q)),O=Object.keys(ORTE).filter(n=>nrm(n).includes(q));
+  listeAuf(P1.map(zeile).join('')+O.map(n=>'<div class="p" data-ort="'+esc(n)+'"><span class="rn">Foto</span><span><b>'+esc(n)+'</b></span><span></span></div>').join('')+'<div class="p" data-welt="1"><span class="rn">Ort</span><span><b>„'+esc($('q').value.trim())+'“ auf der Karte suchen</b></span><span></span></div>')});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const f=!$('ov').hidden&&$('ov').querySelector('[data-p],[data-ort]');$('q').blur();f?f.click():welt()}if(e.key==='Escape'){$('q').value='';listeZu();$('q').blur()}});
+$('ov').addEventListener('click',e=>{const t=e.target,s=t.closest('[data-set]');
+  if(s){setze=s.dataset.set;listeZu();$('pk').hidden=true;kreisL.clearLayers();meld('Tippe auf die Karte, wo das Projekt liegt.');return}
+  if(t.closest('[data-hilfe]')){listeZu();einfuehrung();return}
+  if(t.closest('[data-welt]')){welt();return}
+  const o=t.closest('[data-ort]');if(o){listeZu(true);fotoOrt(fotoOrte().find(x=>x.n===o.dataset.ort)||{n:o.dataset.ort,l:[]});return}
+  const r=t.closest('[data-p]');if(r){const p=alle().find(x=>x.id===r.dataset.p);if(p.lat!=null)zu(p);else r.querySelector('[data-set]').click()}});
+/* Ortssuche in der Welt: Treffer bekommt denselben Kreis wie ein Projekt */
+async function welt(){const q=$('q').value.trim();if(!q)return;try{const j=await(await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q))).json();
+  if(j[0])hier(+j[0].lat,+j[0].lon,String(j[0].display_name||q).split(',').slice(0,2).join(','),/city|town|state|country|county|region|administrative/.test(j[0].type+' '+j[0].addresstype)?1500:0);
+  else listeAuf('<p class="txt">Diesen Ort finde ich nicht.</p>')}catch(x){listeAuf('<p class="txt">Die Ortssuche ist gerade nicht erreichbar.</p>')}}
+function hier(lat,lng,t,r){listeZu();if(fOn)fotos(false);zu({id:'hier',hier:1,genau:true,t:t||'Dieser Ort',lat,lng,r:r||0})}
+const fernBild=()=>$('map').classList.toggle('welt',map.getZoom()<4);map.on('zoomend',fernBild);
+map.on('zoomend',()=>{if(akt&&akt.rad&&!drawing&&!setze)kreisMal()});
+map.on('contextmenu',e=>{if(!drawing&&!setze)hier(e.latlng.lat,e.latlng.lng)});
+
+/* ---------- Ort setzen und Entwurf eintragen ---------- */
+let setze=null,drawing=false,pts=[],img='',datei=null;const tmp=L.layerGroup().addTo(map);
+map.on('click',e=>{if(drawing){pts.push([e.latlng.lat,e.latlng.lng]);ecken();return}
+  if(setze){const p=PJ.find(x=>x.id===setze);setze=null;meld('');if(p){p.lat=e.latlng.lat;p.lng=e.latlng.lng;p.genau=true;delete p.r;if(!p.ort)p.ort='von dir gesetzt';pSave();zu(p)}return}
+  if(!$('ov').hidden)listeZu()});
+function ecken(){tmp.clearLayers();const ink=tok('ink');if(pts.length>1)L.polyline(pts.concat(pts.length>2?[pts[0]]:[]),{color:ink,weight:4}).addTo(tmp);pts.forEach(p=>L.circleMarker(p,{radius:6,color:ink,fillColor:tok('bg'),fillOpacity:1,weight:2}).addTo(tmp));
+  $('ph').textContent=pts.length<3?'Tippe die Ecken des Grundstücks auf die Karte. '+(pts.length?'Noch '+(3-pts.length)+'.':'Mindestens drei.'):'Grundstück steht. Weitere Ecken gehen auch.'}
+function eintragen(){const an=akt;drawing=true;pts=[];img='';datei=null;listeZu();$('pk').hidden=true;if(fOn)fotos(false);kreisL.clearLayers();pinL.clearLayers();$('p').hidden=false;ecken();if(an&&an.hier)$('t').focus({preventScroll:true})}
+function ende(){drawing=false;pts=[];tmp.clearLayers();$('p').hidden=true;$('p').reset();$('imT').textContent='Bild wählen'}
+$('add').onclick=()=>{if(!drawing)eintragen()};$('undo').onclick=()=>{pts.pop();ecken()};$('cancel').onclick=()=>{ende();if(akt&&akt.lat!=null&&!akt.foto)zu(akt);else zufall()};
+$('im').onchange=e=>{const f=e.target.files[0];if(!f)return;datei=f;const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const s=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);img=c.toDataURL('image/jpeg',.74);URL.revokeObjectURL(u);$('imT').textContent=f.name};i.onerror=()=>{$('imT').textContent='Dieses Bild geht nicht'};i.src=u};
+$('p').onsubmit=async e=>{e.preventDefault();if(pts.length<3){ecken();return}
+  const x={t:$('t').value.trim()||'Ohne Titel',y:$('y').value.trim(),d:$('d').value.trim(),pts};let neu;$('save').disabled=true;
+  if(pdb){neu=Object.assign({id:'p'+Date.now().toString(36),sem:'',ort:'',genau:true},x,mitte(pts));try{if(datei){const as=await parent.claude.use('assets');neu.asset=(await as.upload(datei)).id}}catch(er){}
+    PJ.push(neu);pSave()}
+  else{E.push(Object.assign({img},x));if(!lokalSichern()){E.pop();$('save').disabled=false;return}neu=eigene().pop()}
+  $('save').disabled=false;aus.delete(neu.y||'');ende();zu(neu)};
+
+/* ---------- Fotos: Reise-Archiv der Website nach Ort, die Bilder selbst sind die Punkte ---------- */
 const ORTE={'Shanghai':[31.2304,121.4737],'Beuron':[48.0522,8.9686],'Venedig':[45.4408,12.3155],'Suzhou':[31.2990,120.5853],'Braunschweig':[52.2689,10.5268],'Darlingerode':[51.8486,10.7350],'Berlin':[52.52,13.405],'Vietnam':[16.0544,108.2022],"Xi'an":[34.3416,108.9398],'Philippinen':[12.8797,121.774],'Hangzhou':[30.2741,120.1551],'Herrenhäuser Gärten, Hannover':[52.3913,9.6976],'Quedlinburg':[51.7905,11.1414],'Shenzhen':[22.5431,114.0579],'Hong Kong':[22.3193,114.1694],'Tokio':[35.6762,139.6503],'Anhui':[30.1263,118.1666],'Zhangjiajie':[29.117,110.4792],'Tibet':[29.6525,91.1721],'Hannover':[52.3759,9.732]};
-let FL=null,fOn=false;
-async function fotos(ohneSprung){if(!FL){FL=L.layerGroup();let PR=[];try{PR=await fetch('../web/projects.json').then(r=>r.json())}catch(e){}
-  const G={};PR.filter(p=>p.k==='Digital'||p.k==='Analog').forEach(p=>{const o=ORTE[p.p];if(!o)return;(G[p.p]=G[p.p]||[]).push(p)});
-  Object.keys(G).forEach(n=>{const L2=G[n],sz=18+Math.min(22,L2.length*2);const m=L.marker(ORTE[n],{icon:L.divIcon({className:'',html:'<div class="fpin" style="width:'+sz+'px;height:'+sz+'px">'+L2.length+'</div>',iconSize:[sz,sz]})}).addTo(FL);
-    m.bindPopup('<div class="pop"><b>'+esc2(n)+'</b> · '+L2.length+' Projekt'+(L2.length>1?'e':'')+'<div class="fpop">'+L2.slice(0,9).map(p=>'<a href="../web/#'+esc2(p.id)+'" title="'+esc2(p.t)+'"><img loading="lazy" src="../web/t/'+esc2(p.i&&p.i[0]?p.i[0][0]:'')+'.jpg" alt=""></a>').join('')+'</div></div>')})}
-  fOn=!fOn;$('fotoB').classList.toggle('on',fOn);if(fOn){FL.addTo(map);if(ohneSprung!==true){karteZu();try{map.fitBounds(L.featureGroup(FL.getLayers()).getBounds().pad(.15))}catch(e){}}}else map.removeLayer(FL)}
-$('fotoB').onclick=fotos;
-(async()=>{try{const P=window.parent;if(!P||P===window||!P.claude)return;pdb=await P.claude.use('db');
- const d=await pdb.doc('karte/projekte').get();
- if(d.exists&&Array.isArray(d.data().list)&&d.data().list.length){PJ=d.data().list;let ch=false;PJ.forEach(p=>{const q=DEFP.find(x=>x.id===p.id);if(q&&q.web&&p.web!==q.web){p.web=q.web;ch=true}});if(ch)pSave()}else{await pSave()}
- akt=null;zuletztP=[];zufall(true)}catch(x){}})();
-if(!akt)zufall(true);
+let fOn=false;const FL=L.layerGroup();
+function fotoOrte(){const G={};WEB.forEach(p=>{if((p.k==='Digital'||p.k==='Analog')&&ORTE[p.p]&&p.i&&p.i[0])(G[p.p]=G[p.p]||[]).push(p)});return Object.keys(G).map(n=>({n,l:G[n],ll:ORTE[n]})).sort((a,b)=>a.l.length-b.l.length)}
+function fotos(an){fOn=an;$('fotoB').setAttribute('aria-pressed',an);if(!an){map.removeLayer(FL);return}
+  listeZu();const O=fotoOrte();akt={id:'f:',welt:1,orte:O.length,serien:O.reduce((s,o)=>s+o.l.length,0)};karteMal();kreisL.clearLayers();pinL.clearLayers();FL.clearLayers();
+  O.forEach((o,i)=>{const s=O.length>1?34+Math.min(22,o.l.length*3):44;L.marker(o.ll,{title:o.n,alt:o.n,zIndexOffset:i*10,icon:zeichen('<img alt="" src="../web/t/'+esc(o.l[0].i[0][0])+'.jpg"><span>'+o.l.length+'</span>',s,s,'fpin')}).on('click',()=>fotoOrt(o)).addTo(FL)});
+  FL.addTo(map);if(O.length){const f=frei();map.options.zoomSnap=.25;map.fitBounds(L.latLngBounds(O.map(o=>o.ll)),{animate:false,paddingTopLeft:[(breit.matches?f.x:0)+34,f.y+34],paddingBottomRight:[34,breit.matches?46:map.getSize().y-f.y-f.h+20]});map.options.zoomSnap=1}}
+$('fotoB').onclick=()=>{if(fOn){fotos(false);zufall()}else fotos(true)};
+function fotoOrt(o){if(!fOn)fotos(true);const ll=o.ll||ORTE[o.n];akt={id:'f:'+o.n,n:o.n,foto:o.l,t:o.n,lat:ll[0],lng:ll[1]};if(!o.l.length)akt.foto=null,akt.hier=1;karteMal();const f=frei();hin(ll,11,f.x+f.w/2,f.y+f.h/2)}
+
+/* ---------- Start: sofort nah an einem Projekt ---------- */
+/* Zurück-Knopf der App: Suchfeld (Handy) oder Spalte (Rechner) weichen ihm aus, egal wohin er geschoben wurde */
+function platz(){let r=null;try{const b=parent!==window&&parent.document.getElementById('wovBack');if(b&&b.offsetParent!==null){const w=parent.document.getElementById('wovF').getBoundingClientRect(),q=b.getBoundingClientRect();r={l:q.left-w.left,t:q.top-w.top,r:q.right-w.left,b:q.bottom-w.top}}}catch(e){}
+  /* Oberkante des Suchfelds, am iPhone unter der Kamera-Aussparung */
+  const o=parseFloat(getComputedStyle(document.querySelector('.such')).top)||10,oben=r&&r.t<o+46&&r.l<120;$('ui').style.setProperty('--zur',(oben&&!breit.matches?Math.round(r.r)+8:12)+'px');$('ui').style.setProperty('--zuo',(oben&&breit.matches?Math.round(r.b):0)+'px')}
+platz();[60,500,1500].forEach(t=>setTimeout(platz,t));
+let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{platz();map.invalidateSize({pan:false});einpassen()},160)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(!breit.matches)einpassen()});
+zufall(true);
+(async()=>{try{const P=window.parent;if(!P||P===window||!P.claude)return;const db=await P.claude.use('db'),d=await db.doc('karte/projekte').get();pdb=db;
+  if(!d.exists||!(d.data().list||[]).length){await pSave();return}
+  /* Verweise und Ausschnitte aus der Datei ergänzen, ohne sie zurückzuschreiben */
+  PJ=d.data().list.map(p=>{const q=DEFP.find(x=>x.id===p.id);return q?Object.assign({},p,q.web?{web:q.web}:{},q.r&&!p.genau?{r:q.r}:{}):p});
+  if(drawing||setze||fOn||akt&&akt.hier)return;const n=akt&&PJ.find(p=>p.id===akt.id&&p.lat!=null);if(n&&n.lat===akt.lat&&n.t===akt.t){akt=Object.assign({},n,{rad:akt.rad});karteMal();pins()}else if(n)zu(n,true);else zufall(true)}catch(x){}})();
 
 /* Einführung beim ersten Besuch: wofür die Karte da ist */
-(function(){const K='pofKarteIntro1',S=[
- ['Deine Entwürfe auf der Karte','Jeder Entwurf bekommt seinen Ort: Grundstück einzeichnen, Bild dazu, Jahr. So entsteht nach und nach eine Datenbank aller deiner Projekte – sortiert nach Ort statt nach Ordner.'],
- ['So trägst du etwas ein','Oben „Entwurf eintragen“: Titel und Bild wählen, dann auf der Karte die Ecken des Grundstücks antippen und speichern. „Projekte“ zeigt alles als Liste, „Zufall“ springt zum nächsten Projekt, „Fotos“ zeigt deine Fotoorte, „Modell von hier“ macht aus dem Ausschnitt ein Pappmodell.'],
- ['Mit oder ohne Cloud','Die Karte funktioniert auch ohne Konto: Deine Einträge bleiben dann auf diesem Gerät. Mit der Cloud (in der pof-App angemeldet) sind sie auf allen Geräten gleich und du kannst sie teilen – ein Pro-Abo brauchst du dafür nicht.']];
- function zeig(){let i=0;const o=document.createElement('div');o.id='kIntro';o.innerHTML='<div class="kb"><small></small><h3></h3><p></p><div class="kr"><button class="ks">Überspringen</button><button class="kw">Weiter</button></div></div>';document.body.appendChild(o);
-  const z=()=>{o.querySelector('small').textContent=(i+1)+' / '+S.length;o.querySelector('h3').textContent=S[i][0];o.querySelector('p').textContent=S[i][1];o.querySelector('.kw').textContent=i===S.length-1?'Los geht’s':'Weiter'};
-  const fertig=()=>{try{localStorage.setItem(K,'1')}catch(e){}o.remove()};o.querySelector('.ks').onclick=fertig;o.querySelector('.kw').onclick=()=>{if(i<S.length-1){i++;z()}else fertig()};z()}
- const st=document.createElement('style');st.textContent='#kIntro{box-sizing:border-box;position:absolute;inset:0;z-index:3000;background:color-mix(in srgb,var(--bg) 55%,transparent);display:grid;place-items:end center;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}@media(min-width:700px){#kIntro{place-items:center}}#kIntro .kb{background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:var(--r-frame,3px);padding:20px;width:min(440px,100%);box-sizing:border-box;max-width:100%}#kIntro h3{margin:8px 0 6px;font-size:18px;font-weight:600;letter-spacing:-.02em}#kIntro p{margin:0;font-size:14px;line-height:1.5;color:var(--ink2)}#kIntro small{font:400 10.5px/1.2 var(--rand);letter-spacing:.02em;color:var(--edge)}#kIntro .kr{display:flex;justify-content:space-between;margin-top:16px}#kIntro button{border:1px solid var(--line2);color:var(--ink);border-radius:var(--r-pill,8px);padding:9px 16px;font:inherit;font-weight:500;cursor:pointer;background:none}#kIntro .kw{background:var(--ink);color:var(--bg);border-color:var(--ink)}.khelp{width:40px;flex:none;padding-left:0!important;padding-right:0!important}';document.head.appendChild(st);
- const b=document.createElement('button');b.className='khelp';b.textContent='?';b.title='Wofür ist die Karte?';b.onclick=zeig;document.querySelector('.chips').appendChild(b);
- let seen=null;try{seen=localStorage.getItem(K)}catch(e){}if(!seen)setTimeout(zeig,700)})();
-</script></body></html>
+const KI='pofKarteIntro1',KS=[
+ ['Deine Entwürfe im Schwarzplan','Jeder Entwurf hat seinen Ort. Die Karte startet nah an einem Projekt, „Zufall“ springt zum nächsten.'],
+ ['So trägst du etwas ein','„Eintragen“ antippen, die Ecken des Grundstücks auf die Karte tippen, Titel und Bild dazu, speichern.'],
+ ['Vom Plan zum Modell','Der Kreis ist dein Modell-Ausschnitt. „Modell bauen“ schickt genau ihn in den Modellbau. Lange auf die Karte drücken geht für jeden Ort.']];
+function einfuehrung(){let i=0;const o=document.createElement('div');o.id='kIntro';o.innerHTML='<div class="kb"><small class="rn"></small><h3></h3><p></p><div class="kn"><button class="ks">Überspringen</button><button class="kw z">Weiter</button></div></div>';document.body.appendChild(o);
+  const z=()=>{o.querySelector('small').textContent=(i+1)+' / '+KS.length;o.querySelector('h3').textContent=KS[i][0];o.querySelector('p').textContent=KS[i][1];o.querySelector('.kw').textContent=i===KS.length-1?'Los geht’s':'Weiter'};
+  const fertig=()=>{try{localStorage.setItem(KI,'1')}catch(e){}o.remove()};o.querySelector('.ks').onclick=fertig;o.querySelector('.kw').onclick=()=>{if(i<KS.length-1){i++;z()}else fertig()};z()}
+let seen=null;try{seen=localStorage.getItem(KI)}catch(e){}if(!seen)setTimeout(einfuehrung,700);
+</script>
+<style>#kIntro{box-sizing:border-box;position:absolute;inset:0;z-index:3000;background:color-mix(in srgb,var(--bg) 55%,transparent);display:grid;place-items:end center;padding:16px 12px max(24px,calc(env(safe-area-inset-bottom) + 8px))}@media(min-width:700px){#kIntro{place-items:center}}#kIntro .kb{background:var(--card);border:1px solid var(--line2);border-radius:var(--r-frame);padding:20px;width:min(440px,100%);box-sizing:border-box}#kIntro h3{margin:8px 0 6px;font-size:20px;font-weight:600;letter-spacing:-.025em}#kIntro p{margin:0;font-size:15px;line-height:1.5;color:var(--ink2)}#kIntro .kn{margin-top:18px}</style>
+<script src="../zoomen.js"></script></body></html>

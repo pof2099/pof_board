@@ -9,7 +9,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--ui)}
 body.still{overflow:hidden}
-.w{max-width:1360px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 32px 110px}
+.w{max-width:1360px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 32px 110px}
 .ikon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
 /* Kopf */
@@ -147,7 +147,7 @@ body.still{overflow:hidden}
  .streifen:hover .bild{border-color:var(--ink2)}
 }
 @media(max-width:899px){
- .w{padding:max(14px,env(safe-area-inset-top)) 16px 64px}
+ .w{padding:calc(14px + env(safe-area-inset-top)) 16px 64px}
  .kopf{margin:54px 0 18px}
  .oben{grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:28px}
  .feld{padding:16px 16px 12px}
@@ -167,7 +167,7 @@ body.still{overflow:hidden}
  .blatt{width:100%;border-left:0;flex-direction:column-reverse;animation-name:hoch}
  @keyframes hoch{from{transform:translateY(24px);opacity:0}}
  .lbar{border-bottom:0;border-top:1px solid var(--line);padding-bottom:max(10px,env(safe-area-inset-bottom))}
- .lbar .zu,.lbar .druck{display:none}
+ .lbar .zu{display:none}
  .lbar .zur{display:inline-flex}
  .lin{padding:calc(env(safe-area-inset-top) + 64px) 18px 36px}
  .lin h1{font-size:23px}
@@ -205,7 +205,7 @@ body.still{overflow:hidden}
       <span class="t rn" id="lt"></span>
       <button class="ib" id="neuer" aria-label="Neueres Protokoll"><svg class="ikon" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button class="ib" id="aelter" aria-label="Älteres Protokoll"><svg class="ikon" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-      <button class="lk druck" id="druck">Drucken</button>
+      <button class="lk druck" id="pdf" type="button"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 12v8h14v-8"/></svg><span id="pdfT">Als PDF</span></button>
     </div>
     <div class="lin" id="lin"></div>
   </section>
@@ -275,16 +275,21 @@ function nr(p){return NR[p.id]?'#'+String(NR[p.id]).padStart(3,'0'):''}
 function offeneVon(p){return (P[p.id]?P[p.id].offen:[]).filter(function(t){return !ERL[schluessel(p,t)]})}
 
 /* ---------- Offen bei dir: über alle Protokolle gesammelt ---------- */
-function offeneAlle(){var out=[],seen={};
-  (UE?[UE]:[]).concat(L).forEach(function(p){(P[p.id]||{offen:[]}).offen.forEach(function(t){var n=norm(t);if(seen[n])return;seen[n]=1;
-    var k=schluessel(p,t);out.push({p:p,t:t,k:k,erl:!!ERL[k],neu:p===UE||p.datum>=NEU})})});
+/* Die Übersicht bekommt mit jedem neuen Protokoll das Datum von heute, ihr Text ist aber so alt wie „Stand 16.12.“ in ihrer Überschrift.
+   Darum zählt der Stand: neu ist sie, solange er höchstens einen Tag hinter dem neuesten Protokoll liegt. */
+function seit(p){if(p!==UE)return p.datum;var m=/(\d{1,2})\.\s?(\d{1,2})\./.exec((P[p.id]||{}).stand||'');if(!m)return p.datum;
+  var j=+p.datum.slice(0,4),d='-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2);return j+d>p.datum?(j-1)+d:j+d}
+function ueFrisch(){return !!UE&&(!NEU||new Date(NEU+'T12:00')-new Date(seit(UE)+'T12:00')<9e7)}
+function offeneAlle(){var out=[],seen={},uf=ueFrisch();
+  (UE?[UE]:[]).concat(L).map(function(p){return{p:p,d:seit(p)}}).sort(function(a,b){return b.d.localeCompare(a.d)}).forEach(function(x){var p=x.p;(P[p.id]||{offen:[]}).offen.forEach(function(t){var n=norm(t);if(seen[n])return;seen[n]=1;
+    var k=schluessel(p,t);out.push({p:p,t:t,k:k,d:x.d,erl:!!ERL[k],neu:p===UE?uf:p.datum>=NEU})})});
   return out}
 function oItem(o){
   return '<li'+(o.erl?' class="erl"':'')+'><button class="hak" data-k="'+esc(o.k)+'" aria-pressed="'+o.erl+'" aria-label="'+(o.erl?'Wieder offen':'Erledigt')+'"><i>'+HAKEN+'</i></button><div><p>'+inl(o.t)+'</p></div></li>'}
 /* Punkte nach Protokoll gruppiert: Quelle einmal als Randzeile (antippen = Protokoll lesen), darunter die Punkte */
 function oGruppen(A,mitTag){var h='',p=null,tag='';
   A.forEach(function(o){
-    if(mitTag&&o.p.datum!==tag){tag=o.p.datum;if(p)h+='</ul>';p=null;h+='<div class="ogr">Offen seit '+esc(datum(tag,'wt'))+'</div>'}
+    if(mitTag&&o.d!==tag){tag=o.d;if(p)h+='</ul>';p=null;h+='<div class="ogr">Offen seit '+esc(datum(tag,'wt'))+'</div>'}
     if(o.p!==p){if(p)h+='</ul>';p=o.p;
       h+='<button class="q" data-id="'+esc(p.id)+'">'+esc(p===UE?'Auf einen Blick':[nr(p),zeit(p).split('–')[0],p.titel].filter(Boolean).join(' · '))+'</button><ul class="oli">'}
     h+=oItem(o)});
@@ -292,7 +297,8 @@ function oGruppen(A,mitTag){var h='',p=null,tag='';
 function malOben(){
   var A=offeneAlle(),heute=A.filter(function(o){return o.neu&&!o.erl}),alt=A.filter(function(o){return !o.neu&&!o.erl}),erl=A.filter(function(o){return o.erl});
   var max=breit.matches?6:4,sicht=st.alle?heute:heute.slice(0,max),h='';
-  h+='<section class="feld offen'+(UE?'':' allein')+'" aria-label="Offen bei dir"><div class="fkopf"><div class="okopf" id="okopf"><h2>Offen bei dir</h2>'+(heute.length?'<span class="badge">'+heute.length+'</span>':'')+'</div>'+
+  var uf=ueFrisch();
+  h+='<section class="feld offen'+(uf?'':' allein')+'" aria-label="Offen bei dir"><div class="fkopf"><div class="okopf" id="okopf"><h2>Offen bei dir</h2>'+(heute.length?'<span class="badge">'+heute.length+'</span>':'')+'</div>'+
      '<span class="rn">'+(NEU?'Stand '+datum(NEU,'kurz'):'')+'</span></div>';
   h+=heute.length?oGruppen(sicht):'<p class="oleer">Heute wartet nichts auf dich.</p>';
   if(st.alt&&alt.length)h+=oGruppen(alt,true);
@@ -301,9 +307,10 @@ function malOben(){
   if(heute.length>max)z.push('<button class="lk" data-tu="alle">'+(st.alle?'Weniger zeigen':'Alle '+heute.length+' zeigen')+'</button>');
   if(alt.length)z.push('<button class="lk" data-tu="alt">'+(st.alt?'Ältere ausblenden':'Ältere')+' <span class="rn">'+alt.length+'</span></button>');
   if(erl.length)z.push('<button class="lk" data-tu="erlZ">'+(st.erlZ?'Abgehakte ausblenden':'Abgehakt')+' <span class="rn">'+erl.length+'</span></button>');
+  if(UE&&!uf)z.push('<button class="lk" data-id="'+esc(UE.id)+'">Auf einen Blick <span class="rn">'+esc(datum(seit(UE),'kurz'))+'</span></button>');
   if(z.length)h+='<div class="zeile">'+z.join('')+'</div>';
   h+='</section>';
-  if(UE){var x=P[UE.id],w=x.wichtig,mw=breit.matches?w.length:3;
+  if(uf){var x=P[UE.id],w=x.wichtig,mw=breit.matches?w.length:3;
     h+='<section class="feld blick" aria-label="Auf einen Blick"><div class="fkopf"><h2>Auf einen Blick</h2>'+(x.stand?'<span class="rn stand">'+esc(x.stand)+'</span>':'')+'</div>'+
       (w.length?'<ul class="wli">'+(st.blick?w:w.slice(0,mw)).map(function(t){return '<li>'+inl(t)+'</li>'}).join('')+'</ul>':'')+
       '<div class="zeile">'+(w.length>mw?'<button class="lk" data-tu="blick">'+(st.blick?'Weniger':'Alle '+w.length)+'</button>':'')+'<button class="lk" data-id="'+esc(UE.id)+'">Ganz lesen</button></div></section>'}
@@ -408,6 +415,44 @@ function hake(k){var neu=!ERL[k];if(neu)ERL[k]=Date.now();else delete ERL[k];
   if(neu&&li&&!matchMedia('(prefers-reduced-motion:reduce)').matches){li.querySelector('.hak').setAttribute('aria-pressed','true');li.classList.add('erl');setTimeout(function(){li.classList.add('weg');setTimeout(weiter,200)},260)}
   else weiter()}
 
+/* ---------- PDF (v414): A4 wie die eigenen Blätter, ohne fremde Bibliothek. Jede Seite ist ein scharfes Bild,
+   der Text liegt unsichtbar darüber, damit man ihn suchen und kopieren kann ---------- */
+var WIN={'€':128,'‚':130,'„':132,'…':133,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151};
+function win(s){var o=[];for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);o.push(WIN[s[i]]||(c<256?c:63))}return o}
+function svgBild(id,n){var s=(B[id]||{})[n];if(!s)return Promise.resolve(null);var m=/viewBox="\s*[\d.-]+[ ,]+[\d.-]+[ ,]+([\d.]+)[ ,]+([\d.]+)/.exec(s),w=m?+m[1]:900,h=m?+m[2]:600;
+  /* Safari braucht feste Maße, sonst ist das Bild 0 × 0 */
+  if(!/<svg[^>]*\swidth=/.test(s))s=s.replace(/<svg/,'<svg width="'+w+'" height="'+h+'"');
+  return new Promise(function(ok){var im=new Image(),u=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}));im.onload=function(){URL.revokeObjectURL(u);ok({im:im,w:w,h:h})};im.onerror=function(){ok(null)};im.src=u})}
+async function pdfBauen(p){var K=2.6,W=595,H=842,ML=54,MR=54,MT=56,MB=56,BR=W-ML-MR,x=P[p.id],S=[],c,g,y,F='Geist,-apple-system,"Helvetica Neue",Arial,sans-serif',D='"DIN Alternate",'+F,R='Rand,"Geist Mono",ui-monospace,monospace';
+  try{await Promise.all(['400 20px Geist','600 20px Geist','400 20px Rand'].map(function(f){return document.fonts.load(f)}))}catch(e){}
+  function seite(){c=document.createElement('canvas');c.width=W*K;c.height=H*K;g=c.getContext('2d');g.scale(K,K);g.fillStyle='#fff';g.fillRect(0,0,W,H);g.textBaseline='alphabetic';S.push({c:c,t:[]});y=MT}
+  function platz(h){if(y+h>H-MB)seite()}
+  function schrift(gr,fett,fam){g.font=(fett?600:400)+' '+gr+'px '+(fam||F)}
+  /* Text mit **fett** umbrechen: Läufe in Wörter, Wörter in Zeilen */
+  function text(s,o){o=o||{};var gr=o.gr||10.5,zh=o.zh||gr*1.46,bx=ML+(o.ein||0),br=o.br||BR-(o.ein||0),worte=[],zeilen=[],z=[],b=0;
+    String(s).replace(/`([^`]+)`/g,'$1').split(/(\*\*.+?\*\*)/).forEach(function(t){var f=/^\*\*/.test(t);t=t.replace(/^\*\*|\*\*$/g,'');t.split(/(\s+)/).forEach(function(w){if(w)worte.push([w,f||!!o.fett])})});
+    worte.forEach(function(w){schrift(gr,w[1],o.fam);var m=g.measureText(w[0]).width;if(b+m>br&&z.length&&w[0].trim()){zeilen.push(z);z=[];b=0;if(!w[0].trim())return}if(!z.length&&!w[0].trim())return;z.push([w[0],w[1],b]);b+=m});if(z.length)zeilen.push(z);
+    zeilen.forEach(function(L,i){platz(zh);if(i===0&&o.vor)o.vor(bx,y,gr);L.forEach(function(w){schrift(gr,w[1],o.fam);g.fillStyle=o.farbe||'#121212';g.fillText(w[0],bx+w[2],y+gr)});S[S.length-1].t.push([bx,H-y-gr,gr,L.map(function(w){return w[0]}).join('')]);y+=zh});return zeilen.length}
+  function punkt(bx,yy,gr){g.fillStyle='#77746c';g.beginPath();g.arc(bx-9,yy+gr*.64,1.5,0,7);g.fill()}
+  function kasten(bx,yy,gr){g.strokeStyle='#d83a2a';g.lineWidth=1;g.strokeRect(bx-15,yy+gr*.18,8,8)}
+  seite();text([p===UE?'':nr(p),datum(p.datum),zeit(p),p===UE?'':ber(p)].filter(Boolean).join(' · '),{gr:8,fam:R,farbe:'#77746c'});y+=6;text(roh(p.titel),{gr:24,zh:28,fett:1,fam:D});y+=12;
+  for(var i=0;i<x.sek.length;i++){var s=x.sek[i],off=/^offen bei dir/i.test(s.h);if(s.h){y+=8;platz(40);text(roh(s.h),{gr:13.5,zh:20,fett:1,farbe:off?'#d83a2a':'#121212'})}
+    for(var j=0;j<s.z.length;j++){var t=s.z[j].trim(),m;if(!t){y+=4;continue}
+      if(m=/^!\[(.*?)\]\(bild:(\w+)\)$/.exec(t)){var b=await svgBild(p.id,m[2]);if(b){var w=BR,h=w*b.h/b.w;if(h>360){h=360;w=h*b.w/b.h}platz(h+22);g.drawImage(b.im,ML,y,w,h);g.strokeStyle='#dedcd6';g.lineWidth=.6;g.strokeRect(ML,y,w,h);y+=h+6;if(m[1])text(roh(m[1]),{gr:7.6,fam:R,farbe:'#77746c'});y+=8}continue}
+      if(/^!\[/.test(t))continue;if(m=/^#{3,}\s+(.*)/.exec(t)){y+=4;text(roh(m[1]),{gr:11.5,fett:1});continue}
+      if(t.charAt(0)==='|'){if(/^\|[-| :]+\|$/.test(t))continue;var Z=t.replace(/^\||\|$/g,'').split('|'),sp=BR/Z.length,y0=y,hoch=0,kopfz=/^\|[-| :]+\|$/.test((s.z[j+1]||'').trim());platz(16);y0=y;Z.forEach(function(v,k){y=y0;text(v.trim(),{gr:9,ein:k*sp,br:sp-8,fett:kopfz});hoch=Math.max(hoch,y)});y=hoch+3;g.strokeStyle='#dedcd6';g.lineWidth=.6;g.beginPath();g.moveTo(ML,y);g.lineTo(W-MR,y);g.stroke();y+=4;continue}
+      if(m=/^(?:[-*]|(\d+)\.)\s+(.*)/.exec(t)){(function(nummer){text(m[2],{ein:16,vor:off?kasten:nummer?function(bx,yy,gr){schrift(8.5,0,R);g.fillStyle='#77746c';g.fillText(nummer,bx-14,yy+gr)}:punkt})})(m[1]);y+=2.5;continue}
+      text(t);y+=3}}
+  S.forEach(function(q,k){var h=q.c.getContext('2d');h.fillStyle='#77746c';h.font='400 7.6px '+R;h.fillText('pof board',ML,H-30);var e=(k+1)+' / '+S.length;h.fillText(e,W-MR-h.measureText(e).width,H-30)});
+  var J=await Promise.all(S.map(function(q){return new Promise(function(ok){q.c.toBlob(function(b){b.arrayBuffer().then(function(a){ok(new Uint8Array(a))})},'image/jpeg',.9)})}));
+  var teile=[],pos=0,ort=[],roheB=function(u){teile.push(u);pos+=u.length},aus=function(s){roheB(new Uint8Array(win(s)))},obj=function(n,f){ort[n]=pos;aus(n+' 0 obj\n');f();aus('\nendobj\n')},N=S.length;
+  aus('%PDF-1.4\n');obj(1,function(){aus('<</Type/Catalog/Pages 2 0 R>>')});obj(2,function(){aus('<</Type/Pages/Count '+N+'/Kids['+S.map(function(q,k){return(4+3*k)+' 0 R'}).join(' ')+']>>')});obj(3,function(){aus('<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>')});
+  S.forEach(function(q,k){var a=4+3*k;obj(a,function(){aus('<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+W+' '+H+']/Resources<</XObject<</I '+(a+2)+' 0 R>>/Font<</F 3 0 R>>>>/Contents '+(a+1)+' 0 R>>')});
+    var st='q '+W+' 0 0 '+H+' 0 0 cm /I Do Q\nBT 3 Tr\n'+q.t.map(function(l){return'/F '+l[2]+' Tf 1 0 0 1 '+l[0].toFixed(1)+' '+l[1].toFixed(1)+' Tm ('+l[3].replace(/([\\()])/g,'\\$1')+') Tj'}).join('\n')+'\nET',u=win(st);
+    obj(a+1,function(){aus('<</Length '+u.length+'>>stream\n');roheB(new Uint8Array(u));aus('\nendstream')});obj(a+2,function(){aus('<</Type/XObject/Subtype/Image/Width '+q.c.width+'/Height '+q.c.height+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+J[k].length+'>>stream\n');roheB(J[k]);aus('\nendstream')})});
+  var x0=pos,n=4+3*N;aus('xref\n0 '+n+'\n0000000000 65535 f \n');for(var o=1;o<n;o++)aus(String(ort[o]).padStart(10,'0')+' 00000 n \n');aus('trailer<</Size '+n+'/Root 1 0 R>>\nstartxref\n'+x0+'\n%%EOF');
+  return new Blob(teile,{type:'application/pdf'})}
+
 /* ---------- Bedienung ---------- */
 document.addEventListener('click',function(e){var t=e.target;
   var h=t.closest('.hak');if(h){hake(h.dataset.k);return}
@@ -419,12 +464,17 @@ document.addEventListener('click',function(e){var t=e.target;
   var u=t.closest('[data-tu]');if(u){var k=u.dataset.tu;
     if(k==='reset'){st.q='';st.ber='';$('suche').value='';malChips();malTage();return}
     st[k]=!st[k];if(k==='weitere')malChips();else malOben();return}
-  var f=t.closest('.lin figure img');if(f&&window.POF_ZOOM){POF_ZOOM.open(f.src,f.alt)}
+  var f=t.closest('.lin figure img');if(f&&window.POF_ZOOM){POF_ZOOM.open(f.src,f.alt,f)}
 });
 var qt=0;$('suche').addEventListener('input',function(){clearTimeout(qt);qt=setTimeout(function(){st.q=$('suche').value.trim();malTage()},120)});
 $('schleier').onclick=schliesse;$('zu').onclick=schliesse;$('zur').onclick=schliesse;
 $('neuer').onclick=function(){blaettern(-1)};$('aelter').onclick=function(){blaettern(1)};
-$('druck').onclick=function(){window.print()};
+var teilbar=!!(navigator.canShare&&window.matchMedia('(pointer:coarse)').matches);if(teilbar)$('pdfT').textContent='Teilen';
+$('pdf').onclick=function(){var b=$('pdf'),T=$('pdfT'),alt=T.textContent;if(!offen||b.disabled)return;b.disabled=true;T.textContent='Baue …';var p=offen;
+  pdfBauen(p).then(function(blob){var f=new File([blob],'Protokoll_'+p.datum+'_'+p.titel.replace(/[^\wäöüÄÖÜß-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,50)+'.pdf',{type:'application/pdf'});window.__pdf=blob;
+    if(teilbar&&navigator.canShare({files:[f]}))return navigator.share({files:[f],title:p.titel}).catch(function(){});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000)})
+  .then(function(){T.textContent=alt},function(){T.textContent='Ging nicht'}).then(function(){b.disabled=false;setTimeout(function(){T.textContent=alt},2500)})};
 document.addEventListener('keydown',function(e){
   if(window.POF_ZOOM&&POF_ZOOM.offen())return;
   if(!offen)return;

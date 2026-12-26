@@ -2,107 +2,138 @@
 <!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://bvsjsqdebwnfdqietxbd.supabase.co https://nominatim.openstreetmap.org https://de.wikipedia.org https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Profil</title><meta name="theme-color" content="#000000">
 <style>
-/* Kontaktbogen (16.12.2026): Zahlen als Bildfelder mit Unterschrift in Randschrift, Abzeichen als kleine Rahmen,
-   Abschnitte in Satzschrift mit Haarlinie. Ein primärer Knopf (Speichern). */
-*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--ui)}
-.w{max-width:640px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) var(--s2) 80px}
-h1{font-size:30px;font-weight:600;margin:48px 0 var(--s3);letter-spacing:-.03em}
-.me{display:flex;align-items:center;gap:var(--s2);margin-bottom:var(--s4)}
-.av{width:88px;height:88px;border-radius:50%;background:var(--raise);border:1px solid var(--line2);overflow:hidden;flex:none;position:relative;cursor:pointer;display:grid;place-items:center;color:var(--faint);font-size:32px;font-weight:600}
-.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.av input{position:absolute;inset:0;opacity:0;cursor:pointer}
-.me .nm{font-size:22px;font-weight:600;letter-spacing:-.01em}.me .hd{color:var(--mute);font-size:14px}
-h2{font-size:14px;font-weight:600;letter-spacing:-.01em;color:var(--ink);margin:var(--s4) 0 12px;padding-top:14px;border-top:1px solid var(--line)}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s1)}
-@media(min-width:560px){.stats{grid-template-columns:repeat(4,1fr)}}
-.st{background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame,3px);padding:14px}
-.st b{display:block;font:500 26px/1.1 var(--ui);font-variant-numeric:tabular-nums;letter-spacing:-.03em;white-space:nowrap}.zf{margin:0;min-width:0;display:flex;flex-direction:column}.zf .st{flex:1;padding:16px}.zf .cap .rn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.st span{color:var(--mute);font-size:12.5px}
-label{display:block;font-size:13px;color:var(--mute);margin:var(--s2) 0 6px}
-input[type=text],textarea{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:var(--r-ctl,6px);padding:10px 12px;font:inherit;font-size:15px}
-textarea{min-height:72px;resize:vertical}
-.row{display:flex;gap:var(--s1);align-items:center;margin-top:var(--s2)}
-button.y{background:var(--ink);color:var(--bg);border:0;border-radius:var(--r-pill,8px);padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}.row button:not(.y):not(.sw){background:none;color:var(--ink);border:1px solid var(--line2);border-radius:var(--r-pill,8px);padding:10px 18px;font:inherit;cursor:pointer}
-.msg{color:var(--mute);font-size:13px}
-.soon{border:1px solid var(--line);background:var(--card);border-radius:var(--r-frame,3px);padding:var(--s2);color:var(--mute);font-size:14px}
-.soon b{color:var(--ink);font-weight:500}
-.tg{display:flex;align-items:center;justify-content:space-between;margin-top:12px;color:var(--faint)}
-.sw{width:42px;height:24px;border-radius:var(--r-pill,8px);background:var(--line2);position:relative;border:0;padding:0;cursor:pointer}.sw.on{background:var(--ink)}.sw.on:after{left:21px;background:var(--bg)}.ml{display:grid;gap:8px}.ml details{border:1px solid var(--line);background:var(--card);border-radius:var(--r-frame,3px);padding:10px 14px}.ml summary{cursor:pointer;display:flex;gap:10px;align-items:center;list-style:none}.ml summary::-webkit-details-marker{display:none}.ml i{width:34px;height:34px;border-radius:50%;background:var(--raise);display:grid;place-items:center;font-style:normal;flex:none}.ml small{font:400 10.5px/1.6 var(--rand);letter-spacing:.02em;color:var(--edge)}.ml summary b{font-weight:600}.ml p{margin:8px 0 0;font-size:14px}.sw:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--faint);transition:left var(--d1) var(--ease)}
-.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;flex-wrap:wrap}.opt>span{color:var(--mute);font-size:14px}
-.seg{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-pill,8px);padding:3px}.seg button{border:0;background:none;color:var(--mute);border-radius:var(--r-pill,8px);padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}.seg button.on{background:var(--ink);color:var(--bg)}
-.sws{display:flex;gap:6px}.sws button{width:28px;height:28px;border-radius:50%;border:2px solid var(--line2);cursor:pointer;font:600 11px/1 inherit;color:var(--mute);background:var(--card)}.sws button.on{border-color:var(--ink)}
-.note{color:var(--faint);font-size:12.5px;margin-top:var(--s1)}
-.mehrz{margin-top:10px}.mehrz summary{cursor:pointer;font-size:14px;color:var(--mute);padding:6px 0}
-.abz{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}.ab{display:inline-flex;gap:6px;align-items:center;border:1px dashed var(--line2);border-radius:var(--r-frame,3px);padding:5px 10px;font-size:12.5px;color:var(--faint)}.ab.an{color:var(--ink);border-style:solid;background:var(--card)}.ab i{font-style:normal;display:inline-flex}.ab svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.pvw{display:flex;gap:14px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:var(--r-frame,3px);padding:16px;max-width:460px}.pvw-a{width:64px;height:64px;border-radius:50%;overflow:hidden;background:var(--raise);display:grid;place-items:center;font-weight:600;font-size:24px;flex:none}.pvw-a img{width:100%;height:100%;object-fit:cover}.pvw b{display:block;font-size:17px;font-weight:600;letter-spacing:-.01em}.pvw small{font:400 10.5px/1.6 var(--rand);letter-spacing:.02em;color:var(--edge)}
-#since{font:400 10.5px/1.5 var(--rand);letter-spacing:.02em;color:var(--edge)}.einst{display:flex;justify-content:space-between;border:1px solid var(--line);background:var(--card);border-radius:var(--r-frame,3px);padding:14px 16px;color:inherit;text-decoration:none}.einst span{color:var(--mute);font-size:18px;line-height:1}
-@media(hover:hover) and (pointer:fine){.einst:hover,.ml details:hover{border-color:var(--line2)}.row button:not(.y):not(.sw):hover{border-color:var(--ink2)}}.pvw p{margin:6px 0 0;font-size:14px}
+/* Profil v20 (26.12.2026): oben ein eigenes Foto über die ganze Breite, signiert mit dem Handschrift-Logo, jeden Tag ein anderes.
+   Darunter vier Zahlen ohne Kästen und „Film 01“: ein Kontaktbogen, jeder Tag mit Notizen belichtet ein Bild (viele Notizen = stark belichtet).
+   Erst zeigen, dann bearbeiten. Seltenes steht zugeklappt in Zeilen. */
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--ui)}
+html::before{display:none!important}
+.kopf{position:relative}
+.foto{position:relative;display:block;width:100%;height:min(70vh,129vw);margin:0;padding:0;border:0;background:var(--card);overflow:hidden;cursor:pointer}
+.foto:active{transform:none}
+.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity var(--d3) ease}
+.foto img.neu{opacity:0}
+.sig{position:absolute;left:18px;bottom:16px;width:min(38vw,230px);color:#fff;pointer-events:none;transition:color var(--d3) ease}.sig.dunkel{color:#0a0a0a}
+.sig svg{display:block;width:100%;height:auto}
+.w{max-width:1120px;margin:0 auto;padding:0 16px 90px}
+.leiste{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-top:9px}
+.leiste .rn{padding:3px 0}.leiste button{border:0;background:none;padding:0 0 0 14px;min-height:36px;margin-top:-6px;color:var(--ink2);white-space:nowrap}
+.kopf.leer .foto,.kopf.leer .leiste{display:none}
+.kopf.leer+.w{padding-top:calc(76px + env(safe-area-inset-top))}
+.ich{display:flex;gap:16px;align-items:center;margin:26px 0 0}
+.nm{margin:0;font-size:44px;font-weight:600;line-height:1;letter-spacing:-.045em;overflow-wrap:anywhere}.nm.lang{font-size:28px;line-height:1.08;letter-spacing:-.035em}
+.nurlesen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.av{width:72px;height:72px;border-radius:var(--r-frame);background:var(--card);border:1px solid var(--line2);overflow:hidden;flex:none;position:relative;display:grid;place-items:center;color:var(--ink);font-size:28px;font-weight:600}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.av svg{width:62%;height:auto;display:block}
+.bio{margin:14px 0 0;font-size:19px;line-height:1.38;letter-spacing:-.015em;max-width:44ch}.bio.leer{color:var(--mute)}
+.lk{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:var(--r-pill);min-height:38px;padding:0 14px;font:500 14px var(--ui)}
 
-/* 25.12.2026: Kopf als Filmstreifen aus den eigenen Fotos, darunter Name groß und zwölf Wochen Aktivität als Kontaktbogen */
-.kopf{margin:0 calc(-1*var(--s2)) var(--s4)}
-.film{display:flex;gap:4px;height:clamp(150px,42vw,220px);overflow:hidden;background:var(--card);border-block:1px solid var(--line);padding:10px 0;margin-top:max(56px,env(safe-area-inset-top))}
-.film img{height:100%;width:auto;flex:none;display:block;border-radius:1px}
-.film:empty{display:none}
-.kopf .me{margin:-34px var(--s2) 0;align-items:flex-end;position:relative;gap:14px}
-.kopf .av{width:104px;height:104px;border-radius:var(--r-frame,3px);border:3px solid var(--bg);font-size:44px}
-.film:empty+.me{margin-top:var(--s3)}
-.wer{min-width:0;padding-bottom:2px}.kopf .nm{margin:0;font-size:38px;font-weight:600;line-height:1.02;letter-spacing:-.045em;overflow-wrap:anywhere}.kopf .hd{margin-top:7px;font:400 10.5px/1.3 var(--rand);color:var(--edge)}
-.bio{margin:18px var(--s2) 0;font-size:17px;line-height:1.4;letter-spacing:-.01em;color:var(--ink2);max-width:46ch}
-.akt{margin-bottom:var(--s4)}.aktk{display:flex;justify-content:space-between;align-items:baseline}.akt h2{border:0;padding:0;margin:0 0 12px}
-.aktg{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);grid-auto-columns:1fr;gap:3px}
-.aktg i{aspect-ratio:1;border-radius:1px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
-.aktg i.a1{background:color-mix(in srgb,var(--ink) 28%,var(--bg));box-shadow:none}.aktg i.a2{background:color-mix(in srgb,var(--ink) 58%,var(--bg));box-shadow:none}.aktg i.a3{background:var(--ink);box-shadow:none}.aktg i.z{visibility:hidden}
-.akt .cap{margin-top:8px}
+/* Vier Zahlen in einer Reihe, nur eine Haarlinie */
+.zahlen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:26px 0 0;padding:16px 0 0;border-top:1px solid var(--line)}
+.zahlen div{min-width:0}.zahlen b{display:block;font:500 30px/1 var(--ui);letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.zahlen .rn{display:block;margin-top:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+h2{font-size:20px;font-weight:600;letter-spacing:-.025em;margin:0}
+.ab{margin-top:44px}.ab>.k{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}
+/* Kontaktbogen: Filmstreifen mit sechs Bildern, 36 je Film */
+.film{display:grid;gap:7px}
+.str{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:5px 5px 3px;background:#0a0a0a;border:1px solid var(--line);border-radius:2px}
+.fr{display:block;border:0;background:none;padding:0;color:inherit;text-align:center;min-width:0}
+.fr i{display:block;position:relative;aspect-ratio:3/2;background:#191918;border-radius:1px;overflow:hidden}
+.fr i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fr i.a1 img{opacity:.42}.fr i.a2 img{opacity:.72}
+.fr i.voll{background:#8e8e89}.fr i.a1.voll{background:#3a3a37}.fr i.a2.voll{background:#6c6b66}
+.fr.zu i{background:none;box-shadow:inset 0 0 0 1px #1d1d1d}
+.fr span{display:block;padding:3px 0 1px;font:400 8.5px/1 var(--rand);color:#6f6e69}
+.fr.heute span{color:#f2f2ef}.fr[aria-pressed=true] i{outline:1.5px solid #f2f2ef;outline-offset:1px}
+.film+.cap{margin-top:9px}
+
+/* Bearbeiten */
+label{display:block;font-size:13px;color:var(--mute);margin:16px 0 6px}
+input[type=text],input[type=password],textarea{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:var(--r-ctl);padding:11px 13px;font:inherit;font-size:16px}
+textarea{min-height:80px;resize:vertical}
+.bildz{display:flex;gap:14px;align-items:center;margin-top:16px;cursor:pointer}.bildz span.lk{display:inline-flex;align-items:center}
+.row{display:flex;gap:8px;align-items:center;margin-top:16px;flex-wrap:wrap}
+button.y{background:var(--ink);color:var(--bg);border:0;border-radius:var(--r-pill);min-height:44px;padding:0 20px;font:600 15px var(--ui);cursor:pointer}.row button:not(.y):not(.sw){background:none;color:var(--ink);border:1px solid var(--line2);border-radius:var(--r-pill);min-height:44px;padding:0 18px;font:500 15px var(--ui);cursor:pointer}
+.msg{color:var(--mute);font-size:13px}.note{color:var(--mute);font-size:13.5px;line-height:1.5;margin:10px 0 0}
+
+/* Zeilen: Mitglieder, Freigabe, Seltenes */
+.li{border-top:1px solid var(--line)}
+.li>*{border-bottom:1px solid var(--line)}
+.li summary,.li a.z,.tg{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;padding:8px 0;cursor:pointer;list-style:none;color:var(--ink);text-decoration:none;font-size:15.5px}
+.li summary::-webkit-details-marker{display:none}.li summary svg,.li a.z svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--faint);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform var(--d2) var(--ease)}
+.li details[open] summary svg{transform:rotate(90deg)}.li details>.in{padding:0 0 18px}
+.ml summary{justify-content:flex-start}.ml summary i{width:36px;height:36px;border-radius:var(--r-frame);background:var(--card);border:1px solid var(--line2);display:grid;place-items:center;font-style:normal;font-weight:500;flex:none}.ml summary i svg{width:22px;height:auto;stroke:none;fill:currentColor}
+.ml summary b{font-weight:500}.ml summary .rn{margin-left:auto}.ml .in{padding-left:50px!important}.ml .in p{margin:0 0 4px}
+.tg{cursor:default}.tg small{display:block;color:var(--mute);font-size:13px;line-height:1.4}
+.sw{flex:none;width:46px;height:28px;border-radius:var(--r-pill);background:var(--line2);position:relative;border:0;padding:0;cursor:pointer}.sw:after{content:"";position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:50%;background:var(--card);transition:transform var(--d1) var(--ease)}.sw.on{background:var(--ink)}.sw.on:after{transform:translateX(18px);background:var(--bg)}
+.pvw{display:flex;gap:14px;align-items:center}.pvw b{display:block;font-size:17px;font-weight:600;letter-spacing:-.01em}.pvw p{margin:4px 0 0;font-size:14px;color:var(--ink2)}
+@media(hover:hover) and (pointer:fine){.lk:hover,.row button:not(.y):hover{border-color:var(--ink2)}.leiste button:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}.li summary:hover svg,.li a.z:hover svg{stroke:var(--ink)}}
+@media(min-width:900px){
+ .foto{height:min(62vh,600px)}.sig{left:max(32px,calc(50vw - 560px + 32px));bottom:30px}
+ .w{padding:0 32px 110px}
+ .zwei{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:64px;align-items:start}
+ .nm{font-size:64px}.bio{font-size:22px}.zahlen b{font-size:38px}
+ .str{grid-template-columns:repeat(9,minmax(0,1fr))}.film{gap:8px}
+}
+@media(prefers-reduced-motion:reduce){.foto img{transition:none}}
 </style><script src="../theme.js"></script>
-</head><body><div class="w">
-<header class="kopf">
-  <div class="film" id="film" aria-hidden="true"></div>
-  <div class="me"><div class="av" id="av" title="Profilbild ändern"><span id="avL">?</span><input type="file" id="avF" accept="image/png,image/jpeg,image/webp" aria-label="Profilbild wählen"></div>
-  <div class="wer"><h1 class="nm" id="nm">…</h1><div class="hd rn" id="hd"></div></div></div>
-  <p class="bio" id="bio" hidden></p>
+</head><body>
+<header class="kopf leer" id="kopf">
+  <button class="foto" id="fotoK" type="button" aria-label="Anderes Foto zeigen"><img id="foto" alt=""><span class="sig" id="sig"></span></button>
 </header>
-<section class="akt" id="akt" hidden><div class="aktk"><h2>Deine letzten 12 Wochen</h2><span class="rn" id="aktN"></span></div><div class="aktg" id="aktG" role="img"></div><div class="cap"><span class="rn" id="aktV"></span><span class="rn">heute</span></div></section>
+<div class="w">
+<div class="leiste" id="leiste" hidden><span class="rn" id="fotoT"></span><button class="rn" id="fotoN" type="button">Anderes Foto</button></div>
 
-<h2>Deine Zahlen</h2>
-<div class="stats">
-  <figure class="zf"><div class="st"><b id="sN">–</b></div><figcaption class="cap"><span class="rn">Notizen geschrieben</span></figcaption></figure>
-  <figure class="zf"><div class="st"><b id="sZ">–</b></div><figcaption class="cap"><span class="rn">Zeit in der App</span></figcaption></figure>
-  <figure class="zf"><div class="st"><b id="sD">–</b></div><figcaption class="cap"><span class="rn">Downloads</span></figcaption></figure>
-  <figure class="zf"><div class="st"><b id="sB">–</b></div><figcaption class="cap"><span class="rn">Buch-Notizen</span></figcaption></figure>
+<div class="zwei">
+<section aria-label="Über dich">
+  <div class="ich" id="ich"><div class="av" id="av"><span id="avL">?</span></div><div><h1 class="nm" id="nm">…</h1></div></div>
+  <p class="bio leer" id="bio"></p>
+  <div class="row" id="bRow"><button id="bearb" type="button">Bearbeiten</button><span class="rn" id="hd"></span></div>
+  <form id="bForm" hidden>
+    <label class="bildz"><span class="av" id="avB" style="margin:0"><span>?</span></span><span class="lk">Profilbild ändern</span><input type="file" id="avF" accept="image/png,image/jpeg,image/webp" hidden></label>
+    <label for="fN">Benutzername</label><input type="text" id="fN" maxlength="30" placeholder="z. B. pof" autocomplete="off">
+    <label for="fB">Kurz über dich</label><textarea id="fB" maxlength="300" placeholder="Architektur, Fotografie, …"></textarea>
+    <p class="note" id="einl" hidden></p>
+    <div class="row"><button class="y" id="save" type="submit">Speichern</button><button type="button" id="abbr">Abbrechen</button><span class="msg" id="msg" role="status"></span></div>
+  </form>
+</section>
+<section class="zahlen" aria-label="Deine Zahlen">
+  <div><b id="sN">–</b><span class="rn">Notizen</span></div>
+  <div><b id="sZ">–</b><span class="rn">Stunden</span></div>
+  <div><b id="sD">–</b><span class="rn">Downloads</span></div>
+  <div><b id="sB">–</b><span class="rn">in Büchern</span></div>
+</section>
 </div>
-<div class="abz" id="abz" hidden></div>
-<details class="mehrz" hidden><summary>Mehr Zahlen</summary><div class="stats" id="mehrZ" style="margin-top:10px"></div></details>
-<p class="note" id="since"></p>
 
-<h2>Über dich</h2>
-<label for="fN">Benutzername</label><input type="text" id="fN" maxlength="30" placeholder="z. B. pof">
-<label for="fB">Kurz über dich</label><textarea id="fB" maxlength="300" placeholder="Architektur, Fotografie, …"></textarea>
-<p class="note" id="einl"></p>
-<div class="row"><button class="y" id="save">Speichern</button><span class="msg" id="msg"></span></div>
+<section class="ab" id="filmA" hidden><div class="k"><h2 id="filmT">Film 01</h2><span class="rn" id="filmN"></span></div>
+  <div class="film" id="film"></div>
+  <div class="cap"><span class="rn" id="filmC"></span><span class="rn" id="filmS"></span></div>
+</section>
 
-<h2>Für mein Claude</h2>
-<p class="note">Damit dein eigenes Claude (claude.ai oder App) mit dir hier arbeiten kann: erst den Satz kopieren und an dein Claude schicken, dann den Schlüssel. Den Schlüssel gibst du nur deinem eigenen Claude.</p>
-<div class="row"><button id="clSatz">Satz kopieren</button><button id="clKey">Schlüssel kopieren</button><span class="msg" id="clMsg"></span></div>
-<textarea id="clBox" hidden readonly rows="4" style="width:100%;margin-top:8px"></textarea>
-
-<h2>Einstellungen</h2><a href="../einstellungen/" class="einst">Darstellung, Leiste, Sicherheit<span>›</span></a>
-
-<h2>So sehen dich andere</h2>
-<div class="pvw" id="pvw"></div>
-<p class="note">Vorschau deines öffentlichen Profils – gerade sieht es noch niemand.</p>
-
-<h2>Community</h2>
-<div class="soon"><b id="ofSt">Dein Profil ist nur für dich sichtbar.</b><br>Gibst du es frei, sehen andere Mitglieder deinen Namen, Kurztext, deine Zahlen und wann du zuletzt aktiv warst. Wer Admin ist, sieht niemand.
-  <div class="tg"><span>Profil für Mitglieder sichtbar</span><button class="sw" id="ofSw" role="switch" aria-checked="false" aria-label="Profil für Mitglieder sichtbar"></button></div></div>
-<h2>Mitglieder</h2>
-<div id="mlist" class="ml"><p class="note">Noch niemand hat sein Profil freigegeben.</p></div>
-<div id="konto" hidden><h2>Konto</h2>
-<p class="note">Konto löschen: Dein Zugang, dein Profil und deine eigenen Notizen werden sofort und endgültig gelöscht. Das geht nicht rückgängig.</p>
-<div class="row"><button id="kLos">Konto löschen …</button><span class="msg" id="kMsg"></span></div>
-<div id="kBox" hidden><label for="kPw">Zum Bestätigen dein Passwort</label><input type="password" id="kPw" autocomplete="current-password">
-<div class="row"><button class="y" id="kJa">Endgültig löschen</button><button id="kNein">Abbrechen</button></div></div></div>
-<p class="note" style="margin-top:28px"><a href="../app/datenschutz.html" target="_top">Datenschutz</a> · <a href="../app/hilfe.html" target="_top">Hilfe und Kontakt</a></p>
+<div class="zwei">
+<section class="ab"><div class="k"><h2>Mitglieder</h2></div>
+  <div class="li"><div class="tg"><span>Dein Profil zeigen<small id="ofSt">Name, Text und Zahlen für Mitglieder.</small></span><button class="sw" id="ofSw" type="button" role="switch" aria-checked="false" aria-label="Profil für Mitglieder sichtbar"></button></div></div>
+  <div class="li ml" id="mlist" style="border-top:0"><p class="note" style="padding:14px 0;margin:0">Noch niemand sichtbar.</p></div>
+</section>
+<section class="ab"><div class="k"><h2>Mehr</h2></div>
+  <div class="li">
+    <a class="z" href="../einstellungen/">Einstellungen<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    <details><summary>So sehen dich andere<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary><div class="in"><div class="pvw" id="pvw"></div><p class="note" id="pvwN"></p></div></details>
+    <details><summary>Dein eigenes Claude verbinden<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary><div class="in"><p class="note" style="margin-top:0">Erst den Satz an dein Claude schicken, dann den Schlüssel. Den Schlüssel gibst du nur deinem eigenen Claude.</p>
+      <div class="row"><button id="clSatz" type="button">Satz kopieren</button><button id="clKey" type="button">Schlüssel kopieren</button><span class="msg" id="clMsg" role="status"></span></div>
+      <textarea id="clBox" hidden readonly rows="4" style="margin-top:8px" aria-label="Text zum Kopieren"></textarea></div></details>
+    <details id="konto" hidden><summary>Konto löschen<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary><div class="in"><p class="note" style="margin-top:0">Dein Zugang, dein Profil und deine eigenen Notizen werden sofort und endgültig gelöscht. Das geht nicht rückgängig.</p>
+      <div class="row"><button id="kLos" type="button">Konto löschen …</button><span class="msg" id="kMsg" role="status"></span></div>
+      <div id="kBox" hidden><label for="kPw">Zum Bestätigen dein Passwort</label><input type="password" id="kPw" autocomplete="current-password">
+      <div class="row"><button class="y" id="kJa" type="button">Endgültig löschen</button><button id="kNein" type="button">Abbrechen</button></div></div></div></details>
+    <a class="z" href="../app/datenschutz.html" target="_top">Datenschutz<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    <a class="z" href="../app/hilfe.html" target="_top">Hilfe und Kontakt<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+  </div>
+</section>
 </div>
+</div>
+<script src="../logos.js"></script>
 <script src="../versions.js"></script>
 <script>
 (function(){var P=window.parent||window,g=function(i){return document.getElementById(i)};if(!P.pofApi)return;
@@ -118,70 +149,85 @@ var P=window.parent||window,$=function(i){return document.getElementById(i)};
 var who=(P.pofWho&&P.pofWho())||{role:'pof',name:''};
 var owner=who.role==='pof',key=owner?'pof':('gast-'+(who.name||'gast').toLowerCase().replace(/[^a-z0-9]+/g,'-'));
 var DOC='profil/'+key,LS='pofProfil_'+key,db=null,prof={};
+/* Das Logo ist aus Bildpunkten nachgezogen. So groß gezeigt sieht man die Stufen, darum die Linie hier weich nachziehen */
+function weich(o){try{var d=o.d.split('M').slice(1).map(function(s){var t=s.match(/[CLZ]|-?[\d.]+/g),P=[[+t[0],+t[1]]],i=2,k='L',n,q,a;
+    while(i<t.length){if(/[CLZ]/.test(t[i])){k=t[i++];continue}q=P[P.length-1];a=t.slice(i,i+=k==='C'?6:2).map(Number);if(k==='L')a=[q[0]+(a[0]-q[0])/3,q[1]+(a[1]-q[1])/3,q[0]+(a[0]-q[0])*2/3,q[1]+(a[1]-q[1])*2/3,a[0],a[1]];
+      n=Math.max(1,Math.ceil(Math.hypot(a[4]-q[0],a[5]-q[1])/2));for(var j=1;j<=n;j++){var u=j/n,v=1-u;P.push([0,1].map(function(x){return v*v*v*q[x]+3*v*v*u*a[x]+3*v*u*u*a[x+2]+u*u*u*a[x+4]}))}}
+    var Q=[P[0]],r=0;for(i=1;i<=P.length;i++){var A=P[i-1],B=P[i%P.length],l=Math.hypot(B[0]-A[0],B[1]-A[1]);while(r+l>=4&&l>0){var f=(4-r)/l;A=[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f];Q.push(A);l=Math.hypot(B[0]-A[0],B[1]-A[1]);r=0}r+=l}
+    n=Q.length;for(j=0;j<240;j++){var m=j%2?-.515:.5;Q=Q.map(function(p,i){var a=Q[(i+n-1)%n],b=Q[(i+1)%n];return[p[0]+m*((a[0]+b[0])/2-p[0]),p[1]+m*((a[1]+b[1])/2-p[1])]})}
+    return Q.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1)}).join('L')+'Z'});return{w:o.w,h:o.h,d:'M'+d.join('M')}}catch(e){return o}}
+var MARKE=(window.POF_LOGOS&&window.pofLogoSVG)?pofLogoSVG(weich(POF_LOGOS[0])):'';
+function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function local(){try{return JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){return{}}}
 function stats(){try{return JSON.parse(localStorage.getItem('pofStats')||'{}')}catch(e){return{}}}
-function fmtMin(m){m=Math.round(m||0);if(m<60)return m+' Min.';var h=Math.floor(m/60);return h+' Std.'+(m%60?' '+m%60+' Min.':'')}
 function initial(n){return(n||'?').trim().charAt(0).toUpperCase()||'?'}
+/* Profilbild: eigenes Bild, sonst beim Besitzer das Handschrift-Logo, sonst der Anfangsbuchstabe */
+function bildIn(el,n){el.innerHTML=prof.bild||prof.bildLokal?'<img alt="">':owner&&MARKE?MARKE:'<span>'+esc(initial(n))+'</span>';var im=el.querySelector('img');if(im){if(prof.bildLokal)im.src=prof.bildLokal;else if(P.pofBlob)P.pofBlob(prof.bild,im)}}
+function seit(){return Math.min(stats().since||Date.now(),(prof.stats||{}).since||Date.now())}
 function show(){
-  var n=prof.name||(owner?'pof':who.name)||'Du';$('nm').textContent=n;$('hd').textContent='@'+(prof.handle||n).toLowerCase().replace(/\s+/g,'')+(owner?' · Besitzer':' · Gast');
-  $('fN').value=prof.name||'';$('fB').value=prof.bio||'';$('avL').textContent=initial(n);
-  $('bio').textContent=prof.bio||'';$('bio').hidden=!prof.bio;
-  var im=$('av').querySelector('img');
-  if(prof.bild){if(!im){im=document.createElement('img');im.alt='Profilbild';$('av').insertBefore(im,$('avF'))}P.pofBlob&&P.pofBlob(prof.bild,im)}
-  var s=Object.assign({},stats(),prof.stats||{}),l=stats();
-  // Zeit/Downloads: der größere Wert (Gerät oder gespeichert)
-  $('sZ').textContent=fmtMin(Math.max(l.min||0,(prof.stats||{}).min||0));
-  $('sD').textContent=Math.max(l.dl||0,(prof.stats||{}).dl||0);
-  var since=Math.min(l.since||Date.now(),(prof.stats||{}).since||Date.now());
-  if(!owner&&who.name)$('einl').textContent='pof sieht dich weiter unter dem Namen aus der Einladung („'+who.name+'“), auch wenn du hier einen anderen Benutzernamen wählst.';
-  try{$('pvw').innerHTML='<div class="pvw-a">'+(prof.bild||prof.bildLokal?'<img id="pvwI" alt="">':'<span>'+initial(n)+'</span>')+'</div><div><b>'+n.replace(/[<>&]/g,'')+'</b><small>@'+String(prof.handle||n).toLowerCase().replace(/[^a-z0-9_.]/g,'')+'</small><p>'+String(prof.bio||'Noch keine Bio.').replace(/[<>&]/g,'')+'</p></div>';var pi=$('pvwI');if(pi){if(prof.bildLokal)pi.src=prof.bildLokal;else P.pofBlob&&P.pofBlob(prof.bild,pi)}}catch(e){}
-  $('since').textContent='Gezählt seit '+new Date(since).toLocaleDateString('de-DE')+'.';
-}
-/* Filmstreifen: sechs Fotos von der Website, jeden Tag andere (nur beim Besitzer, es sind seine) */
-if(owner)fetch('../web/projects.json').then(function(r){return r.json()}).then(function(L){var F=L.filter(function(p){return(p.k==='Digital'||p.k==='Analog')&&p.i&&p.i[0]});if(!F.length)return;
-  var t=Math.floor(Date.now()/864e5),h='';for(var n=0;n<Math.min(7,F.length);n++){var b=F[(t*5+n*7)%F.length].i[0];if(h.indexOf(b[0]+'.jpg')>=0)continue;h+='<img src="../web/t/'+b[0]+'.jpg" alt="" width="'+b[1]+'" height="'+b[2]+'" decoding="async">'}$('film').innerHTML=h}).catch(function(){});
-/* Aktivität: wie viele Notizen du je Tag geschrieben hast, 12 Wochen, Spalte = Woche */
-function akt(docs,me){var T={},H=new Date();H.setHours(12,0,0,0);var tag=function(d){return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()},ges=0,tage=0;
-  Object.keys(docs).forEach(function(k){(docs[k].items||[]).forEach(function(i){if(i&&i.at&&(i.type==='note'||i.type==='image')&&me(i)){var x=tag(new Date(i.at));T[x]=(T[x]||0)+1}})});
-  var wt=(H.getDay()+6)%7,A=new Date(H);A.setDate(H.getDate()-wt-77);var h='',d=new Date(A);
-  for(var n=0;n<84;n++){var c=T[tag(d)]||0,zu=d>H;if(!zu&&c){ges+=c;tage++}h+='<i class="'+(zu?'z':c>=15?'a3':c>=5?'a2':c?'a1':'')+'" title="'+d.toLocaleDateString('de-DE',{day:'numeric',month:'short'})+': '+c+'"></i>';d.setDate(d.getDate()+1)}
-  $('akt').hidden=!ges;$('aktG').innerHTML=h;$('aktG').setAttribute('aria-label',ges+' Notizen an '+tage+' Tagen');$('aktN').textContent=ges+' Notizen · '+tage+' Tage';$('aktV').textContent=A.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})}
+  var n=prof.name||(owner?'pof':who.name)||'Du',h=String(prof.handle||n).toLowerCase().replace(/[^a-z0-9_.]/g,''),l=stats(),s=prof.stats||{};
+  $('nm').textContent=n;$('nm').classList.toggle('lang',n.length>12);$('hd').textContent='@'+h+' · seit '+new Date(seit()).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
+  /* Das Logo im Foto ist schon der Name: dann nicht noch einmal darunter */
+  $('ich').classList.toggle('nurlesen',owner&&mitFoto&&n.toLowerCase()==='pof'&&!prof.bild);
+  $('bio').textContent=prof.bio||'Noch kein Text über dich.';$('bio').classList.toggle('leer',!prof.bio);
+  if($('bForm').hidden){$('fN').value=prof.name||'';$('fB').value=prof.bio||''}
+  bildIn($('av'),n);bildIn($('avB'),n);
+  $('sZ').textContent=Math.round(Math.max(l.min||0,s.min||0)/60);$('sD').textContent=Math.max(l.dl||0,s.dl||0);
+  if(!owner&&who.name){$('einl').hidden=false;$('einl').textContent='pof sieht dich weiter unter dem Namen aus der Einladung („'+who.name+'“), auch wenn du hier einen anderen Benutzernamen wählst.'}
+  $('pvw').innerHTML='<div class="av"></div><div><b>'+esc(n)+'</b><span class="rn">@'+esc(h)+'</span><p>'+esc(prof.bio||'Noch kein Text.')+'</p></div>';bildIn($('pvw').firstChild,n)}
+function bearbeiten(an){$('bForm').hidden=!an;$('bRow').hidden=an;$('bio').hidden=an;if(an){$('fN').value=prof.name||'';$('fB').value=prof.bio||'';$('fN').focus({preventScroll:true})}}
+$('bearb').onclick=function(){bearbeiten(true)};$('abbr').onclick=function(){bearbeiten(false);show()};
+
+/* ---------- Foto oben: aus den eigenen Serien der Website, jeden Tag ein anderes, antippen = nächstes (nur beim Besitzer) ---------- */
+var FOTOS=[],mitFoto=false,fi=0;$('sig').innerHTML=MARKE;
+/* Weiß oder schwarz unterschreiben, je nachdem, wie hell das Bild an der Stelle ist */
+function tinte(im){try{var c=document.createElement('canvas');c.width=c.height=16;var g=c.getContext('2d',{willReadFrequently:true}),w=im.naturalWidth,h=im.naturalHeight;g.drawImage(im,w*.04,h*.55,w*.42,h*.4,0,0,16,16);var d=g.getImageData(0,0,16,16).data,s=0;for(var i=0;i<d.length;i+=4)s+=.299*d[i]+.587*d[i+1]+.114*d[i+2];$('sig').classList.toggle('dunkel',s/256>150)}catch(e){}}
+$('foto').onload=function(){tinte(this)};
+function foto(sofort){var hoch=innerWidth<720,F=FOTOS.filter(function(p){return hoch?p.i[0][2]>=p.i[0][1]*.9:p.i[0][1]>p.i[0][2]});if(!F.length)F=FOTOS;if(!F.length)return;
+  var p=F[(Math.floor(Date.now()/864e5)*5+fi)%F.length],im=$('foto'),u='../web/img/'+p.i[0][0]+'.jpg';
+  var da=function(){im.src=u;im.alt=p.t;im.classList.remove('neu');$('fotoT').textContent=[p.t,p.p].filter(Boolean).join(' · ')};
+  if(sofort){da();return}im.classList.add('neu');var v=new Image();v.onload=function(){setTimeout(da,120)};v.onerror=function(){im.classList.remove('neu')};v.src=u}
+$('fotoK').onclick=$('fotoN').onclick=function(){fi++;foto()};
+if(owner)fetch('../web/projects.json').then(function(r){return r.json()}).then(function(L){FOTOS=L.filter(function(p){return(p.k==='Digital'||p.k==='Analog')&&p.i&&p.i[0]});if(!FOTOS.length)return;
+  mitFoto=true;$('kopf').classList.remove('leer');$('leiste').hidden=false;foto(true);show();if(letzt)film(letzt.docs,letzt.me)}).catch(function(){});
+
+/* ---------- Kontaktbogen: 36 Bilder je Film, ein Bild je Tag. Belichtet wird, wenn du an dem Tag etwas notiert hast ---------- */
+var letzt=null,filmNr=-1;
+function tagNr(t){var d=new Date(t);d.setHours(12,0,0,0);return Math.round(d.getTime()/864e5)}
+function film(docs,me){letzt={docs:docs,me:me};var T={},erst=tagNr(seit()),heute=tagNr(Date.now());
+  Object.keys(docs).forEach(function(k){(docs[k].items||[]).forEach(function(i){if(i&&i.at>1.6e12&&(i.type==='note'||i.type==='image')&&me(i)){var x=tagNr(i.at);T[x]=(T[x]||0)+1;if(x<erst)erst=x}})});
+  var n=heute-erst+1,rollen=Math.ceil(n/36),r=filmNr<0?rollen-1:Math.min(filmNr,rollen-1),spalten=matchMedia('(min-width:900px)').matches?9:6,h='',bel=0;
+  for(var i=0;i<36;i++){if(i%spalten===0){if(erst+r*36+i>heute)break;h+=(i?'</div>':'')+'<div class="str">'}var x=erst+r*36+i,c=T[x]||0,zu=x>heute,b='';
+    if(c){bel++;var p=FOTOS.length&&FOTOS[(x*7)%FOTOS.length];b='<i class="'+(c>=15?'':c>=5?'a2':'a1')+(p?'':' voll')+'">'+(p?'<img loading="lazy" decoding="async" alt="" src="../web/t/'+esc(p.i[0][0])+'.jpg">':'')+'</i>'}
+    var d=new Date(x*864e5),lab=d.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'});
+    h+='<button type="button" class="fr'+(zu?' zu':'')+(x===heute?' heute':'')+'"'+(zu?' disabled':'')+' data-c="'+esc(lab+' · '+(c?c+(c===1?' Notiz':' Notizen'):'nichts notiert'))+'" aria-label="'+esc(lab+', '+c+' Notizen')+'">'+(b||'<i></i>')+'<span>'+String(i+1).padStart(2,'0')+'</span></button>'}
+  $('film').innerHTML=h+'</div>';$('filmA').hidden=!n;$('filmT').textContent='Film '+String(r+1).padStart(2,'0');$('filmN').innerHTML=(r>0?'<button class="rn" data-f="-1" type="button" style="border:0;background:none;padding:6px 10px">‹ '+String(r).padStart(2,'0')+'</button>':'')+bel+' von '+Math.min(36,n-r*36)+' Tagen'+(r<rollen-1?'<button class="rn" data-f="1" type="button" style="border:0;background:none;padding:6px 10px">'+String(r+2).padStart(2,'0')+' ›</button>':'');
+  $('filmC').textContent='Notizen belichten ein Bild';$('filmS').textContent=new Date((erst+r*36)*864e5).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' bis '+(r<rollen-1?new Date((erst+r*36+35)*864e5).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}):'heute');filmNr=r}
+$('film').onclick=function(e){var b=e.target.closest('.fr');if(!b)return;var an=b.getAttribute('aria-pressed')==='true';this.querySelectorAll('[aria-pressed]').forEach(function(x){x.removeAttribute('aria-pressed')});if(!an)b.setAttribute('aria-pressed','true');$('filmC').textContent=an?'Notizen belichten ein Bild':b.dataset.c};
+$('filmN').onclick=function(e){var b=e.target.closest('[data-f]');if(b&&letzt){filmNr+=+b.dataset.f;film(letzt.docs,letzt.me)}};
+var schmal=innerWidth<900;addEventListener('resize',function(){if(schmal!==innerWidth<900){schmal=!schmal;if(letzt)film(letzt.docs,letzt.me)}});
+
 function count(){if(!db)return;
-  // Notizen auf allen Boards, die du selbst geschrieben hast
+  /* Notizen auf allen Boards, die du selbst geschrieben hast */
   db.collection('tasks').onSnapshot(function(s){var n=0;var me=function(i){return owner?(i.by==='pof'||!i.by):(i.by==='gast'&&i.name===who.name)};
     var docs=P.__pofTasksCache||(P.__pofTasksCache={});s.docChanges().forEach(function(c){if(c.type==='removed')delete docs[c.doc.id];else docs[c.doc.id]=c.doc.data()});
-    Object.keys(docs).forEach(function(k){(docs[k].items||[]).forEach(function(i){if(i&&i.type==='note'&&me(i))n++})});$('sN').textContent=n;akt(docs,me)});
+    Object.keys(docs).forEach(function(k){(docs[k].items||[]).forEach(function(i){if(i&&i.type==='note'&&me(i))n++})});$('sN').textContent=n;film(docs,me)});
   db.collection('bibnotiz').onSnapshot(function(s){var n=0,c2=P.__pofBnCache||(P.__pofBnCache={});s.docChanges().forEach(function(c){if(c.type==='removed')delete c2[c.doc.id];else c2[c.doc.id]=c.doc.data()});
     Object.keys(c2).forEach(function(k){var d=c2[k];if(d.user!==key)return;(d.sets||[]).forEach(function(st){Object.keys(st.pages||{}).forEach(function(p){var pg=st.pages[p];n+=(pg.n||[]).length+((pg.s||[]).length?1:0)})})});
     if(!owner){var L=local().bibn||0;n+=L}$('sB').textContent=n});
 }
-/* Mehr Zahlen (aufklappbar): Maker Space, Regal, Aufträge, Vorschläge */
-async function mehr(){if(!db)return;var Z=[];function z(n,l){Z.push('<div class="st"><b>'+n+'</b><span>'+l+'</span></div>')}
-  var l=stats();
-  try{var r=await db.doc('maker/regal').get();var L=(r.exists&&(r.data().list||r.data().items))||[];z(L.length,'Objekte im Regal');z(L.filter(function(x){return!x.art||x.art==='vase'}).length,'Vasen entworfen')}catch(e){}
-  try{var d=await db.doc('maker/drucke').get();var D=(d.exists&&(d.data().list||d.data().items))||[];z(D.length,'Drucke gespeichert')}catch(e){}
-  if(owner){try{var a=await db.doc('maker/auftraege').get();var A=(a.exists&&a.data().auf)||[];z(A.length,'Aufträge');z(A.filter(function(x){return x.status==='fertig'||x.done}).length,'Aufträge fertig');
-    var g=A.reduce(function(s,x){return s+(Number(x.g)||0)},0);z(Math.round(g)+' g','Filament verplant')}catch(e){}
-   try{var v=await db.doc('claude/vorschlaege').get();var V=(v.exists&&v.data().list)||[];z(V.filter(function(x){return x.status==='ja'||x.status==='fertig'}).length,'Vorschläge angenommen');z(V.filter(function(x){return x.status==='fertig'}).length,'davon gebaut')}catch(e){}}
-  z(l.export||0,'Exporte (STL/3MF)');z(l.reel||0,'Reels gemacht');
-  $('mehrZ').innerHTML=Z.join('');abz(Z)}
-/* v161 Abzeichen: kleine Meilensteine aus den Zahlen */
-function abz(Z){var zahl=function(l){var m=Z.join('').match(new RegExp('<b>(\\d+)[^<]*</b><span>'+l));return m?+m[1]:0};
-  var IC=function(p){return'<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>'};
-  var A=[['Erste Vase',zahl('Vasen entworfen')>=1,IC('<path d="M9 3h6v3c0 2 3 3 3 7a6 6 0 0 1-12 0c0-4 3-5 3-7z"/>')],['5 Vasen',zahl('Vasen entworfen')>=5,IC('<path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/>')],['10 Drucke',zahl('Drucke gespeichert')>=10,IC('<path d="M3.5 8l8.5-4.5L20.5 8v8.5L12 21l-8.5-4.5z"/><path d="M3.5 8l8.5 4.5 8.5-4.5M12 12.5V21"/>')],['Erster Auftrag',zahl('Aufträge')>=1,IC('<path d="M4 7h16v11H4z"/><path d="M4 8l8 6 8-6"/>')],['Erster Verkauf',zahl('Aufträge fertig')>=1,IC('<circle cx="12" cy="12" r="8.5"/><path d="M9.5 10a2.5 2 0 0 1 5 0c0 2.5-5 1.5-5 4a2.5 2 0 0 0 5 0M12 6.5v1.5M12 16v1.5"/>')],['50 Notizen',(+($('sN').textContent)||0)>=50,IC('<path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/>')],['10 Std. in der App',(stats().min||0)>=600,IC('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')]];
-  $('abz').innerHTML=A.map(function(a){return'<span class="ab'+(a[1]?' an':'')+'" title="'+a[0]+'"><i>'+a[2]+'</i>'+a[0]+'</span>'}).join('')}
 /* Benutzernamen sind eindeutig: profil/handles {handle: key} */
 async function frei(h){if(!h)return true;try{var d=await db.doc('profil/handles').get();var M=(d.exists&&d.data())||{};return!M[h]||M[h]===key}catch(e){return true}}
 function serverProfil(){try{if(P&&P.pofApi)P.pofApi('profil_set',{bio:prof.bio||'',motto:'',sichtbar:prof.oeffentlich!==false}).then(function(){liste()}).catch(function(){})}catch(e){}}
 async function save(extra){prof=Object.assign({},prof,extra||{});prof.user=key;prof.oeffentlich=prof.oeffentlich!==false;prof.at=Date.now();setTimeout(serverProfil,50);if(prof.oeffentlich){var l0=stats();prof.stats=Object.assign({},prof.stats,{min:Math.max(l0.min||0,(prof.stats||{}).min||0),dl:Math.max(l0.dl||0,(prof.stats||{}).dl||0),notizen:+($('sN').textContent)||(prof.stats||{}).notizen||0});prof.aktiv=Date.now()}
   try{localStorage.setItem(LS,JSON.stringify(prof))}catch(e){}
   if(db){if(owner)await db.doc(DOC).set(prof);else{try{await db.doc(DOC).set(prof)}catch(e){}}}show();sw()}
-$('save').onclick=async function(){var n=$('fN').value.trim(),h=n.toLowerCase().replace(/[^a-z0-9_.]+/g,'');
+$('bForm').onsubmit=async function(e){e.preventDefault();var n=$('fN').value.trim(),h=n.toLowerCase().replace(/[^a-z0-9_.]+/g,'');
   if(db&&!(await frei(h))){$('msg').textContent='@'+h+' gibt es schon. Bitte einen anderen Namen wählen.';return}
   if(db&&owner&&h){try{var d=await db.doc('profil/handles').get();var M=(d.exists&&d.data())||{};Object.keys(M).forEach(function(k){if(M[k]===key)delete M[k]});M[h]=key;await db.doc('profil/handles').set(M)}catch(e){}}
-  await save({name:n,handle:n.toLowerCase().replace(/[^a-z0-9_.]+/g,''),bio:$('fB').value.trim()});$('msg').textContent='Gespeichert'+(owner?'':' (auf diesem Gerät)');setTimeout(function(){$('msg').textContent=''},2500)};
+  await save({name:n,handle:n.toLowerCase().replace(/[^a-z0-9_.]+/g,''),bio:$('fB').value.trim()});$('msg').textContent='';bearbeiten(false);show()};
 $('avF').onchange=async function(e){var f=e.target.files[0];if(!f)return;$('msg').textContent='Bild wird hochgeladen …';
-  try{if(!owner){var r=new FileReader();r.onload=function(){prof.bildLokal=r.result;save({});var im=$('av').querySelector('img')||document.createElement('img');im.src=r.result;$('av').insertBefore(im,$('avF'));$('msg').textContent=''};r.readAsDataURL(f);return}
+  try{if(!owner){var r=new FileReader();r.onload=function(){prof.bildLokal=r.result;save({});$('msg').textContent=''};r.readAsDataURL(f);return}
     var as=await P.claude.use('assets');var j=await as.upload(f);await save({bild:j.id});$('msg').textContent=''}catch(x){$('msg').textContent='Bild ging nicht: '+(x.message||x)}};
 /* Für mein Claude: Startsatz (Gast oder Besitzer) + eigener Schlüssel */
 (function(){var base=(P.location?P.location.origin+P.location.pathname.replace(/index\.html$/,''):location.origin+'/');
@@ -197,24 +243,15 @@ $('avF').onchange=async function(e){var f=e.target.files[0];if(!f)return;$('msg'
  $('clKey').onclick=function(){var k='';try{k=P.localStorage.getItem('pof_key')||localStorage.getItem('pof_key')||''}catch(e){}if(!k){$('clMsg').textContent='Kein Schlüssel auf diesem Gerät – öffne die App über deinen Einladungslink.';return}kopier(k,'Schlüssel kopiert – nur deinem eigenen Claude schicken')};
 })();
 /* Community: Freigabe-Schalter und Mitgliederliste (Standard: privat) */
-function sw(){var on=prof.oeffentlich!==false;$('ofSw').classList.toggle('on',on);$('ofSw').setAttribute('aria-checked',on);$('ofSt').textContent=on?'Dein Profil ist für Mitglieder sichtbar.':'Dein Profil ist nur für dich sichtbar.'}
+function sw(){var on=prof.oeffentlich!==false;$('ofSw').classList.toggle('on',on);$('ofSw').setAttribute('aria-checked',on);$('ofSt').textContent=on?'Mitglieder sehen Name, Text und Zahlen.':'Gerade siehst nur du es.';$('pvwN').textContent=on?'So sehen dich die Mitglieder. Wer Admin ist, sieht niemand.':'Noch sieht es niemand. Oben unter „Mitglieder“ gibst du es frei.'}
 $('ofSw').onclick=function(){save({oeffentlich:prof.oeffentlich===false})};
-function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function vor(ts){if(!ts)return'';var m=Math.round((Date.now()-ts)/60000);if(m<2)return'gerade aktiv';if(m<60)return'vor '+m+' Min. aktiv';if(m<1440)return'vor '+Math.round(m/60)+' Std. aktiv';return'zuletzt '+new Date(ts).toLocaleDateString('de-DE')}
 function liste(){try{if(!P||!P.pofApi)return;P.pofApi('leute',{}).then(function(r){var L=(r&&r.leute)||[];
-  $('mlist').innerHTML=L.length?L.map(function(x){var n=esc(x.name||'Mitglied');return'<details><summary><i>'+esc(initial(x.name))+'</i><span><b>'+n+'</b>'+(x.ich?' <small>· du</small>':'')+'<br><small>'+(x.zuletzt?'zuletzt '+esc(x.zuletzt):'')+'</small></span></summary><p>'+esc(x.bio||x.motto||'Noch kein Kurztext.')+'</p><p><small>'+(x.seit?'dabei seit '+esc(x.seit)+' · ':'')+(x.notizen==null?'':x.notizen+' Notizen · '+x.boards+' Boards')+'</small></p></details>'}).join(''):'<p class="note">Noch niemand sichtbar.</p>'}).catch(function(){})}catch(e){}}
-/* Darstellung */
-function lsg(k,v){try{return localStorage.getItem(k)||v}catch(e){return v}}
-function paintOpts(){[['grs','pofGroesse','1'],['thm','pofTheme','auto'],['bbg','pofBoardBg','punkte'],['bcol','pofBoardCol','']].forEach(function(o){var v=lsg(o[1],o[2]);if($(o[0]))[].forEach.call($(o[0]).children,function(b){b.classList.toggle('on',b.dataset.v===v)})})}
-[['grs','pofGroesse'],['thm','pofTheme'],['bbg','pofBoardBg'],['bcol','pofBoardCol']].forEach(function(o){if(!$(o[0]))return;$(o[0]).onclick=function(e){var b=e.target.closest('button');if(!b)return;
-  if(P.pofTheme)P.pofTheme.set(o[1],b.dataset.v);else{try{localStorage.setItem(o[1],b.dataset.v)}catch(x){}}paintOpts();
-  prof.darstellung={theme:lsg('pofTheme','auto'),board:lsg('pofBoardBg','punkte'),farbe:lsg('pofBoardCol','')};save({})}});
-paintOpts();
+  $('mlist').innerHTML=L.length?L.map(function(x){var pf='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+    return'<details><summary><i>'+(x.id==='pof'&&MARKE?MARKE:esc(initial(x.name)))+'</i><b>'+esc(x.name||'Mitglied')+(x.ich?' (du)':'')+'</b><span class="rn">'+(x.zuletzt?esc(x.zuletzt):'')+'</span>'+pf+'</summary><div class="in"><p>'+esc(x.bio||x.motto||'Noch kein Text.')+'</p><span class="rn">'+[x.seit?'seit '+esc(x.seit):'',x.notizen==null?'':x.notizen+' Notizen',x.boards==null?'':x.boards+' Boards'].filter(Boolean).join(' · ')+'</span></div></details>'}).join(''):'<p class="note" style="padding:14px 0;margin:0">Noch niemand sichtbar.</p>'}).catch(function(){})}catch(e){}}
 (async function(){prof=local();show();
-  try{db=await P.claude.use('db');try{db.doc(DOC).onSnapshot(function(s){if(s.exists){prof=Object.assign({},local(),s.data());show();sw()}})}catch(e){}try{count()}catch(e){}try{mehr()}catch(e){}}catch(e){}sw();
+  try{db=await P.claude.use('db');try{db.doc(DOC).onSnapshot(function(s){if(s.exists){prof=Object.assign({},local(),s.data());show();sw()}})}catch(e){}try{count()}catch(e){}}catch(e){}sw();
   /* Mitgliederliste unabhängig vom Dokument laden (sonst bleibt sie leer, wenn davor etwas hakt); zweiter Versuch nach 3 s */
   liste();setTimeout(liste,3000);
-  if(!owner&&prof.bildLokal){var im=document.createElement('img');im.src=prof.bildLokal;$('av').insertBefore(im,$('avF'))}
 })();
 })();
 </script>
