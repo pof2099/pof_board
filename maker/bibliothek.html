@@ -49,9 +49,13 @@ var P=window.parent&&window.parent!==window?window.parent:null,A=[],M=[],F='alle
 function belegt(){return!!ST&&Date.now()-(ST.zeit||0)<3*60e3&&/^(RUNNING|PREPARE|PAUSE|SLICING)$/.test((ST.druck||{}).gcode_state||'')}
 function art(x){return String(x.titel||x.name||'Druck').replace(/^Vorschau:\s*/,'').replace(/\s*·.*$/,'').trim()||'Druck'}
 function zeit(s){s=Math.round(s/60);return s<60?s+' Min.':Math.floor(s/60)+' Std. '+(s%60?s%60+' Min.':'')}
+/* Die Brücke meldet für einen echten Druck zuletzt „laeuft“, ein Ende meldet sie nicht. „fertig“ heißt bei ihr: nur in Bambu Studio geöffnet, nicht selbst gestartet.
+   Ob der jüngste noch druckt, weiß der Drucker; ist der Mac aus, zählt die Zeit aus dem Slice */
+function laeuftNoch(a){if(a!==A.filter(function(x){return x.stufe==='laeuft'}).sort(function(x,y){return (y.at||0)-(x.at||0)})[0])return false;
+  if(ST&&Date.now()-(ST.zeit||0)<3*60e3)return belegt();return Date.now()-(a.t||a.at||0)<((a.info&&a.info.sekunden)||0)*1e3}
 function liste(){var L=[];
-  A.forEach(function(a){if(a.trocken)return;var fe=a.stufe==='fehler'||(a.text&&/abgebrochen|failed/i.test(a.text)&&a.stufe!=='laeuft'),ok=a.stufe==='fertig'&&!fe;
-    L.push({q:'d',id:a.id,titel:a.titel||a.name,art:art(a),at:a.at||a.t,ok:ok,fe:fe,lauf:!ok&&!fe,info:a.info,modus:a.modus,slot:a.slot,opt:a.opt,bild:null,text:a.text})});
+  A.forEach(function(a){if(a.trocken)return;var fe=a.stufe==='fehler'||(a.text&&/abgebrochen|failed/i.test(a.text)&&a.stufe!=='laeuft'),da=a.stufe==='laeuft'&&laeuftNoch(a),ok=a.stufe==='laeuft'&&!da&&!fe,mac=a.stufe==='fertig'&&!fe;
+    L.push({q:'d',id:a.id,titel:a.titel||a.name,art:art(a),at:a.at||a.t,ok:ok,fe:fe,mac:mac,da:da,lauf:!ok&&!fe&&!mac,info:a.info,modus:a.modus,slot:a.slot,opt:a.opt,bild:null,text:a.text})});
   M.forEach(function(m){L.push({q:'m',id:m.id,titel:m.titel,art:art(m),at:m.at,ok:true,fe:false,lauf:false,drucker:m.drucker,notiz:m.notiz,bild:m.bild})});
   return L.sort(function(a,b){return (b.at||0)-(a.at||0)})}
 function draw(){var L=liste(),B={};
@@ -59,7 +63,7 @@ function draw(){var L=liste(),B={};
   var K=Object.keys(B).sort(function(a,b){return B[b].n-B[a].n});
   $('bil').innerHTML=K.length?K.map(function(k){var b=B[k];return '<div class="bz"><b>'+esc(k)+'</b><span>'+b.n+' Druck'+(b.n>1?'e':'')+(b.g?' · '+Math.round(b.g)+' g':'')+'</span><span class="'+(b.fe?'fe':'')+'">'+(b.fe?b.fe+' Fehldruck'+(b.fe>1?'e':'')+' ('+Math.round(b.fe/b.n*100)+' %)':'keine Fehldrucke')+'</span></div>'}).join(''):'<div class="leer">Noch keine Drucke.</div>';
   var S=L.filter(function(x){return F==='alle'||(F==='ok'?x.ok:x.fe)});
-  $('gr').innerHTML=S.length?S.map(function(x){var e=x.fe?'<span class="erg fe">Fehldruck</span>':x.ok?'<span class="erg ok">gelungen</span>':'<span class="erg">läuft / offen</span>';
+  $('gr').innerHTML=S.length?S.map(function(x){var e=x.fe?'<span class="erg fe">Fehldruck</span>':x.ok?'<span class="erg ok">'+(x.q==='m'?'gelungen':'gedruckt')+'</span>':'<span class="erg">'+(x.mac?'am Mac geöffnet':x.da?'druckt':'in Arbeit')+'</span>';
     var ein=[];if(x.modus)ein.push(x.modus==='vase'?'Spiralvase':'normal');if(x.slot)ein.push('Fach '+x.slot);if(x.opt)Object.keys(x.opt).slice(0,3).forEach(function(k){ein.push(k.replace(/_/g,' ')+' '+x.opt[k])});if(x.drucker)ein.push(x.drucker);
     var wert=x.info&&x.info.sekunden?zeit(x.info.sekunden)+(x.info.gramm?' · '+Math.round(x.info.gramm)+' g':''):'';
     return '<div class="dk2"><div class="bf">'+(x.bild?'<img alt="'+esc(x.titel)+'" data-blob="'+esc(x.bild)+'">':'kein Bild')+e+'</div><div class="bd"><b>'+esc(x.titel||'Druck')+'</b>'
