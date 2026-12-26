@@ -1948,6 +1948,8 @@ let isOwner=true,me=null,userNS=null;
 let cur=null;               // current task id
 let showArchive=false,areaFilter=null,loaded=false;
 let tool='select',selId=null,editing=false,editingId=null;
+/* v158 Mehrere Zettel: mehr = im Rahmen markierte Einträge, mehrZ = Striche und Pfeile, die daran hängen (id → Gewicht 0 bis 1). Ist selId gesetzt, gibt es keine Gruppe. */
+let mehr=new Set(),mehrZ=new Map();const mehrLeer=()=>{mehr.clear();mehrZ.clear()};
 let penColor='#1b1a18',penW=3,wheelMode='zoom';
 try{penColor=localStorage.getItem('pof_penc')||penColor;penW=+localStorage.getItem('pof_penw')||penW;wheelMode=localStorage.getItem('pof_wheel2')||'zoom'}catch(e){}
 const PEN_COLORS=['#1b1a18','#d2462f','#2f5fd2','#3f9a5b','#e1a21b','#ffffff'];
@@ -1977,6 +1979,15 @@ function recordHist(){if(!cur)return;const h=histFor(cur);const now=snapOf(cur);
   const t0=Date.now();if(!(editing&&t0-histT<1200))h.u.push(h.last);if(h.u.length>80)h.u.shift();h.r=[];h.last=now;histT=t0}
 function undoRedo(redo){const h=histFor(cur);const from=redo?h.r:h.u,to=redo?h.u:h.r;if(!from.length){toast(redo?'Nichts zum Wiederholen.':'Nichts zum Rückgängigmachen.');return}
   to.push(h.last);const s=from.pop();h.last=s;const d=JSON.parse(s);const t=tasks.get(cur);t.items=d.items;t.todos=d.todos;selId=null;renderBoard();renderChecks();queueSave(cur,100);renderList()}
+
+/* Kommt zwischendurch etwas vom Server (Claude, anderes Gerät), gilt es auch für die gemerkten Schritte: sonst löscht ⌘Z es wieder */
+function histFremd(id,alt){const h=histFor(id),neu=tasks.get(id),js=JSON.stringify;h.last=snapOf(id);if(!alt||!(h.u.length||h.r.length))return;
+  for(const feld of ['items','todos']){const A=new Map((alt[feld]||[]).map(i=>[i.id,i])),N=neu[feld]||[],da=new Set(N.map(i=>i.id)),P=new Map(),weg=new Set([...A.keys()].filter(k=>!da.has(k)));
+    for(const n of N){const a=A.get(n.id);if(!a){P.set(n.id,{neu:n});continue}const f=Object.keys({...a,...n}).filter(x=>js(a[x])!==js(n[x]));if(f.length)P.set(n.id,{f,n})}
+    if(!P.size&&!weg.size)continue;
+    for(const L of [h.u,h.r])L.forEach((s,k)=>{const d=JSON.parse(s);d[feld]=(d[feld]||[]).filter(i=>!weg.has(i.id));
+      for(const i of d[feld]){const p=P.get(i.id);if(p&&p.f)for(const x of p.f)if(p.n[x]===undefined)delete i[x];else i[x]=p.n[x]}
+      const hat=new Set(d[feld].map(i=>i.id));for(const p of P.values())if(p.neu&&!hat.has(p.neu.id))d[feld].push(p.neu);L[k]=js(d)})}}
 
 /* ---------- Liste mit Ordnern ---------- */
 const sorted=()=>[...tasks.entries()].map(([id,t])=>({id,...t})).sort((a,b)=>(a.order??0)-(b.order??0));
@@ -2221,7 +2232,7 @@ function open(id){
   if(cur&&cur!==id){views[cur]={...view};if(document.activeElement&&itemsEl.contains(document.activeElement))document.activeElement.blur();flushAll()}
   if(cur&&cur!==id){try{localStorage.setItem(seenK(cur),String(Date.now()))}catch(e){}}
   cur=id;selId=null;editing=false;editingId=null;
-  const t=tasks.get(id);try{if(t&&!localStorage.getItem(seenK(id)))localStorage.setItem(seenK(id),String(Date.now()-864e5))}catch(e){}
+  const t=tasks.get(id);if(t)histFor(id).last=snapOf(id);/* sonst ließ sich die erste Änderung nach dem Öffnen nicht zurücknehmen */try{if(t&&!localStorage.getItem(seenK(id)))localStorage.setItem(seenK(id),String(Date.now()-864e5))}catch(e){}
   $('nosel').hidden=!!t;$('thead').hidden=!t;$('work').hidden=!t;
   renderList();if(!t)return;
   view=views[id]?{...views[id]}:{x:80,y:60,z:1};
@@ -2278,7 +2289,7 @@ $('cadd').onsubmit=e=>{e.preventDefault();const v=$('cin').value.trim();if(!v||!
 
 /* ---------- Leinwand ---------- */
 const board=$('board'),world=$('world'),itemsEl=$('items'),arrowsEl=$('arrows');
-const applyView=()=>{world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.z})`;$('zLab').textContent=Math.round(view.z*100)+' %';board.style.backgroundPosition=`${view.x}px ${view.y}px`;board.style.backgroundSize=`${22*view.z}px ${22*view.z}px`};
+const applyView=()=>{world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.z})`;$('zLab').textContent=Math.round(view.z*100)+' %';board.style.backgroundPosition=`${view.x}px ${view.y}px`;board.style.backgroundSize=`${22*view.z}px ${22*view.z}px`;if(mehr.size)world.style.setProperty('--iz',(1/view.z).toFixed(3))};
 const toWorld=(cx,cy)=>{const r=board.getBoundingClientRect();return{x:(cx-r.left-view.x)/view.z,y:(cy-r.top-view.y)/view.z}};
 const center=()=>{const r=board.getBoundingClientRect();return toWorld(r.left+r.width/2,r.top+r.height/2)};
 const items=()=>{const t=tasks.get(cur);if(!t)return[];const L=t.items||[];
@@ -2288,6 +2299,8 @@ const itemById=id=>items().find(i=>i.id===id);
 const zoomAt=(f,cx,cy)=>{const r=board.getBoundingClientRect();cx??=r.left+r.width/2;cy??=r.top+r.height/2;const p=toWorld(cx,cy);view.z=Math.min(3,Math.max(.15,view.z*f));view.x=cx-r.left-p.x*view.z;view.y=cy-r.top-p.y*view.z;applyView()};
 $('zIn').onclick=()=>zoomAt(1.2);$('zOut').onclick=()=>zoomAt(1/1.2);
 $('zFit').onclick=fit;
+/* Rückgängig zum Antippen: Handy und Tablet haben kein ⌘Z. Dafür entfällt dort der Mausrad-Schalter. */
+{const u=document.createElement('button');u.id='undoB';u.type='button';u.title='Rückgängig';u.setAttribute('aria-label','Rückgängig');u.innerHTML='<svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L4.5 9.5 9 14"/><path d="M5 9.5h9a5 5 0 0 1 0 10h-3"/></svg>';u.onclick=()=>undoRedo(false);$('zFit').after(u)}
 function fit(){const its=items();const r=board.getBoundingClientRect();if(!its.length){view={x:80,y:60,z:1};applyView();return}
   let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const i of its){const bb=bbox(i);a=Math.min(a,bb.x);b=Math.min(b,bb.y);c=Math.max(c,bb.x+bb.w);d=Math.max(d,bb.y+bb.h)}
   const z=Math.min(1.5,Math.max(.15,Math.min((r.width-120)/(c-a||1),(r.height-120)/(d-b||1))));view={z,x:(r.width-(c-a)*z)/2-a*z,y:(r.height-(d-b)*z)/2-b*z};applyView()}
@@ -2302,6 +2315,7 @@ function renderBoard(){try{neuSet=new Set(neuIn(tasks.get(cur),cur).map(i=>i.id)
   {let a=document.getElementById('arcBT');if(!a&&typeof board!=='undefined'&&board){a=document.createElement('button');a.id='arcBT';a.type='button';a.className='xbtn arcBT';a.onclick=()=>{pofArch.zeig.board=!pofArch.zeig.board;selId=null;renderBoard()};board.appendChild(a)}
    if(a){a.hidden=!ARC.size&&!arcOn;a.textContent='Archiv ('+ARC.size+')';a.setAttribute('aria-pressed',arcOn);a.title='Erledigte Einträge '+(arcOn?'ausblenden':'zeigen')}}
   const its=items().filter(i=>arcOn||!ARC.has(i.id));
+  if(selId)mehrLeer();else if(mehr.size){const da=new Set(its.map(i=>i.id));for(const id of [...mehr])if(!da.has(id))mehr.delete(id);if(!mehr.size)mehrZ.clear()}
   const keep=editingId||(document.activeElement&&itemsEl.contains(document.activeElement)?document.activeElement.closest('.it')?.dataset.id:null);
   // HTML-Elemente
   const existing=new Map([...itemsEl.children].map(el=>[el.dataset.id,el]));
@@ -2327,8 +2341,7 @@ function renderBoard(){try{neuSet=new Set(neuIn(tasks.get(cur),cur).map(i=>i.id)
     const ns='http://www.w3.org/2000/svg';
     const ln=document.createElementNS(ns,'line');for(const k of['x1','y1','x2','y2'])ln.setAttribute(k,a[k]);
     const col=a.color||'#d2462f';ln.setAttribute('stroke',col);ln.setAttribute('stroke-width',4);ln.setAttribute('stroke-linecap','round');
-    const ang=Math.atan2(a.y2-a.y1,a.x2-a.x1),L=18,W=.45;const hd=document.createElementNS(ns,'path');
-    hd.setAttribute('d',`M${a.x2} ${a.y2}L${a.x2-L*Math.cos(ang-W)} ${a.y2-L*Math.sin(ang-W)}L${a.x2-L*Math.cos(ang+W)} ${a.y2-L*Math.sin(ang+W)}Z`);hd.setAttribute('fill',col);
+    const hd=document.createElementNS(ns,'path');hd.setAttribute('d',pfeilD(a));hd.setAttribute('fill',col);
     const hit=document.createElementNS(ns,'line');for(const k of['x1','y1','x2','y2'])hit.setAttribute(k,a[k]);
     hit.setAttribute('stroke','transparent');hit.setAttribute('stroke-width',18);hit.setAttribute('class','hit');hit.dataset.id=a.id;
     if(a.id===selId){ln.setAttribute('stroke-dasharray','0');const g=document.createElementNS(ns,'line');for(const k of['x1','y1','x2','y2'])g.setAttribute(k,a[k]);g.setAttribute('stroke','#2f5fd2');g.setAttribute('stroke-width',10);g.setAttribute('stroke-opacity',.18);arrowsEl.append(g)}
@@ -2339,8 +2352,9 @@ function renderBoard(){try{neuSet=new Set(neuIn(tasks.get(cur),cur).map(i=>i.id)
   const s=itemById(selId);
   if(s&&s.type==='arrow')for(const e of[1,2]){const h=document.createElement('div');h.className='ah';h.style.left=s['x'+e]+'px';h.style.top=s['y'+e]+'px';h.dataset.end=e;h.dataset.id=s.id;world.append(h)}
   $('hint').hidden=its.length>0;
-  renderColors();
+  mehrMark();renderColors();
 }
+const pfeilD=a=>{const ang=Math.atan2(a.y2-a.y1,a.x2-a.x1),L=18,W=.45;return `M${a.x2} ${a.y2}L${a.x2-L*Math.cos(ang-W)} ${a.y2-L*Math.sin(ang-W)}L${a.x2-L*Math.cos(ang+W)} ${a.y2-L*Math.sin(ang+W)}Z`};
 function pathD(pts){if(!pts||!pts.length)return'';if(pts.length<3)return'M'+pts.map(p=>p[0]+' '+p[1]).join('L')+(pts.length===1?'l0.1 0':'');
   let d='M'+pts[0][0]+' '+pts[0][1];for(let i=1;i<pts.length-1;i++){const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;d+='Q'+pts[i][0]+' '+pts[i][1]+' '+mx.toFixed(1)+' '+my.toFixed(1)}
   const l=pts[pts.length-1];return d+'L'+l[0]+' '+l[1]}
@@ -2366,7 +2380,7 @@ function makeEl(it){
     else{const au=document.createElement('div');au.className='auth';el.append(au);if(it.by==='gast')el.classList.add('gast')}
     const tx=document.createElement('div');tx.className='tx';tx.dataset.ph='Notiz …';el.append(tx);
     if(it.kind==='frage'){const a=document.createElement('div');a.className='ans';const l=document.createElement('div');l.className='lab';l.textContent='Deine Antwort';const at=document.createElement('div');at.className='tx atx';at.dataset.ph='Hier antworten …';at.contentEditable='plaintext-only';
-      at.addEventListener('input',()=>{const i=itemById(it.id);i.answer=at.textContent;touch(cur,500)});at.addEventListener('blur',()=>{const i=itemById(it.id);if(i)i.answer=at.textContent;flushAll()});at.addEventListener('pointerdown',e=>e.stopPropagation());a.append(l,at);el.append(a)}
+      at.addEventListener('input',()=>{const i=itemById(it.id);i.answer=at.textContent;antStempel(i);touch(cur,500)});at.addEventListener('blur',()=>{const i=itemById(it.id);if(i)i.answer=at.textContent;flushAll()});at.addEventListener('pointerdown',e=>e.stopPropagation());a.append(l,at);el.append(a)}
   }else if(it.type==='text'){el.classList.add('ttext');const tx=document.createElement('div');tx.className='tx';tx.dataset.ph='Text …';el.append(tx)}
   else if(it.type==='todo'){el.classList.add('todo');
     const h=document.createElement('div');h.className='tdh';const gp=document.createElement('span');gp.className='tdg';gp.textContent='⋮⋮';gp.title='Ziehen zum Verschieben';h.append(gp);const tt=document.createElement('div');tt.className='tdt';tt.contentEditable='plaintext-only';tt.setAttribute('aria-label','Titel der Liste');
@@ -2403,12 +2417,18 @@ function updateEl(el,it){
   else if(it.type==='image'){const im=el.querySelector('img');if(it.asset)(window.pofThumb||pofBlob)(it.asset,im)}
   else el.style.borderColor=it.color||'#d2462f';
 }
+const LOESCHEN=matchMedia('(hover:none) and (pointer:coarse)').matches?'Löschen':'Löschen ⌫';/* ohne Tastatur kein Tastenzeichen: sonst war der Knopf am Handy abgeschnitten */
 function renderColors(){
   const c=$('colors');const s=itemById(selId);
   if(tool==='pen'){c.replaceChildren();const bar=document.createElement('div');bar.className='penbar';
     PEN_COLORS.forEach(col=>{const b=document.createElement('button');b.className='sw';b.style.background=window.pofInk(col);b.setAttribute('aria-label','Stiftfarbe '+col);b.setAttribute('aria-pressed',penColor===col);b.onclick=()=>{penColor=col;try{localStorage.setItem('pof_penc',col)}catch(e){}renderColors()};bar.append(b)});
     [[2,'Fein'],[4,'Mittel'],[14,'Marker']].forEach(([w,l])=>{const b=document.createElement('button');b.className='szb';b.textContent=l;b.setAttribute('aria-pressed',penW===w);b.onclick=()=>{penW=w;try{localStorage.setItem('pof_penw',w)}catch(e){}renderColors()};bar.append(b)});
     c.append(bar);c.classList.add('on');return}
+  if(mehr.size){/* v158 Gruppe: Zahl, Archivieren, Löschen */
+    const G=items().filter(i=>mehr.has(i.id)||mehrZ.has(i.id)),AR=window.pofArch?pofArch.ids(items(),{chat:!!(tasks.get(cur)||{}).allgemein}):new Set(),arc=G.some(i=>AR.has(i.id))&&G.every(i=>AR.has(i.id)||i.type==='path'||i.type==='arrow'),z=document.createElement('span');z.className='mzahl';z.textContent=mehr.size+' markiert';c.replaceChildren(z);
+    if(isOwner&&window.pofArch){const a=document.createElement('button');a.className='del arcb';a.textContent=arc?'Zurückholen':'Archivieren';a.title=arc?'Wieder normal zeigen':'Aus dem Blick, bleibt in Suche und Archiv';
+      a.onclick=()=>{const n=mehr.size;G.forEach(i=>pofArch.setze(i,!arc));mehrLeer();renderBoard();touch();toast(n+(arc?' zurückgeholt.':' archiviert – unter „Archiv“ und in der Suche.'))};c.append(a)}
+    const d=document.createElement('button');d.className='del';d.textContent=LOESCHEN;d.onclick=delSel;c.append(d);c.classList.add('on');return}
   if(!s||editing&&s.type!=='note'){c.classList.remove('on');return}
   c.replaceChildren();
   const pal=s.type==='note'?NOTE_COLORS:s.type==='image'?[]:s.type==='todo'?['#3f9a5b','#2f5fd2','#d2462f','#e1a21b','#1b1a18']:s.type==='path'?PEN_COLORS:MARK_COLORS;
@@ -2416,13 +2436,15 @@ function renderColors(){
   if(isOwner&&window.pofArch&&['note','text','image'].includes(s.type)){const arc=pofArch.ids(items(),{chat:!!(tasks.get(cur)||{}).allgemein}).has(s.id);
     const a=document.createElement('button');a.className='del arcb';a.textContent=arc?'Zurückholen':'Archivieren';a.title=arc?'Wieder normal zeigen':'Aus dem Blick, bleibt in Suche und Archiv';
     a.onclick=()=>{pofArch.setze(s,!arc);if(!arc&&!pofArch.zeig.board)selId=null;renderBoard();touch();toast(arc?'Zurückgeholt.':'Archiviert – unter „Archiv“ und in der Suche.')};c.append(a)}
-  const d=document.createElement('button');d.className='del';d.textContent='Löschen ⌫';d.onclick=delSel;c.append(d);
+  const d=document.createElement('button');d.className='del';d.textContent=LOESCHEN;d.onclick=delSel;c.append(d);
   c.classList.add('on');
 }
-function delSel(){const t=tasks.get(cur);if(!t||!selId)return;t.items=t.items.filter(i=>i.id!==selId);selId=null;renderBoard();touch()}
+function delSel(){const t=tasks.get(cur);if(!t||!(selId||mehr.size))return;t.items=t.items.filter(i=>i.id!==selId&&!mehr.has(i.id)&&!mehrZ.has(i.id));selId=null;mehrLeer();renderBoard();touch()}
 
 /* Werkzeuge */
-const setTool=t=>{tool=t;document.querySelectorAll('.tool[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));board.className='boardw tool-'+t;if(t!=='select'&&t!=='pen'){selId=null}try{renderColors()}catch(e){}};
+const setTool=t=>{if(t==='mehr'&&selId){mehr.add(selId);selId=null}else if(t!=='mehr'&&t!=='select')mehrLeer();tool=t;document.querySelectorAll('.tool[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));board.className='boardw tool-'+t;if(t!=='select'&&t!=='pen'){selId=null}try{if(t==='mehr')mehrFertig(true);else{mehrMark();renderColors()}}catch(e){}};
+{const b=document.createElement('button');b.className='tool';b.dataset.tool='mehr';b.title='Mehrere markieren und zusammen verschieben (M): Rahmen ziehen wie in Rhino';b.setAttribute('aria-label','Mehrere markieren');
+ b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M11.5 4h1M16 4h3a1 1 0 0 1 1 1v3M20 11.5v1M20 16v3a1 1 0 0 1-1 1h-3M12.5 20h-1M8 20H5a1 1 0 0 1-1-1v-3M4 12.5v-1"/></svg>';const v=document.querySelector('.tool[data-tool=select]');if(v)v.after(b)}
 document.querySelectorAll('.tool[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
 /* v157 Ausrichten: Zettel, Texte, To-dos und Bilder rutschen in saubere Reihen (gleicher Abstand, Reihenfolge bleibt) – ⌘Z macht es rückgängig */
 function boardAusrichten(items,gap=24,tol=70){
@@ -2435,7 +2457,7 @@ function boardAusrichten(items,gap=24,tol=70){
     y+=hmax+gap}
   return n}
 window.boardAusrichten=boardAusrichten;
-{const ab=document.getElementById('ausB');if(ab)ab.onclick=()=>{const t=tasks.get(cur);if(!t)return;const n=boardAusrichten(t.items);if(!n){toast('Schon ordentlich.');return}renderBoard();touch();toast(n+' Zettel ausgerichtet – ⌘Z macht es rückgängig.')}}
+{const ab=document.getElementById('ausB');if(ab)ab.onclick=()=>{const t=tasks.get(cur);if(!t)return;const n=ausrichtenMit(t,mehr.size>1?(t.items||[]).filter(i=>mehr.has(i.id)):t.items);if(!n){toast('Schon ordentlich.');return}renderBoard();touch();toast(n+' Zettel ausgerichtet – ⌘Z macht es rückgängig.')}}
 $('imgB').onclick=()=>$('file').click();
 $('file').onchange=e=>{const fs=[...e.target.files];let p=center();fs.forEach((f,k)=>addImage(f,{x:p.x+k*30,y:p.y+k*30}));e.target.value=''};
 
@@ -2453,28 +2475,41 @@ window.pofOrbApi={
   addToChat(text,ctx){let id=null;for(const [k,t] of tasks)if(t&&t.allgemein){id=k;break}if(!id)return false;const t=tasks.get(id);
     t.items.push({id:uid(),type:'note',text,x:0,y:0,w:240,h:160,at:Date.now(),by:isOwner?'pof':'gast',via:'kugel',ctx});touch(id);return true}
 };
+/* v430 Bereich einer Antwort: das früheste Stichwort am Anfang des Textes; ein Feld „bereich“ am Zettel geht vor. Dieselbe Liste steht in tools/boards_aufraeumen.py. */
+const BEREICHE=[['Shop',/shop|etsy|kasse|warenkorb|stripe|paypal|versand|finanz|gewerbe|steuer|umsatz|prints/],['Website',/website|webseite|instagram|post-planer|social|threads|tiktok|youtube|\breels?\b/],
+  ['Maker',/maker|vase|lampe|drucker|3d-druck|pinnwand|stapel|robot|x2d|bambu|filament|feuerzeug|g-code/],['Studium',/studium|wettbewerb|\buni\b|newsletter|karte\b|modell|laser|rhino|entwurf|\bkp\b|master|lern|biblio|bücher|\bbuch\b|zitat/],
+  ['App',/profil|iphone|design|logo\b|kugel|mausrad|\bleute\b|konten|mails|to-do|übersicht|feedback|sprachnachricht|claude-app|agenten|speicher/]];
+function bereichVon(i){const t=[i.bereich,i.wollte,i.text||i.title].filter(Boolean).join(' ').toLowerCase().replace(/\([^)]*\)|\[startseite\]/g,' ').replace(/\s+/g,' ').slice(0,110);
+  let b='App',wo=1e9;for(const [n,re] of BEREICHE){const k=t.search(re);if(k>=0&&k<wo){wo=k;b=n}}return b}
 /* Handy: Board als ruhige Liste (Leinwand auf Knopfdruck). Deine Einträge oben nach Zeit, Claudes Antworten darunter, offene Fragen zuerst. */
 {const isMob=()=>matchMedia('(max-width:760px)').matches;let listOn=(()=>{try{return localStorage.getItem('pofBoardListe')!=='0'}catch(e){return true}})();
  const bw=document.getElementById('board');const L=document.createElement('div');L.id='blist';L.innerHTML='<div class="bl-add"><textarea rows="1" placeholder="Neue Notiz …" aria-label="Neue Notiz"></textarea><button type="button">+</button></div><div class="bl-in"></div>';bw.appendChild(L);
  const T=document.createElement('button');T.id='blistT';T.type='button';bw.appendChild(T);
  const esc2=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const fmt=ms=>ms?new Date(ms).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+ /* v430/v443 Zugeklappte Gruppen: Antworten nach Bereich, halb Erledigtes */
+ document.head.insertAdjacentHTML('beforeend',`<style id="pof-blg">.bl-g{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 4px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:500 15px var(--ui);text-align:left}.bl-g .rn{margin-left:auto}.bl-g svg{width:16px;height:16px;color:var(--mute)}.bl-g[aria-expanded=true] svg{transform:rotate(90deg)}</style>`);
+ const blAuf={},gruppe=(k,titel,L,card)=>{k=cur+'|'+k;return `<button type="button" class="bl-g" data-g="${esc2(k)}" aria-expanded="${!!blAuf[k]}">${titel}<span class="rn">${L.length}</span><svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`+(blAuf[k]?L.map(card).join(''):'')};
  function apply(){const on=isMob()&&listOn;bw.classList.toggle('listmode',on);T.hidden=!isMob();T.textContent=on?'Leinwand':'Liste'}
  window.pofBList=function(){apply();if(!bw.classList.contains('listmode'))return;const t=tasks.get(cur);if(!t)return;
-   const its0=(t.items||[]).filter(i=>i&&(i.type==='note'||i.type==='text'||i.type==='image'||i.type==='todo'));
+   const its0=(t.items||[]).filter(i=>i&&!/^claude-h-/.test(i.id)&&(i.type==='note'||i.type==='text'||i.type==='image'||i.type==='todo'));/* Überschriften der Leinwand gehören nicht in die Liste */
    const ARC=window.pofArch?pofArch.ids(t.items,{chat:!!t.allgemein}):new Set(),arcOn=!!(window.pofArch&&pofArch.zeig.board);
    const its=its0.filter(i=>!ARC.has(i.id)),arch=its0.filter(i=>ARC.has(i.id)).sort((a,b)=>pofArch.tOf(a)-pofArch.tOf(b));
-   const mine=its.filter(i=>i.by!=='claude').sort((a,b)=>(a.at||a.ts||0)-(b.at||b.ts||0));
+   const alle=its.filter(i=>i.by!=='claude').sort((a,b)=>(a.at||a.ts||0)-(b.at||b.ts||0)),halb=i=>/^teilweise/.test(String(REG[i.id]||'')),mine=alle.filter(i=>!halb(i)),teil=alle.filter(halb);
    const cl=its.filter(i=>i.by==='claude').sort((a,b)=>((b.kind==='frage'&&!(b.answer||'').trim())-(a.kind==='frage'&&!(a.answer||'').trim()))||((b.ts||b.at||0)-(a.ts||a.at||0)));
    const card=i=>{let h='';if(i.type==='image')h=`<img data-a="${esc2(i.asset||'')}" alt="Bild">`;
      else if(i.type==='todo')h=`<b>${esc2(i.title||'To-do')}</b><ul>${(i.list||[]).map(r=>`<li class="${r.done?'d':''}">${esc2(r.t)}</li>`).join('')}</ul>`;
      else{const tx=i.wollte?[['Du wolltest',i.wollte],['Problem',i.problem],['Ich brauche',i.brauche]].filter(x=>x[1]).map(x=>`<b>${x[0]}:</b> ${esc2(x[1])}`).join('<br>'):esc2(i.text||'');h=`<div class="tx">${tx}</div>`+(i.answer?`<div class="ans">Deine Antwort: ${esc2(i.answer)}</div>`:'')}
      const ab=isOwner&&['note','text','image'].includes(i.type)?`<button type="button" class="bl-arc" data-arc="${esc2(i.id)}">${ARC.has(i.id)?'Zurückholen':'Archivieren'}</button>`:'';
      return `<article class="bl-c ${i.by==='claude'?'cl':'me'}${i.kind==='frage'?' q':''}${ARC.has(i.id)?' arch':''}" data-id="${esc2(i.id)}"><div class="bl-m">${[i.by==='claude'?'Claude':'Du',i.kind==='frage'?'Frage':'',fmt(i.ts||i.at)].filter(Boolean).join(' · ')}${ab}</div>${h}</article>`};
-   const box=L.querySelector('.bl-in');box.innerHTML=((mine.length?'<div class="bl-h">Deine Einträge</div>'+mine.map(card).join(''):'')+(cl.length?'<div class="bl-h">Von Claude</div>'+cl.map(card).join(''):'')||(arch.length?'<div class="bl-e">Alles erledigt.</div>':'<div class="bl-e">Noch leer. Schreib oben die erste Notiz.</div>'))
+   /* Ab 8 Antworten aus mehreren Bereichen: offene Fragen und Neues bleiben stehen, der Rest liegt zugeklappt nach Bereich, immer in derselben Reihenfolge */
+   const oben=cl.filter(i=>(i.kind==='frage'&&!(i.answer||'').trim())||(neuSet&&neuSet.has(i.id))),ber=new Map();for(const i of cl)if(!oben.includes(i)){const b=bereichVon(i);ber.has(b)?ber.get(b).push(i):ber.set(b,[i])}
+   const claudes=cl.length>7&&ber.size>1?oben.map(card).join('')+BEREICHE.filter(([b])=>ber.has(b)).map(([b])=>gruppe('b:'+b,b,ber.get(b),card)).join(''):cl.map(card).join('');
+   const box=L.querySelector('.bl-in');box.innerHTML=((alle.length?'<div class="bl-h">Deine Einträge</div>'+mine.map(card).join('')+(teil.length?gruppe('teil','Teilweise fertig',teil,card):''):'')+(cl.length?'<div class="bl-h">Von Claude</div>'+claudes:'')||(arch.length?'<div class="bl-e">Alles erledigt.</div>':'<div class="bl-e">Noch leer. Schreib oben die erste Notiz.</div>'))
      +(arch.length?`<button type="button" class="bl-at" aria-pressed="${arcOn}">${arcOn?'Archiv ausblenden':'Archiv'} (${arch.length})</button>`+(arcOn?'<div class="bl-h">Archiv · nach Datum</div>'+arch.map(card).join(''):''):'');
    box.querySelectorAll('img[data-a]').forEach(im=>{const a=im.dataset.a;if(a)(window.pofThumb||window.pofBlob)(a,im)})};
- L.addEventListener('click',e=>{const at=e.target.closest('.bl-at');if(at){pofArch.zeig.board=!pofArch.zeig.board;window.pofBList();if(pofArch.zeig.board)requestAnimationFrame(()=>at.scrollIntoView({block:'start',behavior:'smooth'}));return}
+ L.addEventListener('click',e=>{const g=e.target.closest('.bl-g');if(g){blAuf[g.dataset.g]=!blAuf[g.dataset.g];window.pofBList();return}
+   const at=e.target.closest('.bl-at');if(at){pofArch.zeig.board=!pofArch.zeig.board;window.pofBList();if(pofArch.zeig.board)requestAnimationFrame(()=>at.scrollIntoView({block:'start',behavior:'smooth'}));return}
    const b=e.target.closest('[data-arc]');if(!b)return;const t=tasks.get(cur);const it=t&&(t.items||[]).find(i=>i.id===b.dataset.arc);if(!it)return;
    const war=b.textContent==='Zurückholen';pofArch.setze(it,!war);renderBoard();touch();toast(war?'Zurückgeholt.':'Archiviert – unter „Archiv“ und in der Suche.')});
  T.onclick=()=>{listOn=!listOn;try{localStorage.setItem('pofBoardListe',listOn?'1':'0')}catch(e){}apply();window.pofBList();if(!listOn)renderBoard()};
@@ -2524,7 +2559,7 @@ function startEdit(id,sel){
   if(sel!==false){const r=document.createRange();r.selectNodeContents(tx);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}
   const taskId=cur;
   const fin=()=>{tx.contentEditable='false';editing=false;editingId=null;tx.removeEventListener('blur',fin);const t=tasks.get(taskId);const it=t&&t.items.find(i=>i.id===id);
-    if(it){if(it.type==='text'&&!tx.textContent.trim()){selId=id;delSel();return}if(it.text!==tx.textContent){it.text=tx.textContent}}
+    if(it){if(it.type==='text'&&!tx.textContent.trim()){mehrLeer();selId=id;delSel();return}if(it.text!==tx.textContent){it.text=tx.textContent}}
     clearTimeout(pending.get(taskId));save(taskId);renderColors()};
   tx.addEventListener('blur',fin);
   tx.oninput=()=>{const it=itemById(id);if(it){it.text=tx.textContent;touch(cur,500)}};
@@ -2543,13 +2578,103 @@ function eraseAt(p){const t=tasks.get(cur);if(!t)return;const r=10/view.z;const 
 
 /* Zeiger */
 let drag=null,space=false;
+/* v158 Mehrere Zettel zusammen verschieben. Rahmen: Werkzeug „Mehrere markieren“ (M) oder Umschalt + Ziehen auf der freien Fläche; Umschalt + Klick nimmt einzelne dazu oder weg.
+   Maus wie in Rhino: nach rechts zählt, was ganz im Rahmen liegt, nach links alles, was er berührt. Mit dem Finger zählt, wessen Mitte im Rahmen liegt. */
+document.head.insertAdjacentHTML('beforeend',`<style id="pof-mehr">
+#board.tool-mehr,#board.tool-mehr .it{cursor:crosshair}
+#board.tool-mehr .it:not(.shape) *,#board .it.mit:not(.shape) *{pointer-events:none}
+#board .it.mit{outline:calc(1.5px*var(--iz,1)) solid var(--blue);outline-offset:calc(3px*var(--iz,1));cursor:move}
+#board .hit.mit{stroke:var(--blue);stroke-opacity:.32}
+.mrahmen{position:absolute;z-index:3;border:1px solid var(--blue);background:color-mix(in srgb,var(--blue) 9%,transparent);pointer-events:none}.mrahmen.quer{border-style:dashed}
+#board .colors .arcb{color:var(--ink2)}
+#undoB{display:none}@media(hover:none) and (pointer:coarse){#board #undoB{display:block}#board #wheelB{display:none}#board .zoom button{min-width:40px}}
+#board.boardw:focus-visible{outline:1px solid var(--line2);outline-offset:-1px}
+.mzahl{font-size:13px;color:var(--ink);padding:0 4px;white-space:nowrap}
+@media(min-width:761px){#board .tools{max-height:calc(100% - 28px);overflow-y:auto;scrollbar-width:none}}@media(max-width:760px){#board .colors{left:10px;top:10px;height:32px;padding:0 8px;gap:4px;max-width:calc(100% - 84px);overflow-x:auto;scrollbar-width:none}#board .colors>*{flex:none}#board .colors .del{white-space:nowrap;padding:9px 3px;margin-left:3px}}
+.boardw.listmode #arcBT{display:none}
+</style>`);
+/* Sichtbare Einträge mit echter Größe (Zettel wachsen mit dem Text) als bb [links, oben, rechts, unten]; Striche und Pfeile dazu als Punktliste */
+function kaesten(){const H=new Set([...arrowsEl.querySelectorAll('.hit')].map(h=>h.dataset.id)),E=new Map([...itemsEl.children].map(el=>[el.dataset.id,el]));
+  return items().map(i=>{if(i.type==='path'||i.type==='arrow'){const pts=i.type==='path'?i.pts:[[i.x1,i.y1],[i.x2,i.y2]];if(!H.has(i.id)||!pts||!pts.length)return null;const X=pts.map(p=>p[0]),Y=pts.map(p=>p[1]);return {id:i.id,pts,bb:[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)]}}
+    const el=E.get(i.id),x=+i.x||0,y=+i.y||0;return el?{id:i.id,bb:[x,y,x+el.offsetWidth,y+el.offsetHeight],z:+el.style.zIndex||0,form:el.classList.contains('shape')}:null}).filter(Boolean)}
+function streckeTrifft(p,q,a,b){let t0=0,t1=1;const dx=q[0]-p[0],dy=q[1]-p[1];
+  for(const [d,s] of [[-dx,p[0]-a.x],[dx,b.x-p[0]],[-dy,p[1]-a.y],[dy,b.y-p[1]]]){if(!d){if(s<0)return false;continue}const t=s/d;if(d<0)t0=Math.max(t0,t);else t1=Math.min(t1,t);if(t0>t1)return false}return true}
+function imRahmen(k,a,b,art){const [x0,y0,x1,y1]=k.bb,x=(x0+x1)/2,y=(y0+y1)/2;
+  if(art==='drin')return x0>=a.x&&y0>=a.y&&x1<=b.x&&y1<=b.y;
+  if(art==='mitte')return x>=a.x&&y>=a.y&&x<=b.x&&y<=b.y;
+  if(k.pts)return k.pts.some((p,n)=>streckeTrifft(k.pts[n-1]||p,p,a,b));
+  return x0<=b.x&&x1>=a.x&&y0<=b.y&&y1>=a.y&&!(a.x>x0&&a.y>y0&&b.x<x1&&b.y<y1)} // Rahmen ganz in einem Bild oder Kreis: der ist nicht gemeint, nur was darauf liegt
+/* Was an den markierten Zetteln hängt, wandert mit: Striche, Pfeile und Formen, die einen davon berühren oder einkreisen, samt Pfeilspitze und Schrift daran.
+   Gewicht 1 = ganz, 0 = bleibt liegen. Eine Linie zu einem Zettel, der liegen bleibt, bekommt je Punkt ein eigenes Gewicht und dehnt sich. */
+function haengtDran(){const Z=new Map();if(!mehr.size)return Z;
+  const K=kaesten(),B=K.filter(k=>!k.pts&&!k.form).sort((a,b)=>b.z-a.z),S=K.filter(k=>(k.pts||k.form)&&!mehr.has(k.id));if(!S.length||!B.some(k=>mehr.has(k.id)))return Z;
+  const drin=(x,y,k,g)=>x>=k.bb[0]-g&&x<=k.bb[2]+g&&y>=k.bb[1]-g&&y<=k.bb[3]+g;
+  const wem=(x,y)=>{const k=B.find(k=>drin(x,y,k,0))||B.find(k=>drin(x,y,k,10));return k?+mehr.has(k.id):null}; // oberster Eintrag an dieser Stelle: 1 markiert, 0 bleibt, null frei
+  for(const s of S){const [x0,y0,x1,y1]=s.bb,P=s.pts||[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]],V=[0];let l=0;s.n=[[P[0][0],P[0][1],0]]; // alle 10 px ein Punkt mit Weglänge
+    for(let k=1;k<P.length;k++){const dx=P[k][0]-P[k-1][0],dy=P[k][1]-P[k-1][1],d=Math.hypot(dx,dy),n=Math.ceil(d/10)||1;for(let j=1;j<=n;j++)s.n.push([P[k-1][0]+dx*j/n,P[k-1][1]+dy*j/n,l+d*j/n]);V.push(l+=d)}
+    const E=P[P.length-1],weit=Math.hypot(P[0][0]-E[0],P[0][1]-E[1]);
+    const W=s.n.map(p=>wem(p[0],p[1])),F=W.filter(w=>w!=null),m=F.filter(Boolean).length,viele=F.length?+(m*2>=F.length):null;
+    if(P.length>2&&weit<l*.35){const um=B.filter(k=>{const x=(k.bb[0]+k.bb[2])/2,y=(k.bb[1]+k.bb[3])/2;return x>x0&&x<x1&&y>y0&&y<y1}); // Kreis: gehört zu dem, was er einkreist
+      s.g=um.length?+(um.filter(k=>mehr.has(k.id)).length*2>=um.length):wem((x0+x1)/2,(y0+y1)/2)??viele}
+    else if(m&&m<F.length&&weit>l*.5&&F.filter((w,k)=>k&&w!==F[k-1]).length===1){const u=F[0],a=s.n[W.lastIndexOf(u)][2],b=s.n[W.indexOf(1-u)][2]; // Verbindung: ein Ende bleibt, das andere wandert
+      s.f=v=>v<=a?u:v>=b?1-u:u+(1-2*u)*(v-a)/(b-a);s.g=V.map(s.f)}
+    else s.g=viele}
+  for(let neu=true;neu;){neu=false; // was selbst nichts berührt, folgt dem nächsten Strich (bis 14 px)
+    for(const s of S){if(s.g!=null)continue;let nah=14,g=null;
+      for(const t of S){if(t.g==null||t.bb[0]-14>s.bb[2]||s.bb[0]-14>t.bb[2]||t.bb[1]-14>s.bb[3]||s.bb[1]-14>t.bb[3])continue;
+        for(const p of s.n)for(const q of t.n){const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d<nah){nah=d;g=t.f?t.f(q[2]):t.g}}}
+      if(g!=null){s.g=g;neu=true}}}
+  for(const s of S)if(Array.isArray(s.g)||s.g)Z.set(s.id,s.g);return Z}
+/* Lage eines Eintrags als Punktliste und Versetzen um dx, dy; g = Gewicht, Zahl oder je Punkt */
+const lageVon=i=>i.type==='path'?i.pts:i.type==='arrow'?[[i.x1,i.y1],[i.x2,i.y2]]:[[+i.x||0,+i.y||0]];
+function versetz(i,o,g,dx,dy){const r=v=>Math.round(v*10)/10,P=o.map((q,k)=>{const w=Array.isArray(g)?g[k]:g;return [r(q[0]+dx*w),r(q[1]+dy*w)]});if(i.type==='path')i.pts=P;else if(i.type==='arrow')[[i.x1,i.y1],[i.x2,i.y2]]=P;else [[i.x,i.y]]=P}
+/* „Ausrichten“ (alles oder nur die Gruppe) nimmt die Zeichnungen mit: jede folgt dem Zettel oder Bild, an dem sie hängt */
+function ausrichtenMit(t,L){const Z=new Map(),G=mehr,vor=new Map((L||[]).map(i=>[i.id,[i.x,i.y]]));
+  if((t.items||[]).some(i=>['path','arrow','rect','ellipse'].includes(i.type)))for(const id of vor.keys()){mehr=new Set([id]);for(const [k,g] of haengtDran())(Z.get(k)||Z.set(k,[]).get(k)).push([id,g])}
+  mehr=G;const n=boardAusrichten(L),wo=new Map((L||[]).map(i=>[i.id,i]));
+  if(n)for(const s of t.items)if(Z.has(s.id)){const A=Z.get(s.id),anteil=A.every(([,g])=>!Array.isArray(g))?A.length:1;for(const [id,g] of A){const i=wo.get(id),[x,y]=vor.get(id);versetz(s,lageVon(s),anteil>1?g/anteil:g,i.x-x,i.y-y)}}
+  return n}
+function mehrMark(){if(!mehr.size&&!mehrMark.an)return;mehrMark.an=mehr.size>0;const an=id=>mehr.has(id)||mehrZ.has(id);
+  for(const el of itemsEl.children)el.classList.toggle('mit',an(el.dataset.id));arrowsEl.querySelectorAll('.hit').forEach(h=>h.classList.toggle('mit',an(h.dataset.id)));world.style.setProperty('--iz',(1/view.z).toFixed(3))}
+/* Auswahl steht: ein einzelner Zettel ohne Anhang ist eine ganz normale Auswahl */
+function mehrFertig(offen){mehrZ=haengtDran();if(!offen&&mehr.size===1&&!mehrZ.size){selId=[...mehr][0];mehrLeer()}renderBoard()}
+const mehrUm=id=>{if(selId){mehr.add(selId);selId=null}mehr.has(id)?mehr.delete(id):mehr.add(id);mehrFertig(tool==='mehr')};
+/* Beginn: true, wenn der Druck zum Rahmen oder zur Gruppe gehört. Alles andere läuft weiter wie bisher. */
+function mehrStart(e){if(e.button!==0||space||(tool!=='select'&&tool!=='mehr'))return false;
+  const tr=e.target.closest('.it,.hit'),id=tr&&tr.dataset.id,p=toWorld(e.clientX,e.clientY),griff=id&&(mehr.has(id)||mehrZ.has(id));if(!griff&&tool!=='mehr'&&!(e.shiftKey&&e.target===board))return false;
+  if(document.activeElement&&itemsEl.contains(document.activeElement))document.activeElement.blur();e.preventDefault();
+  drag={k:griff?'mvG':'rahmen',tipp:id,um:e.shiftKey||tool==='mehr',sx:p.x,sy:p.y,cx:e.clientX,cy:e.clientY,moved:false};
+  if(griff){mehrZ=haengtDran();drag.z=new Map(mehrZ);drag.ids=new Set([...mehr,...mehrZ.keys()]);drag.o=new Map();
+    for(const i of items())if(drag.ids.has(i.id))drag.o.set(i.id,lageVon(i))}
+  else{drag.finger=e.pointerType==='touch';drag.vor=new Set(mehr);if(e.shiftKey&&selId)drag.vor.add(selId);drag.dazu=e.shiftKey?drag.vor:new Set();drag.box=kaesten();drag.g=document.createElement('div');drag.g.hidden=true;board.append(drag.g)}
+  board.setPointerCapture(e.pointerId);return true}
+function mehrZieh(e){const d=drag;if(!d.moved&&Math.hypot(e.clientX-d.cx,e.clientY-d.cy)<4)return;const p=toWorld(e.clientX,e.clientY);
+  if(d.k==='rahmen'){if(!d.moved){d.moved=true;selId=null;itemsEl.querySelectorAll('.it.sel').forEach(x=>x.classList.remove('sel'))}
+    const art=d.finger?'mitte':p.x<d.sx?'quer':'drin',a={x:Math.min(p.x,d.sx),y:Math.min(p.y,d.sy)},b={x:Math.max(p.x,d.sx),y:Math.max(p.y,d.sy)};
+    d.g.hidden=false;d.g.className='mrahmen '+art;d.g.style.cssText=`left:${view.x+a.x*view.z}px;top:${view.y+a.y*view.z}px;width:${(b.x-a.x)*view.z}px;height:${(b.y-a.y)*view.z}px`;
+    mehrZ.clear();mehr=new Set(d.dazu);d.halb=[];for(const k of d.box)if(imRahmen(k,a,b,art)){if(k.pts&&!mehr.has(k.id)&&!imRahmen(k,a,b,'drin'))d.halb.push(k.id);mehr.add(k.id)}mehrMark();return}
+  d.moved=true;mitZieh(d,Math.round(p.x-d.sx),Math.round(p.y-d.sy))}
+/* Alles in d.o um dx, dy versetzen (d.z = Gewichte). Auch ein einzelner Zettel nimmt so seine Zeichnungen mit, siehe pointermove. */
+function mitZieh(d,dx,dy){for(const i of items()){const o=d.o.get(i.id);if(!o)continue;versetz(i,o,d.z.get(i.id)??1,dx,dy); // nur die bewegten Teile anfassen, nicht alles neu zeichnen
+    if(i.type==='path'||i.type==='arrow'){const h=arrowsEl.querySelector(`.hit[data-id="${CSS.escape(i.id)}"]`),v=h&&h.previousElementSibling;if(!h)continue;
+      if(i.type==='path')for(const x of [h,v])x.setAttribute('d',pathD(i.pts));
+      else{v.setAttribute('d',pfeilD(i));for(const x of [h,v.previousElementSibling])for(const k of ['x1','y1','x2','y2'])x.setAttribute(k,i[k])}}
+    else{const el=itemsEl.querySelector(`[data-id="${CSS.escape(i.id)}"]`);if(el){el.style.left=i.x+'px';el.style.top=i.y+'px'}}}}
+function mehrEnde(d){if(d.g)d.g.remove();
+  if(d.k==='mvG'){if(d.moved){if(tool==='mehr')setTool('select');renderBoard();touch()}else if(d.um)mehrUm(d.tipp);else{selId=d.tipp;renderBoard()}return} // nur angetippt: diesen einen wählen
+  if(!d.moved){if(d.tipp)mehrUm(d.tipp);else if(tool==='mehr'){mehrLeer();renderBoard()}return}
+  /* Eine Linie, die aus dem Rahmen heraus zu einem anderen Zettel führt, bleibt an beiden hängen, statt ganz mitzuwandern */
+  if(d.halb.length){for(const id of d.halb)mehr.delete(id);const Z=haengtDran();for(const id of d.halb)if(!Array.isArray(Z.get(id)))mehr.add(id)}
+  if(tool==='mehr'&&mehr.size)setTool('select');mehrFertig()}
 /* Zwei Finger: zoomen und verschieben (Handy, Tablet) */
 const touches=new Map();let pinch=null,pinchLock=false;
 const tMid=()=>{const a=[...touches.values()];return{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1}};
 function abortDrag(){if(!drag)return;
   if(drag.k==='pen'&&drag.live)drag.live.remove();
-  if(drag.k==='draw'&&drag.g)drag.g.remove();
-  if((drag.k==='mv'||drag.k==='mvP'||drag.k==='mvA'||drag.k==='rz'||drag.k==='end')&&drag.moved){const h=histFor(cur);try{const o=JSON.parse(h.last);const t=tasks.get(cur);if(t){t.items=o.items;t.todos=o.todos}}catch(_){}renderBoard()}
+  if((drag.k==='draw'||drag.k==='rahmen')&&drag.g)drag.g.remove();
+  if(drag.k==='rahmen'){mehr=drag.vor;mehrFertig(tool==='mehr')}
+  if((drag.k==='mvG'||drag.k==='mv'||drag.k==='mvP'||drag.k==='mvA'||drag.k==='rz'||drag.k==='end')&&drag.moved){const h=histFor(cur);try{const o=JSON.parse(h.last);const t=tasks.get(cur);if(t){t.items=o.items;t.todos=o.todos}}catch(_){}renderBoard()}
+  if(drag.vorG){selId=null;mehr=drag.vorG;mehrFertig()}/* zwei Finger zum Zoomen, der erste lag auf einem anderen Zettel: Gruppe bleibt */
   board.classList.remove('panning');drag=null}
 board.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;
   touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -2571,11 +2696,12 @@ const tEnd=e=>{if(e.pointerType!=='touch')return;touches.delete(e.pointerId);
   if(pinchLock){e.stopImmediatePropagation();if(touches.size===0)pinchLock=false}};
 board.addEventListener('pointerup',tEnd,{capture:true});board.addEventListener('pointercancel',tEnd,{capture:true});
 board.addEventListener('pointerdown',e=>{
-  if(e.target.closest('.tools,.colors,.zoom,#blist,#arcBT'))return;/* Liste und Archiv-Knopf: kein Neuzeichnen beim Antippen, sonst kommt der Klick nicht an */
+  if(e.target.closest('.tools,.colors,.zoom,#blist,#blistT,#arcBT,#neuB,#fbTpl'))return;/* Liste, Archiv-Knopf und Hinweise: kein Neuzeichnen beim Antippen, sonst kommt der Klick nicht an */
+  if(mehrStart(e))return;
   if(e.target.closest('.todo input,.todo [contenteditable],.todo .tdadd,.ans .tx')&&tool==='select')return;
   if(e.button===1||space||(e.button===0&&e.target===board&&tool==='select')){ // Pan
     if(e.target===board&&!space&&e.button===0){selId=null;renderBoard();if(document.activeElement&&itemsEl.contains(document.activeElement))document.activeElement.blur()}
-    drag={k:'pan',sx:e.clientX,sy:e.clientY,vx:view.x,vy:view.y};board.classList.add('panning');board.setPointerCapture(e.pointerId);return}
+    drag={k:'pan',sx:e.clientX,sy:e.clientY,vx:view.x,vy:view.y,frei:e.target===board&&!space&&e.button===0};board.classList.add('panning');board.setPointerCapture(e.pointerId);return}
   if(e.button!==0)return;
   const p=toWorld(e.clientX,e.clientY);
   if(e.target.classList.contains('ah')){drag={k:'end',id:e.target.dataset.id,end:e.target.dataset.end};board.setPointerCapture(e.pointerId);return}
@@ -2594,19 +2720,22 @@ board.addEventListener('pointerdown',e=>{
   const id=hit.dataset.id;const it=itemById(id);if(!it)return;
   if(editing&&id===selId&&e.target.closest('.tx'))return; // Text markieren
   e.preventDefault();
-  const wasSel=selId===id;
-  if(selId!==id){selId=id;renderBoard()}
+  const wasSel=selId===id,um=e.shiftKey&&!e.target.dataset.rz,vorG=mehr.size&&!um?new Set(mehr):null;
+  if(selId!==id&&!um){selId=id;renderBoard()}
   if(e.target.dataset.rz){drag={k:'rz',id,sx:p.x,sy:p.y,w:it.w,h:it.h,ratio:it.type==='image'?(it.h/it.w):null}}
   else if(it.type==='arrow')drag={k:'mvA',id,sx:p.x,sy:p.y,o:{...it}};
   else if(it.type==='path')drag={k:'mvP',id,sx:p.x,sy:p.y,o:it.pts.map(q=>[...q])};
   else drag={k:'mv',id,sx:p.x,sy:p.y,ox:it.x,oy:it.y,wasSel,cx:e.clientX,cy:e.clientY};
-  drag.moved=false;board.setPointerCapture(e.pointerId);
+  if(um){drag.um=true;drag.cx=e.clientX;drag.cy=e.clientY}/* Umschalt + Klick: zur Gruppe dazu oder weg; Umschalt + Ziehen bleibt freies Verschieben */
+  drag.moved=false;drag.vorG=vorG;board.setPointerCapture(e.pointerId);
 });
 board.addEventListener('selectstart',e=>{if(!editing)e.preventDefault()});
 document.addEventListener('selectstart',e=>{if(drag)e.preventDefault()},true);
 board.addEventListener('pointermove',e=>{
   if(!drag)return;
   if(drag.k==='pan'){view.x=drag.vx+e.clientX-drag.sx;view.y=drag.vy+e.clientY-drag.sy;applyView();return}
+  if(drag.k==='rahmen'||drag.k==='mvG'){mehrZieh(e);return}
+  if(drag.um){if(Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)<4)return;drag.um=false;if(selId!==drag.id){selId=drag.id;renderBoard()}}
   const p=toWorld(e.clientX,e.clientY);const it=drag.id&&itemById(drag.id);
   if(drag.k==='pen'){const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of evs){const q=toWorld(ev.clientX,ev.clientY);const l=drag.pts[drag.pts.length-1];if(Math.hypot(q.x-l[0],q.y-l[1])>=1.2/view.z)drag.pts.push([Math.round(q.x*10)/10,Math.round(q.y*10)/10])}drag.live.setAttribute('d',pathD(drag.pts));return}
   if(drag.k==='erase'){eraseAt(p);return}
@@ -2617,6 +2746,7 @@ board.addEventListener('pointermove',e=>{
   if(!it)return;
   /* Kleine Bewegung (Klick-Zittern) zählt nicht als Ziehen */
   if(!drag.moved&&Math.hypot(e.clientX-(drag.cx??(drag.cx=e.clientX)),e.clientY-(drag.cy??(drag.cy=e.clientY)))<4&&drag.k==='mv')return;
+  if(!drag.moved&&drag.k==='mv'){mehr=new Set([drag.id]);drag.z=haengtDran();mehrLeer();drag.ids=new Set([drag.id,...drag.z.keys()]);drag.o=new Map(items().filter(i=>drag.z.has(i.id)).map(i=>[i.id,lageVon(i)]))}
   drag.moved=true;
   if(drag.k==='mv'){let nx=drag.ox+p.x-drag.sx,ny=drag.oy+p.y-drag.sy;
     /* Einrasten an Kanten und Mitten anderer Zettel (Shift hält gedrückt = frei) + Hilfslinien; nur das Element bewegen, nicht alles neu zeichnen */
@@ -2625,7 +2755,7 @@ board.addEventListener('pointermove',e=>{
       const t=tasks.get(cur);for(const o of (t&&t.items)||[]){if(o===it||o.x==null||o.type==='path'||o.type==='arrow')continue;const oe=itemsEl.querySelector(`[data-id="${CSS.escape(o.id)}"]`);const ow=oe?oe.offsetWidth:(o.w||220),oh=oe?oe.offsetHeight:(o.h||160);
         for(const [a,b] of [[nx,o.x],[nx,o.x+ow+16],[nx+w,o.x+ow],[nx+w,o.x-16],[nx+w/2,o.x+ow/2]]){const d=Math.abs(a-b);if(d<bx){bx=d;dxS=b-a;gx=b}}
         for(const [a,b] of [[ny,o.y],[ny,o.y+oh+16],[ny+h,o.y+oh],[ny+h,o.y-16],[ny+h/2,o.y+oh/2]]){const d=Math.abs(a-b);if(d<by){by=d;dyS=b-a;gy=b}}}nx+=dxS;ny+=dyS}
-    it.x=Math.round(nx);it.y=Math.round(ny);
+    it.x=Math.round(nx);it.y=Math.round(ny);if(drag.o.size)mitZieh(drag,it.x-drag.ox,it.y-drag.oy);
     let gl=document.getElementById('snapX'),gv=document.getElementById('snapY');if(!gl){gl=document.createElement('div');gl.id='snapX';gl.className='snapG v';world.append(gl);gv=document.createElement('div');gv.id='snapY';gv.className='snapG h';world.append(gv)}
     gl.style.display=gx==null?'none':'block';gl.style.left=gx+'px';gl.style.top=(it.y-400)+'px';gv.style.display=gy==null?'none':'block';gv.style.top=gy+'px';gv.style.left=(it.x-400)+'px';
     if(el){el.style.left=it.x+"px";el.style.top=it.y+"px";el.classList.add("zieht");return}}
@@ -2639,7 +2769,9 @@ const endDrag=e=>{
   document.querySelectorAll('.snapG').forEach(g=>g.style.display='none');itemsEl.querySelectorAll('.zieht').forEach(x=>x.classList.remove('zieht'));if(drag&&drag.k==='mv'&&drag.moved)renderBoard();
   try{if(e&&board.hasPointerCapture(e.pointerId))board.releasePointerCapture(e.pointerId)}catch(_){}
   if(!drag)return;board.classList.remove('panning');
-  if(drag.k==='pan'){views[cur]={...view}}
+  if(drag.k==='rahmen'||drag.k==='mvG'){const d=drag;drag=null;mehrEnde(d);return}
+  if(drag.um){const id=drag.id;drag=null;mehrUm(id);return}
+  if(drag.k==='pan'){views[cur]={...view};if(drag.frei&&mehr.size&&Math.hypot(view.x-drag.vx,view.y-drag.vy)<4){mehrLeer();renderBoard()}/* Tipp auf die freie Fläche löst die Gruppe auf, Verschieben nicht */}
   else if(drag.k==='pen'){drag.live.remove();if(drag.pts.length>=1){const pts=simplify(drag.pts,.6/view.z);const t=tasks.get(cur);if(t){const it={id:uid(),type:'path',pts,color:penColor,sw:penW,by:isOwner?'pof':'gast'};if(penW>=10)it.hl=true;if(!isOwner&&me)it.uid=me;t.items.push(it);renderBoard();touch()}}}
   else if(drag.k==='erase'){if(drag.n)touch()}
   else if(drag.k==='mv'&&!drag.moved&&drag.wasSel){const it=itemById(drag.id);if(it&&(it.type==='note'||it.type==='text')&&!editing){const id=drag.id;drag=null;startEdit(id);return}}
@@ -2678,13 +2810,13 @@ addEventListener('keydown',e=>{
   if(e.code==='Space'&&!typing()&&cur){space=true;board.classList.add('pan');e.preventDefault();return}
   if(typing()){if(e.key==='Escape')document.activeElement.blur();return}
   if(!cur)return;
-  if((e.key==='Backspace'||e.key==='Delete')&&selId){e.preventDefault();delSel();return}
-  if(e.key==='Escape'){selId=null;setTool('select');renderBoard();return}
+  if((e.key==='Backspace'||e.key==='Delete')&&(selId||mehr.size)){e.preventDefault();delSel();return}
+  if(e.key==='Escape'){selId=null;mehrLeer();setTool('select');renderBoard();return}
   if((e.metaKey||e.ctrlKey)&&(e.key==='z'||e.key==='Z'||e.key==='y')){e.preventDefault();undoRedo(e.shiftKey||e.key==='y');return}
   if((e.metaKey||e.ctrlKey)&&(e.key==='c'||e.key==='x')&&selId){const s0=itemById(selId);if(s0){itemClip=JSON.parse(JSON.stringify(s0));itemClip.sysTxt=(s0.type==='note'||s0.type==='text')?String(s0.text||''):'';try{if(itemClip.sysTxt)navigator.clipboard.writeText(itemClip.sysTxt)}catch(x){}toast(e.key==='x'?'Ausgeschnitten.':'Kopiert.');if(e.key==='x'){e.preventDefault();delSel()}}return}
   if(e.metaKey||e.ctrlKey){if(e.key==='d'&&selId){e.preventDefault();const s=itemById(selId);const c=JSON.parse(JSON.stringify(s));if(c.type==='arrow'){c.x1+=24;c.y1+=24;c.x2+=24;c.y2+=24}else if(c.type==='path'){c.pts=c.pts.map(q=>[q[0]+24,q[1]+24])}else{c.x+=24;c.y+=24}if(c.list)c.list=c.list.map(r=>({...r,id:uid()}));delete c.id;addItem(c)}return}
   if(e.key==='Enter'&&selId){const s=itemById(selId);if(s&&(s.type==='note'||s.type==='text')){e.preventDefault();startEdit(selId)}return}
-  const k={v:'select',n:'note',t:'text',a:'arrow',r:'rect',o:'ellipse',p:'pen',e:'eraser',l:'todo'}[e.key.toLowerCase()];if(k){setTool(k);return}
+  const k={v:'select',n:'note',t:'text',a:'arrow',r:'rect',o:'ellipse',p:'pen',e:'eraser',l:'todo',m:'mehr'}[e.key.toLowerCase()];if(k){setTool(k);return}
   if(e.key==='0'){fit()}
 });
 addEventListener('keyup',e=>{if(e.code==='Space'){space=false;board.classList.remove('pan')}});
@@ -2734,13 +2866,14 @@ const loadTimer=setTimeout(()=>{if(!loaded)toast('Aufgaben können gerade nicht 
       if(ch.type==='removed'){if(colOf.get(id)===COL&&!snap.metadata.hasPendingWrites&&!pending.has(id)&&!saving.has(id)&&!moving.has(id)){tasks.delete(id);colOf.delete(id)}continue}
       if(pending.has(id)||saving.has(id))continue;  // eigene Änderung läuft noch
       const d=JSON.parse(JSON.stringify(ch.doc.data()));d.items=d.items||[];d.todos=d.todos||[];
+      for(const i of d.items)if(i&&!i.type&&i.text!=null)i.type='note';/* Antworten von Claude ohne Typ standen als leerer roter Rahmen auf der Leinwand und fehlten in der Liste */
       const old=tasks.get(id);
       if(old&&id===cur&&document.activeElement&&itemsEl.contains(document.activeElement)){ // gerade am Tippen: eigenen Text behalten
         const fid=document.activeElement.closest('.it')?.dataset.id;const mine=old.items.find(i=>i.id===fid);const i2=d.items.findIndex(i=>i.id===fid);
         if(mine&&i2>=0)d.items[i2]=mine;}
       /* Während du einen Zettel ziehst, darf ein Update vom Server (Claude, anderes Gerät) ihn nicht zurückspringen lassen */
-      if(old&&id===cur&&drag&&drag.id){const mine=old.items.find(i=>i.id===drag.id);const i2=d.items.findIndex(i=>i.id===drag.id);if(mine&&i2>=0)d.items[i2]=mine}
-      tasks.set(id,d);colOf.set(id,COL);if(id===cur){const h=histFor(id);h.last=snapOf(id)}
+      if(old&&id===cur&&drag)for(const zid of drag.ids||(drag.id?[drag.id]:[])){const mine=old.items.find(i=>i.id===zid);const i2=d.items.findIndex(i=>i.id===zid);if(mine&&i2>=0)d.items[i2]=mine}
+      tasks.set(id,d);colOf.set(id,COL);if(id===cur)histFremd(id,old)
       if(old&&old.status!==d.status&&d.status==='frage'&&id!==cur)toast(`Claude hat eine Frage zu #${d.num}.`);
     }
     renderList();
@@ -2755,6 +2888,33 @@ const loadTimer=setTimeout(()=>{if(!loaded)toast('Aufgaben können gerade nicht 
 
 /* ---------- Fragen-Ordner ---------- */
 const fragDraft=new Map();
+document.head.insertAdjacentHTML('beforeend',`<style id="pof-fragen">
+.fkopf{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px}.fkopf span{color:var(--mute);font-weight:400}
+.fkopf button{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:var(--r-pill,8px);min-height:36px;padding:0 13px;font:500 13px var(--ui);cursor:pointer}
+.fzu{border-top:1px solid var(--line)}.fzu>summary{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 2px;cursor:pointer;list-style:none;color:var(--ink2);font-size:14px}.fzu>summary::-webkit-details-marker{display:none}
+.fzu>summary .rn{margin-left:auto}.fzu>summary svg{width:16px;height:16px;color:var(--mute);transition:transform var(--d1,120ms) var(--ease,ease)}.fzu[open]>summary svg{transform:rotate(90deg)}
+.fauf.ab{width:100%;border-left:0;border-right:0;border-bottom:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.fauf.ab small{display:block;margin-top:2px}
+@media(hover:hover) and (pointer:fine){.fkopf button:hover{border-color:var(--ink2)}.fzu>summary:hover,.fauf.ab:hover .fat{color:var(--ink)}}
+</style>`);
+/* Zugeklappte Gruppe: Titel, Zahl, Inhalt erst beim Aufklappen. Ob sie offen ist, bleibt beim Neuzeichnen erhalten. */
+const fOffen={};
+function fGruppe(k,titel,n,inhalt){const d=document.createElement('details');d.className='fzu';d.innerHTML='<summary>'+titel+'<span class="rn">'+n+'</span><svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary>';
+  const fuell=()=>{if(d.childElementCount<2)d.append(...inhalt())};if(fOffen[k]){d.open=true;fuell()}d.addEventListener('toggle',()=>{fOffen[k]=d.open;if(d.open)fuell()});return d}
+/* v426 Abhaken: Eine beantwortete Frage ist erledigt, sobald a:<ID> im Register mit „erledigt“ beginnt (setzt Claude nach der Arbeit oder du hier, wenn sie alt ist). */
+const antStempel=i=>{if(isOwner&&i.by==='claude'){i.ed='pof';i.edAt=Date.now()}};// wie der Server; sonst gälte eine eben beantwortete alte Frage als alte Antwort
+const antZeit=i=>(i.ed==='pof'&&+i.edAt)||+i.ts||+i.at||0,abgehakt=i=>i.archiv===true||/^erledigt/.test(String(REG['a:'+i.id]||''));
+const altOffen=()=>allFragen().filter(f=>(f.it.answer||'').trim()&&!abgehakt(f.it)&&!/^arbeit/.test(String(REG['a:'+f.it.id]||''))&&Date.now()-antZeit(f.it)>3*864e5);
+let fZurueck=null;
+/* Stände im Register setzen (null löscht). Claude schreibt dort auch: vorher den allerneuesten Stand holen, damit nichts überschrieben wird */
+async function regSetz(o){const r=db.doc('claude/register'),d=await r.get();let x=d.exists?d.data():{};
+  try{const j=await window.pofApi('list',{since:new Date(Date.now()-36e5).toISOString()}),n=(j.docs||[]).find(e=>e.path==='claude/register'&&!e.deleted);if(n)x=n.data}catch(e){}
+  const ids={...(x.ids||{})};for(const k in o){if(o[k]==null)delete ids[k];else ids[k]=o[k]}await r.set({...x,ids,ts:Date.now()})}
+async function altAbhaken(){const o={},vor={};
+  if(fZurueck)Object.assign(o,fZurueck);else{const st='erledigt: abgehakt am '+new Date().toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'});for(const f of altOffen()){const k='a:'+f.it.id;vor[k]=REG[k]??null;o[k]=st}}
+  document.activeElement&&document.activeElement.blur&&document.activeElement.blur();fZurueck=fZurueck?null:vor;if(fZurueck){const z=fZurueck;setTimeout(()=>{if(fZurueck===z){fZurueck=null;renderFragen()}},60000)}try{await regSetz(o)}catch(e){toast('Konnte nicht speichern. Bitte nochmal.')}renderFragen()}
+/* Eine Zeile je abgehakter Frage; antippen zeigt die ganze Karte */
+function fZeile(f){const i=f.it,b=document.createElement('button');b.type='button';b.className='fauf ab';b.innerHTML='<i class="ok"></i><div><div class="fat"></div><small></small></div>';
+  b.querySelector('.fat').textContent=String(i.brauche||i.wollte||i.text||'').slice(0,160);const t=antZeit(i);b.querySelector('small').textContent=String(i.answer||'').replace(/\s*\n\s*/g,' · ').slice(0,160)+(t?' · '+new Date(t).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}):'');b.onclick=()=>b.replaceWith(fragCard(f));return b}
 function allFragen(){const out=[];for(const [id,t] of tasks){if(t.archived)continue;for(const it of t.items||[])if(it.kind==='frage')out.push({id,t,it})}
   return out.sort((a,b)=>(a.t.num||0)-(b.t.num||0))}
 function updBadge(){const n=allFragen().filter(f=>!(f.it.answer||'').trim()).length;const b=$('fBadge');if(!b)return;b.hidden=!n;b.textContent=n}
@@ -2775,7 +2935,8 @@ function fragCard({id,t,it}){
     it.opts.forEach(x=>{const bt=document.createElement('button');bt.textContent=x;bt.setAttribute('aria-pressed',(it.answer||'').trim()===x);bt.onclick=()=>{ta.value=x;fragDraft.set(key,x);send()};o.append(bt)});el.append(o)}
   const r=document.createElement('div');r.className='frow';const st=document.createElement('small');st.textContent=done?'Beantwortet':'';
   const sb=document.createElement('button');sb.textContent=done?'Antwort ändern':'Antwort senden';
-  const send=()=>{const t2=tasks.get(id);const i2=t2&&t2.items.find(x=>x.id===it.id);if(!i2)return;i2.answer=ta.value.trim();fragDraft.delete(key);
+  const send=()=>{const t2=tasks.get(id);const i2=t2&&t2.items.find(x=>x.id===it.id);if(!i2)return;const vorher=(i2.answer||'').trim();i2.answer=ta.value.trim();antStempel(i2);fragDraft.delete(key);
+    if(vorher&&vorher!==i2.answer&&abgehakt(i2)){delete i2.archiv;regSetz({['a:'+i2.id]:null}).catch(()=>{})}/* geänderte Antwort ist für Claude wieder neu */
     if(t2.status==='frage'&&!t2.items.some(x=>x.kind==='frage'&&!(x.answer||'').trim()))t2.status='offen';
     t2.updated=Date.now();touch(id,100);toast(i2.answer?'Antwort gesendet.':'Antwort gelöscht.');renderFragen();if(id===cur){fillHead();renderBoard()}};
   sb.onclick=send;ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();send()}});
@@ -2791,6 +2952,7 @@ window.pofFragenDurchklicken=async function(nur){if(!window.pofFragebogen){toast
   const ids=new Set();op.forEach(f=>{const key=f.id+'|'+f.it.id,t2=tasks.get(f.id),i2=t2&&t2.items.find(x=>x.id===f.it.id);if(!i2)return;
     if(Array.isArray(i2.bogen)&&i2.bogen.length){const ant={};const z=[];i2.bogen.forEach((b,n)=>{const v=A[key+'|'+(b.k||n)];if(v==null)return;ant[b.k||n]=v;const lab=(b.o||[]).filter(o=>[].concat(v).includes(o[0])).map(o=>o[1]).join(', ')||[].concat(v).join(', ');z.push(b.t+' → '+lab)});i2.antworten=ant;i2.answer=z.join('\n')}
     else{const v=A[key];if(v==null||v==='')return;i2.answer=String(v)}
+    antStempel(i2);
     if(t2.status==='frage'&&!t2.items.some(x=>x.kind==='frage'&&!(x.answer||'').trim()))t2.status='offen';t2.updated=Date.now();ids.add(f.id)});
   ids.forEach(id=>touch(id,100));toast(ids.size?'Antworten gesendet – Claude legt los.':'Nichts beantwortet.');renderFragen()};
 $('fDurch').onclick=()=>window.pofFragenDurchklicken();
@@ -2801,7 +2963,7 @@ window.pofThemaFragen=async function(th){const T=(window.POF_EINRICHTEN||[]).fin
     t.items=(t.items||[]).concat([it]);t.updated=Date.now();await save('allgemein')}
   await window.pofFragenDurchklicken(it.id)};
 /* Eingang: jede Notiz/jedes Bild, das du aufs Board legst, mit Stand bei Claude (aus claude/register) – damit nichts verloren geht */
-let REG={};(async()=>{try{for(let i=0;i<40&&!db;i++)await new Promise(r=>setTimeout(r,500));db.doc('claude/register').onSnapshot(d=>{REG=(d.exists&&d.data().ids)||{};try{renderAuftraege()}catch(e){}
+let REG={};(async()=>{try{for(let i=0;i<40&&!db;i++)await new Promise(r=>setTimeout(r,500));db.doc('claude/register').onSnapshot(d=>{REG=(d.exists&&d.data().ids)||{};try{renderAuftraege();renderFragen()}catch(e){}
   try{if(cur&&tasks.has(cur)&&!drag)renderBoard()}catch(e){}try{dispatchEvent(new Event('pofreg'))}catch(e){}})}catch(e){}})();
 /* Archiv (13.12.): Erledigtes ausblenden, nie löschen. Archiviert ist ein Eintrag von pof/Gast (Notiz, Text, Bild), dessen Stand in
    claude/register mit „erledigt“ beginnt, eine beantwortete Claude-Frage mit a:<ID> erledigt, oder alles mit archiv:true (Knopf „Archivieren“).
@@ -2832,13 +2994,20 @@ window.pofArch=(()=>{const REF=['ref','re','zu','antwortAuf','bezug','reply'];
   return {ids,auto,setze,zeig,tOf}})();
 function renderAuftraege(){const escA=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const box=$('fAuf');if(!box)return;const L=[];for(const [id,t] of tasks){if(t.archived)continue;for(const it of t.items||[]){if((it.by&&it.by!=='pof')||it.kind==='frage'||it.kind==='ergebnis')continue;if(!['note','text','image','todo'].includes(it.type))continue;if(it.type!=='image'&&!(it.text||'').trim())continue;L.push({id,t,it,st:String(REG[it.id]||'neu')})}}
   L.sort((a,b)=>(b.it.at||0)-(a.it.at||0));const ST=s=>/^erledigt/.test(s)?['ok','erledigt']:/^(arbeit|geplant|teilweise)/.test(s)?['w','in Arbeit']:/^frage|beantwortet/.test(s)?['q','Rückfrage']:['n','neu – kommt beim nächsten Mal dran'];
-  const offen=L.filter(x=>!/^erledigt/.test(x.st)).length;$('fAufN').textContent='· '+offen+' offen · '+(L.length-offen)+' erledigt';
-  box.innerHTML=L.filter(x=>!/^erledigt/.test(x.st)).slice(0,80).map(x=>{const k=ST(x.st);return `<div class="fauf"><i class="${k[0]}"></i><div><div class="fat">${escA(x.it.type==='image'?'Bild':String(x.it.text||'').slice(0,160))}</div><small>#${x.t.num||''} ${escA(x.t.title||'')} · ${new Date(x.it.at||0).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})} · ${k[1]}${/^(teilweise|wartet)/.test(x.st)&&x.st.includes(':')?' – '+escA(x.st.split(':').slice(1).join(':')):''}</small></div></div>`}).join('')||'<div class="fempty">Noch nichts.</div>'}
+  /* v443 Halb Erledigtes in eine eigene, zugeklappte Gruppe: zuerst, was auf dich wartet */
+  const offen=L.filter(x=>!/^(erledigt|teilweise)/.test(x.st)),aufDich=x=>+/wartet auf d(ich|ein)/.test(x.st),teil=L.filter(x=>/^teilweise/.test(x.st)).sort((a,b)=>aufDich(b)-aufDich(a));$('fAufN').textContent='· '+offen.length+' offen · '+(L.length-offen.length-teil.length)+' erledigt';
+  const zeile=x=>{const k=ST(x.st);return `<div class="fauf"><i class="${k[0]}"></i><div><div class="fat">${escA(x.it.type==='image'?'Bild':String(x.it.text||'').slice(0,160))}</div><small>#${x.t.num||''} ${escA(x.t.title||'')} · ${x.it.at?new Date(x.it.at).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' · ':''}${/^teilweise/.test(x.st)?escA(x.st.split(':').slice(1).join(':').trim()||'zum Teil fertig'):k[1]+(/^wartet/.test(x.st)&&x.st.includes(':')?' – '+escA(x.st.split(':').slice(1).join(':')):'')}</small></div></div>`};
+  box.innerHTML=offen.slice(0,80).map(zeile).join('')||'<div class="fempty">'+(L.length?'Nichts offen.':'Noch nichts.')+'</div>';
+  if(teil.length)box.append(fGruppe('teil','Teilweise fertig',teil.length,()=>{const d=document.createElement('div');d.innerHTML=teil.map(zeile).join('');return [d]}))}
 function renderFragen(){updBadge();if(!document.body.classList.contains('frag'))return;
   if(document.activeElement&&$('fragv').contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA')return;
-  try{renderAuftraege()}catch(e){}const all=allFragen(),op=all.filter(f=>!(f.it.answer||'').trim()),dn=all.filter(f=>(f.it.answer||'').trim());$('fDurch').hidden=!op.length;$('fDurch').innerHTML='▶ '+op.length+' offene Frage'+(op.length>1?'n':'')+' durchklicken<small>Eine nach der anderen – Antwort antippen, fertig.</small>';
+  try{renderAuftraege()}catch(e){}const all=allFragen(),op=all.filter(f=>!(f.it.answer||'').trim()),dn=all.filter(f=>(f.it.answer||'').trim()).sort((a,b)=>antZeit(b.it)-antZeit(a.it)),frisch=dn.filter(f=>!abgehakt(f.it)),ab=dn.filter(f=>abgehakt(f.it));$('fDurch').hidden=!op.length;$('fDurch').innerHTML='▶ '+op.length+' offene Frage'+(op.length>1?'n':'')+' durchklicken<small>Eine nach der anderen – Antwort antippen, fertig.</small>';
   $('fOpen').replaceChildren(...(op.length?op.map(fragCard):[Object.assign(document.createElement('div'),{className:'fempty',textContent:'Keine offenen Fragen.'})]));
-  $('fDone').replaceChildren(...(dn.length?dn.map(fragCard):[Object.assign(document.createElement('div'),{className:'fempty',textContent:'Noch nichts beantwortet.'})]))}
+  const leer=t=>Object.assign(document.createElement('div'),{className:'fempty',textContent:t});
+  $('fDone').replaceChildren(...(frisch.length?frisch.map(fragCard):[leer(ab.length?'Alles abgehakt.':'Noch nichts beantwortet.')]),...(ab.length?[fGruppe('ab','Abgehakt',ab.length,()=>ab.map(fZeile))]:[]));
+  const kopf=$('fDone').previousElementSibling,alt=isOwner?altOffen().length:0;kopf.className='fsec fkopf';kopf.innerHTML='<div>Beantwortet</div>';
+  if(alt||fZurueck){const b=document.createElement('button'),n=document.createElement('span');b.type='button';b.onclick=altAbhaken;
+    if(fZurueck){b.textContent='Rückgängig';n.textContent=' · '+Object.keys(fZurueck).length+' abgehakt';kopf.firstChild.append(n)}else{b.textContent='Alte Antworten abhaken';b.title='Antworten, die älter als 3 Tage sind, als erledigt ablegen';n.textContent=' '+alt;b.append(n)}kopf.append(b)}}
 $('fMsgB').onclick=async()=>{const v=$('fMsg').value.trim();if(!v)return;
   let id=[...tasks.entries()].find(([k,t])=>t.allgemein)?.[0];
   if(!id){id='allgemein';const num=Math.max(0,...[...tasks.values()].map(t=>t.num||0))+1;
