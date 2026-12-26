@@ -74,6 +74,8 @@ html[data-theme=light] .tl.cut img{filter:none}
 .rand b{display:block;font-weight:500;font-size:15px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity var(--d1) ease}
 .rand .rn{display:block;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rand.wechsel b,.rand.wechsel .rn{opacity:.35}
+/* schmales Handy mit sehr großer Schrift: Reiter schieben sich nicht übereinander, sie lassen sich ziehen */
+@media(max-width:330px){.reiter{justify-content:flex-start;overflow-x:auto;scrollbar-width:none}.reiter button{flex:none;padding-left:6px;padding-right:6px}}
 @media(max-width:760px){.rand:not(.unter){background:linear-gradient(color-mix(in srgb,var(--bg) 0%,transparent),var(--bg) 30px)}}
 .rand.unter{bottom:auto;padding:0 16px;background:none}
 .tipp{display:block;margin-top:8px;font-size:12.5px;color:var(--mute);transition:opacity var(--d3) ease}
