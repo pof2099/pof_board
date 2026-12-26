@@ -11,6 +11,8 @@
    Am Handy: Suche oben, Projektkarte unten. Am Rechner: alles in einer Spalte links, unten links bleibt Platz für „Zurück“. */
 html,body{height:100%;margin:0;background:var(--bg);font:15px/1.45 var(--ui);color:var(--ink);overflow:hidden}
 [hidden]{display:none!important}
+/* Langes Drücken wählt einen Ort: Das iPhone soll dabei keinen Text markieren */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text}
 #map{position:absolute;inset:0;background:var(--bg);font-family:var(--ui);transition:opacity 140ms ease}
 #map.weg{opacity:0}#map.welt{background:var(--line)}html:not([data-theme=light]) #map.welt{background:var(--raise)}
 #map canvas.leaflet-tile{box-sizing:content-box;padding:0 .4px .4px 0;margin:0}
@@ -26,20 +28,20 @@ html:not([data-theme=light]) .strassen{filter:grayscale(1) invert(1) contrast(1.
 /* Bedienung */
 #ui{position:absolute;inset:0;z-index:1000;pointer-events:none}
 #ui>*{pointer-events:auto;box-sizing:border-box}
-.such{position:absolute;top:max(10px,env(safe-area-inset-top));left:var(--zur,12px);right:12px;display:flex;align-items:center;gap:9px;height:44px;padding:0 13px;background:var(--card);border:1px solid var(--line2);border-radius:var(--r-pill)}
+.such{position:absolute;top:calc(10px + env(safe-area-inset-top));left:var(--zur,12px);right:12px;display:flex;align-items:center;gap:9px;height:44px;padding:0 13px;background:var(--card);border:1px solid var(--line2);border-radius:var(--r-pill)}
 .such:focus-within{border-color:var(--ink2)}
 .such svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--mute);stroke-width:1.6;stroke-linecap:round}
 .such input,html[data-theme=light] .such input{flex:1;min-width:0;border:0;background:none;padding:0;font-size:16px;outline:0;color:var(--ink)}
 .such input::-webkit-search-cancel-button{-webkit-appearance:none}
-.chips{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 52px);left:12px;right:12px;display:flex;gap:6px}
+.chips{position:absolute;top:calc(62px + env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:6px}
 .chips button{height:36px;padding:0 12px;border:1px solid var(--line2);border-radius:var(--r-pill);background:var(--card);font:500 13.5px var(--ui);white-space:nowrap}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
 /* Projektkarte: das Bild führt */
 .pk{position:absolute;left:12px;right:12px;bottom:max(24px,calc(env(safe-area-inset-bottom) + 8px));background:var(--card);border:1px solid var(--line2);border-radius:var(--r-frame);overflow:hidden}
 .pk .bi{position:absolute;right:14px;top:14px;width:118px;height:70px;overflow:hidden;box-sizing:border-box;border:1px solid var(--line);border-radius:1px;background:var(--raise)}.pk .bi img{display:block;width:100%;height:100%;max-width:none;object-fit:cover}
-.pk .bi.blatt img{width:340%;height:auto;margin:-12% 0 0 -206%}.pk .bi.blatt.archiv img{width:320%;margin:-3% 0 0 -190%}
-.pk .bi~.in h2{margin-right:130px;min-height:44px}.pk .bi~.in p{margin-right:130px;-webkit-line-clamp:1}
+.pk .bi.blatt img{width:340%;height:auto;margin:-47% 0 0 -208%}.pk .bi.blatt.archiv img{width:327%;margin:-3% 0 0 -193.2%}
+.pk .bi~.in h2{margin-right:130px;min-height:44px}.pk .bi~.in p{margin-right:130px;-webkit-line-clamp:2}
 .pk .in{padding:14px 14px 12px}
 .pk h2{margin:0;font:600 19px/1.2 var(--ui);letter-spacing:-.025em}
 .pk p{margin:4px 0 0;font-size:14px;line-height:1.4;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -61,9 +63,9 @@ html:not([data-theme=light]) .strassen{filter:grayscale(1) invert(1) contrast(1.
 .zs section.aus i{pointer-events:none}.zs section.aus i::before{border-style:dashed;opacity:.5}.zs section.aus .rn{color:var(--faint);text-decoration:line-through}
 
 /* Liste: Projekte und Suchtreffer */
-.ov{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 96px);left:12px;right:12px;max-height:56%;overflow:auto;overscroll-behavior:contain;z-index:3;background:var(--card);border:1px solid var(--line2);border-radius:var(--r-frame);padding:6px 16px}
+.ov{position:absolute;top:calc(106px + env(safe-area-inset-top));left:12px;right:12px;max-height:56%;overflow:auto;overscroll-behavior:contain;z-index:3;background:var(--card);border:1px solid var(--line2);border-radius:var(--r-frame);padding:6px 16px}
 .ov .g{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:600;letter-spacing:-.01em;padding:12px 0 8px;border-bottom:1px solid var(--line)}
-.ov .p{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:52px;padding:8px 0;box-sizing:border-box;border-bottom:1px solid var(--line);cursor:pointer}
+.ov .p>.rn:first-child{white-space:nowrap}.ov .p{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:52px;padding:8px 0;box-sizing:border-box;border-bottom:1px solid var(--line);cursor:pointer}
 .ov .p:last-of-type{border-bottom:0}.ov .p>.rn:first-child{align-self:start;padding-top:4px}
 .ov .p b{display:block;font-size:14.5px;font-weight:500;line-height:1.3}.ov .p small{display:block;color:var(--mute);font-size:12.5px}
 .ov .p button{border:1px solid var(--line2);background:none;border-radius:var(--r-pill);min-height:36px;padding:0 11px;font-size:12.5px;white-space:nowrap}
@@ -354,7 +356,8 @@ function fotoOrt(o){if(!fOn)fotos(true);const ll=o.ll||ORTE[o.n];akt={id:'f:'+o.
 /* ---------- Start: sofort nah an einem Projekt ---------- */
 /* Zurück-Knopf der App: Suchfeld (Handy) oder Spalte (Rechner) weichen ihm aus, egal wohin er geschoben wurde */
 function platz(){let r=null;try{const b=parent!==window&&parent.document.getElementById('wovBack');if(b&&b.offsetParent!==null){const w=parent.document.getElementById('wovF').getBoundingClientRect(),q=b.getBoundingClientRect();r={l:q.left-w.left,t:q.top-w.top,r:q.right-w.left,b:q.bottom-w.top}}}catch(e){}
-  const oben=r&&r.t<56&&r.l<120;$('ui').style.setProperty('--zur',(oben&&!breit.matches?Math.round(r.r)+8:12)+'px');$('ui').style.setProperty('--zuo',(oben&&breit.matches?Math.round(r.b):0)+'px')}
+  /* Oberkante des Suchfelds, am iPhone unter der Kamera-Aussparung */
+  const o=parseFloat(getComputedStyle(document.querySelector('.such')).top)||10,oben=r&&r.t<o+46&&r.l<120;$('ui').style.setProperty('--zur',(oben&&!breit.matches?Math.round(r.r)+8:12)+'px');$('ui').style.setProperty('--zuo',(oben&&breit.matches?Math.round(r.b):0)+'px')}
 platz();[60,500,1500].forEach(t=>setTimeout(platz,t));
 let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{platz();map.invalidateSize({pan:false});einpassen()},160)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(!breit.matches)einpassen()});

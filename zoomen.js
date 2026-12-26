@@ -77,7 +77,8 @@
   function neu(t,mehr){if(t.length>1){var m=mitte(t);G={n:2,d:abst(t),s:Z.s,x:Z.x,y:Z.y,mx:m.x,my:m.y,mehr:1}}
     else G={n:1,px:t[0].clientX,py:t[0].clientY,x:Z.x,y:Z.y,t:Date.now(),mehr:mehr||0,weit:0,vx:0,vy:0,lx:t[0].clientX,ly:t[0].clientY,lt:Date.now()}}
   function halt(e){if(e.cancelable)e.preventDefault();e.stopImmediatePropagation()}
-  function gross(){try{return window.top.visualViewport.scale>1.05}catch(e){return false}}
+  /* Seite gerade herangezoomt? Das iPhone meldet nach dem Zusammenziehen in scale noch die alte Zahl, seine Fensterbreite stimmt aber */
+  function gross(){try{var T=window.top;return T.visualViewport.scale>1.05&&(!T.GestureEvent||T.innerWidth<T.document.documentElement.clientWidth*.96)}catch(e){return false}}
   addEventListener('touchstart',function(e){
     if(!ov){if(e.touches.length!==2||!e.cancelable||gross())return;var a=e.touches[0],b=e.touches[1],z=ziel(a.clientX,a.clientY,a.target)||ziel(b.clientX,b.clientY,b.target);if(!z)return;
       var src=quelle(z);if(!src)return;halt(e);G={};open(src,z.getAttribute('alt')||z.getAttribute('aria-label')||'',z);if(Z)neu(e.touches);return}

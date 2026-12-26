@@ -9,7 +9,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--ui)}
 body.still{overflow:hidden}
-.w{max-width:1360px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 32px 110px}
+.w{max-width:1360px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 32px 110px}
 .ikon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
 /* Kopf */
@@ -147,7 +147,7 @@ body.still{overflow:hidden}
  .streifen:hover .bild{border-color:var(--ink2)}
 }
 @media(max-width:899px){
- .w{padding:max(14px,env(safe-area-inset-top)) 16px 64px}
+ .w{padding:calc(14px + env(safe-area-inset-top)) 16px 64px}
  .kopf{margin:54px 0 18px}
  .oben{grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:28px}
  .feld{padding:16px 16px 12px}

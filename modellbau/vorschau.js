@@ -76,8 +76,10 @@ $('v3mode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;[...$(
 // Pappen-Galerie
 let BL=[];const gal=$('gal');
 async function galOpen(){if(!BL.length){try{BL=await fetch('daten/blaetter.json').then(r=>r.json())}catch(e){BL=[]}}
-  $('galG').innerHTML=BL.length?BL.map((b,i)=>`<figure data-i="${i}"><img loading="lazy" src="daten/${esc(b.datei)}" alt=""><figcaption>${esc(b.name)}<small>${b.w} × ${b.h} mm · ${b.teile} Teil${b.teile===1?'':'e'}</small></figcaption></figure>`).join(''):'<p style="color:var(--mute)">Noch keine Pappen. Sie erscheinen, sobald Claude das Modell gebaut hat.</p>';
-  $('galT').textContent='Pappen ('+BL.length+')';gal.classList.add('on');history.pushState({gal:1},'')}
+  /* Dieselbe Zählung wie im Laufzettel: Löcher in einem Teil sind keine eigenen Teile */
+  const teile=(b,i)=>{const n=BOG[i]&&BOG[i].datei===b.datei?BOG[i].teile:b.teile;return n+' Teil'+(n===1?'':'e')},gleich=BL.every(b=>b.w===BL[0].w&&b.h===BL[0].h);
+  $('galG').innerHTML=BL.length?BL.map((b,i)=>`<figure data-i="${i}"><img loading="lazy" src="daten/${esc(b.datei)}" alt="${esc(b.name)}"><figcaption>${esc(b.name)}<small>${gleich?'':b.w+' × '+b.h+' mm<br>'}${teile(b,i)}</small></figcaption></figure>`).join(''):'<p style="color:var(--mute)">Noch keine Pappen. Sie erscheinen, sobald Claude das Modell gebaut hat.</p>';
+  $('galT').innerHTML='Pappen'+(BL.length?' <span class="rn">'+BL.length+' Bögen'+(gleich?' · '+BL[0].w+' × '+BL[0].h+' mm':'')+'</span>':'');gal.classList.add('on');history.pushState({gal:1},'')}
 function galClose(){gal.classList.remove('on')}
 $('galB').onclick=galOpen;$('galX').onclick=()=>{galClose();if(history.state&&history.state.gal)history.back()};
 addEventListener('popstate',()=>{galClose();lzZu()});
@@ -174,7 +176,7 @@ $('lzP').onclick=async()=>{const b=$('lzP');b.disabled=true;b.textContent='Baue 
   zeig()})();
 // Foto je Schicht beim Kleben (für Fortschritt, Portfolio und Website)
 let FOT={};try{FOT=JSON.parse(localStorage.getItem('pofKlebeFotos')||'{}')}catch(e){}
-function fotosZeig(){const k=Object.keys(FOT).map(Number).sort((a,b)=>a-b);$('kBilder').innerHTML=k.map(n=>`<figure><img src="${FOT[n].u}" alt=""><figcaption>Schicht ${n}</figcaption></figure>`).join('');$('kBilder').hidden=!k.length}
+function fotosZeig(){const k=Object.keys(FOT).map(Number).sort((a,b)=>a-b);$('kBilder').innerHTML=k.map(n=>`<figure><img src="${FOT[n].u}" alt="Schicht ${n}"><figcaption>Schicht ${n}</figcaption></figure>`).join('');$('kBilder').hidden=!k.length}
 $('kFoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const bm=await createImageBitmap(f),c=document.createElement('canvas'),sc=Math.min(1,480/Math.max(bm.width,bm.height));c.width=bm.width*sc;c.height=bm.height*sc;c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
   FOT[kN]={u:c.toDataURL('image/jpeg',.75),ts:Date.now()};try{localStorage.setItem('pofKlebeFotos',JSON.stringify(FOT))}catch(x){}fotosZeig();
   try{if(window.MB_ASSETS){const r=await window.MB_ASSETS.upload(f);if(r&&r.id&&window.MB_DB){const d=await window.MB_DB.doc('modell/fotos').get(),D=d.exists?d.data():{list:[]};D.list.push({schicht:kN,bild:r.id,ts:Date.now()});await window.MB_DB.doc('modell/fotos').set(D)}}}catch(x){}};
