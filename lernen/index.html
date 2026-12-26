@@ -9,9 +9,9 @@
 .w{max-width:980px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px 90px}
 h1{font-size:30px;font-weight:600;margin:48px 0 6px;letter-spacing:-.03em}p.s{color:var(--mute);margin:0 0 20px;font-size:14px;max-width:70ch}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
-a.pill{text-decoration:none;color:var(--ink);min-height:36px;display:inline-flex;align-items:center}.pill{border:1px solid var(--line2);background:var(--card);color:var(--mute);font:inherit;font-size:13.5px;padding:7px 12px;border-radius:var(--r-frame,3px);cursor:pointer}.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill{border:1px solid var(--line2);background:var(--card);color:var(--mute);font:inherit;font-size:13.5px;padding:7px 12px;border-radius:var(--r-frame,3px);cursor:pointer}.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .big{border:1px dashed var(--line2);border-radius:var(--r-frame,3px);background:none;color:var(--ink);font:inherit;font-weight:500;padding:18px 20px;width:100%;cursor:pointer;font-size:16px;text-align:left;display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}.big small{display:block;width:100%;font-weight:400;color:var(--mute);font-size:13px;margin-top:3px}
-.big svg,.erin svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}.big svg{order:-1}
+.big svg,.erin svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}.big svg{order:-1}a.big{border-style:solid;background:var(--card);text-decoration:none;margin:0 0 14px}
 /* Notiz-Fotos: Abzüge mit Randzeile (Fach, Datum) */
 .fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:22px 12px;margin:12px 0 26px}.fotos figure{margin:0;min-width:0}.fotos img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;border:1px solid var(--line);border-radius:var(--r-frame,3px);background:var(--card)}.fotos figcaption{margin-top:7px}.fotos figcaption .cap{margin-top:0;flex-wrap:wrap;gap:2px 10px}.fotos figcaption .stt{font-size:12.5px;color:var(--mute);margin-top:3px}
 /* Karteikarte: die Vergrößerung */
@@ -28,10 +28,12 @@ h2{font-size:15px;font-weight:600;letter-spacing:-.01em;margin:34px 0 10px;paddi
 select,input{background:transparent;color:inherit;border:1px solid var(--line2);border-radius:var(--r-ctl,6px);padding:8px 10px;font:inherit}
 input[type=checkbox]{accent-color:var(--ink)}
 @media(hover:hover) and (pointer:fine){.pill:not(.on):hover{color:var(--ink);border-color:var(--ink2)}.big:hover{border-color:var(--ink2);background:var(--card)}.kk button:not(.ok):not([data-k=u]):hover{border-color:var(--ink2)}}
+@media(max-width:330px){.mot .z{padding:12px 10px}.mot .z .pill{padding:7px 4px}}
 @media(max-width:700px){.mot{grid-template-columns:1fr 1fr}.karte{height:240px}.karte .f{font-size:19px;padding:22px}}
 </style><script src="../theme.js"></script></head><body><div class="w">
 <h1>Lernen <small class="ver" data-ver="lern" style="font-size:13px;color:var(--mute);font-weight:400"></small></h1>
 <p class="s">Notizen fotografieren – Claude sortiert sie in Fächer und macht daraus Karteikarten. Jeden Tag ein paar Karten, dein Fortschritt bleibt sichtbar.</p>
+<a class="big" href="../lernkarten/">Fertige Karten<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h11v12H4z"/><path d="M8 8V4h12v13h-5"/></svg><small>Für die Klausuren: Bauphysik, Gebäudetechnik, Geschichte.</small></a>
 <div class="row" id="wer"></div>
 <div class="mot" id="mot"></div>
 <div class="row" id="faecher"></div>
@@ -41,8 +43,6 @@ input[type=checkbox]{accent-color:var(--ink)}
 <div id="erinn"></div>
 <div id="lernen"></div>
 <label style="display:flex;gap:8px;align-items:center;color:var(--mute);font-size:13.5px;margin-top:10px"><input type="checkbox" id="teilen"> Fortschritt mit pof teilen (nur Zahlen: Serie, Karten heute, sicher gekonnt)</label>
-<h2>Für die Klausuren</h2>
-<div class="row"><a class="pill" href="../lernkarten/">Fertige Karten: Bauphysik, Gebäudetechnik, Geschichte</a></div>
 <h2>Deine Notizen <span class="rn" id="fotoN"></span></h2>
 <div class="fotos" id="fotos"></div>
 </div>
