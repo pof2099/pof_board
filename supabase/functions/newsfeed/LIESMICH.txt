@@ -2,22 +2,23 @@ newsfeed: Meldungen für den Newsletter aus festen RSS-Feeds (Vorschläge v383, 
 index.ts   die Funktion (Deno, keine fremden Pakete) · test.mjs   Prüfungen ohne Netz und Datenbank: node supabase/functions/newsfeed/test.mjs
 
 WAS SIE TUT
-op=holen {neu,trocken}   liest 32 Feeds (Liste QUELLEN oben in index.ts), sortiert höchstens 60 Meldungen ein, trägt je Quelle den Status ein. trocken:true zeigt nur, was entstünde.
+op=holen {neu,trocken}   liest 32 Feeds (Liste QUELLEN oben in index.ts), sortiert höchstens 60 Meldungen ein, trägt je Quelle den Status ein. trocken:true rechnet nur.
 op=link {url,titel,fach} macht aus einem eingefügten Link einen Eintrag. Ist die Seite gesperrt, nimmt sie den Feed oder den Titel aus der Adresse.
-ZDFheute, DW und BBC kommen nur, wenn tagesschau oder DER SPIEGEL nichts liefert; das steht dann im Hinweis.
+ZDFheute, DW und BBC kommen nur, wenn tagesschau oder DER SPIEGEL nichts liefert. Das steht dann im Hinweis.
 Aufruf aus der App: window.parent.pofFn('newsfeed',{op:'holen'}). Zugang: x-board-key wie überall, geprüft von der Funktion board, nur pof und Claude.
 
-WAS SIE SCHREIBT: nur docs news/feed, nur wenn seit dem Lesen niemand anders geschrieben hat
-Einträge haben die gleichen Felder wie bisher. Zusätzlich steht 'rss' in tabs: daran erkennt die Funktion ihre eigenen. Alles ohne 'rss' bleibt unberührt.
+WAS SIE SCHREIBT: nur docs news/feed, und nur, wenn seit dem Lesen niemand anders geschrieben hat
+Einträge haben die gleichen Felder wie bisher. Zusätzlich steht 'rss' in tabs, daran erkennt die Funktion ihre eigenen. Alles ohne 'rss' bleibt unberührt.
 Übernimmt Claude eine Meldung (deutscher Titel, eigenes z und warum), muss 'rss' aus tabs raus. Unpassendes: tabs auf [] setzen, nicht löschen, sonst kommt es wieder.
 quellen: st wie bisher, dazu rss (Feed-Adresse), at (letzter Versuch), fehler (Grund), seit (seit wann es klemmt). hinweis: ihr Satz beginnt mit „Feeds“ und steht am Ende.
-warum kommt nur aus Titel, Stichworten und Adresse (Wortlisten RECHT, THEMEN, FOKUS), z ist höchstens ein gekürzter Satz aus der Feed-Beschreibung.
+warum kommt nur aus Titel, Stichworten und Adresse (Wortlisten RECHT, THEMEN, FOKUS). z ist höchstens ein gekürzter Satz aus der Feed-Beschreibung.
 
 EINSPIELEN (nur nach pofs Ja): deploy_edge_function, Name newsfeed, entrypoint index.ts, verify_jwt false (wie die anderen, sonst sperrt der Server die App aus). Keine Schlüssel nötig.
-Danach passiert von selbst nichts. Es gibt keinen Zeitplan: Die Seite news/ oder die App muss sie aufrufen. Zuerst mit trocken:true ansehen.
-ZURÜCKNEHMEN: 1. Aufruf aus der Seite nehmen, Funktion im Supabase-Dashboard löschen. 2. Ihre Einträge entfernen (geprüft mit Beispieldaten), Claudes bleiben:
+Von selbst passiert danach nichts, es gibt keinen Zeitplan: Die Seite news/ muss sie aufrufen. Prüfen: „Neueste suchen“ tippen, dann steht in news/feed je Quelle „gelesen“ oder der Grund.
+ZURÜCKNEHMEN: 1. Aufruf aus der Seite nehmen, leere Fassung einspielen (wie bei notaus) oder im Dashboard löschen. 2. Ihre Einträge entfernen, Claudes bleiben (mit Beispieldaten geprüft):
 update docs set data = data || jsonb_build_object('items', coalesce((select jsonb_agg(i order by n) from jsonb_array_elements(data->'items') with ordinality x(i,n) where not coalesce(i->'tabs' ? 'rss', false)), '[]'),
  'quellen', coalesce((select jsonb_agg(q-'rss'-'at'-'fehler'-'seit' order by n) from jsonb_array_elements(data->'quellen') with ordinality y(q,n)), '[]'), 'hinweis', regexp_replace(data->>'hinweis', '\s*Feeds \d\d\.\d\d\., \d\d:\d\d:.*$', '')) where path = 'news/feed';
-Ganz zurück: docs_backup hat jede Nacht eine Kopie, 14 Tage lang.
+Ganz zurück: Tabelle docs_backup hat jede Nacht eine Kopie, 14 Tage lang.
 
-OFFEN: Alle Feeds wurden vom Mac aus gelesen. Ob einzelne den Supabase-Server sperren, zeigt erst der erste Lauf. tagesschau erlaubt ihre Texte nur privat: Die öffentliche Funktion news sollte Einträge mit 'rss' weglassen.
+OFFEN: Alle Feeds wurden vom Mac aus gelesen, in Deno lief sie noch nicht. Ob einzelne Anbieter den Supabase-Server sperren, zeigt erst der erste Lauf.
+tagesschau erlaubt ihre Texte nur privat. Die öffentliche Funktion news sollte darum Einträge mit 'rss' weglassen, dann ändert sich für Gäste nichts.

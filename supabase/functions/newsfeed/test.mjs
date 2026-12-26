@@ -152,9 +152,12 @@ const T = {
     vorSchreiben = () => { const d = DB['news/feed']; d.version++; d.data.items.unshift(claude(9)); d.data.welt = [{ r: 'USA', sum: 'Neu.' }]; };
     await holen(); assert.equal(schreiben, 1); assert.deepEqual(feed().items.map(i => i.t), ['Eintrag von Claude 9', 'Eintrag von Claude 1', 'Eintrag von Claude 2', 'A house in the woods']); assert.equal(feed().welt[0].r, 'USA');
   },
-  async 'Fehlt das Bild im Feed, kommt es von der Artikelseite. trocken schreibt nicht'() {
+  async 'Fehlt das Bild im Feed oder ist es winzig, kommt es von der Artikelseite. trocken schreibt nicht'() {
     const u = 'https://www.archdaily.com/7/a-house-in-the-woods'; await frisch({ ArchDaily: rss(item('A house in the woods', u)), [u]: mit('text/html', `<html><head><meta property="og:image" content="/titel.jpg"></head><body>${'x'.repeat(5e5)}`) });
     const a = await holen({ trocken: true }); assert.equal(schreiben, 0); assert.equal(a.feed.items.at(-1).img, 'https://www.archdaily.com/titel.jpg'); assert.equal(feed().ts, 1798285752088);
+    const b = n => item('Meldung aus dem BauNetz ' + n, `https://www.baunetz.de/meldungen/Meldungen-Haus_${n}_1048402${n}.html?context=1`, { text: `&lt;img src="https://www.baunetz.de/img/klein${n}.jpeg"&gt;` });
+    await frisch({ BauNetz: rss(b(1), item('Ganz anderes Haus am Fluss', 'https://www.baunetz.de/meldungen/Meldungen-Ganz_anderes_10484029.html', { text: '&lt;img src="https://www.baunetz.de/img/klein2.jpeg"&gt;' })), 'https://www.baunetz.de/meldungen/Meldungen-Haus_1_10484021.html?context=1': mit('text/html', '<head><meta property="og:image" content="https://cdn.baunetz.de/gross1.jpeg"></head>') });
+    await holen(); assert.deepEqual(meine().map(e => e.img).sort(), ['https://cdn.baunetz.de/gross1.jpeg', 'https://www.baunetz.de/img/klein2.jpeg']);
   },
   async 'Link einfügen (v432)'() {
     const u = 'https://magazin.beispiel.de/kultur/2026/neues-museum-in-ulm-12345.html', kopf = `<!doctype html><head><title>Falsch</title><meta property='og:title' content='Neues Museum in "Ulm" &amp; Umgebung | Das Magazin'><meta content="Das Haus öffnet im Mai. Es kostet viel." property="og:description"><meta property="og:site_name" content="Das Magazin"><meta property="og:image" content="/img/ulm.jpg"><meta property="article:published_time" content="2026-12-20T10:00:00+01:00"></head>`;

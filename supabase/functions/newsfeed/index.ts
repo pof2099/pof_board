@@ -20,12 +20,13 @@ const UA = "Mozilla/5.0 (compatible; Newsfeed/1.0; RSS-Reader)";
 /* ---------- Quellen (am 26.12.2026 alle abgerufen) ---------- */
 // max: so viele Einträge je Fach stehen höchstens gleichzeitig im Newsletter. ersatz: kommt nur, wenn tagesschau oder DER SPIEGEL nichts liefert (v428).
 // nur / nicht: Titel, Stichworte und Adresse müssen passen / dürfen nicht passen. bild: dieselbe Datei beim Anbieter in passender Größe.
-type Quelle = { n: string; q?: string; u: string; f: string; rss: string; max: number; ersatz?: boolean; nur?: RegExp; nicht?: RegExp; bild?: [string, string] };
+// seite: Das Bild im Feed ist winzig, darum das Titelbild der Artikelseite nehmen, wenn sie lesbar ist.
+type Quelle = { n: string; q?: string; u: string; f: string; rss: string; max: number; ersatz?: boolean; nur?: RegExp; nicht?: RegExp; bild?: [string, string]; seite?: boolean };
 export const QUELLEN: Quelle[] = [
   { n: "ArchDaily", u: "https://www.archdaily.com/", f: "Architektur", rss: "https://feeds.feedburner.com/Archdaily", max: 3 },
   { n: "Dezeen", u: "https://www.dezeen.com/", f: "Architektur", rss: "https://www.dezeen.com/feed/", max: 3, nicht: /promotions|dezeen (jobs|showroom|events|courses|weekly|awards)|this week on dezeen|audience survey/i },
   { n: "designboom", u: "https://www.designboom.com/", f: "Architektur", rss: "https://www.designboom.com/feed/", max: 3 },
-  { n: "BauNetz", u: "https://www.baunetz.de/", f: "Architektur", rss: "https://www.baunetz.de/meldungen/rss.xml", max: 3 },
+  { n: "BauNetz", u: "https://www.baunetz.de/", f: "Architektur", rss: "https://www.baunetz.de/meldungen/rss.xml", max: 3, seite: true },
   { n: "Stylepark", u: "https://www.stylepark.com/de/news", f: "Architektur", rss: "https://www.stylepark.com/de/rss", max: 1 },
   { n: "Archinect / Bustler", q: "Archinect", u: "https://archinect.com/news", f: "Architektur", rss: "https://archinect.com/feed/1/news", max: 2, nicht: /get lectured|employer|salary|\bjobs?\b/i },
   { n: "Architectural Record", u: "https://www.architecturalrecord.com/", f: "Architektur", rss: "https://www.architecturalrecord.com/rss/articles", max: 2 },
@@ -43,7 +44,7 @@ export const QUELLEN: Quelle[] = [
   { n: "Aperture", u: "https://aperture.org/", f: "Fotografie", rss: "https://aperture.org/feed/", max: 1 },
 
   { n: "tagesschau", u: "https://www.tagesschau.de/", f: "Welt", rss: "https://www.tagesschau.de/index~rss2.xml", max: 7, nur: /tagesschau\.de\/(inland|ausland|wirtschaft|wissen|investigativ|faktenfinder)\/(?!regional)/, bild: ["width=1920", "width=960"] },
-  { n: "DER SPIEGEL", u: "https://www.spiegel.de/", f: "Welt", rss: "https://www.spiegel.de/schlagzeilen/tops/index.rss", max: 6, nur: /spiegel\.de\/(politik|ausland|wirtschaft\/(?!service)|wissenschaft\/(?!psychologie))/ },
+  { n: "DER SPIEGEL", u: "https://www.spiegel.de/", f: "Welt", rss: "https://www.spiegel.de/schlagzeilen/tops/index.rss", max: 6, nur: /spiegel\.de\/(politik|ausland|wirtschaft\/(?!service)|wissenschaft\/(?!psychologie))/, seite: true },
   { n: "ZDFheute", u: "https://www.zdfheute.de/", f: "Welt", rss: "https://www.zdfheute.de/rss/zdf/nachrichten", max: 5, ersatz: true, nur: /zdfheute\.de\/(politik|wirtschaft|panorama|wissen)\//, bild: ["~384x216", "~1280x720"] },
   { n: "DW", u: "https://www.dw.com/en/", f: "Welt", rss: "https://rss.dw.com/xml/rss-de-all", max: 5, ersatz: true, nicht: /\bsport\b|\bthemen\b/i, bild: ["_302.", "_605."] },
   { n: "BBC News", u: "https://www.bbc.co.uk/news/world", f: "Welt", rss: "https://feeds.bbci.co.uk/news/world/rss.xml", max: 3, ersatz: true, bild: ["/standard/240/", "/standard/976/"] },
@@ -454,11 +455,11 @@ async function holen(o: { neu?: boolean; trocken?: boolean }) {
   zuletzt = jetzt;
   const fokus = S.fokus.filter((p) => { const m = String(p.bis || "").match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/); return p.t && (!m || Date.UTC(+m[3], +m[2] - 1, +m[1] + 1) > jetzt); }), G: Stand[] = [];
   await jeweils(QUELLEN, 10, async (q) => G.push(await holeQuelle(q, jetzt, fokus))); G.sort((a, b) => QUELLEN.indexOf(a.q) - QUELLEN.indexOf(b.q));
-  let M = mische(S.feed, G, jetzt); const ohne = M.neu.filter((e) => !e.img).slice(0, 16), zu = new Set<string>();
-  if (ohne.length) {                                        // fehlt im Feed das Bild, einmal das Titelbild der Artikelseite nehmen
+  let M = mische(S.feed, G, jetzt); const ohne = M.neu.filter((e) => !e.img || QUELLEN.some((q) => q.seite && (q.q || q.n) === e.q)).slice(0, 20), zu = new Set<string>();
+  if (ohne.length) {                                        // Bild fehlt im Feed oder ist winzig: einmal das Titelbild der Artikelseite holen
     await jeweils(ohne, 6, async (e) => {
       const h = new URL(e.url).hostname; if (zu.has(h)) return;
-      try { const b = (await seite(e.url)).img; for (const s of G) for (const x of s.liste) if (x.url === e.url) x.img = b; } catch (f) { if (f instanceof Fehler) zu.add(h); }
+      try { const b = (await seite(e.url)).img; if (b) for (const s of G) for (const x of s.liste) if (x.url === e.url) x.img = b; } catch (f) { if (f instanceof Fehler) zu.add(h); }
     });
     M = mische(S.feed, G, jetzt);
   }
