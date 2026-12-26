@@ -4798,7 +4798,7 @@ wf.addEventListener('load',()=>{let cw,h='';try{cw=wf.contentWindow;h=clean(cw.l
     if(clean(u.href)===h)return;expect='push';loading(true,u.href);cw.location.assign(u.href)});
     cw.pofBack=webBack;
     edgeSwipe(cw,webBack,()=>wf);
-    if(!d.getElementById('pofInApp')){const st=d.createElement('style');st.id='pofInApp';st.textContent='.topbar,.top>a[href="../"],.top>a[href="./"]{display:none!important}#panel{padding-top:60px!important}.wrap>.top{display:none!important}.wrap{padding-top:calc(58px + env(safe-area-inset-top))!important}@media(max-width:760px){#panel{padding-top:16px!important}}';d.head.appendChild(st)}}catch(e){}});
+    if(!d.getElementById('pofInApp')){const st=d.createElement('style');st.id='pofInApp';st.textContent='.topbar,.top>a[href="../"],.top>a[href="./"]{display:none!important}#panel{padding-top:60px!important}.wrap>.top{display:none!important}.wrap{padding-top:calc(58px + env(safe-area-inset-top))!important}@media(max-width:760px){#panel{padding-top:16px!important}}@media(min-width:761px){#panel{padding-bottom:72px!important}}';d.head.appendChild(st)}}catch(e){}});
 /* Zurück-Knopf verschiebbar: festhalten und ziehen, er rastet an Ecken und Seiten ein (je für Website/Shop und App-Seiten gemerkt) */
 const SNAPS={tl:[0,0],tc:[.5,0],tr:[1,0],ml:[0,.5],mr:[1,.5],bl:[0,1],bc:[.5,1],br:[1,1]};
 const bkKind=()=>{try{return /\/(web|store)\//.test(wf.contentWindow.location.pathname)?'web':'app'}catch(e){return 'app'}};

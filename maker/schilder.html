@@ -59,7 +59,7 @@ h2{font-size:13px;font-weight:500;letter-spacing:-.005em;color:var(--ink2);margi
       <p class="sub">Pflanzen-, Tür- und Regalschilder mit Schrift. Erhaben oder vertieft wie die Gravur im Stapel-Studio, auf Wunsch in einer zweiten Farbe.</p>
     </div>
     <button class="ueb" id="ueb" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/></svg>Überrasch mich</button>
-    <div class="grp"><h2>1 · Art</h2><div class="seg" id="art"><button data-k="pflanze">Pflanzenstecker</button><button data-k="tuer">Türschild</button><button data-k="regal">Regalschild</button></div><p class="muted" id="artInfo" style="margin:8px 0 0"></p></div>
+    <div class="grp"><h2>1 · Art</h2><div class="seg" id="art"><button data-k="pflanze">Pflanzen&shy;stecker</button><button data-k="tuer">Türschild</button><button data-k="regal">Regalschild</button></div><p class="muted" id="artInfo" style="margin:8px 0 0"></p></div>
     <div class="grp"><h2>2 · Text</h2><textarea class="txt" id="text" rows="2" maxlength="48" aria-label="Text auf dem Schild" placeholder="Basilikum"></textarea>
       <p class="muted" style="margin:6px 0 10px">Höchstens zwei Zeilen.</p>
       <div class="seg" id="font"><button data-k="sans">Klar</button><button data-k="serif">Serif</button><button data-k="mono">Mono</button></div>
@@ -115,7 +115,7 @@ function textFlaeche(txt,w,h){const Z=String(txt||'').split('\n').map(s=>s.trim(
 /* Teile bauen. Platte liegt bei z 0..T, Sichtseite oben. */
 function teile(){let platte,T,feld,info={};
   if(P.art==='pflanze'){T=P.t;const w=P.w,h=P.h,st=P.stiel;const tag=CS([rr(w,h,Math.min(6,h/3))]);
-    const stiel=CS([[[-3,-h/2+1],[3,-h/2+1],[1.6,-h/2-st+6],[0,-h/2-st],[-1.6,-h/2-st+6]]]);platte=k(k(tag.add(stiel)).extrude(T));feld={w:w-8,h:h-6,cx:0,cy:0};info.mass=[w,h+st]}
+    const stiel=CS([[[-3,-h/2+1],[-1.6,-h/2-st+6],[0,-h/2-st],[1.6,-h/2-st+6],[3,-h/2+1]]]);/* gegen den Uhrzeigersinn: „Positive“ wirft andersherum gezeichnete Flächen weg, dann fehlt der Stiel */platte=k(k(tag.add(stiel)).extrude(T));feld={w:w-8,h:h-6,cx:0,cy:0};info.mass=[w,h+st]}
   else if(P.art==='tuer'){T=P.tt;const w=P.tw,h=P.th;platte=k(CS([rr(w,h,5)]).extrude(T));
     let fw=w-16,fx=0;if(P.loecher){fw=w-34;for(const sx of[-1,1]){const x=sx*(w/2-8.5);platte=k(platte.subtract(k(k(W.Manifold.cylinder(T+2,2.3,2.3,32)).translate([x,0,-1]))));platte=k(platte.subtract(k(k(W.Manifold.cylinder(1.6,2.3,4.4,32)).translate([x,0,T-1.6+0.01]))))}}
     if(P.rahmen){const ra=k(k(CS([rr(w-6,h-6,3.5)]).subtract(CS([rr(w-8.4,h-8.4,2.6)]))).extrude(RELIEF));info.rahmen=k(ra.translate([0,0,T]))}
