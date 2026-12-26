@@ -207,7 +207,7 @@ $('expAsk').onclick=async()=>{const m=`Feuerzeug-Hülle: ${TYPES[P.typ].n}, Must
   try{const db=await (window.parent&&window.parent.claude?window.parent.claude:window.claude).use('db');const d=db.doc('tasks/allgemein');const s=await d.get();const items=(s.exists&&s.data().items)||[];
     items.push({id:'fz'+Date.now().toString(36),type:'note',by:'pof',at:Date.now(),x:0,y:0,w:240,h:160,text:m});await d.set({...(s.data()||{}),items});$('askMsg').textContent='An Claude geschickt (Chat #7).'}
   catch(e){navigator.clipboard&&navigator.clipboard.writeText(m);$('askMsg').textContent='Nicht verbunden. Text kopiert, schick ihn Claude im Chat: '+m}};
-function resize(){pofWant();const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function resize(){pofWant();const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.zoom=Math.min(1,cam.aspect/.66);/* schmale Bühne (halber Schirm): weiter weg, sonst steckt oben alles hinter den Leisten */cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);
 try{const sv=JSON.parse(localStorage.getItem('pofFz')||'null');if(sv&&TYPES[sv.typ]){Object.assign(P,sv);mat.color.setHex(P.fil);$('zeigen').checked=P.zeigen!==false;[...$('typ').children].forEach(x=>x.classList.toggle('on',x.dataset.k===P.typ));[...$('mus').children].forEach(x=>x.classList.toggle('on',x.dataset.m===P.muster))}}catch(e){}
 {const _r=rebuild;rebuild=function(){_r.apply(this,arguments);try{localStorage.setItem('pofFz',JSON.stringify(P))}catch(e){}}}

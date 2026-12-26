@@ -137,7 +137,7 @@ const mat=new THREE.MeshPhysicalMaterial({color:0xf2f0ea,roughness:.55,clearcoat
 function zeigen(){last=bauen();if(mesh){scene.remove(mesh);mesh.geometry.dispose()}mesh=new THREE.Mesh(last.g,mat);mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh);mat.color.set('#'+P.fil);
   $('stats').textContent=`${P.w} × ${P.d} × ${P.h} mm · ${P.items.length} Öffnungen · ${(last.F.length/3).toLocaleString('de-DE')} Dreiecke`;
   try{window.pofDruck&&pofDruck($('druckInfo'),last.V,last.F,'normal')}catch(e){}}
-function resize(){pofWant();const r=$('stage').getBoundingClientRect();R.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}
+function resize(){pofWant();const r=$('stage').getBoundingClientRect();R.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.zoom=Math.min(1,cam.aspect/1.2);/* schmale Bühne (halber Schirm): weiter weg, sonst sind die Seiten abgeschnitten */cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe($('stage'));addEventListener('resize',resize);resize();
 pofLoop(()=>ctl.update(),()=>R.render(scene,cam));
 mountKontext(THREE,{scene,cam,ctl,stage:$('stage'),hide:[ground],light:dl,mode:'stand',key:'desk',minView:200,size:()=>({w:P.w,d:P.d,h:P.h})});

@@ -312,8 +312,10 @@ addEventListener('popstate',async()=>{const a=ausAdresse();
   if(a.b&&a.b!==board){schliesse(true);await zeige(a.b,false)}
   if(a.k>=0&&L[a.k]){if(!ltOffen)oeffne(a.k,true);else{ltK=a.k;ltFuell()}}else schliesse(true)});
 
-/* Eingebettet im pof Board (iframe): dort gibt es eigenes Schließen, also kein Zurück-Link */
-if(window.top!==window){$('zur').hidden=true;document.body.classList.add('drin')}
+/* Eingebettet im pof Board (iframe): dort gibt es eigenes Schließen, also kein Zurück-Link.
+   „zul“ = der Zurück-Knopf der App liegt oben links (Handy), sonst unten links. Das weiß nur die App: neben der Leiste und bei großer Schrift ist der Rahmen auch am Rechner schmal */
+if(window.top!==window){$('zur').hidden=true;document.body.classList.add('drin');
+  try{const q=window.parent.matchMedia('(max-width:760px)'),z=()=>document.body.classList.toggle('zul',q.matches);z();q.addEventListener('change',z)}catch(_){}}
 
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 

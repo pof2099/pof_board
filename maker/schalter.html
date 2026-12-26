@@ -238,7 +238,7 @@ $('expAsk').onclick=async()=>{const m=`Schalter-Abdeckung: ${P.fach}-fach, Form 
     items.push({id:'sw'+Date.now().toString(36),type:'note',by:'pof',at:Date.now(),x:0,y:0,w:240,h:160,text:m});await d.set({...(s.data()||{}),items});$('askMsg').textContent='An Claude geschickt.'}
   catch(e){try{navigator.clipboard.writeText(m)}catch(_){}$('askMsg').textContent='Nicht verbunden. Text kopiert, schick ihn Claude im Chat: '+m}};
 
-function resize(){pofWant();const w=stage.clientWidth,h=stage.clientHeight;R3.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function resize(){pofWant();const w=stage.clientWidth,h=stage.clientHeight;R3.setSize(w,h,false);cam.aspect=w/h;cam.zoom=Math.min(1,cam.aspect/.66);/* schmale Bühne (halber Schirm): weiter weg, sonst sind die Seiten abgeschnitten */cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);
 ui();resize();
 mountKontext(THREE,{scene,cam,ctl,stage,hide:[wall],light:key,mode:'wand',key:'schalter',minView:220,size:()=>kxSize,wallZ:()=>0});

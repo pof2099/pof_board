@@ -268,7 +268,7 @@ $('saveB').onclick=async()=>{const name=prompt('Name für diesen Stapel:','Stape
 $('mine').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const L=mine();S=JSON.parse(JSON.stringify(L[+b.dataset.m].S));rebuild()};
 (async()=>{try{const P=window.parent;if(P&&P!==window&&P.claude){const db=await P.claude.use('db');const d=await db.doc('maker/stapel').get();if(d.exists&&d.data().list){localStorage.setItem('pofStapelMeine',JSON.stringify(d.data().list));mine()}}}catch(e){}})();
 /* ---------- Start ---------- */
-function resize(){pofWant();const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function resize(){pofWant();const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.zoom=Math.min(1,cam.aspect/.66);/* schmale Bühne (halber Schirm): weiter weg, sonst steckt oben alles hinter den Leisten */cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);resize();
 try{const s=JSON.parse(localStorage.getItem('pofStapel')||'null');if(s&&s.parts&&s.parts.length){S=s;rebuild()}else load('Kerzenhalter')}catch(e){load('Kerzenhalter')}
 const kn=mountKnoten(knotenDock(stage,$('selG'),'Knoten'),{defs:FORM_NODES,title:'Knoten für das gewählte Teil',src:'Teil',out:'Form',nodes:()=>{const p=S.parts[S.sel];if(!p)return[];if(!p.nodes)p.nodes=[];return p.nodes},set:n=>{const p=S.parts[S.sel];if(p)p.nodes=n},onChange:()=>{clearTimeout(window.__kn);window.__kn=setTimeout(rebuild,30)},

@@ -640,7 +640,7 @@ addEventListener('keydown',e=>{if(pTyping())return;const m=e.metaKey||e.ctrlKey,
   if(mv&&it){e.preventDefault();it.x+=mv[0];it.y+=mv[1];it.mesh&&it.mesh.position.set(it.x,it.y,it.mesh.position.z);clearTimeout(window.__ord);window.__ord=setTimeout(()=>ordnen([zuletzt(it)]),450);renderUI();scheduleSave()}});
 function pMsg(t){let el=document.getElementById('kbMsg');if(!el){el=document.createElement('div');el.id='kbMsg';el.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font:13px/1.2 var(--ui);padding:8px 14px;border-radius:var(--r-pill,8px);z-index:99;pointer-events:none;transition:opacity var(--d3) var(--ease)';document.body.appendChild(el)}el.textContent=t;el.style.opacity=1;clearTimeout(el._t);el._t=setTimeout(()=>el.style.opacity=0,1300)}
 setTimeout(()=>{try{_lastU=snapU()}catch(e){}},800);
-function resize(){ pofWant(); const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); }
+function resize(){ pofWant(); const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.zoom=Math.min(1,cam.aspect/.66); /* schmale Bühne (halber Schirm): weiter weg, sonst sind die Seiten abgeschnitten */ cam.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(stage);
 function loop(){ pofLoop(()=>controls.update(),()=>{ KS.forEach(cs=>{if(!cs.parent||!cs.parent.parent){KS.delete(cs);return}cs.visible=cs.userData._dmOrig===undefined}); renderer.render(scene,cam); }); }
 

@@ -25,7 +25,7 @@
   }
   var st = document.createElement('style');
   st.textContent = '.meins{position:relative}.meins .gr{position:absolute;left:50%;top:calc(100% + 2px);transform:translateX(-50%);font:400 9px/1 var(--rand,ui-monospace),monospace;letter-spacing:.02em;font-style:normal;color:var(--edge,#888);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}'
-    + '.meins.leer{opacity:.35}.fremd{display:none!important}.alle .fremd{display:inline-block!important}#fil.alle,#fil{row-gap:18px}'
+    + '.meins.leer{opacity:.35}.fremd{display:none!important}.alle .fremd{display:inline-block!important}#fil.alle,#fil{row-gap:18px}#fil.sw{column-gap:12px;padding-bottom:10px}'
     + '.filmehr{background:none!important;border:1px dashed var(--line2,rgba(127,127,127,.5))!important;color:inherit!important;border-radius:var(--r-pill,8px)!important;width:auto!important;height:auto!important;padding:4px 10px!important;font:12px var(--ui,system-ui),sans-serif;cursor:pointer}'
     + '.filkopf{font-size:12px;color:var(--mute,#888);margin:0 0 6px}.filkopf a{color:inherit;margin-left:6px}';
   document.head.appendChild(st);
