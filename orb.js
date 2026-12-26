@@ -39,6 +39,7 @@
     + '#pofOrbP .tr button:last-child{border-bottom:0}#pofOrbP .tr button.an{background:var(--hover,rgba(127,127,127,.1))}@keyframes pofTr{from{opacity:0}}'
     + '#pofOrbP .tr svg{grid-row:1/3;width:24px;height:24px;color:var(--ink2,#cfcfca)}#pofOrbP .tr svg.z *{stroke-width:3.9}#pofOrbP .tr b{font-weight:500;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
     + '#pofOrbP .tr span{font:400 10.5px/1.2 var(--rand,monospace);letter-spacing:.02em;color:var(--edge,#9a978f);white-space:nowrap}#pofOrbP .tr em{grid-column:2/4;font-style:normal;font-size:12.5px;color:var(--mute,#8e8e89);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pofOrbP .tr button:not(:has(em)) b,#pofOrbP .tr button:not(:has(em)) span{grid-row:1/3}#pofOrbP .tr mark{background:none;color:var(--ink,#f2f2ef);font-weight:500}'
+    + '#pofOrbP .bl{display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:10px 0 0;border-top:1px solid var(--line,#262626);font-size:13px;color:var(--mute,#8e8e89)}#pofOrbP .bl[hidden]{display:none}#pofOrbP .bl img{flex:none;width:44px;height:58px;object-fit:cover;object-position:50% 0;border:1px solid var(--line2,#353535);border-radius:var(--r-frame,3px)}#pofOrbP .blx{margin-left:auto;width:40px;height:40px;display:grid;place-items:center;border:0;background:none;color:inherit;padding:0}#pofOrbP .blx svg{width:17px;height:17px}'
     + '#pofOrbP .st{display:flex;align-items:center;gap:8px;min-height:20px;margin:10px 0 0;font-size:12.5px;color:var(--mute,#8e8e89)}#pofOrbP .tr:not([hidden])+.st{margin-top:12px}'
     + '#pofOrbP .st i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--red,#ff5b4a);opacity:0;margin-right:-15px;transition:opacity 200ms ease,margin 200ms ease}#pofOrbP .st i.on{opacity:1;margin-right:0;animation:pofBlink 1s ease-in-out infinite alternate}@keyframes pofBlink{to{opacity:.3}}'
     + '#pofOrbP .wo{margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pofOrbP .wo[hidden]{display:none}'
@@ -59,6 +60,7 @@
   var P = D.createElement('div'); P.id = 'pofOrbP'; P.setAttribute('role', 'dialog'); P.setAttribute('aria-label', 'Nachricht an Claude');
   P.innerHTML = '<textarea rows="2" placeholder="Such etwas oder sag, was Claude machen soll" aria-label="Suchen oder Nachricht an Claude" enterkeyhint="go"></textarea>'
     + '<div class="tr" hidden></div>'
+    + '<div class="bl" hidden><img alt=""><span>Bild der Stelle geht mit</span><button type="button" class="blx" aria-label="Bild weglassen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
     + '<div class="st"><i></i><span class="sx" role="status"></span><span class="wo" hidden></span><span class="seg" hidden><button type="button" data-z="board" class="on">Board</button><button type="button" data-z="chat">Chat</button></span></div>'
     + '<div class="row"><button type="button" class="mic" aria-label="Sprechen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg></button>'
     + '<button type="button" class="x">Abbrechen</button><button type="button" class="send" disabled>An Claude</button></div>';
@@ -170,7 +172,7 @@
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var NAT = function () { return window.pofNative && typeof window.pofNative.dictate === 'function'; };
   function status(t, on) { sx.textContent = t || ''; dot.classList.toggle('on', !!on); micB.classList.toggle('on', !!on); orb.classList.toggle('rec', !!on); }
-  function setText(t) { ta.value = t; sendB.disabled = !ta.value.trim(); grow(); treffer(); try { if (t) localStorage.setItem('pofOrbEntwurf', t); else localStorage.removeItem('pofOrbEntwurf'); } catch (e) {} }
+  function setText(t) { ta.value = t; sendB.disabled = !ta.value.trim() && !fehler; grow(); treffer(); bildZeigen(); try { if (t) localStorage.setItem('pofOrbEntwurf', t); else localStorage.removeItem('pofOrbEntwurf'); } catch (e) {} }
   /* Suchen und Sagen in einem Feld: Beim Tippen und Sprechen stehen Treffer darunter (erst Bereiche, dann Notizen, Mails, Bücher …), Senden geht an Claude */
   var trE = P.querySelector('.tr'), trT = 0, trN = 0, trL = [], trI = 0;
   var ZU = { Aufgabe: 'auf', Notiz: 'auf', 'Antwort von Claude': 'auf', Buch: 'bib', Projekt: 'web', Foto: 'web', 'To-do': 'todo', Mail: 'mail', Auftrag: 'maker', Druck: 'drucker', Vase: 'drucker' };
@@ -181,13 +183,22 @@
   function male() { trE.hidden = !trL.length; if (trI >= trL.length) trI = 0;
     trE.innerHTML = trL.map(function (r, i) { var z = r.z || ZU[String(r.k).split(' · ')[0]]; return '<button type="button" tabindex="-1" data-n="' + i + '" class="' + (i === trI ? 'an' : '') + '">' + (window.pofZeichen && z ? window.pofZeichen(z) : '<svg></svg>') + '<b>' + esc(r.t) + '</b><span>' + esc(r.k) + '</span>' + (r.s ? '<em>' + r.s + '</em>' : '') + '</button>'; }).join(''); if (offen) placePanel(); }
   function treffer() { clearTimeout(trT); var q = suchwort(), n = ++trN;
-    if (!offen || gast() || q.length < 2 || q.length > 40 || /\n/.test(q)) { if (trL.length) { trL = []; male(); } return; }
-    trT = setTimeout(function () { var B0 = bereiche(q); Promise.resolve(window.pofTreffer ? window.pofTreffer(q) : []).catch(function () { return []; }).then(function (R) { if (n !== trN || !offen) return; trI = 0; trL = B0.concat(R || []).slice(0, 6); male(); }); }, 120); }
+    if (!offen || q.length < 2 || q.length > 40 || /\n/.test(q)) { if (trL.length) { trL = []; male(); } return; }
+    trT = setTimeout(function () { var B0 = bereiche(q); Promise.resolve(window.pofTreffer ? window.pofTreffer(q) : []).catch(function () { return []; }).then(function (R) { if (n !== trN || !offen) return; trI = 0; trL = B0.concat(R || []).slice(0, 6); male(); bildZeigen(); }); }, 120); }
   function nimm(i) { var r = trL[i]; if (!r) return; setText(''); closePanel(true); window.pofCloseWeb && window.pofCloseWeb({ how: 'rail' }); r.go(); }
   trE.addEventListener('click', function (e) { var b = e.target.closest('[data-n]'); if (b) nimm(+b.dataset.n); });
   ta.addEventListener('input', function () { if (recOn) { stopRec(); status('', false); } treffer(); });   /* wer tippt, diktiert nicht mehr */
   /* Ein kurzes Suchwort mit Treffern ist keine Nachricht: Schließen verwirft es, statt es an Claude zu schicken */
   function nurSuche() { var t = ta.value.trim(); return !!trL.length && t.length <= 40 && t.split(/\s+/).length <= 3; }
+  /* ---------- Bild der Stelle (v156): beim Öffnen wird der sichtbare Ausschnitt nachgezeichnet (stelle.js) und geht mit der Nachricht mit.
+     Gezeigt wird es erst, wenn es eine Nachricht ist und kein Suchwort. Mails und Finanzen bleiben ohne Bild, Gäste auch. ---------- */
+  var bi = null, biN = 0, fehler = false, blE = P.querySelector('.bl');
+  function bildZeigen() { var da = !!bi && (fehler || (ta.value.trim().length > 11 && !nurSuche())); if (blE.hidden !== da) return; blE.hidden = !da; if (da && !bi.p) hoch(bi); if (offen) placePanel(); }
+  function hoch(b) { b.p = Promise.resolve(window.claude.use('assets')).then(function (A) { return A.upload(new File([b.blob], 'stelle.jpg', { type: 'image/jpeg' })); }).then(function (r) { b.id = r && r.id; }).catch(function () {}).then(function () { b.fertig = true; }); }
+  function bildHolen(o) { var n = ++biN; bi = null; blE.hidden = true; if (gast() || !window.claude || /^(mail|finanzen)\//.test(C.web || '')) return;
+    var los = function () { if (n === biN && offen && window.pofStelle) window.pofStelle(o).then(function (b) { if (!b || n !== biN || !offen) return; bi = { blob: b }; blE.querySelector('img').src = URL.createObjectURL(b); bildZeigen(); }); };
+    if (window.pofStelle) los(); else { var j = D.createElement('script'); j.src = 'stelle.js'; j.onload = los; D.head.appendChild(j); } }
+  P.querySelector('.blx').onclick = function () { bi = null; biN++; blE.hidden = true; if (fehler && !ta.value.trim()) sendB.disabled = true; placePanel(); };
   function grow() { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, innerHeight * 0.38) + 'px'; }
   function startRec() {
     basis = ta.value ? ta.value.replace(/\s*$/, ' ') : '';
@@ -234,16 +245,19 @@
   }
   /* Die Karte wächst aus dem Logo */
   function ausLogo() { var r = orb.getBoundingClientRect(), t = P.style.transition; P.style.transition = 'none'; P.style.transform = 'none'; var p = P.getBoundingClientRect(); P.style.transformOrigin = (r.left + r.width / 2 - p.left) + 'px ' + (r.top + r.height / 2 - p.top) + 'px'; P.style.transform = ''; void P.offsetWidth; P.style.transition = t; }
-  /* o.tippen = zum Suchen über ⌘K oder „suche …“: Feld bereit, Mikro aus. Sonst hört die Kugel sofort zu. */
+  /* o.tippen = zum Suchen über ⌘K oder „suche …“: Feld bereit, Mikro aus. o.fehler = zwei Finger lang gedrückt (v102): Bild mit Ring, schicken geht auch ohne Worte. Sonst hört die Kugel sofort zu. */
   function openPanel(o) {
     o = o || {}; var entwurf = ''; try { entwurf = localStorage.getItem('pofOrbEntwurf') || ''; } catch (e) {}
-    kontext(); ziel = C.task ? 'board' : 'chat'; zeigeZiel(); offen = true; setText(o.text || entwurf); status(!o.text && entwurf ? 'Dein Entwurf ist noch da.' : '', false);
+    kontext(); ziel = C.task && !o.fehler ? 'board' : 'chat'; zeigeZiel(); fehler = !!o.fehler; offen = true; ta.placeholder = fehler ? 'Was stimmt hier nicht? Das Bild allein reicht auch.' : gast() ? 'Such etwas oder sag pof, was dir auffällt' : 'Such etwas oder sag, was Claude machen soll'; sendB.textContent = gast() ? 'An pof' : fehler ? 'Als Fehler schicken' : 'An Claude';
+    setText(o.text || entwurf); status(!o.text && entwurf ? 'Dein Entwurf ist noch da.' : '', false);
+    setTimeout(function () { if (offen) bildHolen({ x: o.x, y: o.y }); }, fehler ? 60 : 340);   // erst die Karte aufgehen lassen
     placePanel(); if (!RM) ausLogo(); P.classList.add('on'); orb.classList.remove('idle'); haptic('light');
     var touch = matchMedia('(pointer:coarse)').matches, an = 'an', zu = 0; try { an = localStorage.getItem('pofDiktat') || 'an'; zu = +localStorage.getItem('pofDiktatZu') || 0; } catch (e) {}
     /* iPhone-Home-Bildschirm: Apple lässt Webseiten die Tastatur nicht ins Diktat schalten und sperrt dort oft auch das direkte Zuhören.
        Wird es gesperrt, merkt sich die Kugel das zwei Wochen und öffnet dann gleich die Tastatur mit ihrem Mikro. */
     var hoert = !o.tippen && an !== 'aus' && (NAT() || (SR && !(navigator.standalone === true && Date.now() - zu < 12096e5)));
     /* Hört sie zu, bleibt die Tastatur zu. Am Rechner bekommt das Feld trotzdem den Fokus, dort klappt nichts auf. */
+    if (fehler && !NAT()) { status('Sag, schreib oder schick es gleich so.', false); return; }
     if (!hoert || !touch) { try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); } }
     if (hoert) startRec();
     else if (!o.tippen) status(an === 'aus' ? 'Tippen oder aufs Mikro drücken.' : touch ? 'Unten auf der Tastatur aufs Mikro tippen und sprechen.' : '', false);
@@ -251,7 +265,7 @@
   /* Nichts darf verloren gehen: wer die Karte schließt (X, Esc, Bereich wechselt), schickt den Text automatisch ab */
   var imSenden = false;
   function closePanel(still) { if (!offen) return; stopRec(); if (nurSuche()) setText('');
-    if (!imSenden && ta.value.trim()) { sendB.click(); if (offen && ta.value.trim()) { try { localStorage.setItem('pofOrbEntwurf', ta.value); } catch (e) {} } else return; } offen = false; if (P.contains(D.activeElement)) D.activeElement.blur(); P.classList.remove('on'); orb.classList.add('idle'); if (!still) haptic('light'); }
+    if (!imSenden && ta.value.trim()) { sendB.click(); if (offen && ta.value.trim()) { try { localStorage.setItem('pofOrbEntwurf', ta.value); } catch (e) {} } else return; } offen = false; fehler = false; if (P.contains(D.activeElement)) D.activeElement.blur(); P.classList.remove('on'); orb.classList.add('idle'); if (!still) haptic('light'); }
   function gast() { return B.classList.contains('guest'); }
   /* Vollbild in einer Unterseite: das pof-Logo ist dann der Einstellungen-Knopf; lang drücken = sprechen */
   var vbQuelle = null;
@@ -261,12 +275,12 @@
   orb.addEventListener('pointerdown', function () { lang = false; clearTimeout(langT); if (vbQuelle) langT = setTimeout(function () { lang = true; haptic('medium'); openPanel(); }, 550); });
   orb.addEventListener('pointerup', function () { clearTimeout(langT); });orb.addEventListener('pointermove', function (e) { if (drag && drag.moved) clearTimeout(langT); });
   function toggle() { /* Gäste (Beta-Tester): Kugel = Rückmeldung an pof, landet auf dem Board „Beta-Feedback“ */
-    try { var sb = P.querySelector('.send'); if (sb) sb.textContent = gast() ? 'An pof' : 'An Claude'; P.setAttribute('aria-label', gast() ? 'Rückmeldung an pof' : 'Nachricht an Claude'); } catch (e) {}
+    P.setAttribute('aria-label', gast() ? 'Rückmeldung an pof' : 'Suchen oder Nachricht an Claude');
     if (vbQuelle && !offen) { if (lang) return; try { vbQuelle.postMessage({ pofEinst: 1 }, '*'); haptic('light'); } catch (e) { vbQuelle = null; } return; }
     offen ? closePanel() : openPanel(); }
   /* „Abbrechen“ verwirft wirklich (Esc und Bereichswechsel schicken weiter automatisch ab, damit nichts verloren geht) */
   P.querySelector('.x').onclick = function () { stopRec(); setText(''); sendB.disabled = true; try { localStorage.removeItem('pofOrbEntwurf'); } catch (e) {} closePanel(); };
-  ta.addEventListener('input', function () { sendB.disabled = !ta.value.trim(); grow(); try { localStorage.setItem('pofOrbEntwurf', ta.value); } catch (e) {} });
+  ta.addEventListener('input', function () { sendB.disabled = !ta.value.trim() && !(fehler && bi); grow(); bildZeigen(); try { localStorage.setItem('pofOrbEntwurf', ta.value); } catch (e) {} });
   ta.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { sendB.click(); return; }
     if (!nurSuche()) return;   /* Pfeile und Enter gehören nur beim Suchen den Treffern */
@@ -275,7 +289,7 @@
   D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && offen) closePanel(); });
   /* Eine Suche für alles: ⌘K, Logo in der Leiste und „suche …“ öffnen diese Karte */
   window.pofSuche = function (q) { if (offen) { if (q) setText(q); return; } openPanel({ tippen: 1, text: q || '' }); };
-  addEventListener('keydown', function (e) { if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || String(e.key).toLowerCase() !== 'k' || !window.pofOrbApi || gast() || zuTief()) return; e.preventDefault(); e.stopImmediatePropagation(); offen ? closePanel(true) : openPanel({ tippen: 1 }); }, true);
+  addEventListener('keydown', function (e) { if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || String(e.key).toLowerCase() !== 'k' || !window.pofOrbApi || zuTief()) return; e.preventDefault(); e.stopImmediatePropagation(); offen ? closePanel(true) : openPanel({ tippen: 1 }); }, true);
   /* Tippen außerhalb schließt nur, wenn noch nichts gesagt wurde – sonst läuft das Diktat weiter (vorher ging die Notiz dabei verloren) */
   D.addEventListener('pointerdown', function (e) { if (offen && !P.contains(e.target) && !orb.contains(e.target) && !recOn && !ta.value.trim()) closePanel(); }, true);
   if (window.visualViewport) visualViewport.addEventListener('resize', function () { if (offen) placePanel(); });
@@ -294,12 +308,16 @@
     return null;
   }
   sendB.onclick = function () {
-    var text = ta.value.trim(); if (!text || imSenden) return; imSenden = true; try { senden(text); } finally { imSenden = false; } };
+    var text = ta.value.trim(), mit = bi && !blE.hidden; if ((!text && !(fehler && mit)) || imSenden) return;
+    /* Das Bild ist meist schon oben, bis du fertig gesprochen hast. Sonst kurz warten, höchstens 4 Sekunden, dann ohne. */
+    if (mit && !bi.fertig && !bi.warte && navigator.onLine) { var b = bi; b.warte = 1; status('Das Bild geht noch mit …', false); sendB.disabled = true; Promise.race([b.p, new Promise(function (ok) { setTimeout(ok, 4000); })]).then(function () { sendB.disabled = false; sendB.click(); }); return; }
+    if (fehler) text = 'Fehler: ' + (text || 'siehe Bild, die Stelle ist eingekreist.');
+    imSenden = true; try { senden(text); } finally { imSenden = false; } };
   function senden(text) { stopRec();
     if (/^(?:suche?|finde?)\s/i.test(text) && trL.length) { nimm(0); return; }   /* „suche Regal“ und dann Senden: erster Treffer */
-    var b = befehl(text); if (b) { closePanel(true); setText(''); if (b !== 'Geöffnet') toast(b); haptic('success'); return; }
+    var b = !fehler && befehl(text); if (b) { closePanel(true); setText(''); if (b !== 'Geöffnet') toast(b); haptic('success'); return; }
     var api = window.pofOrbApi; if (!api) { toast('Noch nicht bereit, gleich nochmal.'); return; }
-    var ctx = { wo: C.wo, mode: C.mode, seite: C.web || '', aufgabe: C.task ? C.task.num : null, markiert: C.sel ? C.sel.id : null, zeit: Date.now() };
+    var ctx = { wo: C.wo, mode: C.mode, seite: C.web || '', aufgabe: C.task ? C.task.num : null, markiert: C.sel ? C.sel.id : null, zeit: Date.now() }; if (bi && bi.id && !blE.hidden) ctx.bild = bi.id;
     var ok;
     if (!navigator.onLine) { var Q = []; try { Q = JSON.parse(localStorage.getItem('pofOrbQ') || '[]'); } catch (e) {} Q.push({ text: text, ctx: ctx, ziel: ziel, task: C.task ? C.task.id : null }); try { localStorage.setItem('pofOrbQ', JSON.stringify(Q)); } catch (e) {}
       closePanel(true); setText(''); toast(Q.length + ' warten auf Netz – geht automatisch raus'); return; }
@@ -312,6 +330,15 @@
     else toast('Ging nicht – bist du angemeldet?');
   };
 
+  /* ---------- Zwei Finger lang drücken (v102): Fehler an dieser Stelle melden, auch in geöffneten Unter-Apps ---------- */
+  function zweiFinger(win, ab) { var t = 0, p = []; function weg() { clearTimeout(t); t = 0; } var o = { passive: true, capture: true };
+    win.addEventListener('touchstart', function (e) { weg(); if (e.touches.length !== 2 || offen || gast() || zuTief() || !window.pofOrbApi) return; p = [e.touches[0].clientX, e.touches[0].clientY, e.touches[1].clientX, e.touches[1].clientY];
+      t = setTimeout(function () { t = 0; var v = ab(); haptic('medium'); openPanel({ fehler: 1, x: (p[0] + p[2]) / 2 + v[0], y: (p[1] + p[3]) / 2 + v[1] }); }, 650); }, o);
+    win.addEventListener('touchmove', function (e) { if (t && (e.touches.length !== 2 || Math.hypot(e.touches[0].clientX - p[0], e.touches[0].clientY - p[1]) > 12 || Math.hypot(e.touches[1].clientX - p[2], e.touches[1].clientY - p[3]) > 12)) weg(); }, o);
+    win.addEventListener('touchend', weg, o); win.addEventListener('touchcancel', weg, o); }
+  zweiFinger(window, function () { return [0, 0]; });
+  (function () { var f = D.getElementById('wovF'); f && f.addEventListener('load', function () { try { var w = f.contentWindow; if (w.location.href === 'about:blank' || w.__pofZwei) return; w.__pofZwei = 1; zweiFinger(w, function () { var r = f.getBoundingClientRect(); return [r.left, r.top]; }); } catch (e) {} }); })();
+
   /* ---------- Ohne Netz gesammelte Notizen nachschicken ---------- */
   function nachschicken() { var Q = []; try { Q = JSON.parse(localStorage.getItem('pofOrbQ') || '[]'); } catch (e) {} if (!Q.length || !navigator.onLine || !window.pofOrbApi) return;
     var rest = Q.filter(function (q) { try { return !(q.ziel === 'board' && q.task && window.pofOrbApi.addToBoardId ? window.pofOrbApi.addToBoardId(q.task, q.text, q.ctx) : window.pofOrbApi.addToChat((q.ctx && q.ctx.wo ? '[' + q.ctx.wo + '] ' : '') + q.text, q.ctx)); } catch (e) { return true; } });
@@ -320,8 +347,8 @@
   /* ---------- Wann die Kugel sich versteckt ---------- */
   function zuTief() { var login = D.getElementById('login'), su = D.getElementById('suche'), pp = D.getElementById('pp'); return (login && !login.hidden) || (su && !su.hidden) || (pp && pp.classList.contains('on')) || B.classList.contains('vorschau'); }
   function sichtbar() {
-    var weg = zuTief() || !window.pofOrbApi, still = weg || B.classList.contains('chat');   /* im Chat ist das Feld schon da, dort ruht die Kugel */
-    var wv = D.getElementById('wov'); if (vbQuelle && !(wv && wv.classList.contains('on'))) { vbQuelle = null; orb.classList.remove('vbmode'); }
+    /* Im Chat ist das Feld schon da, dort ruht die Kugel. Die Klasse „chat“ bleibt aber auch auf der Startseite und unter einem Fenster stehen (daher verschwand das Logo nach Chat oder Roboter): nur wenn der Chat wirklich zu sehen ist. */
+    var wv = D.getElementById('wov'), weg = zuTief() || !window.pofOrbApi, still = weg || (B.classList.contains('chat') && !B.classList.contains('is-home') && !(wv && wv.classList.contains('on'))); if (vbQuelle && !(wv && wv.classList.contains('on'))) { vbQuelle = null; orb.classList.remove('vbmode'); }
     if (orb.classList.contains('hide') !== !!still) orb.classList.toggle('hide', !!still);
     orb.setAttribute('aria-label', gast() ? 'Rückmeldung an pof' : 'Suchen oder mit Claude sprechen');
     if (weg && offen) closePanel(true);

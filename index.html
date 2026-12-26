@@ -3935,8 +3935,9 @@ function bubble(it){
   if(it.kind==='frage'&&it.answer)h+=`<div class="ql"><b>Antwort:</b> ${esc(it.answer)}</div>`;
   if(Array.isArray(it.verstanden)&&it.verstanden.length){const n=it.verstanden.filter(v=>v&&v.ok).length;
     h+=`<div class="vst"><b>Claude hat verstanden · ${n} von ${it.verstanden.length} erledigt</b>${it.verstanden.map((v,i)=>`<span class="${v&&v.ok?'ok':''}"><i>${v&&v.ok?'✓':i+1}</i>${esc(v&&v.t||'')}</span>`).join('')}</div>`}
+  if(it.ctx&&it.ctx.bild)h+='<img class="stb" alt="Bild der Stelle">';/* v156: Bild, das die Kugel mitgeschickt hat; antippen macht es groß */
   h+=`<span class="tm">${realT(it)?fmtT(realT(it)):''}</span>`;
-  d.innerHTML=h;if(it.audio)d.querySelector('.vau').append(voicePlayer(it));return d;
+  d.innerHTML=h;{const st=d.querySelector('.stb');if(st){(window.pofThumb||window.pofBlob)(it.ctx.bild,st);st.onclick=()=>st.classList.toggle('gross')}}if(it.audio)d.querySelector('.vau').append(voicePlayer(it));return d;
 }
 function draw(){
   const w=$('chatWrap');if(!chatData){w.innerHTML='';return}
@@ -4297,8 +4298,10 @@ const ruhig=matchMedia('(prefers-reduced-motion:reduce)');
 function wachse(auf){if(auf&&von&&Date.now()-von.t>700)von=null;const e=von&&von.el;if(!e||ruhig.matches||!wov.animate||!document.body.classList.contains('is-home'))return;
   const r=e.getBoundingClientRect(),W=wov.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight)return;
   const k=Math.max(.05,r.width/W.width),klein='translate('+(r.left+r.width/2-W.left-W.width/2)+'px,'+(r.top+r.height/2-W.top-W.height/2)+'px) scale('+k+')',S='visible';
-  wov.animate(auf?[{transform:klein,opacity:0,borderRadius:'60px',visibility:S},{opacity:1,offset:.35},{transform:'none',opacity:1,borderRadius:'0px',visibility:S}]
-    :[{transform:'none',opacity:1,borderRadius:'0px',visibility:S},{opacity:1,offset:.45},{transform:klein,opacity:0,borderRadius:'60px',visibility:S}],{duration:auf?300:240,easing:auf?'cubic-bezier(.23,1,.32,1)':'cubic-bezier(.4,0,.2,1)'});
+  /* Bewegung und Deckkraft allein, damit sie die Grafikkarte übernimmt und auch läuft, während die Seite noch rechnet */
+  const zeit={duration:auf?300:240,easing:auf?'cubic-bezier(.23,1,.32,1)':'cubic-bezier(.4,0,.2,1)'};
+  wov.animate(auf?[{transform:klein,opacity:0},{opacity:1,offset:.35},{transform:'none',opacity:1}]:[{transform:'none',opacity:1},{opacity:1,offset:.45},{transform:klein,opacity:0}],zeit);
+  wov.animate(auf?[{borderRadius:'60px',visibility:S},{borderRadius:'0px',visibility:S}]:[{borderRadius:'0px',visibility:S},{borderRadius:'60px',visibility:S}],zeit);
   if(!auf)e.animate([{opacity:.2},{opacity:1}],{duration:240,easing:'ease-in'})}
 function leer(){try{const d=wf.contentDocument;if(!d||d.readyState!=='complete')return false;const b=d.body;return !b||(!b.children.length&&!(b.textContent||'').trim())}catch(e){return false}}
 function waechter(){if(wov.classList.contains('on')&&!unwinding&&leer()&&pages[D]){loading(true);expect='replace';setSrc(pages[D].u)}}
@@ -4345,7 +4348,10 @@ function bkWache(d,p){bkStop();const s0=S,n0=docN,d0=D,t0=Date.now(),w=bkW={};
     if(S!==s0||!wov.classList.contains('on')||docN!==n0||D!==d0||(markOf()>=0&&markOf()<d))return bkStop();
     if(Date.now()-t0<1200)return;bkStop();
     if(p&&p.u){D=d-1;pages.length=D+1;expect='replace';loading(true,p.u);setSrc(p.u);label()}else closeWeb({how:'back'})},80)}
-function webBack(){if(unwinding||!wov.classList.contains('on'))return;if(bkW){bkStop();closeWeb({how:'back'});return}const m=markOf(),d=m>=0?m:D;
+function webBack(){if(unwinding||!wov.classList.contains('on'))return;
+  /* Die nächste Seite lädt noch, die alte steht darunter: Laden abbrechen ist schon der Schritt zurück */
+  if(expect==='push'&&ld.classList.contains('on')){try{if(wf.contentDocument===ldD){wf.contentWindow.stop();expect=null;loading(false);return}}catch(e){}}
+  if(bkW){bkStop();closeWeb({how:'back'});return}const m=markOf(),d=m>=0?m:D;
   if(d>0){expect=null;const p=pages[d-1];if(!p||p.dn!==docN)loading(true);bkWache(d,p);try{wf.contentWindow.history.back()}catch(e){closeWeb({how:'back'})}return}
   closeWeb({how:'back'})}
 function reopenPrev(){if(!prevWeb)return false;const p=prevWeb;prevWeb=null;openWeb(p.u);return true}
@@ -5227,21 +5233,42 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'gerade':m<60?`vor ${m} Min.`:m<1440?`vor ${Math.round(m/60)} Std.`:`vor ${Math.round(m/1440)} T.`};
 const hhmm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 function openQ(){let n=0;for(const t of T.values()){if(t.archived)continue;for(const i of t.items||[])if(i.kind==='frage'&&!(i.answer||'').trim())n++}return n}
+/* ---- Zitat: jede Stunde ein anderes, antippen blättert. Lange drücken (v399) merkt es und öffnet das Zitat-Menü: Fächer an und aus, nur Gemerktes,
+   Werk nachschlagen. Abgetippte Markierungen aus der Bibliothek (Doc bib/zitate) mischen sich als Fach „Bücher“ darunter. Gemerktes liegt in profil/zitate. ---- */
+const WERK={'Ludwig Mies van der Rohe':'Neue Nationalgalerie, Berlin','Louis Sullivan':'Wainwright Building, St. Louis','Louis Kahn':'Salk Institute, La Jolla','Le Corbusier':'Villa Savoye, Poissy','Frank Lloyd Wright':'Fallingwater, Pennsylvania','Peter Zumthor':'Therme Vals','Dieter Rams':'Braun SK 4','Johann Wolfgang von Goethe':'Gartenhaus, Weimar','Leonardo da Vinci':'Vitruvianischer Mensch','Ansel Adams':'Moonrise, Hernandez','Dorothea Lange':'Migrant Mother','Robert Capa':'Omaha Beach, 1944','Bernd Becher':'Wassertürme (mit Hilla Becher)','Aaron Siskind':'Chicago 1949','Winston Churchill':'House of Commons, London','Albert Einstein':'Einsteinturm, Potsdam (Erich Mendelsohn)','Arthur Ashe':'Arthur Ashe Stadium, New York','Adolf Loos':'Haus Müller, Prag','Walter Gropius':'Bauhaus Dessau','Oscar Niemeyer':'Kathedrale von Brasília','Zaha Hadid':'phæno, Wolfsburg','Luis Barragán':'Casa Barragán, Mexiko-Stadt','Hans Hollein':'Museum Abteiberg, Mönchengladbach','Karl Friedrich Schinkel':'Altes Museum, Berlin','Robert Venturi':'Vanna Venturi House, Philadelphia','Bjarke Ingels':'8 House, Kopenhagen','Charles Eames':'Eames House, Los Angeles','Eliel Saarinen':'Hauptbahnhof Helsinki','Leon Battista Alberti':'Santa Maria Novella, Florenz','Richard Buckminster Fuller':'Biosphère, Montreal','Glenn Murcutt':'Marie Short House, Kempsey','Heinrich Tessenow':'Festspielhaus Hellerau','Vitruv':'De architectura','Henri Cartier-Bresson':'Hinter dem Gare Saint-Lazare, 1932','Juhani Pallasmaa':'Die Augen der Haut'};
+let ZW=(()=>{try{return JSON.parse(localStorage.getItem('pofZitate')||'null')}catch(e){return null}})()||{g:[],aus:[],nur:false,ts:0},ZB=[],zPlus=0,zJetzt=null;
+const zAlle=()=>((window.POF_ZITATE&&POF_ZITATE.length)?POF_ZITATE:[['Weniger ist mehr.','Ludwig Mies van der Rohe','Architektur'],['Weniger, aber besser.','Dieter Rams','Design'],['Alles fließt.','Heraklit','Philosophie']]).concat(ZB);
+function zitat(weiter){const el=$('hZitat');if(!el)return;const alle=zAlle();let Z=alle.filter(q=>ZW.nur&&ZW.g.length?ZW.g.includes(q[0]):!ZW.aus.includes(q[2]));if(!Z.length)Z=alle;
+  /* Reihenfolge je Tag fest gemischt (Tag als Startwert), damit sich innerhalb eines Tages nichts wiederholt */
+  let sd=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)*2654435761%4294967296;const rnd=()=>(sd=(sd*1664525+1013904223)%4294967296)/4294967296;
+  const R=Z.map((_,i)=>i);for(let i=R.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[R[i],R[j]]=[R[j],R[i]]}
+  const q=Z[R[(new Date().getHours()+zPlus)%R.length]],h=`„${esc(q[0])}“ <span>— ${esc(q[1])}</span>`;if(el.__h===h)return;el.__h=h;zJetzt=q;
+  if(weiter){el.style.opacity=0;setTimeout(()=>{el.innerHTML=h;el.style.opacity=1},220)}else el.innerHTML=h}
+{const el=$('hZitat');let t=0,p=null,lang=false;el.title='Antippen: nächstes · lange drücken: merken und Fächer wählen';
+ const speichern=()=>{ZW.ts=Date.now();try{localStorage.setItem('pofZitate',JSON.stringify(ZW))}catch(e){}if(!B.classList.contains('guest'))(async()=>{try{(await claude.use('db')).doc('profil/zitate').set(ZW)}catch(e){}})()};
+ const zu=()=>{const m=$('zmenu');if(m){m.classList.remove('on');setTimeout(()=>m.remove(),200)}};
+ const menu=()=>{zu();const q=zJetzt;if(!q)return;const m=document.createElement('div');m.id='zmenu';m.setAttribute('role','dialog');m.setAttribute('aria-label','Zitat');
+   const male=()=>{const an=ZW.g.includes(q[0]),F=[...new Set(zAlle().map(x=>x[2]))],w=WERK[q[1]];
+     m.innerHTML=`<p>„${esc(q[0])}“<small>${esc(q[1])}${w?` · <a href="https://de.wikipedia.org/w/index.php?search=${encodeURIComponent(w)}" target="_blank" rel="noopener">${esc(w)}</a>`:''}</small></p><div class="zf">${F.map(f=>`<button type="button" data-f="${esc(f)}" aria-pressed="${!ZW.aus.includes(f)}">${esc(f)}</button>`).join('')}</div><div class="zr"><button type="button" data-a="merk" class="${an?'':'primary '}btn">${an?'Nicht mehr merken':'Merken'}</button>${ZW.g.length?`<button type="button" class="btn" data-a="nur" aria-pressed="${!!ZW.nur}">Nur Gemerkte (${ZW.g.length})</button>`:''}</div>`};
+   male();document.body.append(m);void m.offsetWidth;m.classList.add('on');const r=el.getBoundingClientRect();if(!mob()){m.style.left=r.left+'px';m.style.top=r.bottom+12+'px'}
+   m.onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset.f;
+     if(f){const i=ZW.aus.indexOf(f);i<0?ZW.aus.push(f):ZW.aus.splice(i,1);if(ZW.aus.length>=new Set(zAlle().map(x=>x[2])).size)ZW.aus=[]}
+     else if(b.dataset.a==='merk'){const i=ZW.g.indexOf(q[0]);i<0?ZW.g.push(q[0]):ZW.g.splice(i,1);if(!ZW.g.length)ZW.nur=false}
+     else ZW.nur=!ZW.nur;tap('light');speichern();male();if(f||b.dataset.a==='nur')zitat(true)}};
+ el.addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('a'))return;lang=false;p=[e.clientX,e.clientY];clearTimeout(t);t=setTimeout(()=>{t=0;lang=true;tap('medium');if(zJetzt&&!ZW.g.includes(zJetzt[0])){ZW.g.push(zJetzt[0]);speichern()}menu()},450)});
+ addEventListener('pointermove',e=>{if(t&&p&&Math.hypot(e.clientX-p[0],e.clientY-p[1])>9){clearTimeout(t);t=0}});['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>{clearTimeout(t);t=0}));
+ el.addEventListener('contextmenu',e=>e.preventDefault());
+ el.addEventListener('click',e=>{if(lang){lang=false;return}zPlus++;zitat(true)});
+ document.addEventListener('pointerdown',e=>{const m=$('zmenu');if(!m||m.contains(e.target))return;zu();/* der Tipp schließt nur das Menü und öffnet nichts darunter */const s=v=>{v.stopPropagation();v.preventDefault()};document.addEventListener('click',s,{capture:true,once:true});setTimeout(()=>document.removeEventListener('click',s,true),500)},true);addEventListener('keydown',e=>{if(e.key==='Escape')zu()});
+ (async()=>{try{const d=await claude.use('db');d.doc('profil/zitate').onSnapshot(s=>{const x=s.exists&&s.data();if(x&&(x.ts||0)>(ZW.ts||0)){ZW={g:x.g||[],aus:x.aus||[],nur:!!x.nur,ts:x.ts};try{localStorage.setItem('pofZitate',JSON.stringify(ZW))}catch(e){}zitat()}});
+   let TX={};const BU=new Map(),bau=()=>{ZB=Object.entries(TX).map(([k,t])=>[String(t||'').trim().replace(/^[„"»]|[“"«]$/g,''),(b=>b?[b.author,b.title].filter(Boolean).join(', '):'aus deiner Bibliothek')(BU.get(k.split('|')[0])),'Bücher']).filter(q=>q[0].length>8&&q[0].length<220);zitat()};
+   d.doc('bib/zitate').onSnapshot(s=>{TX=(s.exists&&s.data().t)||{};bau()});d.collection('bib').onSnapshot(s=>{for(const c of s.docChanges())BU.set(c.doc.id,c.doc.data()||{});if(Object.keys(TX).length)bau()})}catch(e){}})()}
 function renderHome(){
   /* Abos der Startseite nur einmal anlegen (vorher bei jedem Neuzeichnen neu: alle 30 s neun Zuhörer mehr, App wurde mit der Zeit ruckelig) */
   const HA=renderHome.abo||(renderHome.abo={});
   /* Nur neu schreiben, was sich geändert hat (sonst alle 30 s Neuaufbau und Layout unter dem Finger) */
   const setH=(el,h)=>{if(!el||el.__h===h)return false;el.__h=h;el.innerHTML=h;return true};
-  {/* Zitate: große Sammlung in zitate.js (Architektur, Fotografie, Design, Kunst, Philosophie). Jede Stunde ein anderes, 24 verschiedene am Tag; Antippen blättert weiter. */
-   const Z=(window.POF_ZITATE&&POF_ZITATE.length)?POF_ZITATE:[['Weniger ist mehr.','Ludwig Mies van der Rohe','Architektur'],['Weniger, aber besser.','Dieter Rams','Design'],['Alles fließt.','Heraklit','Philosophie']];
-   const W={'Ludwig Mies van der Rohe':'Neue Nationalgalerie, Berlin','Louis Sullivan':'Wainwright Building, St. Louis','Louis Kahn':'Salk Institute, La Jolla','Le Corbusier':'Villa Savoye, Poissy','Frank Lloyd Wright':'Fallingwater, Pennsylvania','Peter Zumthor':'Therme Vals','Dieter Rams':'Braun SK 4','Johann Wolfgang von Goethe':'Gartenhaus, Weimar','Leonardo da Vinci':'Vitruvianischer Mensch','Ansel Adams':'Moonrise, Hernandez','Dorothea Lange':'Migrant Mother','Robert Capa':'Omaha Beach, 1944','Bernd Becher':'Wassertürme (mit Hilla Becher)','Aaron Siskind':'Chicago 1949','Winston Churchill':'House of Commons, London','Albert Einstein':'Einsteinturm, Potsdam (Erich Mendelsohn)','Arthur Ashe':'Arthur Ashe Stadium, New York','Adolf Loos':'Haus Müller, Prag','Walter Gropius':'Bauhaus Dessau','Oscar Niemeyer':'Kathedrale von Brasília','Zaha Hadid':'phæno, Wolfsburg','Luis Barragán':'Casa Barragán, Mexiko-Stadt','Hans Hollein':'Museum Abteiberg, Mönchengladbach','Karl Friedrich Schinkel':'Altes Museum, Berlin','Robert Venturi':'Vanna Venturi House, Philadelphia','Bjarke Ingels':'8 House, Kopenhagen','Charles Eames':'Eames House, Los Angeles','Eliel Saarinen':'Hauptbahnhof Helsinki','Leon Battista Alberti':'Santa Maria Novella, Florenz','Richard Buckminster Fuller':'Biosphère, Montreal','Glenn Murcutt':'Marie Short House, Kempsey','Heinrich Tessenow':'Festspielhaus Hellerau','Vitruv':'De architectura','Henri Cartier-Bresson':'Hinter dem Gare Saint-Lazare, 1932','Juhani Pallasmaa':'Die Augen der Haut'};
-   /* Reihenfolge je Tag fest gemischt (Tag als Startwert), damit sich innerhalb eines Tages nichts wiederholt */
-   const tag=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);let sd=tag*2654435761%4294967296;const rnd=()=>(sd=(sd*1664525+1013904223)%4294967296)/4294967296;
-   const R=Z.map((_,i)=>i);for(let i=R.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[R[i],R[j]]=[R[j],R[i]]}
-   const el=$('hZitat');let pos=(new Date().getHours()+(window.__zitPlus||0))%R.length;
-   const zeig=()=>{const q=Z[R[pos]],w=W[q[1]];el.innerHTML=`„${esc(q[0])}“ <span>— ${esc(q[1])}</span>`+(w?` <a class="zw" href="https://de.wikipedia.org/w/index.php?search=${encodeURIComponent(w)}" target="_blank" rel="noopener">Werk: ${esc(w)} ↗</a>`:'');el.title=(q[2]||'')+' · antippen für das nächste'};
-   if(el){zeig();if(!el.__zit){el.__zit=1;el.style.cursor='pointer';el.style.transition='opacity .35s ease';el.addEventListener('click',e=>{if(e.target.closest('a'))return;window.__zitPlus=(window.__zitPlus||0)+1;el.style.opacity=0;setTimeout(()=>{window.renderHomeZitat&&renderHomeZitat()},330)})}
-     window.renderHomeZitat=()=>{pos=(new Date().getHours()+(window.__zitPlus||0))%R.length;zeig();el.style.opacity=1}}}
+  zitat();
   /* v192 Gründungs-Fortschritt, bis alle Schritte erledigt sind */
   (async()=>{try{if(HA.gew)return;HA.gew=1;const db=await window.claude.use('db');db.doc('finanzen/buch').onSnapshot(d=>{const c=(d.exists&&d.data().chk)||{},n=Object.values(c).filter(Boolean).length,N=14,b=$('hGew');if(!b)return;if(n>=N){b.hidden=true;return}
     b.hidden=false;b.innerHTML=`<span class="hd"><span>Gründung</span><span class="rn">${n} von ${N} erledigt</span></span><span class="film-fr">${Array.from({length:N},(_,i)=>`<i class="${i<n?'x':''}"></i>`).join('')}</span><span class="ft"><span class="rn">Schritte im Finanzbuch</span><span class="rn">${N-n} offen</span></span>`;b.onclick=()=>window.pofOpenWeb&&pofOpenWeb('finanzen/#start')})}catch(e){}})();
@@ -5272,7 +5299,7 @@ function renderHome(){
   for(const [id,t] of T){if(t.archived)continue;const n=t.allgemein?'Chat':'#'+t.num;for(const i of t.items||[]){
     if(i.by==='claude'&&i.kind!=='frage'&&i.at&&i.text)LZ.push({t:+i.at,text:i.text,task:id,n});
     if(i.ansAt&&i.answer&&i.by!=='claude')LZ.push({t:+i.ansAt,text:i.answer,task:id,n})}}
-  PRL.forEach(p=>{const t=+new Date(p.datum+'T'+(/^\d\d:\d\d/.test(p.bis||'')?p.bis.slice(0,5):'12:00'));if(t)LZ.push({t,text:p.titel.replace(/:? *\d\d\.\d\d\.\d{4}( \d\d:\d\d)?$/,''),k:'prot',n:'Protokoll'})});
+  PRL.forEach(p=>{const um=u=>/^\d\d:\d\d/.test(u||'')?+new Date(p.datum+'T'+u.slice(0,5)):0;let t=um(p.bis);if(!t||t>Date.now())t=um(p.von)||um('12:00');/* läuft heute noch: dann zählt der Beginn */if(t)LZ.push({t,text:p.titel.replace(/:? *\d\d\.\d\d\.\d{4}( \d\d:\d\d)?$/,''),k:'prot',n:'Protokoll'})});
   {const F=new Map();TD.forEach(x=>{if(x.done&&+x.doneAt){const m=Math.floor(x.doneAt/6e4);(F.get(m)||F.set(m,[]).get(m)).push(x)}});
    F.forEach(L=>LZ.push({t:+L[0].doneAt,text:L.length>1?L.length+' To-dos abgehakt':'Abgehakt: '+L[0].t,k:'todo',n:'To-do'}))}
   const jz=Date.now(),ges=new Set();let routine=0;LZ.sort((a,b)=>b.t-a.t);
@@ -5286,7 +5313,7 @@ function renderHome(){
     const qt=fq?String(fq.text||'').replace(/^Du wolltest:\s*/,'').split('\n')[0]:'';
     const big=fq?`<div class="hbig-w"><button class="f hbig" data-fb="1"><span class="k">Frage an dich${ft&&ft.title?' · '+esc(ft.title):''}</span><span class="q">${esc(qt)}</span><span class="acts"><span class="btn primary">Antworten</span>${q>1?`<span class="btn">Alle ${q} durchklicken</span>`:''}</span></button></div>`:'';
     const zeile=(n,t,d,k,w)=>`<li><button type="button" class="hz" data-k="${k}"><b class="n${w?' w':''}">${n}</b><span class="t">${esc(t)}</span><span class="d">${esc(d)}</span></button></li>`,Z=[];
-    FR.slice(0,1).forEach(f=>Z.push(zeile(f.d<=0?'heute':f.d,f.name,(f.d<=0?'':f.d===1?'Tag, ':'Tage, ')+f.frist,'uni',f.d<=21)));
+    FR.forEach(f=>Z.push(zeile(Math.max(0,f.d),f.name,f.d<=0?'Heute!':(f.d===1?'Tag, ':'Tage, ')+f.frist,'uni',f.d<=21)));
     const tdo=TD.filter(x=>!x.done&&x.g!=='claude').sort((a,b)=>(a.prio||3)-(b.prio||3)),auf=AUF.filter(a=>a.st!=='verschickt').length;
     if(tdo.length)Z.push(zeile(tdo.length,tdo.length>1?'To-dos für dich':'To-do für dich',(tdo.length>1?'zuerst: ':'')+tdo[0].t,'todo'));
     if(auf)Z.push(zeile(auf,auf>1?'Aufträge offen':'Auftrag offen','im Maker Space','maker'));
@@ -5306,11 +5333,12 @@ window.pofZahlAmSymbol=async an=>{try{if(!navigator.setAppBadge)return false;if(
   db.doc('todo/liste').onSnapshot(s=>{TD=(s.exists&&s.data().items)||[];renderHome()});
   /* Fristen aus Wettbewerbe und Studium auf der Startseite; v381: dazu Abgaben und Termine aus dem Kalender (Doc kalender/fristen, {list:[{titel,bis,ort}]}) */
   let WBL=[],KAL=[];
-  const fristen=()=>{const now=Date.now();
-    const A=WBL.filter(x=>x.bis&&x.bis>now-864e5&&x.empfehlung!=='nein').map(x=>({name:x.name,frist:x.frist||'',fach:x.fach||'',bis:x.bis,ja:x.empfehlung==='ja'}));
-    const K=KAL.map(x=>({name:x.titel||x.name||'Termin',frist:'aus dem Kalender',fach:x.ort||'',bis:+new Date(x.bis),ja:true})).filter(x=>x.bis&&x.bis>now-864e5);
-    const F=[...A,...K].sort((a,b)=>((a.ja?0:1)-(b.ja?0:1))||a.bis-b.bis).slice(0,3);FR=F.map(x=>({name:x.name,frist:x.frist,d:Math.ceil((x.bis-now)/864e5)}));renderHome();
-    };
+  /* v427/v403: die nächsten drei. Erst Empfohlenes und Kalender, dann der Rest; gezeigt nach Datum. Läuft vorher eine Anmeldung ab, zählt sie. */
+  const fristen=()=>{const now=Date.now(),tag=864e5,heute=new Date().setHours(0,0,0,0);
+    const ziel=x=>{const m=/Anmeld\D*(\d\d?)\.(\d\d?)\./i.exec(x.frist||'');if(m){const b=new Date(x.bis);let t=new Date(b.getFullYear(),m[2]-1,+m[1],23,59);if(t>b)t.setFullYear(t.getFullYear()-1);if(+t>now)return{bis:+t,was:'Anmeldung bis'}}return{bis:x.bis,was:'bis'}};
+    const A=WBL.filter(x=>x.bis&&x.bis>now-tag&&x.empfehlung!=='nein').map(x=>({name:x.name,ja:x.empfehlung==='ja',...ziel(x)}));
+    const K=KAL.map(x=>({name:x.titel||x.name||'Termin',bis:+new Date(x.bis),was:x.ort?x.ort+',':'am',ja:true})).filter(x=>x.bis&&x.bis>now-tag);
+    FR=[...A,...K].sort((a,b)=>((a.ja?0:1)-(b.ja?0:1))||a.bis-b.bis).slice(0,3).sort((a,b)=>a.bis-b.bis).map(x=>({name:x.name,d:Math.round((new Date(x.bis).setHours(0,0,0,0)-heute)/tag),frist:x.was+' '+new Date(x.bis).toLocaleDateString('de-DE',{day:'numeric',month:'long'})}));renderHome()};
   db.doc('uni/wettbewerbe').onSnapshot(s=>{WBL=(s.exists&&s.data().list)||[];fristen()},()=>{});
   db.doc('kalender/fristen').onSnapshot(s=>{KAL=(s.exists&&s.data().list)||[];fristen()},()=>{});
 }catch(e){}})();
@@ -5468,9 +5496,10 @@ async function spiegel(){
     let done={};try{done=JSON.parse(localStorage.getItem('pof_spiegel_done')||'{}')}catch(e){}
     const j=await window.pofApi('list',{});const imgs=[];
     for(const d of (j.docs||[])){if(d.col!=='tasks'||d.deleted||!d.data)continue;
-      for(const it of (d.data.items||[])){if(it.type!=='image'||!it.asset||(it.by&&it.by!=='pof'))continue;
+      for(let it of (d.data.items||[])){if(it.ctx&&it.ctx.bild&&it.type!=='image')it={type:'image',asset:it.ctx.bild,by:it.by,at:it.at,id:it.id+'_stelle'};/* Bild der Stelle aus der Kugel */if(it.type!=='image'||!it.asset||(it.by&&it.by!=='pof'))continue;
         const t=new Date(it.at||0);const stamp=t.getFullYear()%100+''+two(t.getMonth()+1)+two(t.getDate())+'-'+two(t.getHours())+two(t.getMinutes());
         imgs.push({f:`${d.doc_id==='allgemein'?'7':(d.data.num||d.doc_id)}_${stamp}_${it.id}.jpg`,asset:it.asset})}}
+
     if(window.pofNative&&typeof window.pofNative.spiegelUrl==='function'){
       const todo=imgs.filter(im=>!done[im.f]);
       for(let i=0;i<todo.length;i+=50){const part=todo.slice(i,i+50);
@@ -5606,6 +5635,15 @@ body.guest #home .hlogo{display:block;font-size:27px;line-height:1;margin:0 0 18
 #home .hdate{display:block;margin:0;padding:0;text-align:left;font:600 40px/1.05 var(--ui);letter-spacing:-.03em;color:var(--ink)}
 #home .hzitat{margin:10px 0 0;font-style:normal;font-size:14px;color:var(--mute);text-wrap:pretty}
 #home .hzitat span{color:var(--mute)}
+#home .hzitat{cursor:pointer;transition:opacity 220ms ease;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* Zitat-Menü (lange drücken) */
+#zmenu{position:fixed;z-index:2500;width:min(420px,calc(100vw - 20px));padding:18px;background:var(--card);border:1px solid var(--line2);border-radius:var(--r-frame);box-shadow:var(--sh2);opacity:0;transform:translateY(-6px);transition:opacity var(--d2) ease,transform var(--d2) var(--ease)}
+#zmenu.on{opacity:1;transform:none}
+#zmenu p{margin:0;font-size:16px;line-height:1.4;text-wrap:pretty}#zmenu small{display:block;margin-top:6px;font-size:13px;color:var(--mute)}#zmenu a{text-underline-offset:3px}
+#zmenu .zf,#zmenu .zr{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+#zmenu .zf button{min-height:36px;padding:0 12px;border:1px solid var(--line2);border-radius:var(--r-frame);background:none;color:var(--mute);font:500 13px var(--ui)}#zmenu .zf button[aria-pressed=true]{border-color:var(--ink2);color:var(--ink)}
+#zmenu .btn{min-height:40px}#zmenu .btn[aria-pressed=true]{border-color:var(--ink)}
+@media(max-width:760px){#zmenu{left:10px;right:10px;width:auto;top:calc(150px + var(--sat))}}
 .hleute{display:flex;gap:10px;align-items:center;width:100%;margin:18px 0 0;padding:10px 14px;border:1px solid var(--red);border-radius:var(--r-frame);background:none;color:var(--ink2);font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
 .hleute[hidden]{display:none}.hleute em{margin-left:auto;font-style:normal;color:var(--mute)}
 .hconn{border-radius:var(--r-frame);margin:18px 0 0}
@@ -5664,7 +5702,12 @@ body.guest #home .hlogo{display:block;font-size:27px;line-height:1;margin:0 0 18
 #home .hgr.fest .hg>span:not(.tile){font-size:15px;color:var(--ink)}
 @media(min-width:1181px){#home .hgr.fest{display:none}}
 #home .hlinks{margin:0}
-#home .hselten{border-radius:var(--r-frame);margin:0}
+/* Selten genutzt: eine ruhige Zeile wie „Einstellungen“, aufgeklappt im selben Raster */
+#home .hselten{display:block;margin:0;padding:0;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0}
+#home .hselten[hidden]{display:none}
+#home .hsel-t{min-height:54px;padding:0;font-size:15px;color:var(--ink)}
+#home .hsel-t small{background:none;padding:0;font:400 10.5px/1 var(--rand);color:var(--edge)}
+#home .hselten .hgrid{margin:0 0 22px}
 /* Randspalte: Zuletzt von Claude, Offen, Fortschritt */
 #home .hcols{display:grid;grid-template-columns:minmax(0,1fr);gap:36px;align-content:start}
 #home .hsec{gap:16px;margin:0 0 14px}
@@ -5737,6 +5780,7 @@ body.guest #home .hlogo{display:block;font-size:27px;line-height:1;margin:0 0 18
 /* Handy: Aufgabenliste schiebt sich von links herein (hinaus tat sie es schon) */
 @media(max-width:760px){body.listv:not(.desk):not(.vase):not(.frag):not(.stat):not(.rh):not(.ls):not(.bib):not(.chat) .side{transition:transform 240ms var(--ease)}}
 @media(prefers-reduced-motion:reduce){.pp .ppb,#neuS .p,#zitS .zp,.bnew form,.binfo .bi-c{transform:none!important}}
+.bub .stb{display:block;width:104px;margin-top:9px;border-radius:var(--r-frame);border:1px solid var(--line2);cursor:zoom-in;transition:width var(--d3) var(--ease)}.bub .stb.gross{width:min(560px,100%);cursor:zoom-out}
 /* Startseite: erste Zahlen blenden sanft ein, sobald sie da sind */
 #home:not(.hload) #hToday{animation:pofEin 240ms var(--ease) both}
 @keyframes pofEin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
