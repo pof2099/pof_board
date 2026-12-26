@@ -247,7 +247,7 @@ function kurvenBauen(d,name){const bahn=d.art==='bahn';let K=d.roh.map(p=>p.filt
   const B=[1e9,-1e9,1e9,-1e9,1e9,-1e9];K.forEach(k=>k.p.forEach(q=>{for(let i=0;i<3;i++){B[2*i]=Math.min(B[2*i],q[i]);B[2*i+1]=Math.max(B[2*i+1],q[i])}}));
   return {name,art:d.art,K,lh,eine,n:s+1,mass:[0,1,2].map(i=>B[2*i+1]-B[2*i])}}
 let lhVor=0;   /* Schichthöhe vor dem Laden: die der Datei gilt nur für die Datei */
-function quelle(q){if(P.quelle==='kurven'&&q!=='kurven'&&lhVor){P.lh=lhVor;lhVor=0}if(q==='kurven'&&KUR){P.offen=true;if(P.quelle!=='kurven')lhVor=P.lh;if(KUR.lh>.05)P.lh=KUR.lh}P.quelle=q;P.teil=1;sliders($('pS'),RS)}
+function quelle(q){if(P.quelle==='kurven'&&q!=='kurven'&&lhVor){P.lh=lhVor;lhVor=0}if(q==='kurven'&&KUR){P.offen=true;if(!lhVor)lhVor=P.lh;if(KUR.lh>.05)P.lh=KUR.lh}P.quelle=q;P.teil=1;sliders($('pS'),RS)}
 function kurvenLaden(t,name){KUR=kurvenBauen(kurvenLesen(t),name);kMeldung=KUR?'':t.trim()?'Keine Punkte gefunden. Erwartet wird je Zeile x, y, z.':'';P.weiter=false;if(KUR)P.lage=KUR.art==='bahn'?'datei':'zelle';quelle('kurven');neu()}
 function kurvenSchichten(){if(!KUR)return [];let K=KUR.K;const wand=!P.v&&K.every(k=>k.p.auf!=null);   /* Skript: „Multiple open Curves (Wall)“ sortiert nicht, die anderen Eingänge nach Höhe */
   if(P.lage!=='datei'&&!wand)K=[...K].sort((a,b)=>a.z-b.z);const L=[];for(const k of K){const l=L[L.length-1];if(l&&l.s===k.s)l.loops.push(k.p);else L.push({z:k.a,s:k.s,loops:[k.p]})}return L}
@@ -538,7 +538,7 @@ function anzeigen(){const r=RES,[sk,st]=stand(),zeile=st?`<span class="st ${sk}"
     `<details${auf?' open':''}><summary>So kommt die Bahn ins Skript</summary><ol><li>Punktliste in ein Panel einfügen, dahinter ein „Point“.</li><li>In den Baustein „Plane“ der Gruppe „Start and End Point“ stecken, alte Leitung lösen. So bleiben Lage und Höhe.</li><li>„Cull First“ ${r.ca}, „Cull Last“ ${r.ce}, „Limit points to“ mindestens ${r.ziel.length-2}, „Part No.“ 1.</li></ol>Die CSV hat je Ziel x;y;z (Brett-Ecke = 0 | 0), Extruder (gilt ab Ankunft), Tempo, Pause und Teil.</details>`;
   const L=[['#b4562b','','Druck']];if(r.w)L.push(['#8f8a80','','schon gedruckt']);L.push(['','d','ohne Ton']);if(fundListe().length)L.push(['#d83a2a','',P.offen||!BEF.offen.length||fertigeBahn()?(BEF.sprung.length?'Sprung':'offen'):BEF.sprung.length?'fehlt, Sprung':'fehlt']);
   $('leg').innerHTML=L.map(([f,c,t])=>`<span><i class="${c}" style="background:${f}"></i>${t}</span>`).join('')+`<span><i style="background:#2f5fd2;height:6px;width:6px;border-radius:50%"></i>Naht</span><span><i style="background:#a8650e;height:8px;width:8px;border-radius:50%"></i>Eimer</span>`;
-  drawGrid();try{localStorage.setItem('pofDruckbahn',JSON.stringify({...P}))}catch(e){}pofWant()}
+  drawGrid();try{localStorage.setItem('pofDruckbahn',JSON.stringify({...P,lh:lhVor||P.lh}))}catch(e){}pofWant()}
 function rechneMit(o){const keep={...P};Object.assign(P,o);const r=rechnen().r;Object.assign(P,keep);return r}
 let lastKam='';
 function neu(o){if(!o||!o.fund)fundI=-1;rechne();zeichne();anzeigen();const k=P.quelle+'|'+(RES?Math.round(RES.eimer[2]/50):BEF?'offen':'leer');if(k!==lastKam&&fundI<0){lastKam=k;einpassen()}}
