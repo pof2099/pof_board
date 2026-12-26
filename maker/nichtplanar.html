@@ -9,10 +9,18 @@
 <link rel="stylesheet" href="maker.css">
 <style>
 .amp{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:12.5px;font-variant-numeric:tabular-nums}
-.amp b{font-weight:500;text-align:right}.amp .ok{color:var(--green)}.amp .warn{color:var(--amber)}.amp .bad{color:var(--red)}
+.amp b{font-weight:500;text-align:right}#panel .amp b.ok{color:var(--green)}#panel .amp b.warn{color:var(--amber)}#panel .amp b.bad{color:var(--red)}
 .graph{width:100%;height:92px;background:var(--card2);border:1px solid var(--line);border-radius:var(--r-ctl,6px);touch-action:none;display:block}
 .note{background:var(--card2);border:1px solid var(--line);border-radius:var(--r-ctl,6px);padding:10px 12px;font-size:12px;line-height:1.5;color:var(--ink2)}
 input[type=file]{display:none}
+/* Passt der Kopf? Urteil, Seitenansicht, Abhilfe */
+.urteil{display:flex;align-items:baseline;gap:8px;font-size:14px;font-weight:600;letter-spacing:-.01em;margin:0 0 8px}
+.urteil::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}.urteil.ok{color:var(--green)}.urteil.warn{color:var(--amber)}.urteil.bad{color:var(--red)}
+#kopfBild{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame,3px)}
+#kInfo{margin:8px 0 0}
+/* Urteil auch auf der Bühne, unter den Maßen */
+#size{text-align:left;cursor:pointer}#size .st{display:block;margin-top:4px}#size .st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px}
+#size .ok{color:var(--green)}#size .warn{color:var(--amber)}#size .bad{color:var(--red)}
 </style>
 <script src="leise.js"></script><script src="../theme.js"></script>
 <link rel="stylesheet" href="kontaktbogen.css">
@@ -24,7 +32,7 @@ input[type=file]{display:none}
       <h1>Nicht-planar <span data-ver="nichtplanar"></span></h1>
       <p class="sub">Nach dem „Nonplanar Crv Generator“ aus deinem HiWi-Ordner: Die Schichten gehen von einer ebenen Fläche Schritt für Schritt in eine gewölbte über. Heraus kommen geschlossene Kurven für den Druckpfad.</p>
     </div>
-    <div class="grp"><h2>Körper</h2><div class="seg" id="body"><button data-k="vase" class="on">Vase</button><button data-k="zyl">Zylinder</button><button data-k="schale">Schale</button><button data-k="stl">Eigene STL</button></div>
+    <div class="grp"><h2>Körper</h2><div class="seg" id="body"><button data-k="zyl" class="on">Zylinder</button><button data-k="schale">Schale</button><button data-k="stl">Eigene STL</button><button data-k="vase">Vase</button></div>
       <input type="file" id="stlFile" accept=".stl"><p class="muted" id="bodyInfo"></p><div id="bparams"></div></div>
     <div class="grp"><h2>Wölbung</h2>
       <div class="seg" id="side"><button data-k="oben" class="on">oben gewölbt</button><button data-k="unten">unten gewölbt</button></div>
@@ -34,16 +42,18 @@ input[type=file]{display:none}
       <canvas class="graph" id="graph" width="600" height="184"></canvas>
       <div class="pre" id="gpre" style="margin-top:8px"></div>
       <p class="muted">Punkte ziehen. Die Form gilt für alle vier Kanten des Rahmens; gegenüberliegende Ecken liegen gleich hoch (wie im Skript: Dispatch, Flip, Weave).</p></div>
+    <div class="grp" id="gK"><h2>Passt der Kopf? <small>Bambu X2D</small></h2><p class="urteil" id="urteil"></p>
+      <canvas id="kopfBild" width="640" height="312" role="img" aria-label="Schnitt an der engsten Stelle: Düse, Kopf-Unterseite und die Schicht daneben"></canvas><p class="muted" id="kInfo"></p></div>
     <div class="grp"><h2>Prüfung</h2><div class="amp" id="amp"></div><p class="muted" id="ampInfo"></p></div>
-    <div class="grp"><h2>Anzeige</h2><div class="seg" id="show"><button data-k="kurven" class="on">Kurven</button><button data-k="flaechen">Tween-Flächen</button><button data-k="koerper" class="on">Körper</button></div></div>
+    <div class="grp"><h2>Anzeige</h2><div class="seg" id="show"><button data-k="kurven" class="on">Kurven</button><button data-k="flaechen">Tween-Flächen</button><button data-k="koerper" class="on">Körper</button><button data-k="kopf" class="on">Kopf</button></div></div>
     <div class="grp"><h2>Export</h2>
       <button class="btn primary" id="expObj">Kurven für Rhino / Grasshopper (OBJ)</button>
       <button class="btn" id="expCsv">Kurven als CSV (Schicht; x; y; z)</button>
-      <div class="note" style="margin-top:10px">In Rhino: Datei › Importieren › OBJ. Jede Schicht ist eine geschlossene Polylinie. Im Druckskript als „List of Multiple Curves“ einsetzen.<br>G-Code für den X2D erzeugt dieses Werkzeug noch nicht: Bei geneigten Bahnen kann die Düse am Teil anstoßen, das will ich erst mit dir am Drucker testen.</div></div>
+      <div class="note" style="margin-top:10px">In Rhino: Datei › Importieren › OBJ. Jede Schicht ist eine geschlossene Polylinie. Im Druckskript als „Custom: Multiple closed Curves“ einsetzen. Die <a href="druckbahn.html" style="color:inherit">Druckbahn</a> liest beide Dateien und prüft sie.<br>G-Code für den X2D erzeugt dieses Werkzeug noch nicht. Zuerst kommt der Test mit drei Rampen (4°, 8°, 12°), den wir zusammen am Drucker machen.</div></div>
   </aside>
   <main id="stage">
     <div class="topbar"><a href="./">‹ Maker Space</a><span class="brand">Nicht-planar</span></div>
-    <div class="size" id="size"></div>
+    <button class="size" id="size" title="Zur Kopf-Prüfung"></button>
     <canvas id="c"></canvas>
     <div class="hint">Ziehen = drehen · zwei Finger = zoomen</div>
   </main>
@@ -57,8 +67,10 @@ import {STLLoader} from 'three/addons/loaders/STLLoader.js';
 const $=id=>document.getElementById(id);
 const de=(v,n=1)=>(+v).toFixed(n).replace('.',',');
 /* Standard im Grasshopper-Skript: Resolution 3, U Offset 3,08, V Offset 0, Layer Height 0,3, Graph = 5 Punkte auf der Geraden (0|0 … 1|1) */
-let P={body:'vase',H:90,d0:46,d1:58,bauch:14,res:3,U:3.08,V:0,lh:0.3,side:'oben',g:[0,0.25,0.5,0.75,1],show:{kurven:true,flaechen:false,koerper:true}};
-try{const s=JSON.parse(localStorage.getItem('pofNichtplanar')||'{}');Object.assign(P,s);if(P.body==='stl')P.body='vase'}catch(e){}
+let P={body:'zyl',H:90,d0:46,d1:58,bauch:14,res:3,U:3.08,V:0,lh:0.3,side:'oben',g:[0,0.25,0.5,0.75,1],show:{kurven:true,flaechen:false,koerper:true,kopf:true}};
+try{const s=JSON.parse(localStorage.getItem('pofNichtplanar')||'{}');Object.assign(P,s);P.show={kurven:true,flaechen:false,koerper:true,kopf:true,...(s.show||{})};if(P.body==='stl')P.body='zyl'}catch(e){}
+/* Kopf des X2D aus dem Druckerprofil von Bambu Studio (nozzle_height, extruder_clearance_max_radius). Nicht am Gerät gemessen. */
+const DUESE=4,KOPF=60,RESERVE=.5;
 const BP=[['H','Höhe',20,200,1,'mm'],['d0','Ø unten',20,150,1,'mm'],['d1','Ø oben',20,150,1,'mm'],['bauch','Bauch',-20,40,1,'mm']];
 const WP=[['res','Auflösung',1,10,1,''],['U','Offset hoch',0,20,0.02,'mm'],['V','Offset tief',0,20,0.02,'mm'],['lh','Schichthöhe',0.1,3,0.05,'mm']];
 const GPRE={'Sattel (Skript)':[0,0.25,0.5,0.75,1],'Hügel':[0,0.7,1,0.7,0],'Mulde':[1,0.3,0,0.3,1],'Welle':[0.5,1,0.5,0,0.5],'S-Kurve':[0,0.05,0.5,0.95,1]};
@@ -133,12 +145,22 @@ function compute(){makeProfile();const pos=bodyPositions(),nv=pos.length/3;
   // Prüfwerte: Schichtdicke (senkrechter Abstand zweier Flächen) und Neigung der Bahn
   let tmin=1e9,tmax=-1e9;for(let i=0;i<nv;i++){const t=Math.abs(C[i]-flat)/N;if(t<tmin)tmin=t;if(t>tmax)tmax=t}
   let amax=0;for(const L of loops){const p=L.pts;for(let i=1;i<p.length;i++){const dx=p[i][0]-p[i-1][0],dy=p[i][1]-p[i-1][1],dz=p[i][2]-p[i-1][2],h=Math.hypot(dx,dy);if(h>0.05){const a=Math.atan2(Math.abs(dz),h);if(a>amax)amax=a}}}
-  RES={pos,box:[x0,x1,y0,y1,z0,z1],N,loops,offen,tmin,tmax,amax:amax*180/Math.PI,Cz,flat,dist};return RES}
+  RES={pos,box:[x0,x1,y0,y1,z0,z1],N,loops,offen,tmin,tmax,amax:amax*180/Math.PI,Cz,flat,dist,kopf:kopfPruefen(loops)};return RES}
+/* Je Schicht: Wie viel höher liegt die Schicht irgendwo unter dem Kopf (60 mm um die Düse) als die Düsenspitze? Über 4 mm stößt der Kopf an.
+   Gerechnet für bis zu 60 Schichten mit je höchstens 260 Punkten; die beiden äußersten Schichten sind immer dabei. */
+function kopfPruefen(loops){const je=new Map();loops.forEach(L=>{const l=je.get(L.k);l?l.push(...L.pts):je.set(L.k,L.pts.slice())});const ks=[...je.keys()];if(!ks.length)return null;
+  const ds=[],step=Math.max(1,ks.length/60);let best=null;
+  for(let a=0;;a+=step){const i=Math.min(ks.length-1,Math.floor(a)),all=je.get(ks[i]),n=Math.max(1,Math.ceil(all.length/260)),p=all.filter((_,j)=>j%n===0);let lo=p[0],hi=p[0];
+    for(const q of all){if(q[2]<lo[2])lo=q;if(q[2]>hi[2])hi=q}p.push(lo,hi);   /* tiefster und höchster Punkt genau */
+    let d=0;for(const u of p)for(const v of p){const h=v[2]-u[2];if(h>d&&(v[0]-u[0])**2+(v[1]-u[1])**2<=KOPF*KOPF){d=h;if(!best||h>best.d)best={d:h,k:ks[i],tief:u,hoch:v}}}
+    ds.push([ks[i],d]);if(i===ks.length-1)break}
+  if(!best)best={d:0,k:ks[ks.length-1],tief:je.get(ks[0])[0],hoch:je.get(ks[0])[0]};
+  const eng=ds.filter(q=>q[1]>DUESE);return {...best,pts:je.get(best.k),zuviel:eng.length?[eng[0][0],eng[eng.length-1][0]]:null}}
 /* ---------- three ---------- */
 const canvas=$('c'),stage=$('stage');
 const R=new THREE.WebGLRenderer({canvas,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.5:2));
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xeceae6);
-const cam=new THREE.PerspectiveCamera(32,1,1,6000);cam.up.set(0,0,1);cam.position.set(210,-230,150);
+const cam=new THREE.PerspectiveCamera(32,1,1,6000);cam.up.set(0,0,1);cam.position.set(210,-230,150);if(innerWidth<760)cam.position.multiplyScalar(1.25);
 const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;
 scene.add(new THREE.HemisphereLight(0xffffff,0xbdb7ad,1.1));const dl=new THREE.DirectionalLight(0xffffff,1.2);dl.position.set(120,-160,260);scene.add(dl);
 const root=new THREE.Group();scene.add(root);
@@ -150,6 +172,27 @@ function surfMesh(f,color){const r=RES,[x0,x1,y0,y1]=r.box,n=28,pos=[];
     let y=y0+(y1-y0)*u,xa=x0+(x1-x0)*v0,xb=x0+(x1-x0)*v1;pos.push(xa,y,z(xa,y),xb,y,z(xb,y))}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
   return new THREE.LineSegments(g,new THREE.LineBasicMaterial({color,transparent:true,opacity:.55}))}
+/* Düse und Unterseite des Kopfs an der engsten Stelle, echte Größe. Rot, wenn die Schicht hineinragt */
+function kopf3d(k){const [x,y,z]=k.tief,bad=k.d>DUESE,add=(o,h)=>{o.position.set(x,y,z+h);root.add(o)};
+  const platte=new THREE.CircleGeometry(KOPF,96),rand=new THREE.RingGeometry(KOPF-.6,KOPF+.2,120),d=new THREE.CylinderGeometry(3.4,.6,DUESE,28);d.rotateX(Math.PI/2);
+  add(new THREE.Mesh(platte,new THREE.MeshBasicMaterial({color:bad?0xd83a2a:0x3a3a37,transparent:true,opacity:bad?.3:.14,side:THREE.DoubleSide,depthWrite:false})),DUESE);
+  add(new THREE.Mesh(rand,new THREE.MeshBasicMaterial({color:bad?0xd83a2a:0x3a3a37,side:THREE.DoubleSide})),DUESE);
+  add(new THREE.Mesh(d,new THREE.MeshBasicMaterial({color:0x121212})),DUESE/2)}
+/* Schnitt von der Düse nach außen, an der engsten Stelle: waagrecht der Abstand zur Düse (0 bis 60 mm, so weit reicht der Kopf), senkrecht die
+   höchste Stelle der Schicht in diesem Abstand. Höhe 2,5-fach, damit man 4 mm sieht. Was über die Kopf-Unterseite ragt, ist rot. */
+function kopfBild(k){const c=$('kopfBild'),g=c.getContext('2d'),W=c.width,H=c.height,cs=getComputedStyle(c),t=(n,f)=>cs.getPropertyValue(n).trim()||f,tinte=t('--ink','#111'),rot=t('--red','#c8321f'),leise=t('--mute','#777');g.clearRect(0,0,W,H);if(!k)return;
+  const x0=74,m=(W-x0-28)/KOPF,h=m*2.5,yk=96,yd=yk+DUESE*h,yu=yd+52,bad=k.d>DUESE,[a,b,z]=k.tief;g.font='500 25px '+t('--ui','sans-serif');g.lineJoin='round';
+  /* höchste Stelle je 2 mm Abstand, Lücken überspringen */
+  const e=new Array(KOPF/2+1).fill(null);e[0]=0;k.pts.forEach(p=>{const r=Math.hypot(p[0]-a,p[1]-b);if(r<=KOPF){const i=Math.round(r/2);e[i]=Math.max(e[i]??-1e9,p[2]-z)}});e[Math.min(KOPF/2,Math.round(Math.hypot(k.hoch[0]-a,k.hoch[1]-b)/2))]=k.d;
+  const u=e.map((v,i)=>v===null?null:[x0+i*2*m,yd-v*h]).filter(Boolean),form=()=>{g.beginPath();g.moveTo(u[0][0],yu);u.forEach(q=>g.lineTo(...q));g.lineTo(u[u.length-1][0],yu);g.closePath()};
+  g.fillStyle=t('--raise','#e6e4dd');g.fillRect(28,yk-24,W-56,24);
+  if(u.length>1){form();g.fillStyle=t('--line','#ddd');g.fill();if(bad){g.save();g.beginPath();g.rect(0,0,W,yk);g.clip();form();g.fillStyle=rot;g.fill();g.restore()}g.beginPath();u.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.strokeStyle=bad?rot:tinte;g.lineWidth=3;g.stroke()}
+  g.strokeStyle=tinte;g.lineWidth=3;g.beginPath();g.moveTo(28,yk);g.lineTo(W-28,yk);g.stroke();
+  g.fillStyle=tinte;g.beginPath();g.moveTo(x0-3.4*m,yk);g.lineTo(x0+3.4*m,yk);g.lineTo(x0+.7*m,yd);g.lineTo(x0-.7*m,yd);g.closePath();g.fill();
+  /* Luft zwischen Schicht und Kopf */
+  const xh=x0+Math.min(KOPF,Math.hypot(k.hoch[0]-a,k.hoch[1]-b))*m,yh=yd-k.d*h;if(!bad){g.lineWidth=2;g.beginPath();g.moveTo(xh,yk);g.lineTo(xh,yh);g.moveTo(xh-9,yh);g.lineTo(xh+9,yh);g.stroke()}
+  g.fillStyle=leise;g.textAlign='left';g.fillText('Kopf',28,yk-38);g.fillText('Düse',28,H-22);g.textAlign='right';g.fillText(KOPF+' mm daneben',W-28,H-22);
+  g.fillStyle=bad?rot:tinte;g.fillText(bad?de(k.d-DUESE)+' mm zu hoch':de(DUESE-k.d)+' mm Luft',W-28,yk-38)}
 function rebuild(){const r=compute();clear();
   if(P.show.koerper){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(r.pos,3));g.computeVertexNormals();
     root.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xd9d3c7,roughness:.85,side:THREE.DoubleSide,transparent:true,opacity:P.show.kurven?.28:.95,depthWrite:!P.show.kurven})))}
@@ -158,15 +201,24 @@ function rebuild(){const r=compute();clear();
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
     root.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xd2462f})))}
   if(P.show.flaechen){root.add(surfMesh(0,0x2443c9));root.add(surfMesh(.5,0x2a8f8a));root.add(surfMesh(1,0x1f7a4d))}
+  if(P.show.kopf&&r.kopf)kopf3d(r.kopf);
   const [x0,x1,y0,y1,z0,z1]=r.box;ctl.target.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);
-  $('size').textContent=`${r.loops.length} Kurven · ${r.N} Schritte · ${de(z1-z0,0)} mm hoch`;
+  const kd=r.kopf?DUESE-r.kopf.d:0;
+  $('size').innerHTML=`${r.loops.length} Kurven · ${r.N} Schritte · ${de(z1-z0,0)} mm hoch`+(r.kopf?`<span class="st ${kd<0?'bad':kd<RESERVE?'warn':'ok'}">${kd<0?`Kopf stößt an, ${de(-kd)} mm zu hoch`:`Kopf geht frei, ${de(kd)} mm Luft`}</span>`:'');
   const cls=(v,a,b)=>v<=a?'ok':v<=b?'warn':'bad';
   const tr=r.tmin/Math.max(1e-9,P.lh),tR=r.tmax/Math.max(1e-9,P.lh);
   $('amp').innerHTML=`<span>Größte Neigung der Bahn</span><b class="${cls(r.amax,12,20)}">${de(r.amax)}°</b>`+
+    `<span>Höhenunterschied unter dem Kopf</span><b class="${!r.kopf?'':r.kopf.d>DUESE?'bad':DUESE-r.kopf.d<RESERVE?'warn':'ok'}">${r.kopf?de(r.kopf.d):'0'} von ${DUESE} mm</b>`+
     `<span>Schichtdicke dünnste Stelle</span><b class="${tr>=0.6?'ok':tr>=0.4?'warn':'bad'}">${de(r.tmin,2)} mm</b>`+
     `<span>Schichtdicke dickste Stelle</span><b class="${tR<=1.4?'ok':tR<=1.8?'warn':'bad'}">${de(r.tmax,2)} mm</b>`+
     `<span>Offene Kurven (verworfen)</span><b class="${r.offen?'warn':'ok'}">${r.offen}</b>`;
-  $('ampInfo').textContent=r.amax>20?'Über 20°: Am 3D-Drucker stößt die Düse sehr wahrscheinlich an. Offset kleiner oder Körper breiter machen.':r.amax>12?'Zwischen 12° und 20°: am Roboter mit Ton machbar, am X2D nur nach Test.':'Flach genug für einen ersten Test. Die Dicke der Schicht ändert sich über die Fläche: der Materialfluss muss mitgehen.';
+  $('ampInfo').textContent=r.amax>20?'Über 20°: Am 3D-Drucker stößt die Düse sehr wahrscheinlich an. Offset kleiner oder Körper breiter machen.':r.amax>12?'Zwischen 12° und 20°: am Roboter mit Ton machbar, am X2D nur nach Test.':(r.kopf&&r.kopf.d>DUESE?'Die Neigung ist klein genug, der Höhenunterschied nicht. ':'Flach genug für einen ersten Test. ')+'Die Dicke der Schicht ändert sich über die Fläche: der Materialfluss muss mitgehen.';
+  const k=r.kopf,w=$('urteil');
+  if(k){const frei=DUESE-k.d,bis=DUESE/Math.tan(Math.max(.2,r.amax)*Math.PI/180),art=k.d>DUESE?'bad':frei<RESERVE?'warn':'ok',ziel=P.V+(P.U-P.V)*(DUESE-RESERVE)/Math.max(.01,k.d);
+    w.className='urteil '+art;w.textContent=art==='bad'?'Nein, der Kopf stößt an':art==='warn'?'Knapp, fast keine Luft':'Ja, der Kopf geht frei';
+    $('kInfo').textContent=`Die Düse schaut nur ${DUESE} mm aus dem Kopf. `+(art==='bad'?`Unter dem Kopf steigt Schicht ${k.k} um ${de(k.d)} mm. Zu hoch ist es in Schicht ${k.zuviel[0]} bis ${k.zuviel[1]}. Frei geht es mit „Offset hoch“ bis ${de(Math.max(P.V,ziel))} mm.`:`Unter dem Kopf steigt eine Schicht höchstens ${de(k.d)} mm (Schicht ${k.k}).`+(r.amax>1?` Faustregel: Bei ${de(r.amax)}° sind bis ${de(bis,0)} mm Breite frei.`:''))+' Werte aus dem Bambu-Profil, noch nicht am Gerät gemessen. Für Roboter und Ton gelten sie nicht.'}
+  else{w.className='urteil';w.textContent='';$('kInfo').textContent='Keine geschlossene Schicht.'}
+  kopfBild(k);
   $('sideInfo').textContent=P.side==='oben'?'Start eben auf dem Druckbett, oben endet der Körper in der gewölbten Fläche (was darüber liegt, wird nicht gedruckt).':'Wie im Skript: der Bodenrahmen ist angehoben. Für den Druck auf einer gewölbten Unterlage (Roboter, Ton).';
   $('bodyInfo').textContent=P.body==='stl'?(stlName?stlName+' geladen. Maße kommen aus der Datei.':'Datei wählen …'):'';
   $('bparams').style.display=P.body==='stl'?'none':'';
@@ -182,6 +234,7 @@ for(const id of ['bparams','wparams'])$(id).addEventListener('input',e=>{const k
 $('body').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;if(b.dataset.k==='stl'){$('stlFile').click();return}P.body=b.dataset.k;ui();rebuild()};
 $('stlFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const g=new STLLoader().parse(await f.arrayBuffer());const gg=g.index?g.toNonIndexed():g;gg.computeBoundingBox();const bb=gg.boundingBox;
   gg.translate(-(bb.min.x+bb.max.x)/2,-(bb.min.y+bb.max.y)/2,-bb.min.z);stlPos=new Float32Array(gg.attributes.position.array);stlName=f.name;P.body='stl';ui();rebuild()};
+$('size').onclick=()=>$('gK').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 $('side').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;P.side=b.dataset.k;ui();rebuild()};
 $('show').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;P.show[b.dataset.k]=!P.show[b.dataset.k];ui();rebuild()};
 $('gpre').innerHTML=Object.keys(GPRE).map(k=>`<button data-p="${k}">${k}</button>`).join('');
@@ -205,7 +258,8 @@ const stamp=()=>`${P.body}_${P.side}_U${String(P.U).replace('.','-')}_h${String(
 $('expObj').onclick=()=>{const r=RES;let s='# pof Maker Space · Nicht-planar · Kurven je Schicht (mm), nach dem Nonplanar Crv Generator\n',n=0;const ls=[];
   for(const L of r.loops){const a=n+1;for(const p of L.pts){s+=`v ${p[0].toFixed(3)} ${p[1].toFixed(3)} ${p[2].toFixed(3)}\n`;n++}ls.push('l '+Array.from({length:L.pts.length},(_,i)=>a+i).join(' '))}
   save(`pof_nichtplanar_${stamp()}.obj`,s+ls.join('\n')+'\n','text/plain')};
-$('expCsv').onclick=()=>{let s='schicht;x;y;z\n';for(const L of RES.loops)for(const p of L.pts)s+=`${L.k};${p[0].toFixed(3)};${p[1].toFixed(3)};${p[2].toFixed(3)}\n`;save(`pof_nichtplanar_${stamp()}.csv`,s,'text/csv')};
+/* Spalte „kurve“ steht hinten, damit die ersten vier Spalten gleich bleiben: trennt mehrere Kurven in derselben Schicht */
+$('expCsv').onclick=()=>{let s='schicht;x;y;z;kurve\n';RES.loops.forEach((L,i)=>{for(const p of L.pts)s+=`${L.k};${p[0].toFixed(3)};${p[1].toFixed(3)};${p[2].toFixed(3)};${i+1}\n`});save(`pof_nichtplanar_${stamp()}.csv`,s,'text/csv')};
 function resize(){pofWant();const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);resize();ui();rebuild();
 window.__npP=P;window.__npRe=rebuild;window.__npRes=()=>RES;
