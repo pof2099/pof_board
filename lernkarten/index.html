@@ -41,7 +41,8 @@ p.s{color:var(--mute);margin:0 0 16px}
 .kasten b{display:block;font-size:18px;font-weight:600}
 input[type=text]{height:42px;border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:6px;padding:0 12px;font:inherit;min-width:0;flex:1}
 </style></head><body><div class="w" id="app"></div>
-<input type="file" id="datei" accept="image/*" multiple hidden><input type="file" id="kdatei" accept=".json,application/json" hidden>
+<input type="file" id="datei" accept="image/*" multiple hidden>
+<input type="file" id="paket" accept=".json,application/json" hidden>
 <script>
 (function(){
 'use strict';
@@ -60,12 +61,12 @@ function geh(w,x){V=Object.assign({w:w},x||{});mal();scrollTo(0,0)}
 function faellig(k){return (k.wann||0)<=heute()+864e5-1}
 function mal(){var a=$('#app');
  if(V.w==='start'){var h='<span class="rn">lernkarten · prototyp</span><h1>Lernordner</h1><p class="s">Fotografier deine Notizen, leg sie in einen Ordner, zieh auf dem Foto ein Feld für die Frage und eins für die Antwort. Dann lernst du im Karteikasten.</p>'+
-   '<div class="zeile" style="margin-bottom:14px"><input type="text" id="neuO" placeholder="Neuer Ordner, z. B. Bio Kapitel 3"><button class="b p" id="mkO">Anlegen</button><button class="b" id="ladK">Karten laden</button></div>';
+   '<div class="zeile" style="margin-bottom:14px"><input type="text" id="neuO" placeholder="Neuer Ordner, z. B. Bio Kapitel 3"><button class="b p" id="mkO">Anlegen</button></div>'+stapel();
    if(!S.ordner.length)h+='<div class="leer">Noch kein Ordner.</div>';
    else h+='<div class="ord">'+S.ordner.map(function(o){var F=S.fotos.filter(function(f){return f.o===o.id}),K=S.karten.filter(function(k){return k.o===o.id}),d=K.filter(faellig).length;
      return'<button class="o" data-o="'+o.id+'"><div class="bild"'+(F[0]?' style="background-image:url('+F[0].d+')"':'')+'></div><b>'+esc(o.n)+'</b><span class="rn">'+F.length+' Fotos · '+K.length+' Karten'+(d?' · <span class="f">'+d+' heute</span>':'')+'</span></button>'}).join('')+'</div>';
    a.innerHTML=h;var mk=function(){var n=$('#neuO').value.trim();if(!n)return;S.ordner.push({id:id(),n:n.slice(0,60)});sichern();mal()};
-   $('#mkO').onclick=mk;$('#ladK').onclick=function(){$('#kdatei').click()};$('#neuO').onkeydown=function(e){if(e.key==='Enter')mk()};
+   $('#mkO').onclick=mk;document.querySelectorAll('[data-stapel]').forEach(function(b){b.onclick=function(){var d=b.dataset.stapel;if(d)holen(d);else $('#paket').click()}});$('#neuO').onkeydown=function(e){if(e.key==='Enter')mk()};
    a.querySelectorAll('.o').forEach(function(e){e.onclick=function(){geh('ordner',{o:e.dataset.o})}});return}
  var o=S.ordner.find(function(x){return x.id===V.o});if(!o)return geh('start');
  var F=S.fotos.filter(function(f){return f.o===o.id}),K=S.karten.filter(function(k){return k.o===o.id});
@@ -111,10 +112,18 @@ function aus(f,r){if(!f||!r)return'';var ar=(r.w*f.w)/(r.h*f.h);
 function lade(file){return new Promise(function(ok){var u=URL.createObjectURL(file),i=new Image();i.onload=function(){var s=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);
  c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok({d:c.toDataURL('image/jpeg',.82),w:c.width,h:c.height})};i.onerror=function(){ok(null)};i.src=u})}
 $('#datei').onchange=async function(){var fs=[].slice.call(this.files||[]);this.value='';for(var x of fs){var r=await lade(x);if(r)S.fotos.push(Object.assign({id:id(),o:V.o,at:Date.now()},r))}sichern();mal()};
-/* Karten aus einer Datei dazulegen. Was schon da ist, bleibt mit seinem Fach stehen. */
-function dazu(n){var z=0;['ordner','fotos','karten'].forEach(function(t){var da={};S[t].forEach(function(x){da[x.id]=1});((n&&n[t])||[]).forEach(function(x){if(x&&x.id&&!da[x.id]){S[t].push(x);if(t==='karten')z++}})});if(z)sichern();return z}
-$('#kdatei').onchange=async function(){var f=(this.files||[])[0];this.value='';if(!f)return;try{var z=dazu(JSON.parse(await f.text()));mal();alert(z?z+' Karten dazugelegt.':'Diese Karten sind schon da.')}catch(e){alert('Das ist keine Karten-Datei.')}};
-window.__lern={S:function(){return S},set:function(s){S=s;sichern();mal()},geh:geh,lade:lade};
-oeffnen().then(mal);
+/* Kartenpaket laden: fügt Ordner, Bilder und Karten hinzu. Karten, die schon da sind, behalten ihren Lernstand. */
+function paket(P){var gut=/^[\w-]{1,40}$/,bi=/^data:image\/(png|jpeg);base64,[A-Za-z0-9+\/=]+$/,r=function(x){return x&&[x.x,x.y,x.w,x.h].every(function(v){return typeof v==='number'&&v>=0&&v<=1})};
+ if(!P||![P.ordner,P.fotos,P.karten].every(Array.isArray)||!P.ordner.every(function(o){return gut.test(o.id)&&typeof o.n==='string'})||!P.fotos.every(function(f){return gut.test(f.id)&&gut.test(f.o)&&bi.test(f.d)&&f.w>0&&f.h>0})||!P.karten.every(function(k){return gut.test(k.id)&&gut.test(k.o)&&gut.test(k.f)&&r(k.q)&&r(k.a)}))return -1;
+ var neu=0;['ordner','fotos'].forEach(function(n){P[n].forEach(function(x){var i=S[n].findIndex(function(y){return y.id===x.id});if(i<0)S[n].push(x);else S[n][i]=x})});
+ P.karten.forEach(function(x){var y=S.karten.find(function(z){return z.id===x.id});if(y){y.f=x.f;y.q=x.q;y.a=x.a}else{S.karten.push(x);neu++}});sichern();return neu}
+function melde(n){alert(n<0?'Das ist kein Kartenpaket.':n?n+' neue Karten. Heute dran ist, was der Lernplan sagt.':'Alles schon da. Dein Lernstand bleibt.');geh('start')}
+$('#paket').onchange=function(){var f=this.files[0];this.value='';if(f)f.text().then(function(x){var n=-1;try{n=paket(JSON.parse(x))}catch(e){}melde(n)})};
+/* Fertige Stapel: liegen neben dieser Seite. Knopf verschwindet, sobald der Stapel da ist. */
+var STAPEL=[['bauphysik.json','Bauphysik',80],['gebaeudetechnik.json','Gebäudetechnik',86]];
+function stapel(){var da=JSON.parse(localStorage.getItem('pofStapel')||'[]');return '<div class="zeile" style="margin-bottom:14px;flex-wrap:wrap">'+STAPEL.filter(function(s){return da.indexOf(s[0])<0}).map(function(s){return '<button class="b" data-stapel="'+s[0]+'">'+s[1]+' · '+s[2]+' Karten</button>'}).join('')+'<button class="b" data-stapel="">Aus Datei</button></div>'}
+function holen(d){return fetch(d).then(function(r){return r.json()}).then(function(p){var n=paket(p);if(n>=0){var da=JSON.parse(localStorage.getItem('pofStapel')||'[]');if(da.indexOf(d)<0)da.push(d);localStorage.setItem('pofStapel',JSON.stringify(da))}melde(n)}).catch(function(){melde(-1)})}
+window.__lern={paket:paket,S:function(){return S},set:function(s){S=s;sichern();mal()},geh:geh,lade:lade};
+oeffnen().then(function(){mal();var l=new URLSearchParams(location.search).get('laden');if(l&&/^[\w-]+\.json$/.test(l)){history.replaceState(null,'',location.pathname);holen(l)}});
 })();
 </script></body></html>
