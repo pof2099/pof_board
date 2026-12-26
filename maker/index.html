@@ -136,7 +136,7 @@ body.rleer .rhint{display:block!important;border:1px dashed var(--line2);border-
   <div class="top"><a href="../">‹ App</a></div>
   <h1>Maker Space <span class="badge" data-ver="maker">v3</span></h1>
   <p class="lead">Dinge für den 3D-Drucker entwerfen. Alles läuft hier in der App: Form wählen, live in 3D drehen, als STL laden.</p>
-  <ol class="ablauf"><li><span>01</span><b>Werkzeug wählen</b><small>18 Vorlagen, vom Ring bis zum Geländemodell</small></li><li><span>02</span><b>Einstellen</b><small>Maße, Muster, Farbe, live in 3D</small></li><li><span>03</span><b>Drucken</b><small>STL für jeden Slicer, nichts installieren</small></li></ol>
+  <ol class="ablauf"><li><span>01</span><b>Werkzeug wählen</b><small>19 Vorlagen, vom Ring bis zum Geländemodell</small></li><li><span>02</span><b>Einstellen</b><small>Maße, Muster, Farbe, live in 3D</small></li><li><span>03</span><b>Drucken</b><small>STL für jeden Slicer, nichts installieren</small></li></ol>
 
   <button class="wuerfel" id="wuerfel" type="button"><span class="wz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1.1"/><circle cx="15.5" cy="15.5" r="1.1"/><circle cx="12" cy="12" r="1.1"/></svg></span><span><b id="wTitel">Überrasch mich</b><small id="wSub">Vase, Lampe, Gießkanne, Feuerzeug-Hülle oder Schalter-Abdeckung – du musst nichts auswählen, einfach tippen.</small></span></button>
 
@@ -169,8 +169,9 @@ body.rleer .rhint{display:block!important;border:1px dashed var(--line2);border-
   <div class="tools">
     <a class="tool" href="../modellbau/" data-mb="1"><span class="ti"><img src="../modellbau/daten/rhino_ansicht.jpg" alt="" loading="lazy" decoding="async"></span><span class="tn">Modellbau<small>Gelände aus Pappe, Laserdatei</small></span></a>
   </div>
-  <h2 class="rh">Labor <span>3</span></h2>
+  <h2 class="rh">Labor <span>4</span></h2>
   <div class="tools">
+    <a class="tool" href="kippt.html" data-wz="kippt"><span class="ti"><img src="bilder/wz/kippt-480.jpg" srcset="bilder/wz/kippt-480.jpg 480w, bilder/wz/kippt.jpg 960w" sizes="(max-width:560px) 50vw, 240px" alt="" loading="lazy" decoding="async" width="960" height="720"></span><span class="tn">Kippt es?<small>Schwerpunkt aus der STL</small></span></a>
     <a class="tool" href="nichtplanar.html" data-wz="nichtplanar"><span class="ti"><img src="bilder/wz/nichtplanar-480.jpg" srcset="bilder/wz/nichtplanar-480.jpg 480w, bilder/wz/nichtplanar.jpg 960w" sizes="(max-width:560px) 50vw, 240px" alt="" loading="lazy" decoding="async" width="960" height="720"></span><span class="tn">Nicht-planar<small>gewölbte statt flache Schichten</small></span></a>
     <a class="tool" href="gelaender.html" data-wz="gelaender"><span class="ti"><img src="bilder/wz/gelaender-480.jpg" srcset="bilder/wz/gelaender-480.jpg 480w, bilder/wz/gelaender.jpg 960w" sizes="(max-width:560px) 50vw, 240px" alt="" loading="lazy" decoding="async" width="960" height="720"></span><span class="tn">Geländer<small>Ton-Verkleidung am Handlauf</small></span></a>
     <a class="tool" href="druckbahn.html" data-wz="druckbahn"><span class="ti"><img src="bilder/wz/druckbahn-480.jpg" srcset="bilder/wz/druckbahn-480.jpg 480w, bilder/wz/druckbahn.jpg 960w" sizes="(max-width:560px) 50vw, 240px" alt="" loading="lazy" decoding="async" width="960" height="720"></span><span class="tn">Druckbahn<small>Roboter-Druck Schritt für Schritt</small></span></a>
@@ -211,7 +212,7 @@ function los(){if(!window.pofRegalApi){setTimeout(los,200);return}const v=mountV
   document.getElementById('rMat').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setTimeout(()=>v.material(b.dataset.m),30)})}
 los();
 </script>
-<script src="icons.js"></script><script>pofIconeSetzen()</script>
+<script src="icons.js"></script><script>if(window.pofIconeSetzen)pofIconeSetzen();</script>
 <script src="regal-ansicht.js"></script>
 <script src="shop-link.js"></script>
 <script>

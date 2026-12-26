@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://bvsjsqdebwnfdqietxbd.supabase.co https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>pof Kippt es?</title>
+<script>/* Vollbild war an: bis vollbild.js übernimmt nichts zeigen (kein Zwischenstand), und der App sofort Bescheid geben */try{if(localStorage.getItem('pofVollbild_'+location.pathname)==='1'){document.documentElement.classList.add('vb-pre');try{if(parent!==window)parent.postMessage({pofVollbild:true},'*')}catch(e){}}}catch(e){}</script><style>html.vb-pre body>*{visibility:hidden}</style>
+<link rel="stylesheet" href="maker.css">
+<style>
+:root{--rot:#ff5b4a}html[data-theme=light]{--rot:#d83a2a}
+.amp{display:grid;grid-template-columns:1fr auto;gap:5px 10px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.amp b{font-weight:500;text-align:right}
+.note{background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame,3px);padding:10px 12px;font-size:12px;line-height:1.5;color:var(--ink2);margin:10px 0 0}
+.note b{font-weight:600;color:var(--ink)}
+input[type=file]{display:none}[hidden]{display:none!important}
+.rn{font:400 10.5px/1.45 var(--rand);letter-spacing:.02em;color:var(--edge);font-variant-numeric:tabular-nums}
+#datei{margin:8px 0 0;overflow-wrap:anywhere}#datei.fehler{font:400 12.5px/1.45 var(--ui);letter-spacing:0;color:var(--red)}
+#bsp,#kerze{flex-wrap:wrap;margin-top:10px}
+#lageZ{display:flex;gap:6px;margin-top:8px}#lageZ .btn{margin:0;font-size:12.5px;padding:8px 10px}
+#lageZ select{flex:0 0 auto;font-size:12.5px;padding:8px}
+#plan{width:100%;display:block;border:1px solid var(--line);border-radius:var(--r-frame,3px);background:var(--card);touch-action:manipulation;cursor:crosshair}
+#rich{margin-top:8px}#rich button{min-width:0;padding:8px 4px}#rich [data-r=""]{flex:1 0 100%}#panel #kerze button{padding:7px 10px}
+/* Bühne: Satz oben, Boden-Regler unten. Die Bühne ist in beiden Themen hell, auch im Vollbild, deshalb feste Papier-Werte. */
+#stage>.satz,#stage>.leiste,#stage>.hint,#stage>.topbar{--ink:#121212;--ink2:#3a3a37;--mute:#6c6b66;--edge:#77746c;--card:#fff;--line:#dedcd6;--line2:#c9c7c0;--rot:#d83a2a;color-scheme:light}
+.satz{position:absolute;left:14px;top:60px;z-index:4;max-width:min(860px,calc(100% - 28px));pointer-events:none;color:var(--ink)}
+.satz b{display:block;font-size:34px;font-weight:600;letter-spacing:-.04em;line-height:1.08;text-wrap:balance}
+.satz span{display:block;margin-top:7px;font-size:14.5px;line-height:1.4;color:var(--ink2);text-wrap:pretty}
+.leiste{position:absolute;left:56px;right:12px;bottom:12px;z-index:6;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame);padding:6px 12px 6px 6px;color:var(--ink)}
+.leiste button{height:36px;flex:none;border:1px solid var(--line2);background:none;color:var(--ink);border-radius:var(--r-pill);cursor:pointer;display:flex;align-items:center;gap:7px;padding:0 13px 0 10px;font:500 13px var(--ui)}
+.leiste button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.leiste label{font-size:13px;color:var(--mute);white-space:nowrap}
+.leiste input{flex:1;min-width:0;accent-color:var(--ink);background:none;border:0;padding:0}
+.leiste output{min-width:34px;text-align:right;font:400 12px/1 var(--rand);color:var(--ink);font-variant-numeric:tabular-nums}
+#stage .hint{left:auto;right:12px;top:14px;bottom:auto;transform:none}#stage .vb-btn:not(.vb-set){left:12px;bottom:21px;border-radius:var(--r-pill);background:#fff;color:#121212;border:1px solid #dedcd6;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.vb #stage .vb-set{left:52px;bottom:21px;border-radius:var(--r-pill);background:#fff;color:#121212;border:1px solid #dedcd6}body.vb #stage .leiste{left:98px}
+#stage.ziel::after{content:"Loslassen zum Laden";position:absolute;inset:10px;z-index:20;display:grid;place-items:center;border:2px dashed #d83a2a;border-radius:var(--r-frame);background:rgba(244,244,241,.82);color:#121212;font-size:22px;font-weight:600;letter-spacing:-.03em;pointer-events:none}
+@media(max-width:980px){#stage .hint{display:none}}
+@media(max-width:760px){.satz{left:14px;top:56px}.satz b{font-size:23px}.satz span{font-size:12.5px;margin-top:4px}.leiste{gap:9px;padding-right:10px}.leiste label{display:none}.nurRechner{display:none}}
+@media(hover:hover) and (pointer:fine){.leiste button:hover{border-color:var(--ink2)}}
+</style>
+<script src="leise.js"></script><script src="../theme.js"></script>
+<link rel="stylesheet" href="kontaktbogen.css">
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <div>
+      <h1>Kippt es? <span data-ver="kippt"></span></h1>
+      <p class="sub">Lade dein 3D-Modell. Das Werkzeug sucht den Schwerpunkt und zeigt, ab welcher Neigung das Teil kippt. Mit und ohne Kerze.</p>
+    </div>
+    <div class="grp"><h2>Dein Teil</h2>
+      <button class="btn primary" id="wahl" style="margin-top:0">STL laden</button><input type="file" id="feld" accept=".stl,model/stl">
+      <p class="muted" style="margin:8px 0 0">Die Datei bleibt auf deinem Gerät, nichts wird hochgeladen.<span class="nurRechner"> Du kannst sie auch hierher ziehen.</span></p>
+      <p class="rn" id="datei"></p>
+      <div id="lageZ"><button class="btn" id="lage">Andere Seite nach unten</button><select id="einheit" aria-label="Einheit der Datei"><option value="1">mm</option><option value="10">cm</option><option value="1000">m</option></select></div>
+      <div class="pre" id="bsp"><button data-b="schief">Schief</button><button data-b="kegel">Kegel</button><button data-b="quader">Quader</button><button data-b="kragarm">Kragarm</button></div></div>
+    <div class="grp"><h2>Woraus?</h2>
+      <div class="seg" id="stoff"><button data-k="ton">Ton</button><button data-k="pla">PLA</button><button data-k="gips">Gips</button><button data-k="beton">Beton</button></div>
+      <div class="seg" id="art" style="margin-top:6px"><button data-k="voll">Vollkörper</button><button data-k="schale">Schale</button></div>
+      <div id="pSchale"><div id="slW" style="margin-top:6px"></div><div class="seg" id="offen"><button data-k="zu">Rundum zu</button><button data-k="oben">Oben offen</button><button data-k="beide">Nur Wände</button></div></div>
+      <p class="muted" id="artInfo" style="margin:8px 0 0"></p></div>
+    <div class="grp"><h2>Obendrauf <small>Kerze oder anderes Gewicht</small></h2>
+      <div class="pre" id="kerze" style="margin-top:0"><button data-g="0" data-h="100">Nichts</button><button data-g="15" data-h="16">Teelicht</button><button data-g="85" data-h="250">Stabkerze</button><button data-g="350" data-h="100">Stumpen</button></div>
+      <div id="slG" style="margin-top:8px"></div>
+      <p class="muted" id="gInfo" style="margin:4px 0 0"></p></div>
+    <div class="grp"><h2>Standfläche von oben</h2>
+      <canvas id="plan" width="616" height="480" role="img" aria-label="Standfläche von oben mit Schwerpunkt und Kippwinkeln"></canvas>
+      <div class="seg" id="rich"><button data-r="">Schwächste Richtung</button><button data-r="180">Links</button><button data-r="0">Rechts</button><button data-r="270">Vorn</button><button data-r="90">Hinten</button></div>
+      <p class="muted" style="margin:8px 0 0">Rot ist die Fläche, auf der das Teil steht. Der Punkt ist das Lot vom Schwerpunkt. Bei schiefem Boden wandert er nach außen, die Ringe zeigen wie weit. Verlässt er die rote Fläche, kippt das Teil. Tippen wählt die Richtung.</p></div>
+    <div class="grp"><h2>Zahlen</h2><div class="amp" id="amp"></div><p class="muted" style="margin:10px 0 0">Sicher heißt hier: Es bleibt auf einer 10° schrägen Fläche stehen. So werden Kerzen (EN 15493) und Kerzenhalter (ASTM F2601) geprüft.</p><p class="note" id="tipp" hidden></p><p class="note" id="ehrlich"></p></div>
+  </aside>
+  <main id="stage">
+    <div class="topbar"><a href="./">‹ Maker Space</a><span class="brand">Kippt es?</span></div>
+    <div class="satz" id="satz" role="status" aria-live="polite"><b></b><span></span></div>
+    <canvas id="c"></canvas>
+    <div class="hint" id="hint">Ziehen = drehen · zwei Finger = zoomen</div>
+    <div class="leiste"><button id="probe" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg><span>Kippen</span></button><label for="boden">Boden schief</label><input type="range" id="boden" min="0" max="45" step="0.5" value="0" aria-label="Boden schief um Grad"><output id="bodenT" for="boden">0°</output></div>
+  </main>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
+<script src="../versions.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+/* ================= Rechnen (ohne Bildschirm; die Prüfung liest genau diesen Abschnitt) ================= */
+const RAD=Math.PI/180;
+/* STL lesen, binär oder Text. Gibt die Ecken flach zurück (9 Zahlen je Dreieck) und wie viele Dreiecke fehlen. */
+function stlLesen(buf){
+  const len=buf.byteLength,dv=new DataView(buf),kopf=new TextDecoder('latin1').decode(new Uint8Array(buf,0,Math.min(len,2048)));
+  const n=len>=84?dv.getUint32(80,true):0,text=/^\s*solid/i.test(kopf)&&/facet|endsolid/i.test(kopf);
+  let pos,fehlt=0;
+  if(n>0&&len===84+50*n||!text){
+    const m=Math.min(n,Math.floor((len-84)/50));if(!(m>0)||m<n*.02)throw new Error('Das ist keine STL-Datei.');
+    pos=new Float32Array(m*9);fehlt=n-m;
+    for(let t=0,o=96,k=0;t<m;t++,o+=50)for(let i=0;i<9;i++)pos[k++]=dv.getFloat32(o+4*i,true);
+  }else{
+    const s=new TextDecoder().decode(buf),re=/vertex\s+(\S+)\s+(\S+)\s+(\S+)/g,L=[];let m;while((m=re.exec(s)))L.push(+m[1],+m[2],+m[3]);
+    pos=new Float32Array(L.length-L.length%9);for(let i=0;i<pos.length;i++)pos[i]=L[i];
+  }
+  let k=0;for(let t=0;t<pos.length;t+=9){let ok=true;for(let i=0;i<9;i++)if(!Number.isFinite(pos[t+i])||Math.abs(pos[t+i])>1e9)ok=false;if(ok){if(k!==t)pos.copyWithin(k,t,t+9);k+=9}else fehlt++}
+  if(!k)throw new Error('In der Datei sind keine Dreiecke.');
+  return {pos:k===pos.length?pos:pos.slice(0,k),fehlt}}
+/* Lage: welche Seite unten liegt (nur Vierteldrehungen, nie gespiegelt), dazu die Einheit. Danach steht das Teil auf z = 0, Mitte bei 0 | 0. */
+const LAGEN=[[[1,0,0],[0,1,0],[0,0,1]],[[1,0,0],[0,0,-1],[0,1,0]],[[0,0,-1],[0,1,0],[1,0,0]],[[1,0,0],[0,-1,0],[0,0,-1]],[[1,0,0],[0,0,1],[0,-1,0]],[[0,0,1],[0,1,0],[-1,0,0]]];
+function hinstellen(roh,lage,fak){const R=LAGEN[lage||0],p=new Float64Array(roh.length),mn=[1e99,1e99,1e99],mx=[-1e99,-1e99,-1e99];
+  for(let i=0;i<roh.length;i+=3)for(let a=0;a<3;a++){const v=(R[a][0]*roh[i]+R[a][1]*roh[i+1]+R[a][2]*roh[i+2])*fak;p[i+a]=v;if(v<mn[a])mn[a]=v;if(v>mx[a])mx[a]=v}
+  const d=[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,mn[2]];for(let i=0;i<p.length;i++)p[i]-=d[i%3];
+  return {pos:p,mass:[mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]],weit:Math.max(...mn.map(Math.abs),...mx.map(Math.abs))}}
+const misch=h=>{h=Math.imul(h^h>>>16,0x45d9f3b);return h^h>>>15};
+/* Gleiche Ecken zusammenlegen (tol in mm), leere Dreiecke weglassen */
+function schweissen(pos,tol){const n=pos.length/3,inv=1/tol;let cap=1024;while(cap<n*1.7)cap*=2;
+  let x0=1e99,y0=1e99,z0=1e99;for(let i=0;i<pos.length;i+=3){if(pos[i]<x0)x0=pos[i];if(pos[i+1]<y0)y0=pos[i+1];if(pos[i+2]<z0)z0=pos[i+2]}
+  const tab=new Int32Array(cap).fill(-1),Q=new Int32Array(n*3),id=new Int32Array(n),V=new Float64Array(n*3);let m=0;
+  for(let i=0;i<n;i++){const a=Math.round((pos[3*i]-x0)*inv),b=Math.round((pos[3*i+1]-y0)*inv),c=Math.round((pos[3*i+2]-z0)*inv);
+    let h=misch(Math.imul(a,73856093)^Math.imul(b,19349663)^Math.imul(c,83492791))&(cap-1);
+    for(;;h=(h+1)&(cap-1)){const k=tab[h];
+      if(k<0){tab[h]=m;Q[3*m]=a;Q[3*m+1]=b;Q[3*m+2]=c;V[3*m]=pos[3*i];V[3*m+1]=pos[3*i+1];V[3*m+2]=pos[3*i+2];id[i]=m++;break}
+      if(Q[3*k]===a&&Q[3*k+1]===b&&Q[3*k+2]===c){id[i]=k;break}}}
+  const F=new Int32Array(n);let f=0;for(let i=0;i<n;i+=3){const a=id[i],b=id[i+1],c=id[i+2];if(a!==b&&b!==c&&c!==a){F[f++]=a;F[f++]=b;F[f++]=c}}
+  return {V:V.slice(0,3*m),F:F.slice(0,f),leer:(n-f)/3}}
+/* Kanten zählen: jede Kante eines geschlossenen Netzes wird gleich oft hin und zurück benutzt */
+function kanten(F){const E=F.length;let cap=1024;while(cap<E*1.3)cap*=2;
+  const tab=new Int32Array(cap).fill(-1),A=new Int32Array(E),B=new Int32Array(E),hin=new Uint16Array(E),her=new Uint16Array(E),f1=new Int32Array(E).fill(-1),f2=new Int32Array(E).fill(-1);let m=0;
+  for(let i=0;i<E;i++){const a=F[i],b=F[i%3===2?i-2:i+1],lo=a<b?a:b,hi=a<b?b:a;
+    let h=misch(Math.imul(lo,73856093)^Math.imul(hi,19349663))&(cap-1),k;
+    for(;;h=(h+1)&(cap-1)){k=tab[h];if(k<0){k=tab[h]=m++;A[k]=lo;B[k]=hi;break}if(A[k]===lo&&B[k]===hi)break}
+    a<b?hin[k]++:her[k]++;if(f1[k]<0)f1[k]=i;else if(f2[k]<0)f2[k]=i}
+  let offen=0,falsch=0;for(let k=0;k<m;k++)if(hin[k]!==her[k]){if((hin[k]+her[k])%2)offen++;else falsch++}
+  return {m,A,B,hin,her,f1,f2,offen,falsch}}
+/* Verdrehte Dreiecke über gemeinsame Kanten gleich ausrichten */
+function ausrichten(F,K){const T=F.length/3,nb=new Int32Array(T*3).fill(-1),um=new Uint8Array(T),da=new Uint8Array(T);
+  for(let k=0;k<K.m;k++)if(K.hin[k]+K.her[k]===2){const a=K.f1[k],b=K.f2[k];nb[a]=b;nb[b]=a}
+  const Q=new Int32Array(T);for(let s=0;s<T;s++){if(da[s])continue;let q=0,e=0;Q[e++]=s;da[s]=1;
+    while(q<e){const t=Q[q++];for(let i=0;i<3;i++){const g=nb[3*t+i];if(g<0)continue;const u=(g/3)|0;if(da[u])continue;
+      /* gleiche Laufrichtung auf der gemeinsamen Kante = ein Dreieck ist verdreht */
+      const gleich=F[3*t+i]===F[g];um[u]=gleich?1-um[t]:um[t];da[u]=1;Q[e++]=u}}}
+  let n=0;for(let t=0;t<T;t++)if(um[t]){const x=F[3*t+1];F[3*t+1]=F[3*t+2];F[3*t+2]=x;n++}return n}
+/* Netz aus den rohen Dreiecken: verschweißen, prüfen, Löcher finden, einzelne Körper zählen */
+function netzBauen(H){const diag=Math.hypot(...H.mass)||1;let M=null;
+  for(const r of [1e-6,1e-5,1e-4,5e-4]){const N=schweissen(H.pos,Math.max(diag*r,H.weit*3e-7,1e-7));if(!N.F.length)break;N.K=kanten(N.F);
+    if(!M||N.K.offen<M.K.offen*.5&&N.leer<M.leer+.05*N.F.length/3)M=N;if(!M.K.offen)break}
+  if(!M)throw new Error('Das Netz ist leer.');
+  M.gedreht=0;if(M.K.falsch){M.gedreht=ausrichten(M.F,M.K);M.K=kanten(M.F)}
+  M.mass=H.mass;M.offen=M.K.offen;M.falsch=M.K.falsch;M.zu=!M.offen&&!M.falsch;
+  /* einzelne Körper: verbundene Ecken */
+  const nv=M.V.length/3,u=new Int32Array(nv);for(let i=0;i<nv;i++)u[i]=i;const fin=i=>{while(u[i]!==i){u[i]=u[u[i]];i=u[i]}return i};
+  for(let i=0;i<M.F.length;i+=3){const a=fin(M.F[i]);u[fin(M.F[i+1])]=a;u[fin(M.F[i+2])]=a}
+  M.koerper=0;for(let i=0;i<nv;i++)if(u[i]===i)M.koerper++;
+  /* einzeln: Körper mit eigenem Volumen. Ein Hohlraum zählt nicht, seine Hülle läuft andersherum. */
+  const kv=new Map();if(M.koerper>1){const V=M.V;for(let i=0;i<M.F.length;i+=3){const a=3*M.F[i],b=3*M.F[i+1],c=3*M.F[i+2],r=fin(M.F[i]);kv.set(r,(kv.get(r)||0)+V[a]*(V[b+1]*V[c+2]-V[b+2]*V[c+1])-V[a+1]*(V[b]*V[c+2]-V[b+2]*V[c])+V[a+2]*(V[b]*V[c+1]-V[b+1]*V[c]))}}
+  /* offene Ränder: je zusammenhängendem Rand ein Deckel als Fächer um seine Mitte */
+  M.rand=[];if(M.offen){const K=M.K,w=new Int32Array(nv);for(let i=0;i<nv;i++)w[i]=i;const f=i=>{while(w[i]!==i){w[i]=w[w[i]];i=w[i]}return i},g=new Map(),L=[];
+    for(let k=0;k<K.m;k++){const d=K.hin[k]-K.her[k];if(d){w[f(K.A[k])]=f(K.B[k]);for(let q=0;q<Math.abs(d);q++)L.push(d>0?[K.A[k],K.B[k]]:[K.B[k],K.A[k]])}}
+    for(const e of L){const r=f(e[0]);let o=g.get(r);if(!o)g.set(r,o={k:[],m:[0,0,0]});o.k.push(e);for(let a=0;a<3;a++)o.m[a]+=(M.V[3*e[0]+a]+M.V[3*e[1]+a])/2}
+    for(const o of g.values()){for(let a=0;a<3;a++)o.m[a]/=o.k.length;M.rand.push(o)}}
+  Object.assign(M,summen(M));
+  if(M.vol<0){for(let i=0;i<M.F.length;i+=3){const x=M.F[i+1];M.F[i+1]=M.F[i+2];M.F[i+2]=x}M.rand.forEach(o=>o.k.forEach(e=>e.reverse()));M.vol=-M.vol;M.umgestuelpt=true}
+  M.einzeln=M.koerper>1?[...kv.values()].filter(v=>(M.umgestuelpt?-v:v)/6>1e-6*Math.abs(M.vol)).length:1;
+  /* dicht: geschlossen oder nur kleine Löcher (unter 5 % der Oberfläche). Die Löcher bekommen einen Deckel, das Ergebnis heißt dann geschätzt. */
+  M.dicht=M.zu||!M.falsch&&M.loch<.05*M.flaeche;M.Vz=M.V;M.Fz=M.F;
+  if(M.rand.length){const n=M.V.length/3,V=new Float64Array(M.V.length+3*M.rand.length),F=[];V.set(M.V);M.rand.forEach((o,i)=>{V.set(o.m,3*(n+i));for(const [a,b] of o.k)F.push(b,a,n+i)});M.Vz=V;M.Fz=new Int32Array(M.F.length+F.length);M.Fz.set(M.F);M.Fz.set(F,M.F.length)}
+  return M}
+/* Volumen und Schwerpunkt über Tetraeder (exakt für geschlossene Netze), dazu Fläche und Flächen-Schwerpunkt */
+function summen(M){const {V,F}=M,o=[0,0,M.mass[2]/2];let v=0,vx=0,vy=0,vz=0,A=0,ax=0,ay=0,az=0;
+  const tet=(x1,y1,z1,x2,y2,z2,x3,y3,z3)=>{const d=(x1*(y2*z3-z2*y3)-y1*(x2*z3-z2*x3)+z1*(x2*y3-y2*x3))/6;v+=d;vx+=d*(x1+x2+x3)/4;vy+=d*(y1+y2+y3)/4;vz+=d*(z1+z2+z3)/4};
+  for(let i=0;i<F.length;i+=3){const a=3*F[i],b=3*F[i+1],c=3*F[i+2],x1=V[a]-o[0],y1=V[a+1]-o[1],z1=V[a+2]-o[2],x2=V[b]-o[0],y2=V[b+1]-o[1],z2=V[b+2]-o[2],x3=V[c]-o[0],y3=V[c+1]-o[1],z3=V[c+2]-o[2];
+    tet(x1,y1,z1,x2,y2,z2,x3,y3,z3);
+    const f=Math.hypot((y2-y1)*(z3-z1)-(z2-z1)*(y3-y1),(z2-z1)*(x3-x1)-(x2-x1)*(z3-z1),(x2-x1)*(y3-y1)-(y2-y1)*(x3-x1))/2;A+=f;ax+=f*(x1+x2+x3)/3;ay+=f*(y1+y2+y3)/3;az+=f*(z1+z2+z3)/3}
+  let loch=0;for(const r of M.rand){let nx=0,ny=0,nz=0;const m=r.m.map((q,i)=>q-o[i]);
+    for(const [p,q] of r.k){const x1=V[3*q]-o[0],y1=V[3*q+1]-o[1],z1=V[3*q+2]-o[2],x2=V[3*p]-o[0],y2=V[3*p+1]-o[1],z2=V[3*p+2]-o[2];tet(x1,y1,z1,x2,y2,z2,m[0],m[1],m[2]);
+      nx+=((y2-y1)*(m[2]-z1)-(z2-z1)*(m[1]-y1))/2;ny+=((z2-z1)*(m[0]-x1)-(x2-x1)*(m[2]-z1))/2;nz+=((x2-x1)*(m[1]-y1)-(y2-y1)*(m[0]-x1))/2}
+    r.flaeche=Math.hypot(nx,ny,nz);loch+=r.flaeche}
+  const c=Math.abs(v)>1e-9*Math.pow(Math.hypot(...M.mass),3)?[vx/v+o[0],vy/v+o[1],vz/v+o[2]]:null;
+  return {vol:v,cVoll:c,flaeche:A,cFlaeche:[ax/A+o[0],ay/A+o[1],az/A+o[2]],loch}}
+/* Deckel und Boden: waagrechte Dreiecke ganz oben und ganz unten */
+function deckel(M){const V=M.Vz,F=M.Fz,H=M.mass[2],d=new Uint8Array(F.length/3);let oben=0,unten=0;
+  for(let t=0;t<d.length;t++){const a=3*F[3*t],b=3*F[3*t+1],c=3*F[3*t+2],ux=V[b]-V[a],uy=V[b+1]-V[a+1],uz=V[b+2]-V[a+2],vx=V[c]-V[a],vy=V[c+1]-V[a+1],vz=V[c+2]-V[a+2];
+    const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,l=Math.hypot(nx,ny,nz);if(!l)continue;const z=(V[a+2]+V[b+2]+V[c+2])/3;
+    if(nz/l>.966&&z>H*.985){d[t]=1;oben+=l/2}else if(nz/l<-.966&&z<H*.015){d[t]=2;unten+=l/2}}
+  return {d,oben,unten}}
+/* Raster für Wände und für Körper, die ineinanderstecken: Säulen von unten nach oben sagen innen oder außen,
+   ein Abstandsfeld sagt, wie weit jede Zelle von der Oberfläche weg ist. ohne[t] = 1: Dreieck zählt nicht als Wand. */
+function raster(M,ohne,zellen,nurVoll){const V=M.Vz,F=M.Fz,[bx,by,bz]=M.mass,T=F.length/3,s=nurVoll?Math.max(Math.sqrt(bx*by/3e5),Math.max(bx,by)/2000):Math.max(Math.cbrt(bx*by*Math.max(bz,1e-6)/zellen),Math.max(bx,by,bz)/500);
+  const nx=Math.ceil(bx/s)+2,ny=Math.ceil(by/s)+2,nz=nurVoll?1:Math.ceil(bz/s)+2,ox=-nx*s/2,oy=-ny*s/2,oz=(bz-nz*s)/2,N=nx*ny*nz;
+  /* Säulen knapp neben der Zellmitte, damit keine genau auf einer Kante liegt. nurVoll: jede Säule anders versetzt, so mitteln sich gerade Ränder aus. */
+  const J=nurVoll?.5:.01,jx=new Float32Array(nx*ny),jy=new Float32Array(nx*ny);for(let q=0;q<nx*ny;q++){jx[q]=nurVoll?(q*.7548776662+.13)%1-.5:.00137;jy[q]=nurVoll?(q*.5698402910+.41)%1-.5:.00251}
+  const kopf=new Int32Array(nx*ny).fill(-1);let hc=nx*ny*4,hz=new Float32Array(hc),hn=new Int32Array(hc),hd=new Int8Array(hc),nh=0;
+  for(let t=0;t<T;t++){const a=3*F[3*t],b=3*F[3*t+1],c=3*F[3*t+2],ax=V[a],ay=V[a+1],qx=V[b],qy=V[b+1],cx=V[c],cy=V[c+1],f=(qx-ax)*(cy-ay)-(qy-ay)*(cx-ax);if(Math.abs(f)<1e-12)continue;
+    const i0=Math.max(0,Math.ceil((Math.min(ax,qx,cx)-ox)/s-.5-J)),i1=Math.min(nx-1,Math.floor((Math.max(ax,qx,cx)-ox)/s-.5+J)),j0=Math.max(0,Math.ceil((Math.min(ay,qy,cy)-oy)/s-.5-J)),j1=Math.min(ny-1,Math.floor((Math.max(ay,qy,cy)-oy)/s-.5+J));
+    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const e=j*nx+i,x=ox+(i+.5+jx[e])*s,y=oy+(j+.5+jy[e])*s;
+      const u=((qx-x)*(cy-y)-(qy-y)*(cx-x))/f;if(u<0)continue;const v=((cx-x)*(ay-y)-(cy-y)*(ax-x))/f;if(v<0||u+v>1)continue;
+      if(nh===hc){hc*=2;const g=(A,K)=>{const B=new K(hc);B.set(A);return B};hz=g(hz,Float32Array);hn=g(hn,Int32Array);hd=g(hd,Int8Array)}
+      hz[nh]=u*V[a+2]+v*V[b+2]+(1-u-v)*V[c+2];hd[nh]=f>0?-1:1;hn[nh]=kopf[e];kopf[e]=nh++}}
+  const innen=nurVoll?null:new Uint8Array(N);let vol=0,mx=0,my=0,mz=0,schief=0;const Z=[],D=[];
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){let n=0;for(let h=kopf[j*nx+i];h>=0;h=hn[h]){let k=n++;while(k>0&&Z[k-1]>hz[h]){Z[k]=Z[k-1];D[k]=D[k-1];k--}Z[k]=hz[h];D[k]=hd[h]}
+    let w=0;const x=ox+(i+.5)*s,y=oy+(j+.5)*s;for(let k=0;k<n;k++){const vor=w;w+=D[k];if(vor<=0&&w>0)Z.a=Z[k];else if(vor>0&&w<=0){const a=Z.a,b=Z[k],l=(b-a)*s*s;vol+=l;mx+=l*x;my+=l*y;mz+=l*(a+b)/2;
+      if(innen)for(let q=Math.max(0,Math.ceil((a-oz)/s-.5)),e=Math.min(nz-1,Math.floor((b-oz)/s-.5));q<=e;q++)innen[(j*nx+i)*nz+q]=1}}
+    if(w)schief++}
+  const R={s,vol,c:[mx/vol,my/vol,mz/vol],schief:schief/(nx*ny)};if(nurVoll)return R;
+  /* nächstes Dreieck je Zelle: erst die Zellen auf der Oberfläche, dann Abstandsfeld in drei Durchgängen */
+  const nah=new Int32Array(N).fill(-1),best=new Float32Array(N).fill(9);
+  for(let t=0;t<T;t++){if(ohne&&ohne[t])continue;const a=3*F[3*t],b=3*F[3*t+1],c=3*F[3*t+2];
+    const L=Math.max(Math.hypot(V[b]-V[a],V[b+1]-V[a+1],V[b+2]-V[a+2]),Math.hypot(V[c]-V[a],V[c+1]-V[a+1],V[c+2]-V[a+2]),Math.hypot(V[c]-V[b],V[c+1]-V[b+1],V[c+2]-V[b+2])),n=Math.max(1,Math.ceil(L/(s*.55)));
+    for(let p=0;p<=n;p++)for(let q=0;q<=n-p;q++){const u=p/n,v=q/n,w=1-u-v,x=(w*V[a]+u*V[b]+v*V[c]-ox)/s,y=(w*V[a+1]+u*V[b+1]+v*V[c+1]-oy)/s,z=(w*V[a+2]+u*V[b+2]+v*V[c+2]-oz)/s,i=Math.floor(x),j=Math.floor(y),k=Math.floor(z);
+      if(i<0||j<0||k<0||i>=nx||j>=ny||k>=nz)continue;const d=(x-i-.5)**2+(y-j-.5)**2+(z-k-.5)**2,g=(j*nx+i)*nz+k;if(d<best[g]){best[g]=d;nah[g]=t}}}
+  const INF=1e12,f=new Float32Array(N);for(let g=0;g<N;g++)f[g]=nah[g]<0?INF:0;
+  const mL=Math.max(nx,ny,nz),v=new Int32Array(mL),z=new Float64Array(mL+1),tf=new Float64Array(mL),tn=new Int32Array(mL);
+  const lauf=(off,st,n)=>{let k=-1;for(let q=0;q<n;q++){const g=off+q*st;tf[q]=f[g];tn[q]=nah[g];if(tf[q]>=INF)continue;let x=-INF;while(k>=0){x=((tf[q]+q*q)-(tf[v[k]]+v[k]*v[k]))/(2*(q-v[k]));if(x>z[k])break;k--}if(k<0)x=-INF;k++;v[k]=q;z[k]=x;z[k+1]=INF}
+    if(k<0)return;for(let q=0,m=0;q<n;q++){while(z[m+1]<q)m++;const g=off+q*st,d=q-v[m];f[g]=d*d+tf[v[m]];nah[g]=tn[v[m]]}};
+  for(let c=0;c<nx*ny;c++)lauf(c*nz,1,nz);for(let j=0;j<ny;j++)for(let k=0;k<nz;k++)lauf(j*nx*nz+k,nz,nx);for(let i=0;i<nx;i++)for(let k=0;k<nz;k++)lauf(i*nz+k,nx*nz,ny);
+  /* genauer Abstand zum gefundenen Dreieck, innen positiv; außen nur der schmale Saum an der Oberfläche */
+  let m=0;for(let g=0;g<N;g++)if(innen[g]||f[g]<=3)m++;const sd=new Float32Array(m),ort=new Int32Array(m);let q=0;
+  for(let j=0,g=0;j<ny;j++)for(let i=0;i<nx;i++)for(let k=0;k<nz;k++,g++)if(innen[g]||f[g]<=3){const d=nah[g]<0?1e9:abstand(V,F,nah[g],ox+(i+.5)*s,oy+(j+.5)*s,oz+(k+.5)*s);if(!innen[g]&&d>s*.5)continue;sd[q]=innen[g]?d:-d;ort[q++]=g}
+  return Object.assign(R,{nx,ny,nz,ox,oy,oz,sd:sd.subarray(0,q),ort:ort.subarray(0,q)})}
+/* Abstand Punkt zu Dreieck */
+function abstand(V,F,t,px,py,pz){const a=3*F[3*t],b=3*F[3*t+1],c=3*F[3*t+2],ax=V[a],ay=V[a+1],az=V[a+2],e1=V[b]-ax,e2=V[b+1]-ay,e3=V[b+2]-az,g1=V[c]-ax,g2=V[c+1]-ay,g3=V[c+2]-az,p1=px-ax,p2=py-ay,p3=pz-az;
+  const d1=e1*p1+e2*p2+e3*p3,d2=g1*p1+g2*p2+g3*p3,l=(u,v)=>Math.hypot(p1-u*e1-v*g1,p2-u*e2-v*g2,p3-u*e3-v*g3);if(d1<=0&&d2<=0)return l(0,0);
+  const ee=e1*e1+e2*e2+e3*e3,eg=e1*g1+e2*g2+e3*g3,gg=g1*g1+g2*g2+g3*g3,d3=d1-ee,d4=d2-eg;if(d3>=0&&d4<=d3)return l(1,0);
+  const vc=d1*d4-d3*d2;if(vc<=0&&d1>=0&&d3<=0)return l(d1/(d1-d3),0);
+  const d5=d1-eg,d6=d2-gg;if(d6>=0&&d5<=d6)return l(0,1);
+  const vb=d5*d2-d1*d6;if(vb<=0&&d2>=0&&d6<=0)return l(0,d2/(d2-d6));
+  const va=d3*d6-d5*d4;if(va<=0&&d4-d3>=0&&d5-d6>=0){const w=(d4-d3)/((d4-d3)+(d5-d6));return l(1-w,w)}
+  const n=1/(va+vb+vc);return l(vb*n,vc*n)}
+/* Wand t, Füllung f (0 bis 1): Summe über die Zellen, Randzellen zählen anteilig */
+function wandSumme(R,t,f){const {sd,ort,s,nx,nz}=R,i=1/s;let m=0,x=0,y=0,z=0;
+  for(let q=0;q<sd.length;q++){const d=sd[q];let a=.5+d*i;a=a<0?0:a>1?1:a;let b=.5+(d-t)*i;b=b<0?0:b>1?1:b;const w=a-(1-f)*b;if(!w)continue;const g=ort[q],k=g%nz,c=(g-k)/nz,ci=c%nx;m+=w;x+=w*ci;y+=w*((c-ci)/nx);z+=w*k}
+  return {vol:m*s*s*s,c:[R.ox+(x/m+.5)*s,R.oy+(y/m+.5)*s,R.oz+(z/m+.5)*s]}}
+/* Dünne Wand als Formel: Fläche mal Dicke, dazu die Ecken. An einer Außenkante nehmen sich zwei Wände t² · tan(Winkel/2) je mm weg,
+   an einer Innenkante kommt ein Kreisstück dazu, an einem offenen Deckel endet die Wand in dessen Ebene. Stimmt, solange die Wand dünn ist. */
+function wandFormel(M,t,ohne){if(!M.Kz)M.Kz=M.Fz===M.F?M.K:kanten(M.Fz);const V=M.Vz,F=M.Fz,K=M.Kz,T=F.length/3,n=new Float64Array(T*3);let v=0,x=0,y=0,z=0;const nimm=(w,a,b,c)=>{v+=w;x+=w*a;y+=w*b;z+=w*c};
+  for(let i=0;i<T;i++){const a=3*F[3*i],b=3*F[3*i+1],c=3*F[3*i+2],ux=V[b]-V[a],uy=V[b+1]-V[a+1],uz=V[b+2]-V[a+2],wx=V[c]-V[a],wy=V[c+1]-V[a+1],wz=V[c+2]-V[a+2],p=uy*wz-uz*wy,q=uz*wx-ux*wz,r=ux*wy-uy*wx,l=Math.hypot(p,q,r);if(!l)continue;n[3*i]=p/l;n[3*i+1]=q/l;n[3*i+2]=r/l;if(ohne&&ohne[i])continue;
+    nimm(l/2*t,(V[a]+V[b]+V[c])/3-p/l*t/2,(V[a+1]+V[b+1]+V[c+1])/3-q/l*t/2,(V[a+2]+V[b+2]+V[c+2])/3-r/l*t/2)}
+  for(let k=0;k<K.m;k++){if(K.hin[k]+K.her[k]!==2)continue;const f=(K.f1[k]/3)|0,g=(K.f2[k]/3)|0,of=ohne&&ohne[f],og=ohne&&ohne[g];if(of&&og)continue;const c=n[3*f]*n[3*g]+n[3*f+1]*n[3*g+1]+n[3*f+2]*n[3*g+2];if(c>.99999)continue;
+    /* außen oder innen: zeigt die Nachbarfläche von der Normale weg? */
+    const a=3*K.A[k],b=3*K.B[k];let o=0;for(let i=0;i<3;i++){const q=F[3*g+i];if(q!==K.A[k]&&q!==K.B[k])o=3*q}const hoch=(V[o]-V[a])*n[3*f]+(V[o+1]-V[a+1])*n[3*f+1]+(V[o+2]-V[a+2])*n[3*f+2],w=Math.acos(Math.max(-1,Math.min(1,c))),L=Math.hypot(V[a]-V[b],V[a+1]-V[b+1],V[a+2]-V[b+2]);
+    const s=of||og?(hoch<0?-.5/Math.tan(Math.max(.2,w)):0):hoch<0?Math.min(6,Math.tan(w/2)):-w/2;nimm(-L*t*t*s,(V[a]+V[b])/2,(V[a+1]+V[b+1])/2,(V[a+2]+V[b+2])/2)}
+  return {vol:v,c:[x/v,y/v,z/v]}}
+/* Konvexe Hülle in der Ebene, gegen den Uhrzeigersinn */
+function huelle(P){P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const k=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),bau=L=>{const H=[];for(const p of L){while(H.length>1&&k(H[H.length-2],H[H.length-1],p)<=1e-12)H.pop();H.push(p)}H.pop();return H};
+  if(P.length<3)return P;return bau(P).concat(bau(P.reverse()))}
+const inhalt=H=>{let a=0;for(let i=0;i<H.length;i++){const p=H[i],q=H[(i+1)%H.length];a+=p[0]*q[1]-q[0]*p[1]}return a/2};
+/* Standfläche: Hülle aller Punkte, die den Boden berühren. Ist der Boden uneben, zählt etwas mehr Höhe mit, und das wird gesagt. */
+function standflaeche(M,dazu){const {V}=M,[bx,by,bz]=M.mass,g=Math.max(bx,by)/4000||1,A=[];let H=[],hoehe=0,uneben=false;
+  const auf=h=>{const P=[],da=new Set();for(let i=0;i<V.length;i+=3)if(V[i+2]<=h){const k=Math.round(V[i]/g)*16384+Math.round(V[i+1]/g);if(da.has(k))continue;da.add(k);P.push([V[i],V[i+1]])}return huelle(P)},gross=H=>H.length>2?inhalt(H):0;
+  for(const r of [2e-4,2e-3,8e-3]){hoehe=Math.max(bz*r,.01);H=auf(hoehe);if(gross(H)>bx*by*.004)break;uneben=true}
+  /* rund: Mit etwas mehr Höhe wächst die Fläche immer weiter, statt gleich zu bleiben. Dann rollt oder schaukelt das Teil. */
+  const f=gross(H),rund=uneben&&f>0&&gross(auf(hoehe*3))>2*f,spitz=f<1e-6*bx*by;
+  const d=spitz?Math.max(bx,by,bz)*2e-4:dazu;if(d>0){const P=[];for(const p of H)for(let a=0;a<24;a++)P.push([p[0]+d*Math.cos(a*15*RAD),p[1]+d*Math.sin(a*15*RAD)]);H=huelle(P)}
+  return {H,uneben:uneben&&!spitz,hoehe,spitz,rund}}
+/* Kippen: c = Schwerpunkt (x, y, Höhe). Jede Kante der Standfläche hat einen Winkel, die kleinste gewinnt. */
+function kippen(H,c){const K=[];for(let i=0;i<H.length;i++){const p=H[i],q=H[(i+1)%H.length],ex=q[0]-p[0],ey=q[1]-p[1],l=Math.hypot(ex,ey);if(l<1e-9)continue;const n=[ey/l,-ex/l],d=(p[0]-c[0])*n[0]+(p[1]-c[1])*n[1];K.push({i,p,q,n,l,d,w:Math.atan2(d,c[2])/RAD,r:Math.atan2(n[1],n[0])/RAD})}
+  let m=K[0];for(const k of K)if(k.d<m.d)m=k;return {K,min:m}}
+/* Winkel in einer Richtung (Grad, 0 = rechts, 90 = hinten): so weit darf der Boden dorthin abfallen */
+function winkelIn(kp,c,r){const u=[Math.cos(r*RAD),Math.sin(r*RAD)];let d=Infinity,k=null;for(const e of kp.K){const s=e.n[0]*u[0]+e.n[1]*u[1];if(s>1e-9&&e.d/s<d){d=e.d/s;k=e}}return {w:Math.atan2(d,c[2])/RAD,k}}
+const drin=(kp,x,y,c)=>kp.K.every(e=>(x-c[0])*e.n[0]+(y-c[1])*e.n[1]<=e.d+1e-9);
+const WORT=['rechts','hinten rechts','hinten','hinten links','links','vorn links','vorn','vorn rechts'];
+const wort=r=>WORT[((Math.round(r/45)%8)+8)%8];
+/* Wohin kippt es zuerst? Mehrere gleich schwache Kanten werden zusammengefasst. */
+function wohin(kp){const L=[...new Set(kp.K.filter(k=>k.w<=kp.min.w+.3&&k.l>1e-6).map(k=>wort(k.r)))];
+  if(L.length>=5)return 'in jede Richtung';if(L.length===4)return 'nach allen vier Seiten';if(L.length===2){const a=WORT.indexOf(L[0]),b=WORT.indexOf(L[1]);if(Math.abs(a-b)===4)return 'nach '+L.sort((x,y)=>(x==='links'||x==='vorn'?0:1)-(y==='links'||y==='vorn'?0:1)).join(' oder ')}
+  return 'nach '+wort(kp.min.r)}
+/* Alles zusammen: Teil + Einstellungen → Masse, Schwerpunkt, Standfläche, Kippwinkel und wie sicher das Ergebnis ist */
+function rechne(M,E){const g=[];let vol,c,art;
+  if(E.art==='schale'&&!M.dicht){vol=M.flaeche*E.wand;c=M.cFlaeche;art='flaeche'}
+  else if(E.art==='schale'){const k=E.offen+'';if(!M.R||M.Rk!==k){M.D=M.D||deckel(M);const o=k==='zu'?null:M.D.d.map(d=>d===1||d===2&&k==='beide'?1:0);M.R=raster(M,o,E.zellen||1.3e6);M.Ro=o;M.Rk=k}
+    const f=(E.fuell||0)/100;let s=wandSumme(M.R,E.wand,f);
+    /* Dünne Wand: Die Formel ist genauer als das Raster. Weichen beide stark ab, laufen Wände ineinander, dann gilt das Raster. */
+    if(E.wand<3.2*M.R.s){const d=wandFormel(M,E.wand,M.Ro),r=f?wandSumme(M.R,E.wand,0).vol:s.vol;if(Math.abs(d.vol-r)<.06*r){const v=d.vol+f*(M.vol-d.vol);s={vol:v,c:[0,1,2].map(a=>((1-f)*d.vol*d.c[a]+f*M.vol*M.cVoll[a])/v)}}}
+    vol=s.vol;c=s.c;art='raster';if(!M.zu)g.push('loch')}
+  else{vol=M.vol;c=M.cVoll;art='voll';
+    if(!M.zu)g.push('loch');
+    else if(M.koerper>1){if(!M.R0)M.R0=raster(M,null,E.zellen||1.3e6,true);if(Math.abs(M.R0.vol-M.vol)>.015*M.vol){vol=M.R0.vol;c=M.R0.c;art='raster';g.push('stecken')}}}
+  if(!c||!(vol>0))return null;
+  const st=standflaeche(M,art==='flaeche'?E.wand/2:0);if(st.spitz)g.push('spitz');else if(st.rund)g.push('rund');else if(st.uneben)g.push('uneben');if(M.fehlt)g.push('fehlt');if(M.falsch)g.push('verdreht');
+  const m=vol/1000*E.dichte,mit=E.gw>0?{m:m+E.gw,c:[0,1,2].map(a=>(m*c[a]+E.gw*E.gp[a])/(m+E.gw))}:null,o=kippen(st.H,c),x=mit?kippen(st.H,mit.c):o;
+  return {vol,m,c,cg:mit?mit.c:c,mg:mit?mit.m:m,st,ohne:o,kp:x,art,geschaetzt:g}}
+/* Prüf- und Beispielkörper mit bekannter Lösung */
+function prisma(unten,oben,h){const n=unten.length,L=[],u=i=>[unten[i%n][0],unten[i%n][1],0],o=i=>[oben[i%n][0],oben[i%n][1],h];const m=(P,z)=>[P.reduce((s,p)=>s+p[0],0)/n,P.reduce((s,p)=>s+p[1],0)/n,z],mu=m(unten,0),mo=m(oben,h);
+  for(let i=0;i<n;i++)L.push(u(i),u(i+1),o(i+1),u(i),o(i+1),o(i),u(i+1),u(i),mu,o(i),o(i+1),mo);return new Float32Array(L.flat())}
+const kreis=(r,x,y,n)=>Array.from({length:n},(_,i)=>[x+r*Math.cos(2*Math.PI*i/n),y+r*Math.sin(2*Math.PI*i/n)]);
+const KOERPER={
+  schief:()=>prisma(kreis(36,0,0,128),kreis(36,-34,0,128),150),
+  kegel:()=>{const n=128,r=40,h=130,L=[];for(let i=0;i<n;i++){const a=2*Math.PI*i/n,b=2*Math.PI*(i+1)/n,p=[r*Math.cos(a),r*Math.sin(a),0],q=[r*Math.cos(b),r*Math.sin(b),0];L.push(p,q,[0,0,h],q,p,[0,0,0])}return new Float32Array(L.flat())},
+  quader:()=>prisma([[-30,-20],[30,-20],[30,20],[-30,20]],[[-30,-20],[30,-20],[30,20],[-30,20]],160),
+  /* Kragarm: Fuß 50 breit, oben 130 nach links auskragend; Umriss von vorn, 50 tief */
+  kragarm:()=>{const U=[[25,0],[25,130],[-105,130],[-105,100],[-25,100],[-25,0]],T=[[0,1,5],[1,4,5],[1,2,4],[2,3,4]],L=[],P=(i,y)=>[U[i][0],y,U[i][1]];
+    for(const [a,b,c] of T)L.push(P(a,-25),P(b,-25),P(c,-25),P(a,25),P(c,25),P(b,25));for(let i=0;i<6;i++){const j=(i+1)%6;L.push(P(j,-25),P(i,-25),P(i,25),P(j,-25),P(i,25),P(j,25))}return new Float32Array(L.flat())}};
+/* ================= Ende Rechnen ================= */
+const $=id=>document.getElementById(id);
+const de=(v,n=0)=>v.toLocaleString('de-DE',{minimumFractionDigits:n,maximumFractionDigits:n});
+const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
+document.querySelectorAll('[data-ver]').forEach(e=>{const t=window.pofVer&&pofVer(e.dataset.ver);if(t)e.textContent=t});
+/* Dichte in g/cm³: Ton gebrannt 1,8 bis 2,2 (Mitte), PLA, trockener Modellgips, Beton */
+const STOFF={ton:['Ton',2],pla:['PLA',1.24],gips:['Gips',1.2],beton:['Beton',2.3]};
+const NAME={schief:'Schiefer Zylinder',kegel:'Kegel',quader:'Quader',kragarm:'Kragarm'};
+/* Steht sicher ab 10°: So steil ist die Schräge, auf der Kerzen und Halter im Test stehen bleiben müssen (EN 15493, ASTM F2601). */
+const SICHER=10,KNAPP=5;
+let P={bsp:'schief',art:'voll',wand:4,offen:'oben',fuell:0,stoff:'ton',gw:0,gh:250,ri:null};
+try{const s=JSON.parse(localStorage.getItem('pofKippt')||'{}');for(const k in P)if(s[k]!==undefined)P[k]=s[k];if(!KOERPER[P.bsp])P.bsp='schief';if(!STOFF[P.stoff])P.stoff='ton'}catch(e){}
+let roh=null,fehlt=0,datei='',lage=0,einheit=1,H=null,M=null,Z=null,boden=0,ort=null;   /* M: Netz, Z: Ergebnis, ort: angetippter Platz für das Gewicht */
+const RW=()=>[['wand','Wand',1,Math.max(20,Math.min(60,Math.round((M?Math.min(...M.mass):80)/4))),.5,'mm',1]].concat(M&&M.dicht?[['fuell','Füllung innen',0,100,5,'%',0]]:[]);
+const RG=()=>{const m=Z?Z.m:1000,mx=m<1500?1000:m<8000?5000:20000;return [['gw','Gewicht',0,mx,mx/200,'g',0],['gh','Höhe',10,Math.max(400,Math.round((M?M.mass[2]:0)/50)*50),2,'mm',0]]};
+const zahl=(v,n)=>String(+v.toFixed(n)).replace('.',',');
+const regler=(el,L)=>{el.innerHTML=L.map(([k,l,mn,mx,st,u,n])=>`<div class="slider"><label for="r_${k}">${l}</label><input type="range" id="r_${k}" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${P[k]}"><span class="v">${zahl(P[k],n)} ${u}</span></div>`).join('')};
+/* ---------- Laden ---------- */
+const warte=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,20)));
+function uebernehmen(p,name,f){roh=p;fehlt=f||0;datei=name;lage=0;ort=null;boden=0;P.ri=null;
+  /* Einheit raten: STL kennt keine. Winzige Zahlen sind meist Meter oder Zentimeter. */
+  let mn=[1e99,1e99,1e99],mx=[-1e99,-1e99,-1e99];for(let i=0;i<p.length;i++){const a=i%3;if(p[i]<mn[a])mn[a]=p[i];if(p[i]>mx[a])mx[a]=p[i]}const d=Math.max(...mx.map((v,i)=>v-mn[i]));einheit=d<2.5?1000:d<12?10:1;
+  $('einheit').value=einheit;netzNeu(true)}
+function netzNeu(neuesTeil){H=hinstellen(roh,lage,einheit);M=netzBauen(H);M.fehlt=fehlt;H.pos=null;M.D=deckel(M);
+  if(neuesTeil&&datei)P.art=M.dicht?'voll':'schale';
+  if(neuesTeil)P.wand=Math.min(P.wand,RW()[0][3]);
+  kameraFrei=true;koerperBauen();neu(true)}
+function beispiel(k){P.bsp=k;$('datei').className='rn';uebernehmen(KOERPER[k](),'',0)}
+async function laden(f){if(!f)return;const d=$('datei');d.className='rn';
+  if(!/\.stl$/i.test(f.name)){d.className='fehler';d.textContent=`„${f.name}“ ist keine STL. In Rhino: Teil auswählen, Datei › Auswahl exportieren, Typ STL.`;return}
+  if(f.size>4e8){d.className='fehler';d.textContent=`${de(f.size/1e6)} MB sind zu viel. Bitte beim Exportieren ein gröberes Netz wählen.`;return}
+  d.textContent='Lese '+f.name+' …';satz('Rechne …','');await warte();
+  try{const s=stlLesen(await f.arrayBuffer());await warte();uebernehmen(s.pos,f.name,s.fehlt)}
+  catch(e){d.className='fehler';d.textContent=e.message+' In Rhino: Teil auswählen, Datei › Auswahl exportieren, Typ STL.';if(Z)zeigen()}}
+$('wahl').onclick=()=>$('feld').click();
+$('feld').onchange=e=>{laden(e.target.files[0]);e.target.value=''};
+let zieh=0;const stage=$('stage');
+addEventListener('dragenter',e=>{e.preventDefault();zieh++;stage.classList.add('ziel')});
+addEventListener('dragleave',()=>{if(--zieh<=0){zieh=0;stage.classList.remove('ziel')}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();zieh=0;stage.classList.remove('ziel');const f=e.dataTransfer&&e.dataTransfer.files[0];if(f)laden(f)});
+$('bsp').onclick=e=>{const b=e.target.closest('[data-b]');if(b)beispiel(b.dataset.b)};
+$('lage').onclick=()=>{lage=(lage+1)%LAGEN.length;ort=null;boden=0;P.ri=null;netzNeu(false)};
+$('einheit').onchange=e=>{einheit=+e.target.value;ort=null;netzNeu(false)};
+/* ---------- Gewicht obendrauf: steht dort, wo eine Scheibe dieser Größe aufliegt ---------- */
+const kerzeR=()=>Math.sqrt(1000*Math.max(P.gw,1)/(.9*Math.PI*P.gh));   /* Wachs 0,9 g/cm³ */
+function obenMitte(){const V=M.V,h=M.mass[2],P2=[];for(let i=0;i<V.length;i+=3)if(V[i+2]>h*.995-1e-6)P2.push([V[i],V[i+1]]);const K=huelle(P2);if(K.length<3)return K.length?[K.reduce((s,p)=>s+p[0],0)/K.length,K.reduce((s,p)=>s+p[1],0)/K.length]:[0,0];
+  let a=0,x=0,y=0;for(let i=0;i<K.length;i++){const p=K[i],q=K[(i+1)%K.length],c=p[0]*q[1]-q[0]*p[1];a+=c;x+=(p[0]+q[0])*c;y+=(p[1]+q[1])*c}return Math.abs(a)<1e-9?K[0]:[x/3/a,y/3/a]}
+function aufsetzen(x,y,r){const {V,F}=M,Q=[[x,y]];for(let i=0;i<12;i++)Q.push([x+r*Math.cos(i*30*RAD),y+r*Math.sin(i*30*RAD)]);let z=-1;
+  for(let t=0;t<F.length;t+=3){const a=3*F[t],b=3*F[t+1],c=3*F[t+2],ax=V[a],ay=V[a+1],bx=V[b],by=V[b+1],cx=V[c],cy=V[c+1];
+    if(Math.max(ax,bx,cx)<x-r||Math.min(ax,bx,cx)>x+r||Math.max(ay,by,cy)<y-r||Math.min(ay,by,cy)>y+r||Math.max(V[a+2],V[b+2],V[c+2])<=z)continue;const f=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);if(Math.abs(f)<1e-12)continue;
+    for(const [px,py] of Q){const u=((bx-px)*(cy-py)-(by-py)*(cx-px))/f,v=((cx-px)*(ay-py)-(cy-py)*(ax-px))/f;if(u<-1e-9||v<-1e-9||u+v>1+1e-9)continue;const h=u*V[a+2]+v*V[b+2]+(1-u-v)*V[c+2];if(h>z)z=h}}
+  return z<0?M.mass[2]:z}
+function gewichtOrt(){const [x,y]=ort||(M.oben=M.oben||obenMitte()),r=kerzeR(),k=[x,y,r].map(v=>v.toFixed(2)).join();if(M.gk!==k){M.gk=k;M.gz=aufsetzen(x,y,r)}return [x,y,M.gz]}
+/* ---------- Rechnen und Zeigen ---------- */
+function neu(ganz){
+  const g=gewichtOrt();Z=rechne(M,{art:P.art,wand:P.wand,offen:P.offen,fuell:P.fuell,dichte:STOFF[P.stoff][1],zellen:innerWidth<760?7e5:1.3e6,gw:P.gw,gp:[g[0],g[1],g[2]+P.gh/2]});
+  if(!Z&&P.art==='voll'){P.art='schale';return neu(ganz)}
+  Z.ri=/jede/.test(wohin(Z.kp))?180:(Z.kp.min.r%360+360)%360;   /* schwächste Richtung; sind alle gleich, kippt es im Bild nach links */
+  if(ganz){regler($('slW'),RW());regler($('slG'),RG())}
+  zeigen();szene();speichern()}
+const speichern=()=>{try{localStorage.setItem('pofKippt',JSON.stringify(P))}catch(e){}};
+const richtung=()=>P.ri==null?Z.ri:P.ri;
+/* abrunden: lieber ein Grad zu vorsichtig */
+const grad=w=>w>=3?de(Math.floor(w+1e-6))+'°':de(Math.max(0,Math.floor(w*10+1e-6)/10),1)+'°';
+function satz(a,b){const s=$('satz');s.firstChild.textContent=a;s.lastChild.textContent=b}
+const lastName=()=>P.gw===85&&P.gh===250||P.gw===350&&P.gh===100?'Kerze':P.gw===15&&P.gh===16?'Teelicht':'Gewicht';
+function zeigen(){const w=Z.kp.min.w,etwa=Z.geschaetzt.length?'etwa ':'',ri=richtung(),in1=winkelIn(Z.kp,Z.cg,ri),hin=P.ri==null?wohin(Z.kp):'nach '+wort(ri),mit=P.gw>0?`mit ${lastName()} `:'';
+  /* Satz auf der Bühne */
+  const w1=P.ri==null?w:in1.w,ohne=P.gw>0?`Ohne ${lastName()} ${Z.ohne.min.w<=0?'fällt es auch':'ab '+grad(Z.ohne.min.w)}.`:'';
+  if(w<=0)satz(boden>0&&!liegt?`Steht nur, weil der Boden schief ist.`:`Fällt ${mit}von selbst um.`,[`Der Schwerpunkt liegt ${etwa}${de(-Z.kp.min.d,-Z.kp.min.d<10?1:0)} mm neben der Standfläche, ${wort(Z.kp.min.r)}.`,ohne].join(' '));
+  else if(liegt)satz(`Kippt ${mit}bei ${de(boden,boden%1?1:0)}° um.`,`Das Lot liegt neben der Standfläche. ${P.ri==null?'':'In dieser Richtung hält es'} ${P.ri==null?'Es hält':''} bis ${etwa}${grad(w1)}.`.replace(/\s+/g,' '));
+  else{const urteil=Z.st.rund||w<KNAPP?'Steht wacklig':w>=SICHER?'Steht sicher':'Steht knapp',d=P.ri==null?Z.kp.min.d:Z.cg[2]*Math.tan(in1.w*RAD);
+    satz(w1>=75?`${urteil}, kippt praktisch nie.`:`${urteil}, kippt ${mit}ab ${etwa}${grad(w1)} ${hin}.`,(boden>0?`Boden ${de(boden,boden%1?1:0)}° schief: steht noch. `:`Schwerpunkt ${de(Z.cg[2])} mm hoch, ${de(d,d<10?1:0)} mm bis zur Kante. `)+ohne)}
+  /* Bedienfeld */
+  const on=(id,k,v)=>[...$(id).children].forEach(b=>b.classList.toggle('on',b.dataset[k]===v));
+  on('stoff','k',P.stoff);on('art','k',P.art);on('offen','k',P.offen);on('rich','r',P.ri==null?'':String(P.ri));on('bsp','b',datei?'-':P.bsp);
+  [...$('kerze').children].forEach(b=>b.classList.toggle('on',P.gw===+b.dataset.g&&(!P.gw||P.gh===+b.dataset.h)));
+  $('pSchale').hidden=P.art!=='schale';$('offen').hidden=!(M.dicht&&(M.D.oben>0||M.D.unten>0));if($('r_gh'))$('r_gh').parentNode.hidden=!P.gw;$('lageZ').style.display=datei?'':'none';
+  const d=$('datei');if(d.className!=='fehler')d.textContent=`${datei||NAME[P.bsp]} · ${M.mass.map(v=>de(v,v<10?1:0)).join(' × ')} mm${datei&&einheit>1?`, gelesen in ${einheit===10?'cm':'m'}`:''}`;
+  $('artInfo').textContent=P.art==='voll'?(M.zu&&2*M.vol/M.flaeche<12&&2*M.vol/M.flaeche<Math.min(...M.mass)*.4?`Dein Modell hat schon Wände, im Mittel ${de(2*M.vol/M.flaeche,1)} mm dick. Vollkörper heißt hier: genau so, wie es gezeichnet ist.`:'Das Material füllt die ganze Form.')
+    :M.dicht?`Die Wand liegt innen an der Außenform.${P.fuell?` Innen ${de(P.fuell)} % Füllung, wie beim Drucken.`:''}`:'Dein Modell ist eine offene Fläche. Sie gilt als Mitte der Wand, so wie die Düse beim Ton-Druck fährt.';
+  $('gInfo').textContent=P.gw?`${ort?'':'Steht oben in der Mitte. '}Tippe auf das Teil, dann steht das Gewicht dort.`:'Eine Kerze oben macht den Schwerpunkt höher, das Teil kippt früher.';
+  $('hint').textContent=P.gw?`Ziehen = drehen · aufs Teil tippen = ${lastName()} dorthin`:'Ziehen = drehen · zwei Finger = zoomen';
+  /* Zahlen */
+  const st=Z.st.H,sx=Math.max(...st.map(p=>p[0]))-Math.min(...st.map(p=>p[0])),sy=Math.max(...st.map(p=>p[1]))-Math.min(...st.map(p=>p[1])),kg=g=>g<1000?de(g,g<100?1:0)+' g':de(g/1000,2)+' kg',W=x=>x<=0?'fällt um':de(x,1)+'°';
+  $('amp').innerHTML=`<span>Kippt ab${P.gw?', mit '+lastName():''}</span><b>${W(w)}</b>${P.gw?`<span>Kippt ab, ohne</span><b>${W(Z.ohne.min.w)}</b>`:''}<span>Schwerpunkt über dem Boden</span><b>${de(Z.cg[2],1)} mm</b><span>Standfläche</span><b>${de(sx,sx<10?1:0)} × ${de(sy,sy<10?1:0)} mm</b><span>Volumen</span><b>${de(Z.vol/1000,Z.vol<1e5?1:0)} cm³</b><span>Gewicht, ${STOFF[P.stoff][0]} ${de(STOFF[P.stoff][1],STOFF[P.stoff][1]%1?(P.stoff==='pla'?2:1):1)} g/cm³</span><b>${kg(Z.m)}</b>${P.gw?`<span>mit ${lastName()}</span><b>${kg(Z.mg)}</b>`:''}<span>Dreiecke</span><b>${de(M.F.length/3)}</b>`;
+  /* Was hilft: aus derselben Formel, tan(10°) = Abstand zur Kante durch Höhe des Schwerpunkts */
+  const t=Math.tan(SICHER*RAD),fehltB=Z.cg[2]*t-Z.kp.min.d,tiefer=Z.cg[2]-Z.kp.min.d/t,alle=/jede|allen/.test(wohin(Z.kp));$('tipp').hidden=w>=SICHER;
+  if(w<SICHER)$('tipp').innerHTML=`<b>Was hilft.</b> Damit es bis ${SICHER}° steht: den Fuß ${alle?'rundum':wohin(Z.kp).replace(' oder ',' und ')} um ${de(Math.ceil(fehltB))} mm verbreitern${Z.kp.min.d>0?`, oder den Schwerpunkt um ${de(Math.ceil(tiefer))} mm senken (unten dicker, oben dünner)`:''}.`;
+  /* Ehrlich: genau oder geschätzt */
+  const g=Z.geschaetzt,T=[];if(g.includes('loch'))T.push(M.dicht?`Das Netz hat ${M.rand.length===1?'ein kleines Loch':M.rand.length+' kleine Löcher'} (${de(M.loch/M.flaeche*100,M.loch<.01*M.flaeche?2:1)} % der Fläche). Ich habe ${M.rand.length===1?'es':'sie'} eben geschlossen.`:`Das Netz ist offen. Für den Vollkörper habe ich ${M.rand.length===1?'die Öffnung':M.rand.length+' Öffnungen'} mit einem ebenen Deckel geschlossen.`);
+  if(g.includes('stecken'))T.push(`${de(M.einzeln)} Körper stecken ineinander. Gezählt wird jede Stelle nur einmal.`);if(g.includes('verdreht'))T.push('Einige Dreiecke passen nicht zusammen, das Netz lässt sich nicht sauber schließen.');
+  if(g.includes('spitz'))T.push('Das Teil berührt den Boden nur an einer Spitze oder Kante. Liegt es richtig herum?');if(g.includes('rund'))T.push('Der Boden ist rund. Das Teil kann rollen oder schaukeln, der Winkel ist nur grob.');if(g.includes('uneben'))T.push(`Der Boden ist uneben. Als Standfläche zählt, was höchstens ${de(Z.st.hoehe,1)} mm über dem tiefsten Punkt liegt.`);if(g.includes('fehlt'))T.push(`${de(M.fehlt)} Dreiecke fehlen in der Datei oder sind kaputt.`);
+  $('ehrlich').innerHTML=(T.length?`<b>Geschätzt.</b> ${T.join(' ')} Das Ergebnis kann abweichen.`:Z.art==='voll'?`<b>Genau gerechnet.</b> Das Netz ist geschlossen${M.gedreht?`, ${de(M.gedreht)} verdrehte Dreiecke sind ausgerichtet`:''}.`:Z.art==='raster'?'<b>Etwa auf 1 % genau.</b> Das Netz ist geschlossen, die Wand ist überall gleich dick angenommen.':'<b>Offene Fläche.</b> Gerechnet mit gleich dicker Wand überall. Boden oder Deckel zählen nur, wenn sie im Modell sind.')
+    +(M.einzeln>1&&!g.includes('stecken')?` In der Datei sind ${de(M.einzeln)} einzelne Körper. Gerechnet wird, als wären sie fest verbunden.`:'')+` ${P.gw?'Das Gewicht gilt als fest verbunden. ':''}${w>25?'Ab etwa 25° rutschen viele Teile, bevor sie kippen. ':''}Erschütterung und weicher Boden sind nicht drin.`;
+  $('boden').value=boden;$('bodenT').textContent=de(boden,boden%1?1:0)+'°';
+  const zk=liegt||lauf||boden>=45;$('probe').lastChild.textContent=zk?'Zurück':'Kippen';$('probe').firstChild.innerHTML=zk?'<path d="M5 8h9a5 5 0 0 1 0 10H8"/><path d="M8.5 4.5L5 8l3.5 3.5"/>':'<path d="M8 5.5v13l10-6.5z"/>';
+  plan();pofWant()}
+/* ---------- Plan: Standfläche von oben ---------- */
+let schattenBild=null;
+function plan(){const c=$('plan'),g=c.getContext('2d'),w=c.width,h=c.height,cs=getComputedStyle(c),t=n=>cs.getPropertyValue(n).trim(),rot=t('--rot'),R0=Z.st.H,[bx,by]=M.mass;
+  /* Ausschnitt: Umriss des Teils und Standfläche, Rand für die Beschriftung */
+  const x0=Math.min(-bx/2,Z.cg[0]),x1=Math.max(bx/2,Z.cg[0]),y0=Math.min(-by/2,Z.cg[1]),y1=Math.max(by/2,Z.cg[1]),k=Math.min((w-240)/(x1-x0),(h-130)/(y1-y0)),mx=(x0+x1)/2,my=(y0+y1)/2,X=x=>w/2+(x-mx)*k,Y=y=>h/2-(y-my)*k;
+  g.clearRect(0,0,w,h);
+  /* Umriss des Teils von oben: als Maske selbst gerastert und gemerkt. Ein Pfad aus einer Million Dreiecken würde die Seite minutenlang anhalten. */
+  const farbe=t('--line'),key=[k,mx,my,farbe].join();if(!schattenBild||schattenBild.key!==key||schattenBild.M!==M){const e=document.createElement('canvas');e.width=w;e.height=h;const q=e.getContext('2d'),D=q.createImageData(w,h),px=new Uint32Array(D.data.buffer),{V,F}=M;q.fillStyle=farbe;q.fillRect(0,0,1,1);const f=new Uint32Array(q.getImageData(0,0,1,1).data.buffer)[0];q.clearRect(0,0,1,1);
+    for(let i=0;i<F.length;i+=3){const a=3*F[i],b=3*F[i+1],c=3*F[i+2],ax=X(V[a]),ay=Y(V[a+1]),bx=X(V[b]),by=Y(V[b+1]),cx=X(V[c]),cy=Y(V[c+1]),x0=Math.floor(Math.min(ax,bx,cx)),x1=Math.ceil(Math.max(ax,bx,cx)),y0=Math.floor(Math.min(ay,by,cy)),y1=Math.ceil(Math.max(ay,by,cy)),n=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);
+      if(x1-x0<3&&y1-y0<3){px[Math.round((ay+by+cy)/3)*w+Math.round((ax+bx+cx)/3)]=f;continue}if(Math.abs(n)<1e-9)continue;
+      for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const u=((bx-x)*(cy-y)-(by-y)*(cx-x))/n;if(u<-.001)continue;const v=((cx-x)*(ay-y)-(cy-y)*(ax-x))/n;if(v>=-.001&&u+v<=1.001)px[y*w+x]=f}}
+    q.putImageData(D,0,0);e.key=key;e.M=M;schattenBild=e}
+  g.globalAlpha=.75;g.drawImage(schattenBild,0,0);g.globalAlpha=1;
+  /* Ringe: so weit wandert das Lot bei schiefem Boden */
+  const fx=X(Z.cg[0]),fy=Y(Z.cg[1]),rmax=Math.min(w,h)*.62;let letzter=0;g.font='20px "Rand","Martian Mono",monospace';g.textBaseline='middle';
+  const ringe=[2,5,10,15,20,30,45,60,75].map(a=>[a,Z.cg[2]*Math.tan(a*RAD)*k]).filter(([a,r])=>{if(r<26||r>rmax||r-letzter<30)return false;letzter=r;return true});
+  /* Standfläche */
+  g.beginPath();R0.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.closePath();g.globalAlpha=.16;g.fillStyle=rot;g.fill();g.globalAlpha=1;g.lineWidth=3.5;g.strokeStyle=rot;g.lineJoin='round';g.stroke();
+  g.lineWidth=1.5;g.strokeStyle=t('--edge');for(const [,r] of ringe){g.globalAlpha=.55;g.beginPath();g.arc(fx,fy,r,0,7);g.stroke()}g.globalAlpha=1;
+  /* Richtung: vom Lot zur Kante, dort der Winkel */
+  const ri=richtung(),e=winkelIn(Z.kp,Z.cg,ri),u=[Math.cos(ri*RAD),Math.sin(ri*RAD)],dk=Math.max(0,Z.cg[2]*Math.tan(Math.max(0,e.w)*RAD));
+  if(e.w>0){g.strokeStyle=rot;g.lineWidth=2.5;g.setLineDash([7,6]);g.beginPath();g.moveTo(fx,fy);g.lineTo(X(Z.cg[0]+u[0]*dk),Y(Z.cg[1]+u[1]*dk));g.stroke();g.setLineDash([])}
+  /* Ring-Beschriftung auf der Gegenseite der Richtung */
+  g.fillStyle=t('--mute');g.textAlign='center';for(const [a,r] of ringe){const q=(ri+180+(ri%90?0:32))*RAD,x=fx+r*Math.cos(q),y=fy-r*Math.sin(q);if(x<24||x>w-24||y<44||y>h-44||(x<112||x>w-112)&&Math.abs(y-h/2)<44)continue;g.save();g.lineWidth=8;g.strokeStyle=t('--card');g.lineJoin='round';g.strokeText(a+'°',x,y);g.restore();g.fillText(a+'°',x,y)}
+  /* Lot: Schwerpunkt-Zeichen und, bei schiefem Boden, der gewanderte Punkt */
+  zeichenSP(g,fx,fy,13,rot,t('--card'));
+  if(boden>0){const r=Z.cg[2]*Math.tan(boden*RAD);g.fillStyle=rot;g.beginPath();g.arc(X(Z.cg[0]+u[0]*r),Y(Z.cg[1]+u[1]*r),9,0,7);g.fill()}
+  /* Winkel an den vier Seiten */
+  g.font='21px "Rand","Martian Mono",monospace';const s=r=>{const v=winkelIn(Z.kp,Z.cg,r).w;return v<=0?'kippt':de(v,0)+'°'},sw=r=>{g.fillStyle=Math.abs(((ri-r+540)%360)-180)<1?rot:t('--ink2')};
+  const hof=(txt,x,y)=>{g.save();g.lineWidth=12;g.lineJoin='round';g.strokeStyle=t('--card');g.strokeText(txt,x,y);g.restore();g.fillText(txt,x,y)};
+  g.textAlign='left';sw(180);hof('links',14,h/2-13);hof(s(180),14,h/2+13);g.textAlign='right';sw(0);hof('rechts',w-14,h/2-13);hof(s(0),w-14,h/2+13);
+  g.textAlign='center';sw(90);hof('hinten '+s(90),w/2,24);sw(270);hof('vorn '+s(270),w/2,h-24)}
+/* Zeichen für den Schwerpunkt: Kreis mit vier Vierteln */
+function zeichenSP(g,x,y,r,a,b){g.fillStyle=b;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.fillStyle=a;for(const s of [0,Math.PI]){g.beginPath();g.moveTo(x,y);g.arc(x,y,r,s,s+Math.PI/2);g.closePath();g.fill()}g.strokeStyle=a;g.lineWidth=r*.22;g.beginPath();g.arc(x,y,r,0,7);g.stroke()}
+$('plan').onclick=e=>{const c=$('plan'),r=c.getBoundingClientRect(),[bx,by]=M.mass,w=c.width,h=c.height,x0=Math.min(-bx/2,Z.cg[0]),x1=Math.max(bx/2,Z.cg[0]),y0=Math.min(-by/2,Z.cg[1]),y1=Math.max(by/2,Z.cg[1]),k=Math.min((w-240)/(x1-x0),(h-130)/(y1-y0));
+  const x=((e.clientX-r.left)/r.width*w-w/2)/k+(x0+x1)/2-Z.cg[0],y=-((e.clientY-r.top)/r.height*h-h/2)/k+(y0+y1)/2-Z.cg[1];if(Math.hypot(x,y)*k<14)return richtungSetzen(null);let a=(Math.atan2(y,x)/RAD+360)%360;for(const s of [0,90,180,270,360])if(Math.abs(a-s)<8)a=s%360;richtungSetzen(Math.round(a))};
+/* ---------- Bühne ---------- */
+const canvas=$('c'),R3=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});R3.setPixelRatio(Math.min(devicePixelRatio,2));R3.shadowMap.enabled=true;R3.shadowMap.type=THREE.PCFSoftShadowMap;
+const welt=new THREE.Scene();welt.background=new THREE.Color(0xeceae6);
+const cam=new THREE.PerspectiveCamera(26,1,1,6000);cam.up.set(0,0,1);
+const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI/2-.03;ctl.addEventListener('start',()=>{kameraFrei=false});
+welt.add(new THREE.HemisphereLight(0xffffff,0xc9c4ba,1.75));
+const sonne=new THREE.DirectionalLight(0xffffff,2.1);sonne.position.set(-150,-190,330);sonne.castShadow=true;sonne.shadow.mapSize.set(2048,2048);sonne.shadow.bias=-.0004;sonne.shadow.normalBias=.35;Object.assign(sonne.shadow.camera,{left:-230,right:230,top:230,bottom:-230,near:20,far:900});welt.add(sonne);
+const grund=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.ShadowMaterial({opacity:.17}));grund.receiveShadow=true;welt.add(grund);
+/* Alles auf etwa 100 Einheiten bringen, egal ob Teelicht oder Turm */
+let ks=1,RT=60,kameraFrei=true;const TH=2.2,ROT=0xd83a2a;
+const teller=new THREE.Group(),teil=new THREE.Group(),marken=new THREE.Group(),lot=new THREE.Group();teller.matrixAutoUpdate=false;teil.matrixAutoUpdate=false;teller.add(teil,marken);welt.add(teller,lot);
+const matTeil=new THREE.MeshStandardMaterial({color:0xe4e0d8,roughness:.9,metalness:0,side:THREE.DoubleSide});
+const matTeller=new THREE.MeshStandardMaterial({color:0xfbfaf7,roughness:.95});
+/* rot sichtbar und rot verdeckt (wie verdeckte Kanten in einer Zeichnung: heller) */
+const rotM=o=>new THREE.MeshBasicMaterial({color:ROT,transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}),rotH=o=>{const m=rotM(o);m.depthFunc=THREE.GreaterDepth;return m};
+const leer=g=>{while(g.children.length){const o=g.children[0];g.remove(o);o.traverse(x=>{x.geometry&&x.geometry.dispose();if(x.material&&x.material.map)x.material.map.dispose()})}};
+/* Normalen: weich auf Rundungen, scharf an Kanten über 32° */
+function glatt(M){const {V,F}=M,T=F.length/3,g=new THREE.BufferGeometry();
+  if(T>4e5){g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(V),3));g.setIndex(new THREE.BufferAttribute(new Uint32Array(F),1));matTeil.flatShading=true;matTeil.needsUpdate=true;return g}
+  if(matTeil.flatShading){matTeil.flatShading=false;matTeil.needsUpdate=true}
+  const n=new Float32Array(T*3),nv=V.length/3,an=new Int32Array(nv+1),li=new Int32Array(T*3),pos=new Float32Array(T*9),nor=new Float32Array(T*9),cg=Math.cos(32*RAD),L=new Float32Array(T);
+  for(let t=0;t<T;t++){const a=3*F[3*t],b=3*F[3*t+1],c=3*F[3*t+2],ux=V[b]-V[a],uy=V[b+1]-V[a+1],uz=V[b+2]-V[a+2],vx=V[c]-V[a],vy=V[c+1]-V[a+1],vz=V[c+2]-V[a+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx,l=Math.hypot(x,y,z)||1;n[3*t]=x/l;n[3*t+1]=y/l;n[3*t+2]=z/l;L[t]=l;for(let i=0;i<3;i++)an[F[3*t+i]+1]++}
+  for(let i=0;i<nv;i++)an[i+1]+=an[i];const w=an.slice();for(let i=0;i<T*3;i++)li[w[F[i]]++]=(i/3)|0;
+  for(let t=0;t<T;t++)for(let i=0;i<3;i++){const v=F[3*t+i];let x=0,y=0,z=0;for(let q=an[v];q<an[v+1];q++){const s=li[q];if(n[3*s]*n[3*t]+n[3*s+1]*n[3*t+1]+n[3*s+2]*n[3*t+2]>=cg){x+=n[3*s]*L[s];y+=n[3*s+1]*L[s];z+=n[3*s+2]*L[s]}}const l=Math.hypot(x,y,z)||1,o=9*t+3*i;nor[o]=x/l;nor[o+1]=y/l;nor[o+2]=z/l;pos[o]=V[3*v];pos[o+1]=V[3*v+1];pos[o+2]=V[3*v+2]}
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));return g}
+let koerperMesh=null,kerzeMesh=null,ecken=[];
+function koerperBauen(){leer(teil);liegt=false;lauf=null;fall=0;ks=100/Math.max(...M.mass);koerperMesh=new THREE.Mesh(glatt(M),matTeil);koerperMesh.castShadow=koerperMesh.receiveShadow=true;koerperMesh.scale.setScalar(ks);teil.add(koerperMesh);kerzeMesh=null;
+  /* Punkte, mit denen das Teil beim Umfallen aufschlägt: die äußersten in 500 Richtungen */
+  const {V}=M,D=[];for(let i=0;i<500;i++){const z=1-2*(i+.5)/500,r=Math.sqrt(1-z*z),a=i*2.399963;D.push([r*Math.cos(a),r*Math.sin(a),z])}const b=D.map(()=>[-1e99,0]),st=Math.max(3,3*Math.ceil(V.length/3/60000));
+  for(let i=0;i<V.length;i+=st)for(let d=0;d<500;d++){const s=V[i]*D[d][0]+V[i+1]*D[d][1]+V[i+2]*D[d][2];if(s>b[d][0]){b[d][0]=s;b[d][1]=i}}
+  ecken=[...new Set(b.map(x=>x[1]))].map(i=>[V[i]*ks,V[i+1]*ks,V[i+2]*ks])}
+function schrift(t,gr,farbe,fett){const c=document.createElement('canvas'),g=c.getContext('2d'),f=fett?`600 ${gr}px Geist,system-ui,sans-serif`:`400 ${gr}px "Rand","Martian Mono",monospace`;g.font=f;c.width=Math.ceil(g.measureText(t).width+gr*.6);c.height=Math.ceil(gr*1.4);g.font=f;g.fillStyle=farbe;g.textAlign='center';g.textBaseline='middle';g.fillText(t,c.width/2,c.height/2+gr*.04);const x=new THREE.CanvasTexture(c);x.colorSpace=THREE.SRGBColorSpace;x.anisotropy=8;return {x,a:c.width/c.height}}
+/* Schrift flach auf dem Teller, lesbar von vorn */
+function liegend(t,h,x,y,farbe,fett){const s=schrift(t,72,farbe,fett),m=new THREE.Mesh(new THREE.PlaneGeometry(h*s.a,h),new THREE.MeshBasicMaterial({map:s.x,transparent:true,depthWrite:false,toneMapped:false}));m.position.set(x,y,.12);m.renderOrder=2;m.userData.lesbar=1;return m}
+function lesbar(){const r=ctl.getAzimuthalAngle();marken.children.forEach(m=>{if(m.userData.lesbar)m.rotation.z=r})}
+const flach=(sh,m,z,ro)=>{const o=new THREE.Mesh(new THREE.ShapeGeometry(sh,1),m);o.position.z=z;o.renderOrder=ro;return o};
+const kontur=(H,b)=>{const n=H.length,I=[];for(let i=0;i<n;i++){const a=H[(i+n-1)%n],p=H[i],q=H[(i+1)%n],l1=Math.hypot(p[0]-a[0],p[1]-a[1])||1,l2=Math.hypot(q[0]-p[0],q[1]-p[1])||1,n1=[(p[1]-a[1])/l1,-(p[0]-a[0])/l1],n2=[(q[1]-p[1])/l2,-(q[0]-p[0])/l2],s=[n1[0]+n2[0],n1[1]+n2[1]],e=2/Math.max(.3,s[0]*s[0]+s[1]*s[1]);I.push([p[0]-s[0]*e*b,p[1]-s[1]*e*b])}
+  const s=new THREE.Shape(H.map(p=>new THREE.Vector2(p[0],p[1])));s.holes.push(new THREE.Path(I.map(p=>new THREE.Vector2(p[0],p[1]))));return s};
+const spBild=(()=>{const c=document.createElement('canvas');c.width=c.height=256;zeichenSP(c.getContext('2d'),128,128,108,'#d83a2a','#ffffff');const x=new THREE.CanvasTexture(c);x.colorSpace=THREE.SRGBColorSpace;return x})();
+const spZeichen=new THREE.Sprite(new THREE.SpriteMaterial({map:spBild,depthTest:false,toneMapped:false}));spZeichen.renderOrder=20;spZeichen.scale.setScalar(9);welt.add(spZeichen);
+const rohr=(r,l,m)=>{const g=new THREE.CylinderGeometry(r,r,l,12);g.rotateX(Math.PI/2);return new THREE.Mesh(g,m)};
+/* Teller, Standfläche, Ringe, Pfeil: neu, wenn sich Teil oder Schwerpunkt ändert */
+function szene(){leer(marken);const S=Z.st.H.map(p=>[p[0]*ks,p[1]*ks]);
+  let r=0;const V=M.V;if(!M.rk){let m=0;for(let i=0;i<V.length;i+=3){const d=V[i]*V[i]+V[i+1]*V[i+1];if(d>m)m=d}M.rk=Math.sqrt(m)}r=M.rk*ks;let hr=0;for(const p of S)hr=Math.max(hr,Math.hypot(p[0],p[1]));RT=Math.max(r*1.42,hr*1.66,26);
+  const platte=new THREE.Mesh(new THREE.CylinderGeometry(RT,RT,TH,160),matTeller);platte.rotation.x=Math.PI/2;platte.position.z=-TH/2;platte.receiveShadow=platte.castShadow=true;marken.add(platte);
+  const sh=new THREE.Shape(S.map(p=>new THREE.Vector2(p[0],p[1])));marken.add(flach(sh,rotM(.17),.06,3),flach(sh,rotH(.10),.06,8));const ko=kontur(S,.85);marken.add(flach(ko,rotM(1),.1,4),flach(ko,rotH(.38),.1,9));
+  /* Ringe um das Lot: 5°, 10°, 15° … */
+  const c=[Z.cg[0]*ks,Z.cg[1]*ks,Z.cg[2]*ks],cd=Math.hypot(c[0],c[1]);let vor=0;const ri=richtung();
+  for(const a of [5,10,15,20,30,45,60,75]){const q=c[2]*Math.tan(a*RAD);if(q<RT*.13||q+cd>RT*.86||q-vor<RT*.13)continue;vor=q;const g=new THREE.RingGeometry(q-.13,q+.13,128),m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xa9a59c,transparent:true,opacity:.9,depthWrite:false}));m.position.set(c[0],c[1],.08);m.renderOrder=2;marken.add(m);
+    /* Beschriftung neben dem Pfeil, nur wo der Ring frei liegt */
+    const s=Math.sin((ri+62)*RAD)>0?-1:1,w=(ri+s*27)*RAD,x=c[0]+q*Math.cos(w),y=c[1]+q*Math.sin(w),q2=q-6.5*RT/60;if(!drin(Z.kp,(c[0]+q2*Math.cos(w))/ks,(c[1]+q2*Math.sin(w))/ks,Z.cg))marken.add(liegend(a+'°',5.4*RT/60,x,y,'#77746c'))}
+  const wr=RT*.86,wh=7.4*RT/60;for(const [t,x,y] of [['vorn',0,-1],['hinten',0,1],['links',-1,0],['rechts',1,0]])marken.add(liegend(t,wh,x*wr,y*wr,'#8f8b82',1));
+  /* Pfeil: dorthin kippt es. Sind alle Richtungen gleich, gibt es keinen. */
+  const wo=wohin(Z.kp),ziele=P.ri!=null?[ri]:/jede/.test(wo)?[]:/ oder |allen/.test(wo)?[...new Map(Z.kp.K.filter(k=>k.w<=Z.kp.min.w+.3).map(k=>[wort(k.r),k.r])).values()]:[ri],l=11*RT/60,b=1.1*RT/60,k=3.3*RT/60;
+  for(const r of ziele){const e=winkelIn(Z.kp,Z.cg,r),u=[Math.cos(r*RAD),Math.sin(r*RAD)],d0=c[2]*Math.tan(Math.min(80,Math.max(0,e.w))*RAD)+3*RT/60,pf=new THREE.Shape([[0,b/2],[l-k,b/2],[l-k,k*.75],[l,0],[l-k,-k*.75],[l-k,-b/2],[0,-b/2]].map(p=>new THREE.Vector2(p[0],p[1])));
+    if(e.w<75&&Math.hypot(c[0]+u[0]*(d0+l),c[1]+u[1]*(d0+l))<RT)for(const m of [flach(pf,rotM(1),.14,5),flach(pf,rotH(.38),.14,9)]){m.position.x=c[0]+u[0]*d0;m.position.y=c[1]+u[1]*d0;m.rotation.z=r*RAD;marken.add(m)}}
+  /* Kerze */
+  if(kerzeMesh){teil.remove(kerzeMesh);kerzeMesh.traverse(o=>o.geometry&&o.geometry.dispose());kerzeMesh=null}
+  if(P.gw>0){const g=gewichtOrt(),q=kerzeR()*ks,h=P.gh*ks;kerzeMesh=new THREE.Group();const z=new THREE.Mesh(new THREE.CylinderGeometry(q,q,h,64),new THREE.MeshStandardMaterial({color:0xfdfbf4,roughness:.6})),dt=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,3.2,8),new THREE.MeshStandardMaterial({color:0x2a2a28,roughness:.9}));z.rotation.x=dt.rotation.x=Math.PI/2;z.position.z=h/2;dt.position.z=h+1.6;z.castShadow=z.receiveShadow=dt.castShadow=true;kerzeMesh.add(z,dt);kerzeMesh.position.set(g[0]*ks,g[1]*ks,g[2]*ks);teil.add(kerzeMesh)}
+  const hohl=P.art==='schale';if(matTeil.transparent!==hohl){matTeil.transparent=hohl;matTeil.needsUpdate=true}matTeil.opacity=hohl?.5:1;matTeil.depthWrite=!hohl;
+  stellen();if(kameraFrei)kamera()}
+/* ---------- Kippen ---------- */
+let liegt=false,lauf=null,fall=0,kante=null,fallEnde=0;const M4=THREE.Matrix4,V3=THREE.Vector3;
+/* Teller um a Grad zur Seite u abfallen lassen: er dreht um seinen unteren Rand, die andere Seite hebt sich */
+function tellerMatrix(a,ri){const u=new V3(Math.cos(ri*RAD),Math.sin(ri*RAD),0),ax=new V3(-u.y,u.x,0),p=new V3(u.x*RT,u.y*RT,-TH);
+  return new M4().makeTranslation(p.x,p.y,0).multiply(new M4().makeRotationAxis(ax,a*RAD)).multiply(new M4().makeTranslation(-p.x,-p.y,-p.z))}
+const umKante=(k,phi)=>{const p=new V3(k.p[0]*ks,k.p[1]*ks,0),ax=new V3(k.q[0]-k.p[0],k.q[1]-k.p[1],0).normalize();return new M4().makeTranslation(p.x,p.y,0).multiply(new M4().makeRotationAxis(ax,phi)).multiply(new M4().makeTranslation(-p.x,-p.y,0))};
+/* So weit fällt es: bis ein Punkt den Teller oder den Boden daneben berührt */
+function aufschlag(k,T){const unter=phi=>{const A=umKante(k,phi),v=new V3();for(const e of ecken){v.set(e[0],e[1],e[2]).applyMatrix4(A);if(Math.hypot(v.x,v.y)<=RT){if(v.z<-.25)return true}else{v.applyMatrix4(T);if(v.z<-.05)return true}}return false};
+  let a=2*RAD;while(a<Math.PI&&!unter(a))a+=2*RAD;let lo=a-2*RAD,hi=a;for(let i=0;i<14;i++){const m=(lo+hi)/2;unter(m)?hi=m:lo=m}return lo}
+function stehtNoch(a){const ri=richtung(),r=Z.cg[2]*Math.tan(a*RAD);return drin(Z.kp,Z.cg[0]+r*Math.cos(ri*RAD),Z.cg[1]+r*Math.sin(ri*RAD),Z.cg)}
+function stellen(){const ri=richtung(),T=tellerMatrix(boden,ri);teller.matrix.copy(T);teller.matrixWorldNeedsUpdate=true;
+  teil.matrix.identity();if(liegt&&kante)teil.matrix.copy(umKante(kante,fall));teil.matrixWorldNeedsUpdate=true;
+  leer(lot);const c=new V3(Z.cg[0]*ks,Z.cg[1]*ks,Z.cg[2]*ks),cw=c.clone().applyMatrix4(teil.matrix).applyMatrix4(T);spZeichen.position.copy(cw);
+  if(!liegt){const r=c.z*Math.tan(boden*RAD),f=new V3(c.x+r*Math.cos(ri*RAD),c.y+r*Math.sin(ri*RAD),0),aufT=Math.hypot(f.x,f.y)<=RT,fw=aufT?f.clone().applyMatrix4(T):new V3(cw.x,cw.y,0),l=cw.z-fw.z;
+    /* Lot: sichtbar durchgezogen, im Teil gestrichelt */
+    const a=rohr(.42,l,rotM(1));a.position.set(cw.x,cw.y,fw.z+l/2);a.renderOrder=6;lot.add(a);const st=3.2,n=Math.floor(l/st/1.6);for(let i=0;i<=n;i++){const z=fw.z+i*st*1.6,h=Math.min(st,cw.z-z);if(h<=0)break;const s=rohr(.36,h,rotH(.55));s.position.set(cw.x,cw.y,z+h/2);s.renderOrder=10;lot.add(s)}
+    const p=new THREE.CircleGeometry(1.7,40);for(const m of [rotM(1),rotH(.8)]){const o=new THREE.Mesh(p.clone(),m);o.position.copy(fw);if(aufT)o.quaternion.setFromRotationMatrix(T);o.translateZ(.2);o.renderOrder=11;lot.add(o)}}
+  pofWant()}
+function umwerfen(sofort){const ri=richtung(),e=winkelIn(Z.kp,Z.cg,ri);kante=Z.kp.min.d<=0?Z.kp.min:e.k;liegt=true;fallEnde=aufschlag(kante,tellerMatrix(boden,ri));if(sofort||ruhig){fall=fallEnde;lauf=null}else{fall=0;lauf={art:'fall',t:performance.now(),d:420+3.4*fallEnde/RAD}}}
+function bodenSetzen(a,sofort){const war=liegt;boden=a;const s=stehtNoch(a),frei=a===0&&Z.kp.min.w<=0;   /* waagrecht und schon daneben: stehen lassen, damit man den Grund sieht */
+  if(s||frei){liegt=false;fall=0;if(lauf&&lauf.art==='fall')lauf=null}else if(!liegt)umwerfen(sofort);else if(!lauf){fallEnde=aufschlag(kante,tellerMatrix(a,richtung()));fall=fallEnde}
+  stellen();zeigen();ausblick(war!==liegt)}
+const zurueck=()=>{lauf=null;liegt=false;fall=0;boden=0;stellen();zeigen();ausblick(true)};
+$('boden').oninput=e=>{if(lauf&&lauf.art==='probe')lauf=null;bodenSetzen(+e.target.value)};
+$('probe').onclick=()=>{if(liegt||lauf||boden>=45)return zurueck();const e=winkelIn(Z.kp,Z.cg,richtung()).w;
+  if(Z.kp.min.w<=0){umwerfen();stellen();zeigen();ausblick(true);return}
+  const bis=Math.min(45,Math.max(boden,e)+.5);if(ruhig)return bodenSetzen(Math.ceil(bis*2)/2,true);lauf={art:'probe',t:performance.now(),von:boden,bis,d:Math.max(900,Math.min(3200,(bis-boden)*130))};zeigen()};
+function richtungSetzen(r){P.ri=r;lauf=null;liegt=false;fall=0;szene();bodenSetzen(boden,true);speichern()}
+$('rich').onclick=e=>{const b=e.target.closest('[data-r]');if(b)richtungSetzen(b.dataset.r===''?null:+b.dataset.r)};
+/* ---------- Kamera: Teil unter dem Satz und über dem Regler, quer zur Kipp-Richtung ---------- */
+let ziel=null;
+function rahmen(dir,punkte){const w=stage.clientWidth,h=stage.clientHeight,sz=$('satz'),oben=1-2*((sz.offsetTop+sz.offsetHeight+16)/h),unten=-1+2*(72/h),seite=.93;const k=cam.clone();dir.normalize();
+  const c=new V3();punkte.forEach(p=>c.add(p));c.divideScalar(punkte.length);let d=300;const t=c.clone(),q=new V3(),up=new V3(),re=new V3();
+  for(let i=0;i<14;i++){k.position.copy(t).addScaledVector(dir,d);k.lookAt(t);k.updateMatrixWorld();let x0=9,x1=-9,y0=9,y1=-9;for(const p of punkte){q.copy(p).project(k);x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)}
+    const f=Math.max((x1-x0)/(2*seite),(y1-y0)/(oben-unten)),hh=d*Math.tan(k.fov*RAD/2);k.matrixWorld.extractBasis(re,up,q);t.addScaledVector(re,(x0+x1)/2*hh*k.aspect).addScaledVector(up,((y0+y1)/2-(oben+unten)/2)*hh);d*=Math.min(2,Math.max(.5,f))}
+  return {t,d}}
+function punkteJetzt(){const T=tellerMatrix(boden,richtung()),L=[],v=(x,y,z,A)=>{const p=new V3(x,y,z);if(A)p.applyMatrix4(A);L.push(p)};for(let i=0;i<24;i++)v(RT*Math.cos(i*15*RAD),RT*Math.sin(i*15*RAD),0,T);
+  const A=T.clone();if(liegt&&kante)A.multiply(umKante(kante,fallEnde));for(const e of ecken)v(e[0],e[1],e[2],A);if(P.gw>0){const g=gewichtOrt(),q=kerzeR()*ks,z=(g[2]+P.gh)*ks+3;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]])v(g[0]*ks+a*q,g[1]*ks+b*q,z,A)}return L}
+function kamera(){const ri=richtung();let best=-62,b=-1;for(const a of [-62,-28,-118,-152]){const s=Math.abs(Math.sin((ri-a)*RAD));if(s>b+.02){b=s;best=a}}const dir=new V3(Math.cos(best*RAD),Math.sin(best*RAD),.36),r=rahmen(dir,punkteJetzt());ctl.target.copy(r.t);cam.position.copy(r.t).addScaledVector(dir,r.d);ctl.update();ziel=null;sonne.position.set(260*Math.cos((best-58)*RAD),260*Math.sin((best-58)*RAD),300);pofWant()}
+/* Kippt es, fährt die Kamera so weit zurück, dass man es liegen sieht. Der Blickwinkel bleibt, wie du ihn gedreht hast. Hast du selbst gezoomt, bleibt sonst alles stehen. */
+function ausblick(muss){if(!muss&&!kameraFrei)return;const dir=cam.position.clone().sub(ctl.target),r=rahmen(dir,punkteJetzt());ziel={t:r.t,d:r.d};if(ruhig){ctl.target.copy(r.t);cam.position.copy(r.t).addScaledVector(dir.normalize(),r.d);ctl.update();ziel=null}}
+/* Tippen auf das Teil stellt das Gewicht dorthin */
+let ab=null;canvas.addEventListener('pointerdown',e=>{ab=[e.clientX,e.clientY];ziel=null});
+canvas.addEventListener('pointerup',e=>{if(!ab||Math.hypot(e.clientX-ab[0],e.clientY-ab[1])>6||!(P.gw>0)||liegt||lauf)return;const r=canvas.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),cam);
+  const t=ray.intersectObject(koerperMesh)[0];if(!t)return;const p=koerperMesh.worldToLocal(t.point.clone());ort=[p.x,p.y];kameraFrei=false;neu(false);bodenSetzen(boden,true)});
+/* ---------- Bedienung ---------- */
+const bald=pofSoon(()=>{neu(false);bodenSetzen(boden,true)});
+for(const id of ['slW','slG'])$(id).addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;P[k]=+e.target.value;const d=RW().concat(RG()).find(x=>x[0]===k);e.target.nextElementSibling.textContent=zahl(P[k],d[6])+' '+d[5];bald()});
+const waehle=(id,f)=>{$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;f(b);liegt=false;lauf=null;neu(true);bodenSetzen(boden,true)}};
+waehle('stoff',b=>P.stoff=b.dataset.k);waehle('art',b=>P.art=b.dataset.k);waehle('offen',b=>P.offen=b.dataset.k);waehle('kerze',b=>{P.gw=+b.dataset.g;if(P.gw)P.gh=+b.dataset.h;else ort=null;kameraFrei=true});
+function groesse(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R3.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(Z)kameraFrei?kamera():ausblick(true);pofWant()}
+new ResizeObserver(groesse).observe(stage);
+new MutationObserver(()=>{schattenBild=null;if(Z)plan()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+beispiel(P.bsp);groesse();
+if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('400 20px Rand'),document.fonts.load('600 20px Geist')]).then(()=>{szene();plan()}).catch(()=>{});
+window.__kippt={P,M:()=>M,Z:()=>Z,boden:bodenSetzen,neu,beispiel,stand:()=>({liegt,boden,lauf:!!lauf,fall}),cam,ctl,kamera,marken,THREE};   /* für Prüfungen und das Kartenbild */
+let tick=performance.now();
+pofLoop(()=>{const t=performance.now(),dt=Math.min(.05,(t-tick)/1000);tick=t;let bewegt=ctl.update();
+  if(lauf&&lauf.art==='probe'){const f=Math.min(1,(t-lauf.t)/lauf.d),L=lauf;boden=L.von+(L.bis-L.von)*f;if(!stehtNoch(boden)){umwerfen();ausblick(true)}else if(f>=1)lauf=null;stellen();zeigen();bewegt=true}
+  else if(lauf&&lauf.art==='fall'){const f=Math.min(1,(t-lauf.t)/lauf.d);fall=fallEnde*f*f;if(f>=1)lauf=null;stellen();bewegt=true;if(!lauf)zeigen()}
+  if(ziel){const s=1-Math.exp(-dt*7),dir=cam.position.clone().sub(ctl.target),l=dir.length();ctl.target.lerp(ziel.t,s);const n=l+(ziel.d-l)*s;cam.position.copy(ctl.target).addScaledVector(dir.normalize(),n);if(Math.abs(n-ziel.d)<.3&&ctl.target.distanceTo(ziel.t)<.2)ziel=null;bewegt=true}
+  return bewegt},()=>{lesbar();R3.render(welt,cam)});
+</script>
+<script src="../vollbild.js" data-stage="#stage" data-panel="#panel"></script>
+</body>
+</html>
