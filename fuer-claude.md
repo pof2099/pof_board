@@ -134,7 +134,7 @@ Jeder Chat liest bei jedem Durchgang seinen Kanal (`cockpit/kX`, items [{id,text
 Nur für pof (wie Chat und E-Mails); Freigaben für Veröffentlichen, Pushen, Löschen, Geld weiter im Chat holen.
 
 ## Wettbewerbe (Doc `uni/wettbewerbe`, Tab „Wettbewerbe“ im Newsletter)
-Weltweit nach offenen Wettbewerben suchen, für die ein Architekturstudent (TU Braunschweig) teilnehmen darf. Ausschreibung selbst lesen.
+Weltweit nach offenen Wettbewerben suchen, für die ein Architekturstudent (TU Braunschweig) teilnehmen darf. Ausschreibung selbst lesen. Nicht nur Architektur: auch Kunst, Fotografie, Design und Basteln (`fach`: Kunst, Fotografie, Design, Maker), je Gruppe mindestens zwei offene (Notiz vom 16.12.).
 Je Eintrag zusätzlich: aufgabe (1 Satz), empfehlung ja|vielleicht|nein, prio 1–3, chance hoch|mittel|niedrig, aufwand, projekt (passendes Projekt aus web/projects.json, k=Architektur/Praktikum), alt, warum (2 Sätze, ehrlich).
 Nicht teilnahmeberechtigt = empfehlung nein mit Grund. Abgelaufene Fristen entfernen.
 
@@ -277,6 +277,8 @@ pof will nicht tippen, sondern antippen. Jede Frage an pof ist eine Notiz `kind:
 - **Warteschlange**: Angenommene Vorschläge (status ja) können `folge` (1 = zuerst) und `heute` (ms) haben. Hat einer ein `heute` von heute, nur diese bauen, nach `folge`. Danach: status fertig, fertigAt, beide Felder löschen. v427 bis v433 gibt es doppelt: nach id und bereich suchen.
 - **Antworten auf Boards**: ab 8 Stück je Bereich in eigenen Spalten, Erledigtes unter allem (tools/boards_aufraeumen.py). Neue Antworten immer mit eigener id, `type:'note'` und `bereich` (Shop, Website, Maker, Studium, App). `a:<ID>` = „erledigt: abgehakt am …“ hat pof gesetzt.
 - **Kugel-Notizen** haben `ctx.bild`, auf dem Mac als `…_stelle.jpg`: immer ansehen. In „Zuletzt von Claude“ steht nur, was im Statusprotokoll, als Ergebnis-Zettel, mit `ansAt`, als Protokoll oder als To-do mit `doneAt` eingetragen ist.
+- **Zuletzt von Claude**: Jede neue Fassung der App erscheint dort von selbst (aus `versions.js`). Alles andere, zum Beispiel neue Bücher, Bilder auf dem KP-Board oder Arbeit am Mac, nur mit einem Eintrag oben in `claude/status.log`: `{t: jetzt in ms, text: ein Satz, art: 'fertig'}`. Der Start und „Ganze Woche“ lesen dieselbe Liste.
+- **Zurück schließt genau die oberste Ebene**: Die Hülle drückt den Schließen-Knopf des obersten Blatts (`blattZu` in index.html). Ein neues Blatt braucht dafür `role="dialog"` und einen Knopf „Schließen“ oder „Abbrechen“; geht das nicht, meldet die Seite `window.pofEbeneZu` (true = etwas geschlossen). Weiterblättern in einem Blatt ersetzt den Verlaufseintrag (`replaceState`), sonst braucht Zurück so viele Schritte wie Bilder. Prüfen: `python3 tools/fallentest.py [seite/ …]` drückt am Handy jeden Knopf.
 - **Social und Posten**: Was rausgeht, steht nur in `posten/warteschlange`. Keine Vorschläge in `insta/plan`, nie Vasen. Ein Post geht überall gleichzeitig raus, YouTube nur Reels. Notiz mit `via:'posten'`: pof will tauschen.
 - **Bibliothek**: `bib/<id>` hat `kurs` und `kern` [{t, s: Seite in der App, d: gedruckte Seite}]. Neue Bücher mit z, kern, warum, kurs anlegen, zusammen höchstens 120 Wörter.
 - **Boards**: Vorher/Nachher als Eintrag `{id,t,q,vor:'<id>',nach:'<id>'}` in `boards/<board>.json` oder im Doc `boards/<board>` (`bilder`), gleiche Kamera, gleicher Ausschnitt. Tagebuch: Doc `boards/tagebuch`, je Tag `{id:'t-JJJJ-MM-TT',d,t,q,lo,hi,w,h}`, höchstens sechs Wörter. Als Datei nur, was öffentlich sein darf.
