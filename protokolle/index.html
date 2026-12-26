@@ -404,6 +404,8 @@ function oeffne(id){var p=id===(UE&&UE.id)?UE:L.filter(function(q){return q.id==
 function schliesse(){if(!offen)return;offen=null;$('leser').classList.remove('on');document.body.classList.remove('still');
   document.querySelectorAll('.k.sel').forEach(function(k){k.classList.remove('sel')});
   if(vorher&&document.contains(vorher))try{vorher.focus({preventScroll:true})}catch(e){}}
+/* Zurück in der App schließt erst das Protokoll, dann den Bereich */
+window.pofEbeneZu=function(){if(!offen)return false;schliesse();return true};
 function blaettern(d){if(!offen)return;var R=reihe(),i=R.indexOf(offen)+d;if(i>=0&&i<R.length)oeffne(R[i].id)}
 
 /* ---------- Abhaken (bleibt auf diesem Gerät) ---------- */

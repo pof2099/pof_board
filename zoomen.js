@@ -20,7 +20,8 @@
     var r=e.getBoundingClientRect();return r.width>=60&&r.height>=44&&(/^(img|canvas)$/i.test(e.tagName)||e.tagName.toLowerCase()==='svg'||!!hintergrund(e))}
   function ziel(x,y,t){var e=t&&t.closest&&t.closest('img,svg,canvas');if(taugt(e))return e;
     var L=document.elementsFromPoint?document.elementsFromPoint(x,y):[];
-    for(var i=0;i<L.length&&i<14;i++){var s=L[i].closest&&L[i].closest('svg');if(L[i].closest&&L[i].closest('[data-nozoom]'))return null;if(taugt(s||L[i]))return s||L[i]}
+    for(var i=0;i<L.length&&i<14;i++){var s=L[i].closest&&L[i].closest('svg');if(L[i].closest&&L[i].closest('[data-nozoom]'))return null;if(taugt(s||L[i]))return s||L[i];
+      /* Bild, das selbst keine Finger annimmt, weil sein Feld gezogen wird (Post-Planer) */var k=L[i].firstElementChild;if(k&&taugt(k)&&getComputedStyle(k).pointerEvents==='none')return k}
     return null}
   function quelle(e){var t=e.tagName.toLowerCase();
     if(t==='img')return e.currentSrc||e.src;
@@ -131,5 +132,7 @@
     /* Fenster der App zugemacht: sofort wieder in Originalgröße */
     try{var w=T.document.getElementById('wov');if(w)new MutationObserver(function(){w.classList.contains('on')?auf(6):zurueck()}).observe(w,{attributes:true,attributeFilter:['class']})}catch(e){}})();
 
+  /* Zurück in der App: erst die große Grafik zu, dann das Blatt darunter */
+  var eigene=window.pofEbeneZu;window.pofEbeneZu=function(){if(ov){close();return true}return eigene?eigene():false};
   window.POF_ZOOM={open:open,close:close,offen:function(){return !!ov}};
 })();

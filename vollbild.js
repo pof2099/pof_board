@@ -38,7 +38,9 @@
       b.innerHTML=on?ico.zu:ico.auf;b.title=on?'Vollbild beenden':'Vollbild';try{localStorage.setItem('pofVollbild_'+location.pathname,on?'1':'0')}catch(e){}
       melde();dispatchEvent(new Event('resize'));setTimeout(function(){dispatchEvent(new Event('resize'))},30);setTimeout(function(){dispatchEvent(new Event('resize'))},300)}
     function einst(x){if(!an)return;var on=x==null?!document.body.classList.contains('vbs'):x;document.body.classList.toggle('vbs',on);if(on)panel.scrollTop=0;setTimeout(function(){dispatchEvent(new Event('resize'))},30)}
-    b.onclick=function(){setze(!an)};s.onclick=function(){einst()};c.onclick=function(){einst(false)};
+    /* Zurück in der App geht einen Schritt: Einstellungen zu, dann aus dem Vollbild. Ging das Werkzeug schon groß auf (gemerkt vom letzten Mal), führt Zurück gleich hinaus. */
+    var eigene=window.pofEbeneZu,selbst=false;window.pofEbeneZu=function(){if(eigene&&eigene())return true;if(an&&document.body.classList.contains('vbs')){einst(false);return true}if(!an||!selbst)return false;selbst=false;setze(false);return true};
+    b.onclick=function(){selbst=!an;setze(!an)};s.onclick=function(){einst()};c.onclick=function(){einst(false)};
     addEventListener('message',function(e){var d=e.data||{};if(d.pofEinst)einst();if(d.pofVollbildAus)setze(false)});
     addEventListener('keydown',function(e){if(e.key==='Escape'&&an){if(document.body.classList.contains('vbs'))einst(false);else setze(false)}});
     addEventListener('pagehide',function(){if(an)try{window.parent.postMessage({pofVollbild:false},'*')}catch(e){}});

@@ -238,4 +238,4 @@ function los(){wuerfel();draw()}addEventListener('pofobj',los);if(OBJEKT_IDEEN)o
 draw();
 (async function(){try{var P=window.parent;if(!P||P===window||!P.claude)throw 0;db=await P.claude.use('db');db.doc('insta/plan').onSnapshot(function(d){if(d.exists&&(d.data().ts||0)>=(D.ts||0)){D=d.data();fuelle();kan();draw();if(!$('uebersicht').hidden)uebersicht()}})}catch(e){}})();
 })();
-</script></body></html>
+</script><script src="../zoomen.js"></script></body></html>

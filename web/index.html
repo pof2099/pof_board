@@ -315,6 +315,8 @@ function mix(){order=shuffle(P.map((p,i)=>({i,c:Math.floor(Math.random()*p.i.len
 
 /* ---------- Menü ---------- */
 const menu=on=>{document.body.classList.toggle('mn',on);$('burger').setAttribute('aria-expanded',on);$('home').setAttribute('aria-expanded',on)};
+/* Zurück in der App schließt erst das Menü, dann die Website */
+window.pofEbeneZu=()=>{if(cur>=0||!document.body.classList.contains('mn'))return false;menu(false);return true};
 $('home').addEventListener('click',e=>{e.preventDefault();if(cur>=0){closeP();return}menu(!document.body.classList.contains('mn'))});
 $('burger').onclick=()=>{if(cur>=0){closeP();return}menu(!document.body.classList.contains('mn'))};
 $('menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id==='mix'||(b.dataset.v==null&&b.dataset.f==null))return;
@@ -540,7 +542,7 @@ function openP(i,push=true,von=null){
   $('pvp').onclick=()=>openP(s[(j-1+s.length)%s.length]);$('pvn').onclick=()=>openP(s[(j+1)%s.length]);
   $('pv').classList.add('on');$('pv').scrollTop=0;document.body.classList.add('po','mn');document.body.style.overflow='hidden';
   $('burger').setAttribute('aria-label','Schließen');
-  if(push&&location.hash!=='#'+p.id)history.pushState(null,'','#'+p.id);
+  if(push&&location.hash!=='#'+p.id)history[neu?'pushState':'replaceState'](null,'','#'+p.id);   /* Weiterblättern ersetzt den Eintrag: Zurück führt aus jedem Projekt in einem Schritt zum Ball */
   const k=neu&&kopf();if(!k)return;
   if(!k.complete){k.style.background=`url("${titel(p)}") 0 0/100% 100% no-repeat`;k.addEventListener('load',()=>{k.style.background=''},{once:true})}   /* bis das große da ist, steht das kleine */
   if(von&&!RM&&!taste){const a=von.getBoundingClientRect(),b=k.getBoundingClientRect();if(a.width>20&&b.width>20&&b.top<innerHeight)flug(von.currentSrc||von.src,a,b,300,k,von)}

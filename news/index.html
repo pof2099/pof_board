@@ -252,7 +252,9 @@ function onboarding(){var p=prefs(),o=document.createElement('div');o.id='nOn';v
   o.innerHTML='<div class="b" role="dialog" aria-label="Meine Themen"><h3>Was interessiert dich?</h3><div class="hint" style="margin:0">Danach richtet sich, was unter „Alle“ steht.</div><h4>Themen</h4>'+w('fa',FA,function(f){return!p.aus||p.aus.indexOf(f)<0})+'<h4>Die Welt heute</h4>'+w('re',REG,function(r){return!p.regionen||p.regionen.indexOf(r)>=0})+'<button type="button" class="ok">Fertig</button></div>';
   document.body.appendChild(o);o.onclick=function(e){var b=e.target.closest('.wahl button');if(b){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');return}
     if(e.target===o||e.target.closest('.ok')){var aus=[],reg=[];o.querySelectorAll('[data-fa]').forEach(function(c){if(c.getAttribute('aria-pressed')!=='true')aus.push(c.dataset.fa)});o.querySelectorAll('[data-re]').forEach(function(c){if(c.getAttribute('aria-pressed')==='true')reg.push(c.dataset.re)});setPrefs(Object.assign(prefs(),{aus:aus,regionen:reg,gesehen:1}));o.remove();draw()}}}
-$('nSet').onclick=onboarding;if(!prefs().gesehen)setTimeout(onboarding,600);
+/* Zurück in der App: erst „Meine Themen“ zu (die Auswahl gilt), dann den Newsletter. Kam die Frage beim ersten Öffnen von selbst, führt Zurück gleich hinaus. */
+window.pofEbeneZu=function(){var o=$('nOn');if(!o||!o.dataset.selbst)return false;o.querySelector('.ok').click();return true};
+$('nSet').onclick=function(){onboarding();$('nOn').dataset.selbst=1};if(!prefs().gesehen)setTimeout(onboarding,600);
 draw();window.__newsSet=function(d){F=d;draw()};window.__wbSet=function(d){W=d;draw()};
 fetch('../web/projects.json').then(function(r){return r.json()}).then(function(j){WEB=j;if(tab==='wettbewerbe')draw()}).catch(function(){});
 /* Gäste (Beta-Tester) und Besucher ohne App lesen den Newsletter über eine öffentliche Lese-Schnittstelle */
