@@ -1,4 +1,4 @@
-// Modellbau: schwebende 3D-Vorschau des Umgebungsmodells (Daten aus Rhino), Maßstab neben dem Pappformat,
+// Modellbau: schwebende 3D-Vorschau des Umgebungsmodells (Daten aus Rhino), es liegt auf dem Pappformat (Größenvergleich),
 // Ausschnitt-Linie, Rhino-Ansicht, Pappen-Galerie und Datei-Erkennung (STL, OBJ, 3DM, Bilder).
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -15,7 +15,7 @@ const cam=new THREE.PerspectiveCamera(35,1,1,20000);cam.up.set(0,0,1);
 let ctl=null,AUF=true;
 if(R){R.setPixelRatio(Math.min(2,devicePixelRatio));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;
   box.appendChild(R.domElement);ctl=new OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.autoRotate=true;ctl.autoRotateSpeed=.5;
-  ctl.addEventListener('start',()=>{ctl.autoRotate=false});
+  ctl.addEventListener('start',()=>{ctl.autoRotate=false;selbst=true});
   const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture}
 scene.add(new THREE.HemisphereLight(0xffffff,0x3a3326,.6));
 const sun=new THREE.DirectionalLight(0xfff3e0,1.6);sun.position.set(-500,-700,900);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
@@ -29,21 +29,23 @@ const LAY={};let MID=new THREE.Vector3(),SZ=new THREE.Vector3(456,466,30);
 let sichtbar={};try{sichtbar=JSON.parse(localStorage.getItem('pofMbLay')||'{}')}catch(e){}
 function chips(){const L=$('v3lay');L.innerHTML=Object.keys(LAY).map(k=>`<button data-k="${k}" class="${LAY[k].visible?'on':''}"><i style="background:#${ART[k].c.toString(16).padStart(6,'0')}"></i>${ART[k].n}</button>`).join('')}
 $('v3lay').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const m=LAY[b.dataset.k];m.visible=!m.visible;sichtbar[b.dataset.k]=m.visible;try{localStorage.setItem('pofMbLay',JSON.stringify(sichtbar))}catch(x){}chips()};
-// Pappformat (Blatt) als Vergleich daneben + Ausschnitt-Linie + 1,75-m-Mensch
+// Pappformat (Blatt) als Vergleich unter dem Modell + Ausschnitt-Linie
 const blatt=new THREE.Group();scene.add(blatt);
 let aus=null;
 function blattZeichnen(P){blatt.clear();const [bw,bh]=P.blatt_mm||[1000,700];
-  const g=new THREE.EdgesGeometry(new THREE.PlaneGeometry(bw,bh));const l=new THREE.LineSegments(g,new THREE.LineDashedMaterial({color:0x777777,dashSize:12,gapSize:8}));l.computeLineDistances();
+  const g=new THREE.EdgesGeometry(new THREE.PlaneGeometry(bw,bh));const l=new THREE.LineSegments(g,new THREE.LineDashedMaterial({color:0x8e8e89,dashSize:12,gapSize:8}));l.computeLineDistances();
   const f=new THREE.Mesh(new THREE.PlaneGeometry(bw,bh),new THREE.MeshBasicMaterial({color:0x2a241c,transparent:true,opacity:.55}));
-  const s=modell.scale.x,w=SZ.x*s;blatt.position.set(MID.x*s+w/2+bw/2+60,MID.y*s,0.2);blatt.add(f,l)}
+  const s=modell.scale.x;l.position.z=.4;blatt.position.set(MID.x*s,MID.y*s,-.3);blatt.add(f,l)}
 function ausschnitt(P){if(aus){scene.remove(aus);aus=null}const s=modell.scale.x,f=1000/P.massstab;
   const rx=SZ.x/2*s+P.ausschnitt_puffer_m*f,ry=SZ.y/2*s+P.ausschnitt_puffer_m*f;if(rx<10)return;
   const c=new THREE.EllipseCurve(MID.x*s,MID.y*s,rx,ry,0,2*Math.PI);const pts=c.getPoints(160).map(p=>new THREE.Vector3(p.x,p.y,SZ.z*s+2));
   aus=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:0xd2462f,dashSize:8,gapSize:6}));aus.computeLineDistances();aus.visible=P.ausschnitt_puffer_m<0;scene.add(aus)}
 let P0=null;
-function anwenden(P){if(!P)return;P0=P;const s=1000/P.massstab;modell.scale.setScalar(s);blattZeichnen(P);ausschnitt(P);fit(false)}
-function fit(anim){const s=modell.scale.x,w=Math.max(SZ.x*s,10),bw=(P0&&P0.blatt_mm?P0.blatt_mm[0]:1000);const span=w+bw+60;
-  const cx=MID.x*s+(span-w)/2*.9;ctl&&ctl.target.set(cx,MID.y*s,0);const d=span*1.15;cam.position.set(cx-d*.35,MID.y*s-d*.95,d*.75);cam.near=d/200;cam.far=d*20;cam.updateProjectionMatrix()}
+function anwenden(P){if(!P)return;P0=P;const s=1000/P.massstab;modell.scale.setScalar(s);blattZeichnen(P);ausschnitt(P);fit()}
+/* Modell und Blatt immer ganz im Bild, mittig, egal ob Handy hochkant oder Rechner. Der Radius zählt, damit beim Drehen nichts abgeschnitten wird */
+let selbst=false;
+function fit(){const s=modell.scale.x,[bw,bh]=P0&&P0.blatt_mm||[1000,700],r=.5*Math.max(Math.hypot(SZ.x,SZ.y)*s,Math.hypot(bw,bh)),v=cam.fov*Math.PI/180,h=2*Math.atan(Math.tan(v/2)*cam.aspect);
+  const d=r/Math.sin(Math.min(v,h)/2)*(cam.aspect>1.3?.82:.98)/* breit: die Schräge spart Höhe */,ziel=new THREE.Vector3(MID.x*s,MID.y*s,SZ.z*s*.25);ctl&&ctl.target.copy(ziel);cam.position.copy(ziel).addScaledVector(new THREE.Vector3(-.34,-.86,.74).normalize(),d);cam.near=d/200;cam.far=d*20;cam.updateProjectionMatrix();selbst=false}
 addEventListener('mbparams',e=>anwenden(e.detail));
 // Gelände in Pappschichten zerlegen (je 0,5 mm), damit beim Kleben jede Schicht einzeln leuchten kann
 const DICKE=0.5;let SCH=[];
@@ -64,7 +66,7 @@ async function laden(){try{const [h,b]=await Promise.all([fetch('daten/modell100
   $('v3load').remove();chips();anwenden(window.MB_P||{massstab:1000,blatt_mm:[1000,700],ausschnitt_puffer_m:0})
  }catch(e){const l=$('v3load');if(l)l.textContent='Das Modell konnte nicht geladen werden.'}}
 if(R)laden();
-function resize(){if(!R)return;const w=box.clientWidth,h=box.clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function resize(){if(!R)return;const w=box.clientWidth,h=box.clientHeight;R.setSize(w,h);const alt=cam.aspect;cam.aspect=w/h;cam.updateProjectionMatrix();if(!selbst&&P0&&Math.abs(alt-cam.aspect)>.02)fit()}
 new ResizeObserver(resize).observe(box);resize();
 let sichtbarIO=true;new IntersectionObserver(es=>{sichtbarIO=es[0].isIntersecting}).observe(box);
 (function loop(){requestAnimationFrame(loop);if(!R||document.hidden||!sichtbarIO||!$('v3rh').hidden)return;ctl.update();R.render(scene,cam)})();
@@ -74,14 +76,14 @@ $('v3mode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;[...$(
 // Pappen-Galerie
 let BL=[];const gal=$('gal');
 async function galOpen(){if(!BL.length){try{BL=await fetch('daten/blaetter.json').then(r=>r.json())}catch(e){BL=[]}}
-  $('galG').innerHTML=BL.length?BL.map((b,i)=>`<figure data-i="${i}"><img loading="lazy" src="daten/${esc(b.datei)}" alt=""><figcaption>${esc(b.name)}<small>${b.w} × ${b.h} mm · ${b.teile} Teil${b.teile===1?'':'e'}</small></figcaption></figure>`).join(''):'<p style="color:var(--mute)">Noch keine Pappen. Sie erscheinen, sobald Claude das Modell gebaut hat.</p>';
-  $('galT').textContent='Pappen ('+BL.length+')';gal.classList.add('on');gal.classList.remove('one');$('galBack').hidden=true;history.pushState({gal:1},'')}
-function galClose(){gal.classList.remove('on','one')}
+  /* Dieselbe Zählung wie im Laufzettel: Löcher in einem Teil sind keine eigenen Teile */
+  const teile=(b,i)=>{const n=BOG[i]&&BOG[i].datei===b.datei?BOG[i].teile:b.teile;return n+' Teil'+(n===1?'':'e')},gleich=BL.every(b=>b.w===BL[0].w&&b.h===BL[0].h);
+  $('galG').innerHTML=BL.length?BL.map((b,i)=>`<figure data-i="${i}"><img loading="lazy" src="daten/${esc(b.datei)}" alt="${esc(b.name)}"><figcaption>${esc(b.name)}<small>${gleich?'':b.w+' × '+b.h+' mm<br>'}${teile(b,i)}</small></figcaption></figure>`).join(''):'<p style="color:var(--mute)">Noch keine Pappen. Sie erscheinen, sobald Claude das Modell gebaut hat.</p>';
+  $('galT').innerHTML='Pappen'+(BL.length?' <span class="rn">'+BL.length+' Bögen'+(gleich?' · '+BL[0].w+' × '+BL[0].h+' mm':'')+'</span>':'');gal.classList.add('on');history.pushState({gal:1},'')}
+function galClose(){gal.classList.remove('on')}
 $('galB').onclick=galOpen;$('galX').onclick=()=>{galClose();if(history.state&&history.state.gal)history.back()};
-addEventListener('popstate',()=>{if(gal.classList.contains('one')){gal.classList.remove('one');$('galBack').hidden=true;$('galT').textContent='Pappen ('+BL.length+')'}else galClose()});
-$('galG').onclick=e=>{const f=e.target.closest('[data-i]');if(!f)return;const b=BL[+f.dataset.i];$('galImg').src='daten/'+b.datei;$('galT').textContent=b.name;z=1;$('galOne').style.setProperty('--z',1);gal.classList.add('one');$('galBack').hidden=false;history.pushState({gal:2},'')};
-$('galBack').onclick=()=>history.back();
-let z=1;$('zI').onclick=()=>{z=Math.min(6,z*1.5);$('galOne').style.setProperty('--z',z)};$('zO').onclick=()=>{z=Math.max(1,z/1.5);$('galOne').style.setProperty('--z',z)};
+addEventListener('popstate',()=>{galClose();lzZu()});
+$('galG').onclick=e=>{const f=e.target.closest('[data-i]');if(f&&window.POF_ZOOM)POF_ZOOM.open(f.querySelector('img').src,BL[+f.dataset.i].name,f.querySelector('img'))};
 // Datei hinzufügen: erkennen, zeigen, an Claude geben
 const info=$('upInfo');
 function zeig(html){info.hidden=false;info.innerHTML='<span class="dot ok"></span><div style="flex:1">'+html+'</div>'}
@@ -133,6 +135,33 @@ $('kP').onclick=()=>{kN--;kZeig()};$('kN').onclick=()=>{kN++;kZeig()};
 $('kOk').onclick=()=>{GE[kN]=!GE[kN];try{localStorage.setItem('pofMbGeklebt',JSON.stringify(GE))}catch(e){}if(GE[kN]&&kN<SCH.length)kN++;kZeig();
   try{window.MB_DB&&window.MB_DB.doc('modell/kleben').set({ts:Date.now(),geklebt:GE,gesamt:SCH.length})}catch(e){}};
 
+// Laufzettel (v137): am Laser ohne Laptop. Je Bogen Bild, Reihenfolge, Zeit und ein großes Häkchen, dazu dasselbe als PDF
+let BOG=[],LZ={};const lz=$('lz');try{LZ=JSON.parse(localStorage.getItem('pofMbLauf')||'{}')}catch(e){}
+const zahl=x=>Math.max(1,Math.round(x));
+const lzOrt=()=>{const P=window.MB_P||{};return [window.MB_ORT||'OHLF Wolfsburg','1 : '+(P.massstab||1000),'Pappe '+String(P.pappe_mm||.5).replace('.',',')+' mm'].join(' · ')};
+function lzMal(){const n=BOG.filter(b=>LZ[b.datei]).length,rest=BOG.filter(b=>!LZ[b.datei]).reduce((s,b)=>s+b.min,0);
+  $('lzI').innerHTML=`<div class="film-fr" aria-hidden="true">${BOG.map(b=>`<i class="${LZ[b.datei]?'x':''}"></i>`).join('')}</div><div class="cap"><span class="rn">${n} von ${BOG.length} geschnitten</span><span class="rn">${n===BOG.length?'fertig':'noch ca. '+zahl(rest)+' min'}</span></div>`+
+    BOG.map((b,i)=>`<div class="lzr${LZ[b.datei]?' ok':''}"><img src="daten/${esc(b.datei)}" alt="${esc(b.name)}"><div><b>${esc(b.name)}</b><span class="rn">${b.teile} Teil${b.teile===1?'':'e'} · ${zahl(b.min)} min</span><small>${b.folge.map((f,k)=>(k+1)+' '+f).join('<br>')}</small></div><button type="button" data-ok="${i}" aria-pressed="${!!LZ[b.datei]}" aria-label="${esc(b.name)} geschnitten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>`).join('')+
+    '<p class="lzt">Reihenfolge je Bogen: erst gravieren, dann innen, die Außenkanten zuletzt. Sonst verrutschen die Teile.</p>'}
+function lzZu(){lz.hidden=true;document.body.style.overflow=''}
+$('lzB').onclick=()=>{lzMal();lz.hidden=false;document.body.style.overflow='hidden';history.pushState({lz:1},'')};
+$('lzX').onclick=()=>{lzZu();if(history.state&&history.state.lz)history.back()};
+$('lzI').onclick=e=>{const b=e.target.closest('[data-ok]');if(!b)return;const d=BOG[+b.dataset.ok].datei;LZ[d]?delete LZ[d]:LZ[d]=Date.now();try{localStorage.setItem('pofMbLauf',JSON.stringify(LZ))}catch(x){}
+  try{window.parent.pofNative&&window.parent.pofNative.haptic('light')}catch(x){}lzMal();try{window.MB_DB&&window.MB_DB.doc('modell/laufzettel').set({ts:Date.now(),ok:LZ})}catch(x){}};
+/* Häkchen vom anderen Gerät übernehmen (Mac ↔ Handy) */
+(function warte(n){const db=window.MB_DB;if(!db){if(n<20)setTimeout(()=>warte(n+1),500);return}db.doc('modell/laufzettel').onSnapshot(d=>{if(!d.exists||!d.data().ok)return;LZ=d.data().ok;try{localStorage.setItem('pofMbLauf',JSON.stringify(LZ))}catch(e){}if(!lz.hidden)lzMal()})})(0);
+$('lzP').onclick=async()=>{const b=$('lzP');b.disabled=true;b.textContent='Baue …';try{
+  if(!window.jspdf)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),M=16,Z=28,B=8,txt=s=>String(s).replace(/[–—]/g,'-');const kopf=()=>{pdf.setTextColor(18);pdf.setFont('helvetica','bold');pdf.setFontSize(24);pdf.text('laufzettel',M,M+7);pdf.setFont('helvetica','normal');pdf.setFontSize(10);pdf.setTextColor(108);pdf.text(txt(lzOrt()+' · '+BOG.length+' Bögen · ca. '+zahl(BOG.reduce((s,b)=>s+b.min,0))+' min'),M,M+14);pdf.text(new Date().toLocaleDateString('de-DE'),210-M,M+14,{align:'right'})};
+  for(let i=0;i<BOG.length;i++){const q=BOG[i],y=M+22+(i%B)*Z;if(i%B===0){if(i)pdf.addPage();kopf()}
+    pdf.setDrawColor(222,220,214);pdf.setLineWidth(.2);pdf.line(M,y,210-M,y);
+    const im=await new Promise(ok=>{const x=new Image();x.onload=()=>ok(x);x.onerror=()=>ok(null);x.src='daten/'+q.datei});if(im){const c=document.createElement('canvas');c.width=840;c.height=Math.round(840*(q.h||700)/(q.w||1000));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);const w=31,h=w*c.height/c.width;pdf.addImage(c.toDataURL('image/jpeg',.86),'JPEG',M,y+(Z-h)/2,w,h);pdf.rect(M,y+(Z-h)/2,w,h)}
+    pdf.setTextColor(18);pdf.setFont('helvetica','bold');pdf.setFontSize(12);pdf.text(txt(q.name),M+37,y+9);pdf.setFont('helvetica','normal');pdf.setFontSize(9.5);pdf.setTextColor(58);pdf.text(q.folge.map((f,k)=>(k+1)+' '+f).join('   '),M+37,y+15.5);pdf.setTextColor(108);pdf.text(q.teile+(q.teile===1?' Teil':' Teile')+(q.innen?', '+q.innen+' innen':'')+' · '+zahl(q.min)+' min · '+q.w+' × '+q.h+' mm',M+37,y+21.5);
+    pdf.setDrawColor(18);pdf.setLineWidth(.4);pdf.rect(210-M-9,y+(Z-9)/2,9,9);if(LZ[q.datei]){pdf.setLineWidth(.9);pdf.line(210-M-7.2,y+Z/2,210-M-5,y+Z/2+2.4);pdf.line(210-M-5,y+Z/2+2.4,210-M-1.6,y+Z/2-2.6)}}
+  const blob=pdf.output('blob'),name='Laufzettel_'+new Date().toISOString().slice(0,10)+'.pdf',file=new File([blob],name,{type:'application/pdf'});window.__lzPdf=blob.size;
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Laufzettel'})}catch(e){}}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}b.textContent='Als PDF'}catch(e){b.textContent='Ging nicht, nochmal'}b.disabled=false};
+
 // Laserzeit und Pappkosten aus den echten Schnittlinien der Pappen (rot = schneiden, sonst gravieren)
 (async function(){let BL=[];try{BL=await fetch('daten/blaetter.json').then(r=>r.json())}catch(e){return}
   let schnitt=0,grav=0;const JE=[];const TX=await Promise.all(BL.map(b=>fetch('daten/'+b.datei).then(r=>r.text()).catch(()=>'')));for(const t of TX){const J={s:0,g:0,teile:0,innen:0};JE.push(J);try{const d=new DOMParser().parseFromString(t,'image/svg+xml');
@@ -140,17 +169,14 @@ $('kOk').onclick=()=>{GE[kN]=!GE[kN];try{localStorage.setItem('pofMbGeklebt',JSO
     // Teile = rote Umrisse, die in keinem anderen liegen; der Rest sind Innenschnitte (Löcher, Fenster)
     rote.forEach((a,i)=>{const drin=rote.some((b,j)=>j!==i&&b[0]<=a[0]&&b[1]<=a[1]&&b[2]>=a[2]&&b[3]>=a[3]&&(b[2]-b[0])*(b[3]-b[1])>(a[2]-a[0])*(a[3]-a[1]));drin?J.innen++:J.teile++})}catch(e){}}
   let preis=3.5,vs=20,vg=120;try{preis=+(localStorage.getItem('pofPappPreis')||3.5)}catch(e){}
+  BOG=BL.map((b,i)=>({datei:b.datei,name:String(b.name||'Bogen '+(i+1)),w:b.w,h:b.h,teile:JE[i].teile,innen:JE[i].innen,min:(JE[i].s/vs+JE[i].g/vg)/60*1.25+2,folge:[JE[i].g>0?'gravieren':'',JE[i].innen?'innen schneiden':'','außen schneiden'].filter(Boolean)}));$('lzB').hidden=!BOG.length;
   function zeig(){const min=(schnitt/vs+grav/vg)/60*1.25+BL.length*2;   // + 25 % Fahrwege, + 2 min je Blatt einlegen
-    $('laser').innerHTML=`<b>Laser ca. ${Math.round(min)} min</b> · ${BL.length} Blätter · ${(schnitt/1000).toFixed(1)} m schneiden, ${(grav/1000).toFixed(1)} m gravieren<small>Pappe: ${BL.length} × <input id="lPr" type="number" step="0.5" value="${preis}"> € = <b>${(BL.length*preis).toFixed(2).replace('.',',')} €</b> · Laser-Tempo grob für 0,5-mm-Graupappe, an der Uni-Maschine kann es abweichen.</small>`;
-    const vMin=J=>(J.s/vs+J.g/vg)/60*1.25+2;
-    $('laser').insertAdjacentHTML('beforeend',`<details class="schl" style="margin-top:8px"><summary style="cursor:pointer;font-size:13px">Schnittliste je Bogen (${BL.length})</summary><table style="width:100%;font-size:12.5px;margin-top:6px;border-collapse:collapse">
-      <tr style="color:var(--mute)"><td>Bogen</td><td>Teile</td><td>Reihenfolge</td><td style="text-align:right">Zeit</td></tr>${JE.map((J,i)=>`<tr style="border-top:1px solid var(--line)"><td>${(BL[i].name||BL[i].datei||'Bogen '+(i+1)).toString().replace(/[<>]/g,'')}</td><td>${J.teile}${J.innen?` <small style="display:inline;color:var(--mute)">+${J.innen} innen</small>`:''}</td><td>${[J.g>0?'1 gravieren':'',J.innen?(J.g>0?'2':'1')+' Innenschnitte':'','zuletzt Außenkanten'].filter(Boolean).join(' → ')}</td><td style="text-align:right">${Math.round(vMin(J))} min</td></tr>`).join('')}</table>
-      <small>Erst gravieren, dann Löcher, ganz zum Schluss die Außenkanten – sonst verrutschen die Teile, bevor alles geschnitten ist.</small></details>`);
+    $('laser').innerHTML=`<b>Laser ca. ${Math.round(min)} min</b> · ${BL.length} Bögen · ${(schnitt/1000).toFixed(1).replace('.',',')} m schneiden, ${(grav/1000).toFixed(1).replace('.',',')} m gravieren<small>Pappe: ${BL.length} × <input id="lPr" type="number" step="0.5" value="${preis}"> € = <b>${(BL.length*preis).toFixed(2).replace('.',',')} €</b> · Laser-Tempo grob für 0,5-mm-Graupappe, an der Uni-Maschine kann es abweichen.</small>`;
     $('lPr').onchange=e=>{preis=+e.target.value||0;try{localStorage.setItem('pofPappPreis',preis)}catch(x){}zeig()}}
   zeig()})();
 // Foto je Schicht beim Kleben (für Fortschritt, Portfolio und Website)
 let FOT={};try{FOT=JSON.parse(localStorage.getItem('pofKlebeFotos')||'{}')}catch(e){}
-function fotosZeig(){const k=Object.keys(FOT).map(Number).sort((a,b)=>a-b);$('kBilder').innerHTML=k.map(n=>`<figure><img src="${FOT[n].u}" alt=""><figcaption>Schicht ${n}</figcaption></figure>`).join('');$('kBilder').hidden=!k.length}
+function fotosZeig(){const k=Object.keys(FOT).map(Number).sort((a,b)=>a-b);$('kBilder').innerHTML=k.map(n=>`<figure><img src="${FOT[n].u}" alt="Schicht ${n}"><figcaption>Schicht ${n}</figcaption></figure>`).join('');$('kBilder').hidden=!k.length}
 $('kFoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const bm=await createImageBitmap(f),c=document.createElement('canvas'),sc=Math.min(1,480/Math.max(bm.width,bm.height));c.width=bm.width*sc;c.height=bm.height*sc;c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
   FOT[kN]={u:c.toDataURL('image/jpeg',.75),ts:Date.now()};try{localStorage.setItem('pofKlebeFotos',JSON.stringify(FOT))}catch(x){}fotosZeig();
   try{if(window.MB_ASSETS){const r=await window.MB_ASSETS.upload(f);if(r&&r.id&&window.MB_DB){const d=await window.MB_DB.doc('modell/fotos').get(),D=d.exists?d.data():{list:[]};D.list.push({schicht:kN,bild:r.id,ts:Date.now()});await window.MB_DB.doc('modell/fotos').set(D)}}}catch(x){}};
