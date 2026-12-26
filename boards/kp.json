@@ -14,6 +14,14 @@
    "h": 580
   },
   {
+   "id": "vn-lageplan",
+   "t": "Lageplan: ohne Haus, mit Haus",
+   "q": "Pläne · Testat 1",
+   "vor": "k1-lageplan",
+   "nach": "t1-lageplan",
+   "p": 0.27
+  },
+  {
    "id": "kp-fragen",
    "t": "Acht Entscheidungen bis Testat 3",
    "d": "2026-12-22",

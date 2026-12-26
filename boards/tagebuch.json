@@ -1,0 +1,125 @@
+{
+ "board": "Tagebuch",
+ "stand": "2026-12-26",
+ "hinweis": "Je Tag ein Bild und höchstens sechs Wörter, aus den Protokollen. Nur, was öffentlich sein darf. Neuer Tag: Eintrag anhängen, das Datum ordnet.",
+ "bilder": [
+  {
+   "id": "t-2026-12-13",
+   "t": "Astgabel wird zum Waffelgitter",
+   "d": "2026-12-13",
+   "q": "Digital Construction · Aufgabe 6",
+   "lo": "tagebuch/2026-12-13_lo.jpg",
+   "hi": "tagebuch/2026-12-13.jpg",
+   "w": 1280,
+   "h": 1600
+  },
+  {
+   "id": "t-2026-12-14",
+   "t": "Roboterarm legt eine Spirale aus Ton",
+   "d": "2026-12-14",
+   "q": "Maker Space · Roboter UR5",
+   "lo": "tagebuch/2026-12-14_lo.jpg",
+   "hi": "tagebuch/2026-12-14.jpg",
+   "w": 1200,
+   "h": 1371
+  },
+  {
+   "id": "t-2026-12-15",
+   "t": "Das Ufer, Schicht für Schicht",
+   "d": "2026-12-15",
+   "q": "KP · Umgebung 1:1000 · Daten © LGLN, dl-de/by-2-0",
+   "lo": "tagebuch/2026-12-15_lo.jpg",
+   "hi": "tagebuch/2026-12-15.jpg",
+   "w": 1411,
+   "h": 950
+  },
+  {
+   "id": "t-2026-12-16",
+   "t": "Vom Tisch nach Rhino",
+   "d": "2026-12-16",
+   "q": "Architektur · Arbeitsmodell",
+   "lo": "tagebuch/2026-12-16_lo.jpg",
+   "hi": "tagebuch/2026-12-16.jpg",
+   "w": 1600,
+   "h": 1067,
+   "vor": {
+    "lo": "tagebuch/2026-12-16_foto_lo.jpg",
+    "hi": "tagebuch/2026-12-16_foto.jpg"
+   },
+   "n": [
+    "foto",
+    "rhino"
+   ]
+  },
+  {
+   "id": "t-2026-12-17",
+   "t": "Fassade aus Shenzhen wird Untersetzer",
+   "d": "2026-12-17",
+   "q": "Architektur · Fassaden-Objekte",
+   "lo": "tagebuch/2026-12-17_lo.jpg",
+   "hi": "tagebuch/2026-12-17.jpg",
+   "w": 1800,
+   "h": 1200
+  },
+  {
+   "id": "t-2026-12-21",
+   "t": "428 Stäbe um einen Ast",
+   "d": "2026-12-21",
+   "q": "Digital Construction · Aufgabe 7",
+   "lo": "tagebuch/2026-12-21_lo.jpg",
+   "hi": "tagebuch/2026-12-21.jpg",
+   "w": 1437,
+   "h": 1600
+  },
+  {
+   "id": "t-2026-12-22",
+   "t": "Eine Rolle Film aus Vietnam",
+   "d": "2026-12-22",
+   "q": "Fotografie · Film",
+   "lo": "../web/t/a/vietnam_25205_000048.jpg",
+   "hi": "../web/img/a/vietnam_25205_000048.jpg",
+   "w": 1200,
+   "h": 808
+  },
+  {
+   "id": "t-2026-12-23",
+   "t": "Bild im Bild, Venedig",
+   "d": "2026-12-23",
+   "q": "Fotografie · Reel",
+   "lo": "tagebuch/2026-12-23_lo.jpg",
+   "hi": "tagebuch/2026-12-23.jpg",
+   "w": 1200,
+   "h": 800
+  },
+  {
+   "id": "t-2026-12-24",
+   "t": "Farbflächen werfen Schatten",
+   "d": "2026-12-24",
+   "q": "Fotografie · Venedig",
+   "lo": "../web/t/d/03_venedig_farbe-01.jpg",
+   "hi": "../web/img/d/03_venedig_farbe-01.jpg",
+   "w": 921,
+   "h": 615
+  },
+  {
+   "id": "t-2026-12-25",
+   "t": "Licht hinter dem Vorhang",
+   "d": "2026-12-25",
+   "q": "Fotografie · Venedig",
+   "lo": "tagebuch/2026-12-25_lo.jpg",
+   "hi": "tagebuch/2026-12-25.jpg",
+   "w": 1200,
+   "h": 800
+  },
+  {
+   "id": "t-2026-12-26",
+   "t": "Daumenkino mit rotem Taxi",
+   "d": "2026-12-26",
+   "q": "Fotografie · Hongkong",
+   "lo": "tagebuch/2026-12-26_lo.jpg",
+   "hi": "tagebuch/2026-12-26.jpg",
+   "w": 984,
+   "h": 656
+  }
+ ]
+}
