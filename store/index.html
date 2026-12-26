@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta property="og:title" content="pof Studio – Prints und 3D-gedruckte Vasen"><meta property="og:description" content="Fine-Art-Prints und Vasen aus Braunschweig, gedruckt nach deiner Bestellung."><meta property="og:image" content="https://pof2099.github.io/pof_board/store/img/rippe.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="pof Studio – Fine-Art-Prints und Staffage"><meta property="og:description" content="Fotografien als Fine-Art-Prints und Staffage für Rhino, aus Braunschweig."><meta property="og:image" content="https://pof2099.github.io/pof_board/web/img/d/08_braunschweig_licht-01.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <meta charset="utf-8">
 <!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://bvsjsqdebwnfdqietxbd.supabase.co https://nominatim.openstreetmap.org https://de.wikipedia.org https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script>
@@ -640,7 +640,6 @@ body.seite .seiten{opacity:1;visibility:visible;transition:opacity var(--d2) var
   <nav class="reiter" id="reiter" role="tablist" aria-label="Sortiment">
     <button role="tab" data-f="" aria-selected="true">Alle<span class="rn" data-n></span></button>
     <button role="tab" data-f="print" aria-selected="false">Prints<span class="rn" data-n></span></button>
-    <button role="tab" data-f="vase" aria-selected="false">Vasen<span class="rn" data-n></span></button>
     <button role="tab" data-f="staffage" aria-selected="false">Staffage<span class="rn" data-n></span></button>
     <button role="tab" data-f="gut" aria-selected="false">Gutschein<span class="rn" data-n></span></button>
   </nav>
@@ -678,12 +677,11 @@ body.seite .seiten{opacity:1;visibility:visible;transition:opacity var(--d2) var
 
 <div class="view" id="view-objekte">
   <section class="sec ob">
-    <div class="sechead"><h2>Dein eigenes Objekt</h2><span class="sub">Vase, Lampe, Schale – nach deiner Idee gedruckt</span></div>
-    <p class="obl">Beschreib deine Idee in einem Satz, lade eine Skizze hoch oder gestalte sie selbst im Vasen-Designer. Wir machen daraus eine druckbare Form und schicken dir eine Vorschau, bevor gedruckt wird.</p>
+    <div class="sechead"><h2>Dein eigenes Objekt</h2><span class="sub">Lampe, Halter, Modell – nach deiner Idee gedruckt</span></div>
+    <p class="obl">Beschreib deine Idee in einem Satz oder lade eine Skizze hoch. Wir machen daraus eine druckbare Form und schicken dir eine Vorschau, bevor gedruckt wird.</p>
     <div class="obwege">
-      <label class="obw"><b>1 · Beschreiben</b><textarea id="obIdee" rows="3" placeholder="z. B. schmale, hohe Vase mit Rillen, 25 cm, für Trockenblumen"></textarea></label>
+      <label class="obw"><b>1 · Beschreiben</b><textarea id="obIdee" rows="3" placeholder="z. B. Halter für fünf Stifte, 12 cm hoch, matt schwarz"></textarea></label>
       <label class="obw"><b>2 · Skizze (optional)</b><input type="file" id="obSkizze" accept="image/*"><span class="obh">Foto von Papier reicht.</span></label>
-      <a class="obw obd" href="../maker/vasen.html?shop=1"><b>Oder selbst gestalten →</b><span class="obh">Im Vasen-Designer Form, Muster und Größe einstellen.</span></a>
     </div>
     <h3 class="obt">Material</h3>
     <div class="obfil" id="obFil"></div>
@@ -718,7 +716,6 @@ body.seite .seiten{opacity:1;visibility:visible;transition:opacity var(--d2) var
       <div class="s"><b>Gefertigt</b><p>Auf Bestellung gedruckt, 3–6 Tage.</p></div>
       <div class="s"><b>Versand</b><p>Flach und geschützt, aus Braunschweig.</p></div>
     </div>
-    <p class="obl" style="margin-top:22px">Jede Vase wird nach deiner Bestellung gedruckt. Farbe und Material wählst du in der Ansicht. PLA ist nicht wasserdicht – für frische Blumen ein Glas hineinstellen oder PETG wählen.</p>
   </section>
 </div>
 
@@ -771,15 +768,7 @@ const FRAME=[['Ohne Rahmen',0],['Eiche-Rahmen',35]];
 const VCOLORS=[['Rot','#d2462f'],['Weiß','#f2f0ea'],['Schwarz','#1f1f21'],['Grau','#8a8d92'],['Beige','#d8c2a0'],['Rosa','#e9a3b5'],['Grün','#3f9a5c'],['Blau','#2f6fd0'],['Gelb','#f2c633'],['Orange','#f08a24'],['Lila','#c9b8e8'],['Braun','#8a5a3c']];
 const VFORM={rippe:['bauch','rippe'],kapsel:['tulpe','kapsel'],schuppe:['flasche','schuppe'],stachel:['kegel','stachel'],schale:['schale','rippe'],welle:['bauch','glatt'],zapfen:['tulpe','schuppe']},VMATK=['pla','silk','petg'];
 const VMATS=[['PLA',0],['PLA Silk (glänzend)',3],['PETG (wasserfest)',4]];
-const VASES=[
-  {type:'vase',id:'rippe',farbe:5,name:'Rippe',ey:'Geriffelte Sanduhr',price:29,img:'img/rippe.jpg',desc:'Zwei weiche Bäuche, umlaufend fein gerippt. Ein ruhiges, taktiles Objekt.'},
-  {type:'vase',id:'kapsel',farbe:1,name:'Kapsel',ey:'Versetzte Noppen',price:32,img:'img/kapsel.jpg',desc:'Versetzte, kapselförmige Noppen in klaren Reihen. Wirkt kräftig und grafisch.'},
-  {type:'vase',id:'schuppe',farbe:3,name:'Schuppe',ey:'Verdrehte Rauten',price:30,img:'img/schuppe.jpg',desc:'Gegenläufig verdrehte Rauten bilden ein Schuppenmuster, das sich nach oben verjüngt.'},
-  {type:'vase',id:'stachel',farbe:4,name:'Stachel',ey:'Kegel mit Noppen',price:32,img:'img/stachel.jpg',desc:'Ein schlanker Kegel, rundum mit kleinen Stacheln besetzt – fühlt sich an wie eine Kaktushaut.'},
-  {type:'vase',id:'schale',farbe:4,name:'Schale',ey:'Winter · flach aus einer Linie',price:27,img:'img/schale.jpg',desc:'Eine flache Schale wie vom Ton-Drucker: eine einzige Linie wandert nach außen. Für Obst, Schlüssel oder Tannenzweige.',hoch:8},
-  {type:'vase',id:'welle',farbe:7,name:'Welle',ey:'Winter · glatt und weich',price:29,img:'img/welle.jpg',desc:'Ganz glatt, mit weichem Bauch – in PLA Silk schimmert sie wie Glasur.'},
-  {type:'vase',id:'zapfen',farbe:6,name:'Zapfen',ey:'Winter · Schuppen wie ein Tannenzapfen',price:32,img:'img/zapfen.jpg',desc:'Gedrehte Schuppen auf einer Tulpenform – wie ein Tannenzapfen, passt in den Winter.'},
-];
+const VASES=[];/* pof, 26.12.2026: keine Vasen mehr im Shop */
 /* Aus dem Maker Space: was pof dort „Im Shop anbieten“ drückt, steht hier automatisch (Preis kommt vom Server) */
 let KAT=[];const KASSE_URL='https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse';
 fetch('https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse?op=katalog').then(r=>r.ok?r.json():{items:[]}).then(d=>{KAT=(d.items||[]).map(x=>({type:'kat',id:x.id,name:x.name,lager:+x.lager||0,ey:x.lager>0?'Sofort lieferbar · morgen unterwegs':'Neu aus dem Studio',price:x.preis,img:x.bild,desc:x.name+' – im Studio entworfen, 3D-gedruckt in Braunschweig und nach deiner Bestellung gefertigt.'}));bauen();ausHash()}).catch(()=>{});
@@ -787,7 +776,7 @@ let PRINTS=[],ETSY={};fetch('etsy.json',{cache:'no-cache'}).then(r=>r.ok?r.json(
 
 /* ---------- Seiten über dem Board (Eigenes Objekt, Über, Bewertungen, Fragen) ---------- */
 const SEITEN=['objekte','faq','bew','about'];
-const FILTER_AUS={prints:'print',vasen:'vase',staffage:'staffage',gut:'gut',alle:''};
+const FILTER_AUS={prints:'print',vasen:'',staffage:'staffage',gut:'gut',alle:''};
 function show(v){
   if(v in FILTER_AUS){seiteZu();filtern(FILTER_AUS[v],true);return}
   if(!SEITEN.includes(v))return;
@@ -816,8 +805,7 @@ fetch('../web/projects.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
 $('randGo').onclick=()=>{const e=mitteE();if(e)oeffneE(e)};
 
 /* Vasen */
-const EXTRA=[{type:'gut',id:'gutschein',name:'Geschenkgutschein',ey:'25, 50 oder 100 €',price:25,img:'img/gutschein.jpg',desc:'Für alle, die selbst Farbe und Form aussuchen wollen. Der Code kommt per E-Mail, einlösbar für alles im Shop.'},
-  {type:'ton',id:'ton',name:'Ton-Vase',ey:'Bald · vom Roboter in Ton gedruckt',price:0,img:'img/ton.jpg',desc:'Unser Roboter druckt bald echte Keramik: Ton in einer Linie, danach gebrannt und glasiert. Sag uns Bescheid, wenn du eine willst – du erfährst es als Erstes.'}];
+const EXTRA=[{type:'gut',id:'gutschein',name:'Geschenkgutschein',ey:'25, 50 oder 100 €',price:25,img:'img/gutschein.jpg',desc:'Für alle, die selbst Farbe und Form aussuchen wollen. Der Code kommt per E-Mail, einlösbar für alles im Shop.'}];
 /* Freigestellte Vasen (img/frei/*.webp, Alpha, ohne Hintergrund und Schatten): Breite × Höhe, damit die Kachel vor dem Laden stimmt */
 const FREI={rippe:[388,692],kapsel:[362,682],schuppe:[396,692],stachel:[350,694],schale:[700,385],welle:[374,692],zapfen:[366,680],ton:[274,506]};
 /* Neueste Vase: erst die neueste aus dem Maker Space (Katalog), sonst die zuletzt hinzugefügte feste Vase. Sie liegt beim Start in der Mitte. */
@@ -828,9 +816,8 @@ const nr2=n=>String(n).padStart(2,'0');
 let ALLE=[],L=[],FILTER='';
 function eintraege(){
   const ob=[],pr=[],ab=T('ab');
-  for(const v of KAT)ob.push({k:'kat',id:v.id,f:'vase',t:v.name,sub:T(v.ey),preis:eur(v.price),lo:v.img,hi:v.img,w:1,h:1});
+  for(const v of KAT)ob.push({k:'kat',id:v.id,f:'objekt',t:v.name,sub:T(v.ey),preis:eur(v.price),lo:v.img,hi:v.img,w:1,h:1});
   for(const v of VASES){const fr=FREI[v.id];ob.push({k:'vase',id:v.id,f:'vase',t:T(v.name),sub:T(String(v.ey||'').replace(/^Winter · /,''))+' · '+(v.hoch||20)+' cm',preis:eur(v.price),lo:fr?'img/frei/'+v.id+'.webp':v.img,hi:fr?'img/frei/'+v.id+'.webp':v.img,w:fr?fr[0]:3,h:fr?fr[1]:4,cut:!!fr})}
-  {const t=EXTRA[1];ob.push({k:'ton',id:t.id,f:'vase',t:T(t.name),sub:T(t.ey),preis:T('bald'),lo:'img/frei/ton.webp',hi:'img/frei/ton.webp',w:FREI.ton[0],h:FREI.ton[1],cut:true})}
   {const g=EXTRA[0];ob.push({k:'gut',id:g.id,f:'gut',t:T(g.name),sub:T('Code per E-Mail, 3 Jahre gültig'),preis:ab+' 25 €',lo:g.img,hi:g.img,w:1200,h:900})}
   for(const p of window.STAFFAGE||[])ob.push({k:'staffage',id:p.id,f:'staffage',t:stfT(p,'titel'),sub:stfTx('Staffage für Rhino','Entourage for Rhino')+' · '+p.anzahl+' '+stfTx(p.anzahl===1?'Objekt':'Objekte',p.anzahl===1?'object':'objects')+(p.formate.length?' · '+p.formate.join(' '):''),preis:p.status==='verfuegbar'?eur(p.preis):stfTx('bald erhältlich','coming soon'),lo:p.bild,hi:p.bild,w:4,h:3});
   for(const p of PRINTS)pr.push({k:'print',id:p.id,f:'print',t:p.name,sub:T('Fine-Art-Print')+' · '+p.ey,preis:ab+' '+eur(SIZES[0][1]),lo:p.thumb,hi:p.img,w:p.w,h:p.h});
@@ -959,11 +946,11 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||zu())return;if
 let hashFertig=false;
 function ausHash(){if(hashFertig)return;const m=/^#(print|vase|kat|gut|ton|staffage)-([\w-]{1,60})$/.exec(location.hash);if(!m){hashFertig=true;return}
   const k=m[1],id=m[2],da=k==='print'?PRINTS.some(p=>p.id===id):k==='kat'?KAT.some(p=>p.id===id):k==='staffage'?(window.STAFFAGE||[]).some(p=>p.id===id):k==='vase'?VASES.some(p=>p.id===id):EXTRA.some(p=>p.id===id);
-  if(!da)return;hashFertig=true;const f={print:'print',vase:'vase',kat:'vase',ton:'vase',gut:'gut',staffage:'staffage'}[k];if(FILTER&&FILTER!==f)filtern('',false);
+  if(!da)return;hashFertig=true;const f={print:'print',kat:'',gut:'gut',staffage:'staffage'}[k];if(FILTER&&FILTER!==f)filtern('',false);
   const i=L.findIndex(e=>e.k===k&&e.id===id);if(i>=0&&!ENDLICH){camX=colX(i,0);camY=0;target=null;centerKey='';need=true}openP(k,id)}
 addEventListener('hashchange',()=>{if(!location.hash){if($('pv').classList.contains('on'))closeP();return}
   if(!$('pv').classList.contains('on')||!cur||location.hash!=='#'+(cur.type==='gut'||cur.type==='ton'||cur.type==='kat'?cur.type:cur.type)+'-'+cur.id){hashFertig=false;ausHash()}});
-{const q=new URLSearchParams(location.search);let f0='';try{f0=sessionStorage.getItem('pofShopF')||''}catch(_){}if(!['','print','vase','staffage','gut'].includes(f0))f0='';if(q.get('v'))f0=FILTER_AUS[q.get('v')]??f0;FILTER=f0}
+{const q=new URLSearchParams(location.search);let f0='';try{f0=sessionStorage.getItem('pofShopF')||''}catch(_){}if(!['','print','staffage','gut'].includes(f0))f0='';if(q.get('v'))f0=FILTER_AUS[q.get('v')]??f0;FILTER=f0}
 $('tipp').textContent=T('Ziehen, zoomen, antippen');bauen(true,true);requestAnimationFrame(frame);
 setTimeout(()=>{if(location.hash==='#widerrufen'){show('faq');setTimeout(()=>$('widerrufen').scrollIntoView(),80)}else ausHash()},0);
 
@@ -1067,7 +1054,7 @@ $('pvAR').onclick=async()=>{const b=$('pvAR');b.textContent='Lade …';
 $('pvRooms').addEventListener('click',e=>{const b=e.target.closest('[data-room]');if(!b)return;ROOM=b.dataset.room;applyFrame()});
 $('qMinus').onclick=()=>{sel.qty=Math.max(1,sel.qty-1);$('qVal').textContent=sel.qty};
 $('qPlus').onclick=()=>{sel.qty=Math.min(20,sel.qty+1);$('qVal').textContent=sel.qty};
-$('pvAdd').onclick=()=>{if(cur&&cur.type==='staffage'&&cur.status!=='verfuegbar')return;if(cur&&cur.type==='ton'){interesse();return}const u=cur&&ETSY[cur.id];if(u&&/^https:\/\/(www\.)?etsy\.com\//.test(u)){window.open(u,'_blank','noopener');return}addToCart()};
+$('pvAdd').onclick=()=>{if(cur&&cur.type==='staffage'&&cur.status!=='verfuegbar')return;const u=cur&&ETSY[cur.id];if(u&&/^https:\/\/(www\.)?etsy\.com\//.test(u)){window.open(u,'_blank','noopener');return}addToCart()};
 function closeP(){$('pv').classList.remove('on');if(location.hash)history.replaceState(null,'',location.pathname)}
 $('pvBack').onclick=closeP;
 addEventListener('keydown',e=>{if(e.key==='Escape'){if($('cart').classList.contains('on'))closeCart();else if($('pv').classList.contains('on'))closeP()}});
@@ -1079,8 +1066,6 @@ fetch(KASSE_URL+'?op=bewertungen').then(r=>r.ok?r.json():{list:[]}).then(d=>{con
   $('bewL').innerHTML=L.slice(0,9).map(b=>`<div style="border:1px solid var(--line);border-radius:var(--r-frame,3px);padding:12px 14px"><div style="color:#f3b544">${'★'.repeat(b.sterne||5)}</div><p style="margin:6px 0;font-size:14px">${esc(b.text)}</p><small style="color:var(--mute)">${esc(b.name)}${b.was?' · '+esc(b.was):''}</small></div>`).join('')}).catch(()=>{});
 /* Lieferdatum: 1–2 Tage drucken + 1–2 Tage DHL, nur Werktage */
 function lieferDatum(){let d=new Date(),n=0;while(n<4){d.setDate(d.getDate()+1);if(d.getDay()!==0&&d.getDay()!==6)n++}return d.toLocaleDateString(window.LANG==='en'?'en-GB':'de-DE',{weekday:'short',day:'numeric',month:'numeric'})}
-/* Ton-Vase: Interesse sammeln */
-async function interesse(){const m=prompt(T('Deine E-Mail – wir melden uns, sobald es Ton-Vasen gibt:'));if(!m)return;try{const r=await fetch(KASSE+'?op=kontakt',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:'Interesse Ton-Vase',mail:m.trim(),text:'Möchte informiert werden, sobald es Ton-Vasen gibt.'})});const j=await r.json();toast(j.ok?T('Danke! Du bist auf der Liste.'):T('Bitte eine gültige E-Mail.'))}catch(e){toast(T('Gerade nicht erreichbar'))}}
 /* Set-Rabatt: Print + Objekt zusammen = −5 € (rechnet auch die Kasse) */
 function setRabatt(){return cart.some(i=>i.k==='print')&&cart.some(i=>i.k==='vase'||i.k==='katalog')?5:0}
 function passtDazu(){if(!cart.length)return '';const hatP=cart.some(i=>i.k==='print'),hatV=cart.some(i=>i.k==='vase'||i.k==='katalog');if(hatP&&hatV)return '';
@@ -1103,10 +1088,7 @@ fetch(KASSE_URL+'?op=status').then(r=>r.json()).then(d=>{OFFEN=!!d.bereit&&d.tes
 const FAQ=[
 ['Wie lange dauert der Versand?','How long does delivery take?','Jedes Stück wird nach deiner Bestellung gedruckt und in 2–4 Werktagen mit DHL verschickt. Prints brauchen 3–6 Tage.','Every piece is printed after you order and shipped with DHL within 2–4 working days. Prints take 3–6 days.'],
 ['Was kostet der Versand?','What does shipping cost?','5,90 € innerhalb Deutschlands, egal wie viel du bestellst. Ins Ausland liefern wir gerade noch nicht.','€5.90 within Germany, no matter how much you order. We do not ship abroad yet.'],
-['Sind die Vasen wasserdicht?','Are the vases watertight?','PLA ist nicht dauerhaft wasserdicht. Für frische Blumen stell ein Glas hinein oder wähle PETG – das hält Wasser.','PLA is not permanently watertight. For fresh flowers put a glass inside or choose PETG, which holds water.'],
-['Warum sieht man feine Linien auf der Vase?','Why can I see fine lines on the vase?','Das sind die Schichtlinien vom 3D-Druck – jede Vase entsteht aus einer einzigen Linie, die sich nach oben schraubt. Sie gehören zum Material und machen jedes Stück echt.','Those are the layer lines of 3D printing – each vase is made from one single line spiralling upwards. They belong to the material and make every piece real.'],
-['Wie pflege ich die Vase?','How do I care for the vase?','Mit einem feuchten Tuch abwischen. Nicht in die Spülmaschine, nicht in die pralle Sonne ins Auto – PLA wird ab etwa 55 °C weich.','Wipe with a damp cloth. No dishwasher, no hot car – PLA softens from about 55 °C.'],
-['Was ist PLA Silk?','What is PLA Silk?','PLA mit seidigem Glanz – die Farbe schimmert metallisch. In der 3D-Vorschau siehst du den Unterschied direkt.','PLA with a silky sheen – the colour shimmers metallic. You can see the difference in the 3D preview.'],
+['Warum sieht man feine Linien auf gedruckten Objekten?','Why can I see fine lines on printed objects?','Das sind die Schichtlinien vom 3D-Druck. Sie gehören zum Material und machen jedes Stück echt.','Those are the layer lines of 3D printing. They belong to the material and make every piece real.'],
 ['Wie kann ich bezahlen?','How can I pay?','Mit Karte, Apple Pay oder Google Pay über eine sichere Zahlungsseite. PayPal kommt dazu, sobald es freigeschaltet ist.','By card, Apple Pay or Google Pay on a secure payment page. PayPal will follow once it is activated.'],
 ['Kann ich zurückgeben?','Can I return an item?','Ja, du hast 14 Tage Widerrufsrecht. Ausgenommen sind Stücke, die nach deinen Wünschen gefertigt wurden (eigenes Objekt) und digitale Dateien. Widerrufen geht ganz unten mit „Vertrag widerrufen“.','Yes, you have a 14-day right of withdrawal. Items made to your own specification (custom object) and digital files are excluded. Use “Withdraw from contract” below.'],
 ['Kann ich ein Geschenk verschicken lassen?','Can I send a gift?','Ja – gib einfach die Adresse der beschenkten Person als Lieferadresse an. Auf Wunsch legen wir eine Karte ohne Preis bei (schreib uns unten).','Yes – just enter the recipient as delivery address. On request we add a card without price (write to us below).'],
@@ -1122,7 +1104,7 @@ $('widerruf').onsubmit=e=>{e.preventDefault();if(!e.target.reportValidity())retu
 $('wrConfirm').onclick=async()=>{if(await senden('widerruf',$('widerruf'),'wMsg'))$('wrOk').hidden=true};
 document.querySelectorAll('.wlink').forEach(a=>a.onclick=e=>{e.preventDefault();show('faq');setTimeout(()=>$('widerrufen').scrollIntoView({behavior:'smooth'}),80)});
 /* Warenkorb */
-let cart=[];try{cart=JSON.parse(localStorage.getItem('pof_cart2')||'[]')}catch(e){}
+let cart=[];try{cart=JSON.parse(localStorage.getItem('pof_cart2')||'[]').filter(i=>i&&i.k!=='vase'&&i.k!=='ton')}catch(e){}/* alte Körbe: Vasen gibt es nicht mehr */
 function addToCart(){
   if(cur.type==='staffage'&&cart.some(i=>i.k==='staffage'&&i.id===cur.id)){openCart();return}/* Datei: einmal reicht */
   const it=cur.type==='staffage'?{k:'staffage',id:cur.id,name:stfT(cur,'titel'),img:cur.bild,qty:1,unit:cur.preis,opts:'Download · '+cur.formate.join(' ')}
