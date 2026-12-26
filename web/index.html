@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta property="og:title" content="pof – Fotografie und Architektur"><meta property="og:description" content="Portfolio von Peer Otto Friedrich."><meta property="og:image" content="https://pof2099.github.io/pof_board/web/img/ig/DbIBk01lEzd_01.jpg"><meta property="og:image:width" content="1198"><meta property="og:image:height" content="799"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
-<meta charset="utf-8">
+<meta charset="utf-8"><link rel="canonical" href="https://studiopof.de/"><!-- gilt: die eigene Adresse -->
 <!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://bvsjsqdebwnfdqietxbd.supabase.co https://nominatim.openstreetmap.org https://de.wikipedia.org https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script>
 <!-- UMZUG --><script src="umzug.js"></script>
@@ -409,8 +409,8 @@ function render(){
       if(!el){el=document.createElement('button');el.className='tl'+(tt.cut?' cut':'')+(tt.shop?' print':'');el.dataset.i=tt.o.i;el.dataset.c=c;el.dataset.r=r;
         const w=tt.ar>=1?b0:b0*tt.ar,h=tt.ar>=1?b0/tt.ar:b0;el.style.width=w+'px';el.style.height=h+'px';el._w=w;el._h=h;
         el.setAttribute('aria-label',tt.shop?'Shop öffnen':tt.p.t+' öffnen');if(tt.shop)el.dataset.shop=1;
-        el.innerHTML=`<img src="${tt.lo}" alt="" decoding="async" draggable="false">`;
-        const im=el.firstChild;const fit=()=>{im.classList.add('in');const ar=im.naturalWidth/im.naturalHeight;if(!tt.cut&&!tt.shop&&ar&&Math.abs(ar-tt.ar)>.02){tt.ar=ar;const w2=ar>=1?b0:b0*ar,h2=ar>=1?b0/ar:b0;el.style.width=w2+'px';el.style.height=h2+'px';el._w=w2;el._h=h2}};if(im.complete&&im.naturalWidth)fit();else im.onload=fit;
+        el.innerHTML='<img alt="" decoding="async" draggable="false">';
+        const im=el.firstChild;if(da.has(tt.lo))im.src=tt.lo;else warte.set(im,{src:tt.lo,c,r});const fit=()=>{im.classList.add('in');const ar=im.naturalWidth/im.naturalHeight;if(!tt.cut&&!tt.shop&&ar&&Math.abs(ar-tt.ar)>.02){tt.ar=ar;const w2=ar>=1?b0:b0*ar,h2=ar>=1?b0/ar:b0;el.style.width=w2+'px';el.style.height=h2+'px';el._w=w2;el._h=h2}};if(im.complete&&im.naturalWidth)fit();else im.onload=fit;
         bd.appendChild(el);live.set(key,el)}
       /* fließende Hervorhebung: je näher an der Mitte, desto größer und heller (kein Sprung) */
       const cn=pop,sc=s*(1+.75*pop);
@@ -420,7 +420,20 @@ function render(){
       if(!el.dataset.hi&&!tt.cut&&el._w*sc*(devicePixelRatio||1)>760){el.dataset.hi=1;const hi=new Image();hi.src=tt.hi;hi.onload=()=>{el.firstChild.src=hi.src}}
     }}
   for(const [key,el] of live)if(!keep.has(key)){el.remove();live.delete(key)}
+  if(warte.size)holen();
   pend=pendNow;checkCenter();
+}
+/* Bilder von innen nach außen: erst das in der Mitte allein, dann acht zugleich. Alle auf einmal hieß am langsamen Handy, dass sich 31 Bilder
+   die Leitung teilen und das in der Mitte erst nach fünf Sekunden da ist (gemessen 26.12.2026). da: schon geladen, die kommen ohne Schlange. */
+const warte=new Map(),da=new Set();let laufend=0,erst=true;
+function holen(){
+  const weit=t=>Math.hypot(colX(t.c,t.r)-camX,(t.r-camY)*RY);
+  for(const [im,t] of [...warte].sort((a,b)=>weit(a[1])-weit(b[1]))){
+    if(laufend>=(erst?1:8))return;
+    warte.delete(im);if(!im.isConnected||im.hasAttribute('src'))continue;   /* Kachel schon weg, oder das große Bild war schneller */
+    if(erst&&!laufend){im.fetchPriority='high';setTimeout(()=>{if(erst){erst=false;holen()}},1200)}   /* hängt das erste, warten die anderen nicht ewig */
+    laufend++;let zu=false;const fertig=()=>{if(zu)return;zu=true;laufend--;erst=false;holen()};
+    im.addEventListener('load',()=>{da.add(t.src);fertig()},{once:true});im.addEventListener('error',fertig,{once:true});im.src=t.src}
 }
 let capTxt='';function setCap(t){if(t===capTxt)return;capTxt=t;capEl.textContent=t;capEl.classList.toggle('off',!t)}
 function frame(){
@@ -492,7 +505,7 @@ const titel=p=>p.c?'t/'+p.c[0]+'.'+p.c[1]:small(p.i[0][0]);
 const frei=p=>!!p.c&&p.c[1]==='webp';
 const format=p=>{const a=p.c?p.c[2]/p.c[3]:p.i[0][1]/p.i[0][2];return '--ar:'+a.toFixed(4)+';--f:'+Math.min(1,a).toFixed(4)};
 const archiv=()=>P.map((p,i)=>({p,i,m:monat(p)})).filter(o=>!filter||o.p.k===filter).sort((a,b)=>b.m-a.m||a.i-b.i);   /* neueste zuerst */
-const bogen=(g,n)=>`<div class="sheet">`+g.map(({p,i})=>`<button class="ar" data-i="${i}"><span class="th${frei(p)?' cut':''}" style="${format(p)}"><img src="${titel(p)}" alt="" loading="lazy" decoding="async"></span><span class="rz"><span class="n">${nr2(++n)}</span><span class="m">${esc(p.p===p.t?'':p.p)}</span></span><span class="t">${esc(p.t)}</span></button>`).join('')+`</div>`;
+const bogen=(g,n)=>`<div class="sheet">`+g.map(({p,i})=>`<a class="ar" href="${esc(p.u||'#'+p.id)}" data-i="${i}"><span class="th${frei(p)?' cut':''}" style="${format(p)}"><img src="${titel(p)}" alt="" loading="lazy" decoding="async"></span><span class="rz"><span class="n">${nr2(++n)}</span><span class="m">${esc(p.p===p.t?'':p.p)}</span></span><span class="t">${esc(p.t)}</span></a>`).join('')+`</div>`;
 const streif=g=>`<div class="streif" aria-hidden="true">`+g.slice(0,24).map(({p})=>`<img${frei(p)?' class="cut"':''} src="${titel(p)}" style="${format(p)}" alt="" loading="lazy" decoding="async">`).join('')+`</div>`;
 let offen={},gruppen=new Map();try{offen=JSON.parse(sessionStorage.getItem('pof_sem'))||{}}catch(e){}
 function drawArch(){
@@ -504,7 +517,7 @@ function drawArch(){
 function klapp(el){const h=el.dataset.h,x=gruppen.get(+h),auf=el.classList.contains('zu');offen[h]=auf;try{sessionStorage.setItem('pof_sem',JSON.stringify(offen))}catch(e){}
   el.classList.toggle('zu',!auf);el.classList.add('neu');el.querySelector('h2 button').setAttribute('aria-expanded',auf);el.lastElementChild.outerHTML=auf?bogen(x.g,x.n):streif(x.g);
   const y=el.getBoundingClientRect().top;if(!auf&&y<0)scrollBy({top:y-100})}
-$('arch').addEventListener('click',e=>{const c=e.target.closest('.ar');if(c){openP(+c.dataset.i,true,e.detail?c.querySelector('img'):null);return}
+$('arch').addEventListener('click',e=>{const c=e.target.closest('.ar');if(c){if(e.metaKey||e.ctrlKey||e.shiftKey||!P.length)return;e.preventDefault();openP(+c.dataset.i,true,e.detail?c.querySelector('img'):null);return}
   const el=e.target.closest('.ay');if(el&&(el.classList.contains('zu')||e.target.closest('h2')))klapp(el)});
 
 /* ---------- Projektansicht ---------- */
