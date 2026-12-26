@@ -50,7 +50,7 @@ fetch('verlauf.json',{cache:'no-cache'}).then(function(r){return r.json()}).then
     return '<div class="tag nur"><h2>'+d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})+'</h2><div class="k">noch kein Eintrag im Verlauf · '+n(w.anfragen)+' Anfragen an Claude</div>'+wl(w,w.art)+'</div>'}).join('');
   $('tl').innerHTML=nur+T.slice().reverse().map(function(t){var d=new Date(t.tag+'T12:00');
     return '<div class="tag"><h2>'+d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})+'</h2>'+
-     '<div class="k">'+t.aenderungen+' Änderungen · '+n(t.zeilen)+' Zeilen · mit Claude ca. '+String(t.mitClaudeStd).replace('.',',')+' h · früher ca. '+n(t.frueherStd)+' h</div>'+
+     '<div class="k">'+t.aenderungen+(t.aenderungen===1?' Änderung · ':' Änderungen · ')+n(t.zeilen)+' Zeilen · mit Claude ca. '+String(t.mitClaudeStd).replace('.',',')+' h · früher ca. '+n(t.frueherStd)+' h</div>'+
      wl(t,t.wasserArt)+'<div class="bar" title="kräftig: mit Claude · grau: früher"><i style="width:'+Math.max(1,t.mitClaudeStd/max*100)+'%"></i><em style="width:'+Math.max(0,(t.frueherStd-t.mitClaudeStd)/max*100)+'%"></em></div>'+
      (t.bild?'<div class="bilder"><img src="'+esc(t.bild)+'" alt="So sah die App am '+esc(t.tag)+' aus">'+(t.handy?'<img src="'+esc(t.handy)+'" alt="Handy">':'')+'</div>':'')+
      '<ul>'+t.liste.slice(0,6).map(function(c){return '<li><span>'+esc(c.t)+'</span>'+esc(c.msg)+'</li>'}).join('')+'</ul>'+
