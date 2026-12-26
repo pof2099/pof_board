@@ -44,17 +44,19 @@
   const hm=location.hash.match(/[#&]pdf=([^&]+)/);
   if(hm){const n=decodeURIComponent(hm[1]);setTimeout(async()=>{const d=await db();if(d)try{const x=await d.doc('web/portfolio_sets').get();if(x.exists&&x.data().sets)SETS=Object.assign({},x.data().sets,SETS)}catch(e){}
     if(!SETS[n])SETS[n]={ids:[],lang:'en',max:20};const mx=(location.hash.match(/max=(\d+)/)||[])[1],lg=(location.hash.match(/lang=(de|en)/)||[])[1];if(mx)SETS[n].max=+mx;if(lg)SETS[n].lang=lg;
-    cur=n;merk();await auf()},400)}
+    cur=n;sel.clear();(SETS[n].ids||[]).forEach(x=>sel.add(x));merk();await auf()},400)}
   const lade=src=>new Promise(r=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
   D.querySelector('.go').onclick=async()=>{const b=D.querySelector('.go');b.disabled=true;b.textContent='Baue …';merk();
     try{if(!window.jspdf)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
       const pdf=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});const W=297,H=210,M=14;
       // Titelseite
-      const logo=document.querySelector('.pofmark');if(logo){const c=document.createElement('canvas');c.width=456;c.height=496;const im=await lade('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(logo.outerHTML.replace('currentColor','#111')));if(im){c.getContext('2d').drawImage(im,0,0);pdf.addImage(c.toDataURL('image/png'),'PNG',M,M,28,30)}}
+      /* Uni, Studiengang und Name kommen aus „Studium“. Manche Unis nehmen nur Mappen ohne Namen: dann auch ohne Logo */
+      const Q=k=>{const m=location.hash.match(new RegExp('[#&]'+k+'=([^&]*)'));return m?decodeURIComponent(m[1]):''},UNI=Q('pdf')===cur&&Q('uni'),OHNE=UNI&&Q('ohne')==='1';
+      const logo=document.querySelector('.pofmark');if(logo&&!OHNE){const c=document.createElement('canvas');c.width=456;c.height=496;const im=await lade('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(logo.outerHTML.replace('currentColor','#111')));if(im){c.getContext('2d').drawImage(im,0,0);pdf.addImage(c.toDataURL('image/png'),'PNG',M,M,28,30)}}
       const EN=(SETS[cur].lang||'de')==='en',KN={Architektur:'Architecture',Praktikum:'Internship',Digital:'Digital photography',Analog:'Film photography'};const kat=k=>EN?(KN[k]||k):k;
-      pdf.setFont('helvetica','bold');pdf.setFontSize(34);pdf.text('Portfolio',M,H-44);if(cur!=='Allgemein'){pdf.setFontSize(13);pdf.setFont('helvetica','normal');pdf.text(cur,M,H-55)}pdf.setFont('helvetica','bold');pdf.setFont('helvetica','normal');pdf.setFontSize(12);pdf.setTextColor(110);
-      const L=PR.filter(p=>sel.has(p.id)).sort((a,b)=>KAT.indexOf(a.k)-KAT.indexOf(b.k)).slice(0,Math.max(1,(+D.querySelector('#pfMax').value||30)-1));
-      pdf.text([EN?'pof · Architecture and photography':'pof · Architektur und Fotografie',new Date().toLocaleDateString(EN?'en-GB':'de-DE',{month:'long',year:'numeric'})+' · '+L.length+(EN?' projects':' Projekte')],M,H-32);
+      pdf.setFont('helvetica','bold');pdf.setFontSize(34);pdf.text('Portfolio',M,H-44);if(cur!=='Allgemein'){pdf.setFontSize(13);pdf.setFont('helvetica','normal');pdf.text(UNI?[UNI,Q('prog')].filter(Boolean):cur,M,UNI?H-64:H-55)}pdf.setFont('helvetica','bold');pdf.setFont('helvetica','normal');pdf.setFontSize(12);pdf.setTextColor(110);
+      const L=[...sel].map(id=>PR.find(p=>p.id===id)).filter(Boolean).slice(0,Math.max(1,(+D.querySelector('#pfMax').value||30)-1));
+      pdf.text([UNI?Q('name'):EN?'pof · Architecture and photography':'pof · Architektur und Fotografie',new Date().toLocaleDateString(EN?'en-GB':'de-DE',{month:'long',year:'numeric'})+' · '+L.length+(EN?' projects':' Projekte')],M,H-32);
       L.slice(0,32).forEach((p,i)=>{pdf.setFontSize(9);pdf.text(String(i+1).padStart(2,'0')+'  '+p.t,W/2+10+(i>=16?60:0),M+8+(i%16)*5.2)});
       for(let n=0;n<L.length;n++){const p=L[n];pdf.addPage();pdf.setTextColor(20);
         const files=(p.i||[]).slice(0,p.k==='Architektur'||p.k==='Praktikum'?3:1);const ims=[];for(const f of files){const im=await lade('img/'+f[0]+'.jpg');if(im)ims.push(im)}
@@ -68,7 +70,7 @@
           pdf.addImage(c.toDataURL('image/jpeg',.85),'JPEG',bx,M,w,h);
           ims.slice(1).forEach((im,k)=>{const c2=document.createElement('canvas'),s2=Math.min(1,900/im.width);c2.width=im.width*s2;c2.height=im.height*s2;c2.getContext('2d').drawImage(im,0,0,c2.width,c2.height);
             const hh2=40,ww2=Math.min(hh2*im.width/im.height,(bw-6)/2);pdf.addImage(c2.toDataURL('image/jpeg',.8),'JPEG',bx+k*(ww2+6),H-M-hh2,ww2,hh2)})}}
-      const blob=pdf.output('blob'),name='pof_Portfolio_'+(cur!=='Allgemein'?cur.replace(/[^A-Za-z0-9]+/g,'_')+'_':'')+new Date().toISOString().slice(0,10)+'.pdf';
+      const blob=pdf.output('blob'),name=(OHNE?'':'pof_')+'Portfolio_'+(cur!=='Allgemein'?cur.replace(/[^A-Za-z0-9]+/g,'_')+'_':'')+new Date().toISOString().slice(0,10)+'.pdf';
       const file=new File([blob],name,{type:'application/pdf'});
       if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Portfolio'})}catch(e){}}
       else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}

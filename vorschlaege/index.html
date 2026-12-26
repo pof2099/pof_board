@@ -5,7 +5,7 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--ui)}
 .ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
-.w{max-width:1040px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 80px}
+.w{max-width:1040px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px 80px}
 h1{font-size:32px;font-weight:600;margin:48px 0 4px;letter-spacing:-.03em;line-height:1.1}p.s{color:var(--mute);margin:0 0 20px;font-size:14px}
 .fl{display:flex;gap:6px;margin:0 0 16px;overflow-x:auto}.fl button{background:none;border:1px solid var(--line2);color:var(--mute);font:inherit;font-size:13px;padding:6px 12px;border-radius:var(--r-pill,8px);cursor:pointer;white-space:nowrap}.fl button.on{color:var(--bg);background:var(--ink);border-color:var(--ink)}
 .fl button i{font:400 10.5px/1 var(--rand);font-style:normal;letter-spacing:.02em;color:var(--edge);margin-left:6px;font-variant-numeric:tabular-nums}.fl button.on i{color:inherit;opacity:.7}

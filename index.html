@@ -5,7 +5,14 @@
 <meta charset="utf-8">
 <!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://bvsjsqdebwnfdqietxbd.supabase.co https://nominatim.openstreetmap.org https://de.wikipedia.org https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=6, viewport-fit=cover">
+<script>/* Zwei Finger zoomen überall. In Eingabefeldern gesperrt, sonst springt das iPhone beim Antippen von selbst heran. pofZoomZurueck() stellt 1× her (zoomen.js) */
+(function(){var m=document.querySelector('meta[name=viewport]'),T=0,s=function(n){var c=m.content.replace(/maximum-scale=[\d.]+/,'maximum-scale='+n);if(c!==m.content)m.content=c},f=function(e){return !!(e&&e.closest&&e.closest('input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select,[contenteditable]'))};
+/* Herangezoomt? Das iPhone meldet nach dem Zusammenziehen in scale noch die alte Zahl, die Fensterbreite stimmt */
+var g=function(){return visualViewport.scale>1.05&&(!window.GestureEvent||innerWidth<document.documentElement.clientWidth*.96)};
+window.pofZoomZurueck=function(){clearTimeout(T);s(1);T=setTimeout(function(){s(6)},300)};
+addEventListener('touchstart',function(e){if(!g())s(e.touches.length===1&&(f(e.target)||f(document.activeElement))?1:6)},{capture:true,passive:true});
+addEventListener('focusin',function(e){if(f(e.target))s(1)});addEventListener('focusout',function(){setTimeout(function(){if(!f(document.activeElement))s(6)},60)})})()</script>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">

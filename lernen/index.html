@@ -6,7 +6,7 @@
 /* Kontaktbogen (16.12.2026): Zähler als Bildfelder, „sicher gekonnt“ als Filmstreifen, die Karteikarte als Vergrößerung mit Randzeile,
    Notiz-Fotos als Kontaktabzüge mit Fach und Datum am Rand. Fettstift-Farbe nur für die Abend-Erinnerung (braucht dich). */
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--ui)}
-.w{max-width:980px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 90px}
+.w{max-width:980px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px 90px}
 h1{font-size:30px;font-weight:600;margin:48px 0 6px;letter-spacing:-.03em}p.s{color:var(--mute);margin:0 0 20px;font-size:14px;max-width:70ch}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
 .pill{border:1px solid var(--line2);background:var(--card);color:var(--mute);font:inherit;font-size:13.5px;padding:7px 12px;border-radius:var(--r-frame,3px);cursor:pointer}.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
