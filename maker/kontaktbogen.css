@@ -76,7 +76,9 @@ html[data-theme] #panel .row.on{background:var(--card);border-color:var(--line2)
 #stage .topbar a{color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:var(--r-ctl)}
 #stage .brand{color:var(--ink);font-weight:600;letter-spacing:-.02em}
 #stage .size{background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame);padding:6px 9px}
-#stage .hint{background:var(--card);color:var(--mute);border:1px solid var(--line);border-radius:var(--r-frame);padding:5px 10px}
+#stage .hint{background:var(--card);color:var(--mute);border:1px solid var(--line);border-radius:var(--r-frame);padding:5px 10px;max-width:calc(100% - 112px);overflow:hidden;text-overflow:ellipsis}
+/* halber Schirm (864 px): die Leisten stehen in zwei Reihen, die Maße rücken darunter */
+@media(min-width:761px) and (max-width:1100px){#stage:has(.kx-bar) .size{top:122px}}
 #panel .ed .it.sel path,#panel .ed .it.sel rect,#panel .ed .it.sel circle{stroke:var(--blue)}
 
 @media(hover:hover) and (pointer:fine){

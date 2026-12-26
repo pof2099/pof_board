@@ -446,7 +446,7 @@ html[data-theme=light] body::after{background:linear-gradient(to bottom,#f4f4f1 
 .area{border:1px solid var(--line);border-radius:var(--r-ctl,6px);padding:0 6px}
 .due.soon{color:var(--red);font-weight:500}
 .sfoot{border-top:1px solid var(--line);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.linkb{background:none;border:0;padding:4px 0;color:var(--mute);font-size:12px}
+.linkb{background:none;border:0;padding:4px 0;color:var(--mute);font-size:12px}.sfoot .linkb{min-width:min-content}
 .linkb:hover{color:var(--ink)}
 .empty{padding:24px 16px;color:var(--mute)}
 .fo{display:grid;grid-template-columns:20px 20px 1fr auto auto auto;gap:4px;align-items:center;padding:6px 8px;border-radius:8px;cursor:pointer;user-select:none;margin-top:4px;font-weight:600}
@@ -1913,6 +1913,8 @@ async function init(){if(inited){draw();return}inited=true;
   let firstFit=true;
   db.collection('bib').onSnapshot(s=>{for(const c of s.docChanges()){if(c.doc.id==='zitate')continue;if(c.type==='removed')BOOKS.delete(c.doc.id);else BOOKS.set(c.doc.id,{...c.doc.data(),id:c.doc.id})}draw();if(firstFit){firstFit=false;requestAnimationFrame(fit)}})}
 window.bibInit=init;
+/* Buch von außen aufschlagen (Lernen › Klausuren): wartet, bis das Regal geladen ist */
+window.pofBuch=(id,seite)=>{let n=0;const t=setInterval(()=>{if(BOOKS.has(id)){clearInterval(t);openBook(id,seite)}else if(++n>80)clearInterval(t)},100)};
 }
 </script>
 
@@ -2279,7 +2281,7 @@ $('shareB').onclick=async()=>{if(window.pofShareOpen)return window.pofShareOpen(
   catch(e){colOf.set(id,from);toast('Konnte nicht umstellen ('+(e.code||'Fehler')+').')}
   finally{setTimeout(()=>moving.delete(id),3000)}fillHead();renderList()};
 $('chkT').onclick=()=>{const c=$('checks');c.classList.toggle('closed');$('chkT').setAttribute('aria-pressed',!c.classList.contains('closed'));$('chkT').classList.toggle('on',!c.classList.contains('closed'))};
-$('chkT').classList.add('on');if(matchMedia('(max-width:760px)').matches)$('chkT').click();$('hdB').onclick=()=>{const o=document.body.classList.toggle('hdopen');$('hdB').setAttribute('aria-pressed',o);$('hdB').classList.toggle('on',o)};
+$('chkT').classList.add('on');/* unter 1100 px bleibt neben Leiste, Liste und Checkliste kaum Leinwand: dort zugeklappt starten */if(matchMedia('(max-width:1100px)').matches)$('chkT').click();$('hdB').onclick=()=>{const o=document.body.classList.toggle('hdopen');$('hdB').setAttribute('aria-pressed',o);$('hdB').classList.toggle('on',o)};
 
 /* ---------- Checkliste ---------- */
 function renderChecks(){
@@ -2482,7 +2484,7 @@ window.pofOrbApi={
   ctx(){const B=document.body,wov=document.getElementById('wov'),wf=document.getElementById('wovF');let web='';try{if(wov&&wov.classList.contains('on'))web=new URL(wf.contentWindow.location.href).pathname.replace(/^.*pof_board\//,'').replace(/^\//,'')}catch(e){}
     const modes=['chat','rh','ls','bib','desk','vase','frag','stat'];const mode=B.classList.contains('is-home')?'home':(modes.find(m=>B.classList.contains(m))||'auf');
     const t=(mode==='auf'&&!web&&cur)?tasks.get(cur):null;const it=t&&selId?(t.items||[]).find(i=>i.id===selId):null;
-    return {mode,web,task:t?{id:cur,num:t.num,title:t.title||'Ohne Titel'}:null,sel:it?{id:it.id,text:String(it.text||it.title||'').slice(0,80),type:it.type}:null}},
+    return {mode,web,task:t?{id:cur,num:t.num,title:t.title||'Ohne Titel',geteilt:!!(t.shared&&t.shared.length)}:null,sel:it?{id:it.id,text:String(it.text||it.title||'').slice(0,80),type:it.type}:null}},
   addToBoard(text,ctx){if(!cur||!tasks.get(cur))return false;const r=board.getBoundingClientRect();const c=toWorld(r.left+r.width/2,r.top+r.height/2);
     const it=addItem({type:'note',x:Math.round(c.x-120),y:Math.round(c.y-80),w:240,h:160,text,color:'#fff1a8',at:Date.now(),via:'kugel',ctx});selId=null;renderBoard();
     try{window.pofBList&&pofBList()}catch(e){}return !!it},
@@ -4060,7 +4062,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-anp]
   try{const db=await window.claude.use('db');const d=await db.doc('claude/anmeldungen').get();const D=(d&&d.data())||{};D.list=[a].concat(D.list||[]).slice(0,50);await db.doc('claude/anmeldungen').set(D);localStorage.removeItem('pofAnmeldung')}catch(e){}})();
 async function drawGeraete(){const eG=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));try{const db=await window.claude.use('db');const d=await db.doc('claude/geraete').get();const L=(d.exists&&d.data().list)||[];const N={ios:'iPhone',ipados:'iPad',android:'Android',mac:'Mac',windows:'Windows',linux:'Linux',chromeos:'Chromebook',andere:'Unbekannt'};
   const m=new Map();L.forEach(g=>{const k=(g.wer||'Gast')+'|'+g.plattform;if(!m.has(k))m.set(k,g)});
-  $('ppG').innerHTML=m.size?[...m.values()].map(g=>`<div>${eG(g.wer||'Jemand ohne Anmeldung')} · ${N[g.plattform]||g.plattform} · ${eG(g.browser||'')} · <span title="${new Date(g.at).toLocaleString('de-DE')}">${g.art==='installiert'?'installiert':'nutzt die App'} ${new Date(g.at).toLocaleDateString('de-DE')}</span> <button type="button" data-anp="${eG(N[g.plattform]||g.plattform)}|${eG(g.browser||'')}" style="border:1px solid var(--line2,#333);background:none;color:inherit;border-radius:var(--r-pill,8px);padding:1px 8px;font:inherit;font-size:12px;cursor:pointer">für dieses Gerät anpassen</button></div>`).join(''):'Noch keine Installation gemeldet. Jedes Gerät meldet sich, sobald die App installiert ist.'}catch(e){}}
+  $('ppG').innerHTML=m.size?[...m.values()].map(g=>`<div>${eG(g.wer||'Jemand ohne Anmeldung')} · ${eG(N[g.plattform]||g.plattform)} · ${eG(g.browser||'')} · <span title="${new Date(g.at).toLocaleString('de-DE')}">${g.art==='installiert'?'installiert':'nutzt die App'} ${new Date(g.at).toLocaleDateString('de-DE')}</span> <button type="button" data-anp="${eG(N[g.plattform]||g.plattform)}|${eG(g.browser||'')}" style="border:1px solid var(--line2,#333);background:none;color:inherit;border-radius:var(--r-pill,8px);padding:1px 8px;font:inherit;font-size:12px;cursor:pointer">für dieses Gerät anpassen</button></div>`).join(''):'Noch keine Installation gemeldet. Jedes Gerät meldet sich, sobald die App installiert ist.'}catch(e){}}
 function drawPeople(){try{drawGeraete()}catch(e){}
   $('ppM').innerHTML=M.length?M.map(m=>`<div class="ppr"><div class="n"><b>${esc(m.name)}</b><span>zuletzt da: ${esc(when(m.last_seen))}</span></div><button class="xbtn" data-rm="${esc(m.id)}">Entfernen</button></div>`).join(''):'<div class="ppempty">Noch niemand.</div>';
   $('ppI').innerHTML=I.length?I.map(i=>`<div class="ppr"><div class="n"><b>${esc(i.name)}</b><span>gültig bis ${esc(when(i.expires_at))}</span></div><button class="xbtn" data-rv="${esc(i.id)}">Zurückziehen</button></div>`).join(''):'<div class="ppempty">Keine.</div>'}
@@ -4119,7 +4121,7 @@ const ADMX=FEATX.map(f=>f[0]).concat(['insta','lern','todo','vor','fb']);let FF=
 /* v249 Rollen-Vorlagen: ein Tipp setzt die Bereiche. Admin bekommt beim Beitritt zusätzlich alle Aufgaben (siehe freischalten) */
 const ROLLEN=[['tester','Tester',['maker','karte','news','web','shop','prof'],'Probiert aus: Maker Space, Karte, Newsletter, Website, Shop und Profil. Sieht keine Aufgaben.'],
  ['partner','Partner',FEATX.map(f=>f[0]),'Arbeitet mit: zusätzlich Studium, Roboter und Modellbau. Aufgaben teilst du einzeln.'],
- ['admin','Admin',ADMX,'Alle Bereiche und alle Aufgaben-Boards. Nicht dabei: Finanzen, Mails und Leute.']];
+ ['admin','Admin',ADMX,'Alle Bereiche und alle Aufgaben-Boards, auch dein Chat mit Claude. Nicht dabei: Finanzen, Mails und Leute.']];
 const gleich=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
 function drawRol(){const r=ROLLEN.find(x=>gleich(x[2],[...FF]));
   $('ppRol').innerHTML=ROLLEN.map(([k,n,f])=>`<button type="button" data-rol="${k}" aria-pressed="${!!r&&r[0]===k}" aria-label="${n}, ${f.length} Bereiche"><b>${n}</b><span class="fs">${ADMX.map((_,i)=>`<i${i<f.length?' class="x"':''}></i>`).join('')}</span></button>`).join('');
@@ -4144,7 +4146,7 @@ async function freischalten(){if(!isPof())return;try{const db=await window.claud
     const sh=new Set((fb&&fb.data&&fb.data.shared)||[]);if(!fb||M.some(m=>!sh.has(m.id)))await api('share',{path:'tasks/betafeedback',shared:M.map(m=>m.id)})}}catch(e){}}
 window.pofFreischalten=freischalten;setTimeout(freischalten,4000);setInterval(()=>{if(!document.hidden)freischalten()},45000);
 $('ppF').onsubmit=async e=>{e.preventDefault();const n=$('ppN').value.trim();if(!n)return;
-  const adm=gleich([...FF],ADMX);if(adm&&!confirm(n+' als Admin einladen? Sieht nach dem Beitritt alle Aufgaben-Boards und fast alle Bereiche. Nicht dabei: Finanzen, Mails, Leute verwalten, Schlüssel.'))return;
+  const adm=gleich([...FF],ADMX);if(adm&&!confirm(n+' als Admin einladen? Sieht nach dem Beitritt alle Aufgaben-Boards, auch deinen Chat mit Claude (#7), und fast alle Bereiche. Nicht dabei: Finanzen, Mails, Leute verwalten, Schlüssel.'))return;
   const j=await api('invite_create',{name:n,features:[...FF]});
   if(j&&j.ok){try{await loadAccess();ZG.pending=ZG.pending||{};ZG.pending[n.toLowerCase()]=[...(adm?['admin']:[]),...FF];await zgSave()}catch(x){}if(adm){FF=new Set(ROLLEN[0][2]);drawFF()}}if(!j.ok){$('ppL').classList.add('on');$('ppLt').textContent=j.message||'Ging nicht.';$('ppLc').textContent='';return}
   link=location.origin+location.pathname+'#einladung='+j.code;$('ppN').value='';
@@ -4164,7 +4166,7 @@ $('ppA').addEventListener('change',async e=>{const c=e.target.closest('[data-ak]
   try{if(k==='t')await api('share',{path:'tasks/'+id,shared});else await api('rhino_share',{file_id:id,shared});drawAccess()}catch(err){c.checked=!c.checked;c.checked?x.sh.add(mid):x.sh.delete(mid);alert('Konnte nicht speichern.')}});
 /* Admin-Zwischenstufe: bekommt alle Bereiche und alle Aufgaben (Chat, Mails, Finanzen, To-do bleiben pof vorbehalten) */
 $('ppA').addEventListener('change',async e=>{const c=e.target.closest('[data-adm]');if(!c)return;const mid=c.dataset.adm,m=M.find(x=>x.id===mid);
-  if(c.checked&&!confirm((m?m.name:'Diese Person')+' wird Admin: sieht alle Aufgaben-Boards und fast alle Bereiche, kann bei Vorschlägen abstimmen und Ideen einreichen. Nicht dabei: Finanzen, Mails, Leute verwalten, Schlüssel. Weiter?')){c.checked=false;return}
+  if(c.checked&&!confirm((m?m.name:'Diese Person')+' wird Admin: sieht alle Aufgaben-Boards, auch deinen Chat mit Claude (#7), und fast alle Bereiche, kann bei Vorschlägen abstimmen und Ideen einreichen. Nicht dabei: Finanzen, Mails, Leute verwalten, Schlüssel. Weiter?')){c.checked=false;return}
   ZG.admin=ZG.admin||{};if(c.checked){ZG.admin[mid]=true;ZG.features[mid]=ADMX.slice()}else delete ZG.admin[mid];
   try{await zgSave();if(c.checked)for(const x of AT){if(!x.sh.has(mid)){x.sh.add(mid);await api('share',{path:'tasks/'+x.id,shared:[...x.sh]})}}drawAccess();drawU()}catch(err){alert('Konnte nicht speichern.')}});
 $('ppA').addEventListener('change',async e=>{const c=e.target.closest('[data-fk]');if(!c)return;const mid=c.dataset.am,k=c.dataset.fk;
@@ -4815,7 +4817,7 @@ wf.addEventListener('load',()=>{let cw,h='';try{cw=wf.contentWindow;h=clean(cw.l
     if(clean(u.href)===h)return;expect='push';loading(true,u.href);cw.location.assign(u.href)});
     cw.pofBack=webBack;
     edgeSwipe(cw,webBack,()=>wf);
-    if(!d.getElementById('pofInApp')){const st=d.createElement('style');st.id='pofInApp';st.textContent='.topbar,.top>a[href="../"],.top>a[href="./"]{display:none!important}#panel{padding-top:60px!important}.wrap>.top{display:none!important}.wrap{padding-top:calc(58px + env(safe-area-inset-top))!important}@media(max-width:760px){#panel{padding-top:16px!important}}';d.head.appendChild(st)}}catch(e){}});
+    if(!d.getElementById('pofInApp')){const st=d.createElement('style');st.id='pofInApp';st.textContent='.topbar,.top>a[href="../"],.top>a[href="./"]{display:none!important}#panel{padding-top:60px!important}.wrap>.top{display:none!important}.wrap{padding-top:calc(58px + env(safe-area-inset-top))!important}@media(max-width:760px){#panel{padding-top:16px!important}}.pofUL #panel{padding-bottom:72px!important}';d.head.appendChild(st);/* Zurück liegt am Rechner unten links: Platz unter dem Ende der Bedienfelder */d.documentElement.classList.toggle('pofUL',!matchMedia('(max-width:760px)').matches)}}catch(e){}});
 /* Zurück-Knopf verschiebbar: festhalten und ziehen, er rastet an Ecken und Seiten ein (je für Website/Shop und App-Seiten gemerkt) */
 const SNAPS={tl:[0,0],tc:[.5,0],tr:[1,0],ml:[0,.5],mr:[1,.5],bl:[0,1],bc:[.5,1],br:[1,1]};
 const bkKind=()=>{try{return /\/(web|store)\//.test(wf.contentWindow.location.pathname)?'web':'app'}catch(e){return 'app'}};
@@ -4896,7 +4898,7 @@ window.__wovDbg=()=>({D,S,mark:markOf(),pages:pages.map(p=>p&&p.u),h:history.len
     if(JSON.stringify(ns)!==JSON.stringify(old))await db.doc('profil/pof').set({...cur,stats:ns,user:'pof'})}catch(e){}},300000);
 })();
 addEventListener('message',e=>{const d=e.data;if(!d||typeof d!=='object'||!d.pofGo||e.origin!==location.origin)return;
-  if(!/^(vase|desk|rh|ls|bib|stat|chat|frag|auf)$/.test(d.pofGo))return;closeWeb(false);window._backTo=d.from==='maker'?'maker':null;setTimeout(()=>window.pofHome&&window.pofHome.go(d.pofGo),480)});
+  if(!/^(vase|desk|rh|ls|bib|stat|chat|frag|auf)$/.test(d.pofGo))return;closeWeb(false);window._backTo=d.from==='maker'?'maker':null;setTimeout(()=>{window.pofHome&&window.pofHome.go(d.pofGo);if(d.pofGo==='bib'&&/^[\w-]{1,60}$/.test(d.buch||''))window.pofBuch&&window.pofBuch(d.buch)},480)});
 
 }
 </script>
@@ -5761,7 +5763,7 @@ window.pofZahlAmSymbol=async an=>{try{if(!navigator.setAppBadge)return false;if(
   /* v427/v403: die nächsten drei. Erst Empfohlenes und Kalender, dann der Rest; gezeigt nach Datum. Läuft vorher eine Anmeldung ab, zählt sie. */
   const fristen=()=>{const now=Date.now(),tag=864e5,heute=new Date().setHours(0,0,0,0);
     const ziel=x=>{const m=/Anmeld\D*(\d\d?)\.(\d\d?)\./i.exec(x.frist||'');if(m){const b=new Date(x.bis);let t=new Date(b.getFullYear(),m[2]-1,+m[1],23,59);if(t>b)t.setFullYear(t.getFullYear()-1);if(+t>now)return{bis:+t,was:'Anmeldung bis'}}return{bis:x.bis,was:'bis'}};
-    const A=WBL.filter(x=>x.bis&&x.bis>now-tag&&x.empfehlung!=='nein').map(x=>({name:x.name,ja:x.empfehlung==='ja',...ziel(x)}));
+    const A=WBL.filter(x=>x.bis&&x.bis>now-tag&&x.empfehlung!=='nein'&&!/abgeschickt|eingereicht/i.test(x.status||'')).map(x=>({name:x.name,ja:x.empfehlung==='ja',...ziel(x)}));
     const K=KAL.map(x=>({name:x.titel||x.name||'Termin',bis:+new Date(x.bis),was:x.ort?x.ort+',':'am',ja:true})).filter(x=>x.bis&&x.bis>now-tag);
     FR=[...A,...K].sort((a,b)=>((a.ja?0:1)-(b.ja?0:1))||a.bis-b.bis).slice(0,3).sort((a,b)=>a.bis-b.bis).map(x=>({name:x.name,d:Math.round((new Date(x.bis).setHours(0,0,0,0)-heute)/tag),frist:x.was+' '+new Date(x.bis).toLocaleDateString('de-DE',{day:'numeric',month:'long'})}));renderHome()};
   db.doc('uni/wettbewerbe').onSnapshot(s=>{WBL=(s.exists&&s.data().list)||[];fristen()},()=>{});

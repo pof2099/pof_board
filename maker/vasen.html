@@ -264,8 +264,8 @@ function lochUi(){const n=P.lampe?1:Math.max(1,P.loch|0);$('lochGrp').hidden=!!P
 function lochSetz(n){P.loch=n;P.lochSeed=1+Math.floor(Math.random()*997);if(n>1&&P.oben<lochMin(n)){P.oben=lochMin(n);const i=$('p_oben');if(i){i.value=P.oben;$('v_oben').textContent=P.oben+' mm'}}lochUi()}
 $('loch').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;lochSetz(+b.dataset.l);rebuild();save()};
 $('lochNeu').onclick=()=>{P.lochSeed=1+Math.floor(Math.random()*997);rebuild();save()};
-function buildParams(){$('params').innerHTML=PAR.map(([k,l,mn,mx,st,u])=>`<div class="slider"><label>${l}</label><input type="range" id="p_${k}" min="${mn}" max="${mx}" step="${st}" value="${P[k]}"><span class="v" id="v_${k}">${P[k]}${u?' '+u:''}</span></div>`).join('');
-  PAR.forEach(([k,l,mn,mx,st,u])=>{$('p_'+k).oninput=e=>{P[k]=+e.target.value;$('v_'+k).textContent=P[k]+(u?' '+u:'');rbSoon()}})}
+function buildParams(){$('params').innerHTML=PAR.map(([k,l,mn,mx,st,u])=>`<div class="slider"><label>${l}</label><input type="range" id="p_${k}" min="${mn}" max="${mx}" step="${st}" value="${P[k]}"><span class="v" id="v_${k}">${String(P[k]).replace('.',',')}${u?' '+u:''}</span></div>`).join('');
+  PAR.forEach(([k,l,mn,mx,st,u])=>{$('p_'+k).oninput=e=>{P[k]=+e.target.value;$('v_'+k).textContent=String(P[k]).replace('.',',')+(u?' '+u:'');rbSoon()}})}
 function info(){$('prInfo').textContent=P.drucker==='a1'?'A1: Bauraum 256 mm hoch. Düse 0,4, Spiralvase, 0,2 mm Schichten.':'X2D: Bauraum 256 mm hoch, gleiche Werte.'}
 // three
 const canvas=$('c'),stage=$('stage');

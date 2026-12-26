@@ -196,7 +196,7 @@ function bauen(leicht){clearTimeout(tm);tm=setTimeout(()=>{
 $('neu').onclick=()=>{P.seed=Math.floor(Math.random()*1e6);bauen()};
 $('expStl').onclick=()=>{const L=teile(P.was);L.forEach((x,i)=>setTimeout(()=>{const buf=G.stl(x.g,x.name),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'model/stl'}));a.download=x.name+'.stl';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000)},i*450))};
 $('gedruckt').onclick=()=>window.pofGedruckt&&pofGedruckt({snap:()=>{renderer.render(scene,cam);return canvas.toDataURL('image/jpeg',.88)},titel:'Schachbrett '+P.B+' mm',art:'schach',daten:JSON.parse(JSON.stringify(P))});
-function resize(){pofWant();const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function resize(){pofWant();const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.zoom=Math.min(1,cam.aspect/.78);/* schmale Bühne (halber Schirm): weiter weg, sonst sind die Seiten abgeschnitten */cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);
 uiFarben();uiFiguren();prInfo();resize();bauen(true);
 mountKontext(THREE,{scene,cam,ctl,stage,hide:[ground],light:dl,mode:'stand',key:'schach',minView:420,size:()=>({w:P.B,d:P.B,h:60})});

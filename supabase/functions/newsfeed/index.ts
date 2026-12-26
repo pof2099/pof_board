@@ -186,11 +186,11 @@ async function oeffentlich(h: string, signal: AbortSignal) {
 }
 const httpText = (s: number) => ([401, 402, 403, 429, 451].includes(s) ? "gesperrt" : s === 404 || s === 410 ? "gibt es nicht" : s >= 500 ? "Störung beim Anbieter" : "Antwort") + ` (${s})`;
 const grund = (e: any) => e instanceof Fehler ? e.message : e?.name === "TimeoutError" || e?.name === "AbortError" ? `Zeitüberschreitung (${ZEIT / 1000} s)` : "keine Verbindung";
-// fest: Adresse aus der Liste oben, sonst wird vor jedem Sprung auch die IP geprüft. kopf: nach </head> aufhören.
+// fest: Adresse aus der Liste oben. Sonst und nach jeder Weiterleitung wird auch die IP geprüft. kopf: nach </head> aufhören.
 async function laden(adresse: string, o: { max: number; accept: string; fest?: boolean; kopf?: boolean }) {
   const signal = AbortSignal.timeout(ZEIT); let u = pruefe(adresse);
   for (let sprung = 0; sprung < 5; sprung++) {
-    if (!o.fest) await oeffentlich(u.hostname, signal);
+    if (!o.fest || sprung) await oeffentlich(u.hostname, signal);
     const r = await fetch(u, { headers: { "user-agent": UA, accept: o.accept, "accept-language": "de-DE,de;q=0.9,en;q=0.8" }, redirect: "manual", signal });
     const weiter = r.status >= 300 && r.status < 400 ? r.headers.get("location") : null;
     if (weiter || !r.ok || !r.body) { await r.body?.cancel().catch(() => {}); if (!weiter) throw new Fehler(r.ok ? "leere Antwort" : httpText(r.status), r.status); u = pruefe(weiter, u.href); continue; }
@@ -266,7 +266,7 @@ function tagEnde(x: string, a: number) {                   // das > am Ende eine
   let q = ""; for (let k = a; k < x.length && k < a + 8000; k++) { const c = x[k]; if (q) { if (c === q) q = ""; } else if (c === '"' || c === "'") q = c; else if (c === ">") return k; }
   return g;
 }
-const attribute = (s: string) => { const o: Attr = {}; for (const m of s.matchAll(/([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g)) o[m[1].toLowerCase()] ??= zeichen(m[2] ?? m[3] ?? m[4] ?? ""); return o; };
+const attribute = (s: string) => { const o: Attr = {}; for (const m of s.matchAll(/(?<![\w:.-])([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g)) o[m[1].toLowerCase()] ??= zeichen(m[2] ?? m[3] ?? m[4] ?? ""); return o; };
 function bilder(html: string) {                            // das erste echte Bild im Text ist das Titelbild, mit allen Größen aus srcset
   const L: Bild[] = [];
   for (const m of html.matchAll(/<img\b/gi)) {

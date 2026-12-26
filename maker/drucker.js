@@ -34,7 +34,14 @@
   function statusText(st){if(!st)return{ok:false,t:'Der Mac mit der Drucker-Brücke hat sich noch nie gemeldet.'};const alt=Date.now()-(st.zeit||0);
     if(alt>3*60e3)return{ok:false,t:`Mac „${st.mac||'?'}“ zuletzt vor ${Math.round(alt/60e3)} Min. gesehen – ist er an und im Hotspot?`};
     if(!st.online)return{ok:false,t:'Mac ist da, aber der Drucker antwortet nicht: '+(st.grund||'')};
-    const d=st.druck||{};return{ok:true,t:`X2D bereit · ${({IDLE:'wartet',FINISH:'fertig',RUNNING:'druckt '+(d.mc_percent||0)+' %',PREPARE:'bereitet vor',PAUSE:'pausiert',FAILED:'letzter Druck abgebrochen'})[d.gcode_state]||d.gcode_state||'verbunden'}`}}
+    /* Druckt er noch, nimmt er keinen zweiten Auftrag an, und die Brücke meldet „Druck läuft“ vom alten: dann gar nicht erst schicken */
+    const d=st.druck||{},belegt=/^(RUNNING|PREPARE|PAUSE|SLICING)$/.test(d.gcode_state||'');if(belegt)return{ok:false,belegt,d:'Erst fertig drucken und die Platte leeren. Zeit, Gramm und Preis gehen schon jetzt.',t:`X2D ${d.gcode_state==='PAUSE'?'pausiert':'druckt gerade'} · ${d.mc_percent||0} %${d.mc_remaining_time>0?', noch '+fmt(d.mc_remaining_time*60):''}`};
+    return{ok:true,t:`X2D bereit · ${({IDLE:'wartet',FINISH:'fertig',FAILED:'letzter Druck abgebrochen'})[d.gcode_state]||d.gcode_state||'verbunden'}`}}
+
+  /* Bereitet der Mac noch einen Auftrag vor, holt er einen zweiten zwar ab, legt ihn aber weg: der wäre verloren. Darum so lange keinen schicken, auch keine Probe */
+  const VORBEREITUNG=['wartet','abgeholt','projekt','slicen','hochladen','starten'];
+  function lage(st,A){const s=statusText(st);if(!s.ok)return s;const a=((A&&A.list)||[]).find(x=>VORBEREITUNG.includes(x.stufe)&&Date.now()-(x.t||x.at||0)<10*60e3);
+    return a?{ok:false,belegt:true,mac:true,d:'Danach geht es hier von selbst weiter.',t:`Der Mac bereitet noch „${String(a.titel||a.name||'einen Druck').replace(/[&<>"]/g,'')}“ vor`}:s}
 
   /* Export des Werkzeugs abfangen: wartet, bis 1,3 s lang keine Datei mehr dazukommt */
   async function einfangen(o){fangen=[];try{o.export()}catch(x){fangen=null;throw new Error('Export ging nicht: '+x.message)}
@@ -52,20 +59,21 @@
     if(!TOP.pofFn){modal(`<h3>Drucken</h3><p>Öffne den Maker Space in deiner pof App, dann geht „Drucken“ von überall – auch vom iPhone.</p><div class="pdr-r"><button data-x>OK</button></div>`).querySelector('[data-x]').onclick=e=>e.target.closest('.pdr-m').remove();return}
     if(!window.pofRollen)await new Promise(r=>{const x=document.createElement('script');x.src='druck.js?r=2';x.onload=x.onerror=r;document.head.appendChild(x)});   // alte Kopie von druck.js im Zwischenspeicher
     const R=window.pofRollen,OB=window.pofOberflaeche;if(OB&&OB.bereit)await Promise.race([OB.bereit,new Promise(r=>setTimeout(r,1200))]);
-    const st=await doc('drucker/status'),s=statusText(st),LA=R?await R.lager():{lager:[]};
-    if(R){const A=await doc('drucker/auftraege');if(A&&R.abziehen(LA,A))R.sichern(LA).catch(()=>{})}
+    const st=await doc('drucker/status');const LA=R?await R.lager():{lager:[]},A0=await doc('drucker/auftraege');let s=lage(st,A0);
+    if(R&&A0&&R.abziehen(LA,A0))R.sichern(LA).catch(()=>{});
     if(OB&&OB.fuer)OB.fuer(o,st&&st.bruecke);
     let slot=1;try{slot=+localStorage.getItem('pofDruckFach')||1}catch(e){}
     const mehr=!!(o.meta&&Object.keys(o.meta).length),profil=()=>OB&&OB.kurz?OB.kurz(o.modus):(o.modus==='vase'?'Spiralvase, eine Wand':'2 Wände, 15 % Füllung');
     const m=modal(`<h3>${String(o.titel||'Drucken').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))} · Bambu X2D</h3><p data-pr>${profil()}</p>
-      <div class="pdr-n" style="color:${s.ok?'var(--green)':'var(--amber)'}">${s.ok?'● ':'○ '}${s.t}${s.ok?'':'<br><span style="color:var(--mute)">Der Auftrag wartet trotzdem und startet, sobald der Mac wieder da ist.</span>'}</div>
+      <div class="pdr-n" data-st></div>
       ${OB?OB.ui(o.modus):''}
       <p style="margin-top:12px">${mehr?'Farben aus dem AMS (Fach je Farbe)':'Welches Fach im AMS?'}</p><div class="pdr-f"></div><div data-u></div>
       <div class="pdr-s" hidden>${STUFEN.map(([k,t])=>`<div data-s="${k}"><i>○</i>${t}</div>`).join('')}</div><div class="pdr-bar" hidden><b></b></div><p data-t></p><div class="pdr-n" data-vz hidden></div>
       <div class="pdr-r"><button data-x>Abbrechen</button><button data-tab hidden>Drucker-Tab öffnen</button><button data-vor title="Slict auf dem Mac zur Probe, druckt nicht">Zeit, Gramm, Preis</button><button class="p" data-go>Jetzt drucken</button></div>`);
     const $=q=>m.querySelector(q);
+    const stand=()=>{const e=$('[data-st]');e.style.color=s.ok?'var(--green)':'var(--amber)';e.innerHTML=(s.ok?'● ':'○ ')+s.t+(s.ok?'':'<br><span style="color:var(--mute)">'+(s.d||'Der Auftrag wartet trotzdem und startet, sobald der Mac wieder da ist.')+'</span>')};stand();
     /* Bedarf: genau aus dem Probe-Slice (gilt, bis das Profil wechselt), sonst die Schätzung aus dem Werkzeug. ANT: Anteil je Fach bei mehreren Farben, aus den echten STL-Teilen. */
-    let GENAU=null,ANT=null,TEILE=null,EIGEN=null,WARN=false,MAC=false,PASST=false,laeuft=false;
+    let GENAU=null,ANT=null,TEILE=null,EIGEN=null,WARN=false,MAC=false,PASST=false,laeuft=false,probe=false;
     /* Beim Lampenfuß schätzt das Werkzeug die ganze Lampe, gedruckt wird ein Teil: dann zählt nur die echte STL (auch mit o.messen) */
     const echt=!!o.messen||/lampenfuss/.test(location.pathname),sch=()=>EIGEN||(echt?null:window.pofSchaetzung)||null;
     const holen=()=>TEILE||(TEILE=einfangen(o).catch(x=>{TEILE=null;throw x}));
@@ -92,7 +100,7 @@
       for(const w of W)h+=`<div class="pdr-g">${w.bild}<span><b>${w.text[0]}</b><br>${w.text[1]}.</span></div>`;
       if(eng)h+=`<div class="pdr-u knapp"><i></i><span><b>Zu groß für den Direktdruck.</b> ${S.mass[0]} × ${S.mass[1]} mm. In Bambu Studio passt es.</span></div>`;
       if(mac)h+=`<p>„Am Mac öffnen“ legt das Modell mit deinem Profil in Bambu Studio bereit, gedruckt wird dabei nichts. Dort ${eng?'anordnen':'drehen oder teilen'} und drucken.</p>`;
-      $('[data-u]').innerHTML=h;WARN=warn;MAC=mac;if(!laeuft){const go=$('[data-go]');go.textContent=mac?'Am Mac öffnen':warn?'Trotzdem drucken':'Jetzt drucken';go.classList.toggle('p',mac||!warn);$('[data-vor]').hidden=mac}
+      $('[data-u]').innerHTML=h;WARN=warn;MAC=mac;if(!laeuft){const go=$('[data-go]');const zu=!!s.mac||probe||!!s.belegt&&!mac;go.textContent=probe?'Rechnet noch':s.mac?'Mac arbeitet noch':mac?'Am Mac öffnen':zu?'Druckt noch':warn?'Trotzdem drucken':'Jetzt drucken';$('[data-vor]').disabled=!!s.mac||probe;go.disabled=zu;go.style.opacity=zu?.45:'';go.classList.toggle('p',mac||!warn);$('[data-vor]').hidden=mac}
       const w=$('[data-rolle]');if(w)w.onchange=async()=>{if(!w.value)return;const f=+w.dataset.rolle,D=await R.lager();R.zuordnen(D,w.value,f);LA.lager=D.lager;zeichne();try{await R.sichern(D)}catch(e){}}}
     /* Hat das Werkzeug noch nichts geschätzt (gerade erst geladen) oder schätzt es etwas anderes, kommt die Schätzung aus der echten STL */
     const nachholen=async()=>{for(let k=0;k<5&&!echt&&!window.pofSchaetzung;k++)await new Promise(r=>setTimeout(r,300));if(sch()||!window.pofDruck)return;const P=[];for(const x of await holen()){const V=await punkte(x.blob);if(V)P.push(V)}
@@ -101,12 +109,14 @@
     if(OB)OB.binden(m,()=>{$('[data-pr]').textContent=profil();if(GENAU){GENAU=null;$('[data-vz]').hidden=true}zeichne()});
     $('.pdr-f').onclick=e=>{const b=e.target.closest('[data-f]');if(!b||b.disabled||laeuft)return;slot=+b.dataset.f;try{localStorage.setItem('pofDruckFach',slot)}catch(x){}zeichne();const n=$(`[data-f="${slot}"]`);n&&n.focus({preventScroll:true})};
     $('[data-x]').onclick=()=>m.remove();
+    /* Ist der Druck fertig, während das Fenster offen ist, wird der Knopf von selbst frei */
+    if(s.belegt){const uhr=setInterval(async()=>{if(!document.body.contains(m)||laeuft||!s.belegt){clearInterval(uhr);return}if(probe)return;s=lage(await doc('drucker/status'),await doc('drucker/auftraege'));stand();zeichne()},8000)}
     $('[data-tab]').onclick=()=>{try{TOP.pofOpenWeb?TOP.pofOpenWeb('drucker/'):location.href='../drucker/'}catch(e){location.href='../drucker/'}m.remove()};
     const zeig=(i,t,ok)=>{m.querySelectorAll('[data-s]').forEach((d,j)=>{d.className=j<i||ok&&j<=i?'ok':j===i?'on':'';d.querySelector('i').textContent=d.className==='ok'?'✓':j===i?'●':'○'});$('[data-t]').textContent=t||'';$('.pdr-bar b').style.width=Math.max(5,(i+(ok?1:.5))/STUFEN.length*100)+'%'};
     /* v364 (17.12.2026): Vorschau aus dem echten Slice. Legt einen Probe-Auftrag an (trocken: die Brücke slict und hört vor dem Drucker auf),
        zeigt Dauer, Gramm und Kosten. Druckt nie. Preis je kg: pofEurKg in druck.js (Durchschnitt deiner Rollen). Die Gramm gehen danach in die Prüfung oben (v411). */
-    $('[data-vor]').onclick=async()=>{const vb=$('[data-vor]'),vz=$('[data-vz]');vb.disabled=true;vz.hidden=false;vz.style.color='var(--mute)';vz.textContent='Modell vorbereiten …';
-      const ft=x=>{vz.style.color='var(--amber)';vz.textContent=x;vb.disabled=false;vb.textContent='Nochmal berechnen'};
+    $('[data-vor]').onclick=async()=>{const vb=$('[data-vor]'),vz=$('[data-vz]');probe=true;zeichne();vz.hidden=false;vz.style.color='var(--mute)';vz.textContent='Modell vorbereiten …';
+      const ft=x=>{probe=false;zeichne();vz.style.color='var(--amber)';vz.textContent=x;vb.textContent='Nochmal berechnen'};
       let teile;try{teile=await holen();await anteile()}catch(x){return ft(x.message)}
       let id;try{const pf=[];for(const t of teile){vz.textContent='Lade Modell hoch …';const u=await fn('hochladen',{name:t.name});if(!u.url)throw new Error(u.fehler||'kein Upload-Link');
           const r=await fetch(u.url,{method:'PUT',headers:{apikey:PUB,'content-type':'application/octet-stream','x-upsert':'true'},body:t.blob});if(!r.ok)throw new Error('Upload '+r.status);pf.push({name:t.name,pfad:u.pfad,...((o.meta&&o.meta[t.name])||{})})}
@@ -116,7 +126,7 @@
       for(let k=0;k<160;k++){await new Promise(r=>setTimeout(r,2500));if(!document.body.contains(m))return;const A=await doc('drucker/auftraege');const a=A&&(A.list||[]).find(x=>x.id===id);if(!a)continue;
         if(a.stufe==='fehler')return ft('Slicen ging nicht: '+(a.text||''));
         if(a.info&&a.info.sekunden&&(a.stufe==='fertig'||a.stufe==='slicen'||a.info.gramm)){const kg=window.pofEurKg?pofEurKg():22,g=a.info.gramm||0,eur=g*kg/1000;vz.style.color='var(--ink2)';
-          vz.innerHTML=`<b>${fmt(a.info.sekunden)}</b> · ${G(g)} · ${eur.toFixed(2).replace('.',',')} €<br><span style="color:var(--mute)">Aus dem echten Slice, nichts gedruckt. Filament ${kg.toFixed(0)} € je kg.</span>`;vb.disabled=false;vb.textContent='Nochmal berechnen';if(g){GENAU={g};zeichne()}return}
+          vz.innerHTML=`<b>${fmt(a.info.sekunden)}</b> · ${G(g)} · ${eur.toFixed(2).replace('.',',')} €<br><span style="color:var(--mute)">Aus dem echten Slice, nichts gedruckt. Filament ${kg.toFixed(0)} € je kg.</span>`;vb.textContent='Nochmal berechnen';probe=false;if(g)GENAU={g};zeichne();return}
         if(a.stufe==='fertig')return ft(a.text||'Fertig, aber ohne Werte.')}
       ft('Der Mac hat nicht geantwortet. Es wurde nichts gedruckt.')};
     $('[data-go]').onclick=async()=>{

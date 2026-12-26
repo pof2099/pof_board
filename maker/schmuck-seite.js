@@ -22,7 +22,7 @@ export function start(cfg) {
   }
   function geo(NT, NZ) { const k = kontur(); return band({a: k.a, b: k.b, n: k.n, h: P.h, wand: P.wand, tiefe: P.tiefe, cols: P.cols, muster: P.muster, profil: P.profil, luecke: k.lueck}, NT, NZ); }
   function buildParams() { $('params').innerHTML = PAR.map(([k, l, mn, mx, st, u]) => `<div class="slider"><label>${l}</label><input type="range" id="p_${k}" min="${mn}" max="${mx}" step="${st}" value="${P[k]}"><span class="v" id="v_${k}"></span></div>`).join('');
-    PAR.forEach(([k, l, mn, mx, st, u]) => { const z = () => { $('v_' + k).textContent = (k === 'form' ? de(P[k], 2) : P[k]) + (u ? ' ' + u : ''); }; z(); $('p_' + k).oninput = e => { P[k] = +e.target.value; z(); rebuild(); }; }); }
+    PAR.forEach(([k, l, mn, mx, st, u]) => { const z = () => { $('v_' + k).textContent = (k === 'form' ? de(P[k], 2) : String(P[k]).replace('.', ',')) + (u ? ' ' + u : ''); }; z(); $('p_' + k).oninput = e => { P[k] = +e.target.value; z(); rebuild(); }; }); }
   seg($('mus'), MUSTER, () => P.muster, k => { P.muster = k; rebuild(); });
   seg($('prof'), PROFIL, () => P.profil, k => { P.profil = k; rebuild(); });
   seg($('fil'), FILS, () => P.fil.toString(16).padStart(6, '0'), k => { P.fil = parseInt(k, 16); mat.color.setHex(P.fil); save(); });

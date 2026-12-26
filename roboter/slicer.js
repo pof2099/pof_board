@@ -238,7 +238,7 @@ for(const k of['mx','my'])$(k).addEventListener('input',()=>{clearTimeout(tL);tL
 function nodes(){const st=S();const v=VSEL!=null&&VPRE[VSEL]?VPRE[VSEL][2]:(GEO?'eigene STL':'noch nichts');
   const N=[['secForm','#d2462f','Form',`${v}${VSEL!=null?' · '+$('vh').value+' × '+$('vd').value+' mm':''}`],
    ['secForm','#f3b544','Schneiden',`Schicht ${de(+$('lhS').value,1)} mm · ${$('spir').checked?'Spirale':'Ebenen'}${$('alle').checked?' · alle Konturen':''}`],
-   ['secRob','#3fd68a','Roboter',`${st.sys} · ${de(st.sp,1)} mm/s · Düse ${de(st.nh,1)} mm`],
+   ['secRob','#3fd68a','Roboter',`${String(st.sys).replace(/[<>&"]/g,'')} · ${de(st.sp,1)} mm/s · Düse ${de(st.nh,1)} mm`],
    ['secPr','','Prüfen',PR&&PTS.length?STUFE[PR.stufe][0]:'wartet auf Form'],
    ['secForm','#8ab4ff','Ausgabe',PTS.length?`${PTS.length.toLocaleString('de-DE')} Punkte · CSV`:'wartet auf Form']];
   $('nodes').innerHTML=N.map((n,i)=>(i?'<span class="wire"></span>':'')+`<button class="node" data-s="${n[0]}"><b><i>${String(i+1).padStart(2,'0')}</i>${n[2]}</b><span>${n[3]}</span></button>`).join('')}
