@@ -4,7 +4,7 @@
 <!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Vorschläge</title><meta name="theme-color" content="#000000">
 <style>
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--ui)}
-.ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+.ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}.ico.z{stroke-width:3.3}
 .w{max-width:1040px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 80px}
 h1{font-size:32px;font-weight:600;margin:48px 0 4px;letter-spacing:-.03em;line-height:1.1}p.s{color:var(--mute);margin:0 0 20px;font-size:14px}
 .fl{display:flex;gap:6px;margin:0 0 16px;overflow-x:auto}.fl button{background:none;border:1px solid var(--line2);color:var(--mute);font:inherit;font-size:13px;padding:6px 12px;border-radius:var(--r-pill,8px);cursor:pointer;white-space:nowrap}.fl button.on{color:var(--bg);background:var(--ink);border-color:var(--ink)}
@@ -178,7 +178,7 @@ Object.keys(KN).forEach(function(k){BK[KN[k].toLowerCase()]=k});
 function key(v){var b=String(v.bereich||'').toLowerCase().split(' · ')[0].trim();return BK[b]||'home'}
 function nutz(k){var z=NZ.z||{};return(k==='maker'?['maker','modellbau','vase']:k==='ls'?['ls','desk']:[k]).reduce(function(s,x){return s+((z[x]&&z[x].n)||0)},0)}
 /* Zeichen der Bereiche aus der App-Leiste holen, dann sehen sie überall gleich aus */
-var ZC={};function zei(k){if(ZC[k]==null){var h=k==='home'?'<path d="M4 12.5L12 5l8 7.5"/><circle cx="12" cy="16.500" r="2.600" fill="currentColor" stroke="none"/>':'';try{var s=h?null:P.document.querySelector('.hg[data-k="'+k+'"] svg,.ri[data-k="'+k+'"] svg');if(s)h=s.innerHTML}catch(e){}ZC[k]=h?'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+h+'</svg>':''}return ZC[k]}
+var ZC={};function zei(k){if(ZC[k]==null){var z=0,h=k==='home'?'<path d="M4 12.5L12 5l8 7.5"/><circle cx="12" cy="16.500" r="2.600" fill="currentColor" stroke="none"/>':'';try{var s=h?null:P.document.querySelector('.hg[data-k="'+k+'"] svg,.ri[data-k="'+k+'"] svg');if(s){h=s.innerHTML;z=s.classList.contains('z')}}catch(e){}ZC[k]=h?'<svg class="ico'+(z?' z" viewBox="0 0 48 48':'" viewBox="0 0 24 24')+'" aria-hidden="true">'+h+'</svg>':''}return ZC[k]}
 function reihe(){return(D.list||[]).filter(function(v){return stOf(v)==='ja'&&+v.folge>0}).sort(function(a,b){return a.folge-b.folge||(b.at||0)-(a.at||0)})}
 function nummer(v){return +String(v.id).replace(/\D/g,'')||0}
 function ms0(){var d=new Date();d.setHours(0,0,0,0);return+d}

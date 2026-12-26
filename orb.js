@@ -32,7 +32,7 @@
     + '#pofOrbP{position:fixed;z-index:2450;box-sizing:border-box;width:min(400px,calc(100vw - 20px));background:var(--card,#161616);color:var(--ink,#f2f2ef);border:1px solid var(--line2,#353535);border-radius:var(--r-frame,3px);'
     + 'box-shadow:var(--sh2,0 24px 64px rgba(0,0,0,.5));padding:14px 16px;font:400 14px/1.45 var(--ui,system-ui);opacity:0;visibility:hidden;transform:scale(.92);transition:opacity 130ms ease,transform 130ms ease,visibility 0s 130ms}'
     + '#pofOrbP.on{opacity:1;visibility:visible;transform:none;transition:opacity 200ms ease,transform 260ms var(--ease,ease),visibility 0s}'
-    + '#pofOrbP textarea{display:block;width:100%;box-sizing:border-box;min-height:52px;max-height:38vh;resize:none;border:0!important;border-radius:0;background:none!important;color:inherit;font:400 17px/1.45 var(--ui,system-ui)!important;letter-spacing:-.01em;padding:0;outline:none!important}'
+    + '#pofOrbP textarea{display:block;width:100%;box-sizing:border-box;min-height:52px;max-height:calc(38vh/var(--gz,1));resize:none;border:0!important;border-radius:0;background:none!important;color:inherit;font:400 17px/1.45 var(--ui,system-ui)!important;letter-spacing:-.01em;padding:0;outline:none!important}'
     + '#pofOrbP textarea::placeholder{color:var(--faint,#6f6e69)}#pofOrbP textarea:not(:placeholder-shown){min-height:26px}'
     + '#pofOrbP .tr{margin:10px -16px 0;max-height:340px;overflow:auto;border-top:1px solid var(--line,#262626)}#pofOrbP .tr[hidden]{display:none}'
     + '#pofOrbP .tr button{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:1px 14px;align-items:center;width:100%;min-height:48px;padding:8px 16px;border:0;border-bottom:1px solid var(--line,#262626);border-radius:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;animation:pofTr 180ms ease both}'
@@ -70,8 +70,10 @@
 
   /* ---------- Position: am Rand, Höhe frei, gemerkt ---------- */
   var pos = (function () { try { return JSON.parse(localStorage.getItem('pofOrbPos') || 'null'); } catch (e) { return null; } })() || { side: 'r', y: 0.62 };
+  /* Einstellung „Größe“ zoomt die ganze App: Fenstermaße in dieselbe Einheit umrechnen, sonst liegt die Kugel rechts außerhalb */
+  var gz = function () { return parseFloat(D.documentElement.style.zoom) || 1; };
   function bounds() {
-    var vv = window.visualViewport, H = vv ? vv.height : innerHeight, W = vv ? vv.width : innerWidth, ox = vv ? vv.offsetLeft : 0, oy = vv ? vv.offsetTop : 0;
+    var g = gz(), vv = window.visualViewport, H = (vv ? vv.height : innerHeight) / g, W = (vv ? vv.width : innerWidth) / g, ox = (vv ? vv.offsetLeft : 0) / g, oy = (vv ? vv.offsetTop : 0) / g;
     var top = 64, bot = mob() ? 110 : 24;   // oben Kopfzeile, unten Werkzeugleisten/Home-Balken
     return { W: W, H: H, ox: ox, minY: oy + top, maxY: Math.max(oy + top, oy + H - bot - SIZE) };
   }
@@ -122,7 +124,7 @@
     if (!drag) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (!drag.moved && Math.hypot(dx, dy) < 7) return;
     if (!drag.moved) { drag.moved = true; orb.classList.add('drag'); orb.classList.remove('idle'); closePanel(true); }
-    orb.style.left = (drag.l + dx) + 'px'; orb.style.top = (drag.t + dy) + 'px';
+    orb.style.left = (drag.l + dx / gz()) + 'px'; orb.style.top = (drag.t + dy / gz()) + 'px';
     try { orb.classList.toggle('raus', macDesk() && (e.clientX < 8 || e.clientY < 8 || e.clientX > innerWidth - 8 || e.clientY > innerHeight - 8)); } catch (x) {}
   });
   /* Mac-App: Kugel über den Fensterrand hinaus ziehen = sie springt auf den Schreibtisch und liegt dort frei (eigenes Fenster der Mac-App) */
@@ -199,7 +201,7 @@
     var los = function () { if (n === biN && offen && window.pofStelle) window.pofStelle(o).then(function (b) { if (!b || n !== biN || !offen) return; bi = { blob: b }; blE.querySelector('img').src = URL.createObjectURL(b); bildZeigen(); }); };
     if (window.pofStelle) los(); else { var j = D.createElement('script'); j.src = 'stelle.js'; j.onload = los; D.head.appendChild(j); } }
   P.querySelector('.blx').onclick = function () { bi = null; biN++; blE.hidden = true; if (fehler && !ta.value.trim()) sendB.disabled = true; placePanel(); };
-  function grow() { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, innerHeight * 0.38) + 'px'; }
+  function grow() { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, innerHeight / gz() * 0.38) + 'px'; }
   function startRec() {
     basis = ta.value ? ta.value.replace(/\s*$/, ' ') : '';
     if (NAT()) {
@@ -238,9 +240,10 @@
   var offen = false;
   function placePanel() {
     trE.style.maxHeight = Math.max(104, Math.min(340, (window.visualViewport ? visualViewport.height : innerHeight) - ta.offsetHeight - 170)) + 'px';   // mit offener Tastatur bleibt alles im Bild
-    if (mob()) { P.style.left = '10px'; P.style.right = '10px'; var vv = window.visualViewport; var h = vv ? vv.height + vv.offsetTop : innerHeight; P.style.top = ''; P.style.bottom = Math.max(10, innerHeight - h + 10) + 'px'; return; }
-    var r = orb.getBoundingClientRect(), w = P.offsetWidth || 380, h = P.offsetHeight || 220;
-    var left = pos.side === 'l' ? r.right + 12 : r.left - w - 12; var top = Math.min(Math.max(12, r.top + r.height / 2 - h / 2), innerHeight - h - 12);
+    if (mob()) { P.style.left = '10px'; P.style.right = '10px'; P.style.width = 'auto'; var vv = window.visualViewport; var h = vv ? vv.height + vv.offsetTop : innerHeight; P.style.top = ''; P.style.bottom = Math.max(10, (innerHeight - h) / gz() + 10) + 'px'; return; }
+    P.style.width = '';
+    var l = orb.offsetLeft, r = { left: l, right: l + SIZE, top: orb.offsetTop, height: SIZE }, w = P.offsetWidth || 380, h = P.offsetHeight || 220;
+    var left = pos.side === 'l' ? r.right + 12 : r.left - w - 12; var top = Math.min(Math.max(12, r.top + r.height / 2 - h / 2), innerHeight / gz() - h - 12);
     P.style.right = ''; P.style.bottom = ''; P.style.left = Math.max(12, left) + 'px'; P.style.top = top + 'px';
   }
   /* Die Karte wächst aus dem Logo */

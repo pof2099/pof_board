@@ -9,7 +9,7 @@
 .w{max-width:980px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 90px}
 h1{font-size:30px;font-weight:600;margin:48px 0 6px;letter-spacing:-.03em}p.s{color:var(--mute);margin:0 0 20px;font-size:14px;max-width:70ch}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
-.pill{border:1px solid var(--line2);background:var(--card);color:var(--mute);font:inherit;font-size:13.5px;padding:7px 12px;border-radius:var(--r-frame,3px);cursor:pointer}.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+a.pill{text-decoration:none;color:var(--ink);min-height:36px;display:inline-flex;align-items:center}.pill{border:1px solid var(--line2);background:var(--card);color:var(--mute);font:inherit;font-size:13.5px;padding:7px 12px;border-radius:var(--r-frame,3px);cursor:pointer}.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .big{border:1px dashed var(--line2);border-radius:var(--r-frame,3px);background:none;color:var(--ink);font:inherit;font-weight:500;padding:18px 20px;width:100%;cursor:pointer;font-size:16px;text-align:left;display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}.big small{display:block;width:100%;font-weight:400;color:var(--mute);font-size:13px;margin-top:3px}
 .big svg,.erin svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}.big svg{order:-1}
 /* Notiz-Fotos: Abzüge mit Randzeile (Fach, Datum) */
@@ -41,6 +41,8 @@ input[type=checkbox]{accent-color:var(--ink)}
 <div id="erinn"></div>
 <div id="lernen"></div>
 <label style="display:flex;gap:8px;align-items:center;color:var(--mute);font-size:13.5px;margin-top:10px"><input type="checkbox" id="teilen"> Fortschritt mit pof teilen (nur Zahlen: Serie, Karten heute, sicher gekonnt)</label>
+<h2>Für die Klausuren</h2>
+<div class="row"><a class="pill" href="../lernkarten/">Bauphysik und Gebäudetechnik: fertige Karten</a></div>
 <h2>Deine Notizen <span class="rn" id="fotoN"></span></h2>
 <div class="fotos" id="fotos"></div>
 </div>
