@@ -179,6 +179,10 @@ const T = {
     const u = 'https://offen.beispiel.de/geht-es-hier-weiter'; for (const ziel of ['http://127.0.0.1:5432/', 'http://intern.beispiel.de/geheim', 'file:///etc/passwd']) { WEB[u] = res => { res.writeHead(302, { location: ziel }); res.end(); }; assert.equal((await link(u)).ok, false); } assert.ok(abrufe.every(x => x === u)); assert.equal(schreiben, 0);
     WEB[u] = mit('image/png', 'x'); assert.equal((await link(u)).fehler, 'Das ist keine Artikelseite');
     let n = 0; WEB[u] = res => { res.writeHead(200, { 'content-type': 'text/html' }); const w = () => { while (!res.destroyed && res.write('<p>' + 'x'.repeat(9000))) n += 9000; }; res.on('drain', w); w(); }; await link(u); assert.ok(n < 8e6, 'endlose Seite nach ' + n + ' Bytes abgebrochen');
+    // auch ein fester Feed darf nicht auf eine interne Adresse weiterleiten, und ein endlos langer Tag darf nicht rechnen lassen
+    abrufe = []; WEB[M.QUELLEN.find(q => q.n === 'Fstoppers').rss] = res => { res.writeHead(302, { location: 'http://intern.beispiel.de/feed' }); res.end(); };
+    assert.equal((await holen()).quellen.find(q => q.n === 'Fstoppers').fehler, 'Diese Adresse ist nicht erlaubt'); assert.ok(!abrufe.some(x => x.includes('intern.beispiel.de')));
+    const t0 = performance.now(); M.leseFeed('<item><title>x</title><enclosure ' + 'a'.repeat(400000) + '></item>'); assert.ok(performance.now() - t0 < 1000, 'langer Tag bremst');
     for (const i of ['0.0.0.0', '10.1.2.3', '100.64.0.1', '127.0.0.1', '169.254.1.1', '172.16.0.1', '172.31.9.9', '192.168.0.1', '198.18.0.1', '224.0.0.1', '255.255.255.255', '::', '::1', 'fe80::1%en0', 'fc00::1', '::ffff:10.0.0.1', '::ffff:0a00:1', '64:ff9b::a00:1', '2002:7f00:1::', '2001:db8::1', 'ff02::1', 'quatsch', '1.2.3']) assert.equal(M.intern(i), true, i);
     for (const i of ['8.8.8.8', '172.32.0.1', '100.128.0.1', '93.184.216.34', '2606:4700::6810:84e5', '64:ff9b::808:808', '::ffff:8.8.8.8', '2a00:1450:4001:80b::200e']) assert.equal(M.intern(i), false, i);
   },
