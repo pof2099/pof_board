@@ -6,7 +6,8 @@ Papierränder. Jetzt wird der echte Inhalt gesucht: Randzeilen/-spalten, die (fa
 Natürlicher heller Himmel zählt nicht (der ist nie reinweiß in der ganzen Zeile).
 26.12.2026: Dazu kam der „ganz kleine dünne weiße Rand“. 140 Fotos hatten außen eine einzige graue Pixelzeile (beim Verkleinern mit Weiß verrechnet).
 Auf Schwarz sieht man sie, im verkleinerten Prüfbild nicht. Darum wird der Rand jetzt in voller Auflösung gemessen.
-Titelbilder (Feld c): Freisteller müssen ganz im Bild liegen, ohne weißen Streifen, hellen Saum und lose Krümel."""
+Titelbilder (Feld c): Freisteller müssen ganz im Bild liegen, ohne weißen Streifen, hellen Saum und lose Krümel.
+Dazu die einzelnen Bilder der Architektur (arch.json) und die Größe der drehbaren Modelle (Feld m)."""
 import json, os, sys
 import numpy as np
 from PIL import Image, JpegImagePlugin
@@ -131,6 +132,17 @@ if __name__ == '__main__':
             fe = titel(f, len(c) > 4 and c[4] == 'linie'); w, h = Image.open(f).size
             if abs(w / h / (c[2] / c[3]) - 1) > 0.01: fe.append('Format stimmt nicht mit projects.json')
             if fe: print('Titelbild %s (%s/%s): %s' % (p['t'], sub, c[0], ', '.join(fe))); m += 1
+    A = os.path.join(W, 'arch.json')                          # Architektur: einzelne Zeichnungen und Fotos statt der PDF-Blätter
+    for k, L in (json.load(open(A, encoding='utf-8')) if os.path.exists(A) else {}).items():
+        if not any(p['id'] == k for p in d): print('arch.json: kein Projekt', k); m += 1
+        for e in L:
+            if e[0] != 'b': continue
+            f = os.path.join(W, e[1])
+            if not os.path.exists(f): print('fehlt:', e[1]); m += 1; continue
+            im = Image.open(f); fe = [] if list(im.size) == e[2:4] else ['Maß in arch.json falsch, richtig ist %s x %s' % im.size]
+            if e[5] == 'modell': fe += [x for x in titel(f) if x != 'am Bildrand abgeschnitten']   # Nahaufnahmen dürfen den Rand berühren
+            elif e[5] == 'foto': fe += (['weißer Rand'] if box(f) else []) + (['helle Linie am Rand'] if any(linien(f)) else [])
+            if fe: print('%s %s: %s' % (k, os.path.basename(f), ', '.join(fe))); m += 1
     for p in d:                                               # drehbare Modelle: laden auch am Handy zügig
         if p.get('m') and not (os.path.exists(os.path.join(W, p['m'])) and os.path.getsize(os.path.join(W, p['m'])) <= 5e6): print('Modell fehlt oder über 5 MB:', p['m']); m += 1
     if modus == 'kuerzen':
