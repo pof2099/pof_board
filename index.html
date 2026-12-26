@@ -1913,6 +1913,8 @@ async function init(){if(inited){draw();return}inited=true;
   let firstFit=true;
   db.collection('bib').onSnapshot(s=>{for(const c of s.docChanges()){if(c.doc.id==='zitate')continue;if(c.type==='removed')BOOKS.delete(c.doc.id);else BOOKS.set(c.doc.id,{...c.doc.data(),id:c.doc.id})}draw();if(firstFit){firstFit=false;requestAnimationFrame(fit)}})}
 window.bibInit=init;
+/* Buch von außen aufschlagen (Lernen › Klausuren): wartet, bis das Regal geladen ist */
+window.pofBuch=(id,seite)=>{let n=0;const t=setInterval(()=>{if(BOOKS.has(id)){clearInterval(t);openBook(id,seite)}else if(++n>80)clearInterval(t)},100)};
 }
 </script>
 
@@ -4896,7 +4898,7 @@ window.__wovDbg=()=>({D,S,mark:markOf(),pages:pages.map(p=>p&&p.u),h:history.len
     if(JSON.stringify(ns)!==JSON.stringify(old))await db.doc('profil/pof').set({...cur,stats:ns,user:'pof'})}catch(e){}},300000);
 })();
 addEventListener('message',e=>{const d=e.data;if(!d||typeof d!=='object'||!d.pofGo||e.origin!==location.origin)return;
-  if(!/^(vase|desk|rh|ls|bib|stat|chat|frag|auf)$/.test(d.pofGo))return;closeWeb(false);window._backTo=d.from==='maker'?'maker':null;setTimeout(()=>window.pofHome&&window.pofHome.go(d.pofGo),480)});
+  if(!/^(vase|desk|rh|ls|bib|stat|chat|frag|auf)$/.test(d.pofGo))return;closeWeb(false);window._backTo=d.from==='maker'?'maker':null;setTimeout(()=>{window.pofHome&&window.pofHome.go(d.pofGo);if(d.pofGo==='bib'&&/^[\w-]{1,60}$/.test(d.buch||''))window.pofBuch&&window.pofBuch(d.buch)},480)});
 
 }
 </script>
