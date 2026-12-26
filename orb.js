@@ -242,7 +242,7 @@
   var offen = false;
   function placePanel() {
     trE.style.maxHeight = Math.max(104, Math.min(340, (window.visualViewport ? visualViewport.height : innerHeight) - ta.offsetHeight - 170)) + 'px';   // mit offener Tastatur bleibt alles im Bild
-    if (mob()) { P.style.left = '10px'; P.style.right = '10px'; P.style.width = 'auto'; var vv = window.visualViewport; var h = vv ? vv.height + vv.offsetTop : innerHeight; P.style.top = ''; P.style.bottom = Math.max(10, (innerHeight - h) / gz() + 10) + 'px'; return; }
+    if (mob()) { P.style.left = '10px'; P.style.right = '10px'; P.style.width = 'auto'; var vv = window.visualViewport; var h = vv ? vv.height + vv.offsetTop : innerHeight; P.style.top = ''; var u = Math.max(10, (innerHeight - h) / gz() + 10); P.style.bottom = u > 10 ? u + 'px' : 'calc(10px + var(--sab, 0px))'; return; }   // ohne Tastatur über dem Home-Balken
     P.style.width = '';
     var l = orb.offsetLeft, r = { left: l, right: l + SIZE, top: orb.offsetTop, height: SIZE }, w = P.offsetWidth || 380, h = P.offsetHeight || 220;
     var left = pos.side === 'l' ? r.right + 12 : r.left - w - 12; var top = Math.min(Math.max(12, r.top + r.height / 2 - h / 2), innerHeight / gz() - h - 12);
