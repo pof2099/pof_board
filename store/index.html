@@ -58,7 +58,6 @@ h1,h2,h3{font-family:var(--ui);font-weight:600;letter-spacing:-.025em;margin:0}
 .sechead .sub{color:var(--mute);font-size:14px}
 .view{display:none}.view.on{display:block}
 .shop{max-width:1180px;margin:0 auto;padding:0 var(--gap)}
-.sbanner{height:clamp(120px,22vw,230px);border-radius:var(--r);background:#e9e2d4 url(img/raum_warm.jpg) center 60%/cover;margin-top:14px;box-shadow:var(--sh)}
 .sid{display:flex;gap:18px;align-items:flex-start;margin:-34px 0 6px;padding:0 6px;flex-wrap:wrap}
 .slogo{flex:none;width:92px;height:92px;border-radius:50%;background:#17150f;color:#fff;outline:1px solid var(--line);font:italic 600 54px/88px Georgia,serif;text-align:center;border:4px solid var(--bg);box-shadow:var(--sh)}
 .sinfo{flex:1 1 320px;padding-top:40px}.sinfo h1{margin:0;font:600 clamp(24px,4vw,34px)/1.1 var(--ui);letter-spacing:-.02em}
@@ -112,7 +111,7 @@ h1,h2,h3{font-family:var(--ui);font-weight:600;letter-spacing:-.025em;margin:0}
 .card .pr,.print .cap .pr,.sstats b{font-family:var(--rand);font-weight:400;letter-spacing:.01em}
 .card .pr{font-size:14px}
 .card .ph{background:#f1f0ec}
-.sbanner,.slogo{box-shadow:none}
+.slogo{box-shadow:none}
 .about{max-width:760px;margin:0 auto;padding:30px var(--gap) 64px;text-align:center}
 .about h2{font-size:clamp(24px,3.4vw,34px)}
 .about p{color:#5f594e;margin:14px 0 0}
@@ -138,12 +137,15 @@ h1,h2,h3{font-family:var(--ui);font-weight:600;letter-spacing:-.025em;margin:0}
 .pvimg.frame img{box-shadow:0 2px 0 #fff,0 0 0 12px #fff,0 0 0 13px #d9cdb8,0 18px 40px -12px rgba(0,0,0,.35)}
 .pvimg.vase{aspect-ratio:3/4}
 .pvimg.roomon{padding:0;aspect-ratio:4/3;min-height:0;display:block;position:relative}
-.room{position:absolute;inset:0;overflow:hidden}
+/* „An der Wand“: 1cqw = 1 % der 3,2 m breiten Wand, also 3,2 cm. Rahmen und Schatten bleiben so in jeder Größe im Maßstab. Der Schatten ist am 3D-Raum abgenommen (Fenster links). */
+.room{position:absolute;inset:0;overflow:hidden;container-type:inline-size}
 .room .floor{position:absolute;left:0;right:0;bottom:0;height:16%;box-shadow:0 -1px 0 rgba(0,0,0,.08)}
 .room .bench{position:absolute;left:30%;right:30%;bottom:16%;height:8%;background:linear-gradient(180deg,#3a3631,#2b2824);border-radius:3px 3px 0 0;box-shadow:0 10px 24px rgba(0,0,0,.25)}
-.room .pp{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:#fbfaf7;box-shadow:8px 18px 26px -12px rgba(40,30,20,.45),2px 4px 6px rgba(40,30,20,.18),inset 0 0 0 1px rgba(0,0,0,.05);aspect-ratio:calc(1/var(--ar))}.room .pp.fr{border:clamp(4px,.9vw,9px) solid #2a2520;box-shadow:10px 20px 28px -12px rgba(30,20,10,.55),2px 4px 8px rgba(30,20,10,.25)}.room .pp.gross{background:transparent}.room .pp.gross .mat{inset:0}
-.room .mat{position:absolute;inset:7%;overflow:hidden}.room .mat img{width:100%;height:100%;object-fit:cover;box-shadow:none!important;max-height:none}
-.room .scale{position:absolute;left:12px;bottom:10px;font-size:11.5px;color:rgba(255,255,255,.9);background:rgba(0,0,0,.35);padding:3px 9px;border-radius:var(--r-pill,8px)}
+.room .pp{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:#fbfaf7;box-shadow:.12cqw .1cqw .18cqw rgba(28,24,18,.36),.15cqw .35cqw .7cqw rgba(28,24,18,.14);aspect-ratio:calc(1/var(--ar))}
+.room .pp.fr{box-sizing:content-box;border:.62cqw solid;border-color:#c9a679 #a98459 #b48f63 #c39e70;box-shadow:.75cqw .15cqw .4cqw -.05cqw rgba(28,24,18,.34),.2cqw .45cqw .8cqw rgba(28,24,18,.24)}
+.room .pp.gross{background:none}
+.room .mat{position:absolute;inset:7%;overflow:hidden}.room .mat img{width:100%;height:100%;object-fit:cover;box-shadow:none!important;max-height:none}.room .pp.gross .mat{inset:0}
+.wandm{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin:10px 0 2px}.wandm[hidden]{display:none}
 .rooms{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.rooms button{border:1px solid var(--line);border-radius:var(--r-pill,8px);padding:6px 12px;background:var(--card);font-size:13px;cursor:pointer;color:inherit}.rooms button[aria-pressed=true]{background:var(--ink);color:var(--bg,#fff);border-color:var(--ink)}
 .pvimg.vase img{height:100%;object-fit:contain}
 .pvinfo .ey{font-size:13px;font-weight:500;color:var(--mute)}
@@ -236,8 +238,6 @@ h1,h2,h3{font-family:var(--ui);font-weight:600;letter-spacing:-.025em;margin:0}
 .room .plant{position:absolute;bottom:10%;right:3%;width:7%;height:45%}
 .room .plant i{position:absolute;bottom:0;left:15%;right:15%;height:22%;background:#cdbfa9;border-radius:3px 3px 6px 6px}
 .room .plant b{position:absolute;bottom:18%;left:-30%;right:-30%;top:0;background:radial-gradient(ellipse at 50% 70%,#4e6b45 0 30%,transparent 31%),radial-gradient(ellipse at 30% 40%,#5d7c52 0 26%,transparent 27%),radial-gradient(ellipse at 70% 30%,#466340 0 24%,transparent 25%),radial-gradient(ellipse at 50% 12%,#587a4d 0 20%,transparent 21%)}
-.room .pp.gross{border:0!important;background:none;box-shadow:0 30px 40px -24px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.18)}
-.room .pp.gross .mat{inset:0}
 .room .pp .clip{position:absolute;top:-1.5%;width:4%;height:3%;background:#1d1d1d;border-radius:1px}.room .pp .clip.l{left:6%}.room .pp .clip.r{right:6%}
 .room .person{position:absolute;bottom:10%;left:4%;width:5%;height:65.6%;opacity:.82;background:linear-gradient(#2b2926,#2b2926) 50% 0/52% 14% no-repeat,linear-gradient(#3d3a36,#3d3a36) 50% 16%/100% 46% no-repeat,linear-gradient(#2b2926,#2b2926) 30% 100%/30% 42% no-repeat,linear-gradient(#2b2926,#2b2926) 70% 100%/30% 42% no-repeat;border-radius:40% 40% 0 0/12% 12% 0 0}
 
@@ -277,7 +277,7 @@ h1,h2,h3{font-family:var(--ui);font-weight:600;letter-spacing:-.03em}
 
 /* Randschrift: ein Stil für alle Nummern, Preise, Zähler, kurzen Bildunterschriften */
 .banner,.sechead .sub,.bhint,.bsub b,.sstats b,.schips i,.cartb b,.card .pr,.card .bd::before,.print .cap::before,.print .cap .pr,.rou .print .cap .m,
-.pvinfo .price,.cfoot .row span:last-child,.cfoot .row b,.citem>div:last-child,.obk em,.obtag,.card .neu,.room .scale,.steps .s::before,.zlogos span,#langB{
+.pvinfo .price,.cfoot .row span:last-child,.cfoot .row b,.citem>div:last-child,.obk em,.obtag,.card .neu,.steps .s::before,.zlogos span,#langB{
   font-family:var(--rand);font-weight:400;letter-spacing:.02em;font-variant-numeric:tabular-nums}
 
 /* Kopf: Randzeile, dann die Leiste wie im Board (Textreiter, 2-px-Strich unter dem aktiven) */
@@ -309,7 +309,6 @@ h1,h2,h3{font-family:var(--ui);font-weight:600;letter-spacing:-.03em}
 
 /* Shop-Kopf als Kontaktbogen: Raumbild als Bildfeld, Kennzahlen als Randzeile */
 .shop{max-width:1180px}
-.sbanner{border-radius:var(--r-frame);border:1px solid var(--line);margin-top:20px;box-shadow:none}
 .sid{gap:20px;margin:-36px 0 0;padding:0 20px}
 .slogo{width:84px;height:84px;border-radius:var(--r-frame);border:1px solid var(--line2);outline:6px solid var(--bg);background:#0a0a0a url(../icon-192-v3.png) center/112% no-repeat;color:transparent;font-size:0;box-shadow:none}
 .sinfo{padding-top:46px}
@@ -442,7 +441,7 @@ h1,h2,h3{font-family:var(--ui);font-weight:600;letter-spacing:-.03em}
 .pvh button{height:36px;padding:0 14px;border:1px solid var(--line2);background:transparent;color:var(--ink);border-radius:var(--r-pill);font-size:14px}
 .pvimg{background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame)}
 .pvimg.vase{background:var(--leucht)}
-.pvimg.frame img{box-shadow:0 0 0 10px #f4f4f1,0 0 0 11px #2a2a2a}
+.pvimg.frame img{width:auto;max-width:100%;box-shadow:0 0 0 8px #f4f4f1,0 0 0 13px #b48f63}
 .pvinfo .ey{font-size:13px;font-weight:500;color:var(--mute)}
 .pvinfo h2{font-size:clamp(28px,3.6vw,42px);font-weight:600;letter-spacing:-.035em;line-height:1.05}
 .pvinfo .price{font-size:17px;margin:14px 0 6px;color:var(--ink)}
@@ -455,7 +454,6 @@ h1,h2,h3{font-family:var(--ui);font-weight:600;letter-spacing:-.03em}
 .sw{border-color:rgba(255,255,255,.22);width:18px;height:18px;margin-right:7px}
 .rooms button,.arb{min-height:36px;border:1px solid var(--line2);border-radius:var(--r-ctl);background:transparent;color:var(--ink2);font-size:13px}
 .rooms button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.room .scale{font-size:10px;background:rgba(10,10,10,.55);border-radius:var(--r-frame)}@media(max-width:700px){.room .scale .wm{display:none}}
 .qty{height:44px;border:1px solid var(--line2);border-radius:var(--r-pill);background:transparent}
 .qty button{height:42px}
 .qty span{font-family:var(--rand);font-size:13px}
@@ -725,7 +723,7 @@ body.seite .seiten{opacity:1;visibility:visible;transition:opacity var(--d2) var
 <div class="pv" id="pv" role="dialog" aria-modal="true" aria-label="Produkt">
   <div class="pvh"><button id="pvBack">← Zurück</button><span style="flex:1"></span><span id="pvCart" class="cartb" role="button" tabindex="0" aria-label="Warenkorb"><svg viewBox="0 0 24 24"><path d="M5.5 8h13l-1 12h-11z"/><path d="M9 8V6.8a3 3 0 0 1 6 0V8"/></svg><b id="cartN2">0</b></span></div>
   <div class="pvbody">
-    <div class="pvleft"><div class="pvimg" id="pvImgWrap"><img id="pvImg" alt=""><div class="room" id="pvRoom" hidden></div></div><div class="stfbilder" id="pvBilder" hidden></div><div class="rooms" id="pvRooms" hidden><button data-room="" aria-pressed="true">Foto</button><button data-room="hell">An der Wand: hell</button><button data-room="holz">Warm</button><button data-room="beton">Dunkel</button></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="arb" id="pvAR" hidden>An deine Wand (AR)</button><button class="arb" id="pvEtsy" hidden>3 Etsy-Bilder</button></div></div>
+    <div class="pvleft"><div class="pvimg" id="pvImgWrap"><img id="pvImg" alt=""><div class="room" id="pvRoom" hidden></div></div><div class="wandm" id="pvMass" hidden><span class="rn"></span><span class="rn"></span></div><div class="stfbilder" id="pvBilder" hidden></div><div class="rooms" id="pvRooms" hidden><button data-room="" aria-pressed="true">Foto</button><button data-room="hell">An der Wand: hell</button><button data-room="holz">Warm</button><button data-room="beton">Dunkel</button></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="arb" id="pvAR" hidden>An deine Wand (AR)</button><button class="arb" id="pvEtsy" hidden>3 Etsy-Bilder</button></div></div>
     <div class="pvinfo">
       <div class="ey" id="pvEy"></div>
       <h2 id="pvName"></h2>
@@ -805,7 +803,7 @@ fetch('../web/projects.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
 $('randGo').onclick=()=>{const e=mitteE();if(e)oeffneE(e)};
 
 /* Vasen */
-const EXTRA=[{type:'gut',id:'gutschein',name:'Geschenkgutschein',ey:'25, 50 oder 100 €',price:25,img:'img/gutschein.jpg',desc:'Für alle, die selbst Farbe und Form aussuchen wollen. Der Code kommt per E-Mail, einlösbar für alles im Shop.'}];
+const EXTRA=[{type:'gut',id:'gutschein',name:'Geschenkgutschein',ey:'25, 50 oder 100 €',price:25,img:'img/gutschein.jpg?v=2',desc:'Für alle, die sich ihr Bild selbst aussuchen wollen. Der Code kommt per E-Mail, einlösbar für alles im Shop.'}];
 /* Freigestellte Vasen (img/frei/*.webp, Alpha, ohne Hintergrund und Schatten): Breite × Höhe, damit die Kachel vor dem Laden stimmt */
 const FREI={rippe:[388,692],kapsel:[362,682],schuppe:[396,692],stachel:[350,694],schale:[700,385],welle:[374,692],zapfen:[366,680],ton:[274,506]};
 /* Neueste Vase: erst die neueste aus dem Maker Space (Katalog), sonst die zuletzt hinzugefügte feste Vase. Sie liegt beim Start in der Mitte. */
@@ -1008,33 +1006,31 @@ function applyFrame(){$('pvImgWrap').classList.toggle('frame',cur.type==='print'
 let ROOM='';
 const WALLS={hell:'linear-gradient(180deg,#efeae2,#e6e0d6)',holz:'linear-gradient(180deg,#e9e4dc,#dfd8cc)',beton:'radial-gradient(circle at 30% 20%,#b9b6b0,#a29f99 70%)'};
 const FLOOR={hell:'#d9d1c3',holz:'repeating-linear-gradient(90deg,#9a7350 0 70px,#8f6a48 70px 72px)',beton:'#7f7c77'};
-function drawRoom(){const r=$('pvRoom'),im=$('pvImg');[...$('pvRooms').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.room===ROOM));
-  if(!cur||cur.type!=='print'||!ROOM){r.hidden=true;im.hidden=false;$('pvImgWrap').classList.remove('roomon');return}
-  r.hidden=false;im.hidden=true;$('pvImgWrap').classList.add('roomon');
+function drawRoom(){const r=$('pvRoom'),im=$('pvImg'),ms=$('pvMass');[...$('pvRooms').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.room===ROOM));
+  if(!cur||cur.type!=='print'||!ROOM){r.hidden=ms.hidden=true;im.hidden=false;$('pvImgWrap').classList.remove('roomon');return}
+  r.hidden=ms.hidden=false;im.hidden=true;$('pvImgWrap').classList.add('roomon');
   const dims=DIMS[sel.size];const land=(cur.w||3)>(cur.h||2);const wcm=land?dims[1]:dims[0],hcm=land?dims[0]:dims[1];
   const W=320,pw=wcm/W*100,ph=hcm/W*100; // Prozent der Wandbreite
   const fr=sel.frame===1;
-  /* Raum ist ein echtes 3D-Rendering (Wand 3,2 m breit sichtbar, Oberkante 2,2 m, Sideboard 1,8 m) – der Print hängt mittig auf 1,45 m */
-  const RIMG={hell:'img/raum_hell.jpg',holz:'img/raum_warm.jpg',beton:'img/raum_dunkel.jpg'}[ROOM]||'img/raum_hell.jpg';
-  const gross=sel.size>=2,mitte=(2.2-1.45)/2.4*100;
-  r.style.background='#ddd url('+RIMG+') center/cover no-repeat';
-  r.innerHTML=`<div class="pp${gross?' gross':''}${fr?' fr':''}" style="width:${pw}%;top:${mitte}%;--ar:${hcm/wcm}"><div class="mat"><img src="${esc(cur.img)}" alt="${esc(cur.name)} an der Wand"></div>${gross?'<i class="clip l"></i><i class="clip r"></i>':''}</div>
-   <div class="scale"><span class="wm">${T('Wand 3,2 m breit · Sideboard 1,8 m')} · </span>Print ${String(wcm).replace('.',',')} × ${String(hcm).replace('.',',')} cm</div>`}
+  /* Raum ist ein echtes 3D-Rendering (tools/raumbilder/: Wand 3,2 m breit sichtbar, Oberkante 2,2 m, Sideboard 1,8 m) – der Print hängt mittig auf 1,45 m. ?v=: neue Bilder, sonst zeigt der Zwischenspeicher noch die alten */
+  const [RIMG,RTON]={hell:['raum_hell','#e9e7e2'],holz:['raum_warm','#dccfbb'],beton:['raum_dunkel','#4a564f']}[ROOM]||['raum_hell','#e9e7e2'];
+  const gross=sel.size>=2,mitte=(2.2-1.45)/2.4*100,cm=n=>String(n).replace('.',',');
+  r.style.background=RTON+' url(img/'+RIMG+'.jpg?v=2) center/cover no-repeat';
+  r.innerHTML=`<div class="pp${gross?' gross':''}${fr?' fr':''}" style="width:${pw}%;top:${mitte}%;--ar:${hcm/wcm}"><div class="mat"><img src="${esc(cur.img)}" alt="${esc(cur.name)} an der Wand"></div>${gross?'<i class="clip l"></i><i class="clip r"></i>':''}</div>`;
+  ms.children[0].textContent=T('Wand 3,2 m breit · Sideboard 1,8 m');ms.children[1].textContent='Print '+cm(wcm)+' × '+cm(hcm)+' cm'}
 /* Etsy-Bilder (nur in der pof-App): im Raum, gerahmt, Detail – je 2000 × 2000 px */
 window.POF_IN_APP=(()=>{try{return window.parent!==window&&!!window.parent.claude}catch(e){return false}})();if(POF_IN_APP)document.body.classList.add('drin');
 $('pvEtsy').onclick=async()=>{const b=$('pvEtsy');b.textContent='Baue …';try{
   const img=await new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=cur.img});
   const N=2000,mk=()=>{const c=document.createElement('canvas');c.width=c.height=N;return [c,c.getContext('2d')]};const land=img.width>img.height,ar=img.height/img.width;const out=[];
   const schatten=(g,x,y,w,h,bl)=>{g.save();g.shadowColor='rgba(0,0,0,.28)';g.shadowBlur=bl;g.shadowOffsetY=bl*.35;g.fillStyle='#fff';g.fillRect(x,y,w,h);g.restore()};
-  // 1 Raum: Wand, Boden, Sofa, Print in echter Größe (Wand 3,2 m)
-  {const [c,g]=mk();let gr=g.createLinearGradient(0,0,0,N);gr.addColorStop(0,'#efeae2');gr.addColorStop(1,'#e4ddd2');g.fillStyle=gr;g.fillRect(0,0,N,N);
-   g.fillStyle='#d6cdbf';g.fillRect(0,N*.82,N,N*.18);const dims=DIMS[Math.max(1,sel.size)],wcm=land?dims[1]:dims[0],pxcm=N/320*1.35,pw=wcm*pxcm,ph=pw*ar,x=(N-pw)/2,y=N*.42-ph/2;
-   schatten(g,x-14,y-14,pw+28,ph+28,40);g.fillStyle='#b58a5a';g.fillRect(x-14,y-14,pw+28,ph+28);g.fillStyle='#fbfaf7';g.fillRect(x-4,y-4,pw+8,ph+8);g.drawImage(img,x,y,pw,ph);
-   g.fillStyle='#8d8579';const sy=N*.66;g.beginPath();g.roundRect(N*.2,sy,N*.6,N*.1,30);g.fill();g.fillStyle='#9d958a';g.beginPath();g.roundRect(N*.2,sy+N*.07,N*.6,N*.09,24);g.fill();
-   g.fillStyle='#5f5a52';g.fillRect(N*.24,N*.82,22,30);g.fillRect(N*.76-22,N*.82,22,30);out.push([c,'raum'])}
+  // 1 Raum: der helle 3D-Raum von „An der Wand“, Ausschnitt 2,4 m breit (Raumbild: 5 px je cm, Print-Mitte bei 375 px), Print in echter Größe, bis A2 mit 2 cm Rahmen
+  {const [c,g]=mk(),k=N/1200,ra=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src='img/raum_hell.jpg?v=2'});g.drawImage(ra,200,0,1200,1200,0,0,N,N);
+   const dims=DIMS[Math.max(1,sel.size)],gross=sel.size>=2,P=(land?dims[1]:dims[0])*5*k,m=gross?0:P*.07,r=gross?0:10*k,pw=P-2*m,ph=pw*ar,x=(N-pw)/2,y=375*k-ph/2,f=(a,F)=>{g.fillStyle=F;g.fillRect(x-a,y-a,pw+2*a,ph+2*a)};
+   g.save();g.shadowColor='rgba(28,24,18,.42)';g.shadowBlur=9*k;g.shadowOffsetX=9*k;g.shadowOffsetY=4*k;f(m+r,gross?'#fff':'#b48f63');g.restore();f(m,'#fbfaf7');g.drawImage(img,x,y,pw,ph);out.push([c,'raum'])}
   // 2 Gerahmt: Rahmen mit Passepartout auf hellem Grund
   {const [c,g]=mk();g.fillStyle='#f4f3f0';g.fillRect(0,0,N,N);const max=N*.72,pw=land?max:max/ar,ph=pw*ar,x=(N-pw)/2,y=(N-ph)/2,m=N*.06;
-   schatten(g,x-m-24,y-m-24,pw+2*m+48,ph+2*m+48,60);g.fillStyle='#1d1b19';g.fillRect(x-m-24,y-m-24,pw+2*m+48,ph+2*m+48);g.fillStyle='#fbfaf7';g.fillRect(x-m,y-m,pw+2*m,ph+2*m);g.drawImage(img,x,y,pw,ph);out.push([c,'gerahmt'])}
+   schatten(g,x-m-24,y-m-24,pw+2*m+48,ph+2*m+48,60);g.fillStyle='#b48f63';g.fillRect(x-m-24,y-m-24,pw+2*m+48,ph+2*m+48);g.fillStyle='#fbfaf7';g.fillRect(x-m,y-m,pw+2*m,ph+2*m);g.drawImage(img,x,y,pw,ph);out.push([c,'gerahmt'])}
   // 3 Detail: Ausschnitt aus der Mitte in voller Auflösung
   {const [c,g]=mk();const s=Math.min(img.width,img.height)*.42;g.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,N,N);out.push([c,'detail'])}
   const files=await Promise.all(out.map(([c,n])=>new Promise(r=>c.toBlob(bl=>r(new File([bl],'pof_'+(cur.id||'print')+'_'+n+'.jpg',{type:'image/jpeg'})),'image/jpeg',.9))));
