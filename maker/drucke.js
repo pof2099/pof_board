@@ -13,7 +13,7 @@
   window.pofGedruckt=function(o){
     const img=o.snap();let dr='A1';try{dr=localStorage.getItem('pofDrucker')||'A1'}catch(e){}
     const ov=document.createElement('div');ov.className='gd-ov';
-    ov.innerHTML=`<div class="gd" role="dialog" aria-label="Als gedruckt speichern"><img alt="Vorschau" src="${img}"><b>${o.titel}</b>
+    ov.innerHTML=`<div class="gd" role="dialog" aria-label="Als gedruckt speichern"><img alt="Vorschau" src="${img}"><b>${String(o.titel||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</b>
       <label>Drucker</label><div class="r" style="margin:0">${['A1','X2D'].map(k=>`<button data-d="${k}" class="${k===dr?'on':''}">${k}</button>`).join('')}</div>
       <label for="gdN">Notiz (optional)</label><input id="gdN" placeholder="z. B. 0,2 mm, Wand 2, gut geworden">
       <div class="r"><button class="y" id="gdS">In „Meine Drucke“ speichern</button><button id="gdX">Abbrechen</button></div><div class="m" id="gdM"></div></div>`;

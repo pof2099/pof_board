@@ -590,7 +590,10 @@ def selbst_update():
         r = subprocess.run(['curl', '-s', '-f', '-m', '30', UPDATE_URL + '?t=%d' % time.time()], capture_output=True, timeout=40)
         neu = r.stdout.decode('utf-8')
         mv = re.search(r"^VERSION = '([^']+)'", neu, re.M)
-        if not mv or mv.group(1) <= VERSION: return
+        nr = lambda v: [int(x) for x in re.findall(r'\d+', v)]
+        if not mv or nr(mv.group(1)) <= nr(VERSION): return
+        # Nur eine vollständig geladene Datei einspielen: Eine halbe kann gültiges Python sein und würde die Brücke für immer abschalten
+        if r.returncode != 0 or not neu.rstrip().endswith('.serve_forever()'): log('Update nur halb geladen, später nochmal'); return
         compile(neu, 'pof_drucker.py', 'exec')
         pfad = os.path.abspath(__file__); tmp = pfad + '.neu'
         with open(tmp, 'w') as f: f.write(neu)
@@ -785,4 +788,5 @@ if __name__ == '__main__':
     ssdp_lauschen()
     threading.Thread(target=wolke_schleife, daemon=True).start()
     log('pof Drucker-Brücke läuft auf http://127.0.0.1:%d' % PORT)
+    # Diese Zeile bleibt die letzte der Datei: selbst_update() erkennt daran, dass eine neue Fassung ganz geladen ist
     ThreadingHTTPServer(('127.0.0.1', PORT), H).serve_forever()

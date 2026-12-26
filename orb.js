@@ -165,7 +165,7 @@
     /* nur nennen, was nicht selbstverständlich ist: der Ort, wenn du nicht auf der Startseite bist */
     var wo = P.querySelector('.wo'); wo.textContent = C.task ? (C.sel ? 'zu „' + C.sel.text.slice(0, 24) + '“' : '') : C.wo; wo.hidden = !wo.textContent || (C.mode === 'home' && !C.web);
   }
-  P.querySelector('.seg').addEventListener('click', function (e) { var b = e.target.closest('[data-z]'); if (!b) return; ziel = b.dataset.z; zeigeZiel(); ta.focus(); });
+  P.querySelector('.seg').addEventListener('click', function (e) { var b = e.target.closest('[data-z]'); if (!b) return; ziel = b.dataset.z; zeigeZiel(); bildZeigen(); ta.focus(); });
 
   /* ---------- Sprechen ---------- */
   var rec = null, recOn = false, basis = '', natPrev = null;
@@ -193,7 +193,9 @@
   /* ---------- Bild der Stelle (v156): beim Öffnen wird der sichtbare Ausschnitt nachgezeichnet (stelle.js) und geht mit der Nachricht mit.
      Gezeigt wird es erst, wenn es eine Nachricht ist und kein Suchwort. Mails und Finanzen bleiben ohne Bild, Gäste auch. ---------- */
   var bi = null, biN = 0, fehler = false, blE = P.querySelector('.bl');
-  function bildZeigen() { var da = !!bi && (fehler || (ta.value.trim().length > 11 && !nurSuche())); if (blE.hidden !== da) return; blE.hidden = !da; if (da && !bi.p) hoch(bi); if (offen) placePanel(); }
+  /* Geteiltes Board: Gäste lesen mit, und am Rechner stehen im Bild auch die Titel deiner anderen Boards. Dort geht kein Bild mit (in den Chat schon) */
+  function mitGaesten() { return ziel === 'board' && !!C.task && !!C.task.geteilt; }
+  function bildZeigen() { var da = !!bi && !mitGaesten() && (fehler || (ta.value.trim().length > 11 && !nurSuche())); if (blE.hidden !== da) return; blE.hidden = !da; if (da && !bi.p) hoch(bi); if (offen) placePanel(); }
   function hoch(b) { b.p = Promise.resolve(window.claude.use('assets')).then(function (A) { return A.upload(new File([b.blob], 'stelle.jpg', { type: 'image/jpeg' })); }).then(function (r) { b.id = r && r.id; }).catch(function () {}).then(function () { b.fertig = true; }); }
   function bildHolen(o) { var n = ++biN; bi = null; blE.hidden = true; if (gast() || !window.claude || /^(mail|finanzen)\//.test(C.web || '')) return;
     var los = function () { if (n === biN && offen && window.pofStelle) window.pofStelle(o).then(function (b) { if (!b || n !== biN || !offen) return; bi = { blob: b }; blE.querySelector('img').src = URL.createObjectURL(b); bildZeigen(); }); };

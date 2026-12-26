@@ -2467,7 +2467,7 @@ window.pofOrbApi={
   ctx(){const B=document.body,wov=document.getElementById('wov'),wf=document.getElementById('wovF');let web='';try{if(wov&&wov.classList.contains('on'))web=new URL(wf.contentWindow.location.href).pathname.replace(/^.*pof_board\//,'').replace(/^\//,'')}catch(e){}
     const modes=['chat','rh','ls','bib','desk','vase','frag','stat'];const mode=B.classList.contains('is-home')?'home':(modes.find(m=>B.classList.contains(m))||'auf');
     const t=(mode==='auf'&&!web&&cur)?tasks.get(cur):null;const it=t&&selId?(t.items||[]).find(i=>i.id===selId):null;
-    return {mode,web,task:t?{id:cur,num:t.num,title:t.title||'Ohne Titel'}:null,sel:it?{id:it.id,text:String(it.text||it.title||'').slice(0,80),type:it.type}:null}},
+    return {mode,web,task:t?{id:cur,num:t.num,title:t.title||'Ohne Titel',geteilt:!!(t.shared&&t.shared.length)}:null,sel:it?{id:it.id,text:String(it.text||it.title||'').slice(0,80),type:it.type}:null}},
   addToBoard(text,ctx){if(!cur||!tasks.get(cur))return false;const r=board.getBoundingClientRect();const c=toWorld(r.left+r.width/2,r.top+r.height/2);
     const it=addItem({type:'note',x:Math.round(c.x-120),y:Math.round(c.y-80),w:240,h:160,text,color:'#fff1a8',at:Date.now(),via:'kugel',ctx});selId=null;renderBoard();
     try{window.pofBList&&pofBList()}catch(e){}return !!it},
@@ -4045,7 +4045,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-anp]
   try{const db=await window.claude.use('db');const d=await db.doc('claude/anmeldungen').get();const D=(d&&d.data())||{};D.list=[a].concat(D.list||[]).slice(0,50);await db.doc('claude/anmeldungen').set(D);localStorage.removeItem('pofAnmeldung')}catch(e){}})();
 async function drawGeraete(){const eG=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));try{const db=await window.claude.use('db');const d=await db.doc('claude/geraete').get();const L=(d.exists&&d.data().list)||[];const N={ios:'iPhone',ipados:'iPad',android:'Android',mac:'Mac',windows:'Windows',linux:'Linux',chromeos:'Chromebook',andere:'Unbekannt'};
   const m=new Map();L.forEach(g=>{const k=(g.wer||'Gast')+'|'+g.plattform;if(!m.has(k))m.set(k,g)});
-  $('ppG').innerHTML=m.size?[...m.values()].map(g=>`<div>${eG(g.wer||'Jemand ohne Anmeldung')} · ${N[g.plattform]||g.plattform} · ${eG(g.browser||'')} · <span title="${new Date(g.at).toLocaleString('de-DE')}">${g.art==='installiert'?'installiert':'nutzt die App'} ${new Date(g.at).toLocaleDateString('de-DE')}</span> <button type="button" data-anp="${eG(N[g.plattform]||g.plattform)}|${eG(g.browser||'')}" style="border:1px solid var(--line2,#333);background:none;color:inherit;border-radius:var(--r-pill,8px);padding:1px 8px;font:inherit;font-size:12px;cursor:pointer">für dieses Gerät anpassen</button></div>`).join(''):'Noch keine Installation gemeldet. Jedes Gerät meldet sich, sobald die App installiert ist.'}catch(e){}}
+  $('ppG').innerHTML=m.size?[...m.values()].map(g=>`<div>${eG(g.wer||'Jemand ohne Anmeldung')} · ${eG(N[g.plattform]||g.plattform)} · ${eG(g.browser||'')} · <span title="${new Date(g.at).toLocaleString('de-DE')}">${g.art==='installiert'?'installiert':'nutzt die App'} ${new Date(g.at).toLocaleDateString('de-DE')}</span> <button type="button" data-anp="${eG(N[g.plattform]||g.plattform)}|${eG(g.browser||'')}" style="border:1px solid var(--line2,#333);background:none;color:inherit;border-radius:var(--r-pill,8px);padding:1px 8px;font:inherit;font-size:12px;cursor:pointer">für dieses Gerät anpassen</button></div>`).join(''):'Noch keine Installation gemeldet. Jedes Gerät meldet sich, sobald die App installiert ist.'}catch(e){}}
 function drawPeople(){try{drawGeraete()}catch(e){}
   $('ppM').innerHTML=M.length?M.map(m=>`<div class="ppr"><div class="n"><b>${esc(m.name)}</b><span>zuletzt da: ${esc(when(m.last_seen))}</span></div><button class="xbtn" data-rm="${esc(m.id)}">Entfernen</button></div>`).join(''):'<div class="ppempty">Noch niemand.</div>';
   $('ppI').innerHTML=I.length?I.map(i=>`<div class="ppr"><div class="n"><b>${esc(i.name)}</b><span>gültig bis ${esc(when(i.expires_at))}</span></div><button class="xbtn" data-rv="${esc(i.id)}">Zurückziehen</button></div>`).join(''):'<div class="ppempty">Keine.</div>'}
@@ -4104,7 +4104,7 @@ const ADMX=FEATX.map(f=>f[0]).concat(['insta','lern','todo','vor','fb']);let FF=
 /* v249 Rollen-Vorlagen: ein Tipp setzt die Bereiche. Admin bekommt beim Beitritt zusätzlich alle Aufgaben (siehe freischalten) */
 const ROLLEN=[['tester','Tester',['maker','karte','news','web','shop','prof'],'Probiert aus: Maker Space, Karte, Newsletter, Website, Shop und Profil. Sieht keine Aufgaben.'],
  ['partner','Partner',FEATX.map(f=>f[0]),'Arbeitet mit: zusätzlich Studium, Roboter und Modellbau. Aufgaben teilst du einzeln.'],
- ['admin','Admin',ADMX,'Alle Bereiche und alle Aufgaben-Boards. Nicht dabei: Finanzen, Mails und Leute.']];
+ ['admin','Admin',ADMX,'Alle Bereiche und alle Aufgaben-Boards, auch dein Chat mit Claude. Nicht dabei: Finanzen, Mails und Leute.']];
 const gleich=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
 function drawRol(){const r=ROLLEN.find(x=>gleich(x[2],[...FF]));
   $('ppRol').innerHTML=ROLLEN.map(([k,n,f])=>`<button type="button" data-rol="${k}" aria-pressed="${!!r&&r[0]===k}" aria-label="${n}, ${f.length} Bereiche"><b>${n}</b><span class="fs">${ADMX.map((_,i)=>`<i${i<f.length?' class="x"':''}></i>`).join('')}</span></button>`).join('');
@@ -4129,7 +4129,7 @@ async function freischalten(){if(!isPof())return;try{const db=await window.claud
     const sh=new Set((fb&&fb.data&&fb.data.shared)||[]);if(!fb||M.some(m=>!sh.has(m.id)))await api('share',{path:'tasks/betafeedback',shared:M.map(m=>m.id)})}}catch(e){}}
 window.pofFreischalten=freischalten;setTimeout(freischalten,4000);setInterval(()=>{if(!document.hidden)freischalten()},45000);
 $('ppF').onsubmit=async e=>{e.preventDefault();const n=$('ppN').value.trim();if(!n)return;
-  const adm=gleich([...FF],ADMX);if(adm&&!confirm(n+' als Admin einladen? Sieht nach dem Beitritt alle Aufgaben-Boards und fast alle Bereiche. Nicht dabei: Finanzen, Mails, Leute verwalten, Schlüssel.'))return;
+  const adm=gleich([...FF],ADMX);if(adm&&!confirm(n+' als Admin einladen? Sieht nach dem Beitritt alle Aufgaben-Boards, auch deinen Chat mit Claude (#7), und fast alle Bereiche. Nicht dabei: Finanzen, Mails, Leute verwalten, Schlüssel.'))return;
   const j=await api('invite_create',{name:n,features:[...FF]});
   if(j&&j.ok){try{await loadAccess();ZG.pending=ZG.pending||{};ZG.pending[n.toLowerCase()]=[...(adm?['admin']:[]),...FF];await zgSave()}catch(x){}if(adm){FF=new Set(ROLLEN[0][2]);drawFF()}}if(!j.ok){$('ppL').classList.add('on');$('ppLt').textContent=j.message||'Ging nicht.';$('ppLc').textContent='';return}
   link=location.origin+location.pathname+'#einladung='+j.code;$('ppN').value='';
@@ -4149,7 +4149,7 @@ $('ppA').addEventListener('change',async e=>{const c=e.target.closest('[data-ak]
   try{if(k==='t')await api('share',{path:'tasks/'+id,shared});else await api('rhino_share',{file_id:id,shared});drawAccess()}catch(err){c.checked=!c.checked;c.checked?x.sh.add(mid):x.sh.delete(mid);alert('Konnte nicht speichern.')}});
 /* Admin-Zwischenstufe: bekommt alle Bereiche und alle Aufgaben (Chat, Mails, Finanzen, To-do bleiben pof vorbehalten) */
 $('ppA').addEventListener('change',async e=>{const c=e.target.closest('[data-adm]');if(!c)return;const mid=c.dataset.adm,m=M.find(x=>x.id===mid);
-  if(c.checked&&!confirm((m?m.name:'Diese Person')+' wird Admin: sieht alle Aufgaben-Boards und fast alle Bereiche, kann bei Vorschlägen abstimmen und Ideen einreichen. Nicht dabei: Finanzen, Mails, Leute verwalten, Schlüssel. Weiter?')){c.checked=false;return}
+  if(c.checked&&!confirm((m?m.name:'Diese Person')+' wird Admin: sieht alle Aufgaben-Boards, auch deinen Chat mit Claude (#7), und fast alle Bereiche, kann bei Vorschlägen abstimmen und Ideen einreichen. Nicht dabei: Finanzen, Mails, Leute verwalten, Schlüssel. Weiter?')){c.checked=false;return}
   ZG.admin=ZG.admin||{};if(c.checked){ZG.admin[mid]=true;ZG.features[mid]=ADMX.slice()}else delete ZG.admin[mid];
   try{await zgSave();if(c.checked)for(const x of AT){if(!x.sh.has(mid)){x.sh.add(mid);await api('share',{path:'tasks/'+x.id,shared:[...x.sh]})}}drawAccess();drawU()}catch(err){alert('Konnte nicht speichern.')}});
 $('ppA').addEventListener('change',async e=>{const c=e.target.closest('[data-fk]');if(!c)return;const mid=c.dataset.am,k=c.dataset.fk;
