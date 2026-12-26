@@ -13,7 +13,7 @@
 #panel .amp b.ok{color:var(--green)}#panel .amp b.warn{color:var(--amber)}#panel .amp b.bad{color:var(--red)}
 .amp.two{grid-template-columns:1fr auto}
 .note{background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame,3px);padding:10px 12px;font-size:12px;line-height:1.5;color:var(--ink2)}
-.note details{margin-top:8px}.note summary{cursor:pointer;font-weight:500;color:var(--ink);padding:4px 0}.note ol{margin:4px 0 8px;padding-left:18px}
+.note:empty,.legend:empty{display:none}.note details{margin-top:8px}.note summary{cursor:pointer;font-weight:500;color:var(--ink);padding:4px 0}.note ol{margin:4px 0 8px;padding-left:18px}
 .note ul{margin:4px 0 0;padding-left:18px}.note li{margin:3px 0}
 #grid{width:100%;max-width:220px;aspect-ratio:1;display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--r-frame,3px);touch-action:none;cursor:pointer}
 .gridrow{display:flex;gap:12px;align-items:flex-start}.gridrow .muted{flex:1;margin:0}
@@ -487,7 +487,7 @@ function weiterZeigen(){const r=RES;[...$('wModus').children].forEach(b=>b.class
   $('wP').value=Math.round(P.ab*1000);$('wPt').textContent=de(P.ab*100)+' %';const h=$('wH');h.min=0;h.max=Math.ceil(ze*10)/10;h.value=da;$('wHt').textContent=de(da)+' mm';
   $('wN').textContent=`Punkt ${w.nr+1} von ${G.length}`;
   $('wAmp').innerHTML=`<span>Schicht</span><b>${w.s+1} von ${r.nS}</b><span>Düse setzt auf bei</span><b>${de(w.p[2])} mm</b><span>Rest</span><b>${r.NPTS} Punkte · ${zeitTxt(r.T)}</b><span>Anfahrt</span><b>von oben, ${r.heb} mm Luft</b>`;
-  const k=skriptRegler(r);$('wNote').innerHTML=(r.fertig||!w.nr?'':P.v?'Diese Bahn gibt es nur hier (Naht läuft mit, Spirale). Für den Rest die Punktliste nehmen.<br>':`Geht auch nur mit den Reglern im Skript: „Limit points to“ auf <b>${k.lim}</b>, „Part No.“ auf <b>2</b>${k.bis>2?`, danach bis ${k.bis}`:''}. Vorher vergleichen: Bei der ganzen Bahn muss „Point Count“ <b>${k.alle}</b> zeigen. Im verbesserten Skript sind es ${k.lim+1} und ${k.alle+2}.<br>`)+'Erst ohne Ton fahren, Hand am Not-Aus.'}
+  const k=skriptRegler(r);$('wNote').innerHTML=(r.fertig||!w.nr?'':P.v?'Diese Bahn gibt es nur hier (Naht läuft mit, Spirale). Für den Rest die Punktliste nehmen.<br>':`Geht auch nur mit den Reglern im Skript: „Limit points to“ auf <b>${k.lim}</b>, „Part No.“ auf <b>2</b>${k.bis>2?`, danach bis ${k.bis}`:''}. Vorher vergleichen: Bei der ganzen Bahn muss „Point Count“ <b>${k.alle}</b> zeigen. Im verbesserten Skript sind es ${k.lim+1} und ${k.alle+2}.<br>`)+(P.bew==='Joint'&&!P.v?'„Motion“ auf „Linear“ stellen, nur dann geht es gerade von oben hinunter. ':'')+'Erst ohne Ton fahren, Hand am Not-Aus.'}
 /* ---------- Bedienfeld ---------- */
 const tok=(el,n,f)=>getComputedStyle(el).getPropertyValue(n).trim()||f;
 function drawGrid(){const c=$('grid'),g=c.getContext('2d'),w=c.width,n=P.raster,cs=w/n;g.clearRect(0,0,w,w);
@@ -557,7 +557,7 @@ let kWarte=0;$('kText').addEventListener('input',()=>{clearTimeout(kWarte);kWart
 $('kBsp').onclick=()=>{$('kText').value=beispiel();kurvenLaden($('kText').value,'Beispiel, Wand mit Lücke')};
 $('lage').onclick=e=>{const b=e.target.closest('[data-k]');if(b){P.lage=b.dataset.k;P.teil=1;neu()}};
 /* Prüfung: offene Kurven benutzen oder nicht, Fundstelle zeigen */
-$('offen').onclick=e=>{const b=e.target.closest('[data-k]');if(b){P.offen=b.dataset.k==='1';P.teil=1;neu()}};
+$('offen').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const o=()=>$('offen').getBoundingClientRect().top,vor=o();P.offen=b.dataset.k==='1';P.teil=1;neu();$('panel').scrollTop+=o()-vor};   /* der Knopf bleibt unter dem Finger, auch wenn sich darüber Felder füllen */
 $('size').onclick=()=>$('gP').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 $('funde').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;if(i===fundI){fundI=-1;pruefung();einpassen();return}
   fundI=i;const q=fundListe()[i];if(q.teil&&q.teil!==P.teil){P.teil=q.teil;neu({fund:1})}else pruefung();
@@ -603,7 +603,7 @@ $('eTxt').onclick=()=>{const r=RES,b=BEF,iu=r.iu,iv=r.iv,mitten=[];for(let i=r.c
   `\nErgebnis: ${r.nS} Schichten, ${r.NPTS} Punkte, Teil ${P.teil}: ${r.teilPts.length} Punkte, Zeit ${zeitTxt(r.T)} (Skript-Rechnung ${zeitTxt(r.tSkript)})\n`+
   `Prüfung: ${stand()[1]}\n`+(b.offen.length?`Offene Kurven: ${b.offen.length} in Schicht ${bereiche(b.offen.map(o=>o.s+1))}, ${P.offen?'benutzt (Type of Input: Custom: Multiple open Curves (Wall))':'weggelassen'}\n`:'')+
   b.sprung.map(q=>`Sprung: Schicht ${q.s+1}${q.s2!==q.s?' zu '+(q.s2+1):''}, ${weitTxt(q)}, von ${q.a.map(v=>v.toFixed(1)).join(' | ')} nach ${q.b.map(v=>v.toFixed(1)).join(' | ')}\n`).join('')+
-  `\nFür die Punktliste: Cull First Points ${r.ca}, Cull Last Points ${r.ce}, Limit points to mindestens ${r.ziel.length-2}, Part No. 1\n`+  (r.w?`\nWeiter ab Punkt ${r.w.nr+1} von ${r.ganz.length} (${de(P.ab*100)} %), Schicht ${r.w.s+1}, Düse setzt auf bei z ${r.w.p[2].toFixed(1)}. Anfahrt senkrecht von z ${r.ziel[r.ziel.findIndex(z=>z.typ==='start')-1].p[2].toFixed(1)}.\n`+(r.fertig||!r.w.nr||P.v?'':`Nur mit Reglern: Limit points to ${skriptRegler(r).lim}, Part No. 2. Kontrolle: Point Count der ganzen Bahn muss ${skriptRegler(r).alle} sein (im verbesserten Skript ${skriptRegler(r).lim+1} und ${skriptRegler(r).alle+2}).\n`):'');
+  `\nFür die Punktliste: Cull First Points ${r.ca}, Cull Last Points ${r.ce}, Limit points to mindestens ${r.ziel.length-2}, Part No. 1\n`+  (r.w?`\nWeiter ab Punkt ${r.w.nr+1} von ${r.ganz.length} (${de(P.ab*100)} %), Schicht ${r.w.s+1}, Düse setzt auf bei z ${r.w.p[2].toFixed(1)}. Anfahrt senkrecht von z ${r.ziel[r.ziel.findIndex(z=>z.typ==='start')-1].p[2].toFixed(1)}, dafür Motion auf Linear.\n`+(r.fertig||!r.w.nr||P.v?'':`Nur mit Reglern: Limit points to ${skriptRegler(r).lim}, Part No. 2. Kontrolle: Point Count der ganzen Bahn muss ${skriptRegler(r).alle} sein (im verbesserten Skript ${skriptRegler(r).lim+1} und ${skriptRegler(r).alle+2}).\n`):'');
   save(`pof_druckbahn_werte_${stamp()}.txt`,t+(mitten.length?`\nExtruder an Sprüngen aus: diese Ziel-Nummern in ein Panel, dann in den freien Eingang D2 am Merge der Gruppe „Extrusion on and off“\n${mitten.join('\n')}\n`:''),'text/plain')};
 function resize(){pofWant();const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);resize();ui();baueWelt();neu();
