@@ -216,10 +216,10 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-pp]'
 var NAMEN={youtube:'YouTube',tiktok:'TikTok',threads:'Threads'};
 function sag(t){$('meldung').textContent=t?' · '+t:''}
 $('hol').addEventListener('click',async function(){
-  var b=this;b.disabled=true;b.classList.add('laeuft');sag('holt Zahlen …');
+  var b=this;try{if(parent.pofNetz().ohne)return sag('neue Zahlen brauchen Netz')}catch(e){}b.disabled=true;b.classList.add('laeuft');sag('holt Zahlen …');
   try{
     var k='';try{k=localStorage.getItem('pof_key')||''}catch(e){}
-    var r=await fetch('https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/social',{method:'POST',headers:{'x-board-key':k}});
+    var r=await fetch('https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/social',{method:'POST',headers:{'x-board-key':k},signal:AbortSignal.timeout?AbortSignal.timeout(60000):undefined});
     var j=await r.json().catch(function(){return{}});
     if(r.status===401)sag('bitte neu anmelden');
     else if(!r.ok||!j.ok)sag('gerade kam nichts, probier es gleich nochmal');

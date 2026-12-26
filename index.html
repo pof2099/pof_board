@@ -180,11 +180,11 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
   const netzF=t=>Object.assign(new Error(t||'Kein Netz'),{netz:true});
   const DAFUER='Dafür braucht es Netz.';
   const melde=()=>{document.documentElement.classList.toggle('offline',NETZ.an===false);try{dispatchEvent(new Event('pofnetz'))}catch(e){}};
-  function kontakt(ok,krank){const vor=NETZ.an+'|'+NETZ.krank,neu=ok&&!NETZ.frisch;NETZ.an=ok;NETZ.krank=!ok&&!!krank;if(ok){NETZ.frisch=true;NETZ.stand=Date.now();if(NETZ.stand-standT>20000)standMerken()}erstOk();if(neu||vor!==NETZ.an+'|'+NETZ.krank){melde();if(ok&&warte.size)setTimeout(poll,0)}if(ok&&fehlt.size)bilderNachholen()}/* wieder da: Wartendes gleich senden, nicht erst beim nächsten Takt */
+  function kontakt(ok,krank){const vor=NETZ.an+'|'+NETZ.krank,neu=ok&&!NETZ.frisch;NETZ.an=ok;NETZ.krank=!ok&&!!krank;if(ok){NETZ.frisch=true;nixT=0;NETZ.stand=Date.now();if(NETZ.stand-standT>20000)standMerken()}erstOk();if(neu||vor!==NETZ.an+'|'+NETZ.krank){melde();if(ok&&warte.size)setTimeout(poll,0)}if(ok&&fehlt.size)bilderNachholen()}/* wieder da: Wartendes gleich senden, nicht erst beim nächsten Takt */
   function standMerken(){if(!NETZ.frisch||!KEY)return;standT=NETZ.stand;try{localStorage.setItem('pofStand',String(NETZ.stand))}catch(e){}}
   addEventListener('offline',()=>kontakt(false));
   /* Vor allem, was nur mit Netz geht: Ist es vielleicht schon wieder da? */
-  const netzDa=async()=>{if(!ohneNetz())return true;if(navigator.onLine===false||!KEY)return false;try{await Promise.race([holen(),pause(4000).then(()=>{throw 0})]);return true}catch(e){return false}};
+  let nixT=0;const netzDa=async()=>{if(!ohneNetz())return true;if(navigator.onLine===false||!KEY||Date.now()-nixT<5000)return false;try{await Promise.race([holen(),pause(4000).then(()=>{throw 0})]);return true}catch(e){nixT=Date.now();return false}};
 
   /* Ein Server, der nicht antwortet (WLAN ohne Internet, Funkloch), hält nichts auf: nach dieser Zeit gilt es als kein Netz */
   const GEDULD={ping:15000,list:15000,set:30000,delete:20000,sign:15000,upload:240000};
@@ -314,12 +314,22 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
   function fireDoc(path,pending){const s=docL.get(path);if(s)for(const f of s){try{f(snapDoc(path,pending))}catch(e){console.error(e)}}}
   function fireCol(col,changes,pending){const s=colL.get(col);if(!s||!changes.length)return;
     for(const l of s){try{l({metadata:{fromCache:!ready,hasPendingWrites:!!pending},docChanges:()=>changes.map(c=>({type:c.type,doc:{id:idOf(c.path),data:()=>clone(c.data||{})}})),docs:[...store.keys()].filter(p=>colOf(p)===col).map(p=>({id:idOf(p),data:()=>clone(store.get(p).data)}))})}catch(e){console.error(e)}}}
+  /* Zwei Geräte im selben Moment: Das andere hat seine Fassung geschickt, ohne meine zu kennen, dann fehlt meine Änderung darin. Sie kommt noch einmal dazu.
+     gesendet: Dokument -> was ich zuletzt geschickt habe (mein) und worauf es beruhte (basis) */
+  const gesendet=new Map(),LEISE=/^(claude\/(nutzung|anmeldungen)|maker\/(letzte|regal_status))$/;/* LEISE: schreibt die App von selbst, dort gibt es keinen Streit zu melden */
+  function merkeGesendet(p,basis,mein,r){const h=store.get(p),at=Date.parse(r.updated_at)||0,G=gesendet.get(p),jung=G&&at-G.at<4000&&at-G.ab<12000;if(!at||h&&h.v>r.version)return;
+    gesendet.delete(p);gesendet.set(p,{basis:jung?G.basis:basis,mein,v:r.version,at,ab:jung?G.ab:at});if(gesendet.size>40)gesendet.delete(gesendet.keys().next().value)}
+  function ueberholt(p,r,w){const G=gesendet.get(p);if(!G||!(r.version>G.v))return w;gesendet.delete(p);
+    if(r.deleted||LEISE.test(p)||Math.abs((Date.parse(r.updated_at)||0)-G.at)>3000)return w;/* später als 3 Sekunden: Wer dann ändert, hat meine Fassung gesehen */
+    if(w){if(!w.weg)w.basis=G.basis;return w}
+    if(gleich(misch(G.basis,G.mein,r.data,artVon(p)).wert,r.data))return w;
+    const n={basis:G.basis,v:G.v,mein:G.mein,weg:false,seit:Date.now()};warte.set(p,n);return n}
   /* Neues vom Server. Liegt dazu eine eigene Änderung in der Schlange, wird zusammengeführt statt überschrieben */
   function apply(rows){
     const byCol=new Map(),merk=(p,x)=>{const c=colOf(p);(byCol.get(c)||byCol.set(c,[]).get(c)).push(Object.assign({path:p},x))};
     for(const r of rows){
       if(r.updated_at&&(!since||r.updated_at>since))since=r.updated_at;
-      const p=r.path,had=store.get(p),w=warte.get(p);
+      const p=r.path,had=store.get(p),w=ueberholt(p,r,warte.get(p));
       if(w){if(r.version>w.v){einarbeiten(p,w,r.deleted?undefined:r.data,r.version);const e=store.get(p);LA.bald(p);if(e)merk(p,{type:had?'modified':'added',data:e.data});else if(had)merk(p,{type:'removed',data:had.data})}continue}
       if(r.deleted){if(had){store.delete(p);LA.bald(p);merk(p,{type:'removed',data:had.data});aufraeumen()}}
       else{if(had&&had.v>=r.version)continue;store.set(p,{data:r.data,v:r.version});LA.bald(p);merk(p,{type:had?'modified':'added',data:r.data})}
@@ -330,7 +340,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
   function einarbeiten(p,w,dort,v){w.v=v;
     if(w.weg){if(dort!==undefined){streitMerken(p,dort,[{pf:[],meine:null,andere:null,weg:1}]);store.set(p,{data:dort,v})}fertig(p,w);return}
     if(dort===undefined){if(ROLE==='gast'){streitMerken(p,w.mein,[{pf:[],meine:w.mein,andere:null}]);store.delete(p);fertig(p,w);return}w.basis=null;LA.schlange(p);return}/* dort gelöscht, hier geändert: bleibt */
-    const m=misch(w.basis,w.mein,dort,artVon(p));if(artVon(p))freiPlatz(dort,m.wert);if(m.streit.length)streitMerken(p,m.wert,m.streit);
+    const m=misch(w.basis,w.mein,dort,artVon(p));if(artVon(p))freiPlatz(dort,m.wert);if(m.streit.length&&!LEISE.test(p))streitMerken(p,m.wert,m.streit);
     w.basis=dort;w.mein=m.wert;store.set(p,{data:m.wert,v});if(gleich(m.wert,dort))fertig(p,w);else LA.schlange(p)}
   function fertig(p,w,f){if(warte.get(p)===w)warte.delete(p);LA.schlange(p);const R=w.ruf||[];w.ruf=null;R.forEach(x=>f?x.no(f):x.ok())}
   const ruhe=()=>{for(const w of warte.values()){const R=w.ruf||[];w.ruf=null;R.forEach(x=>x.ok())}};/* sicher auf dem Gerät: wer wartet, darf weiter */
@@ -338,7 +348,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
   const WO={todo:'To-do',tasks:'Board',gtasks:'Board',bib:'Bibliothek',bibnotiz:'Buch-Notizen',finanzen:'Finanzen',maker:'Maker Space',profil:'Profil',insta:'Post-Planer',posten:'Posten',claude:'Claude',uni:'Studium',karte:'Karte',modell:'Modellbau',roboter:'Roboter',cockpit:'Cockpit',news:'Newsletter',ordner:'Ordner',web:'Website',shop:'Shop',kalender:'Kalender',vorschlaege:'Vorschläge',boards:'KP-Board',drucker:'Drucker'};
   const kurz=(x,n)=>{x=(typeof x==='string'?x:x==null?'':obj(x)?String(x.kurz||x.text||x.t||x.title||x.titel||x.name||'')||JSON.stringify(x):JSON.stringify(x)).replace(/\s+/g,' ').trim();return x.length>n?x.slice(0,n-1)+'…':x};
   const nur=(x,s)=>{if(x==null)return undefined;if(!obj(s))return x[s];const k=Object.keys(s)[0];return Array.isArray(x)?x.find(y=>y&&y[k]===s[k]):undefined};
-  function streitMerken(p,data,L){const at=Date.now();L.slice(0,40).forEach((s,i)=>{let x=data,n='';for(const q of s.pf.slice(0,-1)){x=nur(x,q);if(obj(q)&&x)n=kurz(x,60)}
+  function streitMerken(p,data,L){const at=Date.now();L.slice(0,40).forEach((s,i)=>{let x=data,n='';for(const q of s.pf.slice(0,-1)){x=nur(x,q);if(obj(q)&&x)n=kurz(x,60)}if(n===kurz(s.andere,60))n='';
       LA.setze('kopien',at+'-'+i,{id:at+'-'+i,at,path:p,pf:s.pf,wo:(WO[colOf(p)]||colOf(p))+(artVon(p)&&data&&data.title?' „'+kurz(data.title,40)+'“':''),was:n,meine:s.meine,andere:s.andere,weg:s.weg})});
     NETZ.streit=(NETZ.streit||0)+L.length;melde()}
 
@@ -374,16 +384,16 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
   /* Wer die App verlässt, gibt das Schloss sofort frei: Safari legt Seiten schlafen, die es sonst mitnehmen. Nach 4 s geht es auch ohne (doppelt Gesendetes erkennt der Vergleich) */
   let wegOk;const weg=()=>new Promise(r=>{wegOk=r});addEventListener('pagehide',()=>wegOk&&wegOk());addEventListener('pageshow',e=>{if(e.persisted){sendP=null;poll()}});
   const schloss=f=>{if(!navigator.locks)return f();const ab=new AbortController(),t=setTimeout(()=>ab.abort(),4000);return navigator.locks.request('pof-senden',{signal:ab.signal},()=>{clearTimeout(t);return Promise.race([f(),weg()])}).catch(e=>{if(e&&e.name==='AbortError')return f();throw e})};
-  function senden(){return sendP||(sendP=schloss(async()=>{await LA.abgleich();for(let i=0;i<60&&warte.size;i++){if(i)await pause(Math.min(4000,i*150));if(Date.now()-letzt>400)await holen();for(const p of [...warte.keys()]){if(Date.now()-letzt>2500)await holen();const w=warte.get(p);if(w)await einSenden(p,w)}}})
+  function senden(){return sendP||(sendP=schloss(async()=>{await LA.abgleich();for(let i=0;i<60&&warte.size;i++){if(i)await pause(Math.min(4000,i*150));if(Date.now()-letzt>200)await holen();for(const p of [...warte.keys()]){if(Date.now()-letzt>1000)await holen();const w=warte.get(p);if(w)await einSenden(p,w)}}})
     .then(()=>true,e=>{if(e&&e.code==='auth')return false;failN=failN||1;ruhe();kontakt(false,e&&e.krank);return false}).then(ok=>{sendP=null;melde();if(ok&&warte.size)senden()}))}
-  async function einSenden(p,w){const g=w.mein,weg=w.weg;let r;
+  async function einSenden(p,w){const g=w.mein,weg=w.weg,b0=w.basis;let r;
     try{r=await call(weg?'delete':'set',weg?{path:p,basis:w.v}:{path:p,data:g,basis:w.v})}
     catch(e){if(e.netz){w.unklar=true;LA.schlange(p);throw e}/* vielleicht angekommen: beim nächsten Mal zeigt der Vergleich es */
-      if(e.code==='auth')throw e;if(e.code==='neuer'){letzt=0;return}
+      if(e.code==='auth')throw e;if(e.code==='neuer'){letzt=0;if((w.neu=(w.neu||0)+1)>2){w.neu=0;await holen(true)}return}/* jemand war schneller: Stand holen, zusammenführen, noch einmal */
       /* Der Server will es nicht (zu groß, nicht erlaubt): seinen Stand zeigen, die eigene Fassung behalten */
       if(!(w.ruf&&w.ruf.length)||/^too_/.test(e.code))streitMerken(p,g||w.basis,[{pf:[],meine:g,andere:null,grund:e.message}]);const had=store.get(p);if(w.basis!=null)store.set(p,{data:w.basis,v:w.v});else store.delete(p);fertig(p,w,e);
       fireCol(colOf(p),[w.basis!=null?{type:had?'modified':'added',path:p,data:w.basis}:{type:'removed',path:p,data:had&&had.data}],false);fireDoc(p,false);return}
-    NETZ.geschickt++;NETZ.an=true;
+    NETZ.geschickt++;NETZ.an=true;if(!weg&&r&&r.version)merkeGesendet(p,b0,r.data||g,r);
     if(warte.get(p)!==w)return;/* die Abfrage war schneller und hat es schon abgehakt */
     if(weg){if(w.weg)fertig(p,w);else{w.basis=null;w.unklar=false;LA.schlange(p)}LA.bald(p);return}
     if(!r||!(r.version>w.v)){if(r&&w.mein===g)fertig(p,w);return}
@@ -526,6 +536,8 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
   window.pofNetz=()=>({ohne:ohneNetz(),frisch:NETZ.frisch,krank:NETZ.krank,stand:NETZ.stand,wartet:warte.size,geschickt:NETZ.geschickt,streit:NETZ.streit||0,voll:LA.voll,leer:!ready,an:!!KEY});
   window.pofMisch=(b,m,s)=>misch(b,m,s,'board').wert;window.pofGleich=gleich;
   window.pofLager={docs:()=>[...store].map(([p,x])=>[p,x.data]),wartet:()=>[...warte].map(([p,w])=>({path:p,seit:w.seit,wo:(WO[colOf(p)]||colOf(p))+(artVon(p)&&w.mein&&w.mein.title?' „'+kurz(w.mein.title,40)+'“':'')})),lies:LA.lies,setze:LA.setze,kurz,
+    /* Einträge, die der Server noch nicht hat (für „wartet auf Netz“ im Chat) */
+    offen:p=>{const w=warte.get(p);if(!w||!w.mein)return new Set();const B=new Map(((w.basis||{}).items||[]).map(i=>[i.id,i]));return new Set((w.mein.items||[]).filter(i=>i&&!gleich(B.get(i.id),i)).map(i=>i.id))},
     kopien:()=>LA.lies('kopien').then(L=>(L||[]).sort((a,b)=>b.at-a.at)),kopieWeg:id=>LA.setze('kopien',id),
     /* „Meine nehmen“: die eigene Fassung an genau dieser Stelle einsetzen */
     async kopieNimm(k){const s=await db.doc(k.path).get(),d=s.exists?s.data():null;if(k.weg){await db.doc(k.path).delete()}else if(!k.pf.length||!d)await db.doc(k.path).set(k.meine);else{let x=d;for(const q of k.pf.slice(0,-1)){x=nur(x,q);if(x==null)throw new Error('Die Stelle gibt es nicht mehr.')}const q=k.pf[k.pf.length-1];if(obj(q)){const n=Object.keys(q)[0],i=x.findIndex(y=>y&&y[n]===q[n]);if(i<0)x.push(k.meine);else x[i]=k.meine}else if(k.meine===undefined)delete x[q];else x[q]=k.meine;await db.doc(k.path).set(d)}await LA.setze('kopien',k.id)},
@@ -1477,7 +1489,7 @@ html[data-theme=light] .bibfil{background:rgba(255,255,255,.9)}
 .binfo p{margin:0;font-size:14px;line-height:1.5;color:var(--ink2,var(--ink))}
 .binfo .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 /* Ohne Netz lesen: Schalter je Buch */
-.bi-o{border-top:1px solid var(--line);margin-top:6px;padding-top:4px}.bi-o[hidden]{display:none}
+.bi-o{border:solid var(--line);border-width:1px 0;margin:6px 0 0;padding:3px 0}.bi-o[hidden]{display:none}
 .bi-n{display:flex;align-items:center;gap:14px;min-height:48px;cursor:pointer}.bi-n>span{flex:1;min-width:0}.bi-n b{display:block;font-weight:500;font-size:14px}.bi-n small{display:block;margin-top:2px;font:400 10.5px/1.3 var(--rand);letter-spacing:.02em;color:var(--edge)}
 .bi-n input{position:absolute;opacity:0;width:1px;height:1px}.bi-n i{flex:none;position:relative;width:42px;height:26px;border-radius:13px;background:var(--line2);transition:background-color var(--d1,120ms) var(--ease,ease)}.bi-n i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--bg);transition:transform var(--d2,200ms) var(--ease,ease)}
 .bi-n input:checked+i{background:var(--ink)}.bi-n input:checked+i::after{transform:translateX(16px)}.bi-n input:focus-visible+i{outline:2px solid var(--ink);outline-offset:2px}
@@ -1542,7 +1554,7 @@ html[data-theme=light] .bibfil{background:rgba(255,255,255,.9)}
   <div class="fn" id="bFn"></div>
   <div class="row"><button type="button" class="xbtn" id="bCancel">Abbrechen</button><button type="submit" class="xbtn dark" id="bGo">Hochladen</button></div>
 </form></div>
-<div class="binfo" id="bInfo" role="dialog" aria-modal="true" aria-labelledby="biT"><div class="bi-c"><button class="bi-x" id="biX" aria-label="Schließen"><svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="bi-k"><span id="biC"></span><div><div class="bi-f" id="biF"></div><h2 id="biT"></h2><div class="bi-s" id="biS"></div></div></div><div id="biB"></div><div class="row" id="biA"></div><div class="bi-o" id="biO" hidden></div></div></div>
+<div class="binfo" id="bInfo" role="dialog" aria-modal="true" aria-labelledby="biT"><div class="bi-c"><button class="bi-x" id="biX" aria-label="Schließen"><svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="bi-k"><span id="biC"></span><div><div class="bi-f" id="biF"></div><h2 id="biT"></h2><div class="bi-s" id="biS"></div></div></div><div class="bi-o" id="biO" hidden></div><div id="biB"></div><div class="row" id="biA"></div></div></div>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1646,7 +1658,8 @@ function slot(i){const W=innerWidth<=760?2:4;return{x:(i%W)*230,y:Math.floor(i/W
 function freeSlot(){const els=[...$('bibW').querySelectorAll('.bbook')].map(e=>({x:e.offsetLeft,y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight+40}));
   for(let i=0;i<500;i++){const p=slot(i);if(!els.some(r=>p.x<r.x+r.w+20&&p.x+200>r.x&&p.y<r.y+r.h&&p.y+300>r.y))return p}return slot(0)}
 let SRCH={q:'',books:new Set(),hits:[]},srchT=null;
-function bibSearch(q){clearTimeout(srchT);srchT=setTimeout(async()=>{try{const j=await window.pofFn('bibsuche',{q});if($('bibQ').value.trim().toLowerCase()!==q)return;SRCH={q,books:new Set(j.books||[]),hits:j.hits||[]};draw()}catch(e){}},300)}
+function bibSearch(q){clearTimeout(srchT);srchT=setTimeout(async()=>{try{const j=await window.pofFn('bibsuche',{q});if($('bibQ').value.trim().toLowerCase()!==q)return;SRCH={q,books:new Set(j.books||[]),hits:j.hits||[]};draw()}catch(e){if(e.netz&&$('bibQ').value.trim().toLowerCase()===q){SRCH={q,books:new Set(),hits:[],ohne:1};draw()}}},300)}
+addEventListener('pofnetz',()=>{if(SRCH.ohne&&!pofNetz().ohne){SRCH={q:'',books:new Set(),hits:[]};draw()}});
 function draw(){
   const q=$('bibQ').value.trim().toLowerCase();
   const all=[...BOOKS.values()].sort((a,b)=>(a.at||0)-(b.at||0));
@@ -1685,7 +1698,7 @@ function draw(){
   let hb=$('bibHits');if(!hb){hb=document.createElement('div');hb.id='bibHits';hb.className='bibhits';$('bibv').append(hb)}
   const hits=[];if(q.length>2){if(SRCH.q!==q)bibSearch(q);else for(const h of SRCH.hits){const b=BOOKS.get(h.book);if(b)hits.push({b,i:h.page,sn:h.sn})}
     for(const b of list){(b.texte||[]).forEach((t,i)=>{if(!t)return;const k=t.toLowerCase().indexOf(q);if(k>=0&&hits.length<40)hits.push({b,i,sn:t.slice(Math.max(0,k-50),k+q.length+70)})})}}
-  hb.hidden=!hits.length;hb.innerHTML=hits.length?`<b>${hits.length>=40?'40+':hits.length} Treffer im Text</b>`+hits.map(h=>`<button data-hb="${esc(h.b.id)}" data-hp="${h.i}"><span>${esc(h.b.title||'Buch')} · S. ${h.i+1}</span>${esc(h.sn).replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),m=>'<mark>'+m+'</mark>')}</button>`).join(''):'';
+  const oN=q.length>2&&SRCH.q===q&&SRCH.ohne;hb.hidden=!hits.length&&!oN;if(!hb.hidden){const v=$('bibv'),y=v.getBoundingClientRect().top;let u=0;for(const e of [v.querySelector('.bibbar'),$('bibFil')])if(e&&!e.hidden&&e.offsetParent)u=Math.max(u,e.getBoundingClientRect().bottom-y);if(u)hb.style.top=u+8+'px'}/* unter Suche und Filter, nicht darunter versteckt */hb.innerHTML=oN&&!hits.length?'<b style="margin:0">Im Text suchen braucht Netz. Titel gehen auch so.</b>':hits.length?`<b>${hits.length>=40?'40+':hits.length} Treffer im Text</b>`+hits.map(h=>`<button data-hb="${esc(h.b.id)}" data-hp="${h.i}"><span>${esc(h.b.title||'Buch')} · S. ${h.i+1}</span>${esc(h.sn).replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),m=>'<mark>'+m+'</mark>')}</button>`).join(''):'';
   bSync();
 }
 function fit(){const els=[...$('bibW').querySelectorAll('.bbook,.bgh')];const v=$('bibv');if(!els.length){cam={x:40,y:90,z:1};applyCam();return}
@@ -4619,7 +4632,8 @@ function draw(){
   const ARC=window.pofArch?pofArch.ids(chatData.items,{chat:true}):new Set(),arcOn=!!(window.pofArch&&pofArch.zeig.chat);
   const akt=items.filter(i=>!ARC.has(i.id)),arc=items.filter(i=>ARC.has(i.id));
   w.innerHTML='';let lastDay='';
-  const knopf=(it,b,an)=>{if(role!=='pof'||it.by==='claude'||!b)return;const k=document.createElement('button');k.type='button';k.className='carc';k.dataset.arc=it.id;k.textContent=an?'Zurückholen':'Archivieren';b.append(k)};
+  const oN=pofNetz().ohne?pofLager.offen('tasks/'+chatId):null;/* noch nicht beim Server: am Zettel sagen, dass er wartet */
+  const knopf=(it,b,an)=>{if(oN&&oN.has(it.id)&&b){const tm=b.querySelector('.tm');if(tm)tm.textContent+=' · wartet auf Netz'}if(role!=='pof'||it.by==='claude'||!b)return;const k=document.createElement('button');k.type='button';k.className='carc';k.dataset.arc=it.id;k.textContent=an?'Zurückholen':'Archivieren';b.append(k)};
   if(arc.length){const t=document.createElement('button');t.type='button';t.className='carch';t.setAttribute('aria-pressed',arcOn);t.textContent=(arcOn?'Archiv ausblenden':'Archiv')+' ('+arc.length+')';t.title='Erledigte Nachrichten, sortiert nach Datum';w.append(t);
     if(arcOn){for(const it of arc){const day=fmtD(tOf(it));if(day!==lastDay){lastDay=day;const c=document.createElement('div');c.className='cday';c.textContent=day;w.append(c)}
         const b=bubble(it);if(b){b.classList.add('arch');knopf(it,b,true);w.append(b)}}
@@ -4659,6 +4673,7 @@ async function init(){
 }
 window.chatInit=init;
 addEventListener('pofreg',()=>{try{if(chatData)draw()}catch(e){}});
+addEventListener('pofnetz',()=>{try{if(chatData&&(pofNetz().wartet||$('chatWrap').innerText.includes('wartet auf Netz')))draw()}catch(e){}});
 $('chatWrap').addEventListener('click',async e=>{const t=e.target.closest('.carch');if(t){pofArch.zeig.chat=!pofArch.zeig.chat;draw();if(pofArch.zeig.chat)requestAnimationFrame(()=>requestAnimationFrame(()=>{$('chatScroll').scrollTop=0}));return}
   const k=e.target.closest('.carc');if(!k){const b=e.target.closest('.bub');if(b&&!e.target.closest('a,button,audio'))b.classList.toggle('zeig');return}
   if(!chatData||!chatId)return;const nd=JSON.parse(JSON.stringify(chatData));const it=(nd.items||[]).find(i=>i.id===k.dataset.arc);if(!it)return;
@@ -6112,7 +6127,8 @@ $('hToday').addEventListener('click',e=>{if(e.target.closest('[data-fb]')){e.sto
    const dot=$('rlDot'),st=$('rlStat'),img=$('rlImg'),emp=$('rlEmpty');if(!dot)return;
    const pAge=Pu&&Pu.ts?Date.now()-Pu.ts:1e12,online=pAge<25000,warm=L&&L.ts&&Date.now()-L.ts<20000;
    dot.className='rldot'+(online?' on':'');
-   if(online)st.textContent='live · '+(Pu.doc||'Rhino')+(Pu.objs?(' · '+Pu.objs.toLocaleString('de-DE')+' Objekte'):'')+(warm?'':' · Bild kommt …');
+   if(window.pofNetz&&pofNetz().ohne)st.textContent='Ohne Netz.'+(Pu&&Pu.ts?' Zuletzt live vor '+rlAgo(pAge)+'.':'');
+   else if(online)st.textContent='live · '+(Pu.doc||'Rhino')+(Pu.objs?(' · '+Pu.objs.toLocaleString('de-DE')+' Objekte'):'')+(warm?'':' · Bild kommt …');
    else st.textContent=(Pu&&Pu.ts?'zuletzt live vor '+rlAgo(pAge)+'. ':'')+'Rhino ist zu oder der Mac schläft. Sobald Rhino 9 offen ist, startet die Live-Ansicht von selbst.';
    if(!L||!L.img)return;
    if(L.img&&L.img!==img.dataset.cur){img.src=L.img;img.dataset.cur=L.img;img.hidden=false;if(emp)emp.style.display='none'}
@@ -6129,7 +6145,7 @@ $('hToday').addEventListener('click',e=>{if(e.target.closest('[data-fb]')){e.sto
      const q=(cur.q||[]).slice(-40);q.push({id:'c'+seq,seq,op,arg,ts:Date.now(),by:'pof'});
      await d.doc('rhino/cmd').set({seq,q});
      if(hint){hint.textContent='an Rhino geschickt ✓';setTimeout(()=>{if(hint.textContent.indexOf('✓')>=0)hint.textContent=''},2500)}
-   }catch(e){if(hint)hint.textContent='ging nicht: '+(e.message||e)}}
+   }catch(e){if(hint)hint.textContent=(e.netz?'':'ging nicht: ')+(e.message||e)}}
  document.addEventListener('click',e=>{const b=e.target.closest('#rlive [data-c]');if(b){e.preventDefault();sendCmd(b.dataset.c)}});
  document.addEventListener('submit',e=>{if(e.target&&e.target.id==='rlCmdF'){e.preventDefault();const v=$('rlCmd').value.trim();if(v){sendCmd('cmd:'+v);$('rlCmd').value=''}}});
  /* Mit dem Finger/Maus auf dem Bild drehen; zwei Finger oder Mausrad = zoomen */

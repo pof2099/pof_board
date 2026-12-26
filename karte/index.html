@@ -318,9 +318,9 @@ $('ov').addEventListener('click',e=>{const t=e.target,s=t.closest('[data-set]');
   const o=t.closest('[data-ort]');if(o){listeZu(true);fotoOrt(fotoOrte().find(x=>x.n===o.dataset.ort)||{n:o.dataset.ort,l:[]});return}
   const r=t.closest('[data-p]');if(r){const p=alle().find(x=>x.id===r.dataset.p);if(p.lat!=null)zu(p);else r.querySelector('[data-set]').click()}});
 /* Ortssuche in der Welt: Treffer bekommt denselben Kreis wie ein Projekt */
-async function welt(){const q=$('q').value.trim();if(!q)return;try{const j=await(await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q))).json();
+async function welt(){const q=$('q').value.trim();if(!q)return;try{const j=await(await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q),{signal:AbortSignal.timeout(9000)})).json();
   if(j[0])hier(+j[0].lat,+j[0].lon,String(j[0].display_name||q).split(',').slice(0,2).join(','),/city|town|state|country|county|region|administrative/.test(j[0].type+' '+j[0].addresstype)?1500:0);
-  else listeAuf('<p class="txt">Diesen Ort finde ich nicht.</p>')}catch(x){listeAuf('<p class="txt">Die Ortssuche ist gerade nicht erreichbar.</p>')}}
+  else listeAuf('<p class="txt">Diesen Ort finde ich nicht.</p>')}catch(x){{let o=false;try{o=parent.pofNetz().ohne}catch(e){}listeAuf('<p class="txt">'+(o?'Orte in der Welt suchen braucht Netz. Deine Projekte findest du auch so.':'Die Ortssuche ist gerade nicht erreichbar.')+'</p>')}}}
 function hier(lat,lng,t,r){listeZu();if(fOn)fotos(false);zu({id:'hier',hier:1,genau:true,t:t||'Dieser Ort',lat,lng,r:r||0})}
 const fernBild=()=>$('map').classList.toggle('welt',map.getZoom()<4);map.on('zoomend',fernBild);
 map.on('zoomend',()=>{if(akt&&akt.rad&&!drawing&&!setze)kreisMal()});
