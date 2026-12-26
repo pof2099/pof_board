@@ -430,13 +430,13 @@ $('expAll').onclick=()=>cur.T.forEach((t,i)=>setTimeout(()=>ladeTeil(t.k),i*450)
 $('gedruckt').onclick=()=>window.pofGedruckt&&pofGedruckt({snap:()=>{R.render(scene,cam);return canvas.toDataURL('image/jpeg',.88)},titel:`${P.art==='steh'?'Stehlampe':'Tischlampe'} ${de(P.H)} mm · ${P.muster}`,art:'lampenfuss',daten:{...P}});
 /* Foto fürs Regal (regal.js): die ganze Lampe von schräg vorn, ohne Boden und Raum, durchsichtiger Hintergrund. Alles in einem Zug, auf der Bühne sieht man nichts davon. */
 window.pofFreiFoto=m=>{const steh=P.art==='steh',h=cur.oben+10,b=Math.max(cur.breit,P.D)*1.25+160,H=Math.round(m),W=Math.round(H*b/h),raum=scene.getObjectByName('kontext'),alt={bg:scene.background,p:cam.position.clone(),t:ctl.target.clone(),a:cam.aspect,pr:R.getPixelRatio(),r:raum&&raum.visible,f:floor.visible};
-  scene.background=null;floor.visible=false;if(raum)raum.visible=false;R.setPixelRatio(1);R.setSize(W,H,false);cam.aspect=W/H;const d=h*1.12/(2*Math.tan(Math.PI/12));cam.position.set(d*.5,-d*.84,h/2+d*.2);cam.lookAt(0,0,h/2-h*.01);cam.updateProjectionMatrix();R.render(scene,cam);
+  scene.background=null;floor.visible=false;if(raum)raum.visible=false;R.setPixelRatio(1);R.setSize(W,H,false);cam.aspect=W/H;cam.zoom=1;const d=h*1.12/(2*Math.tan(Math.PI/12));cam.position.set(d*.5,-d*.84,h/2+d*.2);cam.lookAt(0,0,h/2-h*.01);cam.updateProjectionMatrix();R.render(scene,cam);
   const k=document.createElement('canvas');k.width=W;k.height=H;const x=k.getContext('2d',{willReadFrequently:true});x.drawImage(canvas,0,0);
   scene.background=alt.bg;floor.visible=alt.f;if(raum)raum.visible=alt.r;R.setPixelRatio(alt.pr);cam.position.copy(alt.p);cam.lookAt(alt.t);cam.aspect=alt.a;resize();R.render(scene,cam);
   /* auf die Lampe zuschneiden, etwas Rand lassen */
   const D=x.getImageData(0,0,W,H).data;let x0=W,x1=0,y0=H,y1=0;for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(D[4*(j*W+i)+3]>12){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
   if(x1<=x0)return null;const r=8,o=document.createElement('canvas');o.width=x1-x0+1+2*r;o.height=y1-y0+1+2*r;o.getContext('2d').drawImage(k,r-x0,r-y0);return o};
-function resize(){pofWant();const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function resize(){pofWant();const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.zoom=Math.min(1,cam.aspect/.74);/* schmale Bühne (halber Schirm): weiter weg, sonst steckt oben alles hinter den Leisten */cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);resize();rebuild();
 kx=mountKontext(THREE,{scene,cam,ctl,stage,hide:[floor],light:key,mode:'stand',key:'lampenfuss',minView:300,size:()=>({w:Math.max(cur.breit,P.D),d:Math.max(cur.breit,P.D),h:cur.oben}),onChange:k=>{const raum=scene.getObjectByName('kontext'),steh=P.art==='steh';if(raum)raum.visible=!steh;if(steh)floor.visible=true;if(k==='cube')licht()}});   /* „Fotos für Etsy“ stellt sonst auch die Stehlampe aufs Regal */
 if(P.art==='steh'&&kx.get()!=='cube')kx.set('cube');

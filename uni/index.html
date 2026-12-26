@@ -140,13 +140,15 @@ draw();
 
 /* Wettbewerbe: Claude sucht automatisch (Architektur und Fotografie) und schreibt sie in den Eintrag uni/wettbewerbe */
 let WB={ts:0,list:[]},wbF='Alle';
+/* status „abgeschickt“ (setzt Claude, wenn pof abgegeben hat): keine Frist mehr, steht unten in der Liste */
+const weg=x=>/abgeschickt|eingereicht/i.test(x.status||'');
 function wbDraw(){
  const fs=['Alle','Architektur','Foto und Kunst','Bauen und Basteln','Bald fällig'],RE={'Architektur':/archit|städte|landschaft/i,'Foto und Kunst':/foto|kunst|film|illustr/i,'Bauen und Basteln':/design|maker|bast|handwerk|3d|technik|möbel/i};
  el('wbf').innerHTML=fs.map(o=>`<option${wbF===o?' selected':''} value="${o}">${o==='Alle'?'Alle Fächer':o}</option>`).join('');
  el('wbst').textContent=WB.ts?'· Stand '+new Date(WB.ts).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}):'· Claude füllt die Liste beim nächsten Check';
- let L=(WB.list||[]).filter(x=>{const d=tageBis(x.bis);return(d==null||d>=0)&&(!RE[wbF]||RE[wbF].test(x.fach||''))&&(wbF!=='Bald fällig'||d!=null&&d<=45)}).sort(nachFrist);
+ let L=(WB.list||[]).filter(x=>{const d=tageBis(x.bis);return(d==null||d>=0)&&(!RE[wbF]||RE[wbF].test(x.fach||''))&&(wbF!=='Bald fällig'||!weg(x)&&d!=null&&d<=45)}).sort((a,b)=>weg(a)-weg(b)||nachFrist(a,b));
  el('wbN').textContent=(WB.list||[]).length?(wbF==='Alle'?L.length:L.length+' von '+(WB.list||[]).length):'';
- el('wb').innerHTML=L.length?L.map(x=>zeile({id:'w:'+x.name,d:tageBis(x.bis),t:x.name,s:[x.fach,x.empfehlung==='ja'?'bewerben':x.empfehlung==='nein'?'eher nicht':x.empfehlung].filter(Boolean).join(' · '),h:`<p><b>Frist ${e(x.frist||'siehe Seite')}</b>${x.wer?'<br>'+e(x.wer):''}</p>${x.passt?`<p>Passt zu ${e(x.passt)}</p>`:''}<div class="zk">${link(x.url||'#','Seite öffnen')}${x.bis?`<button type="button" data-ics="${e(x.name)}">In Kalender</button>`:''}</div>`})).join(''):'<p class="n">Keine Einträge.</p>'}
+ el('wb').innerHTML=L.length?L.map(x=>zeile({id:'w:'+x.name,d:weg(x)?null:tageBis(x.bis),r:weg(x)?'abgeschickt':'',t:x.name,s:[x.fach,weg(x)?'':x.empfehlung==='ja'?'bewerben':x.empfehlung==='nein'?'eher nicht':x.empfehlung].filter(Boolean).join(' · '),h:`<p><b>Frist ${e(x.frist||'siehe Seite')}</b>${x.wer?'<br>'+e(x.wer):''}</p>${x.passt?`<p>Passt zu ${e(x.passt)}</p>`:''}<div class="zk">${link(x.url||'#','Seite öffnen')}${x.bis?`<button type="button" data-ics="${e(x.name)}">In Kalender</button>`:''}</div>`})).join(''):'<p class="n">Keine Einträge.</p>'}
 el('wbf').addEventListener('change',ev=>{wbF=ev.target.value;wbDraw()});
 document.addEventListener('click',ev=>{const ic=ev.target.closest('[data-ics]');if(ic){const x=(WB.list||[]).find(y=>y.name===ic.dataset.ics);if(x)icsOne(x)}});
 /* Kalender: ein Eintrag als .ics, oder alle als Abo (aktualisiert sich selbst) */

@@ -123,7 +123,7 @@ body.guest #hToday,body.guest .hgr.leer{display:none!important}
 #aufPop textarea{width:100%;box-sizing:border-box;margin-top:8px;border:1px solid var(--line2);background:transparent;color:inherit;border-radius:var(--r-ctl,6px);padding:10px;font:inherit;font-size:14px}
 .it.neuIt{outline:2px solid #c5452b;outline-offset:3px;border-radius:6px}.it.neuIt::after{content:'neu';position:absolute;top:-10px;right:-6px;background:#c5452b;color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:var(--r-pill,8px)}.ti .neuN{display:inline-block;margin-left:6px;background:#c5452b;color:#fff;font-size:10.5px;min-width:17px;text-align:center;padding:0 5px;border-radius:var(--r-pill,8px);line-height:17px}
 .fauf{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding:9px 2px}.fauf i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:5px;background:#888}.fauf i.ok{background:var(--ok,#2fbf71)}.fauf i.w{background:#e5a50a}.fauf i.q{background:#2f6fd0}.fauf i.n{background:#d2462f}.fauf .fat{font-size:14px;line-height:1.4}.fauf small{color:var(--mute)}
-.fdurch{display:block;width:100%;border:0;background:#c5452b;color:#fff;border-radius:var(--r-frame,3px);padding:14px 16px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;margin:6px 0 14px;text-align:left}.fdurch small{display:block;font-weight:400;opacity:.85;font-size:13px;margin-top:2px}
+.fdurch{display:block;width:100%;border:0;background:var(--mark);color:var(--mark-ink);border-radius:var(--r-frame,3px);padding:14px 16px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;margin:6px 0 14px;text-align:left}.fdurch small{display:block;font-weight:400;opacity:.85;font-size:13px;margin-top:2px}
 </style>
 <style>
 /* eigene App: Anmeldung, Offline, Handy */
@@ -445,7 +445,7 @@ html[data-theme=light] body::after{background:linear-gradient(to bottom,#f4f4f1 
 .area{border:1px solid var(--line);border-radius:var(--r-ctl,6px);padding:0 6px}
 .due.soon{color:var(--red);font-weight:500}
 .sfoot{border-top:1px solid var(--line);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.linkb{background:none;border:0;padding:4px 0;color:var(--mute);font-size:12px}
+.linkb{background:none;border:0;padding:4px 0;color:var(--mute);font-size:12px}.sfoot .linkb{min-width:min-content}
 .linkb:hover{color:var(--ink)}
 .empty{padding:24px 16px;color:var(--mute)}
 .fo{display:grid;grid-template-columns:20px 20px 1fr auto auto auto;gap:4px;align-items:center;padding:6px 8px;border-radius:8px;cursor:pointer;user-select:none;margin-top:4px;font-weight:600}
@@ -2271,7 +2271,7 @@ $('shareB').onclick=async()=>{if(window.pofShareOpen)return window.pofShareOpen(
   catch(e){colOf.set(id,from);toast('Konnte nicht umstellen ('+(e.code||'Fehler')+').')}
   finally{setTimeout(()=>moving.delete(id),3000)}fillHead();renderList()};
 $('chkT').onclick=()=>{const c=$('checks');c.classList.toggle('closed');$('chkT').setAttribute('aria-pressed',!c.classList.contains('closed'));$('chkT').classList.toggle('on',!c.classList.contains('closed'))};
-$('chkT').classList.add('on');if(matchMedia('(max-width:760px)').matches)$('chkT').click();$('hdB').onclick=()=>{const o=document.body.classList.toggle('hdopen');$('hdB').setAttribute('aria-pressed',o);$('hdB').classList.toggle('on',o)};
+$('chkT').classList.add('on');/* unter 1100 px bleibt neben Leiste, Liste und Checkliste kaum Leinwand: dort zugeklappt starten */if(matchMedia('(max-width:1100px)').matches)$('chkT').click();$('hdB').onclick=()=>{const o=document.body.classList.toggle('hdopen');$('hdB').setAttribute('aria-pressed',o);$('hdB').classList.toggle('on',o)};
 
 /* ---------- Checkliste ---------- */
 function renderChecks(){
@@ -4805,7 +4805,7 @@ wf.addEventListener('load',()=>{let cw,h='';try{cw=wf.contentWindow;h=clean(cw.l
     if(clean(u.href)===h)return;expect='push';loading(true,u.href);cw.location.assign(u.href)});
     cw.pofBack=webBack;
     edgeSwipe(cw,webBack,()=>wf);
-    if(!d.getElementById('pofInApp')){const st=d.createElement('style');st.id='pofInApp';st.textContent='.topbar,.top>a[href="../"],.top>a[href="./"]{display:none!important}#panel{padding-top:60px!important}.wrap>.top{display:none!important}.wrap{padding-top:calc(58px + env(safe-area-inset-top))!important}@media(max-width:760px){#panel{padding-top:16px!important}}@media(min-width:761px){#panel{padding-bottom:72px!important}}';d.head.appendChild(st)}}catch(e){}});
+    if(!d.getElementById('pofInApp')){const st=d.createElement('style');st.id='pofInApp';st.textContent='.topbar,.top>a[href="../"],.top>a[href="./"]{display:none!important}#panel{padding-top:60px!important}.wrap>.top{display:none!important}.wrap{padding-top:calc(58px + env(safe-area-inset-top))!important}@media(max-width:760px){#panel{padding-top:16px!important}}.pofUL #panel{padding-bottom:72px!important}';d.head.appendChild(st);/* Zurück liegt am Rechner unten links: Platz unter dem Ende der Bedienfelder */d.documentElement.classList.toggle('pofUL',!matchMedia('(max-width:760px)').matches)}}catch(e){}});
 /* Zurück-Knopf verschiebbar: festhalten und ziehen, er rastet an Ecken und Seiten ein (je für Website/Shop und App-Seiten gemerkt) */
 const SNAPS={tl:[0,0],tc:[.5,0],tr:[1,0],ml:[0,.5],mr:[1,.5],bl:[0,1],bc:[.5,1],br:[1,1]};
 const bkKind=()=>{try{return /\/(web|store)\//.test(wf.contentWindow.location.pathname)?'web':'app'}catch(e){return 'app'}};
@@ -5749,7 +5749,7 @@ window.pofZahlAmSymbol=async an=>{try{if(!navigator.setAppBadge)return false;if(
   /* v427/v403: die nächsten drei. Erst Empfohlenes und Kalender, dann der Rest; gezeigt nach Datum. Läuft vorher eine Anmeldung ab, zählt sie. */
   const fristen=()=>{const now=Date.now(),tag=864e5,heute=new Date().setHours(0,0,0,0);
     const ziel=x=>{const m=/Anmeld\D*(\d\d?)\.(\d\d?)\./i.exec(x.frist||'');if(m){const b=new Date(x.bis);let t=new Date(b.getFullYear(),m[2]-1,+m[1],23,59);if(t>b)t.setFullYear(t.getFullYear()-1);if(+t>now)return{bis:+t,was:'Anmeldung bis'}}return{bis:x.bis,was:'bis'}};
-    const A=WBL.filter(x=>x.bis&&x.bis>now-tag&&x.empfehlung!=='nein').map(x=>({name:x.name,ja:x.empfehlung==='ja',...ziel(x)}));
+    const A=WBL.filter(x=>x.bis&&x.bis>now-tag&&x.empfehlung!=='nein'&&!/abgeschickt|eingereicht/i.test(x.status||'')).map(x=>({name:x.name,ja:x.empfehlung==='ja',...ziel(x)}));
     const K=KAL.map(x=>({name:x.titel||x.name||'Termin',bis:+new Date(x.bis),was:x.ort?x.ort+',':'am',ja:true})).filter(x=>x.bis&&x.bis>now-tag);
     FR=[...A,...K].sort((a,b)=>((a.ja?0:1)-(b.ja?0:1))||a.bis-b.bis).slice(0,3).sort((a,b)=>a.bis-b.bis).map(x=>({name:x.name,d:Math.round((new Date(x.bis).setHours(0,0,0,0)-heute)/tag),frist:x.was+' '+new Date(x.bis).toLocaleDateString('de-DE',{day:'numeric',month:'long'})}));renderHome()};
   db.doc('uni/wettbewerbe').onSnapshot(s=>{WBL=(s.exists&&s.data().list)||[];fristen()},()=>{});

@@ -47,6 +47,7 @@ input[type=file]{display:none}
 #size{text-align:left;cursor:pointer}.btn:disabled,.seg button:disabled{opacity:.4;cursor:default}#size .st{display:block;margin-top:4px}#size .st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:0}
 #size .ok{color:var(--green)}#size .warn{color:var(--amber)}#size .bad{color:var(--red)}
 #marke{position:absolute;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;border:2.5px solid var(--red);border-radius:50%;z-index:4;pointer-events:none}
+@media(min-width:761px) and (max-width:1100px){#stage .size{top:66px}}   /* halber Schirm: die Legende hat zwei Zeilen */
 @media(max-width:760px){.legend{display:none}.size .lang{display:none}#stage .hint{display:none}.ablauf .rn{min-width:88px}}
 @media(hover:hover) and (pointer:fine){.ablauf button:hover,.teile button:not(.on):hover,.schritt button:hover,.funde button:not(.on):hover{border-color:var(--ink2)}}
 </style>
