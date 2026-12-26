@@ -60,7 +60,7 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||r.cache
  if(r.headers.has('range'))return;
  /* Bilder und Schriften: sofort die Kopie. Ist sie älter als ein Tag, wird sie im Hintergrund erneuert, das nächste Mal ist das neue Bild da. */
  if(ruht&&!WECHSELT.test(u.pathname)){e.respondWith((async()=>{const a=await such(k);const alt=!a||Date.now()-(Date.parse(a.headers.get('date'))||0)>864e5;
-   if(alt){const n=vomNetz(r).then(x=>{if(x.status===200)e.waitUntil(lege(BILD,k,x.clone()));return x});if(!a)return n;e.waitUntil(n.then(()=>{},()=>{}))}return a})().catch(async()=>await hat(FEST,k.replace('/web/img/','/web/t/'))||LEER(r)));return}/* großes Foto fehlt: das kleine zeigen */
+   if(alt){const n=vomNetz(r).then(x=>{if(x.status===200)e.waitUntil(lege(BILD,k,x.clone()));return x});if(!a)return n;e.waitUntil(n.then(()=>{},()=>{}))}return a})().catch(async()=>await hat(FEST,k.replace('/web/img/','/web/t/'),{ignoreSearch:true})||LEER(r)));return}/* großes Foto fehlt: das kleine zeigen */
  /* Seiten, Skripte, JSON: beim Server nachfragen. Antwortet er nicht schnell genug und es gibt eine Kopie, kommt die Kopie; die neue Fassung liegt dann fürs nächste Mal bereit.
     Eine Seite zählt erst, wenn sie ganz da ist: Auf gedrosseltem Netz (64 kbit/s) kommt der Anfang sofort und der Rest nach einer halben Minute */
  let ablage,klon,ganz;const skript=!nav&&/\.(js|css)$/.test(u.pathname),n=vomNetz(r).then(x=>{if(skript)klon=x.clone();if(x.status===200){

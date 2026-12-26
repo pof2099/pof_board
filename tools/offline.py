@@ -44,8 +44,8 @@ def bau():
     fo = []
     for p in json.load(open('web/projects.json', encoding='utf-8')):
         n = ([p['c'][0] + '.' + p['c'][1]] if p.get('c') else []) + ([p['i'][0][0] + '.jpg'] if p.get('i') else []); fo += [q for q in ('web/t/' + x for x in n) if os.path.exists(q)]
-    for d, wahl in (('verlauf/tage', ''), ('posten/daumen', ''), ('claude_bilder', ''), ('social/bilder', ''), ('store/img', '_01_')):
-        for a, _, fs in os.walk(d): fo += [os.path.join(a, f) for f in sorted(fs) if wahl in f and re.search(r'\.(jpe?g|png|webp)$', f) and os.path.getsize(os.path.join(a, f)) < 400e3]
+    for d, wahl in (('verlauf/tage', ''), ('posten/daumen', ''), ('claude_bilder', ''), ('social/bilder', ''), ('store/img', '_01_|gutschein'), ('web/t/zeichnungen', '')):
+        for a, _, fs in os.walk(d): fo += [os.path.join(a, f) for f in sorted(fs) if re.search(wahl, f) and re.search(r'\.(jpe?g|png|webp)$', f) and os.path.getsize(os.path.join(a, f)) < 400e3]
     G = {'karten': [eig('lernkarten/' + f) for f in sorted(os.listdir('lernkarten')) if f.endswith('.json')], 'kp': [eig(p) for p in kp], 'boards': [eig(p) for p in dict.fromkeys(rest)], 'modell': [eig('modellbau/daten/' + f) for f in sorted(os.listdir('modellbau/daten'))], 'fotos': [eig(p) for p in dict.fromkeys(fo)]}
     S += [f for f in re.findall(r"'([^']+)'", re.search(r'FILES=\[(.*?)\]', lies('sw.js')).group(1)) if f not in S and f != './' and not OHNE.match(f)]   # Zeichen fürs Handy
     S = sorted(S); H = [summe(p + 'index.html' if p.endswith('/') else p) for p in S]
