@@ -15,7 +15,7 @@
     ".dwg"
    ],
    "rhino": "Rhino 7, 8 und 9",
-   "groesse_mb": 9.8,
+   "groesse_mb": 5.8,
    "preis": 12,
    "bild": "img/staffage/kueche_01_titel.jpg",
    "bilder": [
@@ -45,7 +45,7 @@
     ".dwg"
    ],
    "rhino": "Rhino 7, 8 und 9",
-   "groesse_mb": 11.4,
+   "groesse_mb": 7.1,
    "preis": 12,
    "bild": "img/staffage/cafe_01_titel.jpg",
    "bilder": [
@@ -85,6 +85,36 @@
     "img/staffage/bad_04_nah.jpg",
     "img/staffage/bad_05_ansichten.jpg",
     "img/staffage/bad_06_beispiel_grundriss.jpg"
+   ],
+   "lizenz": "Für eigene Projekte, auch Wettbewerbe, Uni und Kundenarbeiten. Die Dateien selbst nicht weitergeben oder weiterverkaufen.",
+   "lizenz_en": "For your own projects, including competitions, university and client work. Do not pass on or resell the files themselves.",
+   "status": "bald"
+  },
+  {
+   "id": "wohnen",
+   "titel": "Wohnen",
+   "titel_en": "Home",
+   "text": "40 Teile für Wohnung und Küche: Betten, Sofas, Esstische, Küchen, Schränke, Garderobe und die Bewegungsflächen am Bett nach DIN 18040 als Planungshilfe. Jedes als 3D-Block, Grundriss und zwei Ansichten. In echten Maßen (Meter), mit einer Beispielwohnung (3 Zimmer, 76 m²).",
+   "text_en": "40 pieces for flats and kitchens: beds, sofas, dining tables, kitchens, wardrobes, a coat rack and the DIN 18040 clear floor spaces beside the bed as a planning aid. Each as a 3D block, plan and two elevations. Real-world sizes in metres, with an example flat (two bedrooms, 76 m²).",
+   "beschreibung": "40 Teile für Wohnung und Küche: Betten, Sofas, Esstische, Küchen, Schränke, Garderobe und die Bewegungsflächen am Bett nach DIN 18040 als Planungshilfe. Jedes als 3D-Block, Grundriss und zwei Ansichten. In echten Maßen (Meter), mit einer Beispielwohnung (3 Zimmer, 76 m²).",
+   "beschreibung_en": "40 pieces for flats and kitchens: beds, sofas, dining tables, kitchens, wardrobes, a coat rack and the DIN 18040 clear floor spaces beside the bed as a planning aid. Each as a 3D block, plan and two elevations. Real-world sizes in metres, with an example flat (two bedrooms, 76 m²).",
+   "objekte": 40,
+   "anzahl": 40,
+   "formate": [
+    ".3dm",
+    ".dwg"
+   ],
+   "rhino": "Rhino 7, 8 und 9",
+   "groesse_mb": 15.0,
+   "preis": 12,
+   "bild": "img/staffage/wohnen_01_titel.jpg",
+   "bilder": [
+    "img/staffage/wohnen_01_titel.jpg",
+    "img/staffage/wohnen_02_uebersicht_3d.jpg",
+    "img/staffage/wohnen_03_grundriss.jpg",
+    "img/staffage/wohnen_04_nah.jpg",
+    "img/staffage/wohnen_05_ansichten.jpg",
+    "img/staffage/wohnen_06_beispiel_grundriss.jpg"
    ],
    "lizenz": "Für eigene Projekte, auch Wettbewerbe, Uni und Kundenarbeiten. Die Dateien selbst nicht weitergeben oder weiterverkaufen.",
    "lizenz_en": "For your own projects, including competitions, university and client work. Do not pass on or resell the files themselves.",
