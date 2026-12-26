@@ -177,6 +177,7 @@ function ueberall(i){var s=feld(i);if(!s)return;var box=document.createElement('
 var _oeffne=oeffne;oeffne=function(i){_oeffne(i);ueberall(i)};
 kan();
 function zu(){$('sh').classList.remove('on')}
+window.pofEbeneZu=function(){if(!$('sh').classList.contains('on'))return false;zu();return true};
 $('sh').onclick=function(e){if(e.target===$('sh'))zu()};
 
 /* Claudes geplante Posts: D.vor = [{id,titel,text,d,zeit,warum,pl,bild,bilder, art:'karussell'|'reel'}].

@@ -570,7 +570,7 @@ body.seite .kopf,body.mn .kopf{background:var(--bg);border-bottom:1px solid var(
 .tl i span:last-child{color:var(--ink2)}
 .tl.cut{background:none;border-color:transparent}
 .tl.cut img{object-fit:contain;border-radius:0}
-.tl.neu i span:first-child{color:var(--ink)}
+.tl.neu i{flex-wrap:wrap}.tl.neu i span:first-child{color:var(--ink)}
 @media(hover:hover) and (pointer:fine){.tl:not(.cut):hover{border-color:var(--ink2)}}
 
 /* Randzeile unten: was in der Mitte liegt, Preis in Randschrift, ein gefüllter Knopf */
@@ -624,8 +624,12 @@ body.seite .seiten{opacity:1;visibility:visible;transition:opacity var(--d2) var
   .menu{padding-top:calc(112px + env(safe-area-inset-top))}
   .menu .grp button{font-size:34px}
   .seiten{padding-top:calc(100px + env(safe-area-inset-top))}
-  .rand{padding-top:40px}
+  .rand{padding-top:40px;background:linear-gradient(color-mix(in srgb,var(--bg) 0%,transparent),var(--bg) 40px)}
   .rand b{font-size:15px}
+  /* in der App liegt unten links der Zurück-Knopf: „Ansehen“ steht darüber, der Hinweis daneben (vorher verdeckt; und nichts springt, wenn er geht) */
+  .drin .rand{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+  .drin .cfoot{padding-bottom:calc(72px + env(safe-area-inset-bottom))}.drin .pvbody,.drin .seiten{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  .drin .tipp:not(.weg){position:absolute;left:112px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));height:44px;margin:0;display:grid;place-items:center}
 }
 @media (prefers-reduced-motion:reduce){.fl,.menu,.seiten,.reiter button::after{transition:opacity 150ms ease!important}}
 </style>
@@ -960,7 +964,7 @@ function ausHash(){if(hashFertig)return;const m=/^#(print|vase|kat|gut|ton|staff
 addEventListener('hashchange',()=>{if(!location.hash){if($('pv').classList.contains('on'))closeP();return}
   if(!$('pv').classList.contains('on')||!cur||location.hash!=='#'+(cur.type==='gut'||cur.type==='ton'||cur.type==='kat'?cur.type:cur.type)+'-'+cur.id){hashFertig=false;ausHash()}});
 {const q=new URLSearchParams(location.search);let f0='';try{f0=sessionStorage.getItem('pofShopF')||''}catch(_){}if(!['','print','vase','staffage','gut'].includes(f0))f0='';if(q.get('v'))f0=FILTER_AUS[q.get('v')]??f0;FILTER=f0}
-$('tipp').textContent=T('Ziehen, zoomen, antippen zum Ansehen');bauen(true,true);requestAnimationFrame(frame);
+$('tipp').textContent=T('Ziehen, zoomen, antippen');bauen(true,true);requestAnimationFrame(frame);
 setTimeout(()=>{if(location.hash==='#widerrufen'){show('faq');setTimeout(()=>$('widerrufen').scrollIntoView(),80)}else ausHash()},0);
 
 /* Toast */
@@ -1030,7 +1034,7 @@ function drawRoom(){const r=$('pvRoom'),im=$('pvImg');[...$('pvRooms').children]
   r.innerHTML=`<div class="pp${gross?' gross':''}${fr?' fr':''}" style="width:${pw}%;top:${mitte}%;--ar:${hcm/wcm}"><div class="mat"><img src="${esc(cur.img)}" alt="${esc(cur.name)} an der Wand"></div>${gross?'<i class="clip l"></i><i class="clip r"></i>':''}</div>
    <div class="scale"><span class="wm">${T('Wand 3,2 m breit · Sideboard 1,8 m')} · </span>Print ${String(wcm).replace('.',',')} × ${String(hcm).replace('.',',')} cm</div>`}
 /* Etsy-Bilder (nur in der pof-App): im Raum, gerahmt, Detail – je 2000 × 2000 px */
-window.POF_IN_APP=(()=>{try{return window.parent!==window&&!!window.parent.claude}catch(e){return false}})();
+window.POF_IN_APP=(()=>{try{return window.parent!==window&&!!window.parent.claude}catch(e){return false}})();if(POF_IN_APP)document.body.classList.add('drin');
 $('pvEtsy').onclick=async()=>{const b=$('pvEtsy');b.textContent='Baue …';try{
   const img=await new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=cur.img});
   const N=2000,mk=()=>{const c=document.createElement('canvas');c.width=c.height=N;return [c,c.getContext('2d')]};const land=img.width>img.height,ar=img.height/img.width;const out=[];
@@ -1137,10 +1141,11 @@ function renderCart(){
 document.getElementById('cart').addEventListener('click',e=>{const pz=e.target.closest('[data-pdz]');if(pz){const [t,id]=pz.dataset.pdz.split(':');closeCart();openP(t,id)}});
 $('citems').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){cart.splice(+b.dataset.k,1);save();renderCart()}});
 function versandNoetig(){return cart.some(i=>i.k!=='staffage')}
-function openCart(){renderCart();$('cart').classList.add('on')}
+function openCart(){renderCart();$('cart').classList.add('on');$('toast').classList.remove('on')}/* der Korb zeigt es selbst, die Meldung lag auf dem Bestellknopf */
 function closeCart(){$('cart').classList.remove('on')}
 $('openCart').onclick=openCart;{const pc=$('pvCart');if(pc){pc.onclick=openCart;pc.onkeydown=e=>{if(e.key==='Enter')openCart()}}}save();$('openCart').onkeydown=e=>{if(e.key==='Enter')openCart()};
-$('closeCart').onclick=closeCart;$('cart').addEventListener('click',e=>{if(e.target===$('cart'))closeCart()});
+$('closeCart').onclick=closeCart;
+window.pofEbeneZu=()=>{if($('cart').classList.contains('on'))closeCart();else if($('pv').classList.contains('on'))closeP();else if(document.body.classList.contains('mn'))menu(false);else if(document.body.classList.contains('seite'))seiteZu();else return false;return true};$('cart').addEventListener('click',e=>{if(e.target===$('cart'))closeCart()});
 vorschauMal();
 /* Kasse: Stripe Checkout über unsere Funktion – Preise rechnet der Server, Bestellung landet automatisch als Auftrag in der App */
 const KASSE='https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse';
@@ -1180,7 +1185,7 @@ function stfAnsicht(){const p=cur;$('pvName').textContent=stfT(p,'titel');
 $('pvBilder').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;$('pvImg').src=b.dataset.u;[...$('pvBilder').children].forEach(x=>x.setAttribute('aria-pressed',x===b))});
 fetch('staffage.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(d=>{window.STAFFAGE=stfPakete(d);malStaffage();ausHash()});
 /* Sprache umgeschaltet: Staffage neu schreiben (Texte aus der JSON kennt sprache.js nicht) */
-{const lb=$('langB');if(lb)lb.addEventListener('click',()=>setTimeout(()=>{bauen();$('tipp').textContent=T('Ziehen, zoomen, antippen zum Ansehen');if(cur&&cur.type==='staffage'&&$('pv').classList.contains('on'))openP('staffage',cur.id)},0))}
+{const lb=$('langB');if(lb)lb.addEventListener('click',()=>setTimeout(()=>{bauen();$('tipp').textContent=T('Ziehen, zoomen, antippen');if(cur&&cur.type==='staffage'&&$('pv').classList.contains('on'))openP('staffage',cur.id)},0))}
 {const q=new URLSearchParams(location.search);if(q.get('v'))setTimeout(()=>{show(q.get('v'));const pp=q.get('p');if(pp){const x=EXTRA.find(e=>e.id===pp)||VASES.find(e=>e.id===pp);if(x)openP(x.type==='gut'?'gut':x.type==='ton'?'ton':'vase',x.id)}},300);if(q.get('danke')){cart=[];try{localStorage.setItem('pof_cart2','[]')}catch(e){}setTimeout(()=>toast('Danke für deine Bestellung! Wir fertigen sie und schicken sie in 2–4 Werktagen los.'),600)}if(q.get('abbruch'))setTimeout(()=>toast('Bezahlung abgebrochen – dein Warenkorb ist noch da.'),600)}
 save();
 /* Logo-Handschrift */

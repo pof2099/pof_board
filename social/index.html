@@ -117,6 +117,10 @@ function summe(f,id){
   return s;
 }
 function z(v){return v==null?'–':Number(v).toLocaleString('de-DE')}
+/* Hat ein Post kein eigenes Bild, kommt das Titelbild aus Posten: gleicher Titel, höchstens zwei Tage auseinander */
+function bildZu(p){if(/^(bilder\/[\w.-]+$|data:image\/)/.test(p.bild||''))return p.bild;
+  var t=String(p.titel||'').toLowerCase(),d=new Date(p.datum+'T12:00:00'),q=((WS&&WS.posts)||[]).find(function(q){return q&&String(q.titel||'').toLowerCase()===t&&Math.abs(new Date(q.datum+'T12:00:00')-d)<=2*864e5&&/^daumen\/[\w.-]+\.jpg/.test(q.bild||'')});
+  return q?'../posten/'+q.bild:''}
 function mal(){
   var P=D.plattformen||[];
   if(wahl!=='alle'&&!P.some(function(p){return p.id===wahl}))wahl='alle';
@@ -136,7 +140,7 @@ function mal(){
       if(typeof k.likes==='number')l=(l||0)+k.likes;
       n++;if(/^https:\/\//.test(k.url||'')&&!/threads\.(com|net)\/@studio_pof_(\/|$)/.test(k.url))links.push('<a href="'+esc(k.url)+'" target="_blank" rel="noopener">'+esc(pl.name)+'</a>');
     });
-    return {a:a,l:l,n:n,h:'<div class="post"><img alt="" src="'+(/^(bilder\/[\w.-]+$|data:image\/)/.test(p.bild||'')?esc(p.bild):'')+'"><div><b>'+esc(p.titel)+'</b><small>'+esc(String(p.datum||'').split('-').reverse().join('.'))+'</small><span class="links">'+links.join('')+'</span></div><div class="n"><b>'+z(a)+'</b><small>Aufrufe</small><small>'+z(l)+' '+(l===1?'Like':'Likes')+'</small></div></div>'};
+    return {a:a,l:l,n:n,h:'<div class="post"><img alt="" loading="lazy" src="'+esc(bildZu(p))+'"><div><b>'+esc(p.titel)+'</b><small>'+esc(String(p.datum||'').split('-').reverse().join('.'))+'</small><span class="links">'+links.join('')+'</span></div><div class="n"><b>'+z(a)+'</b><small>Aufrufe</small><small>'+z(l)+' '+(l===1?'Like':'Likes')+'</small></div></div>'};
   }).filter(function(x){return x.n}).sort(function(x,y){return (y.a||0)-(x.a||0)||(y.l||0)-(x.l||0)});
   $('posts').innerHTML=posts.map(function(x){return x.h}).join('')||'<p class="fuss">Hier ist noch nichts gepostet.</p>';
   var g=D.lage||{};
@@ -233,7 +237,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-w]')
     try{$('hol').hidden=!(!P.pofWho||P.pofWho().role==='pof')}catch(e){}
     db.doc('social/stats').onSnapshot(function(d){if(d.exists){D=d.data();mal()}else $('leer').textContent='Noch keine Zahlen.'});
     db.doc('insta/plan').onSnapshot(function(d){PL=d.exists?d.data():null;try{planMal()}catch(e){}});
-    db.doc('posten/warteschlange').onSnapshot(function(d){WS=d.exists?d.data():null;try{planMal()}catch(e){}});
+    db.doc('posten/warteschlange').onSnapshot(function(d){WS=d.exists?d.data():null;try{D?mal():planMal()}catch(e){}});
     db.doc('posten/vetos').onSnapshot(function(d){VETO=(d.exists&&d.data())||{};try{planMal()}catch(e){}});
   }catch(e){$('leer').textContent='Öffne Social in pof Board.'}
 })();
