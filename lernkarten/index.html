@@ -41,7 +41,7 @@ p.s{color:var(--mute);margin:0 0 16px}
 .kasten b{display:block;font-size:18px;font-weight:600}
 input[type=text]{height:42px;border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:6px;padding:0 12px;font:inherit;min-width:0;flex:1}
 </style></head><body><div class="w" id="app"></div>
-<input type="file" id="datei" accept="image/*" multiple hidden>
+<input type="file" id="datei" accept="image/*" multiple hidden><input type="file" id="kdatei" accept=".json,application/json" hidden>
 <script>
 (function(){
 'use strict';
@@ -60,12 +60,12 @@ function geh(w,x){V=Object.assign({w:w},x||{});mal();scrollTo(0,0)}
 function faellig(k){return (k.wann||0)<=heute()+864e5-1}
 function mal(){var a=$('#app');
  if(V.w==='start'){var h='<span class="rn">lernkarten · prototyp</span><h1>Lernordner</h1><p class="s">Fotografier deine Notizen, leg sie in einen Ordner, zieh auf dem Foto ein Feld für die Frage und eins für die Antwort. Dann lernst du im Karteikasten.</p>'+
-   '<div class="zeile" style="margin-bottom:14px"><input type="text" id="neuO" placeholder="Neuer Ordner, z. B. Bio Kapitel 3"><button class="b p" id="mkO">Anlegen</button></div>';
+   '<div class="zeile" style="margin-bottom:14px"><input type="text" id="neuO" placeholder="Neuer Ordner, z. B. Bio Kapitel 3"><button class="b p" id="mkO">Anlegen</button><button class="b" id="ladK">Karten laden</button></div>';
    if(!S.ordner.length)h+='<div class="leer">Noch kein Ordner.</div>';
    else h+='<div class="ord">'+S.ordner.map(function(o){var F=S.fotos.filter(function(f){return f.o===o.id}),K=S.karten.filter(function(k){return k.o===o.id}),d=K.filter(faellig).length;
      return'<button class="o" data-o="'+o.id+'"><div class="bild"'+(F[0]?' style="background-image:url('+F[0].d+')"':'')+'></div><b>'+esc(o.n)+'</b><span class="rn">'+F.length+' Fotos · '+K.length+' Karten'+(d?' · <span class="f">'+d+' heute</span>':'')+'</span></button>'}).join('')+'</div>';
    a.innerHTML=h;var mk=function(){var n=$('#neuO').value.trim();if(!n)return;S.ordner.push({id:id(),n:n.slice(0,60)});sichern();mal()};
-   $('#mkO').onclick=mk;$('#neuO').onkeydown=function(e){if(e.key==='Enter')mk()};
+   $('#mkO').onclick=mk;$('#ladK').onclick=function(){$('#kdatei').click()};$('#neuO').onkeydown=function(e){if(e.key==='Enter')mk()};
    a.querySelectorAll('.o').forEach(function(e){e.onclick=function(){geh('ordner',{o:e.dataset.o})}});return}
  var o=S.ordner.find(function(x){return x.id===V.o});if(!o)return geh('start');
  var F=S.fotos.filter(function(f){return f.o===o.id}),K=S.karten.filter(function(k){return k.o===o.id});
@@ -111,6 +111,9 @@ function aus(f,r){if(!f||!r)return'';var ar=(r.w*f.w)/(r.h*f.h);
 function lade(file){return new Promise(function(ok){var u=URL.createObjectURL(file),i=new Image();i.onload=function(){var s=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);
  c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok({d:c.toDataURL('image/jpeg',.82),w:c.width,h:c.height})};i.onerror=function(){ok(null)};i.src=u})}
 $('#datei').onchange=async function(){var fs=[].slice.call(this.files||[]);this.value='';for(var x of fs){var r=await lade(x);if(r)S.fotos.push(Object.assign({id:id(),o:V.o,at:Date.now()},r))}sichern();mal()};
+/* Karten aus einer Datei dazulegen. Was schon da ist, bleibt mit seinem Fach stehen. */
+function dazu(n){var z=0;['ordner','fotos','karten'].forEach(function(t){var da={};S[t].forEach(function(x){da[x.id]=1});((n&&n[t])||[]).forEach(function(x){if(x&&x.id&&!da[x.id]){S[t].push(x);if(t==='karten')z++}})});if(z)sichern();return z}
+$('#kdatei').onchange=async function(){var f=(this.files||[])[0];this.value='';if(!f)return;try{var z=dazu(JSON.parse(await f.text()));mal();alert(z?z+' Karten dazugelegt.':'Diese Karten sind schon da.')}catch(e){alert('Das ist keine Karten-Datei.')}};
 window.__lern={S:function(){return S},set:function(s){S=s;sichern();mal()},geh:geh,lade:lade};
 oeffnen().then(mal);
 })();
