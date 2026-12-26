@@ -15,6 +15,8 @@ const FEST=/^https:\/\/(cdn\.jsdelivr\.net\/npm\/(@[\w.-]+\/)?[\w.-]+@\d+\.\d+\.
 const fremdHolen=u=>fetch(u,{mode:'cors',credentials:'omit'});
 /* Woher eine Seite kam (Netz oder Kopie). Ihre Skripte und Stile kommen dann von derselben Stelle: nie eine neue Seite mit alten Skripten, und eine Kopie öffnet ganz ohne Warten. */
 const ART=new Map();
+/* Ohne Netz eine Seite, die noch nie offen war: im Fenster der App ein Satz statt der ganzen App noch einmal (App in der App) */
+const OHNE=()=>new Response('<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kein Netz</title><link rel="stylesheet" href="'+self.registration.scope+'pof.css" data-pof-css><script src="'+self.registration.scope+'theme.js"></script><body style="min-height:90vh;display:grid;place-content:center;text-align:center;padding:0 32px"><p style="margin:0;font-weight:500">Kein Netz</p><p class="sub" style="margin:6px 0 0">Diese Seite war hier noch nie offen. Mit Netz einmal öffnen, dann geht sie auch ohne.</p></body></html>',{headers:{'content-type':'text/html; charset=utf-8'}});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||r.cache==='no-store'||r.headers.has('range'))return;const u=new URL(r.url);
  if(u.origin!==location.origin){if(FEST.test(r.url))e.respondWith((async()=>{const a=await caches.match(r.url,{cacheName:FREMD});if(a)return a;try{const x=await fremdHolen(r.url);if(x.ok)e.waitUntil(lege(FREMD,r.url,x.clone()));return x}catch(q){return fetch(r)}})());return}
  const nav=r.mode==='navigate',ruht=!nav&&RUHT.test(u.pathname),k=key(r);
@@ -24,7 +26,7 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||r.cache
  /* Seiten, Skripte, JSON: beim Server nachfragen. Antwortet er nicht schnell genug und es gibt eine Kopie, kommt die Kopie; die neue Fassung liegt dann fürs nächste Mal bereit. */
  const wo=ruht?BILD:C;let ablage;const n=vomNetz(r).then(x=>{if(x.status===200)ablage=lege(wo,k,x.clone());return x});e.waitUntil(n.then(()=>ablage,()=>{}));
  e.respondWith((async()=>{const a=await caches.match(k),art=ART.get(e.clientId),merk=w=>{if(nav&&e.resultingClientId&&!ART.has(e.resultingClientId)){ART.set(e.resultingClientId,w);if(ART.size>60)ART.delete(ART.keys().next().value)}};/* die erste Antwort zählt */
-  if(!a)return n.then(x=>{merk('netz');return x}).catch(async()=>nav&&await caches.match('index.html')||Response.error());
+  if(!a)return n.then(x=>{merk('netz');return x}).catch(async()=>nav&&r.destination==='iframe'?OHNE():nav&&await caches.match('index.html')||Response.error());
   if(art==='kopie'&&!ruht)return a;
   const warte=nav?600:art==='netz'?4000:600;
   return Promise.race([n.then(x=>{merk(x.ok?'netz':'kopie');return x.ok?x:a},()=>{merk('kopie');return a}),new Promise(ok=>setTimeout(()=>{merk('kopie');ok(a)},warte))])})())});

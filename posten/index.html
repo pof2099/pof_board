@@ -153,6 +153,7 @@ function zeige(id){var p=(W.posts||[]).find(function(x){return x.id===id});if(!p
   if(MEL.id===id)sag(MEL.t);else if(w&&auf(p).length)sag(wegText(p));
   $('bl').classList.add('on')}
 function zu(){$('bl').classList.remove('on');offen=null;MEL={}}
+window.pofEbeneZu=function(){if(!$('bl').classList.contains('on'))return false;zu();return true};
 async function vetoSichern(id,neu){var o={};o[id]=neu;var cur=await db.doc('posten/vetos').get();await db.doc('posten/vetos').set(Object.assign({},cur.exists?cur.data():{},o))}
 /* Tauschen: „weg“ setzen und Claude eine Notiz ins Board „Allgemein“ legen (derselbe Weg wie im Post-Planer). „Doch posten“ nimmt die Notiz wieder heraus. */
 async function notiz(p,rein){var r=db.doc('tasks/allgemein'),d=await r.get();if(!d.exists){if(rein)throw new Error('Board Allgemein fehlt');return}
