@@ -57,7 +57,7 @@ const CSS=`
 /* Der Titel steht am linken Rand des Blatts. Ist das Blatt breiter als das Fenster (Handy), geht er mit, bis es zu Ende ist. */
 .zei .breit figcaption{position:sticky;left:var(--links)}
 .zeile .tt{font-size:14.5px;font-weight:500;letter-spacing:-.01em;line-height:1.3}
-.zei .mini{position:absolute;left:calc(var(--pad) + env(safe-area-inset-left));right:calc(var(--pad) + env(safe-area-inset-right));bottom:calc(var(--pad) + env(safe-area-inset-bottom));margin:0 auto;cursor:pointer;touch-action:none}
+.zei .mini{position:absolute;left:calc(var(--pad) + env(safe-area-inset-left));right:calc(var(--pad) + env(safe-area-inset-right));bottom:max(var(--pad) + env(safe-area-inset-bottom),var(--knopf,0px));margin:0 auto;cursor:pointer;touch-action:none}
 .zei .mini::before{content:"";position:absolute;inset:-14px 0}
 .zei .mini div{position:absolute;inset:0;border-bottom:1px solid var(--ink)}
 .zei .mini div:first-child{opacity:.3}
@@ -74,12 +74,12 @@ const CSS=`
 .lupe.nah{cursor:grab}.lupe.nah:active{cursor:grabbing}
 .lupe .bl{position:absolute;left:0;top:0;display:grid;transform-origin:0 0;will-change:transform}
 .lupe .vor{filter:brightness(0)}
-.lupe .zeile{position:absolute;left:calc(var(--pad) + 4px + env(safe-area-inset-left));bottom:calc(var(--pad) + env(safe-area-inset-bottom));max-width:calc(100% - 2*var(--pad) - 106px);flex-wrap:wrap;row-gap:4px;pointer-events:none;transition:opacity var(--d2,.2s) ease}
+.lupe .zeile{position:absolute;left:calc(var(--pad) + 4px + env(safe-area-inset-left));bottom:max(var(--pad) + env(safe-area-inset-bottom),var(--knopf,0px));max-width:calc(100% - 2*var(--pad) - 106px);flex-wrap:wrap;row-gap:4px;pointer-events:none;transition:opacity var(--d2,.2s) ease}
 .lupe.nah .zeile{opacity:0}
 .lupe button{position:absolute;display:grid;place-items:center;width:44px;height:44px;border-radius:var(--r-pill,8px)}
 .lupe .zu{right:calc(var(--pad) - 6px + env(safe-area-inset-right));top:calc(var(--pad) - 6px + env(safe-area-inset-top))}
-.lupe .her{right:calc(var(--pad) + 42px + env(safe-area-inset-right));bottom:calc(var(--pad) - 12px + env(safe-area-inset-bottom))}
-.lupe .hin{right:calc(var(--pad) - 6px + env(safe-area-inset-right));bottom:calc(var(--pad) - 12px + env(safe-area-inset-bottom))}
+.lupe .her{right:calc(var(--pad) + 42px + env(safe-area-inset-right));bottom:calc(max(var(--pad) + env(safe-area-inset-bottom),var(--knopf,0px)) - 12px)}
+.lupe .hin{right:calc(var(--pad) - 6px + env(safe-area-inset-right));bottom:calc(max(var(--pad) + env(safe-area-inset-bottom),var(--knopf,0px)) - 12px)}
 .lupe svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 ::view-transition-group(blatt){animation-duration:.42s;animation-timing-function:cubic-bezier(.23,1,.32,1)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.24s}
@@ -95,7 +95,10 @@ export function bauen(ort){
   let X=[],L=0,W=0,H=0,mass=1,anker=null,selbst=0;   /* anker: Blatt und Stelle in der Fenstermitte, selbst: hierhin hat messen() gestellt */
   const rand=x=>Math.max(0,Math.min(L-W,x)),mitte=i=>X[i][0]+X[i][1]/2-W/2;
   const naechstes=x=>{let k=0,d=1e9;X.forEach((_,i)=>{const a=Math.abs(mitte(i)-x);if(a<d){d=a;k=i}});return k};
-  function messen(){if(!band.clientWidth)return;W=band.clientWidth;H=band.clientHeight;L=spur.offsetWidth;X=F.map((f,i)=>[f.offsetLeft,K[i].offsetWidth]);
+  /* In der App liegt ihr Zurück-Knopf unten über dem Fenster: Stadt, Titel und Pfeile rücken darüber */
+  let knopf=0;const platz=()=>{let h=0;try{const k=parent!==window&&parent.document.getElementById('wovBack'),a=k&&k.getBoundingClientRect();if(a&&a.width)h=frameElement.getBoundingClientRect().bottom-a.top+8}catch(e){}
+    knopf=h>8&&h<120?Math.round(h):0;for(const e of [ort,D])e.style.setProperty('--knopf',knopf+'px')};
+  function messen(){if(!band.clientWidth)return;platz();W=band.clientWidth;H=band.clientHeight;L=spur.offsetWidth;X=F.map((f,i)=>[f.offsetLeft,K[i].offsetWidth]);
     const hoch=K.map(k=>k.offsetHeight),hmax=Math.max(...hoch),grund=F[0].offsetTop+F[0].offsetHeight;mini.style.width='';
     mass=Math.min(mini.clientWidth/L,Math.max(12,mini.offsetTop+mini.offsetHeight-grund-54)/hmax);   /* so breit wie das Fenster, in flachen Fenstern so hoch, dass die Titel frei bleiben */
     mini.style.width=L*mass+'px';mini.style.height=hmax*mass+'px';
@@ -142,7 +145,7 @@ export function bauen(ort){
   D.innerHTML=`<div class="bl" role="img"></div><p class="zeile" aria-live="polite"></p><button type="button" class="zu">${zeichen('M6 6l12 12M18 6L6 18')}</button><button type="button" class="her">${zeichen('M14.5 5.5L8 12l6.5 6.5')}</button><button type="button" class="hin">${zeichen('M9.5 5.5L16 12l-6.5 6.5')}</button>`;
   document.body.append(D);
   const [bl,tx,kZu,kHer,kHin]=D.children;let n=0,s=1,fest=1,x=0,y=0,min=1,uhr=0,bildlauf=0;
-  const dw=()=>D.clientWidth||innerWidth,dh=()=>D.clientHeight||innerHeight,bw=()=>B[n][3],bh=()=>B[n][4];
+  const dw=()=>D.clientWidth||innerWidth,dh=()=>(D.clientHeight||innerHeight)-(knopf&&knopf-14),bw=()=>B[n][3],bh=()=>B[n][4];
   /* Beim Zoomen skaliert nur die Grafikkarte. Steht das Bild, wird es einmal in der neuen Größe scharf gerechnet. */
   function setz(scharf){clearTimeout(uhr);if(scharf){fest=s;bl.style.width=bw()*s+'px';bl.style.height=bh()*s+'px'}else uhr=setTimeout(setz,160,true);
     bl.style.transform=`translate(${x}px,${y}px)`+(s===fest?'':` scale(${s/fest})`);D.classList.toggle('nah',s>min*1.02)}
@@ -161,7 +164,7 @@ export function bauen(ort){
   function wechsel(a,b,tu,ohne){if(ohne||ruhe.matches||!document.startViewTransition){tu();return}
     a.style.viewTransitionName='blatt';const w=document.startViewTransition(()=>{a.style.viewTransitionName='';tu();b.style.viewTransitionName='blatt'});
     w.ready.catch(()=>{});w.finished.catch(()=>{}).then(()=>{b.style.viewTransitionName=''})}
-  function an(i,ohne){if(D.open)blatt(i);else wechsel(K[i],bl,()=>{D.showModal();D.focus();blatt(i)},ohne)}   /* Fokus auf dem Blatt, nicht auf dem Knopf zum Schließen */
+  function an(i,ohne){if(D.open){blatt(i);return}platz();wechsel(K[i],bl,()=>{D.showModal();D.focus();blatt(i)},ohne)}   /* Fokus auf dem Blatt, nicht auf dem Knopf zum Schließen */
   function aus(ohne){if(!D.open)return;cancelAnimationFrame(bildlauf);if(Math.abs(mitte(n)-band.scrollLeft)>W*.55){v=0;ziel=null;band.scrollLeft=rand(mitte(n))}
     wechsel(bl,K[n],()=>{D.close();K[n].focus({preventScroll:true})},ohne)}
   spur.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||weg>5){weg=0;return}
