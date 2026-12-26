@@ -284,7 +284,9 @@ $('aus').hidden=!(inApp&&P.pofHome);$('aus').onclick=function(){P.pofHome.go('ou
 
 malen();meldungen();speicher();zeigeGeraete([],[]);
 if(pof){$('sicherheit').hidden=$('leute').hidden=false;
- (async function(){var hol=async function(p){try{var d=await db.doc(p).get();return d&&d.exists?d.data():null}catch(e){return null}},db=null;try{db=await P.claude.use('db')}catch(e){}
+ (async function(){var hol=async function(p){try{var d=await db.doc(p).get();return d&&d.exists?d.data():null}catch(e){return null}},db=null;
+  /* Beim allerersten Laden steht die Rolle noch auf pof: erst abwarten, was der Server sagt */
+  try{if(!(await (await P.claude.use('user')).isOwner())){$('sicherheit').hidden=$('leute').hidden=true;return}db=await P.claude.use('db')}catch(e){}
   var D=await hol('drucker/sicherheit'),G=await hol('claude/geraete'),A=await hol('claude/anmeldungen');zeigeAmpel(D);zeigeGeraete((G||{}).list||[],(A||{}).list||[])})();
  P.pofApi('members_list').then(function(j){$('leuteW').textContent=(j.members||[]).length||'niemand'}).catch(function(){})}
 window.pofEinst={ampel:ampel,geraete:zeigeGeraete,zeigeAmpel:zeigeAmpel};
