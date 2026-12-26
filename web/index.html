@@ -20,6 +20,7 @@ a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 :focus-visible{outline:1px solid var(--ink);outline-offset:3px}
 img{display:block}
+html[lang=de] [lang=en],html[lang=en] [lang=de]{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Logo + Menüknopf, schweben über allem */
@@ -56,24 +57,45 @@ body.mn:not(.po) .menu{opacity:1;visibility:visible}
 body:not(.vb) .bd,body:not(.vb) .cap{display:none}
 body.vb{overflow:hidden}
 
-/* Archiv */
-.arch{display:none;padding:calc(var(--pad) + env(safe-area-inset-top) + clamp(96px,12vw,150px)) var(--pad) calc(60px + env(safe-area-inset-bottom))}
+
+/* Archiv: Kontaktbogen nach Semester (v432). Offen ist das neueste, ältere liegen zugeklappt als Streifen darunter. */
+.arch{display:none;max-width:1680px;margin:0 auto;padding:calc(var(--pad) + env(safe-area-inset-top) + clamp(84px,9vw,120px)) var(--pad) calc(60px + env(safe-area-inset-bottom))}
 body.va .arch{display:block}
-.ahead{display:flex;justify-content:space-between;gap:16px;color:var(--mute);padding:0 0 18px}
-.ay{display:grid;grid-template-columns:clamp(90px,14vw,200px) minmax(0,1fr);gap:var(--pad);border-top:1px solid var(--ink);padding:14px 0 calc(var(--pad)*1.4)}
-.ay h2{font-size:clamp(26px,3.2vw,44px);font-weight:300;line-height:1}
-.ay h2 small{display:block;font-size:14px;color:var(--mute);margin-top:8px}
-.ar{display:grid;grid-template-columns:74px minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;width:100%;text-align:left;padding:10px 0;border-bottom:1px solid var(--line)}
-@media(hover:hover) and (pointer:fine){.ar:hover .t{text-decoration:underline;text-underline-offset:3px}}
-.ar .th{width:74px;height:50px;background:#111;overflow:hidden}
-.ar .th img{width:100%;height:100%;object-fit:contain}.ar .th.cut{background:none}.ar .th.cut img{object-fit:contain}
-.ar .m,.ar .k,.ar .n{color:var(--mute)}.ar .n{text-align:right;font-variant-numeric:tabular-nums}
-@media(max-width:700px){.ay{grid-template-columns:1fr;gap:6px}.ar{grid-template-columns:64px minmax(0,1fr);gap:12px}.ar .th{width:64px;height:44px}.ar .m,.ar .k{display:none}.ar .t small{display:block;color:var(--mute)}}
-@media(min-width:701px){.ar .t small{display:none}}
+.ay{display:grid;grid-template-columns:clamp(128px,14vw,220px) minmax(0,1fr);gap:0 var(--pad);align-items:start;border-top:1px solid var(--line2);padding:16px 0 clamp(14px,2.2vw,30px)}
+.ay.zu{padding-bottom:16px;cursor:pointer}
+.ay h2{position:sticky;top:calc(var(--pad) + 64px);font:inherit}
+.ay h2 button{display:block;width:100%;text-align:left}
+.ay .j{display:block;font-size:clamp(28px,3.4vw,46px);font-weight:500;letter-spacing:-.04em;line-height:1;white-space:nowrap}
+.ay .j::after{content:"–";margin-left:.55em;font:400 13px/1 var(--rand);letter-spacing:0;color:var(--edge);vertical-align:.95em}
+.ay.zu .j::after{content:"+"}
+.ay small{display:block;margin-top:12px;font:400 10.5px/1.3 var(--rand);letter-spacing:.02em;color:var(--edge);font-variant-numeric:tabular-nums}
+.streif{--sh:64px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:0 8px;height:var(--sh);overflow:hidden;opacity:.8;transition:opacity var(--d2,.2s) ease}
+.streif img{flex:none;height:var(--sh);width:auto;aspect-ratio:var(--ar);border-radius:2px;background:var(--card)}
+.streif img.cut{background:none;border-radius:0}
+.sheet{--zl:clamp(26px,2.8vw,42px);display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 clamp(12px,1.5vw,22px);align-items:end}
+.ay.neu .sheet,.ay.neu .streif{animation:auf var(--d2,.2s) ease}
+@keyframes auf{from{opacity:0}}
+.ar{display:flex;flex-direction:column;align-items:stretch;width:100%;text-align:left;margin-bottom:var(--zl)}
+/* Bild, Nummer und Titel teilen sich je Reihe dieselben Linien, auch wenn ein Titel umbricht */
+@supports (grid-template-rows:subgrid){.ar{display:grid;grid-row:span 3;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);align-items:start}.ar .th{align-self:end}}
+/* echtes Bildformat ohne Beschnitt: die lange Seite ist so breit wie die Spalte (--f = Breite im Verhältnis dazu), alle stehen auf einer Linie */
+.ar .th{width:calc(var(--f,1)*100%);aspect-ratio:var(--ar,1.5);background:var(--card);border-radius:var(--r-frame,3px);overflow:hidden;transition:opacity var(--d2,.2s) ease}
+.ar .th img{width:100%;height:100%;object-fit:cover}
+.ar .th.cut{background:none;border-radius:0}
+.ar .th.cut img{object-fit:contain}
+.ar .rz{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font:400 10.5px/1.2 var(--rand);letter-spacing:.02em;color:var(--edge);font-variant-numeric:tabular-nums}
+.ar .rz .n{flex:none}
+.ar .rz .m{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar .t{margin-top:5px;font-size:14.5px;font-weight:500;letter-spacing:-.01em;line-height:1.3;color:var(--ink)}
+@media(hover:hover) and (pointer:fine){.ar:hover .th{opacity:.78}.ay.zu:hover .streif{opacity:1}}
+@media(max-width:700px){.ay{grid-template-columns:minmax(0,1fr);gap:14px}.ay h2{position:static}.ay h2 button{display:flex;align-items:baseline;justify-content:space-between;min-height:36px}.ay small{margin:0}
+ .sheet{grid-template-columns:1fr 1fr;gap:0 12px}.streif{--sh:46px;gap:0 6px}.ar .t{font-size:13.5px}}
 
 /* Projektansicht */
 .pv{position:fixed;inset:0;z-index:22;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
 .pv.on{opacity:1;visibility:visible}
+.pv{overscroll-behavior:contain}
+.pvb{transform-origin:50% 0}
 body.po .logo{display:none}
 .logo{cursor:pointer;z-index:31;animation:pofSchwebt 7s ease-in-out infinite;transform-origin:30% 60%}
 @keyframes pofSchwebt{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(1px,-3px) rotate(-2.5deg)}55%{transform:translate(-1px,-1px) rotate(2deg)}80%{transform:translate(1px,-4px) rotate(-1deg)}}
@@ -100,7 +122,8 @@ body.mn:not(.po) .menu{transform:none}
 /* Titelseite (wie im Portfolio) */
 .tp{width:100%;max-width:1600px;display:grid;grid-template-columns:1.1fr 1.3fr 1fr;gap:clamp(18px,3vw,48px);align-items:end;min-height:min(78vh,760px);padding:clamp(10px,2vw,24px) 0 10px;border-bottom:1px solid var(--line)}
 .tp .hero{grid-column:1/-1;display:flex;justify-content:center;align-items:center;min-height:0}
-.tp .hero img{max-height:46vh;max-width:100%;width:auto;background:none;cursor:zoom-in}
+.tp .hero img{width:min(100%,var(--b)*1px,46vh*var(--ar));height:auto;aspect-ratio:var(--ar);background:none;cursor:zoom-in}
+.flug{position:fixed;left:0;top:0;z-index:23;transform-origin:0 0;pointer-events:none;will-change:transform}
 .tp .nr{font-size:14px;color:var(--mute);letter-spacing:.06em}
 .tp h1{font-size:clamp(30px,4.2vw,58px);font-weight:600;line-height:1.02;margin:6px 0 6px;letter-spacing:-.02em}
 .tp .sub{font-size:clamp(16px,1.6vw,22px);color:var(--mute);font-weight:300}
@@ -108,7 +131,7 @@ body.mn:not(.po) .menu{transform:none}
 .tp dl{margin:0;text-align:right;font-size:14px;line-height:1.5;color:#cfcfcf}
 .tp dt{color:var(--mute);font-size:12.5px;margin-top:12px}.tp dt:first-child{margin-top:0}
 .tp dd{margin:0}
-@media(max-width:800px){.tp{grid-template-columns:1fr;min-height:0;align-items:start}.tp dl{text-align:left;display:grid;grid-template-columns:auto 1fr;column-gap:14px;row-gap:6px}.tp dt{margin:0;padding-top:2px}.tp .hero img{max-height:38vh}}
+@media(max-width:800px){.tp{grid-template-columns:1fr;min-height:0;align-items:start}.tp dl{text-align:left;display:grid;grid-template-columns:auto 1fr;column-gap:14px;row-gap:6px}.tp dt{margin:0;padding-top:2px}.tp .hero img{width:min(100%,var(--b)*1px,38vh*var(--ar))}}
 /* Bild groß ansehen und zoomen */
 .pvb figure img{cursor:zoom-in}
 .zb{position:fixed;inset:0;z-index:40;background:#000;display:none;touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none}
@@ -129,18 +152,9 @@ body.mn:not(.po) .menu{transform:none}
 .vsw span{pointer-events:none}
 body.po .vsw,body.mn .vsw{display:none}
 /* Kontaktbogen (16.12.2026): Randschrift für Nummern, Jahre, Bildunterschriften; Vorschaubilder als Bildfelder. Der Ball bleibt pur. */
-.ar .n,.tp .nr,.pvb figcaption,.ahead,.zb .zn,.ay h2 small{font-family:var(--rand);font-size:11px;font-weight:400;letter-spacing:.02em;color:var(--edge)}
-.ar .n{font-variant-numeric:tabular-nums}
-.ay h2 small{margin-top:10px}
-.ar .th{background:#161616;border:1px solid var(--line);border-radius:var(--r-frame,3px)}
-.ar .th.cut{border-color:transparent}
-.ar .m,.ar .k{font-size:13.5px}
+.tp .nr,.pvb figcaption,.zb .zn{font-family:var(--rand);font-size:11px;font-weight:400;letter-spacing:.02em;color:var(--edge)}
 .pvb figcaption{padding-top:9px}
 .vsw{border-radius:var(--r-frame,3px)}
-.ay{counter-reset:bild}
-.ar{counter-increment:bild}
-.ar .t::before{content:counter(bild,decimal-leading-zero);display:inline-block;min-width:30px;font:400 10.5px/1 var(--rand);letter-spacing:.02em;color:var(--edge);vertical-align:2px}
-.ar .m{font-family:var(--rand);font-size:11px;color:var(--edge);letter-spacing:.02em}
 .nlf{display:flex;gap:6px;align-items:center;color:#000;font-size:15px;flex-wrap:wrap}.nlf input{background:transparent;border:0;border-bottom:1px solid rgba(0,0,0,.35);color:#000;padding:4px 2px;font:inherit;width:180px;border-radius:0}.nlf input::placeholder{color:rgba(0,0,0,.4)}.nlf button{border:0;background:none;color:#000;font:inherit;cursor:pointer;padding:4px}.nlf .x{display:none}
 
 /* Kontaktbogen, zweite Runde (16.12.2026): Menü auf Film statt Milchglas, Archiv als Kontaktbogen
@@ -177,27 +191,6 @@ body.mn .logo{color:var(--ink)}
 .vsw button[aria-pressed=true]{color:var(--ink)}
 .vsw button[aria-pressed=true]::after{content:"";position:absolute;left:10px;right:10px;bottom:6px;height:1px;background:var(--ink)}
 .vsw span{display:none}
-/* Archiv als Kontaktbogen */
-.arch{padding-top:calc(var(--pad) + env(safe-area-inset-top) + clamp(84px,9vw,120px));max-width:1680px;margin:0 auto}
-.ay{grid-template-columns:clamp(110px,14vw,220px) minmax(0,1fr);border-top:1px solid var(--line2);padding:16px 0 clamp(14px,2.2vw,30px);counter-reset:none}
-.ay h2{font-size:clamp(28px,3.4vw,46px);font-weight:500;letter-spacing:-.04em;position:sticky;top:calc(var(--pad) + 64px);align-self:start}
-.ay h2 small{display:block;margin-top:12px;font:400 10.5px/1 var(--rand);color:var(--edge);letter-spacing:.02em}
-.sheet{--zl:clamp(26px,2.8vw,42px);display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 clamp(12px,1.5vw,22px);align-items:end}
-.ar{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;border:0;counter-increment:none;margin-bottom:var(--zl)}
-/* Bild, Nummer und Titel teilen sich je Reihe dieselben Linien, auch wenn ein Titel umbricht */
-@supports (grid-template-rows:subgrid){.ar{display:grid;grid-row:span 3;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);align-items:start}.ar .th{align-self:end}}
-/* echtes Bildformat ohne Beschnitt: die lange Seite ist so breit wie die Spalte (--f = Breite im Verhältnis dazu), alle stehen auf einer Linie */
-.ar .th{width:calc(var(--f,1)*100%);height:auto;aspect-ratio:var(--ar,1.5);background:var(--card);border:0;border-radius:var(--r-frame,3px);overflow:hidden;transition:opacity var(--d2,.2s) ease}
-.ar .th img{width:100%;height:100%;object-fit:cover}
-.ar .th.cut{background:none;border-radius:0}
-.ar .th.cut img{object-fit:contain}
-.ar .rz{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font:400 10.5px/1.2 var(--rand);letter-spacing:.02em;color:var(--edge);font-variant-numeric:tabular-nums}
-.ar .rz .m{font:inherit;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ar .t{margin-top:5px;font-size:14.5px;font-weight:500;letter-spacing:-.01em;line-height:1.3;color:var(--ink)}
-.ar .t::before{content:none}
-@media(hover:hover) and (pointer:fine){.ar:hover .t{text-decoration:none}.ar:hover .th{opacity:.78}}
-@media(max-width:700px){.ay{grid-template-columns:1fr;gap:14px}.ay h2{position:static;display:flex;align-items:baseline;justify-content:space-between}.ay h2 small{margin:0}
- .sheet{grid-template-columns:1fr 1fr;gap:0 12px}.ar .m{display:block}.ar .t{font-size:13.5px}}
 /* Projektansicht: Kopf auf Film, Bildnummern in Randschrift */
 .pvh{background:rgba(10,10,10,.88);border-bottom:1px solid var(--line);align-items:center;min-height:64px}
 .pvh .t{font-size:clamp(20px,2vw,26px);font-weight:600;letter-spacing:-.03em}
@@ -220,7 +213,6 @@ body.po .burger span{position:relative;width:30px;height:2.5px}
 body.po .burger span::after{content:"";position:absolute;inset:0;background:inherit;transform:rotate(90deg)}
 /* Projekte ohne Titelbild (HENN): kein leeres Fenster vor dem ersten Bild */
 .tp:not(:has(.hero)){min-height:0;padding-top:clamp(28px,6vw,88px)}
-.ar .rz .n{flex:none}
 .menu .ft .recht{display:flex;gap:18px}.menu .ft .recht a{display:inline-flex;align-items:center;color:var(--mute)}
 @media(hover:hover) and (pointer:fine){.menu .ft .recht a:hover{color:var(--ink)}}
 /* Shop-Kachel: Foto auf Papier, so wie der Print ankommt */
@@ -414,7 +406,7 @@ const up=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.s
   bd.classList.remove('drag');target=null;
   if(performance.now()-lastMove>80)vx=vy=0;
   if(moved<=6&&downTile){vx=vy=0;const c=+downTile.dataset.c,r=+downTile.dataset.r;
-    if(c+','+r===centerKey){haptic();if(downTile.dataset.shop){location.href=shopUrl;return}openP(+downTile.dataset.i)}else{haptic();target={x:colX(c,r),y:r,k:.14};need=true}}
+    if(c+','+r===centerKey){haptic();if(downTile.dataset.shop){location.href=shopUrl;return}openP(+downTile.dataset.i,true,downTile.firstChild)}else{haptic();target={x:colX(c,r),y:r,k:.14};need=true}}
   downTile=null};
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
 bd.addEventListener('wheel',e=>{e.preventDefault();target=null;vx=vy=0;
@@ -440,42 +432,87 @@ addEventListener('keydown',e=>{if(cur>=0||view==='arch'||document.body.classList
 addEventListener('resize',()=>{for(const el of live.values())el.remove();live.clear();need=true});
 requestAnimationFrame(frame);
 
-/* ---------- Archiv ---------- */
-const yKey=y=>{const m=String(y||'').match(/\d{4}/g);return m?Math.max(...m.map(Number))+(String(y).includes('/')?.5:0):-1};
+/* ---------- Archiv: Kontaktbogen nach Semester, ältere zugeklappt (v432) ---------- */
+/* d = Monat (letzter Post, Aufnahme, Filmscan oder Abgabe), sonst zählt das Jahr. Halbe Jahre ab April: gerade = Sommersemester, ungerade = Wintersemester */
+const monat=p=>{const m=/^(\d{4})-(\d\d)$/.exec(p.d||'');if(m)return m[1]*12+(m[2]-1);const y=/\d{4}/.exec(p.y||'');return y?y[0]*12+(String(p.y).includes('/')?13:6):0};
+const semester=m=>m?Math.floor((m-3)/6):-1;
+const semName=h=>{if(h<0)return 'Ohne Jahr';const j=Math.floor(h/2);return h%2?j+'/'+String(j+1).slice(2):String(j)};
+const nr2=n=>String(n).padStart(2,'0');
 /* Titelbild eines Projekts und sein Format (Breite : Höhe) */
 const titel=p=>p.c?'t/'+p.c[0]+'.'+p.c[1]:small(p.i[0][0]);
+const frei=p=>!!p.c&&p.c[1]==='webp';
 const format=p=>{const a=p.c?p.c[2]/p.c[3]:p.i[0][1]/p.i[0][2];return '--ar:'+a.toFixed(4)+';--f:'+Math.min(1,a).toFixed(4)};
+const archiv=()=>P.map((p,i)=>({p,i,m:monat(p)})).filter(o=>!filter||o.p.k===filter).sort((a,b)=>b.m-a.m||a.i-b.i);   /* neueste zuerst */
+const bogen=(g,n)=>`<div class="sheet">`+g.map(({p,i})=>`<button class="ar" data-i="${i}"><span class="th${frei(p)?' cut':''}" style="${format(p)}"><img src="${titel(p)}" alt="" loading="lazy" decoding="async"></span><span class="rz"><span class="n">${nr2(++n)}</span><span class="m">${esc(p.p===p.t?'':p.p)}</span></span><span class="t">${esc(p.t)}</span></button>`).join('')+`</div>`;
+const streif=g=>`<div class="streif" aria-hidden="true">`+g.slice(0,24).map(({p})=>`<img${frei(p)?' class="cut"':''} src="${titel(p)}" style="${format(p)}" alt="" loading="lazy" decoding="async">`).join('')+`</div>`;
+let offen={},gruppen=new Map();try{offen=JSON.parse(sessionStorage.getItem('pof_sem'))||{}}catch(e){}
 function drawArch(){
-  const list=P.map((p,i)=>({p,i})).filter(o=>!filter||o.p.k===filter).sort((a,b)=>yKey(b.p.y)-yKey(a.p.y)||a.p.k.localeCompare(b.p.k)||a.p.t.localeCompare(b.p.t,'de'));
-  const groups=new Map();for(const o of list){const k=o.p.y||'Ohne Jahr';(groups.get(k)||groups.set(k,[]).get(k)).push(o)}
-  const n=list.reduce((t,o)=>t+o.p.i.length,0);
-  let nr=0;$('arch').innerHTML=``+[...groups].map(([y,g])=>`<div class="ay"><h2>${esc(y)}<small>${String(nr+1).padStart(2,'0')}–${String(nr+g.length).padStart(2,'0')}</small></h2><div class="sheet">`+g.map(({p,i})=>
-    `<button class="ar" data-i="${i}"><span class="th${p.c&&p.c[1]==='webp'?' cut':''}" style="${format(p)}"><img src="${titel(p)}" alt="" loading="lazy" decoding="async"></span><span class="rz"><span class="n">${String(++nr).padStart(2,'0')}</span><span class="m">${esc(p.p===p.t?'':p.p)}</span></span><span class="t">${esc(p.t)}</span></button>`).join('')+`</div></div>`).join('');
+  gruppen=new Map();let n=0;for(const o of archiv()){const h=semester(o.m);if(!gruppen.has(h))gruppen.set(h,{g:[],n:0});gruppen.get(h).g.push(o)}
+  $('arch').innerHTML=[...gruppen].map(([h,x])=>{
+    const auf=offen[h]??n<4;x.n=n;n+=x.g.length;   /* offen ist das neueste Semester; hat es weniger als vier Projekte, auch das davor */
+    return `<section class="ay${auf?'':' zu'}" data-h="${h}"><h2><button type="button" aria-expanded="${auf}"><span class="j">${semName(h)}</span><small>${h<0?'':h%2?'<span lang="de">Wintersemester</span><span lang="en">Winter term</span> · ':'<span lang="de">Sommersemester</span><span lang="en">Summer term</span> · '}${nr2(x.n+1)}–${nr2(n)}</small></button></h2>${auf?bogen(x.g,x.n):streif(x.g)}</section>`}).join('');
 }
-$('arch').addEventListener('click',e=>{const c=e.target.closest('.ar');if(c)openP(+c.dataset.i)});
+function klapp(el){const h=el.dataset.h,x=gruppen.get(+h),auf=el.classList.contains('zu');offen[h]=auf;try{sessionStorage.setItem('pof_sem',JSON.stringify(offen))}catch(e){}
+  el.classList.toggle('zu',!auf);el.classList.add('neu');el.querySelector('h2 button').setAttribute('aria-expanded',auf);el.lastElementChild.outerHTML=auf?bogen(x.g,x.n):streif(x.g);
+  const y=el.getBoundingClientRect().top;if(!auf&&y<0)scrollBy({top:y-100})}
+$('arch').addEventListener('click',e=>{const c=e.target.closest('.ar');if(c){openP(+c.dataset.i,true,e.detail?c.querySelector('img'):null);return}
+  const el=e.target.closest('.ay');if(el&&(el.classList.contains('zu')||e.target.closest('h2')))klapp(el)});
 
 /* ---------- Projektansicht ---------- */
 let cur=-1,last=null;
-const seq=()=>view==='arch'?[...document.querySelectorAll('.ar')].map(b=>+b.dataset.i):L.filter(t=>!t.shop).map(t=>t.o.i);
-function openP(i,push=true){
-  const p=P[i];if(!p)return;cur=i;if(!$('pv').classList.contains('on'))last=document.activeElement;
+const seq=()=>view==='arch'?archiv().map(o=>o.i):L.filter(t=>!t.shop).map(t=>t.o.i);
+/* Das Bild wächst aus dem Ball (oder aus dem Archiv) auf die Projektseite und fliegt beim Schließen dorthin zurück (v345).
+   Es fliegt eine Kopie, echte Bilder am Start und am Ziel sind so lange unsichtbar. Tastatur und „Bewegung reduzieren“: ohne Flug. */
+let taste=false;addEventListener('keydown',()=>{taste=true},true);addEventListener('pointerdown',()=>{taste=false},true);
+const kopf=()=>$('pvb').querySelector('.tp .hero img,figure img');
+function flug(src,von,nach,ms,ziel,start){
+  const gr=von.width>nach.width?von:nach,f=document.createElement('img');f.className='flug';f.src=src;f.alt='';
+  Object.assign(f.style,{width:gr.width+'px',height:gr.height+'px'});document.body.appendChild(f);
+  const lage=r=>`translate(${r.x}px,${r.y}px) scale(${r.width/gr.width},${r.height/gr.height})`;
+  if(ziel)ziel.style.visibility='hidden';if(start)start.style.visibility='hidden';
+  const a=f.animate([{transform:lage(von)},{transform:lage(nach)}],{duration:ms,easing:'cubic-bezier(.23,1,.32,1)',fill:'both'});
+  a.finished.catch(()=>{}).then(()=>{if(ziel)ziel.style.visibility='';if(start)start.style.visibility='';f.remove()});
+}
+/* Kachel zu Projekt i: im Archiv die sichtbare, auf dem Board die nächste, sie rückt dafür in die Mitte */
+function heim(i){
+  if(view==='arch'){const im=$('arch').querySelector(`.ar[data-i="${i}"] .th img`),r=im&&im.getBoundingClientRect();return r&&r.bottom>60&&r.top<innerHeight-20?im:null}
+  const k=L.findIndex(t=>t.o.i===i);if(k<0)return null;let b=null,d2=1e9;const r0=Math.round(camY),c0=Math.round(camX);
+  for(let r=r0-ROWS;r<=r0+ROWS;r++)for(let c=c0-COLS;c<=c0+COLS;c++)if(kAt(c,r)===k){const d=(colX(c,r)-camX)**2+((r-camY)*RY)**2;if(d<d2){d2=d;b=[c,r]}}
+  if(!b)return null;camX=colX(b[0],b[1]);camY=b[1];vx=vy=0;target=null;centerKey=b.join();render();const el=live.get(b.join());return el?el.firstChild:null}
+function openP(i,push=true,von=null){
+  const p=P[i];if(!p)return;const neu=!$('pv').classList.contains('on');cur=i;if(neu)last=document.activeElement;
   $('pvt').textContent=p.t;$('pvm').textContent=[p.k,meta(p)].filter(Boolean).join(' · ');
   
-  const imgs=p.skip1&&p.i.length>1?p.i.slice(1):p.i;
-  const tp=(p.desc!==undefined||p.inst)?`<section class="tp">${p.c?`<div class="hero"><img src="t/${p.c[0]}.${p.c[1]}" alt="${esc(p.t)}" data-z="0"></div>`:''}<div><div class="nr">${esc(p.n||'')}</div><h1>${esc(p.t)}</h1><div class="sub">${esc(p.sub||p.p||'')}</div></div><div class="ds">${esc(p.desc||'')}</div><dl>${[['Institute',[p.inst,p.prof,p.uni].filter(Boolean).join('<br>')],['Project',[p.typ,p.sem].filter(Boolean).map(esc).join('<br>')],['Team',[p.group,p.mit?('with '+esc(p.mit)):''].filter(Boolean).map(esc).join('<br>')],['My part',esc(p.eigen||'')]].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${r[0]==='Institute'?r[1].split('<br>').map(esc).join('<br>'):r[1]}</dd>`).join('')}</dl></section>`:'';
-  $('pvb').innerHTML=tp+imgs.map((x,k)=>`<figure><img style="--b:${x[1]};--ar:${(x[1]/x[2]).toFixed(4)}" src="${big(x[0])}" width="${x[1]}" height="${x[2]}" alt="${esc(p.t)} ${k+1}" ${k>1?'loading="lazy"':''} decoding="async" data-k="${k}"><figcaption>${String(k+1).padStart(2,'0')} / ${String(imgs.length).padStart(2,'0')}</figcaption></figure>`).join('');
-  ZL=imgs.map(x=>big(x[0]));
+  const imgs=p.skip1&&p.i.length>1?p.i.slice(1):p.i,mass=(w,h)=>`style="--b:${w};--ar:${(w/h).toFixed(4)}" width="${w}" height="${h}"`;
+  const tp=(p.desc!==undefined||p.inst)?`<section class="tp">${p.c?`<div class="hero"><img src="img/${p.c[0]}.${p.c[1]}" ${mass(p.c[2],p.c[3])} alt="${esc(p.t)}"></div>`:''}<div><div class="nr">${esc(p.n||'')}</div><h1>${esc(p.t)}</h1><div class="sub">${esc(p.sub||p.p||'')}</div></div><div class="ds">${esc(p.desc||'')}</div><dl>${[['Institute',[p.inst,p.prof,p.uni].filter(Boolean).join('<br>')],['Project',[p.typ,p.sem].filter(Boolean).map(esc).join('<br>')],['Team',[p.group,p.mit?('with '+esc(p.mit)):''].filter(Boolean).map(esc).join('<br>')],['My part',esc(p.eigen||'')]].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${r[0]==='Institute'?r[1].split('<br>').map(esc).join('<br>'):r[1]}</dd>`).join('')}</dl></section>`:'';
+  $('pvb').innerHTML=tp+imgs.map((x,k)=>`<figure><img ${mass(x[1],x[2])} src="${big(x[0])}" alt="${esc(p.t)} ${k+1}" ${k>1?'loading="lazy"':''} decoding="async" data-k="${k}"><figcaption>${String(k+1).padStart(2,'0')} / ${String(imgs.length).padStart(2,'0')}</figcaption></figure>`).join('');
+  zo=tp&&p.c?1:0;ZL=(zo?['img/'+p.c[0]+'.'+p.c[1]]:[]).concat(imgs.map(x=>big(x[0])));
   const s=seq(),j=Math.max(0,s.indexOf(i)),pr=P[s[(j-1+s.length)%s.length]],nx=P[s[(j+1)%s.length]];
   $('pvp').textContent='←';$('pvn').textContent='→';$('pvp').setAttribute('aria-label','Vorheriges: '+pr.t);$('pvn').setAttribute('aria-label','Nächstes: '+nx.t);
   $('pvp').onclick=()=>openP(s[(j-1+s.length)%s.length]);$('pvn').onclick=()=>openP(s[(j+1)%s.length]);
   $('pv').classList.add('on');$('pv').scrollTop=0;document.body.classList.add('po','mn');document.body.style.overflow='hidden';
   $('burger').setAttribute('aria-label','Schließen');
   if(push&&location.hash!=='#'+p.id)history.pushState(null,'','#'+p.id);
+  const k=neu&&kopf();if(!k)return;
+  if(!k.complete){k.style.background=`url("${titel(p)}") 0 0/100% 100% no-repeat`;k.addEventListener('load',()=>{k.style.background=''},{once:true})}   /* bis das große da ist, steht das kleine */
+  if(von&&!RM&&!taste){const a=von.getBoundingClientRect(),b=k.getBoundingClientRect();if(a.width>20&&b.width>20&&b.top<innerHeight)flug(von.currentSrc||von.src,a,b,300,k,von)}
 }
-function closeP(push=true){if(!$('pv').classList.contains('on'))return;$('pv').classList.remove('on');document.body.classList.remove('po','mn');document.body.style.overflow='';cur=-1;
+function closeP(push=true){if(!$('pv').classList.contains('on'))return;
+  const k=RM||taste?null:kopf(),a=k&&k.getBoundingClientRect(),z=a&&a.bottom>a.height*.4&&a.top<innerHeight*.8?heim(cur):null;
+  if(z){const src=k.complete&&k.naturalWidth?k.currentSrc||k.src:titel(P[cur]);flug(src,a,z.getBoundingClientRect(),260,z,k)}
+  $('pv').classList.remove('on');document.body.classList.remove('po','mn');document.body.style.overflow='';cur=-1;
   $('burger').setAttribute('aria-label','Menü');
   if(push&&location.hash)history.pushState(null,'',view==='arch'?'#archiv':location.pathname+location.search);last&&last.focus&&last.focus({preventScroll:true})}
 addEventListener('keydown',e=>{if(cur<0)return;if(e.key==='Escape')closeP();if(e.key==='ArrowRight')$('pvn').click();if(e.key==='ArrowLeft')$('pvp').click()});
+/* Nach unten wischen, ganz oben auf der Seite: die Projektseite löst sich und das Bild fliegt zurück */
+{const pv=$('pv'),pb=$('pvb');let x0=0,y0=0,dy=0,zieht=false;
+const bewegt=e=>{if(e.touches.length!==1)return ende();const x=e.touches[0].clientX-x0,y=e.touches[0].clientY-y0;
+  if(!zieht){if(Math.abs(x)<8&&Math.abs(y)<8)return;if(y<8||Math.abs(x)>y||pv.scrollTop>0){pv.removeEventListener('touchmove',bewegt);return}zieht=true}
+  e.preventDefault();dy=Math.max(0,y);const t=Math.min(1,dy/420);pb.style.transform=`translateY(${dy*.6}px) scale(${1-t*.1})`;pv.style.backgroundColor=`rgba(10,10,10,${1-t*.75})`};
+const ende=()=>{pv.removeEventListener('touchmove',bewegt);if(!zieht)return;zieht=false;const zu=dy>90;dy=0;if(zu)closeP();
+  pb.style.transition=zu?'':'transform .2s cubic-bezier(.23,1,.32,1)';if(!zu)pv.style.backgroundColor='';pb.style.transform=zu?pb.style.transform:'none';setTimeout(()=>{pb.style.transition=pb.style.transform='';pv.style.backgroundColor=''},260)};
+pv.addEventListener('touchstart',e=>{if(zieht||e.touches.length!==1||pv.scrollTop>0||e.target.closest('.modell'))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;dy=0;pv.addEventListener('touchmove',bewegt,{passive:false})},{passive:true});
+pv.addEventListener('touchend',ende);pv.addEventListener('touchcancel',ende)}
 const route=()=>{const id=location.hash.slice(1);
   if(id==='archiv'){closeP(false);if(view!=='arch'){view='arch';draw()}return}
   const i=P.findIndex(p=>p.id===id);if(i>=0){openP(i,false);return}
@@ -483,14 +520,14 @@ const route=()=>{const id=location.hash.slice(1);
 addEventListener('popstate',route);
 
 /* ---------- Bild groß ansehen: zwei Finger / Mausrad zoomen, ziehen, Doppeltipp ---------- */
-let ZL=[],zk=0,zs=1,zx=0,zy=0,zmin=1;const zb=$('zb'),zi=$('zi');
+let ZL=[],zo=0,zk=0,zs=1,zx=0,zy=0,zmin=1;const zb=$('zb'),zi=$('zi');
 function zfit(){const W=innerWidth,H=innerHeight,w=zi.naturalWidth||1,h=zi.naturalHeight||1;zmin=Math.min(W/w,H/h);zs=zmin;zx=(W-w*zs)/2;zy=(H-h*zs)/2;zap()}
 function zap(){zi.style.transform=`translate(${zx}px,${zy}px) scale(${zs})`}
 function zclamp(){const W=innerWidth,H=innerHeight,w=zi.naturalWidth*zs,h=zi.naturalHeight*zs;zx=w<=W?(W-w)/2:Math.min(0,Math.max(W-w,zx));zy=h<=H?(H-h)/2:Math.min(0,Math.max(H-h,zy))}
 function zto(f,cx,cy){const ns=Math.max(zmin,Math.min(zmin*8,zs*f));zx=cx-(cx-zx)*ns/zs;zy=cy-(cy-zy)*ns/zs;zs=ns;zclamp();zap()}
-function zopen(k){if(!ZL.length)return;zk=(k+ZL.length)%ZL.length;try{const p=P[cur],b=$('zbuy'),im=(p.skip1&&p.i.length>1?p.i.slice(1):p.i)[zk];b.hidden=!(p&&p.k==='Digital'&&im);if(im)b.href='../store/?druck='+encodeURIComponent(p.id)+'&bild='+encodeURIComponent(im[0])}catch(e){}zi.onload=zfit;zi.src=ZL[zk];if(zi.complete)zfit();zb.classList.add('on');$('zn').textContent=(zk+1)+' / '+ZL.length;$('zp').hidden=$('zq').hidden=ZL.length<2}
+function zopen(k){if(!ZL.length)return;zk=(k+ZL.length)%ZL.length;try{const p=P[cur],b=$('zbuy'),im=(p.skip1&&p.i.length>1?p.i.slice(1):p.i)[zk-zo];b.hidden=!(p&&p.k==='Digital'&&im);if(im)b.href='../store/?druck='+encodeURIComponent(p.id)+'&bild='+encodeURIComponent(im[0])}catch(e){}zi.onload=zfit;zi.src=ZL[zk];if(zi.complete)zfit();zb.classList.add('on');$('zn').textContent=zk<zo?'':(zk+1-zo)+' / '+(ZL.length-zo);$('zp').hidden=$('zq').hidden=ZL.length<2}
 function zclose(){zb.classList.remove('on')}
-$('pvb').addEventListener('click',e=>{const im=e.target.closest('figure img');if(im){zopen(+im.dataset.k);return}if(e.target.closest('.tp .hero img'))zopen(0)});
+$('pvb').addEventListener('click',e=>{const im=e.target.closest('figure img');if(im){zopen(+im.dataset.k+zo);return}if(e.target.closest('.tp .hero img'))zopen(0)});
 $('zx').onclick=zclose;$('zp').onclick=e=>{e.stopPropagation();zopen(zk-1)};$('zq').onclick=e=>{e.stopPropagation();zopen(zk+1)};
 const zp=new Map();let zpin=0,zlast=0,zmoved=0;
 zb.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;zb.setPointerCapture(e.pointerId);zp.set(e.pointerId,{x:e.clientX,y:e.clientY});zmoved=0;if(zp.size===2){const [a,b]=[...zp.values()];zpin=Math.hypot(a.x-b.x,a.y-b.y)}});
@@ -522,7 +559,7 @@ fetch('projects.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{P=d;order=P
  $('nlf').onsubmit=async function(e){e.preventDefault();var m=$('nlfM').value.trim();try{var r=await fetch('https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/kasse?op=newsletter',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({mail:m,von:'website'})});var j=await r.json();$('nlfT').textContent=j.ok?(EN?'Thanks!':'Danke – du bist dabei!'):(EN?'Check the address':'Adresse prüfen');if(j.ok){$('nlfM').remove();setTimeout(function(){$('nlf').hidden=true;try{localStorage.setItem('pofNlZu','1')}catch(x){}},2500)}}catch(x){}};
  /* English */
  var EN=(navigator.language||'de').slice(0,2)!=='de';try{var l=localStorage.getItem('pofLang');if(l)EN=l==='en'}catch(e){}
- function sprache(){$('nlfT').textContent=EN?'New prints by mail':'Neue Prints per Mail';var z=$('zbuy');if(z)z.textContent=EN?'Buy as print →':'Als Print kaufen →';
+ function sprache(){document.documentElement.lang=EN?'en':'de';$('nlfT').textContent=EN?'New prints by mail':'Neue Prints per Mail';var z=$('zbuy');if(z)z.textContent=EN?'Buy as print →':'Als Print kaufen →';
    var M={'Alle':'All','Digital':'Digital','Analog':'Analog','Architektur':'Architecture','Praktikum':'Internship','Kugel':'Sphere','Board':'Board','Archiv':'Archive','Impressum':'Legal notice','Datenschutz':'Privacy','Neu mischen':'Shuffle'};document.querySelectorAll('#menu button,#menu a,#vsw button').forEach(function(b){if(!b.__de)b.__de=b.textContent.trim();var t=b.__de;b.textContent=EN&&M[t]?M[t]:t})}
  var lb=document.createElement('button');lb.type='button';lb.textContent='DE / EN';lb.style.cssText='background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0';var g=document.querySelector('#menu .ft');if(g){g.insertBefore(lb,document.getElementById('mix'))}
  lb.onclick=function(){EN=!EN;try{localStorage.setItem('pofLang',EN?'en':'de')}catch(e){}sprache()};sprache();

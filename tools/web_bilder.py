@@ -131,6 +131,8 @@ if __name__ == '__main__':
             fe = titel(f, len(c) > 4 and c[4] == 'linie'); w, h = Image.open(f).size
             if abs(w / h / (c[2] / c[3]) - 1) > 0.01: fe.append('Format stimmt nicht mit projects.json')
             if fe: print('Titelbild %s (%s/%s): %s' % (p['t'], sub, c[0], ', '.join(fe))); m += 1
+    for p in d:                                               # drehbare Modelle: laden auch am Handy zügig
+        if p.get('m') and not (os.path.exists(os.path.join(W, p['m'])) and os.path.getsize(os.path.join(W, p['m'])) <= 5e6): print('Modell fehlt oder über 5 MB:', p['m']); m += 1
     if modus == 'kuerzen':
         json.dump(d, open(os.path.join(W, 'projects.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print(n, 'Bilder mit weißem Rand oder heller Linie,', m, 'andere Fehler')
