@@ -154,9 +154,12 @@
   var NAMEN = { home: 'Startseite', auf: 'Aufgaben', chat: 'Chat', rh: 'Rhino', ls: 'Letzter Stand', bib: 'Bibliothek', desk: 'Sortierer', vase: 'Vasen', frag: 'Fragen', stat: 'Übersicht' };
   var SEITEN = { 'finanzen/': 'Finanzen', 'instagram/': 'Post-Planer', 'maker/desk.html': 'Maker Space · Desk Organizer', 'maker/': 'Maker Space', 'maker/vasen.html': 'Maker Space · Vasen', 'maker/stapel.html': 'Maker Space · Stapel', 'maker/feuerzeug.html': 'Maker Space · Feuerzeug', 'maker/pinnwand.html': 'Maker Space · Pinnwand', 'roboter/': 'Roboter', 'modellbau/': 'Modellbau', 'web/': 'Website', 'store/': 'Shop', 'news/': 'Newsletter', 'uni/': 'Studium', 'karte/': 'Karte', 'todo/': 'To-do', 'mail/': 'Mails', 'vorschlaege/': 'Vorschläge', 'profil/': 'Profil', 'desktop/': 'Bildschirm' };
   var ziel = 'board', C = null;
+  /* Seiten ohne festen Namen heißen wie ihr Titel („Protokolle“, „Maker Space · Lampenfuß“), nicht wie ihre Datei. Lädt die Seite noch, zählt die Adresse, zu der sie unterwegs ist */
+  function seitenName() { var t = ''; try { if (C.web === 'blank') C.web = (D.getElementById('wov').dataset.p || '').split(/[?#]/)[0]; else t = D.getElementById('wovF').contentDocument.title.replace(/^pof\s+|\s*·\s*pof$/g, '').split(/\s[–—|]\s/)[0].trim(); } catch (e) {}
+    return SEITEN[C.web.replace(/index\.html$/, '')] || (t && /^maker\//.test(C.web) ? 'Maker Space · ' + t : t) || C.web; }
   function kontext() {
     var api = window.pofOrbApi; C = api ? api.ctx() : { mode: 'home', web: '' };
-    var w = C.web ? (SEITEN[C.web.replace(/index\.html$/, '')] || C.web) : '';
+    var w = C.web ? seitenName() : '';
     C.wo = w || (C.task ? '#' + C.task.num + ' ' + C.task.title : (NAMEN[C.mode] || C.mode));
     return C;
   }
@@ -179,9 +182,10 @@
   var trE = P.querySelector('.tr'), trT = 0, trN = 0, trL = [], trI = 0;
   var ZU = { Aufgabe: 'auf', Notiz: 'auf', 'Antwort von Claude': 'auf', Buch: 'bib', Projekt: 'web', Foto: 'web', 'To-do': 'todo', Mail: 'mail', Auftrag: 'maker', Druck: 'drucker', Vase: 'drucker' };
   var norm = function (t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
-  function suchwort() { return ta.value.trim().replace(/[.!?]+$/, '').replace(/^(?:suche?|finde?|öffne|geh(?:e)? zu|zeig(?:e)?(?: mir)?|wechsel(?:e)? zu)\s+(?:nach\s+)?(?:den |die |das |meine[nm]? )?/i, ''); }
-  function bereiche(q) { q = norm(q); return (window.pofBereiche ? window.pofBereiche() : []).map(function (b) { var an = function (t) { return norm(t).split(/[\s-]+/).some(function (w) { return w.indexOf(q) === 0; }); }, p = norm(b.n).indexOf(q) === 0 ? 3 : an(b.n) ? 2 : an(b.s) ? 1 : 0;
-    return { p: p, t: b.n, k: 'öffnen', z: b.k, go: function () { window.pofHome && window.pofHome.go(b.k); } }; }).filter(function (b) { return b.p; }).sort(function (a, b) { return b.p - a.p; }).slice(0, 3); }
+  function suchwort() { return ta.value.trim().replace(/[.!?]+$/, '').replace(/^(?:suche?|finde?|öffne|geh(?:e)? zu[mr]?|zeig(?:e)?(?: mir)?|wechsel(?:e)? zu[mr]?)\s+(?:nach\s+)?(?:den |die |das |meine[nm]? )?/i, ''); }
+  /* Bindestriche spricht niemand mit: „post planer“ findet Post-Planer, „nicht planar“ Nicht-planar */
+  function bereiche(q) { var g = function (t) { return ' ' + norm(t).replace(/[\s,.&-]+/g, ' ').trim(); }; q = g(q); if (q.length < 2) return []; return (window.pofBereiche ? window.pofBereiche() : []).map(function (b) { var n = g(b.n), p = n.indexOf(q) === 0 ? 3 : n.indexOf(q) > 0 ? 2 : g(b.s).indexOf(q) >= 0 ? 1 : 0;
+    return { p: p, t: b.n, k: b.u ? 'Maker Space' : 'öffnen', z: b.k, go: function () { b.u ? window.pofOpenWeb && window.pofOpenWeb(b.u) : window.pofHome && window.pofHome.go(b.k); } }; }).filter(function (b) { return b.p; }).sort(function (a, b) { return b.p - a.p; }).slice(0, 3); }
   function male() { trE.hidden = !trL.length; if (trI >= trL.length) trI = 0;
     trE.innerHTML = trL.map(function (r, i) { var z = r.z || ZU[String(r.k).split(' · ')[0]]; return '<button type="button" tabindex="-1" data-n="' + i + '" class="' + (i === trI ? 'an' : '') + '">' + (window.pofZeichen && z ? window.pofZeichen(z) : '<svg></svg>') + '<b>' + esc(r.t) + '</b><span>' + esc(r.k) + '</span>' + (r.s ? '<em>' + r.s + '</em>' : '') + '</button>'; }).join(''); if (offen) placePanel(); }
   function treffer() { clearTimeout(trT); var q = suchwort(), n = ++trN;
@@ -252,7 +256,8 @@
   function ausLogo() { var r = orb.getBoundingClientRect(), t = P.style.transition; P.style.transition = 'none'; P.style.transform = 'none'; var p = P.getBoundingClientRect(); P.style.transformOrigin = (r.left + r.width / 2 - p.left) + 'px ' + (r.top + r.height / 2 - p.top) + 'px'; P.style.transform = ''; void P.offsetWidth; P.style.transition = t; }
   /* o.tippen = zum Suchen über ⌘K oder „suche …“: Feld bereit, Mikro aus. o.fehler = zwei Finger lang gedrückt (v102): Bild mit Ring, schicken geht auch ohne Worte. Sonst hört die Kugel sofort zu. */
   function openPanel(o) {
-    o = o || {}; var entwurf = ''; try { entwurf = localStorage.getItem('pofOrbEntwurf') || ''; } catch (e) {}
+    o = o || {}; if (window.pofBereiche) window.pofBereiche();   /* Werkzeugliste schon holen, damit der erste gesprochene Treffer sie kennt */
+    var entwurf = ''; try { entwurf = localStorage.getItem('pofOrbEntwurf') || ''; } catch (e) {}
     kontext(); ziel = C.task && !o.fehler ? 'board' : 'chat'; zeigeZiel(); fehler = !!o.fehler; offen = true; ta.placeholder = fehler ? 'Was stimmt hier nicht? Das Bild allein reicht auch.' : gast() ? 'Such etwas oder sag pof, was dir auffällt' : 'Such etwas oder sag, was Claude machen soll'; sendB.textContent = gast() ? 'An pof' : fehler ? 'Als Fehler schicken' : 'An Claude';
     setText(o.text || entwurf); status(!o.text && entwurf ? 'Dein Entwurf ist noch da.' : '', false);
     setTimeout(function () { if (offen) bildHolen({ x: o.x, y: o.y }); }, fehler ? 60 : 340);   // erst die Karte aufgehen lassen
@@ -304,10 +309,13 @@
   var ZIELE = [[/aufgabe|board/, 'auf'], [/chat/, 'chat'], [/to-?do|zu tun/, 'todo'], [/mail/, 'mail'], [/frage/, 'frag'], [/vorschl/, 'vor'], [/bibliothek|buch|bücher/, 'bib'], [/übersicht|statistik/, 'stat'], [/rhino/, 'rh'], [/maker|werkstatt/, 'maker'], [/studium|uni\b/, 'uni'], [/newsletter|wettbewerb/, 'news'], [/karte/, 'karte'], [/modellbau|modell/, 'modellbau'], [/roboter/, 'robot'], [/finanz|geld|etsy|buchhaltung/, 'geld'], [/website|webseite|portfolio/, 'web'], [/shop/, 'shop'], [/profil/, 'prof'], [/leute/, 'people'], [/start/, 'home']];
   function befehl(t) {
     var x = t.toLowerCase().replace(/[.!?]+$/, '').trim(), m;
-    if ((m = x.match(/^(?:öffne|geh(?:e)? zu|zeig(?:e)?(?: mir)?|wechsel(?:e)? zu)\s+(?:den |die |das |meine[nm]? )?(.+)$/))) {
+    if ((m = x.match(/^(?:öffne|geh(?:e)? zu[mr]?|zeig(?:e)?(?: mir)?|wechsel(?:e)? zu[mr]?)\s+(?:den |die |das |meine[nm]? )?(.+)$/))) {
       if (/neu seit gestern|was ist neu/.test(m[1]) && window.pofNeu) { window.pofHome && pofHome.go('home'); setTimeout(window.pofNeu, 200); return 'Neu seit gestern'; }
       if ((m = m[1].match(/^(?:board |aufgabe )?#?\s*(\d+)$/))) { var id = window.pofTaskByNum && window.pofTaskByNum(+m[1]); if (id) { window.pofOeffneAufgabe(id); return 'Board #' + m[1]; } }
+      var b0 = bereiche(suchwort())[0], hin = function () { window.pofCloseWeb && pofCloseWeb({ how: 'rail' }); b0.go(); return 'Geöffnet'; };
+      if (b0 && b0.p === 3) return hin();   /* beim vollen Namen genannt: „KP-Board“ ist nicht „Board“ */
       for (var i = 0; i < ZIELE.length; i++) if (ZIELE[i][0].test(x)) { window.pofCloseWeb && pofCloseWeb(); window.pofHome && pofHome.go(ZIELE[i][1]); return 'Geöffnet'; }
+      if (b0) return hin();
     }
     if ((m = x.match(/^(?:neues? to-?do|to-?do|merk(?:e)? dir|erinner(?:e)? mich(?: an)?)[:,]?\s+(.{3,})$/))) { if (window.pofTodoNeu) { window.pofTodoNeu(t.replace(/^[^:,]*?(to-?do|merke? dir|erinnere? mich( an)?)[:,]?\s+/i, '')); return 'Als To-do gemerkt'; } }
     return null;

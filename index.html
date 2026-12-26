@@ -73,7 +73,7 @@ button{cursor:pointer}
 #neuS li{list-style:none;display:flex;gap:10px;padding:10px 8px;border-radius:var(--r-ctl,6px);cursor:pointer;align-items:baseline}#neuS li:hover{background:rgba(127,127,127,.12)}#neuS ul{margin:0;padding:0}
 #neuS .nseg{display:inline-flex;border:1px solid rgba(127,127,127,.35);border-radius:var(--r-pill,8px);overflow:hidden;margin:4px 0 10px}#neuS .nseg button{border:0;background:none;color:inherit;padding:6px 12px;font:500 13px system-ui;cursor:pointer}#neuS .nseg button.on{background:var(--ink,#111);color:var(--bg,#fff)}
 #neuS .nk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}#neuS .nk div{border:1px solid rgba(127,127,127,.25);border-radius:var(--r-ctl,6px);padding:10px}#neuS .nk b{display:block;font-size:22px}#neuS .nk span{font-size:12px;color:var(--mute,#888)}#neuS .nf{display:flex;flex-direction:column;gap:4px;font-size:13px;margin-bottom:10px}
-#neuS time{flex:none;width:72px;color:var(--mute,#888);font-size:12px}#neuS li em{font-style:normal;flex:none;font-size:11px;border:1px solid rgba(127,127,127,.4);border-radius:var(--r-pill,8px);padding:1px 7px;color:var(--mute,#888)}
+#neuS time{flex:none;width:82px;color:var(--mute,#888);font-size:12px}#neuS li em{font-style:normal;flex:none;font-size:11px;border:1px solid rgba(127,127,127,.4);border-radius:var(--r-pill,8px);padding:1px 7px;color:var(--mute,#888)}
 #neuS .x{float:right;border:1px solid rgba(127,127,127,.4);background:none;color:inherit;border-radius:var(--r-pill,8px);padding:5px 12px;cursor:pointer}
 
 #zitS{position:fixed;inset:0;z-index:2950;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:12px}#zitS.on{display:flex}
@@ -1967,7 +1967,9 @@ function lazyPages(i){const imgs=document.querySelectorAll('#rBook img[data-src]
 function setPg(i){if(i!==curIdx)hdWeg();curIdx=i;if(ZL.s>1)requestAnimationFrame(()=>requestAnimationFrame(ZL.neu));try{if(cur){localStorage.setItem('pofLese_'+cur.id,i);localStorage.setItem('pofLeseT_'+cur.id,Date.now())}}catch(e){}const n=cur?pageCount(cur):0;$('rRange').value=i;$('rPg').textContent=`${i+1} / ${n}`}
 $('rPrev').onclick=()=>rBlatt(-1);$('rNext').onclick=()=>rBlatt(1);
 $('rRange').oninput=e=>{const i=+e.target.value;lazyPages(i);if(PF){PF.turnToPage?PF.turnToPage(i):0;setPg(i)}};
-const closeR=()=>{annClose(true);ZL.weg();hdWeg();$('rSet').classList.remove('on');$('reader').classList.remove('on');const id=cur&&cur.id;setTimeout(()=>{draw();if(id)bZu(id)},50);if(PF){try{PF.destroy()}catch(e){}PF=null}cur=null};
+const closeR=()=>{annClose(true);ZL.weg();hdWeg();$('rSet').classList.remove('on');$('reader').classList.remove('on');const id=cur&&cur.id;setTimeout(()=>{draw();if(id)bZu(id)},50);if(PF){try{PF.destroy()}catch(e){}PF=null}cur=null;
+  /* Buch kam von der Seite Lernen: Zurück führt wieder dorthin */
+  if(window._buchVon&&window.pofHome){const z=window._buchVon;window._buchVon=null;window.pofHome.go('home');setTimeout(()=>window.pofHome.go(z),120)}};
 /* Zurück (Knopf oben links, Wisch vom Rand): schließt zuerst, was offen liegt – vergrößerte Grafik, Notizen, Buch –, erst danach die Bibliothek */
 document.addEventListener('click',e=>{const zu=window.POF_ZOOM&&POF_ZOOM.offen();if(zu&&!e.isTrusted){e.stopImmediatePropagation();e.preventDefault();POF_ZOOM.close();return}
   if(!$('reader').classList.contains('on')||!e.target.closest||!e.target.closest('#navBack'))return;e.stopImmediatePropagation();e.preventDefault();if($('rAnn').classList.contains('on'))annClose(false);else closeR()},true);
@@ -2175,6 +2177,8 @@ async function init(){if(inited){draw();return}inited=true;
   let firstFit=true;
   db.collection('bib').onSnapshot(s=>{for(const c of s.docChanges()){if(c.doc.id==='zitate')continue;if(c.type==='removed')BOOKS.delete(c.doc.id);else BOOKS.set(c.doc.id,{...c.doc.data(),id:c.doc.id})}draw();if(firstFit){firstFit=false;requestAnimationFrame(fit)}})}
 window.bibInit=init;
+/* Buch von außen aufschlagen (Lernen › Klausuren): wartet, bis das Regal geladen ist */
+window.pofBuch=(id,seite)=>{let n=0;const t=setInterval(()=>{if(BOOKS.has(id)){clearInterval(t);openBook(id,seite)}else if(++n>80)clearInterval(t)},100)};
 }
 </script>
 
@@ -5036,9 +5040,17 @@ function bkWache(d,p){bkStop();const s0=S,n0=docN,d0=D,t0=Date.now(),w=bkW={};
     if(S!==s0||!wov.classList.contains('on')||docN!==n0||D!==d0||(markOf()>=0&&markOf()<d))return bkStop();
     if(Date.now()-t0<1200)return;bkStop();
     if(p&&p.u){D=d-1;pages.length=D+1;expect='replace';loading(true,p.u);setSrc(p.u);label()}else closeWeb({how:'back'})},80)}
+/* Zurück tut dasselbe wie das Schließen des obersten offenen Blatts: das (i), Drucken, Bild ansehen, Aufträge … Was kein role=dialog hat (Produkt, Protokoll, Liste auf der Karte),
+   meldet die Seite selbst als pofEbeneZu. Findet sich nichts zum Schließen, geht Zurück wie immer weiter: gefangen ist man nie. */
+function blattZu(cw){const d=cw.document;if(cw.pofEbeneZu&&cw.pofEbeneZu())return true;const M=(v,a,b)=>Math.max(a,Math.min(b,v));
+  for(const e of [...d.querySelectorAll('[role=dialog]')].reverse()){const r=e.getBoundingClientRect(),c=cw.getComputedStyle(e);if(r.width<80||r.height<60||c.visibility==='hidden'||+c.opacity<.1)continue;
+    const o=d.elementFromPoint(M(r.left+r.width/2,1,cw.innerWidth-2),M(r.top+r.height/2,1,cw.innerHeight-2));if(!o||!e.contains(o))continue;/* liegt nicht obenauf */
+    const K=[...e.querySelectorAll('button,[role=button]')].filter(b=>b.getClientRects().length).map(b=>[b,(b.getAttribute('aria-label')||b.textContent).trim()]),x=K.find(k=>/^(schließen|✕|×)/i.test(k[1]))||K.find(k=>/^(abbrechen|nein)$/i.test(k[1]));
+    if(x){x[0].click();return true}}
+  return false}
 function webBack(){if(unwinding||!wov.classList.contains('on'))return;
-  /* Offenes Blatt in der Seite (Produkt, Warenkorb, Post, Fragen …) ist die oberste Ebene: erst das schließen */
-  try{const zu=wf.contentWindow.pofEbeneZu;if(zu&&zu())return}catch(e){}
+  /* Offenes Blatt in der Seite ist die oberste Ebene: erst das schließen */
+  try{if(blattZu(wf.contentWindow))return}catch(e){}
   /* Die nächste Seite lädt noch, die alte steht darunter: Laden abbrechen ist schon der Schritt zurück */
   if(expect==='push'&&ld.classList.contains('on')){try{if(wf.contentDocument===ldD){wf.contentWindow.stop();expect=null;loading(false);return}}catch(e){}}
   if(bkW){bkStop();closeWeb({how:'back'});return}const m=markOf(),d=m>=0?m:D;
@@ -5137,8 +5149,8 @@ function edgeSwipe(win,fn,moveEl){if(!win||win.__pofSwipe)return;win.__pofSwipe=
   win.addEventListener('touchcancel',()=>{s=null;const el=moveEl&&moveEl();if(el){el.style.transform=''}},true)}
 window.pofEdgeSwipe=edgeSwipe;
 /* Offene Karten über der App (Leute, Teilen, Suche, Neu seit gestern, Zitate …): Wischen vom Rand schließt zuerst sie */
-function dialogZu(){for(const id of ['pfb','suche','sp','pp','lsBig','bInfo','rSet','neuS','zitS']){const d=document.getElementById(id);if(!d||d.hidden||d.offsetParent===null&&getComputedStyle(d).position!=='fixed')continue;const c=getComputedStyle(d);if(c.display==='none'||c.visibility==='hidden'||+c.opacity<.1||!d.getClientRects().length)continue;
-  const x=d.querySelector('#ppClose,#spClose,#biX,.x,[aria-label^="Schließ"]');if(x)x.click();else d.click();return true}return false}
+function dialogZu(){for(const id of ['pofInfo','pfb','suche','sp','pp','lsBig','bInfo','rSet','neuS','zitS']){const d=document.getElementById(id);if(!d||d.hidden||d.offsetParent===null&&getComputedStyle(d).position!=='fixed')continue;const c=getComputedStyle(d);if(c.display==='none'||c.visibility==='hidden'||+c.opacity<.1||!d.getClientRects().length)continue;
+  const x=d.querySelector('#ppClose,#spClose,#biX')||d.querySelector('button.x,[aria-label^="Schließ"]');if(x)x.click();else d.click();return true}return false}
 edgeSwipe(window,()=>{if(dialogZu())return;if(wov.classList.contains('on'))webBack();else if(reopenPrev()){}else{const b=document.getElementById('navBack');if(b&&!document.body.classList.contains('is-home'))b.click()}});
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;
   const u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin||!/\/(web|store)\/?$/.test(u.pathname))return;
@@ -5163,7 +5175,7 @@ window.__wovDbg=()=>({D,S,mark:markOf(),pages:pages.map(p=>p&&p.u),h:history.len
     if(JSON.stringify(ns)!==JSON.stringify(old))await db.doc('profil/pof').set({...cur,stats:ns,user:'pof'})}catch(e){}},300000);
 })();
 addEventListener('message',e=>{const d=e.data;if(!d||typeof d!=='object'||!d.pofGo||e.origin!==location.origin)return;
-  if(!/^(vase|desk|rh|ls|bib|stat|chat|frag|auf)$/.test(d.pofGo))return;closeWeb(false);window._backTo=d.from==='maker'?'maker':null;setTimeout(()=>window.pofHome&&window.pofHome.go(d.pofGo),480)});
+  if(!/^(vase|desk|rh|ls|bib|stat|chat|frag|auf)$/.test(d.pofGo))return;closeWeb(false);window._backTo=d.from==='maker'?'maker':null;setTimeout(()=>{window.pofHome&&window.pofHome.go(d.pofGo);if(d.pofGo==='bib'&&/^[\w-]{1,60}$/.test(d.buch||'')){window._buchVon=d.from==='lern'?'lern':null;window.pofBuch&&window.pofBuch(d.buch)}},480)});
 
 }
 </script>
@@ -5685,6 +5697,7 @@ function go(k){
   try{window.pofWebPrev&&pofWebPrev.clear()}catch(e){}
   try{zaehl(k)}catch(e){}/* auch Wege ohne Klick auf die Kachel (Suche, Links, Kugel) zählen */
   if(k!=='vase'&&k!=='home')window._backTo=null;
+  if(k!=='bib')window._buchVon=null;
   tap(k==='new'?'medium':'light');
   if(k==='home'){/* Zurück aus einem Fenster (Protokolle, Shop …): Startseite lag darunter, Scrollstelle bleiben lassen */
     const darunter=B.classList.contains('is-home')&&wovOn();
@@ -5723,10 +5736,17 @@ function go(k){
   sync();
 }
 window.pofHome={go};
+/* Was verdeckt ist, erreicht auch die Tastatur nicht: Tab lief auf der Startseite erst 40 Schritte durch das Board dahinter, bis zu „Archivieren“ und „Löschen“.
+   Der Lesemodus der Bibliothek liegt in derselben Hülle und geht auch von der Startseite aus auf (Zitat): dann bleibt sie frei */
+{const app=document.querySelector('.app'),heim=$('home'),web=$('wov'),vorn=['reader','bInfo','bNew','lsBig'].map($).filter(Boolean),an=e=>e.classList.contains('on'),still=()=>{const zu=an(web);app.inert=(zu||B.classList.contains('is-home'))&&!vorn.some(an);heim.inert=zu};
+  for(const e of [B,web,...vorn])new MutationObserver(still).observe(e,{attributes:true,attributeFilter:['class']});still()}
 /* Für die Suche in der pof-Kugel: Zeichen und Bereiche mit Nebenwörtern (Gäste sehen nur Freigegebenes) */
 window.pofZeichen=k=>AREAS[k]?ico(AREAS[k][1]):'';
 const NEBEN={auf:'board boards auftrag',todo:'todo zu tun',news:'nachrichten zeitung wettbewerbe',geld:'geld buchhaltung steuer gründung umsatz etsy',bib:'bücher',uni:'uni semester fristen',maker:'werkstatt lampe regal modellbau aufträge',web:'webseite portfolio fotos',insta:'instagram kalender posts',posten:'reels story',einst:'dunkel hell nacht tag größe optionen',prof:'konto name bild',people:'einladen personen freunde',karte:'orte',zeit:'zeitleiste timeline',ls:'mac programme',screen:'mac live',fb:'rückmeldung tester',frag:'rückfragen',stat:'statistik zahlen versionen',lern:'karteikarten abitur',drucker:'bambu filament',robot:'arm ton',vor:'ideen',prot:'berichte',kpb:'konstruktion pläne',mail:'post gmail',cockpit:'chats',social:'zahlen likes'};
-window.pofBereiche=()=>{const G=B.classList.contains('guest');return Object.keys(AREAS).filter(k=>!['out','desk','vase','modellbau'].includes(k)&&(!G||document.querySelector(`#home [data-k="${k}"][data-g="frei"]`))).map(k=>({k,n:AREAS[k][0],s:NEBEN[k]||''}))};
+/* Die Werkzeuge des Maker Space (Modellbau, Lampe, Pinnwand …) findet die Suche direkt. Gelesen einmal aus seiner Seite, damit hier keine zweite Liste veraltet. */
+let WZL=null;const werkzeuge=()=>{if(WZL)return WZL;WZL=[];fetch('maker/').then(r=>r.ok?r.text():Promise.reject()).then(t=>{const base=new URL('.',location.href);WZL=[...new DOMParser().parseFromString(t,'text/html').querySelectorAll('a.tool,.wst a')].map(a=>{const k=a.querySelector('small'),s=k?k.textContent:'';if(k)k.remove();
+  return{k:'maker',n:a.textContent.trim(),s,u:new URL(a.getAttribute('href'),new URL('maker/',base)).href.slice(base.href.length)}}).filter(w=>w.n)}).catch(()=>{WZL=null});return WZL};
+window.pofBereiche=()=>{const G=B.classList.contains('guest'),da=k=>!G||!!document.querySelector(`#home [data-k="${k}"][data-g="frei"]`);return Object.keys(AREAS).filter(k=>!['out','desk','vase','modellbau'].includes(k)&&da(k)).map(k=>({k,n:AREAS[k][0],s:NEBEN[k]||''})).concat(da('maker')?werkzeuge():[])};
 /* ---- Icon-Leiste (Rechner) ---- */
 const rail=$('rail');
 /* v375 (17.12.2026): Leiste in derselben Reihenfolge wie die sieben Bereiche auf dem Start (Heute · Mit Claude · Werkstatt · Studium · Marke · Ich · Einstellungen) */
@@ -5866,7 +5886,7 @@ nzLayout();
 (async()=>{try{const d=await claude.use('db');if(!d)return;const s=await d.doc('claude/nutzung').get();if(!s.exists)return;const D=s.data()||{};
   if(D.g&&typeof D.g==='object'){for(const k in D.g)if(k!==NZ_GER)NZDEV[k]=D.g[k]}else if(D.z&&D.geraet&&D.geraet!==NZ_GER)NZDEV[D.geraet]=D.z;
   if(D.seit&&D.seit<NZSEIT){NZSEIT=D.seit;try{localStorage.setItem('pofNutzungSeit',String(NZSEIT))}catch(e){}}
-  nzLayout()}catch(e){}})();
+  nzLayout();renderHome()}catch(e){}})();
 addEventListener('pagehide',()=>{if(nzT){clearTimeout(nzT);nzSchreib()}});
 /* Schalter im Profil (Darstellung): wird in die Profil-Seite eingesetzt, sobald sie im Fenster offen ist */
 function nzProfil(){try{if(B.classList.contains('guest'))return;const f=$('wovF');const w=f&&f.contentWindow,doc=w&&w.document;if(!doc||!/\/profil\/?/.test(w.location.pathname)||doc.getElementById('nzSel'))return;
@@ -5895,7 +5915,7 @@ function nzProfil(){try{if(B.classList.contains('guest'))return;const f=$('wovF'
    const r=g.getBoundingClientRect(),cs=getComputedStyle(g),sp=cs.gridTemplateColumns.split(' '),n=Math.max(1,sp.length),bw=parseFloat(sp[0])+parseFloat(cs.columnGap),rh=z.h+parseFloat(cs.rowGap);
    const L=[...g.children].filter(b=>b!==z.b),i=Math.max(0,Math.min(L.length,Math.max(0,Math.floor((z.y-r.top)/rh))*n+Math.max(0,Math.min(n-1,Math.floor((z.x-r.left)/bw)))));
    if(z.b.parentNode===g&&[...g.children].indexOf(z.b)===i)return;weich(()=>g.insertBefore(z.b,L[i]||null));tap('light')};
- const rolle=()=>{if(!z)return;const o=H.getBoundingClientRect().top,v=z.y<o+72?-(o+72-z.y)/6:z.y>innerHeight-96?(z.y-innerHeight+96)/6:0;if(v&&z.lauf){H.scrollTop+=Math.max(-14,Math.min(14,v));platz()}requestAnimationFrame(rolle)};
+ const rolle=()=>{if(!z)return;const o=H.getBoundingClientRect().top,v=z.y<o+72?-(o+72-z.y)/6:z.y>innerHeight-96?(z.y-innerHeight+96)/6:0;/* am Rand angefasst: erst rollen, wenn der Finger weiter hinaus will, sonst läuft die Seite unter ihm weg */if(!v)z.frei=true;if(v&&z.lauf&&(z.frei||p0&&(v>0?z.y>p0.y+4:z.y<p0.y-4))){H.scrollTop+=Math.max(-14,Math.min(14,v));platz()}requestAnimationFrame(rolle)};
  const heben=(b,x,y)=>{const i=b.querySelector('.ico'),r=i.getBoundingClientRect(),g=document.createElement('div');g.className='hgeist';g.innerHTML=i.outerHTML;document.body.append(g);
    z={b,g,x,y,dx:x-r.left,dy:y-r.top,h:b.offsetHeight,vor:JSON.stringify(stand()),lauf:false};b.classList.add('zieht');lege();if(!RM.matches)g.animate([{transform:`translate3d(${r.left}px,${r.top}px,0) scale(1)`},{}],{duration:140,easing:'ease-out'});rolle()};
  const los=()=>{if(!z)return;const q=z,r=q.b.querySelector('.ico').getBoundingClientRect(),fertig=()=>{q.g.remove();q.b.classList.remove('zieht')};z=null;sperr=Date.now()+350;
@@ -5954,6 +5974,27 @@ function zitat(weiter){const el=$('hZitat');if(!el)return;const alle=zAlle();let
  (async()=>{try{const d=await claude.use('db');d.doc('profil/zitate').onSnapshot(s=>{const x=s.exists&&s.data();if(x&&(x.ts||0)>(ZW.ts||0)){ZW={g:x.g||[],aus:x.aus||[],nur:!!x.nur,ts:x.ts};try{localStorage.setItem('pofZitate',JSON.stringify(ZW))}catch(e){}zitat()}});
    let TX={};const BU=new Map(),bau=()=>{ZB=Object.entries(TX).map(([k,t])=>[String(t||'').trim().replace(/^[„"»]|[“"«]$/g,''),(b=>b?[b.author,b.title].filter(Boolean).join(', '):'aus deiner Bibliothek')(BU.get(k.split('|')[0])),'Bücher']).filter(q=>q[0].length>8&&q[0].length<220);zitat()};
    d.doc('bib/zitate').onSnapshot(s=>{TX=(s.exists&&s.data().t)||{};bau()});d.collection('bib').onSnapshot(s=>{for(const c of s.docChanges())BU.set(c.doc.id,c.doc.data()||{});if(Object.keys(TX).length)bau()})}catch(e){}})()}
+/* Zuletzt von Claude: alles, was fertig wurde, neueste zuerst. Eine Liste für den Start und für „Ganze Woche“. Quellen: Statusprotokoll, Ergebnisse auf Boards,
+   Antworten auf deine Notizen, Protokolle, abgehakte To-dos (doneAt schreibt nur Claude) und jede neue Fassung der App (versions.js), die steht also auch ohne Eintrag
+   im Statusprotokoll da. Je Eintrag der erste Satz; der tägliche Check erscheint auf dem Start höchstens einmal. */
+const satz=x=>{x=String(x||'').replace(/\s+/g,' ').replace(/^\d\d?\.\d\d?\.(\d{2,4})?( \w+\.?)?: /,'').trim();const m=x.match(/^.{16,}?[^\d][.!?](?= |$)/);x=(m?m[0]:x).replace(/\.$/,'');return x.length>120?x.slice(0,118).replace(/\s\S*$/,'')+' …':x};
+/* Welche Bereiche an welchem Tag neu wurden. Die Uhrzeit kennt der Server (Stand der Seite), sonst steht nur der Tag da. */
+const FASS=(()=>{const V=window.POF_VERS||{},T={},h=new Date(),L=new Date(document.lastModified),tag=d=>d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate(),nur=Date.now()-L<9e3;
+  for(const k in V)for(const e of V[k].log||[]){const m=/^(\d\d)-(\d\d)$/.exec(e[1]||'');if(m)(T[e[1]]||(T[e[1]]=new Set())).add(k)}
+  return Object.entries(T).map(([x,S])=>{const [m,t]=x.split('-').map(Number);let d=new Date(h.getFullYear(),m-1,t,23,59);if(d-h>2*864e5)d.setFullYear(d.getFullYear()-1);const zeit=!nur&&tag(L)===tag(d);
+    return {t:zeit?+L:Math.min(+d,Date.now()),tag:!zeit,S:[...S]}}).filter(x=>Date.now()-x.t<9*864e5)})();
+function zuletzt(){
+  const LZ=(ST&&ST.log||[]).map(l=>({t:+l.t||0,text:l.text,w:l.art==='warte',n:/^[1-9]\d*$/.test(l.n)?'#'+l.n:'',r:/Eingang geprüft/i.test(l.text)}));
+  for(const [id,t] of T){if(t.archived)continue;const n=t.allgemein?'Chat':'#'+t.num;for(const i of t.items||[]){
+    if(i.by==='claude'&&i.kind!=='frage'&&i.at&&i.text)LZ.push({t:+i.at,text:i.text,task:id,n});
+    if(i.ansAt&&i.answer&&i.by!=='claude')LZ.push({t:+i.ansAt,text:i.answer,task:id,n})}}
+  PRL.forEach(p=>{const um=u=>/^\d\d:\d\d/.test(u||'')?+new Date(p.datum+'T'+u.slice(0,5)):0;let t=um(p.bis);if(!t||t>Date.now())t=um(p.von)||um('12:00');/* läuft heute noch: dann zählt der Beginn */if(t)LZ.push({t,text:p.titel.replace(/:? *\d\d\.\d\d\.\d{4}( \d\d:\d\d)?$/,''),k:'prot',n:'Protokoll'})});
+  {const F=new Map();TD.forEach(x=>{if(x.done&&+x.doneAt){const m=Math.floor(x.doneAt/6e4);(F.get(m)||F.set(m,[]).get(m)).push(x)}});
+   F.forEach(L=>LZ.push({t:+L[0].doneAt,text:L.length>1?L.length+' To-dos abgehakt':'Abgehakt: '+L[0].t,k:'todo',n:'To-do'}))}
+  FASS.forEach(f=>{const N=nzSort(f.S).map(k=>window.POF_VERS[k].n),v=N.length;LZ.push({t:f.t,tag:f.tag,text:'App erneuert: '+(v>4?N.slice(0,3).join(', ')+' und '+(v-3)+' weitere':N.join(', ').replace(/, ([^,]+)$/,' und $1')),k:'stat',n:'App'})});
+  const jz=Date.now(),ges=new Set();let routine=0;LZ.sort((a,b)=>b.t-a.t);
+  return LZ.filter(l=>{const k=satz(l.text).slice(0,50);if(!k||l.t>jz+6e4||ges.has(k)||(l.r&&routine++))return false;ges.add(k);return true})}
+const wann=l=>{const d=new Date(l.t),h=new Date();h.setHours(0,0,0,0);const n=Math.ceil((h-l.t)/864e5);return (n<=0?'heute':n===1?'gestern':d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}))+(l.tag?'':' '+hhmm(l.t))};
 function renderHome(){
   /* Abos der Startseite nur einmal anlegen (vorher bei jedem Neuzeichnen neu: alle 30 s neun Zuhörer mehr, App wurde mit der Zeit ruckelig) */
   const HA=renderHome.abo||(renderHome.abo={});
@@ -5983,20 +6024,8 @@ function renderHome(){
     $('hConnT').textContent='Claude ist nicht verbunden';
     $('hConnS').textContent=(ST&&ST.ts?'Letztes Lebenszeichen '+ago(ST.ts)+' ':'Noch kein Lebenszeichen. ')+'Die App hat einen Hinweis aufs Board gelegt: Sobald ein Claude hineinschaut, meldet er sich hier an.';
     if(!window.__pingSent){window.__pingSent=1;(async()=>{try{const db=await window.claude.use('db');await db.doc('claude/ping').set({ts:Date.now(),need:'verbinden',text:'App wurde geöffnet, aber kein Claude ist verbunden. Lies fuer-claude.md (Schritt 0) und melde dich in claude/status.'})}catch(e){}})()}}}}
-  /* Zuletzt von Claude: alles, was fertig wurde, neueste zuerst. Quellen: Statusprotokoll, Ergebnisse auf Boards, Antworten auf deine Notizen,
-     Protokolle und abgehakte To-dos (doneAt schreibt nur Claude). Je Eintrag der erste Satz; der tägliche Check erscheint höchstens einmal. */
-  const satz=x=>{x=String(x||'').replace(/\s+/g,' ').replace(/^\d\d?\.\d\d?\.(\d{2,4})?( \w+\.?)?: /,'').trim();const m=x.match(/^.{16,}?[^\d][.!?](?= |$)/);x=(m?m[0]:x).replace(/\.$/,'');return x.length>120?x.slice(0,118).replace(/\s\S*$/,'')+' …':x};
-  const LZ=(ST&&ST.log||[]).map(l=>({t:+l.t||0,text:l.text,w:l.art==='warte',n:l.n?'#'+l.n:'',r:/Eingang geprüft/i.test(l.text)}));
-  for(const [id,t] of T){if(t.archived)continue;const n=t.allgemein?'Chat':'#'+t.num;for(const i of t.items||[]){
-    if(i.by==='claude'&&i.kind!=='frage'&&i.at&&i.text)LZ.push({t:+i.at,text:i.text,task:id,n});
-    if(i.ansAt&&i.answer&&i.by!=='claude')LZ.push({t:+i.ansAt,text:i.answer,task:id,n})}}
-  PRL.forEach(p=>{const um=u=>/^\d\d:\d\d/.test(u||'')?+new Date(p.datum+'T'+u.slice(0,5)):0;let t=um(p.bis);if(!t||t>Date.now())t=um(p.von)||um('12:00');/* läuft heute noch: dann zählt der Beginn */if(t)LZ.push({t,text:p.titel.replace(/:? *\d\d\.\d\d\.\d{4}( \d\d:\d\d)?$/,''),k:'prot',n:'Protokoll'})});
-  {const F=new Map();TD.forEach(x=>{if(x.done&&+x.doneAt){const m=Math.floor(x.doneAt/6e4);(F.get(m)||F.set(m,[]).get(m)).push(x)}});
-   F.forEach(L=>LZ.push({t:+L[0].doneAt,text:L.length>1?L.length+' To-dos abgehakt':'Abgehakt: '+L[0].t,k:'todo',n:'To-do'}))}
-  const jz=Date.now(),ges=new Set();let routine=0;LZ.sort((a,b)=>b.t-a.t);
-  const log=LZ.filter(l=>{const k=satz(l.text).slice(0,50);if(!k||l.t>jz+6e4||ges.has(k)||(l.r&&routine++))return false;ges.add(k);return true}).slice(0,5);
-  const wann=t=>{const d=new Date(t),h=new Date();h.setHours(0,0,0,0);const n=Math.ceil((h-t)/864e5);return (n<=0?'heute':n===1?'gestern':d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}))+' '+hhmm(t)};
-  setH($('hLog'),log.length?log.map(l=>`<li class="${l.w?'w':''}"${l.task?` data-task="${esc(l.task)}"`:l.k?` data-k="${l.k}"`:''}><time>${wann(l.t)}${l.n?' · '+esc(l.n):''}</time><span>${esc(satz(l.text))}</span></li>`).join(''):'<li class="hempty">Noch nichts.</li>');
+  {const log=zuletzt().slice(0,5);
+  setH($('hLog'),log.length?log.map(l=>`<li class="${l.w?'w':''}"${l.task?` data-task="${esc(l.task)}"`:l.k?` data-k="${l.k}"`:''}><time>${wann(l)}${l.n?' · '+esc(l.n):''}</time><span>${esc(satz(l.text))}</span></li>`).join(''):'<li class="hempty">Noch nichts.</li>')}
   [rail.querySelector('[data-k=frag] .bdg'),$('home').querySelector('.hg[data-k=vor] .bdg')].forEach(b=>{if(b){b.hidden=!q;b.textContent=q}});symbolZahl(q);
   /* Heute: deine offene Frage groß und eingekreist, darunter die Zahlen des Tages als ruhige Zeilen (Fristen in Tagen, To-dos, Aufträge) */
   if(TLOADED){
@@ -6019,7 +6048,7 @@ window.pofZahlAmSymbol=async an=>{try{if(!navigator.setAppBadge)return false;if(
 (async()=>{try{const db=await window.claude.use('db');
   db.collection('tasks').onSnapshot(s=>{for(const c of s.docChanges()){if(c.doc.id==='zugriff')continue;if(c.type==='removed')T.delete(c.doc.id);else T.set(c.doc.id,c.doc.data())}TLOADED=true;renderHome()});
   db.doc('claude/status').onSnapshot(s=>{ST=s.exists?s.data():null;STloaded=true;renderHome()});
-  db.doc('protokolle/liste').onSnapshot(s=>{PRL=((s.exists&&s.data().list)||[]).filter(p=>p&&p.titel&&p.datum&&p.id!=='uebersicht').sort((a,b)=>(b.datum+(b.bis||'')).localeCompare(a.datum+(a.bis||''))).slice(0,6);renderHome()},()=>{});
+  db.doc('protokolle/liste').onSnapshot(s=>{PRL=((s.exists&&s.data().list)||[]).filter(p=>p&&p.titel&&p.datum&&p.id!=='uebersicht').sort((a,b)=>(b.datum+(b.bis||'')).localeCompare(a.datum+(a.bis||''))).slice(0,24);renderHome()},()=>{});
   /* To-dos: einmal abonnieren (stand vorher im Wettbewerbe-Zuhörer und kam bei jeder Änderung neu dazu) */
   db.doc('todo/liste').onSnapshot(s=>{TD=(s.exists&&s.data().items)||[];renderHome()});
   /* Fristen aus Wettbewerbe und Studium auf der Startseite; v381: dazu Abgaben und Termine aus dem Kalender (Doc kalender/fristen, {list:[{titel,bis,ort}]}) */
@@ -6066,14 +6095,14 @@ try{history.scrollRestoration='manual'}catch(e){}
    const hin=()=>{if(y==null)return;if((!h.classList.contains('hload')&&h.scrollHeight-h.clientHeight>=y)||Date.now()-t0>5000){h.scrollTop=y;y=null}else setTimeout(hin,150)};hin()}}
 /* Fenster auf/zu oder neue Unterseite: Markierung in der Leiste nachziehen; Vollbild endet mit dem Fenster */
 {const w=$('wov'),f=$('wovF');if(w){new MutationObserver(()=>{if(!w.classList.contains('on'))B.classList.remove('wov-vb');later()}).observe(w,{attributes:true,attributeFilter:['class']});f&&f.addEventListener('load',later)}}
-/* Was ist neu seit gestern: Claudes Log der letzten 24 Stunden, mit Sprung zum Board */
+/* Was ist neu seit gestern oder diese Woche: dieselbe Liste wie „Zuletzt von Claude“ auf dem Start, mit Sprung dorthin */
 window.pofNeu=function(woche){let S=$('neuS');if(!S){S=document.createElement('div');S.id='neuS';S.innerHTML='<div class="p" role="dialog" aria-label="Neu seit gestern"><button class="x">Schließen</button><h3></h3><div class="nseg"><button data-w="0">24 Stunden</button><button data-w="1">Diese Woche</button></div><p></p><div class="nwk"></div><ul></ul></div>';document.body.appendChild(S);
     S.querySelector('.nseg').onclick=e=>{const b=e.target.closest('[data-w]');if(b)window.pofNeu(b.dataset.w==='1')};
-    S.onclick=e=>{if(e.target===S||e.target.closest('.x')){S.classList.remove('on');return}const li=e.target.closest('[data-n]');if(!li)return;S.classList.remove('on');const n=+li.dataset.n;let id=null;for(const [k,t] of T)if(t.num===n){id=k;break}
-      if(id&&window.pofOeffneAufgabe)window.pofOeffneAufgabe(id);else if(window.pofHome)pofHome.go('stat')}}
-  const spanne=woche?7*864e5:864e5,L=(ST&&ST.log||[]).filter(l=>l.t>Date.now()-spanne&&l.art!=='warte');
+    S.onclick=e=>{if(e.target===S||e.target.closest('.x')){S.classList.remove('on');return}const li=e.target.closest('[data-i]');if(!li)return;S.classList.remove('on');const l=S._L[+li.dataset.i];let id=l.task;if(!id)for(const [k,t] of T)if('#'+t.num===l.n){id=k;break}
+      if(id&&window.pofOeffneAufgabe)window.pofOeffneAufgabe(id);else if(window.pofHome)pofHome.go(l.k||'stat')}}
+  const spanne=woche?7*864e5:864e5,L=S._L=zuletzt().filter(l=>l.t>Date.now()-spanne&&!l.w);
   S.querySelector('h3').textContent=woche?'Wochenrückblick':'Neu seit gestern';S.querySelectorAll('.nseg button').forEach(b=>b.classList.toggle('on',(b.dataset.w==='1')===!!woche));
-  S.querySelector('p').textContent=woche?'Was Claude in den letzten 7 Tagen gebaut hat, was offen ist und welche Fristen kommen.':'Was Claude in den letzten 24 Stunden gemacht hat. Tippen öffnet das Board.';
+  S.querySelector('p').textContent=woche?'Was Claude in den letzten 7 Tagen gebaut hat, was offen ist und welche Fristen kommen.':'Was Claude in den letzten 24 Stunden gemacht hat. Antippen führt dorthin.';
   const tag=t=>new Date(t).toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'});
   if(woche){const off=TD.filter(x=>!x.done&&x.g!=='claude'),bald=TD.filter(x=>!x.done&&x.bis&&x.bis<Date.now()+7*864e5).sort((a,b)=>a.bis-b.bis);
     S.querySelector('.nwk').innerHTML=`<div class="nk"><div><b>${L.length}</b><span>erledigt von Claude</span></div><div><b>${off.length}</b><span>To-dos offen</span></div><div><b>${FR.filter(f=>f.d<=7).length+bald.length}</b><span>Fristen in 7 Tagen</span></div></div>`+
@@ -6083,7 +6112,7 @@ window.pofNeu=function(woche){let S=$('neuS');if(!S){S=document.createElement('d
     const B=(f.exists&&f.data().buch)||[],seit=Date.now()-7*864e5;let u=0,g=0;B.forEach(b=>{if(new Date(b.d).getTime()<seit)return;if(b.b>0)u+=b.b;g+=b.b});
     const off=((a.exists&&a.data().auf)||[]).filter(x=>x.st!=='verschickt').length;const el=document.createElement('div');el.className='nk';el.style.marginTop='-2px';
     el.innerHTML=`<div><b>${Math.round(u)} €</b><span>Umsatz Woche</span></div><div><b>${Math.round(g)} €</b><span>nach Ausgaben</span></div><div><b>${off}</b><span>Aufträge offen</span></div>`;S.querySelector('.nwk').appendChild(el)}catch(e){}})();
-  S.querySelector('ul').innerHTML=L.length?L.map(l=>`<li data-n="${l.n||''}"><time>${woche?tag(l.t):hhmm(l.t)}</time><span style="flex:1">${esc(l.text)}</span>${l.n?'<em>#'+l.n+'</em>':''}</li>`).join(''):'<li>'+(woche?'Diese Woche nichts.':'Seit gestern nichts Neues.')+'</li>';
+  S.querySelector('ul').innerHTML=L.length?L.map((l,i)=>`<li data-i="${i}"><time>${wann(l)}</time><span style="flex:1">${esc(satz(l.text))}</span>${l.n?'<em>'+esc(l.n)+'</em>':''}</li>`).join(''):'<li>'+(woche?'Diese Woche nichts.':'Seit gestern nichts Neues.')+'</li>';
   S.classList.add('on')};
 $('hToday').addEventListener('click',e=>{if(e.target.closest('[data-fb]')){e.stopPropagation();window.pofFragenDurchklicken?pofFragenDurchklicken():go('frag')}},true);
 }
@@ -6311,7 +6340,11 @@ body{background:var(--bg)}
   body.wov-vb .wov{top:0}
   .checks{top:var(--barh)}
 }
-@media(min-width:1181px) and (max-width:1300px){.rail .rneu span{display:none}.rail .rneu{padding:0 9px}.rail .ri{padding:0 6px}.rail .ri span{font-size:12.5px}.rail .ri[aria-current=true]::after{left:6px;right:6px}.rail .rsep{margin:0 4px}}
+/* Der offene Bereich kommt als eigener Reiter dazu: so passt die Leiste auch dann bis zum Abmelden. „button.ri“, sonst gewinnt der breite Abstand von oben.
+   Große Schrift zoomt die Seite, davon weiß die Fensterbreite nichts: darum eigene Stufen für data-gross */
+@media(min-width:1181px) and (max-width:1439px){.rail .rneu span{display:none}.rail .rneu{padding:0 9px}.rail button.ri,.rail a.ri{padding:0 6px}.rail .ri span{font-size:12.5px}.rail .ri[aria-current=true]::after{left:6px;right:6px}.rail .rsep{margin:0 4px}}
+@media(min-width:1181px) and (max-width:1799px){[data-gross="1"] .rail .rneu span{display:none}[data-gross="1"] .rail .rneu{padding:0 9px}[data-gross="1"] .rail .ri[data-k]{padding:0 6px}[data-gross="1"] .rail .ri span{font-size:12.5px}[data-gross="1"] .rail .ri[aria-current=true]::after{left:6px;right:6px}}
+@media(min-width:1181px) and (max-width:1519px){[data-gross="1"] .rail .rlogo{padding-right:10px}[data-gross="1"] .rail .ri[data-k]{padding:0 4px}[data-gross="1"] .rail .ri span{font-size:12px}[data-gross="1"] .rail .ri[aria-current=true]::after{left:4px;right:4px}}
 .rail .rbar{display:none}
 @media(min-width:1181px){.rail .rbar{display:flex}}
 
@@ -6379,6 +6412,9 @@ body.guest #home .hlogo{display:block;font-size:27px;line-height:1;margin:0 0 18
 #home .hg .ver{display:none}
 #home .hg .bdg{top:-5px;left:33px;right:auto;min-width:18px;border-radius:var(--r-frame);font:500 10px/18px var(--rand);text-align:center}
 #home .hg.pofneu::after{top:-1px;left:43px;right:auto;width:7px;height:7px;background:var(--ink2);box-shadow:none}
+/* Neu-Punkt nur am Zeichen eines Bereichs, nicht an Zeilen, die auch dorthin führen (Fristen, To-dos, Zuletzt von Claude). In der Leiste ruhig statt rot: Rot heißt Fehler */
+#home .pofneu:not(.hg)::after,#home .hg.pofneu:has(.bdg:not([hidden]))::after{content:none}
+.rail .ri.pofneu:not([aria-current=true])::after{top:9px;right:2px;width:5px;height:5px;background:var(--ink2);box-shadow:none}.rail .ri.pofneu[aria-current=true]::after{top:auto;width:auto;border-radius:0;box-shadow:none}
 @media(hover:hover) and (pointer:fine){#home .hg:hover>span:not(.tile){color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}}
 @media(min-width:761px){
   #home .hgroups{gap:0}

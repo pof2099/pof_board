@@ -30,7 +30,7 @@
   const fmt=s=>{s=Math.round(s/60);return s<60?s+' Min.':Math.floor(s/60)+' Std. '+(s%60?s%60+' Min.':'')};
   const STUFEN=[['hoch','Modell in deine Cloud laden'],['abgeholt','Mac holt den Auftrag'],['slicen','Bambu Studio slict'],['hochladen','An den Drucker schicken'],['laeuft','Druckt']];
   const STI={wartet:0,abgeholt:1,projekt:1,slicen:2,hochladen:3,starten:3,laeuft:4,fertig:4,fehler:-1};
-  function modal(html){const m=document.createElement('div');m.className='pdr-m';m.innerHTML=`<div class="pdr-k">${html}</div>`;document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m)m.remove()});return m}
+  function modal(html){const m=document.createElement('div');m.className='pdr-m';m.setAttribute('role','dialog');m.setAttribute('aria-label','Drucken');m.innerHTML=`<div class="pdr-k">${html}</div>`;document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m)m.remove()});return m}
   function statusText(st){if(!st)return{ok:false,t:'Der Mac mit der Drucker-Brücke hat sich noch nie gemeldet.'};const alt=Date.now()-(st.zeit||0);
     if(alt>3*60e3)return{ok:false,t:`Mac „${st.mac||'?'}“ zuletzt vor ${Math.round(alt/60e3)} Min. gesehen – ist er an und im Hotspot?`};
     if(!st.online)return{ok:false,t:'Mac ist da, aber der Drucker antwortet nicht: '+(st.grund||'')};

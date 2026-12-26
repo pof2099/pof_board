@@ -128,6 +128,6 @@ function stapel(){var da=JSON.parse(localStorage.getItem('pofLernStapel')||'[]')
 function holen(d){return fetch(d).then(function(r){return r.json()}).then(function(p){var n=paket(p);if(n>=0){var da=JSON.parse(localStorage.getItem('pofLernStapel')||'[]');if(da.indexOf(d)<0)da.push(d);localStorage.setItem('pofLernStapel',JSON.stringify(da))}melde(n)}).catch(function(){melde(-1)})}
 window.__lern={paket:paket,S:function(){return S},set:function(s){S=s;sichern();mal()},geh:geh,lade:lade};
 if(window.top!==window)document.body.classList.add('drin');
-oeffnen().then(function(){mal();var l=new URLSearchParams(location.search).get('laden');if(l&&/^[\w-]+\.json$/.test(l)){history.replaceState(null,'',location.pathname);holen(l)}});
+oeffnen().then(function(){var q=new URLSearchParams(location.search),l=q.get('laden'),o=q.get('ordner');mal();if(l||o)history.replaceState(null,'',location.pathname);if(l&&/^[\w-]+\.json$/.test(l))holen(l);else if(o&&S.ordner.some(function(x){return x.id===o}))geh('ordner',{o:o})});
 })();
 </script></body></html>

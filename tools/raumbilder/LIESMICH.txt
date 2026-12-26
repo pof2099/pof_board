@@ -1,0 +1,20 @@
+Raumbilder für „An der Wand“ im Shop und das Bild zum Gutschein (26.12.2026)
+
+Was gilt
+  store/img/raum_hell.jpg, raum_warm.jpg, raum_dunkel.jpg (1600 × 1200) und gutschein.jpg (1200 × 900). Alles gerechnet, nichts geladen.
+  Keine Vasen und keine Gefäße. Auf dem Sideboard nur vier Bücher und eine Tischleuchte.
+  Die Leuchte ist die Stehleuchte W10 aus pofs Staffage Wohnen, halb so groß, der Stab kürzer.
+
+Maßstab (nicht ändern, der Shop legt den Print darüber: store/index.html, drawRoom)
+  Wand 3,2 m breit = 1600 Pixel, Oberkante 2,2 m, Boden an der Wand bei Zeile 1100. Sideboard 1,8 m. Print-Mitte 1,45 m = Zeile 375, dort liegt auch der Fluchtpunkt.
+  Frei bleiben ±0,55 m um die Mitte und 0,90 bis 2,00 m Höhe: so groß ist der größte Print, 80 × 110 cm.
+
+Neu bauen
+  tools/raumbilder/bauen.sh [hell warm dunkel gutschein]       Mac mit Blender 4, je Bild etwa 1 Minute
+  BREITE=800 SPP=64 ZIEL=/tmp tools/raumbilder/bauen.sh hell   kleine Probe
+  Danach in store/index.html ?v=2 hochzählen, sonst zeigt der Zwischenspeicher die alten Bilder.
+
+Dateien
+  texturen.py   Holz und Karte     raum.py, gutschein.py   Szenen     gemeinsam.py   Licht und Rechnen
+  mischen.py    Fenster, Sonne und Raumlicht mischen, Putzkorn, JPG: Stimmung ändern, ohne neu zu rechnen
+  Schatten der Prints im Shop: am 3D-Raum abgenommen (PROBE=.634,.46,.028 stellt einen echten Rahmen an die Wand).

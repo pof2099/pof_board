@@ -49,7 +49,7 @@ async function app(){if(Z.app&&Z.app.da>=Z.app.von&&Date.now()-appT<18e5)return 
     if(x.ok&&/\/examples\/jsm\//.test(u))for(const m of (await x.text()).matchAll(/from\s*['"](\.{1,2}\/[\w./-]+\.js)['"]/g)){const v=new URL(m[1],u).href;if(!(await da(v)))await hol(v)}
     else if(x.ok)await x.arrayBuffer();fehlt.delete(u);if(fehlt.size%10===0)st();await ruhe()});st();return fertig()}
 /* Geänderte Seiten: alle laden, dann alle auf einmal austauschen, nie halb neu und halb alt */
-async function tausche(L){const N=[];await viele(L,3,async u=>{if(!geht())throw new Error('Netz');const x=await fetch(u,{cache:'no-store',priority:'low'});if(x.status===404)return;if(!x.ok)throw new Error(x.status);const b=await x.blob(),h={};for(const n of ['content-type','etag','date'])if(x.headers.get(n))h[n]=x.headers.get(n);N.push([u,new Response(b,{headers:h})]);await ruhe()});
+async function tausche(L){const N=[];await viele(L,3,async u=>{if(!geht())throw new Error('Netz');const x=await fetch(u,{cache:'no-store',priority:'low'});if(x.status===404)return;if(!x.ok)throw new Error(x.status);const b=await x.blob(),h={};for(const n of ['content-type','etag','date','last-modified'])if(x.headers.get(n))h[n]=x.headers.get(n);N.push([u,new Response(b,{headers:h})]);await ruhe()});
   const n=(await caches.keys()).filter(k=>/^pof-board-/.test(k)).pop();if(!n)return;const c=await caches.open(n);for(const[u,r]of N)await c.put(u,r)}
 
 /* ---------- 3 Großes für unterwegs ----------
