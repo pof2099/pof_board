@@ -132,3 +132,4 @@ Regel: Wer eine dieser Klassen anders meint, setzt sie in der Seite vollständig
 Die Maker-Studios laden zusätzlich `maker/kontaktbogen.css` als letztes Stylesheet (Bedienfeld, Bühne als Bildfeld, Regler, Leisten). Seiten bauen ihre Randzeilen und Zähler noch lokal (`.rn`, `.cap`, `.mk`); ein gemeinsamer Zähler `.mk` in `pof.css` kann sie später ersetzen.
 
 `theme.js` setzt für Hell nur noch Tokens (aufgeräumt 16.12.2026). `.btn`, `.badge`, `.seg` kommen aus `pof.css`. Keine neuen festen Hex-Farben in die Hell-Regeln.
+- Ohne Netz: eine Randzeile ganz oben in der Mitte (`#pofNetz`, Randschrift 9,5 px, `--edge`). Nie ein Balken, nie Rot. Sie sagt den Stand und wie viel wartet.
