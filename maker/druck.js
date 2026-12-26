@@ -73,9 +73,9 @@
     let L;try{L=s.st||(s.st=(F?F.length:V.length/3)>9e5?[{x:s.x,y:s.y,h:s.h,rand:[[0,0],[s.x,0],[s.x,s.y],[0,s.y]]}]:stuecke(V,F))}catch(e){return W}
     let dreh=null,weg=null;for(const t of L){if(t.x<=b[0]+LUFT&&t.y<=b[1]+LUFT)continue;const g=legen(t,b);if(g===null){if(!weg||Math.max(t.x,t.y)>Math.max(weg.x,weg.y))weg=t}else if(!dreh||g>dreh.grad)dreh={t,grad:g}}
     if(weg)W.push({art:'breit',t:weg,platz:b,teile:L.length});else if(dreh)W.push({art:'schraeg',t:dreh.t,grad:dreh.grad,platz:b,teile:L.length});return W}
-  /* Direktdruck: Die Brücke 2026.12.14.3 lässt Bambu Studio das Teil selbst anordnen, und das nimmt nicht das ganze Bett. Gemessen am 26.12.2026 (Klötze 0,6 bis 40 mm hoch):
-     bis 120 mm Breite 254 mm Tiefe, bis 170 mm 234, bis 235 mm 183. Größeres scheitert beim Slicen, obwohl es in Bambu Studio aufs Bett passt. Jede STL-Datei liegt so, wie sie ist. */
-  const direkt=s=>s.x<=120&&s.y<=254||s.x<=170&&s.y<=234||s.x<=235&&s.y<=183;
+  /* Direktdruck: Die Brücke 2026.12.14.3 lässt Bambu Studio das Teil selbst anordnen, und das nimmt nicht das ganze Bett. Gemessen am 26.12.2026 (Klötze 0,6 bis 250 mm hoch):
+     bis 120 mm Breite 254 mm Tiefe, bis 170 mm 234, bis 235 mm 183 (flach) oder etwas weniger (hoch, genaue Grenze ungemessen, darum 165). Größeres scheitert beim Slicen, obwohl es in Bambu Studio aufs Bett passt. Jede STL-Datei liegt so, wie sie ist. */
+  const direkt=s=>s.x<=120&&s.y<=254||s.x<=170&&s.y<=234||s.x<=235&&s.y<=(s.h<=40?183:165);
   const mm=v=>String(Math.round(v)),MEINE=['A1','X2D'];
   /* Je Fund zwei Zeilen: was ist, und die Maße dazu. Kennt einer deiner anderen Drucker (A1, X2D, eigene) keinen Einwand, steht er dabei. */
   function satz(w,d){return w.art==='hoch'?['Zu hoch für '+d.n,`${mm(Math.max(w.ist,w.platz+1))} mm, Platz ${w.platz} mm`]:w.art==='breit'?['Zu breit für '+d.n,`${mm(w.t.x)} × ${mm(w.t.y)} mm, Platz ${w.platz[0]} × ${w.platz[1]} mm`]:['Passt nur gedreht aufs Bett',`um ${w.grad}° drehen, so liegt es ${mm(w.t.x)} × ${mm(w.t.y)} mm`]}
@@ -130,9 +130,9 @@
     return `<svg class="pr-rolle" viewBox="0 0 200 200" width="${s}" height="${s}" aria-hidden="true">${i}</svg>`}
   /* Wie genau ist die Zahl im Lager? Gramm Unsicherheit nach Herkunft */
   const unsicher=r=>r.tol!=null?r.tol:/gesch/i.test(r.q||'')?120:/Etikett|neu/i.test(r.q||'')?20:/gewogen/i.test(r.q||'')?10:40;
-  const kurz=r=>String((r&&r.f)||'').replace(/\s*\([^)]*\)\s*$/,'')||'Rolle';
+  const kurz=r=>String((r&&r.f)||'').replace(/\s*\([^)]*\)\s*$/,'').replace(/[<>&"]/g,'')||'Rolle';   // auch für HTML ungefährlich
   function rest(fach,st,D){const f=((st&&st.faecher)||[]).find(x=>+x.fach===+fach),r=((D&&D.lager)||[]).find(x=>+x.fach===+fach)||null,b={fach:+fach,g:null,tol:0,quelle:'',rolle:r,farbe:hex(f&&f.farbe)||(r&&hex(r.c))||'',leer:false};
-    b.name=r?kurz(r):f&&(farbName(f.farbe)||f.typ)||'';
+    b.name=r?kurz(r):f&&(farbName(f.farbe)||String(f.typ||'').replace(/[<>&"]/g,''))||'';
     if(f&&!f.typ&&!hex(f.farbe)){b.leer=true;return b}
     if(f&&typeof f.rest==='number'&&f.rest>=0&&(f.rest>0||f.name)){b.g=f.rest*10;b.tol=15;b.quelle='ams';b.name=farbName(f.farbe)||b.name;return b}
     if(r){b.g=offen(+r.g||0);b.tol=unsicher(r);b.quelle='lager'}return b}
@@ -150,6 +150,6 @@
   async function lager(){let D=null;try{const db=await TOP.claude.use('db'),d=await db.doc('maker/auftraege').get();if(d.exists)D=d.data()}catch(e){}if(!D)try{D=JSON.parse(localStorage.getItem('pofAuftraege')||'null')}catch(e){}D=D||{};D.auf=D.auf||[];D.lager=D.lager||[];return D}
   async function sichern(D){D.ts=Date.now();try{localStorage.setItem('pofAuftraege',JSON.stringify(D))}catch(e){}const db=await TOP.claude.use('db');await db.doc('maker/auftraege').set(D)}
   /* Auswahl „Welche Rolle liegt in Fach n?“: die farblich nächsten zuerst */
-  function optionen(D,farbe){return(D.lager||[]).map(r=>({r,d:abstand(r.c,farbe)})).sort((a,b)=>a.d-b.d||kurz(a.r).localeCompare(kurz(b.r))).map(({r})=>`<option value="${String(r.id).replace(/["<>&]/g,'')}">${kurz(r).replace(/[<>&]/g,'')} · ${Math.max(0,Math.round(r.g))} g${r.fach?' · Fach '+r.fach:''}</option>`).join('')}
+  function optionen(D,farbe){return(D.lager||[]).map(r=>({r,d:abstand(r.c,farbe)})).sort((a,b)=>a.d-b.d||kurz(a.r).localeCompare(kurz(b.r))).map(({r})=>`<option value="${String(r.id).replace(/["<>&]/g,'')}">${kurz(r)} · ${Math.max(0,Math.round(r.g))} g${r.fach?' · Fach '+r.fach:''}</option>`).join('')}
   window.pofRollen={bild,radius,gramm,offen,rest,urteil,zuordnen,abziehen,lager,sichern,optionen,farbName,kurz,abstand,hex,MASS:{rand:RAND,kern:KERN,voll:VOLL}};
 })();

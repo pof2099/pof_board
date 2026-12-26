@@ -24,7 +24,7 @@ h1{font-size:30px;font-weight:600;margin:48px 0 6px;letter-spacing:-.03em}p.s{co
 .seg3{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.seg3 button{min-height:38px;padding:6px 0;border-radius:var(--r-frame,3px);color:var(--mute)}.seg3 button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #lFoto{display:inline-flex;align-items:center;gap:7px}.dk2 .acts{margin-top:14px}.dk2 .acts .weg{margin-right:auto;color:var(--red)}.dk2 button,.sec button,.vsd button{min-height:36px}
 .fo{position:fixed;inset:0;z-index:950;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;background:var(--bg)}
-.fo header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(10px,env(safe-area-inset-top)) 16px 10px}.fo header b{font-size:16px;font-weight:600;letter-spacing:-.01em}@media(max-width:760px){.fo header{padding-left:112px}}
+.fo header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(10px,env(safe-area-inset-top)) 16px 10px}.fo header b{font-size:16px;font-weight:600;letter-spacing:-.01em}@media(max-width:760px){.fo header{justify-content:flex-end}.fo header b{display:none}}
 .fb{position:relative;overflow:hidden;background:#0a0a0a;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}.fb .fl{position:absolute;left:0;top:0;transform-origin:0 0}.fb img{display:block;max-width:none;-webkit-user-drag:none;pointer-events:none}.fb svg.ri{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .fh{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:88%;padding:7px 12px;border-radius:var(--r-frame,3px);background:rgba(10,10,10,.78);color:#f2f2ef;font-size:13px;line-height:1.35;text-align:center;pointer-events:none}
 .fu{border-top:1px solid var(--line);background:var(--card);padding:12px 16px calc(14px + env(safe-area-inset-bottom))}.fu>div{max-width:760px;margin:0 auto}
@@ -128,11 +128,12 @@ $('aL').addEventListener('click',function(e){var b=e.target.closest('[data-pz]')
 $('aL').onclick=function(e){var b=e.target.closest('[data-n]');if(!b)return;var a=D.auf.find(function(x){return x.id===b.dataset.n});var i=ST.indexOf(a.st);a.st=ST[Math.min(3,i+1)];
   if(a.st==='druckt'){var r=D.lager.find(function(x){return x.id===a.fil});if(r)r.g-=a.g}
   if(a.st==='verschickt'){var B=[];if(a.p)B.push({t:'Verkauf: '+a.w+(a.k?' ('+a.k+')':''),k:a.quelle==='shop'?'shop':'etsy',b:a.p});if(a.porto&&a.porto.p)B.push({t:'Porto: '+a.porto.n+' · '+a.w,k:'versand',b:-a.porto.p});if(B.length)buchen(B)}save();draw()};
-$('lNeu').onclick=function(){$('lForm').hidden=false};$('rX').onclick=function(){$('lForm').hidden=true};
-$('rOk').onclick=function(){D.lager.push({id:Date.now().toString(36),f:$('rF').value.trim()||'Rolle',c:$('rC').value,m:$('rM').value,g:+$('rG').value||1000,p:+$('rP').value||0});$('lForm').hidden=true;save();draw()};
-/* ---------- Fenster ---------- */
+/* ---------- Fenster ----------
+   Jedes Fenster legt einen Verlaufseintrag an: „Zurück“ und Wischen vom Rand schließen zuerst das Fenster, nicht die ganze Seite (wie Laufzettel und Modellbau).
+   halt() = true hält es offen. Der neue Eintrag kommt dann erst nach 0,3 s, sonst hält die App (index.html › bkWache) das Zurück für hängend und lädt die Seite neu. */
+function ebene(weg,halt){var tief=0,ein=function(){try{history.pushState({fenster:1},'');tief=1}catch(e){tief=0}},los=function(){if(halt&&halt()){setTimeout(ein,300);return}removeEventListener('popstate',los);tief=0;weg()};ein();addEventListener('popstate',los);return function(){if(tief)history.back();else los()}}
 function fenster(html,label){var m=document.createElement('div');m.className='dlg';m.innerHTML='<div class="dk2" role="dialog" aria-modal="true" aria-label="'+esc(label)+'">'+html+'</div>';document.body.appendChild(m);
-  var zu=function(){removeEventListener('keydown',tast);m.remove()},tast=function(e){if(e.key==='Escape')zu()};addEventListener('keydown',tast);m.addEventListener('click',function(e){if(e.target===m||e.target.closest('[data-zu]'))zu()});m.zu=zu;return m}
+  var tast=function(e){if(e.key==='Escape')zu()},zu=ebene(function(){removeEventListener('keydown',tast);m.remove()});addEventListener('keydown',tast);m.addEventListener('click',function(e){if(e.target===m||e.target.closest('[data-zu]'))zu()});m.zu=zu;return m}
 /* Eine Rolle: ansehen, Rest und Fach ändern, nachkaufen, löschen */
 $('lL').onclick=function(e){var b=e.target.closest('[data-ro]');if(b){var r=D.lager.find(function(x){return x.id===b.dataset.ro});if(r)rolle(r)}};
 function rolle(r){var ort=(String(r.f).match(/\(([^)]*)\)\s*$/)||[])[1]||'',fach=+r.fach||0,foto=r.mess&&r.mess.foto,her=r.q?r.q+(r.ts?', '+new Date(r.ts).toLocaleDateString('de-DE',{day:'numeric',month:'numeric'}):''):'';
@@ -141,11 +142,13 @@ function rolle(r){var ort=(String(r.f).match(/\(([^)]*)\)\s*$/)||[])[1]||'',fach
     +'<div><label for="roF">Name</label><input id="roF" value="'+esc(r.f)+'"></div><div><label for="roM">Material</label><input id="roM" value="'+esc(r.m)+'"></div>'
     +'<div class="full"><label>Liegt im AMS, Fach</label><div class="seg3">'+[0,1,2,3,4].map(function(n){return '<button type="button" data-fa="'+n+'" class="'+(n===fach?'on':'')+'" aria-pressed="'+(n===fach)+'">'+(n||'nein')+'</button>'}).join('')+'</div></div></div>'
     +'<div class="acts"><button type="button" class="weg" data-weg>Löschen</button><button type="button" data-kauf>Nachkaufen</button><button type="button" class="btn y" data-gut>Sichern</button></div>','Rolle '+R.kurz(r));
+  /* während das Fenster offen ist, kann ein anderes Gerät gespeichert haben: immer den aktuellen Datensatz ändern */
+  var frisch=function(){r=D.lager.find(function(x){return x.id===r.id})||r};
   if(foto)ausschnitt(m.querySelector('.crop'),r.mess);
   m.querySelector('.seg3').onclick=function(e){var b=e.target.closest('[data-fa]');if(!b)return;fach=+b.dataset.fa;m.querySelectorAll('[data-fa]').forEach(function(x){var an=x===b;x.classList.toggle('on',an);x.setAttribute('aria-pressed',an)})};
-  m.querySelector('[data-gut]').onclick=function(){var g=+m.querySelector('#roG').value;if(isFinite(g)&&g>=0&&Math.round(g)!==Math.max(0,Math.round(r.g))){r.g=g;r.q='von Hand eingetragen';r.ts=Date.now();delete r.tol;delete r.mess}
+  m.querySelector('[data-gut]').onclick=function(){var alt=r.g,g=+m.querySelector('#roG').value;frisch();if(isFinite(g)&&g>=0&&Math.round(g)!==Math.max(0,Math.round(alt))){r.g=g;r.q='von Hand eingetragen';r.ts=Date.now();delete r.tol;delete r.mess}
     r.p=+m.querySelector('#roP').value||0;r.f=m.querySelector('#roF').value.trim()||r.f;r.m=m.querySelector('#roM').value.trim()||r.m;R.zuordnen(D,r.id,fach);save();draw();m.zu()};
-  m.querySelector('[data-kauf]').onclick=function(){r.g=Math.max(0,r.g)+1000;buchen({t:'Filament '+R.kurz(r)+' '+r.m,k:'material',b:-(r.p||0)});save();draw();m.zu()};
+  m.querySelector('[data-kauf]').onclick=function(){frisch();r.g=Math.max(0,r.g)+1000;buchen({t:'Filament '+R.kurz(r)+' '+r.m,k:'material',b:-(r.p||0)});save();draw();m.zu()};
   var sicher=false;m.querySelector('[data-weg]').onclick=function(e){if(!sicher){sicher=true;e.currentTarget.textContent='Wirklich löschen?';return}D.lager=D.lager.filter(function(x){return x.id!==r.id});save();draw();m.zu()}}
 /* Rolle aus dem gespeicherten Foto ausschneiden (mess: Mitte und Radius als Anteil der Bildbreite) */
 function ausschnitt(box,k){var im=box.querySelector('img');im.onload=function(){var s=box.clientWidth/2/(k.ra*1.06)/im.naturalWidth;im.style.width=im.naturalWidth*s+'px';im.style.left=(box.clientWidth/2-k.x*im.naturalWidth*s)+'px';im.style.top=(box.clientHeight/2-k.y*im.naturalWidth*s)+'px'};im.onerror=function(){box.remove()};
@@ -164,14 +167,14 @@ function hsv(c){var mx=Math.max.apply(0,c)/255,mn=Math.min.apply(0,c)/255,d=mx-m
 function farbe2(a,b){a=hsv(a);b=hsv(b);var bunt=Math.min(1,Math.min(a[1],b[1])*2.2),h=Math.abs(a[0]-b[0]);h=Math.min(h,360-h)/180;return bunt*h*3.2+Math.abs(a[1]-b[1])*.35+Math.abs(a[2]-b[2])*(1-bunt*.7)}
 function foto(file){var url=URL.createObjectURL(file),im=new Image();im.onerror=function(){URL.revokeObjectURL(url);alert('Das Bild lässt sich nicht öffnen.')};im.onload=function(){messen(im,url)};im.src=url}
 function messen(im,url){
-  var W=im.naturalWidth,H=im.naturalHeight,M=[],ak=-1,s=1,tx=0,ty=0,P={},zug=null,letzt=Math.min(W,H)*.16,vh=.8,probe=null;
+  var W=im.naturalWidth,H=im.naturalHeight,M=[],ak=-1,s=1,tx=0,ty=0,P={},zug=null,letzt=Math.min(W,H)*.16,vh=.8,kennt=0,probe=null;
   var o=document.createElement('div');o.className='fo';o.setAttribute('role','dialog');o.setAttribute('aria-label','Lager per Foto auffrischen');
   o.innerHTML='<header><b>Lager auffrischen</b><button type="button" data-zu>Schließen</button></header><div class="fb"><div class="fl"><svg class="ri" viewBox="0 0 '+W+' '+H+'"></svg></div><div class="fh"></div></div><div class="fu"><div><div class="fz"></div><div class="fs" aria-label="Welche Rolle ist das?"></div><div class="acts"><p></p><button type="button" data-weg hidden>Verwerfen</button><button type="button" data-naechste hidden>Nächste Rolle</button><button type="button" class="btn y" data-gut disabled>Übernehmen</button></div></div></div>';
   document.body.appendChild(o);var q=function(x){return o.querySelector(x)},box=q('.fb'),fl=q('.fl'),svg=q('svg.ri');fl.insertBefore(im,svg);im.style.width=W+'px';im.style.height=H+'px';im.alt='Foto vom Regal';im.draggable=false;fl.style.width=W+'px';fl.style.height=H+'px';
   try{var pc=document.createElement('canvas'),pk=Math.min(1,900/Math.max(W,H));pc.width=Math.max(1,Math.round(W*pk));pc.height=Math.max(1,Math.round(H*pk));var pg=pc.getContext('2d',{willReadFrequently:true});pg.drawImage(im,0,0,pc.width,pc.height);probe={k:pk,w:pc.width,h:pc.height,d:pg.getImageData(0,0,pc.width,pc.height).data,f:1};
     /* dunkles Foto ausgleichen: die hellsten 3 % sollen fast weiß sein (nur für den Farbvergleich) */
     for(var hi=new Uint32Array(256),n=0,v=255,p=0;p<probe.d.length;p+=4){hi[Math.max(probe.d[p],probe.d[p+1],probe.d[p+2])]++;n++}for(p=0;v>1&&(p+=hi[v])<n*.03;)v--;probe.f=Math.min(2,Math.max(1,235/v))}catch(e){}
-  function zu(){removeEventListener('keydown',tast);removeEventListener('resize',lage0);o.remove();URL.revokeObjectURL(url)}
+  var fertig=0,zu=ebene(function(){removeEventListener('keydown',tast);removeEventListener('resize',lage0);o.remove();URL.revokeObjectURL(url)},function(){return M.length&&!fertig&&!confirm(M.length===1?'Messung verwerfen?':M.length+' Messungen verwerfen?')});
   function tast(e){if(e.key==='Escape')zu();else if(ak>=0&&/^Arrow/.test(e.key)&&!/INPUT|SELECT/.test((e.target||{}).tagName)){var m=M[ak],d=(e.shiftKey?6:1.5)/s;m[e.altKey?'ra':'ri']+=/Up|Right/.test(e.key)?d:-d;grenzen(m);e.preventDefault();mal()}}
   addEventListener('keydown',tast);addEventListener('resize',lage0);
   function lage0(w){unten();var b=box.getBoundingClientRect();s=Math.min(b.width/W,b.height/H);tx=(b.width-W*s)/2;ty=(b.height-H*s)/2;w===1?weich():lage()}
@@ -184,8 +187,8 @@ function messen(im,url){
   function ganz(){ak=-1;lage0(1)}
   function bei(e){var b=box.getBoundingClientRect();return {x:(e.clientX-b.left-tx)/s,y:(e.clientY-b.top-ty)/s,sx:e.clientX-b.left,sy:e.clientY-b.top}}
   function grenzen(m){m.ra=Math.max(18/s,m.ra);m.ri=Math.max(m.ra*R.MASS.kern/R.MASS.rand,Math.min(m.ra*.97,m.ri))}
-  /* Gramm aus den zwei Kreisen; ± : 2,5 mm Messfehler am Radius, 4 mm solange die Rolle nur von vorn geschätzt ist */
-  function werte(m){var r=m.ri/m.ra*R.MASS.rand,g=Math.max(0,Math.min(1000,R.gramm(r))),K=R.MASS.voll*R.MASS.voll-R.MASS.kern*R.MASS.kern;return {g:Math.round(g/10)*10,tol:Math.max(20,Math.round((m.rund||m.hand?2.5:4)*2*r/K*1000/10)*10)}}
+  /* Gramm aus den zwei Kreisen, aber nur, wenn beide bestimmt sind (okA Rand, okI Wickel: eingerastet oder von Hand gezogen), sonst ein Fragezeichen statt einer erfundenen Zahl. ± : 2,5 mm Messfehler am Radius, 4 mm solange die Rolle nur von vorn geschätzt ist */
+  function werte(m){if(!m.okA||!m.okI)return {g:null,tol:0};var r=m.ri/m.ra*R.MASS.rand,g=Math.max(0,Math.min(1000,R.gramm(r))),K=R.MASS.voll*R.MASS.voll-R.MASS.kern*R.MASS.kern;return {g:Math.round(g/10)*10,tol:Math.max(20,Math.round((m.rund||m.hand?2.5:4)*2*r/K*1000/10)*10)}}
   function px(x,y){x=Math.round(x*probe.k);y=Math.round(y*probe.k);if(x<0||y<0||x>=probe.w||y>=probe.h)return null;var p=(y*probe.w+x)*4;return [0,1,2].map(function(i){return Math.min(255,probe.d[p+i]*probe.f)})}
   /* Farbproben vom Wickel: Ring zwischen Kern und Wickelrand, dazu ein senkrechter Streifen in der Mitte (Rolle von vorn) */
   function proben(m){var L=[],a=m.ra*.44,z=Math.max(a+1,m.ri*.96);if(!probe)return L;for(var i=0;i<36;i++)for(var j=0;j<4;j++){var w=i/36*Math.PI*2,r=a+(z-a)*(j+.5)/4,c=px(m.x+Math.cos(w)*r,m.y+Math.sin(w)*r);if(c)L.push(c)}
@@ -203,24 +206,25 @@ function messen(im,url){
     for(r=mn*.05;r<mn*.5;r+=Math.max(2.6*q,r*.028))R0.push(r);
     for(i=-5;i<=5;i++)for(j=-5;j<=5;j++)R0.forEach(function(r,n){var x=m.x+i*3.4*q,y=m.y+j*3.4*q,f=kante(x,y,r,Math.max(2.6*q,r*.025));if(f>=.5&&(!B[n]||f>B[n].f))B[n]={f:f,x:x,y:y}});
     var erst=0,best={f:0};for(var n=R0.length-1;n>=0;n--){if(!B[n])continue;r=R0[n];if(erst&&r<erst*.86)break;var g={f:-1};for(i=-4;i<=4;i++)for(j=-4;j<=4;j++)for(l=-2;l<=2;l++){var x=B[n].x+i*q,y=B[n].y+j*q,Q=r+l*1.5*q,f=kante(x,y,Q,1.5*q);if(f>g.f)g={f:f,x:x,y:y,r:Q}}if(g.f>=.62&&!erst)erst=r;if(g.f>best.f)best=g}
-    if(!erst)return vorn(m);m.x=best.x;m.y=best.y;m.ra=best.r;m.ri=best.r*.8;var S=[],F=[];for(r=best.r*.9;r>best.r*.42;r-=.7*q){S.push(r);F.push(kante(best.x,best.y,r,1.5*q))}
-    for(i=1;i<S.length-1;i++)if(S[i]<=best.r*.862&&F[i]>=.5&&F[i]>=F[i-1]&&F[i]>=F[i+1]){j=i;while(j+1<S.length&&F[j+1]>=F[i]-.001&&S[i]-S[j+1]<4*q)j++;m.ri=(S[i]+S[j])/2;break}
-    letzt=m.ra;vh=m.ri/m.ra;m.rund=1;grenzen(m)}
-  /* Rolle von vorn: vom Tipp aus senkrecht nach oben und unten, solange die Farbe weitergeht. Das ist der Durchmesser des Wickels; der Rand kommt von der letzten Rolle, bis man ihn zieht. */
+    if(!erst)return vorn(m);m.x=best.x;m.y=best.y;m.ra=best.r;m.ri=best.r*.8;m.okA=1;kennt=1;var S=[],F=[];for(r=best.r*.9;r>best.r*.42;r-=.7*q){S.push(r);F.push(kante(best.x,best.y,r,1.5*q))}
+    /* die Kante ist einige Bildpunkte breit: ihr Schwerpunkt ist der Wickelrand */
+    for(i=0;i<S.length;i++)if(S[i]<=best.r*.862&&F[i]>=.5){var mx=0,su=0,ge=0;for(j=i;j<S.length&&F[j]>.3;j++)mx=Math.max(mx,F[j]);for(l=i;l<j;l++)if(F[l]>=mx*.6){su+=S[l]*F[l];ge+=F[l]}m.ri=su/ge;m.okI=1;break}
+    letzt=m.ra;if(m.okI)vh=m.ri/m.ra;m.rund=1;grenzen(m)}
+  /* Rolle von vorn: vom Tipp aus senkrecht nach oben und unten, solange die Farbe weitergeht. Das ist nur ein Startwert für den Wickel (Schatten täuschen), ziehen muss man ihn selbst; der Rand kommt von der letzten Rolle auf diesem Foto. */
   function vorn(m){var q=1/probe.k,E=[];[-1,1].forEach(function(d){var c=px(m.x,m.y),y=m.y,aus=0;if(!c)return;for(var n=1;n<probe.h;n++){var p=px(m.x,m.y+d*n*q);if(!p)break;if(Math.abs(p[0]-c[0])+Math.abs(p[1]-c[1])+Math.abs(p[2]-c[2])<44){y=m.y+d*n*q;aus=0;for(var i=0;i<3;i++)c[i]+=(p[i]-c[i])*.2}else if(++aus>3)break}E.push(Math.abs(y-m.y))});
-    var r=(E[0]+E[1])/2;if(!(r>H*.015&&r<H*.48))return;m.y+=(E[1]-E[0])/2;m.ri=r;m.ra=letzt>r*1.03&&letzt<r*2.45&&M.some(function(x){return x.rund||x.hand})?letzt:r/.8;grenzen(m)}
+    var r=(E[0]+E[1])/2;if(!(r>H*.015&&r<H*.48))return;m.y+=(E[1]-E[0])/2;m.ri=r;if(kennt&&letzt>r*1.03&&letzt<r*2.45){m.ra=letzt;m.okA=1}else m.ra=r/.8;grenzen(m)}
   function mal(){var k=1/s,h='',txt=function(x,y,g,w){return '<text x="'+x+'" y="'+y+'" font-size="'+g*k+'" text-anchor="middle" dominant-baseline="central" fill="#fff" stroke="#0a0a0a" stroke-width="'+3.5*k+'" paint-order="stroke" style="font-family:var(--rand)">'+w+'</text>'};
-    M.forEach(function(m,i){var an=i===ak,g=werte(m),fa=an||m.id?'#fff':'var(--mark)',li=function(r,b,x){return '<circle cx="'+m.x+'" cy="'+m.y+'" r="'+r+'" fill="none" stroke="#0a0a0a" stroke-opacity=".55" stroke-width="'+(b+2.5)*k+'"/><circle cx="'+m.x+'" cy="'+m.y+'" r="'+r+'" fill="none" stroke="'+fa+'" stroke-width="'+b*k+'"'+(x||'')+'/>'};
-      h+=li(m.ra,an||!m.id?2:1.2)+li(m.ri,an?2:1.2,' stroke-dasharray="'+7*k+' '+5*k+'"');
+    M.forEach(function(m,i){var an=i===ak,g=werte(m),fa=an||m.id&&g.g!=null?'#fff':'var(--mark)',li=function(r,b,x){return '<circle cx="'+m.x+'" cy="'+m.y+'" r="'+r+'" fill="none" stroke="#0a0a0a" stroke-opacity=".55" stroke-width="'+(b+2.5)*k+'"/><circle cx="'+m.x+'" cy="'+m.y+'" r="'+r+'" fill="none" stroke="'+fa+'" stroke-width="'+b*k+'"'+(x||'')+'/>'};
+      h+=li(m.ra,an||fa!=='#fff'?2:1.2)+li(m.ri,an?2:1.2,' stroke-dasharray="'+7*k+' '+5*k+'"');
       if(an)[[m.ra,-Math.PI/4,'Rand'],[m.ri,Math.PI*3/4,'Wickel']].forEach(function(z){var x=m.x+z[0]*Math.cos(z[1]),y=m.y+z[0]*Math.sin(z[1]);h+='<circle cx="'+x+'" cy="'+y+'" r="'+9*k+'" fill="#fff" stroke="#0a0a0a" stroke-width="'+1.5*k+'"/>'+txt(x+(z[2]==='Rand'?30:-36)*k,y+(z[2]==='Rand'?-14:14)*k,11,z[2])});
-      h+=txt(m.x,m.y,m.ra*s<46?10.5:13,m.ra*s<46?g.g:g.g+' g')});
+      h+=txt(m.x,m.y,m.ra*s<46?10.5:13,g.g==null?'?':m.ra*s<46?g.g:g.g+' g')});
     svg.innerHTML=h;unten()}
-  function unten(){var m=M[ak],n=M.filter(function(x){return x.id}).length,z=q('.fz');q('[data-weg]').hidden=!m;q('[data-naechste]').hidden=!m;var gut=q('[data-gut]');gut.disabled=!n;gut.textContent=n>1?n+' Rollen übernehmen':'Übernehmen';
-    q('.fh').textContent=!m?(M.length?'Tippe auf die nächste Rolle.':'Tippe auf die Mitte einer Rolle.'):m.neu?'Ziehen, bis beide Kreise sitzen.':'';q('.fh').hidden=!q('.fh').textContent;
-    q('.acts p').textContent=!m&&M.length>n?(M.length-n===1?'Eine markierte Rolle':(M.length-n)+' markierte Rollen')+' antippen und zuordnen.':'';gut.hidden=!M.length;
+  function unten(){var m=M[ak],gilt=function(x){return x.id&&x.okA&&x.okI},n=M.filter(gilt).length,z=q('.fz');q('[data-weg]').hidden=!m;q('[data-naechste]').hidden=!m;var gut=q('[data-gut]');gut.disabled=!n;gut.textContent=n>1?n+' Rollen übernehmen':'Übernehmen';
+    q('.fh').textContent=!m?(M.length?'Tippe auf die nächste Rolle.':'Tippe auf die Mitte einer Rolle.'):!m.okA&&!m.okI?'Äußeren Kreis an den Rand der Spule ziehen, dann den gestrichelten an den Wickel.':!m.okA?'Äußeren Kreis an den Rand der Spule ziehen.':!m.okI?'Gestrichelten Kreis an den Wickel ziehen.':m.neu?'Sitzen beide Kreise? Sonst nachziehen.':'';q('.fh').hidden=!q('.fh').textContent;
+    q('.acts p').textContent=!m&&M.length>n?(M.length-n===1?'Eine markierte Rolle':(M.length-n)+' markierte Rollen')+' antippen und fertig machen.':'';gut.hidden=!M.length;
     if(!m){z.innerHTML=M.length?'<div class="gz"><b>'+n+(n===1?' Rolle':' Rollen')+'</b><small>gemessen. Geändert wird erst mit „Übernehmen“.</small></div>':'<div class="gz"><small>Gut ist ein Foto von der Seite oder gerade von vorn, auf dem man den Wickel sieht. Mehrere Rollen auf einem Bild sind kein Problem.</small></div>';q('.fs').innerHTML='';q('.fs').dataset.sig='';return}
     var w=werte(m),r=D.lager.find(function(x){return x.id===m.id});
-    z.innerHTML=R.bild(w.g,r?r.c:'#8e8e89',{s:64})+'<div class="gz"><b>≈ '+w.g+' g</b><small>± '+w.tol+' g'+(r?' · '+esc(R.kurz(r))+', bisher '+Math.max(0,Math.round(r.g))+' g':' · Welche Rolle ist das?')+'</small></div>';
+    z.innerHTML=R.bild(w.g,r?r.c:'#8e8e89',{s:64})+'<div class="gz"><b>'+(w.g==null?'? g':'≈ '+w.g+' g')+'</b><small>'+(w.g==null?'noch nicht gemessen':'± '+w.tol+' g')+(r?' · '+esc(R.kurz(r))+', bisher '+Math.max(0,Math.round(r.g))+' g':' · Welche Rolle ist das?')+'</small></div>';
     var L=q('.fs'),sig=m.nr+'|'+(m.reihe||[]).map(function(x){return x.r.id+(x.be?1:0)}).join();if(L.dataset.sig!==sig){L.dataset.sig=sig;L.scrollLeft=0;L.innerHTML=(m.reihe||[]).map(function(x){return '<button type="button" data-id="'+esc(x.r.id)+'"'+(x.be?' disabled':'')+' title="'+esc(x.r.f+' · '+x.r.m)+'">'+R.bild(x.r.g,x.r.c,{s:38})+'<span>'+esc(R.kurz(x.r))+'</span></button>'}).join('')}
     L.querySelectorAll('[data-id]').forEach(function(b){var an=b.dataset.id===m.id;b.classList.toggle('on',an);b.setAttribute('aria-pressed',an)})}
   q('.fs').onclick=function(e){var b=e.target.closest('[data-id]');if(!b||ak<0)return;M[ak].id=b.dataset.id;M[ak].fest=1;unten()};
@@ -232,17 +236,17 @@ function messen(im,url){
     for(var i=0;i<M.length;i++)if(Math.hypot(p.x-M[i].x,p.y-M[i].y)<M[i].ra*(M[i].rund?.95:.4)){ak=i;zug={art:'nichts'};hin(M[i]);return}});
   box.addEventListener('pointermove',function(e){if(!P[e.pointerId]||!zug)return;var p=P[e.pointerId]=bei(e);if(zug.art==='zoom'){var L=Object.keys(P);if(L.length<2)return;var a=P[L[0]],b=P[L[1]];zoom((a.sx+b.sx)/2,(a.sy+b.sy)/2,zug.s*(Math.hypot(a.sx-b.sx,a.sy-b.sy)||1)/zug.d);return}
     if(zug.art==='leer'){if(!zug.weit&&Math.hypot(p.sx-zug.sx,p.sy-zug.sy)<8)return;zug.weit=1;tx=zug.tx+p.sx-zug.sx;ty=zug.ty+p.sy-zug.sy;halten();lage();P[e.pointerId]=bei(e);return}
-    var m=zug.m;if(!m)return;m.neu=0;if(zug.art==='mitte'){m.x=Math.max(0,Math.min(W,p.x+zug.dx));m.y=Math.max(0,Math.min(H,p.y+zug.dy))}else{m[zug.art]=Math.max(18/s,zug.r0+Math.hypot(p.x-m.x,p.y-m.y)-zug.d);if(zug.art==='ra')m.ri=m.ra*zug.v;grenzen(m)}mal()});
+    var m=zug.m;if(!m)return;m.neu=0;if(zug.art==='mitte'){m.x=Math.max(0,Math.min(W,p.x+zug.dx));m.y=Math.max(0,Math.min(H,p.y+zug.dy))}else{m[zug.art]=Math.max(18/s,zug.r0+Math.hypot(p.x-m.x,p.y-m.y)-zug.d);if(zug.art==='ra'){m.okA=1;if(!m.okI)m.ri=m.ra*zug.v}else m.okI=1;grenzen(m)}mal()});
   function los(e){if(!P[e.pointerId])return;var p=P[e.pointerId];delete P[e.pointerId];if(!zug)return;if(zug.art==='zoom'){if(!Object.keys(P).length)zug=null;else zug={art:'nichts'};return}
     if(zug.art==='leer'&&!zug.weit&&e.type==='pointerup'&&p.x>=0&&p.y>=0&&p.x<=W&&p.y<=H){var m={x:p.x,y:p.y,ra:letzt,ri:letzt*vh,neu:1,nr:Date.now()};M.push(m);ak=M.length-1;einrasten(m);vorschlag(m);hin(m)}
-    else if(zug.m){zug.m.hand=1;letzt=zug.m.ra;vh=zug.m.ri/zug.m.ra;M.forEach(vorschlag);mal()}zug=null}
+    else if(zug.m){if(zug.art!=='mitte'){zug.m.hand=1;if(zug.m.okA){letzt=zug.m.ra;kennt=1}if(zug.m.okA&&zug.m.okI)vh=zug.m.ri/zug.m.ra}M.forEach(vorschlag);mal()}zug=null}
   box.addEventListener('pointerup',los);box.addEventListener('pointercancel',los);
   box.addEventListener('wheel',function(e){e.preventDefault();var p=bei(e);zoom(p.sx,p.sy,s*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0022)))},{passive:false});
-  q('[data-gut]').onclick=async function(){var b=q('[data-gut]'),L=M.filter(function(m){return m.id}),id=null;if(!L.length)return;b.disabled=true;b.textContent='Speichere …';
+  q('[data-gut]').onclick=async function(){var b=q('[data-gut]'),L=M.filter(function(m){return m.id&&m.okA&&m.okI}),id=null;if(!L.length)return;b.disabled=true;b.textContent='Speichere …';
     /* Foto anhängen: verkleinert über den Bilder-Speicher der App. Ohne Verbindung gelten die Mengen trotzdem. */
     try{var k=Math.min(1,1600/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);var bl=await new Promise(function(r){c.toBlob(r,'image/jpeg',.84)});var as=await window.parent.claude.use('assets');id=(await as.upload(new File([bl],'lager.jpg',{type:'image/jpeg'}))).id}catch(e){}
     var jetzt=Date.now();L.forEach(function(m){var r=D.lager.find(function(x){return x.id===m.id}),w=werte(m);if(!r)return;r.g=Math.max(0,Math.ceil(r.g/1000)-1)*1000+w.g;r.q='per Foto gemessen';r.tol=w.tol;r.ts=jetzt;delete r.mess;if(id)r.mess={foto:id,x:+(m.x/W).toFixed(4),y:+(m.y/W).toFixed(4),ra:+(m.ra/W).toFixed(4),ri:+(m.ri/W).toFixed(4)}});
-    save();draw();zu()};
+    fertig=1;save();draw();zu()};
   requestAnimationFrame(lage0)}
 
 /* ---------- v168 (26.12.2026): Karton und Porto ----------
