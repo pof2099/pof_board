@@ -10,7 +10,7 @@ import json, os, sys, ssl, socket, struct, threading, time, zipfile, subprocess,
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '2026.12.14.3'
+VERSION = '2026.12.26'
 PORT = 8788
 WOLKE = 'https://bvsjsqdebwnfdqietxbd.supabase.co/functions/v1/drucker'
 APIKEY = 'sb_publishable_Ni3cuJH-V8UmzQKZoGkfFw_9uvDAm-L'
@@ -235,16 +235,16 @@ NS = 'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:Ba
 # Oberflächen-Optionen aus dem Maker Space (nur diese Schlüssel, nur wenn sie im X2D-Profil vorkommen)
 OPT_ERLAUBT = {'layer_height', 'precise_outer_wall', 'wall_generator', 'wall_sequence', 'seam_position', 'seam_slope_type', 'ironing_type', 'ironing_pattern',
                'fuzzy_skin', 'fuzzy_skin_thickness', 'fuzzy_skin_point_distance', 'top_surface_pattern', 'bottom_surface_pattern', 'top_shell_layers',
-               'outer_wall_speed', 'elefant_foot_compensation'}
+               'outer_wall_speed', 'elefant_foot_compensation', 'wall_loops', 'sparse_infill_density'}
 OPT_WERTE = {'wall_generator': {'classic', 'arachne'}, 'wall_sequence': {'inner wall/outer wall', 'outer wall/inner wall', 'inner-outer-inner wall'},
              'seam_position': {'aligned', 'nearest', 'back', 'random'}, 'seam_slope_type': {'none', 'external', 'all'},
-             'ironing_type': {'no ironing', 'top surfaces', 'topmost surface', 'solid'}, 'ironing_pattern': {'zig-zag', 'concentric'},
+             'ironing_type': {'no ironing', 'top', 'topmost', 'solid'}, 'ironing_pattern': {'zig-zag', 'concentric'},
              'fuzzy_skin': {'none', 'external', 'all', 'allwalls'},
              'top_surface_pattern': {'monotonic', 'monotonicline', 'rectilinear', 'alignedrectilinear', 'concentric', 'hilbertcurve', 'archimedeanchords', 'octagramspiral'},
              'bottom_surface_pattern': {'monotonic', 'rectilinear', 'alignedrectilinear', 'concentric', 'hilbertcurve', 'archimedeanchords', 'octagramspiral'},
-             'precise_outer_wall': {'0', '1'}}
+             'precise_outer_wall': {'0', '1'}, 'sparse_infill_density': {'%d%%' % x for x in range(0, 101, 5)}}
 OPT_ZAHL = {'layer_height': (0.06, 0.32), 'fuzzy_skin_thickness': (0.05, 0.6), 'fuzzy_skin_point_distance': (0.2, 2.0), 'top_shell_layers': (1, 12),
-            'outer_wall_speed': (20, 300), 'elefant_foot_compensation': (0, 0.5)}
+            'outer_wall_speed': (20, 300), 'elefant_foot_compensation': (0, 0.5), 'wall_loops': (1, 8)}
 
 def opt_anwenden(einst, opt, modus):
     """Übernimmt geprüfte Oberflächen-Optionen in die Projekteinstellungen. Gibt die wirklich gesetzten Schlüssel zurück."""
@@ -274,6 +274,8 @@ def projekt_bauen(teile, modus, filament, ziel, opt=None):
     if modus != 'vase':
         einst.update({'spiral_mode': '0', 'spiral_mode_smooth': '0', 'sparse_infill_density': '15%',
                       'top_shell_layers': '5', 'bottom_shell_layers': '3', 'wall_loops': '2', 'outer_wall_line_width': '0.42'})
+    elif all(t[0].startswith('pof_lampe') for t in teile):
+        einst['bottom_shell_layers'] = '0'   # Lampenschirm: eine Wand, unten offen
     JOB['opt_gesetzt'] = opt_anwenden(einst, opt, modus)
     # Objekte bilden: pro Gruppe eines, sonst je Teil eines
     objekte, ordnung = {}, []
@@ -318,7 +320,7 @@ def projekt_bauen(teile, modus, filament, ziel, opt=None):
                        '    </part>\n' % (oid, nm, ex, nm, h / 2) for (oid, nm, nf, ex) in parts)
         ms.append('  <object id="%d">\n    <metadata key="name" value="%s"/>\n    <metadata key="extruder" value="%d"/>\n    <metadata face_count="%d"/>\n%s  </object>\n'
                   % (wid, onm, parts[0][3], sum(p[2] for p in parts), pxml))
-    JOB['ams_map'] = amsmap
+    JOB['ams_map'] = amsmap; JOB['objekte'] = len(ordnung)   # ein Objekt liegt schon in der Bettmitte, dann nicht anordnen lassen
     # nebeneinander auf die Platte legen (Bambu Studio ordnet danach noch selbst an)
     gesamt = sum(breiten) + 8 * (len(breiten) - 1); x = 128 - gesamt / 2
     items, inst = [], []
@@ -350,12 +352,12 @@ def projekt_bauen(teile, modus, filament, ziel, opt=None):
 def slicen(projekt, ziel):
     if not os.path.exists(STUDIO): raise RuntimeError('Bambu Studio nicht gefunden (/Applications/BambuStudio.app)')
     ordner = os.path.dirname(ziel)
-    cmd = [STUDIO, '--slice', '0', '--arrange', '1', '--allow-newer-file', '--outputdir', ordner, '--export-3mf', os.path.basename(ziel), projekt]
+    cmd = [STUDIO, '--slice', '0', '--arrange', '0' if JOB.get('objekte') == 1 and len(JOB.get('ams_map') or []) < 2 else '1', '--allow-newer-file', '--outputdir', ordner, '--export-3mf', os.path.basename(ziel), projekt]
     log('Slicen:', ' '.join(cmd))
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=900, cwd=ordner)
     if r.returncode != 0 or not os.path.exists(ziel):
         # manche Versionen kennen --allow-newer-file nicht
-        cmd = [STUDIO, '--slice', '0', '--arrange', '1', '--outputdir', ordner, '--export-3mf', os.path.basename(ziel), projekt]
+        cmd = [STUDIO, '--slice', '0', '--arrange', '0' if JOB.get('objekte') == 1 and len(JOB.get('ams_map') or []) < 2 else '1', '--outputdir', ordner, '--export-3mf', os.path.basename(ziel), projekt]
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=900, cwd=ordner)
     if not os.path.exists(ziel):
         log('Slicer-Ausgabe:', (r.stdout or '')[-1500:], (r.stderr or '')[-1500:])

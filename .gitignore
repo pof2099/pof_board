@@ -1,3 +1,5 @@
-ios/pof.xcodeproj/
+*.pyc
+__pycache__/
 ios/build/
+ios/pof.xcodeproj/
 ios/pof/Info.plist

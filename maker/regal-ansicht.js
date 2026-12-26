@@ -2,7 +2,7 @@
 (function () {
   var $ = function (i) { return document.getElementById(i); };
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var WZ = { giesskanne: ['Gießkanne', 'giesskanne.html', 'pofGiesskanne'], schalter: ['Schalter-Abdeckung', 'schalter.html', 'pofSchalter'], vasen: ['Vase', 'vasen.html', 'pofVase3'], stapel: ['Stapel', 'stapel.html', 'pofStapel'], feuerzeug: ['Feuerzeug-Hülle', 'feuerzeug.html', 'pofFz'], pinnwand: ['Pinnwand', 'pinnwand.html', 'pofPinnwandEntwurf'], desk: ['Desk Organizer', 'desk.html', 'pofDesk'], schach: ['Schachbrett', 'schachbrett.html', 'pofSchach'], armband: ['Armband', 'armbaender.html', 'pofArmband'], ring: ['Ring', 'ringe.html', 'pofRing'], druck: ['Gedruckt', '', ''] };
+  var WZ = { giesskanne: ['Gießkanne', 'giesskanne.html', 'pofGiesskanne'], schalter: ['Schalter-Abdeckung', 'schalter.html', 'pofSchalter'], vasen: ['Vase', 'vasen.html', 'pofVase3'], stapel: ['Stapel', 'stapel.html', 'pofStapel'], feuerzeug: ['Feuerzeug-Hülle', 'feuerzeug.html', 'pofFz'], pinnwand: ['Pinnwand', 'pinnwand.html', 'pofPinnwandEntwurf'], desk: ['Desk Organizer', 'desk.html', 'pofDesk'], schach: ['Schachbrett', 'schachbrett.html', 'pofSchach'], armband: ['Armband', 'armbaender.html', 'pofArmband'], ring: ['Ring', 'ringe.html', 'pofRing'], lampenfuss: ['Lampe', 'lampenfuss.html', 'pofLampenfuss'], topfset: ['Topf-Set', 'topfset.html', 'pofTopfset'], schilder: ['Schild', 'schilder.html', 'pofSchilder'], ersatz: ['Ersatzteil', 'ersatzteile.html', 'pofErsatz'], druck: ['Gedruckt', '', ''] };
   var P = null; try { if (window.parent !== window && window.parent.claude) P = window.parent; } catch (e) {}
   var LOC = {}, LET = {}, REG = [], DRU = [], fil = '';
   try { LOC = JSON.parse(localStorage.getItem('pofMakerLetzte') || '{}'); } catch (e) {}
@@ -48,6 +48,8 @@
       try {
         var W = Math.min(1000, im.naturalWidth), H = Math.round(W * im.naturalHeight / im.naturalWidth), c = document.createElement('canvas'); c.width = W; c.height = H;
         var g = c.getContext('2d'); g.drawImage(im, 0, 0, W, H); var d = g.getImageData(0, 0, W, H), px = d.data;
+        // Schon freigestellt geliefert (Lampe, durchsichtiger Rand): so lassen
+        if (px[3] < 10 && px[W * 4 - 1] < 10 && px[(H - 1) * W * 4 + 3] < 10 && px[W * H * 4 - 1] < 10) { FREI[src] = { url: src, ar: W / H }; fertig(FREI[src]); return; }
         var bg = [0, 0, 0], k = 0; [[2, 2], [W - 3, 2], [2, H - 3], [W - 3, H - 3], [W >> 1, 2]].forEach(function (q) { var i = (q[1] * W + q[0]) * 4; bg[0] += px[i]; bg[1] += px[i + 1]; bg[2] += px[i + 2]; k++; }); bg = bg.map(function (v) { return v / k; });
         var weg = new Uint8Array(W * H), st = [], n = 0;
         function hell(i) { var r = px[i], gg = px[i + 1], b = px[i + 2], mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), dist = Math.abs(r - bg[0]) + Math.abs(gg - bg[1]) + Math.abs(b - bg[2]);
@@ -71,7 +73,7 @@
   try { STATUS = JSON.parse(localStorage.getItem('pofRegalStatus') || '{}'); } catch (e) {}
   // echte Größe: 1 Brett = 30 cm Höhe
   function hoehe(x) { var mm = groesse(x); return Math.max(.18, Math.min(.98, mm / 300)); }
-  function groesse(x) { try { var v = x.daten ? JSON.parse(x.daten) : null; if (x.wz === 'vasen' && v) return v.h || 200; if (x.wz === 'stapel' && v && v.parts) return v.parts.reduce(function (t, p) { return t + (p.h || 0); }, 0) || 160; if (x.wz === 'desk' && v) return v.h || 45; if (x.wz === 'pinnwand' && v) return v.h || 280; } catch (e) {} return x.wz === 'feuerzeug' ? 85 : x.wz === 'druck' ? 180 : 200; }
+  function groesse(x) { try { var v = x.daten ? JSON.parse(x.daten) : null; if (x.wz === 'vasen' && v) return v.h || 200; if (x.wz === 'stapel' && v && v.parts) return v.parts.reduce(function (t, p) { return t + (p.h || 0); }, 0) || 160; if (x.wz === 'desk' && v) return v.h || 45; if (x.wz === 'pinnwand' && v) return v.h || 280; } catch (e) {} return x.wz === 'lampenfuss' ? 275 : x.wz === 'feuerzeug' ? 85 : x.wz === 'druck' ? 180 : 200; }
   function hoeheAlt(x) { try { if (x.wz === 'vasen' && x.daten) { var v = JSON.parse(x.daten); return Math.max(.42, Math.min(.95, (v.h || 200) / 260)); } } catch (e) {} return x.wz === 'pinnwand' ? .9 : x.wz === 'feuerzeug' ? .5 : x.wz === 'desk' ? .45 : .78; }
   function zeichne() {
     var L = eintraege(), n = L.length;
@@ -118,7 +120,7 @@
   $('rin').onclick = function (e) { var o = e.target.closest('.obj[data-i]'); if (!o) o = [].find.call($('rin').querySelectorAll('.obj[data-i]'), function (x) { var r = x.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; }); if (!o) return; akt = $('rin')._L[+o.dataset.i]; $('rsImg').removeAttribute('src'); bild($('rsImg'), akt);
     $('rsT').textContent = akt.name; $('rsSt').innerHTML = akt.letzte || akt.wz === 'druck' ? '' : Object.keys(ST).map(function (k) { return '<button data-st="' + k + '" class="' + ((STATUS[akt.id] || 'idee') === k ? 'on' : '') + '">' + ST[k] + '</button>'; }).join(''); $('rsS').textContent = (WZ[akt.wz] ? WZ[akt.wz][0] : '') + ' · ' + datum(akt.ts); $('rsGo').hidden = !(akt.wz === 'druck' ? akt.daten : (WZ[akt.wz] && WZ[akt.wz][1])); $('rsDel').hidden = akt.wz === 'druck'; $('rsDel').textContent = akt.letzte ? 'Ausblenden' : 'Löschen'; $('rs').hidden = false; blatt(akt); };
   $('rsX').onclick = function () { $('rs').hidden = true; }; $('rs').onclick = function (e) { if (e.target === $('rs')) $('rs').hidden = true; };
-  var ART = { giesskanne: 'giesskanne', schalter: 'schalter', vase: 'vasen', vasen: 'vasen', feuerzeug: 'feuerzeug', stapel: 'stapel', pinnwand: 'pinnwand', desk: 'desk' };
+  var ART = { giesskanne: 'giesskanne', schalter: 'schalter', vase: 'vasen', vasen: 'vasen', feuerzeug: 'feuerzeug', stapel: 'stapel', pinnwand: 'pinnwand', desk: 'desk', lampenfuss: 'lampenfuss', topfset: 'topfset', schilder: 'schilder', ersatz: 'ersatz', schach: 'schach', armband: 'armband', ring: 'ring' };
   $('rsGo').onclick = function () { var w = WZ[akt.wz === 'druck' ? ART[akt.art] || 'vasen' : akt.wz]; if (akt.daten) try { localStorage.setItem(w[2], akt.daten); } catch (e) {} location.href = w[1]; };
   // Speichern (Gerät + alle Geräte). Reihenfolge von REG = „Eigene Reihenfolge“.
   async function speichern() { try { localStorage.setItem('pofRegal', JSON.stringify(REG)); } catch (e) { try { localStorage.setItem('pofRegal', JSON.stringify(REG.map(function (r, i) { if (i > 8 && r.bild) { r = Object.assign({}, r); delete r.bildUrl; } return r; }))); } catch (x) {} }

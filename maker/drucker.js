@@ -57,7 +57,7 @@
     if(OB&&OB.fuer)OB.fuer(o,st&&st.bruecke);
     let slot=1;try{slot=+localStorage.getItem('pofDruckFach')||1}catch(e){}
     const mehr=!!(o.meta&&Object.keys(o.meta).length),profil=()=>OB&&OB.kurz?OB.kurz(o.modus):(o.modus==='vase'?'Spiralvase, eine Wand':'2 Wände, 15 % Füllung');
-    const m=modal(`<h3>${o.titel||'Drucken'} · Bambu X2D</h3><p data-pr>${profil()}</p>
+    const m=modal(`<h3>${String(o.titel||'Drucken').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))} · Bambu X2D</h3><p data-pr>${profil()}</p>
       <div class="pdr-n" style="color:${s.ok?'var(--green)':'var(--amber)'}">${s.ok?'● ':'○ '}${s.t}${s.ok?'':'<br><span style="color:var(--mute)">Der Auftrag wartet trotzdem und startet, sobald der Mac wieder da ist.</span>'}</div>
       ${OB?OB.ui(o.modus):''}
       <p style="margin-top:12px">${mehr?'Farben aus dem AMS (Fach je Farbe)':'Welches Fach im AMS?'}</p><div class="pdr-f"></div><div data-u></div>

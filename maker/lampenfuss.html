@@ -368,7 +368,7 @@ const sichern=()=>{try{localStorage.setItem('pofLampenfuss',JSON.stringify(P))}c
 function schaetze(){if(!window.pofDruck||!cur)return;let n=0;cur.T.forEach(t=>n+=t.F.length*3*t.z);const A=new Float32Array(n);let o=0;
   for(const t of cur.T){const V=druckLage(t);for(let k=0;k<t.z;k++)for(const i of t.F){A[o++]=V[3*i];A[o++]=V[3*i+1];A[o++]=V[3*i+2]}}
   /* druck.js schätzt für jedes Werkzeug gleich und liegt hier rund 20 % zu hoch: auf das geeichte Gewicht umrechnen, dann steht überall dieselbe Zahl */
-  try{const s=pofDruckStats(A,null),h=Math.min(s.vol,s.area*.12),er=(h+.15*Math.max(0,s.vol-h))*1.24;pofDruck($('druckInfo'),A,null,'normal',rechne(cur.g,cur.T).druck/er);kosten()}catch(e){}}
+  try{pofDruck($('druckInfo'),A,null,'normal',rechne(cur.g,cur.T).druck/pofDruckGramm(A,null,'normal'));kosten()}catch(e){}}
 /* Kosten je Lampe. Etsy-Preis wie im Preisrechner (Finanzen): 0,18 € + 0,30 € + 10,5 % Gebühren, darauf 19 % Umsatzsteuer, 0,80 € Verpackung, danach sollen 40 % übrig bleiben */
 function kosten(){const f=(window.pofSchaetzung||{}).eur||0,m=f+P.kauf,etsy=5*Math.ceil((m+.8+.48*1.19)/(1-.105*1.19-.4)/5);$('kosten').innerHTML=`<b>Diese Lampe kostet dich ${de(m)} €</b> (Filament ${de(f)} €). Etsy ab ${de(etsy)} €, dann bleiben 40 %.`}
 function bauText(g,r){const rohr=g.rohr>0,steh=P.art==='steh',L=de(g.rohr),sitz=cur.X&&cur.X.sitz.art;
