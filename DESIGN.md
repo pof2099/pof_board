@@ -57,7 +57,7 @@ Bewegung: `--ease cubic-bezier(.23,1,.32,1)`, `--d1 120 · --d2 200 · --d3 280`
 - **Knopf** `.btn`: 36 px, Radius `--r-pill`, Rand `--line2`. `.btn.primary`: `--ink` auf `--bg`. Genau ein primärer Knopf je Ansicht.
 - **Schalter** `.seg`, **Chip**, **Zähler** `.badge` (Fettstift-Farbe, Randschrift).
 - **Eingabe**: `--card`, Rand `--line2`, Radius `--r-ctl`, Fokus-Rand `--ink2`.
-- **Kopfleiste** (Board, Rechner): oben, 56 px, Bereiche als Textreiter, aktiver Reiter mit 2-px-Strich unten. Rechts Suche (⌘K), „Neue Aufgabe“, dann Profil, Einstellungen, Leute, Abmelden als Zeichen. Am Handy bleibt die Startseite der Knotenpunkt mit Zurück-Knopf.
+- **Kopfleiste** (Board, Rechner): oben, 56 px, Bereiche als Textreiter, aktiver Reiter mit 2-px-Strich unten. Rechts „Neue Aufgabe“, dann Profil, Einstellungen, Leute, Abmelden als Zeichen. Am Handy bleibt die Startseite der Knotenpunkt mit Zurück-Knopf.
 - **Leer-Zustand**: ein Satz in `--mute`, dazu die eine Handlung.
 - **Symbole**: Strich-SVG 1.6 px, `currentColor`. Keine Emoji.
 
@@ -100,6 +100,7 @@ Falsch und deshalb zu ersetzen: `html[data-theme=hell]` (gibt es nicht), feste `
 5. `versions.js`: Bereich hochgezählt, Eintrag oben im `log`.
 
 ## 10 Symbol-Set (Strich-SVG, 24er Raster, `fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round`)
+- **Zeichen der Bereiche** (26.12.): nur über `tools/zeichen.py`, gebaut aus Dach, Ring, Stiel und Haken seines Logos, nie im Kasten. Gesucht wird in der pof-Kugel (⌘K öffnet sie).
 
 ```
 Kamera   <path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>

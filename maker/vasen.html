@@ -46,7 +46,7 @@ h2{font-size:13px;font-weight:500;letter-spacing:-.005em;color:var(--ink2);margi
 /* Handy: 3D oben, Einstellungen darunter (scrollbar), keine leere Fläche */
 @media(max-width:760px){html,body{height:100%}#app{grid-template-columns:1fr!important;grid-template-rows:minmax(0,46%) minmax(0,54%)!important;height:100dvh!important}#stage{order:1;min-height:0}#panel{order:2;max-height:none!important;min-height:0;border-right:0!important;border-top:1px solid var(--line)}}
 @media(max-width:520px){.brand{display:none}}
-body.embed #stage>*:not(canvas),body.embed>*:not(#app),body.embed #panel,body.embed .topbar,body.embed .hint,body.embed .kdock,body.embed #pofInst,body.embed [class*=knoten],body.embed .kx,body.embed .kontext{display:none!important}body.embed #app{grid-template-columns:1fr!important;grid-template-rows:1fr!important;height:100vh!important}body.embed #stage{height:100vh}
+html:has(body.embed)::before{display:none!important}body.embed #stage>*:not(canvas),body.embed>*:not(#app),body.embed #panel,body.embed .topbar,body.embed .hint,body.embed .kdock,body.embed #pofInst,body.embed [class*=knoten],body.embed .kx,body.embed .kontext{display:none!important}body.embed #app{grid-template-columns:1fr!important;grid-template-rows:1fr!important;height:100vh!important}body.embed #stage{height:100vh}
 .dc{border:1px solid var(--line);border-radius:var(--r-ctl,6px);padding:10px 12px;font-size:13px;line-height:1.45}.dc .amp{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin-bottom:4px}.dc .amp i{width:12px;height:12px;border-radius:50%;display:inline-block}
 .dc ul{margin:6px 0 0;padding-left:18px}.dc li{margin:2px 0}.dc li.r{color:var(--red)}.dc li.g{color:var(--amber)}.dc small{color:var(--mute)}
 </style>
