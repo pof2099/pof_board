@@ -1708,7 +1708,9 @@ function lazyPages(i){const imgs=document.querySelectorAll('#rBook img[data-src]
 function setPg(i){if(i!==curIdx)hdWeg();curIdx=i;if(ZL.s>1)requestAnimationFrame(()=>requestAnimationFrame(ZL.neu));try{if(cur){localStorage.setItem('pofLese_'+cur.id,i);localStorage.setItem('pofLeseT_'+cur.id,Date.now())}}catch(e){}const n=cur?pageCount(cur):0;$('rRange').value=i;$('rPg').textContent=`${i+1} / ${n}`}
 $('rPrev').onclick=()=>rBlatt(-1);$('rNext').onclick=()=>rBlatt(1);
 $('rRange').oninput=e=>{const i=+e.target.value;lazyPages(i);if(PF){PF.turnToPage?PF.turnToPage(i):0;setPg(i)}};
-const closeR=()=>{annClose(true);ZL.weg();hdWeg();$('rSet').classList.remove('on');$('reader').classList.remove('on');const id=cur&&cur.id;setTimeout(()=>{draw();if(id)bZu(id)},50);if(PF){try{PF.destroy()}catch(e){}PF=null}cur=null};
+const closeR=()=>{annClose(true);ZL.weg();hdWeg();$('rSet').classList.remove('on');$('reader').classList.remove('on');const id=cur&&cur.id;setTimeout(()=>{draw();if(id)bZu(id)},50);if(PF){try{PF.destroy()}catch(e){}PF=null}cur=null;
+  /* Buch kam von der Seite Lernen: Zurück führt wieder dorthin */
+  if(window._buchVon&&window.pofHome){const z=window._buchVon;window._buchVon=null;window.pofHome.go('home');setTimeout(()=>window.pofHome.go(z),120)}};
 /* Zurück (Knopf oben links, Wisch vom Rand): schließt zuerst, was offen liegt – vergrößerte Grafik, Notizen, Buch –, erst danach die Bibliothek */
 document.addEventListener('click',e=>{const zu=window.POF_ZOOM&&POF_ZOOM.offen();if(zu&&!e.isTrusted){e.stopImmediatePropagation();e.preventDefault();POF_ZOOM.close();return}
   if(!$('reader').classList.contains('on')||!e.target.closest||!e.target.closest('#navBack'))return;e.stopImmediatePropagation();e.preventDefault();if($('rAnn').classList.contains('on'))annClose(false);else closeR()},true);
@@ -4873,7 +4875,7 @@ function edgeSwipe(win,fn,moveEl){if(!win||win.__pofSwipe)return;win.__pofSwipe=
 window.pofEdgeSwipe=edgeSwipe;
 /* Offene Karten über der App (Leute, Teilen, Suche, Neu seit gestern, Zitate …): Wischen vom Rand schließt zuerst sie */
 function dialogZu(){for(const id of ['pfb','suche','sp','pp','lsBig','bInfo','rSet','neuS','zitS']){const d=document.getElementById(id);if(!d||d.hidden||d.offsetParent===null&&getComputedStyle(d).position!=='fixed')continue;const c=getComputedStyle(d);if(c.display==='none'||c.visibility==='hidden'||+c.opacity<.1||!d.getClientRects().length)continue;
-  const x=d.querySelector('#ppClose,#spClose,#biX,.x,[aria-label^="Schließ"]');if(x)x.click();else d.click();return true}return false}
+  const x=d.querySelector('#ppClose,#spClose,#biX')||d.querySelector('button.x,[aria-label^="Schließ"]');if(x)x.click();else d.click();return true}return false}
 edgeSwipe(window,()=>{if(dialogZu())return;if(wov.classList.contains('on'))webBack();else if(reopenPrev()){}else{const b=document.getElementById('navBack');if(b&&!document.body.classList.contains('is-home'))b.click()}});
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;
   const u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin||!/\/(web|store)\/?$/.test(u.pathname))return;
@@ -4898,7 +4900,7 @@ window.__wovDbg=()=>({D,S,mark:markOf(),pages:pages.map(p=>p&&p.u),h:history.len
     if(JSON.stringify(ns)!==JSON.stringify(old))await db.doc('profil/pof').set({...cur,stats:ns,user:'pof'})}catch(e){}},300000);
 })();
 addEventListener('message',e=>{const d=e.data;if(!d||typeof d!=='object'||!d.pofGo||e.origin!==location.origin)return;
-  if(!/^(vase|desk|rh|ls|bib|stat|chat|frag|auf)$/.test(d.pofGo))return;closeWeb(false);window._backTo=d.from==='maker'?'maker':null;setTimeout(()=>{window.pofHome&&window.pofHome.go(d.pofGo);if(d.pofGo==='bib'&&/^[\w-]{1,60}$/.test(d.buch||''))window.pofBuch&&window.pofBuch(d.buch)},480)});
+  if(!/^(vase|desk|rh|ls|bib|stat|chat|frag|auf)$/.test(d.pofGo))return;closeWeb(false);window._backTo=d.from==='maker'?'maker':null;setTimeout(()=>{window.pofHome&&window.pofHome.go(d.pofGo);if(d.pofGo==='bib'&&/^[\w-]{1,60}$/.test(d.buch||'')){window._buchVon=d.from==='lern'?'lern':null;window.pofBuch&&window.pofBuch(d.buch)}},480)});
 
 }
 </script>
@@ -5421,6 +5423,7 @@ function go(k){
   try{window.pofWebPrev&&pofWebPrev.clear()}catch(e){}
   try{zaehl(k)}catch(e){}/* auch Wege ohne Klick auf die Kachel (Suche, Links, Kugel) zählen */
   if(k!=='vase'&&k!=='home')window._backTo=null;
+  if(k!=='bib')window._buchVon=null;
   tap(k==='new'?'medium':'light');
   if(k==='home'){/* Zurück aus einem Fenster (Protokolle, Shop …): Startseite lag darunter, Scrollstelle bleiben lassen */
     const darunter=B.classList.contains('is-home')&&wovOn();
