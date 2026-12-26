@@ -58,8 +58,8 @@ let B=null;const buch=async()=>B||(B=Object.assign({was:{},wahl:{},ja:null},awai
 let merkT=0;const merke=()=>{clearTimeout(merkT);merkT=setTimeout(()=>{if(B)pofLager.setze('meta','fest',JSON.parse(JSON.stringify(B)))},400)};
 window.pofFest=new Set();
 const handy=/iPhone|iPad|iPod|Android/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-/* Im WLAN? Android sagt es, die iPhone-App auch (pofNative.netz), Safari auf dem iPhone nicht: dann einmal fragen */
-function wlan(){const n=navigator.connection,p=window.pofNative&&pofNative.netz;if(sparen())return false;if(p)return p==='wlan';if(n&&n.type&&!/unknown|other/.test(n.type))return /wifi|ethernet/.test(n.type);return handy?null:true}
+/* Im WLAN? Android sagt es, die iPhone-App auch (pofNative.netz), Safari auf dem iPhone nicht: dann einmal fragen. Der Mac verrät es auch nicht: Er hängt oft am Hotspot, 100 MB kommen darum nie ungefragt */
+function wlan(){const n=navigator.connection,p=window.pofNative&&pofNative.netz;if(sparen())return false;if(p)return p==='wlan';if(n&&n.type&&!/unknown|other/.test(n.type))return /wifi|ethernet/.test(n.type);return null}
 /* Lernmappen (Kurs Bauphysik, Gebäudetechnik, Geschichte) bleiben von selbst da, andere Bücher nur auf Wunsch */
 const MAPPE=/^(Bauphysik|Gebäudetechnik|Geschichte)$/,mappe=b=>/^lern_/.test(b.id)&&MAPPE.test(b.kurs||'');
 const anB=b=>{const w=B&&B.wahl[b.id];return w===undefined?pof()&&mappe(b):w};
