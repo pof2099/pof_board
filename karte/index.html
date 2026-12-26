@@ -52,8 +52,7 @@ html:not([data-theme=light]) .strassen{filter:grayscale(1) invert(1) contrast(1.
 .fst a{flex:none;display:block}.fst img{display:block;height:92px;width:auto;border-radius:1px;background:var(--raise)}
 
 /* Zeitstreifen: je Projekt ein Bild auf dem Film, je Semester ein Stück. Bild antippen = hin, Semester antippen = aus- und einblenden */
-.zs{display:flex;gap:10px;margin-top:10px}
-.zs section{min-width:0}
+.zs{display:flex;gap:10px;margin:10px -14px 0;padding:0 14px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}.zs::-webkit-scrollbar{display:none}
 .zs div{display:flex;gap:3px}
 .zs i{flex:1;min-width:12px;height:36px;padding:7px 0;box-sizing:border-box;cursor:pointer}
 .zs i::before{content:"";display:block;height:100%;box-sizing:border-box;border:1px solid var(--line2);border-radius:1px;transition:background-color var(--d2) ease}
@@ -103,8 +102,8 @@ html:not([data-theme=light]) .strassen{filter:grayscale(1) invert(1) contrast(1.
  #ui{inset:12px auto auto 12px;width:380px;display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 92px)}
  .such,.chips,.pk,.ov,.panel{position:static;flex:none}
  .such{margin-top:var(--zuo,0)}
- .pk .bi{position:static;display:block;width:100%;height:auto;aspect-ratio:2.05;border-width:0 0 1px;border-radius:0}.pk .bi.blatt img,.pk .bi.blatt.archiv img{width:100%;height:100%;margin:0}.pk .bi~.in h2{margin-right:0;min-height:0}.pk .bi~.in p{margin-right:0;-webkit-line-clamp:2}
- .pk .in{padding:18px 18px 16px}.pk h2{font-size:22px}
+ .pk .bi{position:static;display:block;width:100%;height:auto;aspect-ratio:2.05;border-width:0 0 1px;border-radius:0}.pk .bi.blatt{aspect-ratio:auto;padding:14px 16px;background:#fff}.pk .bi.blatt img,.pk .bi.blatt.archiv img{width:100%;height:auto;margin:0}.pk .bi~.in h2{margin-right:0;min-height:0}.pk .bi~.in p{margin-right:0;-webkit-line-clamp:2}
+ .pk .in{padding:18px 18px 16px}.pk h2{font-size:22px}.zs{margin:10px -18px 0;padding:0 18px}
  .fst{margin:0 -18px;padding:0 18px}
  .ov{flex:0 1 auto;min-height:0;max-height:none}
  .panel{border:1px solid var(--line2);border-radius:var(--r-frame);max-height:none}
@@ -233,13 +232,15 @@ function frei(){const s=map.getSize(),m=$('map').getBoundingClientRect(),k=$('pk
 function ausschnitt(p){const f=frei(),rp=Math.max(80,Math.min(340,Math.min(f.w-28,f.h-44)/2)),soll=p.pts?Math.max(120,1.3*Math.max(...p.pts.map(x=>map.distance(x,[p.lat,p.lng])))):p.r||270;
   const z=Math.max(3,Math.min(18,Math[p.pts?'floor':'round'](Math.log2(mpp(p.lat,0)*rp/soll)))),r=rp*mpp(p.lat,z);
   return{z,r:RUND.filter(x=>x<=r).pop()||100,mx:f.x+f.w/2,my:f.y+f.h/2}}
-const ring=(p,r)=>{const a=r/111320,b=a/Math.cos(p.lat*Math.PI/180),P=[];for(let i=0;i<120;i++){const w=i/60*Math.PI;P.push([p.lat+a*Math.sin(w),p.lng+b*Math.cos(w)])}return P};
+/* Papier mit rundem Loch: Rechteck und Kreis in einem Pfad. Als Vieleck wäre der Rand eckig, Leaflet rundet jede Ecke auf ganze Punkte */
+const Decke=L.Circle.extend({_updatePath(){const q=this._point,r=Math.max(Math.round(this._radius),1),r2=Math.max(Math.round(this._radiusY),1)||r,a='a'+r+','+r2+' 0 1,0 ';
+  this._renderer._setPath(this,'M-99999-99999h199998v199998h-199998z'+(this._empty()?'':'M'+(q.x-r)+','+q.y+a+2*r+',0 '+a+-2*r+',0'))}});
 const kmm=r=>2*r>=1000?String(2*r/1000).replace('.',',')+' km':2*r+' m';
 const zeichen=(html,w,h,cls)=>L.divIcon({className:'',html:'<div class="'+cls+'">'+html+'</div>',iconSize:[w,h]});
-function kreisMal(){kreisL.clearLayers();const p=akt;if(!p||!p.rad)return;const R=ring(p,p.rad),ink=tok('ink'),a=p.rad/111320,nah=p.rad/mpp(p.lat,map.getZoom())>56;
+function kreisMal(){kreisL.clearLayers();const p=akt;if(!p||!p.rad)return;const ink=tok('ink'),a=p.rad/111320,nah=p.rad/mpp(p.lat,map.getZoom())>56;
   if(!nah){L.marker([p.lat,p.lng],{interactive:false,keyboard:false,zIndexOffset:900,icon:zeichen('<span>'+(p.hier?esc(p.t):nr(p))+'</span>',p.hier?200:44,24,'nr an')}).addTo(kreisL);return}
-  L.polygon([[[86,-540],[86,540],[-86,540],[-86,-540]],R],{renderer:glas,stroke:false,fillColor:tok('bg'),fillOpacity:hell()?.8:.76,interactive:false,smoothFactor:0}).addTo(kreisL);
-  L.polygon(R,{renderer:glas,fill:false,color:ink,weight:1.6,dashArray:p.genau?null:'2 7',lineCap:'round',interactive:false,smoothFactor:0}).addTo(kreisL);
+  new Decke([p.lat,p.lng],{renderer:glas,radius:p.rad,stroke:false,fillColor:tok('bg'),fillOpacity:hell()?.8:.76,interactive:false}).addTo(kreisL);
+  L.circle([p.lat,p.lng],{renderer:glas,radius:p.rad,fill:false,color:ink,weight:1.6,dashArray:p.genau?null:'2 7',lineCap:'round',interactive:false}).addTo(kreisL);
   if(p.pts)L.polygon(p.pts,{renderer:glas,color:ink,weight:4,fillColor:tok('bg'),fillOpacity:.35,interactive:false}).addTo(kreisL);
   else if(p.genau)L.marker([p.lat,p.lng],{pane:'kreuz',interactive:false,icon:L.divIcon({className:'',html:'<svg width="22" height="22" viewBox="0 0 22 22" style="display:block" stroke="#fff" stroke-width="1.6"><path d="M11 1v20M1 11h20"/></svg>',iconSize:[22,22]})}).addTo(kreisL);
   if(!p.hier)L.marker([p.lat+a,p.lng],{interactive:false,keyboard:false,icon:zeichen('<span>'+nr(p)+'</span>',44,24,'nr an')}).addTo(kreisL);
@@ -268,13 +269,14 @@ function zufall(sofort){const M=fOn?fotoOrte():sicht();if(!M.length)return;const
 const WUERFEL='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r=".9"/><circle cx="15.5" cy="15.5" r=".9"/><circle cx="12" cy="12" r=".9"/></svg>';
 const kopf=(t,d,l,r)=>'<h2>'+esc(t)+'</h2>'+(d?'<p>'+esc(d)+'</p>':'')+'<div class="cap"><span class="rn">'+esc(l)+'</span><span class="rn">'+esc(r||'')+'</span></div>';
 function streifen(){const M=mitOrt(),G=[];M.forEach(p=>{const y=p.y||'';let g=G.find(x=>x.y===y);if(!g)G.push(g={y,l:[]});g.l.push(p)});if(M.length<3)return '';
-  return '<div class="zs" role="group" aria-label="Projekte nach Semester">'+G.map(g=>'<section class="'+(aus.has(g.y)?'aus':'')+'" style="flex:'+g.l.length+' 1 '+(g.y.length*6.6)+'px"><div>'+g.l.map(p=>'<i role="button" tabindex="0" data-hin="'+esc(p.id)+'" title="'+esc(p.t)+'" aria-label="'+esc(p.t)+'"'+(akt&&akt.id===p.id?' class="an"':'')+'></i>').join('')+'</div><button class="rn" data-sem="'+esc(g.y)+'" aria-pressed="'+!aus.has(g.y)+'" title="Ein- oder ausblenden">'+esc(g.y||'ohne Jahr')+'</button></section>').join('')+'</div>'}
+  return '<div class="zs" role="group" aria-label="Projekte nach Semester">'+G.map(g=>'<section class="'+(aus.has(g.y)?'aus':'')+'" style="flex:'+g.l.length+' 0 '+Math.max(g.y.length*6.6+2,g.l.length*17)+'px"><div>'+g.l.map(p=>'<i role="button" tabindex="0" data-hin="'+esc(p.id)+'" title="'+esc(p.t)+'" aria-label="'+esc(p.t)+'"'+(akt&&akt.id===p.id?' class="an"':'')+'></i>').join('')+'</div><button class="rn" data-sem="'+esc(g.y)+'" aria-pressed="'+!aus.has(g.y)+'" title="Ein- oder ausblenden">'+esc(g.y||'ohne Jahr')+'</button></section>').join('')+'</div>'}
 function karteMal(){const p=akt,k=$('pk');if(!p||drawing){k.hidden=true;return}k.hidden=false;const M=mitOrt(),b=p.hier?'':bildVon(p),z='<button class="z" data-pk="zufall">'+WUERFEL+'Zufall</button>';
   if(p.welt){k.innerHTML='<div class="in">'+kopf('Fotos','',p.orte+' Orte · '+p.serien+' Serien','')+'<div class="kn">'+z+'</div></div>';return}
   if(p.foto){k.innerHTML='<div class="in">'+'<div class="fst">'+p.foto.map(f=>'<a href="../web/#'+esc(f.id)+'" title="'+esc(f.t)+'"><img loading="lazy" src="../web/t/'+esc(f.i[0][0])+'.jpg" width="'+Math.round(92*f.i[0][1]/f.i[0][2])+'" height="92" alt="'+esc(f.t)+'"></a>').join('')+'</div><div style="height:12px"></div>'+kopf(p.t,'',p.foto.length+(p.foto.length>1?' Serien':' Serie'),'')+'<div class="kn">'+z+'<button data-pk="welt">Alle Orte</button></div></div>';return}
   k.innerHTML=(b?'<div class="bi'+(/\/arch\//.test(b)?' blatt':'')+(/archiv/.test(b)?' archiv':'')+'"><img src="'+esc(b.replace('/t/arch','/img/arch'))+'" alt="'+esc(p.t)+'"></div>':'')+'<div class="in">'+
     (p.hier?kopf(p.t,'',p.lat.toFixed(4)+', '+p.lng.toFixed(4),''):kopf(p.t,p.d,ortKurz(p)||p.y||'',nr(p)+' / '+M.length))+(p.hier?'':streifen())+
     '<div class="kn">'+z+(p.web?'<a href="../web/#'+esc(p.web)+'">Ansehen</a>':'')+(p.eigen!=null?'<button data-pk="weg">Entfernen</button>':'')+'<button data-pk="modell">'+(p.hier?'Modell von hier':p.web||p.eigen!=null?'Modell':'Modell bauen')+'</button>'+(p.hier?'<button data-pk="eintragen">Eintragen</button>':'')+'</div></div>';
+  const zs=k.querySelector('.zs'),an=zs&&zs.querySelector('.an');if(an&&zs.scrollWidth>zs.clientWidth)zs.scrollLeft=an.offsetLeft-zs.offsetLeft-zs.clientWidth/2;
   if(p.asset){const d=document.createElement('div'),im=document.createElement('img');d.className='bi';im.alt=p.t;d.append(im);try{parent.pofBlob&&parent.pofBlob(p.asset,im);k.prepend(d)}catch(e){}}}
 $('pk').addEventListener('click',e=>{const h=e.target.closest('[data-hin]');if(h){zu(mitOrt().find(p=>p.id===h.dataset.hin));return}
   const s=e.target.closest('[data-sem]');if(s){const y=s.dataset.sem;aus.has(y)?aus.delete(y):aus.add(y);if(!sicht().length)aus.clear();const da=akt&&sicht().some(p=>p.id===akt.id);if(da){karteMal();pins()}else zufall();return}

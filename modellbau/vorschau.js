@@ -44,8 +44,8 @@ let P0=null;
 function anwenden(P){if(!P)return;P0=P;const s=1000/P.massstab;modell.scale.setScalar(s);blattZeichnen(P);ausschnitt(P);fit()}
 /* Modell und Blatt immer ganz im Bild, mittig, egal ob Handy hochkant oder Rechner. Der Radius zählt, damit beim Drehen nichts abgeschnitten wird */
 let selbst=false;
-function fit(){const s=modell.scale.x,[bw,bh]=P0&&P0.blatt_mm||[1000,700],r=.5*Math.max(Math.hypot(SZ.x,SZ.y)*s,Math.hypot(bw,bh)*.9),v=cam.fov*Math.PI/180,h=2*Math.atan(Math.tan(v/2)*cam.aspect);
-  const d=r/Math.sin(Math.min(v,h)/2)*.93,ziel=new THREE.Vector3(MID.x*s,MID.y*s,SZ.z*s*.25);ctl&&ctl.target.copy(ziel);cam.position.copy(ziel).addScaledVector(new THREE.Vector3(-.34,-.86,.74).normalize(),d);cam.near=d/200;cam.far=d*20;cam.updateProjectionMatrix();selbst=false}
+function fit(){const s=modell.scale.x,[bw,bh]=P0&&P0.blatt_mm||[1000,700],r=.5*Math.max(Math.hypot(SZ.x,SZ.y)*s,Math.hypot(bw,bh)),v=cam.fov*Math.PI/180,h=2*Math.atan(Math.tan(v/2)*cam.aspect);
+  const d=r/Math.sin(Math.min(v,h)/2)*(cam.aspect>1.3?.82:.98)/* breit: die Schräge spart Höhe */,ziel=new THREE.Vector3(MID.x*s,MID.y*s,SZ.z*s*.25);ctl&&ctl.target.copy(ziel);cam.position.copy(ziel).addScaledVector(new THREE.Vector3(-.34,-.86,.74).normalize(),d);cam.near=d/200;cam.far=d*20;cam.updateProjectionMatrix();selbst=false}
 addEventListener('mbparams',e=>anwenden(e.detail));
 // Gelände in Pappschichten zerlegen (je 0,5 mm), damit beim Kleben jede Schicht einzeln leuchten kann
 const DICKE=0.5;let SCH=[];

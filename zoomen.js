@@ -119,12 +119,12 @@
 
   /* ---------- Text und Listen: Seiten-Zoom freigeben, solange diese Seite offen ist ---------- */
   (function(){var T=oberste();if(T===window)return;var m;try{m=T.document.querySelector('meta[name=viewport]')}catch(e){}if(!m)return;
-    var war=(/maximum-scale=([\d.]+)/.exec(m.content)||[])[1]||'6';
     var auf=function(n){var c=/maximum-scale=/.test(m.content)?m.content.replace(/maximum-scale=[\d.]+/,'maximum-scale='+n):m.content+', maximum-scale='+n;if(c!==m.content)m.setAttribute('content',c)};
-    var zurueck=function(){auf(1);setTimeout(function(){if(war!=='1')auf(war)},250)};/* kurz sperren setzt die Größe zurück */
+    /* Kurz sperren setzt die Größe zurück. Freigeben muss danach die Hülle: Diese Seite ist dann schon weg */
+    var zurueck=function(){try{if(T.pofZoomZurueck){T.pofZoomZurueck();return}}catch(e){}auf(1)};
     /* In Eingabefeldern gesperrt, sonst springt das iPhone beim Antippen selbst heran */
     var feldE=function(e){return e&&e.closest&&e.closest('input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select,[contenteditable]')};
-    addEventListener('touchstart',function(e){if(e.touches.length===1&&!gross())auf(feldE(e.target)||feldE(document.activeElement)?1:6)},{capture:true,passive:true});
+    addEventListener('touchstart',function(e){if(!gross())auf(e.touches.length===1&&(feldE(e.target)||feldE(document.activeElement))?1:6)},{capture:true,passive:true});
     addEventListener('focusin',function(e){if(feldE(e.target)&&!gross())auf(1)});addEventListener('focusout',function(){setTimeout(function(){if(!feldE(document.activeElement))auf(6)},60)});
     auf(6);addEventListener('pagehide',zurueck);
     /* Fenster der App zugemacht: sofort wieder in Originalgröße */

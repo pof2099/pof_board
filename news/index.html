@@ -71,9 +71,10 @@ i.neu{display:inline-block;width:7px;height:7px;border-radius:50%;background:var
 .wbo{display:grid;gap:30px}
 .fr30 .z3{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:46px;padding:6px 0;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;text-align:left;font-size:14.5px}
 .fr30 .z3 b{font:500 22px/1 var(--ui);letter-spacing:-.03em;font-variant-numeric:tabular-nums}.fr30 .z3 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr30 .z4{min-height:42px;padding:0;border:0;background:none;color:var(--ink2);font-size:14px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line2)}
 .k0{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:9px;border-bottom:1px solid var(--line)}.k0 h2{font-size:17px;font-weight:600;letter-spacing:-.02em}
 .amp{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green)}.amp.g{background:var(--amber)}.amp.r{background:var(--red)}
-.sel{display:flex;gap:18px;margin:0 0 6px}.sel select{appearance:none;-webkit-appearance:none;border:0!important;background:none!important;color:var(--mute)!important;padding:0 16px 0 0;height:36px;font-size:14px;cursor:pointer}.sel label{position:relative;display:block}.sel label::after{content:"";position:absolute;right:2px;top:12px;width:6px;height:6px;border:solid var(--faint);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
+.sel{display:flex;gap:18px;margin:0 0 6px}.sel select{appearance:none;-webkit-appearance:none;border:0!important;background:none!important;color:var(--mute)!important;padding:0 16px 0 0;height:36px;font-size:14px;cursor:pointer;field-sizing:content}.sel label{position:relative;display:block}.sel label::after{content:"";position:absolute;right:2px;top:12px;width:6px;height:6px;border:solid var(--faint);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
 .gr{font-size:14px;font-weight:600;letter-spacing:-.01em;margin:28px 0 0;padding-bottom:8px;border-bottom:1px solid var(--line)}.sel+.gr{margin-top:0}
 .wb{border-bottom:1px solid var(--line)}
 .wb>button{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;min-height:78px;padding:10px 0;border:0;background:none;color:inherit;text-align:left}
@@ -83,7 +84,7 @@ i.neu{display:inline-block;width:7px;height:7px;border-radius:50%;background:var
 .tg{text-align:right;white-space:nowrap}.tg b{display:block;font:500 26px/1 var(--ui);letter-spacing:-.04em;font-variant-numeric:tabular-nums}.tg .rn{display:inline-flex;align-items:center;gap:5px;margin-top:5px}
 .wb .in{padding:2px 0 20px}.wb .in p{margin:0 0 10px;font-size:15px;line-height:1.5;color:var(--ink2);max-width:62ch}
 .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 16px;font-size:14px;margin:0 0 12px}.kv span:nth-child(odd){color:var(--mute)}
-.kn{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.kn a{display:inline-flex;align-items:center;text-decoration:none}.kn .p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.kn{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.kn a[href]{display:inline-flex;align-items:center;padding:0 14px!important;text-decoration:none}.kn .p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 @media(min-width:900px){.wbo{grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:56px;align-items:start}.fr30{order:2;position:sticky;top:24px}.wb>button{grid-template-columns:132px minmax(0,1fr) auto;gap:20px;min-height:100px}.pj{width:132px;height:78px}.wb h3{font-size:18px}.tg b{font-size:32px}.wb .in{padding-left:152px}}
 
 #nOn{position:fixed;inset:0;z-index:950;background:color-mix(in srgb,var(--bg) 70%,transparent);display:grid;place-items:center;padding:16px}#nOn .b{background:var(--card);border:1px solid var(--line2);border-radius:var(--r-frame);padding:20px;width:min(460px,100%);max-height:calc(100vh - 32px);overflow:auto}#nOn h3{margin:0 0 4px;font-size:20px;font-weight:600;letter-spacing:-.025em}#nOn h4{margin:18px 0 8px;font-size:14px;font-weight:600}#nOn .wahl{display:flex;flex-wrap:wrap;gap:6px}#nOn .wahl button{height:38px;padding:0 13px;border:1px solid var(--line2);border-radius:var(--r-pill);background:none;color:var(--mute);font-size:14px}#nOn .wahl button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#nOn .ok{width:100%;margin-top:22px;min-height:46px;border:0;border-radius:var(--r-pill);background:var(--ink);color:var(--bg);font:600 15px var(--ui)}
@@ -155,7 +156,7 @@ function draw(){kopf();$('mehr').hidden=true;$('welt').innerHTML='';
 
 /* ---------- Wettbewerbe ---------- */
 var GR={1:'Unbedingt bewerben',2:'Lohnt sich',3:'Nur wenn Zeit ist'},EL={ja:'bewerben',vielleicht:'vielleicht',nein:'eher nicht'};
-var WF=[['Alle',null],['Architektur',/archit|städte|landschaft/i],['Foto & Kunst',/foto|kunst|film|illustr/i],['Bauen & Basteln',/design|maker|bast|handwerk|3d|technik|möbel|produkt/i]],wf=0,wAuf='alle',wSort=ls('pofWbFrist','0')==='1'?'frist':'emp';
+var WF=[['Alle',null],['Architektur',/archit|städte|landschaft/i],['Foto & Kunst',/foto|kunst|film|illustr/i],['Bauen & Basteln',/design|maker|bast|handwerk|3d|technik|möbel|produkt/i]],wf=0,wAuf='alle',alle30=false,wSort=ls('pofWbFrist','0')==='1'?'frist':'emp';
 function aufKl(w){var a=String(w.aufwand||'').toLowerCase(),h=parseFloat(a)||0;if(/klein|gering|wenig|niedrig|1 ?tag|wenige stunden/.test(a)||(h&&/std|stunde/.test(a)&&h<=8))return'klein';if(/groß|hoch|viel|wochen|monat/.test(a))return'groß';return'mittel'}
 /* Tage nach dem Kalender: am Tag der Frist steht „heute“ */
 function tagNr(x){var d=new Date(x);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
@@ -176,7 +177,7 @@ function wettbewerbe(){var alle=(W.list||[]).filter(function(w){return!w.bis||w.
   /* v435: was in den nächsten 30 Tagen endet, ohne „eher nicht“ */
   var N=wListe().filter(function(w){var d=tage(w);return d!=null&&d<=30&&w.empfehlung!=='nein'}).sort(function(a,b){return a.bis-b.bis});
   var h='',lg='';L.forEach(function(w){var d=tage(w),g=wSort==='frist'?(d==null?'Ohne Frist':d<=7?'Diese Woche':d<=30?'Nächste 30 Tage':'Später'):GR[w.prio||3];if(g!==lg){h+='<h2 class="gr">'+g+'</h2>';lg=g}h+=zeile(w,d)});
-  $('list').innerHTML='<div class="wbo">'+(N.length?'<section class="fr30" aria-label="Fristen der nächsten 30 Tage"><div class="k0"><h2>Nächste 30 Tage</h2><span class="rn">'+N.length+(N.length===1?' Frist':' Fristen')+'</span></div>'+N.map(function(w){var d=tage(w);return'<button type="button" class="z3" data-hin="'+esc(w.name)+'"><b>'+d+'</b><span>'+esc(w.name.replace(/ \((Buildner|ArchContest)[^)]*\)/,''))+'</span>'+ampel(d)+'</button>'}).join('')+'</section>':'')+
+  $('list').innerHTML='<div class="wbo">'+(N.length?'<section class="fr30" aria-label="Fristen der nächsten 30 Tage"><div class="k0"><h2>Nächste 30 Tage</h2><span class="rn">'+N.length+(N.length===1?' Frist':' Fristen')+'</span></div>'+(alle30?N:N.slice(0,7)).map(function(w){var d=tage(w);return'<button type="button" class="z3" data-hin="'+esc(w.name)+'"><b>'+d+'</b><span>'+esc(w.name.replace(/ \((Buildner|ArchContest)[^)]*\)/,''))+'</span>'+ampel(d)+'</button>'}).join('')+(N.length>7?'<button type="button" class="z4" data-alle30>'+(alle30?'Weniger':N.length-7+' weitere')+'</button>':'')+'</section>':'')+
     '<section aria-label="Wettbewerbe"><div class="sel"><label><select id="wS" aria-label="Sortieren"><option value="emp">Nach Empfehlung</option><option value="frist"'+(wSort==='frist'?' selected':'')+'>Nach Frist</option></select></label><label><select id="wA" aria-label="Aufwand">'+['alle','klein','mittel','groß'].map(function(x){return'<option value="'+x+'"'+(wAuf===x?' selected':'')+'>'+(x==='alle'?'Jeder Aufwand':'Aufwand '+x)+'</option>'}).join('')+'</select></label></div>'+(h||'<div class="empty">'+(wf?'Hier hat Claude noch nichts Offenes gefunden.':'Gerade keine offenen Wettbewerbe.')+'</div>')+'</section></div>';
   $('hint').textContent=(W.list||[]).length?'Punkt grün: noch Zeit. Orange: unter 21 Tagen. Rot: unter 7 Tagen.'+(W.ts?' Liste vom '+tagKurz(W.ts):''):''}
 function zeile(w,d){var L=passend(w),p=L[0],o=!!auf['w:'+w.name],da=SETS[setName(w)];
@@ -216,6 +217,7 @@ document.addEventListener('click',function(e){var t=e.target,b;
   if(b=t.closest('.lead .im')){b.parentNode.querySelector('.t').click();return}
   if(b=t.closest('[data-auf]')){var k='w:'+wVon(b).name;auf[k]=!auf[k];draw();return}
   if(b=t.closest('[data-hin]')){var n=b.dataset.hin;auf['w:'+n]=true;draw();var z=[].find.call(document.querySelectorAll('.wb'),function(x){return x.dataset.w===n});z&&z.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return}
+  if(t.closest('[data-alle30]')){alle30=!alle30;draw();return}
   if(b=t.closest('[data-mappe]')){mappe(wVon(b),b);return}
   if(b=t.closest('.prep')){aufgabe(wVon(b),b);return}
   if(b=t.closest('#tabs [data-t]')){tab=b.dataset.t;zeig=SEITE;var x=$('tabs').scrollLeft;draw();$('tabs').scrollLeft=x;b=document.querySelector('#tabs .on');b&&b.scrollIntoView({block:'nearest',inline:'center'});return}
