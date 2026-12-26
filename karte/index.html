@@ -186,6 +186,8 @@ const Plan=L.GridLayer.extend({createTile(c,fertig){const t=L.DomUtil.create('ca
 const map=L.map('map',{zoomControl:false,attributionControl:false,center:[52.27,10.52],zoom:13,minZoom:1,maxZoom:18,worldCopyJump:true,tapHold:true/* lange drücken, auch in der iPhone-App */});
 L.control.attribution({prefix:false}).addTo(map);if(breit.matches)L.control.zoom({position:'topright',zoomInTitle:'Näher',zoomOutTitle:'Weiter weg'}).addTo(map);
 const plan=new Plan({tileSize:fein?128:256,attribution:'© OpenStreetMap',keepBuffer:1,updateWhenZooming:false}).addTo(map);
+/* Ohne Netz fehlen die Kacheln: einmal sagen, die Orte sind trotzdem da */
+plan.on('tileerror',()=>{if(plan._sagt)return;plan._sagt=1;let o=navigator.onLine===false;try{o=o||parent.pofNetz().ohne}catch(e){}if(o)meld('Ohne Netz: deine Orte, aber keine Häuser und Straßen.',6000)});
 const strassen=L.tileLayer(OSM+'{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap',className:'strassen',updateWhenZooming:false});
 let namen=false;$('namB').onclick=()=>{namen=!namen;$('namB').setAttribute('aria-pressed',namen);map.addLayer(namen?strassen:plan);map.removeLayer(namen?plan:strassen)};
 new MutationObserver(()=>{FARB=farben();plan.redraw();pins();kreisMal()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});

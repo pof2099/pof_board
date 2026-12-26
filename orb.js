@@ -324,13 +324,13 @@
     var api = window.pofOrbApi; if (!api) { toast('Noch nicht bereit, gleich nochmal.'); return; }
     var ctx = { wo: C.wo, mode: C.mode, seite: C.web || '', aufgabe: C.task ? C.task.num : null, markiert: C.sel ? C.sel.id : null, zeit: Date.now() }; if (bi && bi.id && !blE.hidden) ctx.bild = bi.id;
     var ok;
-    if (!navigator.onLine) { var Q = []; try { Q = JSON.parse(localStorage.getItem('pofOrbQ') || '[]'); } catch (e) {} Q.push({ text: text, ctx: ctx, ziel: ziel, task: C.task ? C.task.id : null }); try { localStorage.setItem('pofOrbQ', JSON.stringify(Q)); } catch (e) {}
+    if (!navigator.onLine && !window.pofNetz) { var Q = []; try { Q = JSON.parse(localStorage.getItem('pofOrbQ') || '[]'); } catch (e) {} Q.push({ text: text, ctx: ctx, ziel: ziel, task: C.task ? C.task.id : null }); try { localStorage.setItem('pofOrbQ', JSON.stringify(Q)); } catch (e) {}
       closePanel(true); setText(''); toast(Q.length + ' warten auf Netz – geht automatisch raus'); return; }
     if (gast()) { ok = api.addToBoardId && api.addToBoardId('betafeedback', '[' + (C.wo || 'App') + '] ' + text, ctx);
       if (ok) { closePanel(true); setText(''); toast('An pof geschickt – danke!'); haptic('success'); } else toast('Ging nicht – bitte pof Bescheid geben.'); return; }
     if (ziel === 'board' && C.task) ok = api.addToBoard(text, ctx);
     else ok = api.addToChat((C.web || C.mode !== 'chat') ? '[' + C.wo + '] ' + text : text, ctx);
-    if (ok) { closePanel(true); setText(''); toast(ziel === 'board' && C.task ? 'Liegt auf dem Board · Claude sieht es' : 'Im Chat · Claude sieht, wo du warst'); haptic('success');
+    if (ok) { closePanel(true); setText(''); toast((ziel === 'board' && C.task ? 'Liegt auf dem Board' : 'Im Chat') + (window.pofNetz && pofNetz().ohne ? ' · geht raus, sobald Netz da ist' : ziel === 'board' && C.task ? ' · Claude sieht es' : ' · Claude sieht, wo du warst')); haptic('success');
       if (/(muss (ich )?(noch|unbedingt)|dazu komm\w* ich noch|nicht vergessen|sollte ich noch)/i.test(text) && window.pofTodoTipp) window.pofTodoTipp(text); }
     else toast('Ging nicht – bist du angemeldet?');
   };

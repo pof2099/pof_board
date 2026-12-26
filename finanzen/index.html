@@ -208,7 +208,7 @@ $('beleg').onchange=async function(e){var f=e.target.files[0];e.target.value='';
     var dbx=await P.claude.use('db'),d=await dbx.doc('tasks/allgemein').get(),nd=d.data(),it=(nd.items||[]).slice(),x0=2400,y0=1300+((nd.items||[]).filter(function(i){return i.via==='beleg'}).length%6)*240;
     it.push({id:'bi'+Date.now().toString(36),type:'image',asset:r.id,x:x0,y:y0,w:200,h:200,by:'pof',ts:Date.now(),via:'beleg'});
     it.push({id:'bn'+Date.now().toString(36),type:'note',by:'pof',via:'beleg',text:'[Finanzen] Beleg lesen: Betrag, Datum und Art in finanzen/buch Eintrag '+id+' eintragen (entwurf:false, Ausgabe negativ).',x:x0+220,y:y0,w:260,h:140,ts:Date.now()});
-    await dbx.doc('tasks/allgemein').set(Object.assign({},nd,{items:it}));bi.textContent='Beleg liegt bei Claude – der Betrag erscheint gleich in der Liste.'}catch(x){bi.textContent='Ging nicht – nochmal?'}};
+    await dbx.doc('tasks/allgemein').set(Object.assign({},nd,{items:it}));bi.textContent='Beleg liegt bei Claude – der Betrag erscheint gleich in der Liste.'}catch(x){bi.textContent=x&&x.code==='ohne_netz'?'Belege hochladen braucht Netz. Buchungen eintragen geht auch ohne.':'Ging nicht – nochmal?'}};
 // Etsy-Gebühren abgleichen: was Etsy laut Preisrechner hätte nehmen dürfen vs. was gebucht ist
 function gebAbgleich(){var M={};D.buch.forEach(function(b){var m=String(b.d).slice(0,7);var x=M[m]||(M[m]={u:0,g:0,n:0});if(b.k==='etsy'&&b.b>0){x.u+=b.b;x.n++}if(b.k==='gebuehr')x.g+=-b.b});
   var L=Object.keys(M).sort().reverse().filter(function(m){return M[m].n||M[m].g}).slice(0,6);var el=$('gebAbg');if(!L.length){el.hidden=true;return}el.hidden=false;

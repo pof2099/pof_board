@@ -201,7 +201,7 @@ function vielleichtHolen(){if(!kann||geholt||!F.ts||Date.now()-F.ts<36e5)return;
 $('nRefresh').onclick=async function(){var b=this,fertig=function(t){b.disabled=false;b.textContent='Neueste suchen';if(t)$('hint').textContent=t};b.disabled=true;b.textContent='Sucht …';
   if(kann){var j=await server({op:'holen',neu:true});if(j&&j.ok){fertig(j.gerade?'Läuft schon, gleich steht es hier.':j.neu?j.neu+(j.neu===1?' neuer Artikel.':' neue Artikel.'):j.hinweis||'Nichts Neues seit eben.');return}}
   try{var db=await dieDb();if(!db)throw 0;await db.doc('news/anfrage').set({ts:Date.now(),von:((P.pofWho&&P.pofWho())||{}).name||''});b.textContent='Claude sucht …';
-    var t0=F.ts||0,n=0,iv=setInterval(function(){n++;if((F.ts||0)>t0){clearInterval(iv);fertig()}else if(n>90){clearInterval(iv);fertig('Claude ist gerade nicht erreichbar. Die nächste Ausgabe kommt beim stündlichen Lauf.')}},2000)}catch(e){fertig('Geht nur in der App.')}};
+    var t0=F.ts||0,n=0,iv=setInterval(function(){n++;if((F.ts||0)>t0){clearInterval(iv);fertig()}else if(n>90){clearInterval(iv);fertig('Claude ist gerade nicht erreichbar. Die nächste Ausgabe kommt beim stündlichen Lauf.')}},2000)}catch(e){var N=null;try{N=P.pofNetz()}catch(x){}fertig(N&&N.ohne?'Dafür braucht es Netz. Du siehst die letzte Ausgabe.':'Geht nur in der App.')}};
 /* Link merken: Adresse einfügen, der Eintrag entsteht von selbst. Sperrt die Seite, fragt er nach dem Titel */
 if(kann){$('nLink').hidden=false;$('nLink').onclick=function(){var f=$('lnk');f.hidden=!f.hidden;if(!f.hidden)$('lU').focus()};
   $('lnk').onsubmit=async function(e){e.preventDefault();var u=$('lU').value.trim(),s=$('lM'),b=$('lB');if(!u)return;if(!/^https?:\/\//.test(u))u='https://'+u;b.disabled=true;s.textContent='Wird gelesen …';

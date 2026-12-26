@@ -91,6 +91,8 @@ details{border:1px solid var(--line);border-radius:var(--r-frame,3px);background
 const $=id=>document.getElementById(id);
 const TOP=(()=>{try{return window.top.pofFn?window.top:window.parent}catch(e){return window.parent}})();
 const fn=(op,b)=>TOP.pofFn?TOP.pofFn('drucker?op='+op,b):Promise.reject(new Error('Nur in der pof App'));
+/* Ohne Netz: der letzte bekannte Stand, aber nichts zum Drücken. Befehle an den Drucker warten nicht, sie gehen sofort oder gar nicht */
+const ohne=()=>{try{return !!TOP.pofNetz().ohne}catch(e){return false}};
 async function doc(p){try{const db=await TOP.claude.use('db');const d=await db.doc(p).get();return d.exists?d.data():null}catch(e){return null}}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmtMin=m=>{m=Math.round(m||0);return m<60?m+' Min.':Math.floor(m/60)+' Std. '+(m%60?m%60+' Min.':'')};
@@ -107,7 +109,7 @@ let LETZT=null;
 function hinweis(t){try{(TOP.pofToast||window.pofToast||(()=>{}))(t)}catch(e){}try{if('Notification' in window&&Notification.permission==='granted')new Notification('Drucker',{body:t})}catch(e){}}
 function zeigeStatus(st){ST=st;const d=(st&&st.druck)||{};const alt=st?Date.now()-(st.zeit||0):1e12;const da=alt<3*60e3;
   const gs=d.gcode_state||'';const lauf=['RUNNING','PREPARE','PAUSE'].includes(gs);
-  let t,c;if(!st){t='Drucker-Brücke noch nicht verbunden';c='bad'}else if(!da){t='Mac offline (zuletzt vor '+fmtMin(alt/60e3)+')';c='warn'}else if(!st.online){t='Drucker nicht erreichbar';c='bad'}else{t=NAMEN[gs]||gs||'Verbunden';c='ok'}
+  let t,c;if(ohne()){t='Ohne Netz'+(st?', zuletzt vor '+fmtMin(alt/60e3):'');c=''}else if(!st){t='Drucker-Brücke noch nicht verbunden';c='bad'}else if(!da){t='Mac offline (zuletzt vor '+fmtMin(alt/60e3)+')';c='warn'}else if(!st.online){t='Drucker nicht erreichbar';c='bad'}else{t=NAMEN[gs]||gs||'Verbunden';c='ok'}
   $('stT').textContent=t;$('dot').className='dot '+c;
   const p=lauf||gs==='FINISH'?(+d.mc_percent||0):0;$('pz').textContent=lauf||gs==='FINISH'?p+' %':'–';$('pzS').textContent=lauf?(gs==='PAUSE'?'pausiert':'gedruckt'):gs==='FINISH'?'fertig':'kein Druck';
   {const n=20,x=Math.round(p/100*n),f=Array.from({length:n},(_,i)=>'<i'+(i<x?' class="x"':'')+'></i>').join('');if($('rg').innerHTML!==f)$('rg').innerHTML=f}
@@ -116,7 +118,7 @@ function zeigeStatus(st){ST=st;const d=(st&&st.druck)||{};const alt=st?Date.now(
   $('lay').textContent=d.total_layer_num?(d.layer_num||0)+' / '+d.total_layer_num:'–';
   const tt=(v,z)=>v==null?'–':Math.round(v)+'°'+(z?' → '+Math.round(z)+'°':'');$('tN').textContent=tt(d.nozzle_temper,d.nozzle_target_temper);$('tB').textContent=tt(d.bed_temper,d.bed_target_temper);$('tK').textContent=tt(d.chamber_temper);
   $('mac').textContent=st?`Über Mac „${st.mac||'?'}“ · ${st.ip||''} · Brücke ${st.bruecke||'alt'} · aktualisiert vor ${Math.max(0,Math.round(alt/1000))} s`:'';
-  const ok=da&&st&&st.online;$('bP').disabled=!(ok&&gs==='RUNNING');$('bR').disabled=!(ok&&gs==='PAUSE');$('bS').disabled=!(ok&&lauf);
+  const ok=da&&st&&st.online&&!ohne();$('kamB').disabled=ohne();$('bP').disabled=!(ok&&gs==='RUNNING');$('bR').disabled=!(ok&&gs==='PAUSE');$('bS').disabled=!(ok&&lauf);
   document.querySelectorAll('[data-b^="licht"]').forEach(b=>b.disabled=!ok);
   /* Hinweis bei Fertig / Fehler (nur wenn sich der Zustand ändert) */
   if(LETZT!==null&&LETZT!==gs&&da){if(gs==='FINISH'&&lauf===false&&['RUNNING','PAUSE'].includes(LETZT))hinweis('Druck fertig'+(d.subtask_name?': '+d.subtask_name:'')+'. Bett leeren, dann kann der nächste.');
@@ -149,21 +151,21 @@ function zeigeAuf(A){const L=(A&&A.list)||[];
   {const nun=new Date(),m=L.filter(a=>a.info&&a.info.gramm&&!a.trocken&&['laeuft','fertig'].includes(a.stufe)&&new Date(a.at).getMonth()===nun.getMonth()&&new Date(a.at).getFullYear()===nun.getFullYear());const g=m.reduce((x,a)=>x+a.info.gramm,0);
    $('auf').insertAdjacentHTML('beforeend',`<div class="kosten">Diesen Monat: ${m.length} Drucke, ${Math.round(g)} g, Material ca. <b>${eur(g/1000*eurKg())}</b> · ${LA.lager.some(r=>r.p>0)?`${eur(eurKg())} je kg, aus deinem Lager`:`Preis pro kg <input id="kg" value="${String(eurKg()).replace('.',',')}"> €`}</div>`);
    const ki=$('kg');if(ki)ki.onchange=()=>{try{localStorage.setItem('pofFilamentEurKg',ki.value)}catch(e){}zeigeAuf(A)}}
-  $('auf').querySelectorAll('[data-n]').forEach(b=>b.onclick=async()=>{const a=L.find(x=>x.id===b.dataset.n);if(a&&!a.trocken&&!GEFRAGT.has(a.id)&&zuWenig(a)){GEFRAGT.add(a.id);return zeigeAuf(A)}b.disabled=true;b.textContent='…';try{const r=await fn('nochmal',{id:b.dataset.n});b.textContent=r.ok?'Gesendet ✓':'Ging nicht'}catch(e){b.textContent='Ging nicht'}laden()})}
+  $('auf').querySelectorAll('[data-n]').forEach(b=>b.onclick=async()=>{const a=L.find(x=>x.id===b.dataset.n);if(a&&!a.trocken&&!GEFRAGT.has(a.id)&&zuWenig(a)){GEFRAGT.add(a.id);return zeigeAuf(A)}b.disabled=true;b.textContent='…';try{const r=await fn('nochmal',{id:b.dataset.n});b.textContent=r.ok?'Gesendet ✓':'Ging nicht'}catch(e){b.textContent=ohne()?'Braucht Netz':'Ging nicht'}setTimeout(laden,ohne()?2500:0)})}
 const GEZOGEN=new Set();let FREI_H=null;
-function zeigeFrei(G){const L=((G&&G.list)||[]).filter(g=>!g.ok);
+function zeigeFrei(G){const L=ohne()?[]:((G&&G.list)||[]).filter(g=>!g.ok);
   const h=L.map(g=>`<div class="it frei" style="margin-bottom:26px"><div class="m"><b>Mac „${esc(g.name)}“ möchte drucken</b><small>Das ist deine Drucker-Brücke. Erst nach „Erlauben“ holt sie Aufträge ab.</small></div><button class="btn" data-ok="${g.hash}">Erlauben</button><button class="btn g" data-no="${g.hash}">Ablehnen</button></div>`).join('');
   if(FREI_H===h)return;FREI_H=h;$('frei').innerHTML=h;
   /* Fettstift: Schlinge um die erste offene Freigabe, gezogen nur beim ersten Erscheinen */
   const e=$('frei').querySelector('.frei');if(e){const k=L[0].hash;(function mal(n){if(window.pofFettstift){pofFettstift(e,{zieh:!GEZOGEN.has(k)});GEZOGEN.add(k)}else if(n<20)setTimeout(()=>mal(n+1),150)})(0)}
   $('frei').querySelectorAll('[data-ok],[data-no]').forEach(b=>b.onclick=async()=>{b.disabled=true;await fn('erlauben',{hash:b.dataset.ok||b.dataset.no,ok:!!b.dataset.ok}).catch(()=>{});FREI_H=null;laden()})}
-async function befehl(b,el){el.disabled=true;const alt=el.textContent;el.textContent='…';try{const r=await fn('befehl',{befehl:b});el.textContent=r.ok?'Gesendet ✓':'Ging nicht'}catch(e){el.textContent='Ging nicht'}setTimeout(()=>{el.textContent=alt;el.disabled=false},3500)}
+async function befehl(b,el){el.disabled=true;const alt=el.textContent;el.textContent='…';try{const r=await fn('befehl',{befehl:b});el.textContent=r.ok?'Gesendet ✓':'Ging nicht'}catch(e){el.textContent=ohne()?'Braucht Netz':'Ging nicht'}setTimeout(()=>{el.textContent=alt;el.disabled=false},3500)}
 document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>befehl(b.dataset.b,b));
 $('bS').onclick=async()=>{const F=TOP.pofFragebogen||window.pofFragebogen;let ja=false;
   if(F){const a=await F({titel:'Druck abbrechen?',schritte:[{k:'ok',t:'Den laufenden Druck wirklich stoppen?',hilfe:'Ein gestoppter Druck kann nicht fortgesetzt werden.',o:[['ja','Ja, stoppen',''],['nein','Nein, weiterdrucken','']]}]}).catch(()=>null);ja=a&&a.ok==='ja'}
   else ja=true;if(ja)befehl('stop',$('bS'))};
 let kamZeit=null;
-async function kamera(){try{const r=await fn('kamera');if(r.fehler&&!r.zeit){$('kamT').textContent=r.fehler;return}
+async function kamera(){if(ohne()){if(!kamZeit)$('kamT').textContent='Die Kamera braucht Netz.';return}try{const r=await fn('kamera');if(r.fehler&&!r.zeit){$('kamT').textContent=r.fehler;return}
   if(r.url&&r.zeit&&r.zeit!==kamZeit){kamZeit=r.zeit;$('kamI').src=r.url;$('kamI').style.display='block';$('kamT').style.display='none'}
   if(r.zeit)$('kamZ').textContent='Foto von '+new Date(r.zeit).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+(r.fehler?' · '+r.fehler:'')}catch(e){}}
 $('kamB').onclick=async()=>{const b=$('kamB');b.disabled=true;b.textContent='Foto kommt …';try{await fn('befehl',{befehl:'foto'})}catch(e){}

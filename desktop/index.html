@@ -36,18 +36,19 @@ var $=function(i){return document.getElementById(i)},db=null,live=null,hb=null,c
 function ago(ms){var s=Math.max(0,Math.round((Date.now()-ms)/1000));return s<60?s+' s':s<3600?Math.round(s/60)+' min':Math.round(s/3600)+' Std'}
 function paint(){
   var now=Date.now(),beat=Math.max(live&&live.ts||0,hb&&hb.ts||0),alive=now-beat<70000;
-  var dot=$('dot'),T=$('stT'),S=$('stS');
-  if(ctl.pause){dot.className='dot warn';T.textContent='Pausiert';S.textContent='Kein Bild wird gefangen'}
+  var dot=$('dot'),T=$('stT'),S=$('stS'),ohne=false;try{ohne=!!window.parent.pofNetz().ohne}catch(e){}
+  if(ohne){dot.className='dot';T.textContent='Ohne Netz';S.textContent=beat?('zuletzt vor '+ago(beat)):''}
+  else if(ctl.pause){dot.className='dot warn';T.textContent='Pausiert';S.textContent='Kein Bild wird gefangen'}
   else if(live&&live.status==='keine Berechtigung'){dot.className='dot bad';T.textContent='Keine Berechtigung';S.textContent='macOS: Bildschirmaufnahme erlauben'}
   else if(alive){dot.className='dot ok';T.textContent='Mac verbunden';S.textContent=live&&live.img?('Bild vor '+ago(live.ts)):'wartet auf Bild'}
   else{dot.className='dot bad';T.textContent='Mac nicht verbunden';S.textContent=beat?('zuletzt vor '+ago(beat)):''}
-  $('hint').hidden=alive||ctl.pause;$('ps').classList.toggle('on',!!ctl.pause);$('ps').textContent=ctl.pause?'Weiter':'Pause';
+  $('hint').hidden=alive||ctl.pause||ohne;$('ps').disabled=ohne;$('ps').classList.toggle('on',!!ctl.pause);$('ps').textContent=ctl.pause?'Weiter':'Pause';
   if(live&&live.img){$('im').hidden=false;$('emp').hidden=true;if($('im').dataset.t!=String(live.ts)){$('im').src=live.img;$('im').dataset.t=live.ts}}
-  else{$('emp').hidden=false;$('emp').textContent=ctl.pause?'Pausiert.':alive?'Warte auf das erste Bild …':'Kein Bild. Mac-Helfer starten.'}
+  else{$('emp').hidden=false;$('emp').textContent=ohne?'Der Bildschirm kommt nur mit Netz.':ctl.pause?'Pausiert.':alive?'Warte auf das erste Bild …':'Kein Bild. Mac-Helfer starten.'}
 }
 $('zm').onclick=function(){$('scr').classList.toggle('zoom');$('zm').classList.toggle('on')};
 $('fs').onclick=function(){var e=$('scr');if(e.requestFullscreen)e.requestFullscreen().catch(function(){});else if(e.webkitRequestFullscreen)e.webkitRequestFullscreen()};
-$('ps').onclick=function(){ctl.pause=!ctl.pause;paint();try{db.doc('desktop/ctl').set({pause:ctl.pause,ts:Date.now()})}catch(e){}};
+$('ps').onclick=function(){ctl.pause=!ctl.pause;paint();try{db.doc('desktop/ctl').set({pause:ctl.pause,ts:Date.now()}).catch(function(){})}catch(e){}};
 (async function(){
   try{var P=window.parent;if(!P||P===window||!P.claude)throw 0;db=await P.claude.use('db')}catch(e){$('emp').textContent='Bitte über die pof-App öffnen.';return}
   db.doc('desktop/live').onSnapshot(function(d){live=d.exists?d.data():null;paint()});
