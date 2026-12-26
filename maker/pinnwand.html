@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://bvsjsqdebwnfdqietxbd.supabase.co https://nominatim.openstreetmap.org https://de.wikipedia.org https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://bvsjsqdebwnfdqietxbd.supabase.co https://nominatim.openstreetmap.org https://de.wikipedia.org https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>pof Maker Space</title>
@@ -135,6 +135,8 @@ h2{font-size:13px;font-weight:500;letter-spacing:-.005em;color:var(--ink2);margi
 
     <div class="grp btns">
       <h2>4 · Export</h2>
+      <label class="muted" for="gravT" style="display:block;margin:0 0 4px">Gravur hinten in jedes Teil (Name oder Datum)</label><input id="gravT" maxlength="24" placeholder="z. B. Für Oma · 2026" autocomplete="off" style="width:100%;background:var(--card);border:1px solid var(--line2);color:var(--ink);border-radius:var(--r-ctl,6px);padding:9px 10px;font:inherit;font-size:14px">
+      <canvas id="gravBild" width="600" height="200" style="display:block;width:100%;margin-top:8px" hidden></canvas><p class="muted" id="gravInfo" style="margin:6px 0 10px" hidden></p>
       <button class="btn primary" id="expStl">STL des Add-ons</button>
       <button class="btn" id="expAll">Alle STLs (ZIP-los, nacheinander)</button><div id="druckInfo"></div><button class="btn" id="gedruckt" style="margin-top:8px">Gedruckt ✓ (in Meine Drucke)</button>
       <button class="btn" id="expPdf">Bohrplan als PDF</button>
@@ -324,7 +326,7 @@ function buildAddon(it){
   } else if(K==='halbrund'){
     const r=P.d/2-WALL, ro=P.d/2, h=P.h;
     const o=new THREE.Shape(); o.moveTo(-ro,0); o.absarc(0,0,ro,Math.PI,2*Math.PI,false); o.lineTo(-ro,0);
-    const i=new THREE.Path(); i.moveTo(-r,-WALL); i.absarc(0,-WALL,r,Math.PI,2*Math.PI,false); i.lineTo(-r,-WALL); o.holes.push(i);
+    const i=new THREE.Path(), be=Math.asin(WALL/r); i.absarc(0,0,r,Math.PI+be,2*Math.PI-be,false); i.closePath(); o.holes.push(i); // Wand überall gleich dick (vorher lief sie vorn auf 0 mm aus)
     geos.push(up(o,h,0,-h/2));
     const f=new THREE.Shape(); f.moveTo(-ro,0); f.absarc(0,0,ro,Math.PI,2*Math.PI,false); f.lineTo(-ro,0); geos.push(up(f,FLOOR,0,-h/2));
   } else if(K==='stifte'||K==='sd'){
@@ -333,8 +335,8 @@ function buildAddon(it){
       const sx=(cols-1)*gap/2, sy=(rows-1)*gap/2;
       for(let c=0;c<cols;c++)for(let rr=0;rr<rows;rr++){const x=-sx+c*gap+((rr%2)?gap/4:0), y=-sy+rr*gap; if(Math.abs(x)+dl/2>w/2-2.5)continue; const p=new THREE.Path(); p.absarc(x,y,dl/2,0,Math.PI*2,true); holesP.push(p)} }
     else { const rowsSD=P.n, rowsM=P.m, pitchSD=8, pitchM=6; d=6+rowsSD*pitchSD+rowsM*pitchM+4; let y=-d/2+5+pitchSD/2;
-      for(let k=0;k<rowsSD;k++,y+=pitchSD){const n=Math.max(1,Math.floor((w-6)/28)); for(let c=0;c<n;c++)holesP.push(rectP(25.4,3.0,-(n-1)*14+c*28,y))}
-      for(let k=0;k<rowsM;k++,y+=pitchM){const n=Math.max(1,Math.floor((w-6)/15)); for(let c=0;c<n;c++)holesP.push(rectP(12,1.8,-(n-1)*7.5+c*15,y))} }
+      for(let k=0;k<rowsSD;k++,y+=pitchSD){const n=Math.max(1,Math.floor((w-6)/28)); for(let c=0;c<n;c++)holesP.push(rectP(25.4,3.0,-(n-1)*14+c*28,y+c*.003))}
+      for(let k=0;k<rowsM;k++,y+=pitchM){const n=Math.max(1,Math.floor((w-6)/15)); for(let c=0;c<n;c++)holesP.push(rectP(12,1.8,-(n-1)*7.5+c*15,y+c*.003))} } // 0,003 mm Versatz je Fach: Kanten genau auf einer Linie vernetzt three nicht dicht
     const b=rectS(w,d); b.holes.push(...holesP);
     const zc=d/2; geos.push(up(b,h-FLOOR,zc,-h/2+FLOOR)); geos.push(up(rectS(w,d),FLOOR,zc,-h/2));
     it._d=d;
@@ -482,7 +484,49 @@ function addonWorldForExport(it){
   const g=buildAddon(it); return g;
 }
 function downloadBlob(name,blob){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),8000); }
-function exportSTL(it){ const g=addonWorldForExport(it); const scn=new THREE.Scene(); scn.add(g); const stl=exporter.parse(scn,{binary:true});
+/* ---------- Gravur hinten (v123) ----------
+   Name oder Datum, 0,6 mm tief in die Rückseite, von hinten lesbar. Hinten überlappen sich mehrere Körper (Lasche, Rückwand, Haken),
+   deshalb verschmilzt manifold-3d (wie bei Schildern und Topf-Set) erst alles zu einem Körper und schneidet dann die Schrift heraus. */
+let gravur='',GW=null,gwLaden=null;const GT=0.6,GPX=8,GMIN=2.6;                        /* Tiefe, Bildpunkte je mm, kleinste lesbare Großbuchstaben-Höhe */
+const gravLade=()=>gwLaden||(gwLaden=import('https://cdn.jsdelivr.net/npm/manifold-3d@2.5.1/manifold.js').then(m=>m.default()).then(w=>{w.setup();GW=w;gravZeig();return w}).catch(e=>{gwLaden=null;$('gravInfo').textContent='Gravur lädt gerade nicht. Kurz warten und noch einmal tippen.';throw e}));
+/* Platz auf der Lasche: ein Streifen über und einer unter den Schraubenlöchern. An SKÅDIS bleibt der Bereich der Haken frei. */
+function gravFelder(it){const fw=Math.min(flWOf(it)*.8,Math.max(40,flWOf(it)-20)),y0=HOLE/2+1,h=12-y0-.9,cy=flangeCenterY(it),d=y0+h/2;let w=fw-3;
+  if(bTyp==='skadis'){const hx=hookXs(it);if(hx.length<2)return null;w=Math.min(w,2*(20-2.2-1))}return {w,h,oben:cy+d,unten:cy-d,cy,fw}}
+/* Zeilen so aufteilen, dass die Schrift am größten wird: alles in eine Zeile oder am Punkt oder Leerzeichen getrennt */
+function gravZeilen(f){const c=document.createElement('canvas').getContext('2d'),t=gravur.trim(),gr=z=>{c.font='700 100px Helvetica,Arial,sans-serif';return Math.min(f.h/1.14,f.w/Math.max(...z.map(x=>c.measureText(x).width))*100)};
+  const L=[[t]];if(/ · /.test(t))L.push(t.split(/ · (.*)/s).slice(0,2));else for(let i=0;i<t.length;i++)if(t[i]===' ')L.push([t.slice(0,i),t.slice(i+1)]);
+  return L.map(z=>({z,fs:gr(z)})).sort((a,b)=>b.fs-a.fs||a.z.length-b.z.length)[0]}
+/* Schrift als Fläche: auf eine Leinwand schreiben, Pixel-Läufe zu Rechtecken zusammenfassen (wie bei den Schildern). Gespiegelt, weil man von hinten liest. */
+function gravFlaeche(z,fs,cx,cy,w,h){const N=Math.ceil(w*GPX),M=Math.ceil(h*GPX),c=document.createElement('canvas');c.width=N;c.height=M;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#000';g.fillRect(0,0,N,M);g.translate(N,0);g.scale(-1,1);
+  g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font=`700 ${fs*GPX}px Helvetica,Arial,sans-serif`;g.fillText(z,N/2,M/2);const d=g.getImageData(0,0,N,M).data,B=new Uint8Array(N*M),R=[],offen=new Map();for(let i=0;i<B.length;i++)B[i]=d[4*i]>127;
+  /* Pixel, die sich nur an der Ecke berühren, verbinden: sonst entsteht dort eine Kante mit vier Flächen */
+  for(let neu=1;neu;){neu=0;for(let y=0;y<M-1;y++)for(let x=0;x<N-1;x++){const i=y*N+x,a=B[i],b=B[i+1],p=B[i+N],q=B[i+N+1];if(a&&q&&!b&&!p){B[i+1]=1;neu=1}else if(b&&p&&!a&&!q){B[i]=1;neu=1}}}
+  for(let y=0;y<=M;y++){const lauf=new Set();if(y<M)for(let x=0;x<N;){if(B[y*N+x]){const a=x;while(x<N&&B[y*N+x])x++;lauf.add(a+','+x)}else x++}
+    for(const [k,a] of offen)if(!lauf.has(k)){R.push([...k.split(',').map(Number),a,y]);offen.delete(k)}for(const k of lauf)if(!offen.has(k))offen.set(k,y)}
+  return R.map(([a,b,p,q])=>{const X=v=>cx-w/2+v/GPX,Y=v=>cy+h/2-v/GPX;return [[X(a),Y(q)],[X(b),Y(q)],[X(b),Y(p)],[X(a),Y(p)]]})}
+/* three-Körper → Manifold: gleiche Punkte zusammenlegen */
+function gravKoerper(g){const p=g.attributes.position,n=g.index?g.index.count:p.count,M=new Map(),V=[],F=[];for(let i=0;i<n;i+=3){const t=[0,1,2].map(k=>{const j=g.index?g.index.getX(i+k):i+k,q=[p.getX(j),p.getY(j),p.getZ(j)].map(v=>Math.round(v*1e4)/1e4),s=q.join();if(!M.has(s)){M.set(s,V.length/3);V.push(...q)}return M.get(s)});if(t[0]!==t[1]&&t[1]!==t[2]&&t[0]!==t[2])F.push(...t)}
+  return new GW.Manifold(new GW.Mesh({numProp:3,vertProperties:new Float32Array(V),triVerts:new Uint32Array(F)}))}
+/* Körper verschmelzen und Schrift herausschneiden → ein geschlossenes Netz. zeilen: [[Text, mitteX, mitteY], …] */
+function gravieren(geos,zeilen,fs,w,h){const weg=[],k=x=>{weg.push(x);return x};try{
+  const P=zeilen.flatMap(([z,x,y])=>gravFlaeche(z,fs,x,y,w,h));let m=k(GW.Manifold.union(geos.map(g=>k(gravKoerper(g)))));if(P.length)m=k(m.subtract(k(k(k(new GW.CrossSection(P,'NonZero')).extrude(GT+1)).translate([0,0,-1]))));
+  const q=m.getMesh(),V=q.vertProperties,F=q.triVerts,a=new Float32Array(F.length*3);for(let i=0;i<F.length;i++)for(let j=0;j<3;j++)a[3*i+j]=V[F[i]*q.numProp+j];
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));g.computeVertexNormals();return g}finally{weg.forEach(x=>{try{x.delete()}catch(e){}})}}
+function gravTeil(it){const f=gravFelder(it);if(!f)return null;const {z,fs}=gravZeilen(f);if(fs*.72<GMIN)return null;return {f,z,fs}}
+/* Bild der Rückseite, denn in der Vorschau sieht man sie nicht */
+function gravZeig(){const an=!!gravur.trim(),c=$('gravBild'),i=$('gravInfo');c.hidden=i.hidden=!an;if(!an)return;const it=items[sel]||items[0],zu=[...new Set(items.filter(x=>!gravTeil(x)).map(x=>x.name))];
+  i.textContent=!items.length?'Noch kein Teil auf dem Brett.':`Kommt 0,6 mm tief in die Rückseite, von hinten lesbar.${zu.length?' Kein Platz bei: '+zu.join(', ')+'.':''}`;if(!it){c.hidden=true;return}
+  const f=gravFelder(it)||{fw:Math.min(flWOf(it)*.8,Math.max(40,flWOf(it)-20))},t=gravTeil(it),k=Math.min(590/f.fw,170/24),X=x=>300+x*k,Y=y=>12*k+5-y*k,col='#'+(it.color??curFil).toString(16).padStart(6,'0');
+  c.height=Math.round(24*k+10);const g=c.getContext('2d');g.fillStyle=col;g.strokeStyle='rgba(127,127,127,.6)';g.beginPath();g.roundRect?g.roundRect(X(-f.fw/2),Y(12),f.fw*k,24*k,3):g.rect(X(-f.fw/2),Y(12),f.fw*k,24*k);g.fill();g.stroke();
+  g.fillStyle=getComputedStyle(document.body).backgroundColor;for(const s of [-1,1]){g.beginPath();g.arc(X(s*(f.fw/2-10)),Y(0),HOLE/2*k,0,7);g.fill();g.stroke()}
+  if(t){const [r,gg,b]=[1,3,5].map(q=>parseInt(col.slice(q,q+2),16)),hell=.3*r+.59*gg+.11*b>110;g.fillStyle=hell?'rgba(0,0,0,.55)':'rgba(255,255,255,.6)';g.textAlign='center';g.textBaseline='middle';g.font=`700 ${t.fs*k}px Helvetica,Arial,sans-serif`;const d=t.f.oben-t.f.cy;t.z.forEach((z,i)=>g.fillText(z,300,Y(i?-d:d)))}}
+$('gravT').oninput=()=>{gravur=$('gravT').value;gravZeig();if(gravur.trim())gravLade().catch(()=>{});scheduleSave()};
+setInterval(()=>{const s=gravur&&JSON.stringify([sel,items.length,items[sel]&&items[sel].p,items[sel]&&items[sel].color,bTyp]);if(s&&s!==gravSig&&!document.hidden){gravSig=s;gravZeig()}},700);let gravSig='';
+const stlVon=g=>{const s=new THREE.Scene();s.add(g);return exporter.parse(s,{binary:true})};
+function exportSTL(it){ const t=gravur.trim()&&gravTeil(it);if(t&&!GW){gravLade().then(()=>exportSTL(it)).catch(()=>{});return}
+  if(t){let g=null;try{const {f,z,fs}=t;g=gravieren(addonWorldForExport(it).children.map(m=>m.geometry),z.map((x,i)=>[x,0,i?f.unten:f.oben]),fs,f.w,f.h)}catch(e){console.warn('Gravur',e);$('gravInfo').textContent='Die Gravur ging bei diesem Teil nicht. Die Datei ist ohne Gravur.'}
+    if(g){downloadBlob(`pof_${it.type}_${it.id}_gravur.stl`,new Blob([stlVon(new THREE.Mesh(g))],{type:'model/stl'}));return}}
+  const g=addonWorldForExport(it); const scn=new THREE.Scene(); scn.add(g); const stl=exporter.parse(scn,{binary:true});
   downloadBlob(`pof_${it.type}_${it.id}.stl`, new Blob([stl],{type:'model/stl'})); }
 $('expStl').onclick=()=>{ if(items[sel])exportSTL(items[sel]); };
 $('gedruckt').onclick=()=>window.pofGedruckt&&pofGedruckt({snap:()=>{renderer.render(scene,cam);return canvas.toDataURL('image/jpeg',.88)},titel:'Pinnwand · '+items.length+' Add-ons',art:'pinnwand'});
@@ -558,8 +602,8 @@ $('refSend').onclick=async()=>{
 
 // ---------- Speichern / Laden (Versionen) ----------
 let SAVES=[],sdb=null;const LKEY='pofPinnwaende',DKEY='pofPinnwandEntwurf';
-function snapshot(name){const {w,h,t}=boardDims();return {id:'p'+Date.now().toString(36),name:name||'Ohne Name',ts:Date.now(),board:{w,h,t,nx:skNx,ny:skNy},typ:bTyp,printer,curFil,items:items.map(it=>({type:it.type,p:{...it.p},x:it.x,y:it.y,color:it.color,gen:it.gen,lay:it.lay,uid:it.uid}))}}
-function restore(S){items.forEach(it=>{if(it.mesh)boardGrp.remove(it.mesh)});items=[];sel=-1;
+function snapshot(name){const {w,h,t}=boardDims();return {id:'p'+Date.now().toString(36),name:name||'Ohne Name',ts:Date.now(),board:{w,h,t,nx:skNx,ny:skNy},typ:bTyp,printer,curFil,gravur,items:items.map(it=>({type:it.type,p:{...it.p},x:it.x,y:it.y,color:it.color,gen:it.gen,lay:it.lay,uid:it.uid}))}}
+function restore(S){gravur=typeof S.gravur==='string'?S.gravur.slice(0,24):'';$('gravT').value=gravur;if(gravur.trim())gravLade().catch(()=>{});gravZeig();items.forEach(it=>{if(it.mesh)boardGrp.remove(it.mesh)});items=[];sel=-1;
   $('bW').value=S.board.w;$('bH').value=S.board.h;$('bT').value=S.board.t;bTyp=S.typ||'holz';[...$('bTyp').children].forEach(b=>b.classList.toggle('on',b.dataset.k===bTyp));$('skGr').hidden=bTyp!=='skadis';$('skN').hidden=bTyp!=='skadis';skNx=S.board.nx||1;skNy=S.board.ny||1;[['skNx',skNx],['skNy',skNy]].forEach(([id,v])=>[...$(id).children].forEach(b=>b.classList.toggle('on',+b.dataset.n===v)));if(bTyp==='skadis'&&S.board.nx){const pw=(S.board.w-40*(S.board.nx-1))/S.board.nx;[...$('skGr').children].forEach(b=>b.classList.toggle('on',+b.dataset.s===pw))}$('bInfo').textContent=BINFO[bTyp];ikeaTxt();curFil=S.curFil??curFil;buildBoard();
   for(const q of S.items||[]){const T=TYPES[q.type];if(!T)continue;const it={id:++seq,type:q.type,name:T.name,kind:T.kind,p:Object.assign(Object.fromEntries(Object.entries(T.params).map(([k,v])=>[k,v.v])),q.p),x:q.x,y:q.y,color:q.color??curFil,mesh:null,gen:q.gen,lay:q.lay,uid:q.uid};items.push(it);rebuildAddonMesh(it)}
   ordnen();sel=items.length?0:-1;refreshMats();renderUI()}
@@ -607,7 +651,8 @@ $('skGr').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;[...$('s
 $('bExtra').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='skStl'){const sh=rrShape(240,240,8);skSlots(240,240,(x,y)=>{const p=new THREE.Path();p.moveTo(x-2.5,y-5);p.lineTo(x-2.5,y+5);p.absarc(x,y+5,2.5,Math.PI,0,true);p.lineTo(x+2.5,y-5);p.absarc(x,y-5,2.5,0,Math.PI,true);sh.holes.push(p)});
     for(const[x,y]of[[-100,-100],[100,-100],[-100,100],[100,100]]){const p=new THREE.Path();p.absarc(x,y,2.2,0,Math.PI*2,true);sh.holes.push(p)}
-    const g=new THREE.ExtrudeGeometry(sh,{depth:5,bevelEnabled:false,curveSegments:8});const scn=new THREE.Scene();scn.add(new THREE.Mesh(g));downloadBlob('pof_lochplatte_skadis_240.stl',new Blob([exporter.parse(scn,{binary:true})],{type:'model/stl'}));return}
+    let g=new THREE.ExtrudeGeometry(sh,{depth:5,bevelEnabled:false,curveSegments:8});const fertig=n=>downloadBlob(n,new Blob([stlVon(new THREE.Mesh(g))],{type:'model/stl'}));if(!gravur.trim()){fertig('pof_lochplatte_skadis_240.stl');return}
+    gravLade().then(()=>{g=gravieren([g],[[gravur.trim(),0,-102]],Math.min(14,gravZeilen({w:160,h:14}).fs),160,16);fertig('pof_lochplatte_skadis_240_gravur.stl')}).catch(()=>{});return}
   if(b.id==='siloLay'){items.forEach(it=>it.mesh&&boardGrp.remove(it.mesh));items=[];sel=-1;const {w,h}=boardDims();
     [['halbrund',-w*0.22,h*0.28],['becher',w*0.2,h*0.3],['tasche',-w*0.18,0],['oval',w*0.2,-h*0.02],['haken',-w*0.3,-h*0.3],['stifte',w*0.12,-h*0.3],['haken',-w*0.1,-h*0.3]].forEach(([t,x,y])=>{addItem(t);const it=items[items.length-1];it.x=x;it.y=y;it.mesh.position.x=x;it.mesh.position.y=y});ordnen();refreshMats();renderUI();scheduleSave()}};
 if(bTyp!=='holz'){$('skGr').hidden=bTyp!=='skadis';$('skN').hidden=bTyp!=='skadis';$('bT').disabled=true;$('expPdf').hidden=true;$('bExtra').innerHTML=bTyp==='skadis'?'<button id="skStl">Lochplatte selbst drucken (STL, 24 × 24 cm)</button>':'<button id="siloLay">Silo-Anordnung vorschlagen</button>'}

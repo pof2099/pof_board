@@ -3,7 +3,7 @@
    Muss VOR dem Werkzeug-Code geladen werden (damit das 3D-Bild abfotografiert werden kann). */
 (function () {
   var KEYS = { 'giesskanne.html': ['giesskanne', 'pofGiesskanne', 'Gießkanne'], 'schalter.html': ['schalter', 'pofSchalter', 'Schalter-Abdeckung'], 'vasen.html': ['vasen', 'pofVase3', 'Vase'], 'stapel.html': ['stapel', 'pofStapel', 'Stapel'], 'feuerzeug.html': ['feuerzeug', 'pofFz', 'Feuerzeug-Hülle'], 'pinnwand.html': ['pinnwand', 'pofPinnwandEntwurf', 'Pinnwand'], 'desk.html': ['desk', 'pofDesk', 'Desk Organizer'],
-    'lampenfuss.html': ['lampenfuss', 'pofLampenfuss', 'Lampenfuß'], 'topfset.html': ['topfset', 'pofTopfset', 'Topf-Set'], 'schilder.html': ['schilder', 'pofSchilder', 'Schild'], 'ersatzteile.html': ['ersatz', 'pofErsatz', 'Ersatzteil'],
+    'lampenfuss.html': ['lampenfuss', 'pofLampenfuss', 'Lampe'], 'topfset.html': ['topfset', 'pofTopfset', 'Topf-Set'], 'schilder.html': ['schilder', 'pofSchilder', 'Schild'], 'ersatzteile.html': ['ersatz', 'pofErsatz', 'Ersatzteil'],
     'armbaender.html': ['armband', 'pofArmband', 'Armband'], 'ringe.html': ['ring', 'pofRing', 'Ring'], 'schachbrett.html': ['schach', 'pofSchach', 'Schachbrett'] };
   var page = (location.pathname.split('/').pop() || '').toLowerCase(), K = KEYS[page];
   if (!K) return;
