@@ -523,14 +523,17 @@ async function modellAn(){const p=P[cur],kn=$('mk'),im=$('pvb').querySelector('.
   try{const {modell}=await import('./modell.js');const m=await modell(kasten,p.m,{ruhig:RM,melde:t=>{if(nr===modellNr&&$('mkT'))txt('lädt '+Math.round(t*100)+' %','loading '+Math.round(t*100)+' %')}});
     if(nr!==modellNr){m.ende();return}modell3d=m;im.style.visibility='hidden';kn.classList.add('fertig');txt('ziehen zum Drehen','drag to turn')}
   catch(e){if(nr!==modellNr)return;kn.disabled=false;txt('3D geht gerade nicht','3D is not available right now')}}
-/* Nach unten wischen, ganz oben auf der Seite: die Projektseite löst sich und das Bild fliegt zurück */
-{const pv=$('pv'),pb=$('pvb');let x0=0,y0=0,dy=0,zieht=false;
-const bewegt=e=>{if(e.touches.length!==1)return ende();const x=e.touches[0].clientX-x0,y=e.touches[0].clientY-y0;
-  if(!zieht){if(Math.abs(x)<8&&Math.abs(y)<8)return;if(y<8||Math.abs(x)>y||pv.scrollTop>0){pv.removeEventListener('touchmove',bewegt);return}zieht=true}
-  e.preventDefault();dy=Math.max(0,y);const t=Math.min(1,dy/420);pb.style.transform=`translateY(${dy*.6}px) scale(${1-t*.1})`;pv.style.backgroundColor=`rgba(10,10,10,${1-t*.75})`};
-const ende=()=>{pv.removeEventListener('touchmove',bewegt);if(!zieht)return;zieht=false;const zu=dy>90;dy=0;if(zu)closeP();
-  pb.style.transition=zu?'':'transform .2s cubic-bezier(.23,1,.32,1)';if(!zu)pv.style.backgroundColor='';pb.style.transform=zu?pb.style.transform:'none';setTimeout(()=>{pb.style.transition=pb.style.transform='';pv.style.backgroundColor=''},260)};
-pv.addEventListener('touchstart',e=>{if(zieht||e.touches.length!==1||pv.scrollTop>0||e.target.closest('.modell'))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;dy=0;pv.addEventListener('touchmove',bewegt,{passive:false})},{passive:true});
+/* Nach unten wischen, ganz oben auf der Seite: die Projektseite löst sich und das Bild fliegt zurück.
+   Der touchmove-Griff hängt fest an der Seite: Safari lässt sich sonst nicht am Mitscrollen hindern. */
+{const pv=$('pv'),pb=$('pvb');let x0=0,y0=0,dy=0,bereit=false,zieht=false;
+pv.addEventListener('touchstart',e=>{bereit=!zieht&&e.touches.length===1&&pv.scrollTop<=0&&!e.target.closest('.modell');dy=0;x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+pv.addEventListener('touchmove',e=>{if(!bereit)return;const x=e.touches[0].clientX-x0,y=e.touches[0].clientY-y0;
+  if(!zieht&&(e.touches.length!==1||y<=0||Math.abs(x)>y)){bereit=false;return}
+  if(e.cancelable)e.preventDefault();if(!zieht&&y<8)return;
+  zieht=true;dy=Math.max(0,y);const t=Math.min(1,dy/420);pb.style.transform=`translateY(${dy*.6}px) scale(${1-t*.1})`;pv.style.backgroundColor=`rgba(10,10,10,${1-t*.75})`},{passive:false});
+const ende=()=>{bereit=false;if(!zieht)return;zieht=false;const zu=dy>90;
+  if(zu)closeP();else{pb.style.transition='transform .2s cubic-bezier(.23,1,.32,1)';pb.style.transform='none';pv.style.backgroundColor=''}
+  setTimeout(()=>{pb.style.transition=pb.style.transform='';pv.style.backgroundColor=''},260)};
 pv.addEventListener('touchend',ende);pv.addEventListener('touchcancel',ende)}
 const route=()=>{const id=location.hash.slice(1);
   if(id==='archiv'){closeP(false);if(view!=='arch'){view='arch';draw()}return}
