@@ -528,7 +528,7 @@ function inhalt(p){const E=ARCH&&ARCH[p.id];
 let openNr=0;
 function openP(i,push=true,von=null){
   const p=P[i];if(!p)return;const nr=++openNr;const neu=!$('pv').classList.contains('on');cur=i;if(neu)last=document.activeElement;
-  $('pvt').textContent=p.t;$('pvm').textContent=[document.documentElement.lang==='en'&&{Architektur:'Architecture',Praktikum:'Internship'}[p.k]||p.k,meta(p)].filter(Boolean).join(' · ');
+  $('pvt').textContent=p.t;$('pvm').textContent=[p.k,meta(p)].filter(Boolean).join(' · ');
   modellAus();
   const tp=(p.desc!==undefined||p.inst)?`<section class="tp">${p.c?`<div class="hero${p.m?' dreht':''}"><img src="img/${p.c[0]}.${p.c[1]}" ${mass(p.c[2],p.c[3])} width="${p.c[2]}" height="${p.c[3]}" alt="${esc(p.t)}">${p.m?`<button class="mk" id="mk" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12c0-2.2 3.6-4 8-4s8 1.8 8 4-3.6 4-8 4"/><path d="M14.5 13.5L12 16l2.5 2.5"/></svg><span id="mkT"><span lang="de">In 3D drehen</span><span lang="en">Turn in 3D</span></span></button>`:''}</div>`:''}<div><div class="nr">${esc(p.n||'')}</div><h1>${esc(p.t)}</h1><div class="sub">${esc(p.sub||p.p||'')}</div></div><div class="ds">${esc(p.desc||'')}</div><dl>${[['Institute',[p.inst,p.prof,p.uni].filter(Boolean).join('<br>')],['Project',[p.typ,p.sem].filter(Boolean).map(esc).join('<br>')],['Team',[p.group,p.mit?('with '+esc(p.mit)):''].filter(Boolean).map(esc).join('<br>')],['My part',esc(p.eigen||'')]].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${r[0]==='Institute'?r[1].split('<br>').map(esc).join('<br>'):r[1]}</dd>`).join('')}</dl></section>`:'';
   zo=tp&&p.c?1:0;const fuell=()=>{const x=inhalt(p);ZL=(zo?['img/'+p.c[0]+'.'+p.c[1]]:[]).concat(x.l);return x.h},wartet=p.k==='Architektur'&&!ARCH;
