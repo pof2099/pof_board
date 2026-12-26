@@ -127,7 +127,10 @@ var BW={list:[]};function drawBw(){var L=BW.list||[];$('bwL').innerHTML=L.length
 $('bwL').onclick=async function(e){var f=e.target.closest('[data-bf]'),x=e.target.closest('[data-bx]');if(!f&&!x)return;if(f){var it=BW.list[+f.dataset.bf];it.frei=!it.frei}else{if(!confirm('Bewertung löschen?'))return;BW.list.splice(+x.dataset.bx,1)}drawBw();try{db&&await db.doc('shop/bewertungen').set(BW)}catch(err){}};
 (async function(){try{var P=window.parent;if(!P||P===window||!P.claude)return;var d2=await P.claude.use('db');d2.doc('shop/bewertungen').onSnapshot(function(d){if(d.exists){BW=d.data();BW.list=BW.list||[];drawBw()}})}catch(e){}})();
 $('aL').addEventListener('click',function(e){var b=e.target.closest('[data-pz]');if(!b)return;e.stopPropagation();var a=D.auf.find(function(x){return x.id===b.dataset.pz});if(a)packzettel(a)},true);
-$('aL').onclick=function(e){var b=e.target.closest('[data-n]');if(!b)return;var a=D.auf.find(function(x){return x.id===b.dataset.n});var i=ST.indexOf(a.st);a.st=ST[Math.min(3,i+1)];
+$('aL').onclick=function(e){var b=e.target.closest('[data-n]');if(!b)return;var a=D.auf.find(function(x){return x.id===b.dataset.n});var i=ST.indexOf(a.st);
+  /* Der letzte Schritt bucht in Finanzen und nimmt den Auftrag aus der Liste, zurück geht es nicht. „Fertig“ lag eben noch an derselben Stelle: darum einmal fragen */
+  if(ST[i+1]==='verschickt'){var g=[a.p?eu(a.p)+' Einnahme':'',a.porto&&a.porto.p?eu(a.porto.p)+' Porto':''].filter(Boolean);if(!confirm(a.w+' verschickt?'+(g.length?' Dann stehen '+g.join(' und ')+' in Finanzen.':'')))return}
+  a.st=ST[Math.min(3,i+1)];
   if(a.st==='druckt'){var r=D.lager.find(function(x){return x.id===a.fil});if(r)r.g-=a.g}
   if(a.st==='verschickt'){var B=[];if(a.p)B.push({t:'Verkauf: '+a.w+(a.k?' ('+a.k+')':''),k:a.quelle==='shop'?'shop':'etsy',b:a.p});if(a.porto&&a.porto.p)B.push({t:'Porto: '+a.porto.n+' · '+a.w,k:'versand',b:-a.porto.p});if(B.length)buchen(B)}save();draw()};
 /* ---------- Fenster ----------
