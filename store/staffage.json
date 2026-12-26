@@ -91,6 +91,36 @@
    "status": "bald"
   },
   {
+   "id": "menschen",
+   "titel": "Menschen",
+   "titel_en": "People",
+   "text": "40 Menschen für Schnitt, Grundriss und Modell: stehend, gehend, sitzend, Kinder, Paare und Gruppen, mit Kinderwagen, Rollstuhl, Rollator und Fahrrad. Geschnitzt aus ebenen Flächen, ohne Gesichter, jede Person ein geschlossener Körper zum Drucken. Jedes als 3D-Block, Grundriss und zwei Ansichten, lesbar von 1:50 bis 1:200. In echten Maßen (Meter), mit einem Beispielplatz 12 × 8 m.",
+   "text_en": "40 people for sections, plans and models: standing, walking, sitting, children, couples and groups, with pram, wheelchair, rollator and bicycle. Carved from flat faces, no facial features, every person one closed solid ready for printing. Each as a 3D block, plan and two elevations, readable from 1:50 to 1:200. Real-world sizes in metres, with an example square of 12 × 8 m.",
+   "beschreibung": "40 Menschen für Schnitt, Grundriss und Modell: stehend, gehend, sitzend, Kinder, Paare und Gruppen, mit Kinderwagen, Rollstuhl, Rollator und Fahrrad. Geschnitzt aus ebenen Flächen, ohne Gesichter, jede Person ein geschlossener Körper zum Drucken. Jedes als 3D-Block, Grundriss und zwei Ansichten, lesbar von 1:50 bis 1:200. In echten Maßen (Meter), mit einem Beispielplatz 12 × 8 m.",
+   "beschreibung_en": "40 people for sections, plans and models: standing, walking, sitting, children, couples and groups, with pram, wheelchair, rollator and bicycle. Carved from flat faces, no facial features, every person one closed solid ready for printing. Each as a 3D block, plan and two elevations, readable from 1:50 to 1:200. Real-world sizes in metres, with an example square of 12 × 8 m.",
+   "objekte": 40,
+   "anzahl": 40,
+   "formate": [
+    ".3dm",
+    ".dwg"
+   ],
+   "rhino": "Rhino 7, 8 und 9",
+   "groesse_mb": 24.5,
+   "preis": 12,
+   "bild": "img/staffage/menschen_01_titel.jpg",
+   "bilder": [
+    "img/staffage/menschen_01_titel.jpg",
+    "img/staffage/menschen_02_uebersicht_3d.jpg",
+    "img/staffage/menschen_03_grundriss.jpg",
+    "img/staffage/menschen_04_nah.jpg",
+    "img/staffage/menschen_05_ansichten.jpg",
+    "img/staffage/menschen_06_beispiel_grundriss.jpg"
+   ],
+   "lizenz": "Für eigene Projekte, auch Wettbewerbe, Uni und Kundenarbeiten. Die Dateien selbst nicht weitergeben oder weiterverkaufen.",
+   "lizenz_en": "For your own projects, including competitions, university and client work. Do not pass on or resell the files themselves.",
+   "status": "bald"
+  },
+  {
    "id": "baeume",
    "titel": "Bäume und Pflanzen",
    "titel_en": "Trees and plants",
