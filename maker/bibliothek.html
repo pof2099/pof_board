@@ -30,7 +30,7 @@ h1{font-size:30px;font-weight:600;margin:28px 0 6px;letter-spacing:-.03em}p.s{co
 .mo button{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:var(--r-pill,8px);padding:9px 14px;font:inherit;cursor:pointer}.mo button.y{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 @media(hover:hover) and (pointer:fine){.bd button:hover,.filt button:hover{border-color:var(--ink2)}}
 </style><script src="../theme.js"></script></head><body><div class="w">
-<a class="zur" href="./">‹ Maker Space</a>
+<div class="top"><a class="zur" href="./">‹ Maker Space</a></div>
 <h1>Druck-Bibliothek</h1>
 <p class="s">Jeder Druck mit Bild, Einstellungen und Ergebnis. Fehldrucke werden je Artikel gezählt. „Genau so nochmal“ fragt immer erst nach.</p>
 <div class="sec">Bilanz je Artikel</div><div class="bil" id="bil"><div class="leer">Noch keine Drucke.</div></div>
@@ -44,7 +44,9 @@ h1{font-size:30px;font-weight:600;margin:28px 0 6px;letter-spacing:-.03em}p.s{co
    Probe-Slices (trocken, v364) zählen nicht. „Genau so nochmal“ legt erst nach Rückfrage einen Auftrag über op=nochmal an. */
 (function(){
 var $=function(i){return document.getElementById(i)},esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
-var P=window.parent&&window.parent!==window?window.parent:null,A=[],M=[],F='alle';
+var P=window.parent&&window.parent!==window?window.parent:null,A=[],M=[],F='alle',ST=null;
+/* Druckt er noch, nimmt er keinen zweiten Auftrag an */
+function belegt(){return!!ST&&Date.now()-(ST.zeit||0)<3*60e3&&/^(RUNNING|PREPARE|PAUSE|SLICING)$/.test((ST.druck||{}).gcode_state||'')}
 function art(x){return String(x.titel||x.name||'Druck').replace(/^Vorschau:\s*/,'').replace(/\s*·.*$/,'').trim()||'Druck'}
 function zeit(s){s=Math.round(s/60);return s<60?s+' Min.':Math.floor(s/60)+' Std. '+(s%60?s%60+' Min.':'')}
 function liste(){var L=[];
@@ -67,13 +69,14 @@ function draw(){var L=liste(),B={};
   $('gr').querySelectorAll('img[data-blob]').forEach(function(im){try{P&&P.pofBlob&&P.pofBlob(im.dataset.blob,im)}catch(e){}})}
 $('filt').onclick=function(e){var b=e.target.closest('[data-f]');if(!b)return;F=b.dataset.f;[].forEach.call($('filt').children,function(x){x.classList.toggle('on',x===b)});draw()};
 $('gr').onclick=function(e){var b=e.target.closest('[data-n]');if(!b)return;var a=A.find(function(x){return x.id===b.dataset.n});if(!a)return;
-  var m=document.createElement('div');m.className='mo';m.innerHTML='<div role="dialog" aria-label="Nochmal drucken"><h3>'+esc(a.titel||a.name)+' nochmal drucken?</h3><p>Gleiche Datei, gleiche Einstellungen'+(a.slot?', Fach '+a.slot:'')+'. Der Drucker startet, sobald der Mac den Auftrag holt.</p><p>Liegt die Platte frei und ist genug Filament da?</p><div class="ak"><button data-x>Abbrechen</button><button class="y" data-ok>Ja, drucken</button></div></div>';
+  var m=document.createElement('div');m.className='mo';m.innerHTML='<div role="dialog" aria-label="Nochmal drucken"><h3>'+esc(a.titel||a.name)+' nochmal drucken?</h3><p>Gleiche Datei, gleiche Einstellungen'+(a.slot?', Fach '+a.slot:'')+'. Der Drucker startet, sobald der Mac den Auftrag holt.</p>'+(belegt()?'<p>Der Drucker druckt noch. Erst wenn er fertig und die Platte leer ist.</p>':'<p>Liegt die Platte frei und ist genug Filament da?</p>')+'<div class="ak"><button data-x>Abbrechen</button><button class="y" data-ok'+(belegt()?' disabled style="opacity:.45"':'')+'>'+(belegt()?'Druckt noch':'Ja, drucken')+'</button></div></div>';
   document.body.appendChild(m);m.onclick=async function(ev){if(ev.target===m||ev.target.closest('[data-x]')){m.remove();return}if(!ev.target.closest('[data-ok]'))return;
     var k=ev.target.closest('[data-ok]');k.disabled=true;k.textContent='…';try{var r=await window.__fn('drucker?op=nochmal',{id:a.id});k.textContent=r&&r.ok?'Gesendet ✓':'Ging nicht'}catch(err){k.textContent='Ging nicht'}setTimeout(function(){m.remove()},1200)}};
 window.__fn=function(op,b){if(!P||!P.pofFn)return Promise.reject(new Error('nicht verbunden'));return P.pofFn(op,b)};
 window.__bibSet=function(a,m){A=a||[];M=m||[];draw()};
 (async function(){try{if(!P||!P.claude)throw 0;var db=await P.claude.use('db');
   db.doc('drucker/auftraege').onSnapshot(function(d){A=(d.exists&&d.data().list)||[];draw()},function(){});
+  db.doc('drucker/status').onSnapshot(function(d){ST=d.exists?d.data():null},function(){});
   db.doc('maker/drucke').onSnapshot(function(d){M=(d.exists&&d.data().list)||[];draw()},function(){})}catch(e){draw()}})();
 })();
 </script></body></html>
