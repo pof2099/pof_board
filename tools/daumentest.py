@@ -37,6 +37,7 @@ with sync_playwright() as p:
         t('touchEnd', 0); pg.wait_for_timeout(1300)
     def auf(k):
         pg.evaluate("()=>document.getElementById('home').scrollTo(0,0)")
+        pg.evaluate("k=>{const s=document.querySelector(`#hGroups .hg[data-k='${k}']`)?.closest('.hgr'),m=s&&s.querySelector('.hmehr');if(m&&!m.hidden&&!s.classList.contains('auf'))m.click()}", k)  # „… weitere“ aufklappen
         q = pg.locator(f'#home .hg[data-k="{k}"]').first; q.scroll_into_view_if_needed(); pg.wait_for_timeout(120)
         t0 = time.time(); q.tap()
         try: pg.wait_for_function("()=>{const w=document.getElementById('wov');return !w.classList.contains('on')||!w.querySelector('.wld.on')}", timeout=9000)
