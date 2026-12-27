@@ -1,0 +1,92 @@
+<!doctype html><html lang="de"><head>
+<meta charset="utf-8">
+<!-- CSP --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: http://127.0.0.1:* http://localhost:* https://bvsjsqdebwnfdqietxbd.supabase.co https://nominatim.openstreetmap.org https://de.wikipedia.org https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- RAHMEN --><script>try{if(top!==self){var _o=top.location.origin}}catch(e){document.documentElement.innerHTML=""}</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Aktivitäten</title><meta name="theme-color" content="#000000">
+<link rel="stylesheet" href="../pof.css" data-pof-css>
+<style>
+/* Aktivitäten (27.12.2026): was außerhalb der Uni läuft, nach Datum. Eine Zeile je Termin, alles Weitere beim Antippen.
+   Hier stehen keine Inhalte: Sie kommen aus dem Doc aktivitaeten/liste, Gemerktes liegt in aktivitaeten/gemerkt. */
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--ui)}
+.w{max-width:760px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 18px 110px}
+h1{font-size:32px;font-weight:600;margin:48px 0 18px;letter-spacing:-.03em;line-height:1.1}h1 small{font-size:13px;color:var(--mute);font-weight:400}
+[hidden]{display:none!important}button{font:inherit;color:inherit;cursor:pointer}
+.arten{display:flex;gap:8px;overflow-x:auto;margin:0 -18px;padding:2px 18px;scrollbar-width:none}.arten::-webkit-scrollbar{display:none}
+.arten button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line2);border-radius:var(--r-ctl,6px);background:none;color:var(--ink2);font-size:14px}
+.arten button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.nah{display:flex;align-items:center;gap:10px;min-height:44px;margin:10px 0 0;color:var(--ink2);font-size:14px;width:max-content}.nah input{width:20px;height:20px;margin:0;accent-color:var(--ink)}
+h2{font-size:17px;font-weight:600;letter-spacing:-.015em;margin:34px 0 8px}
+ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}li{border-bottom:1px solid var(--line)}
+.ze{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:0 14px;align-items:start;width:100%;padding:14px 0;border:0;background:none;text-align:left}
+.ohne .ze{grid-template-columns:minmax(0,1fr) auto}.ohne .da{display:none}
+.da b{display:block;font-size:24px;font-weight:500;letter-spacing:-.04em;line-height:1.1;font-variant-numeric:tabular-nums}.da small{display:block;margin-top:3px;color:var(--mute);font-size:12.5px;line-height:1.2}
+.ti{display:block;font-size:16px;font-weight:500;line-height:1.3;letter-spacing:-.01em}.un{display:block;margin-top:3px;color:var(--mute);font-size:13.5px;line-height:1.4}.un .wa{color:var(--amber)}
+.pr{white-space:nowrap;font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums}
+.me{padding:0 0 18px 70px}.ohne .me{padding-left:0}.me p{margin:0 0 12px;color:var(--ink2)}
+dl{display:grid;grid-template-columns:92px minmax(0,1fr);gap:7px 12px;margin:0 0 14px;font-size:14px}dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}dd a{color:inherit;text-underline-offset:3px}
+.kn a,.kn button{white-space:nowrap}.w .kn a{padding:0 16px;line-height:1.2}
+.kn{display:flex;flex-wrap:wrap;gap:8px}.kn a,.kn button{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line2);border-radius:var(--r-ctl,6px);background:none;font-size:14px;font-weight:500;text-decoration:none;color:var(--ink)}.kn a{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.leer,.fu{color:var(--mute);font-size:14px}.leer{margin:34px 0}.fu{margin:34px 0 0;max-width:56ch}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media(max-width:480px){.me{padding-left:0}}
+</style></head><body><div class="w">
+<h1>Aktivitäten <small class="ver" data-ver="akt"></small></h1>
+<div class="arten" id="arten" role="group" aria-label="Art"></div>
+<label class="nah"><input type="checkbox" id="nah"> Nur in Braunschweig</label>
+<main id="L"></main>
+</div>
+<script src="../versions.js"></script><script src="../theme.js"></script>
+<script>
+/* Doc aktivitaeten/liste {stand:'JJJJ-MM-TT',items:[…]}. Eintrag: id, art (kunst|ton|foto|partei|sport), titel, was, ort, adr, stadt, link, preis (0 = kostenlos), niveau, anm,
+   frei (ja|warte), quelle ('suche' = nur aus Suchergebnissen). Zeit: termine [{tag,von,bis,ende}] als Ortszeit, oder woche {tag 0–6,von,bis}, oder monat {tag,von} = letzter Wochentag im Monat. Ohne Zeit: „Jederzeit“.
+   Ein Kurs steht bei seinem ersten Termin. Hat er begonnen, fällt er aus der Liste. */
+(()=>{
+const $=i=>document.getElementById(i),TAG=864e5,esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+document.querySelectorAll('[data-ver]').forEach(e=>{const t=window.pofVer&&pofVer(e.dataset.ver);if(t)e.textContent=t});
+const ART={'':'Alles',kunst:'Kunst',ton:'Töpfern',foto:'Foto',partei:'SPD',sport:'Sport',merk:'Gemerkt'},WT=['So','Mo','Di','Mi','Do','Fr','Sa'],WL=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+let D=null,M={},db=null,geladen=false;const Z={art:'',nah:false,auf:''};try{Object.assign(Z,JSON.parse(sessionStorage.getItem('pofAktZ')||'{}'))}catch(e){}
+const merkZ=()=>{try{sessionStorage.setItem('pofAktZ',JSON.stringify(Object.assign({},Z,{y:scrollY})))}catch(e){}};
+const am=(tag,z)=>{const [y,m,d]=tag.split('-'),[h,n]=(z||'').split(':');return new Date(+y,m-1,+d,z?+h:23,z?+n:59)};
+const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+/* nächster Termin als {tag,von,bis}; null = vorbei; undefined = ohne Datum */
+function naechster(i){const jetzt=new Date();
+ if(i.woche){const d=new Date();d.setDate(d.getDate()+(i.woche.tag-d.getDay()+7)%7);if(am(iso(d),i.woche.von)<jetzt)d.setDate(d.getDate()+7);return{tag:iso(d),von:i.woche.von,bis:i.woche.bis}}
+ if(i.monat){for(let k=0;k<2;k++){const d=new Date(jetzt.getFullYear(),jetzt.getMonth()+1+k,0);d.setDate(d.getDate()-(d.getDay()-i.monat.tag+7)%7);if(am(iso(d),i.monat.von)>=jetzt)return{tag:iso(d),von:i.monat.von}}return null}
+ if(!i.termine||!i.termine.length)return undefined;const t=i.termine[0];return am(t.tag,t.von)<jetzt?null:t}
+const uhr=t=>t.von?t.von.replace(/^0/,'')+(t.bis?' bis '+t.bis.replace(/^0/,''):'')+' Uhr':'';
+const lang=t=>{const d=am(t.tag);return WT[d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1)+'.'+(t.ende?' bis '+am(t.ende).getDate()+'.'+(am(t.ende).getMonth()+1)+'.':'')+(uhr(t)?', '+uhr(t):'')};
+const preis=i=>i.preis===0?'kostenlos':i.preis!=null?i.preis+' €':'';
+const rhythmus=i=>i.woche?'jeden '+WL[i.woche.tag]:i.monat?'jeden letzten '+WL[i.monat.tag]+' im Monat':'';
+const url=u=>/^https:\/\//.test(u||'')?u:'';
+function zeile(i,t){const auf=Z.auf===i.id,d=t&&am(t.tag),n=(i.termine||[]).length;
+ const un=[t&&t.von?'<span>'+t.von.replace(/^0/,'')+' Uhr</span>':'',esc(i.ort),i.stadt!=='Braunschweig'&&!String(i.ort).includes(i.stadt)?esc(i.stadt):'',rhythmus(i)||(n>1?n+' Termine':''),i.frei==='warte'?'<span class="wa">Warteliste</span>':''].filter(Boolean).join(' · ');
+ let h='<li><button type="button" class="ze" data-id="'+esc(i.id)+'" aria-expanded="'+auf+'"><span class="da">'+(d?'<b>'+d.getDate()+'.</b><small>'+WT[d.getDay()]+'</small>':'')+'</span><span><b class="ti">'+esc(i.titel)+'</b><span class="un">'+un+'</span></span><span class="pr">'+preis(i)+'</span></button>';
+ if(auf){const R=[],r=(k,v)=>v&&R.push('<dt>'+k+'</dt><dd>'+v+'</dd>');
+  r('Wann',rhythmus(i)?esc(rhythmus(i)+(t&&uhr(t)?', '+uhr(t):'')):(i.termine||[]).map(x=>esc(lang(x))).join('<br>'));
+  r('Wo',(i.ort?esc(i.ort):'')+(i.adr?'<br><a href="https://maps.apple.com/?q='+encodeURIComponent(i.adr)+'" target="_blank" rel="noopener">'+esc(i.adr)+'</a>':''));r('Preis',preis(i));r('Für wen',esc(i.niveau));r('Plätze',i.frei==='warte'?'Nur noch Warteliste':i.frei==='ja'?'Buchbar':'');r('Anmelden',esc(i.anm));
+  if(i.quelle==='suche')r('Geprüft','Nur aus Suchergebnissen. Vorher auf der Seite nachsehen.');
+  h+='<div class="me"><p>'+esc(i.was)+'</p><dl>'+R.join('')+'</dl><div class="kn">'+(url(i.link)?'<a href="'+esc(i.link)+'" target="_blank" rel="noopener">Seite öffnen</a>':'')+(db?'<button type="button" data-merk="'+esc(i.id)+'" aria-pressed="'+!!M[i.id]+'">'+(M[i.id]?'Gemerkt':'Merken')+'</button>':'')+'</div></div>'}
+ return h+'</li>'}
+function male(){
+ $('arten').innerHTML=Object.keys(ART).map(k=>'<button type="button" data-art="'+k+'" aria-pressed="'+(Z.art===k)+'">'+ART[k]+'</button>').join('');$('nah').checked=Z.nah;
+ if(!D){$('L').innerHTML='<p class="leer">'+(geladen?'Noch keine Aktivitäten.':'Lädt …')+'</p>';return}
+ const A=(D.items||[]).filter(i=>(Z.art==='merk'?M[i.id]:!Z.art||i.art===Z.art)&&(!Z.nah||i.stadt==='Braunschweig')).map(i=>[i,naechster(i)]).filter(x=>x[1]!==null);
+ const mit=A.filter(x=>x[1]).sort((a,b)=>am(a[1].tag,a[1].von)-am(b[1].tag,b[1].von)),ohne=A.filter(x=>!x[1]),G=[];
+ const heute=new Date();heute.setHours(0,0,0,0);
+ for(const x of mit){const d=am(x[1].tag),r=Math.floor((d-heute)/TAG),n=r<7?'In den nächsten sieben Tagen':d.toLocaleDateString('de-DE',{month:'long',year:'numeric'});let g=G.find(g=>g[0]===n);if(!g)G.push(g=[n,[]]);g[1].push(x)}
+ let h=G.map(g=>'<section><h2>'+g[0]+'</h2><ol>'+g[1].map(x=>zeile(...x)).join('')+'</ol></section>').join('');
+ if(ohne.length)h+='<section class="ohne"><h2>Ohne festes Datum</h2><ol>'+ohne.map(x=>zeile(...x)).join('')+'</ol></section>';
+ if(!A.length)h='<p class="leer">'+(Z.art==='merk'?'Noch nichts gemerkt. Eine Aktivität antippen, dann „Merken“.':'Hier steht gerade nichts an.')+'</p>';
+ $('L').innerHTML=h+(D.stand?'<p class="fu">Stand '+am(D.stand).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'})+'. Plätze und Preise können sich ändern. Wöchentliche Treffen fallen in den Ferien oft aus.</p>':'')}
+$('arten').onclick=e=>{const b=e.target.closest('[data-art]');if(!b)return;Z.art=b.dataset.art;Z.auf='';male();merkZ();const n=$('arten').querySelector('[aria-pressed=true]');n.focus({preventScroll:true})};
+$('nah').onchange=e=>{Z.nah=e.target.checked;male();merkZ()};
+$('L').addEventListener('click',async e=>{const m=e.target.closest('[data-merk]');
+ if(m){const id=m.dataset.merk,war=M,neu=Object.assign({},M);if(neu[id])delete neu[id];else neu[id]=Date.now();M=neu;male();const f=()=>{const b=$('L').querySelector('[data-merk="'+CSS.escape(id)+'"]');b&&b.focus({preventScroll:true})};f();
+  try{await db.doc('aktivitaeten/gemerkt').set({ids:neu,ts:Date.now()})}catch(x){M=war;male();f();alert('Nicht gespeichert. Bitte noch einmal.')}return}
+ const b=e.target.closest('.ze');if(!b)return;const id=b.dataset.id,y=b.getBoundingClientRect().top;Z.auf=Z.auf===id?'':id;male();const n=$('L').querySelector('.ze[data-id="'+CSS.escape(id)+'"]');if(n){scrollBy(0,n.getBoundingClientRect().top-y);n.focus({preventScroll:true})}merkZ()});
+addEventListener('pagehide',merkZ);
+male();
+let erst=true;(async()=>{try{const P=window.parent;if(!P||P===window||!P.claude)throw 0;db=await P.claude.use('db');
+ db.doc('aktivitaeten/gemerkt').onSnapshot(d=>{M=d.exists&&d.data().ids||{};male()});
+ db.doc('aktivitaeten/liste').onSnapshot(d=>{geladen=true;D=d.exists?d.data():null;male();if(erst&&D){erst=false;if(Z.y)scrollTo(0,Z.y)}})}catch(e){geladen=true;male()}})();
+})();
+</script></body></html>

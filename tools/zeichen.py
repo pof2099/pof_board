@@ -21,6 +21,7 @@ def P(cx, cy): return ('p', (cx, cy))                                         # 
 SPI = [(24 + (1.2 + 18.5 * t) * math.cos(-1.1 + t * 4.3 * math.pi), 24 + (1.2 + 18.5 * t) * math.sin(-1.1 + t * 4.3 * math.pi)) for t in [i / 60 for i in range(61)]]
 Z = {
  'todo':      [L((6, 25), (12, 30), (17, 41), (27, 21), (43, 6))],                                            # Haken: abgehakt
+ 'akt':       [R(24, 9, 6.4), L((4, 15), (14, 24), (24, 25), (34, 22), (44, 11)), K((9, 45), (24, 26), (39, 45))],   # einer mit Schwung, Arme hoch
  'cockpit':   [L((3, 10), (45, 10)), L((10, 10), (10, 41)), L((24, 10), (24, 35)), L((38, 10), (38, 41))],    # drei Chats unter einem Dach
  'mail':      [L((4, 11), (44, 11)), K((7, 19), (24, 39), (41, 19))],                                         # die Klappe
  'prot':      [R(24, 17, 11), L((5, 41), (43, 41))],                                                          # Bild und Unterschrift

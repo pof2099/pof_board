@@ -1,7 +1,7 @@
 /* vorrat.js: was für „ohne Netz“ auf dem Gerät liegt (26.12.2026). Die Dokumente selbst hält index.html (pofLager), die Dateien verteilt sw.js. Hier:
    1  der kleine Hinweis „ohne Netz, Stand 18:52“
    2  die ganze App: alle Seiten, Skripte und Bibliotheken aus vorrat.json, im Hintergrund, nicht nur die schon besuchten
-   3  Großes für unterwegs, nur im WLAN: KP-Board, Lernmappen, Lernkarten, Bilder der Boards, kleine Fotos von Website, Shop, Posten und Verlauf
+   3  Großes für unterwegs, im WLAN und nach einem Ja auch über mobile Daten (Schalter in Einstellungen › Speicher): KP-Board, Lernmappen, Lernkarten, Bilder der Boards, kleine Fotos von Website, Shop, Posten und Verlauf
    4  „Ohne Netz lesen“ je Buch (Infoblatt in der Bibliothek)
    5  Auskunft und Leeren für Einstellungen › Speicher
    Neue Datei in der App? python3 tools/offline.py schreibt vorrat.json neu. */
@@ -94,7 +94,8 @@ const grosses=eil=>{if(laufP){if(eil)nochmal=eil;return laufP}return laufP=(asyn
       fertig++;fehltB-=s.n||19e4;Z.lauf={da:++n,von:total,mb:Z.lauf.mb+b.size/1e6};if(Date.now()-wann>500){wann=Date.now();rest();zeig()}await pause(0)});
     rest();if(!eil&&pof())await kleine()})().catch(()=>{}).finally(()=>{laufP=null;Z.laeuft=false;Z.eil='';hinB();zeig();if(nochmal){const e=nochmal;nochmal=false;grosses(e)}})};
 const swDa=()=>{try{return !!navigator.serviceWorker.controller}catch(e){return false}};
-const darf=()=>!!B&&B.ja!==false&&(B.ja===true?wlan()!==false:wlan()===true);
+/* Mobil lädt es erst nach einem Ja. mobil:false = nur im WLAN; der Datensparmodus des Geräts gilt immer */
+const darf=()=>!!B&&B.ja!==false&&!sparen()&&(wlan()===true||B.ja===true&&(B.mobil!==false||wlan()===null));
 /* Bilder, die auf Boards liegen: die kleine Fassung, die das Board selbst benutzt */
 async function kleine(){const K=await keys(KLEIN),L=[];for(const[p,d]of pofLager.docs())if(/^g?tasks\//.test(p)&&!d.archived)for(const i of d.items||[])if(i&&i.type==='image'&&/^[0-9a-f]{32}$/.test(i.asset||'')&&!K.has('https://pof-thumb/'+i.asset))L.push(i);
   if(!L.length)return;L.sort((a,b)=>(b.at||0)-(a.at||0));L.length=Math.min(L.length,80);const U=(await pofApi('sign',{ids:L.map(i=>i.asset)})).urls;
@@ -102,8 +103,8 @@ async function kleine(){const K=await keys(KLEIN),L=[];for(const[p,d]of pofLager
 
 /* Einmal fragen, wenn das Gerät nicht verrät, ob es im WLAN ist. Eine Zeile auf dem Start, nichts lädt ungefragt */
 const mb=n=>(n<9.5?n.toLocaleString('de-DE',{maximumFractionDigits:1}):Math.round(n))+' MB';
-async function angebot(){await buch();if(!pof()||B.ja!==null||wlan()!==null||!Z.gross||Z.gross.mb<10||D.getElementById('hVor'))return;const g=D.getElementById('hGroups');if(!g)return;
-  const k=D.createElement('div');k.id='hVor';k.className='f';k.style.cursor='default';k.innerHTML='<span class="k" style="font-weight:500">Für unterwegs laden?</span><span style="color:var(--mute);font-size:13.5px;margin-top:3px">KP-Board, Lernmappen und Lernkarten, etwa '+mb(Z.gross.mb)+'. Am besten im WLAN.</span><span class="acts" style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn" data-v="ja">Laden</button><button type="button" class="btn" data-v="nein">Nicht jetzt</button></span>';
+async function angebot(){await buch();if(!pof()||B.ja!==null||wlan()===true||sparen()||B.mobil===false||!Z.gross||Z.gross.mb<10||D.getElementById('hVor'))return;const g=D.getElementById('hGroups');if(!g)return;
+  const k=D.createElement('div');k.id='hVor';k.className='f';k.style.cursor='default';k.innerHTML='<span class="k" style="font-weight:500">Für unterwegs laden?</span><span style="color:var(--mute);font-size:13.5px;margin-top:3px">KP-Board, Lernmappen und Lernkarten, etwa '+mb(Z.gross.mb)+'. Geht auch über mobile Daten.</span><span class="acts" style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn" data-v="ja">Laden</button><button type="button" class="btn" data-v="nein">Nicht jetzt</button></span>';
   g.before(k);k.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-v]');if(!b)return;B.ja=b.dataset.v==='ja';merke();if(!B.ja){k.remove();return}k.querySelector('.acts').remove();const t=k.children[1];k.firstChild.textContent='Für unterwegs';
     const m=()=>{if(!k.isConnected)return removeEventListener('pofvorrat',m);const l=Z.lauf;t.textContent=Z.laeuft&&l?'Lädt im Hintergrund, '+l.da+' von '+l.von+'.':Z.voll?'Auf dem Gerät ist kein Platz mehr.':Z.gross&&Z.gross.mb<.5?'Liegt auf dem Gerät.':'Geht weiter, sobald Netz da ist.';if(!Z.laeuft&&Z.gross&&Z.gross.mb<.5)setTimeout(()=>k.remove(),4000)};addEventListener('pofvorrat',m);t.textContent='Lädt im Hintergrund.';grosses()})}
 
@@ -129,11 +130,12 @@ window.pofVorrat={
   async stand(){await buch();const docs=pofLager.docs();let gesamt=0,frei=0,bleibt=false;try{const e=await navigator.storage.estimate();gesamt=e.usage||0;frei=Math.max(0,(e.quota||0)-gesamt);bleibt=await navigator.storage.persisted()}catch(e){}
     const G={};for(const k in B.was){const[by,,g]=B.was[k],q=/^buch:/.test(g)?'buecher':g;(G[q]||(G[q]={n:0,by:0,b:new Set()})).n++;G[q].by+=by;if(q==='buecher')G[q].b.add(g.slice(5))}
     const[ges,klein,bild]=await Promise.all([summe(GESEHEN),summe(KLEIN),summe('pof-bilder-1')]);
-    return{netz:pofNetz(),docs:docs.length,docsBy:docs.reduce((n,[,d])=>n+JSON.stringify(d).length,0),gruppen:G,buecher:buecher().filter(b=>anB(b)).map(b=>Object.assign({id:b.id,t:b.title||'Buch',mappe:mappe(b)},standB(b))),gesehen:{n:ges.n+klein.n+bild.n,by:ges.by+klein.by+klein.ohne*2e5+bild.by+bild.ohne*8e4},app:Z.app,gross:Z.gross,laeuft:Z.laeuft,lauf:Z.lauf,voll:Z.voll,ja:B.ja,wlan:wlan(),gesamt,frei,bleibt,wartet:pofLager.wartet(),kopien:await pofLager.kopien(),pof:pof(),sw:swDa()}},
+    return{netz:pofNetz(),docs:docs.length,docsBy:docs.reduce((n,[,d])=>n+JSON.stringify(d).length,0),gruppen:G,buecher:buecher().filter(b=>anB(b)).map(b=>Object.assign({id:b.id,t:b.title||'Buch',mappe:mappe(b)},standB(b))),gesehen:{n:ges.n+klein.n+bild.n,by:ges.by+klein.by+klein.ohne*2e5+bild.by+bild.ohne*8e4},app:Z.app,gross:Z.gross,laeuft:Z.laeuft,lauf:Z.lauf,voll:Z.voll,ja:B.ja,mobil:B.mobil!==false,wlan:wlan(),gesamt,frei,bleibt,wartet:pofLager.wartet(),kopien:await pofLager.kopien(),pof:pof(),sw:swDa()}},
   async laden(){await buch();B.ja=true;nurSehen=false;merke();bleiben();await grosses();if(!Z.laeuft)await app().catch(()=>{})},
   async buchWeg(id){await buch();B.wahl[id]=false;merke();await grosses('buch:'+id)},
   /* Alle Kopien weg. Die App selbst bleibt (sonst startet sie nicht ohne Netz), nicht Gesendetes auch */
-  async leeren(){await buch();B={was:{},wahl:{},ja:false};window.pofFest=new Set();for(const n of [FEST,GESEHEN,KLEIN,'pof-bilder-1'])try{await caches.delete(n)}catch(e){}try{indexedDB.deleteDatabase('pofBib')}catch(e){}await pofLager.leeren();await pofLager.setze('meta','fest',B);Z.gross=null;zeig()}};
+  async mobil(v){await buch();B.mobil=!!v;merke();zeig();if(v)grosses()},
+  async leeren(){await buch();B={was:{},wahl:{},ja:false,mobil:B.mobil};window.pofFest=new Set();for(const n of [FEST,GESEHEN,KLEIN,'pof-bilder-1'])try{await caches.delete(n)}catch(e){}try{indexedDB.deleteDatabase('pofBib')}catch(e){}await pofLager.leeren();await pofLager.setze('meta','fest',B);Z.gross=null;zeig()}};
 /* Bilder, die in keinem Dokument mehr vorkommen (gelöscht, oder für einen Gast nicht mehr geteilt), verschwinden auch vom Gerät. Läuft nach jedem vollen Abgleich */
 window.pofAufraeumen=async()=>{await ruhe();const S=new Set();for(const[,d]of pofLager.docs())for(const m of JSON.stringify(d).matchAll(/"([0-9a-f]{32})"/g))S.add(m[1]);
   for(const n of [GESEHEN,KLEIN])try{if(!(await caches.has(n)))continue;const c=await caches.open(n);for(const r of await c.keys()){const m=/^https:\/\/pof-(?:bild|thumb)\/([0-9a-f]{32})$/.exec(r.url);if(m&&!S.has(m[1]))await c.delete(r)}}catch(e){}};

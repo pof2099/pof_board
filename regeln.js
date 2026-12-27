@@ -15,8 +15,10 @@ window.POF_REGELN={
   {t:'Die pof-Kugel schwebt überall mit. Antippen heißt sprechen.',am:'12-12',q:'mmxkxg754',ok:'12-26'},
   {t:'Keine Anzeige „Claude arbeitet“.',am:'12-13',q:'0m2720giib67',ok:'12-26'},
   {t:'Weich statt abrupt: eins geht fließend ins andere über.',am:'12-13',q:'6xl0etq7vu4s'},
+  {t:'Inhalte laden auch über mobile Daten, nicht nur im WLAN.',am:'12-27'},
   {t:'Versionen stecken hinter dem (i).',am:'12-12',q:'mmxknbmvy',ok:'12-26'}],
  auf:[
+  {t:'Übersichtlich: je Gruppe eine Zeile, der Rest einen Tipp dahinter.',am:'12-27'},
   {t:'Keine Abzeichen auf dem Start.',am:'12-13',q:'kfn49w0bhfl9',ok:'12-26'},
   {t:'Keine Suche auf dem Start, die steckt in der Kugel.',am:'12-16',q:'puedvwgdtp1m',ok:'12-26'},
   {t:'Symbole ordnest du wie auf dem iPhone: lange drücken, ziehen.',am:'12-16',q:'dmj74hjfmkbz',ok:'12-26'},
@@ -25,7 +27,8 @@ window.POF_REGELN={
  web:[
   {t:'Ein Ball aus Bildern, endlos in jede Richtung.',am:'12-11',q:'mmxjkzs6a',ok:'12-26'},
   {t:'Das Bild in der Mitte wird groß.',am:'12-12',q:'mmxjlywmv',ok:'12-26'},
-  {t:'Schwarz, kein Text auf dem Ball.',am:'12-13',q:'v356',ok:'12-26'},
+  {t:'Hell oder dunkel, wie das Gerät es eingestellt hat. Kein Text auf dem Ball.',am:'12-27'},
+  {t:'Zeichnungen liegen auf weißem Papier.',am:'12-27'},
   {t:'Erst das pof-Logo, dann wandert es in die Ecke.',am:'12-12',q:'mmxkqx5ph',ok:'12-26'},
   {t:'Ball und Archiv, beides mit einem Schalter.',am:'12-13',q:'68w30z52sv5g',ok:'12-26'},
   {t:'Viel Abstand zwischen den Bildern.',am:'12-14',q:'ho3od12rh2jt',ok:'12-26'},
