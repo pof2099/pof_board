@@ -1,44 +1,16 @@
 {
- "stand": "2026-12-26T21:38",
+ "stand": "2026-12-27T21:38",
  "annahme": 25,
  "tage": [
   {
    "tag": "2026-12-17",
-   "aenderungen": 27,
-   "zeilen": 25115,
-   "mitClaudeStd": 4.5,
-   "frueherStd": 1005,
+   "aenderungen": 20,
+   "zeilen": 25088,
+   "mitClaudeStd": 3.4,
+   "frueherStd": 1004,
    "bild": "tage/2026-12-17.jpg",
    "handy": "tage/2026-12-17-handy.jpg",
    "liste": [
-    {
-     "t": "00:38",
-     "msg": "Staffage Café im Shop (bald), ohne lokalen ZIP-Pfad; shop v34, sw v167"
-    },
-    {
-     "t": "00:47",
-     "msg": "Lernkarten: eigene Seite ohne Konto (Fotos → Lernordner → Karteikarten); sw v168"
-    },
-    {
-     "t": "01:24",
-     "msg": "Lange Texte brechen um, Häkchen in Schriftfarbe; Staffage-Texte (Meter) + neue Bilder; 41 neue Posten-Daumen; sw v169"
-    },
-    {
-     "t": "01:32",
-     "msg": "Cockpit v2: „Offen für dich“ liest freigaben/offen; Statuszeile ohne Kasten, Platzhalter kurz; sw v170"
-    },
-    {
-     "t": "01:38",
-     "msg": "v378 Website: Umschalter Board/Archiv merkt sich die Wahl"
-    },
-    {
-     "t": "01:40",
-     "msg": "v377 Suche über alles: Mails, Aufträge, Drucke, Vasen; Logo auf dem Start öffnet die Suche"
-    },
-    {
-     "t": "01:41",
-     "msg": "v377 Nachtrag: Suchfeld auf dem Start nennt die neuen Quellen"
-    },
     {
      "t": "01:43",
      "msg": "v375 Start: sieben Bereiche, Leiste in gleicher Reihenfolge"
@@ -303,10 +275,10 @@
   },
   {
    "tag": "2026-12-26",
-   "aenderungen": 105,
-   "zeilen": 9018,
-   "mitClaudeStd": 5.6,
-   "frueherStd": 361,
+   "aenderungen": 131,
+   "zeilen": 10041,
+   "mitClaudeStd": 7.3,
+   "frueherStd": 402,
    "bild": "tage/2026-12-26.jpg",
    "handy": "tage/2026-12-26-handy.jpg",
    "liste": [
@@ -691,6 +663,10 @@
      "msg": "Website: neue Ansicht Zeichnungen, 16 Handzeichnungen als weiße Linie auf Schwarz auf einer Grundlinie, Antippen zeigt das Original. Menü bleibt auch in niedrigen Fenstern ganz erreichbar"
     },
     {
+     "t": "19:22",
+     "msg": "Ohne Netz, Teil 1: Der letzte Stand aller Dokumente liegt auf dem Gerät und ist beim Start sofort da, Änderungen warten in einer Schlange und werden feldweise mit dem Server zusammengeführt"
+    },
+    {
      "t": "19:30",
      "msg": "Zeichnungen: in der App rücken Stadt, Titel und Pfeile über den Zurück-Knopf"
     },
@@ -717,6 +693,125 @@
     {
      "t": "20:07",
      "msg": "Update: Lernen mit Klausuren, Shop ohne Vasen, acht Staffage-Pakete, Versionen"
+    },
+    {
+     "t": "20:03",
+     "msg": "Website und Shop: Weiterleitung alter Links auf studiopof.de vorbereitet, Schalter in web/umzug.js steht auf aus"
+    },
+    {
+     "t": "20:15",
+     "msg": "Zwölf Notizen nachgeprüft: Zurück schließt überall erst, was offen ist (auch große Bilder, Druckdialog, Vollbild, Listen), Zuletzt von Claude und Ganze Woche lesen eine Liste und zeigen neue App-Fassungen, Kugel findet Werkzeuge und nennt Orte beim Namen, Modellbau mit eigener Kachel"
+    },
+    {
+     "t": "20:21",
+     "msg": "Ohne Netz, Teil 2: Alle Seiten, Skripte und Bibliotheken liegen im Voraus auf dem Gerät, dazu KP-Board, Lernmappen und Lernkarten, Schalter Ohne Netz lesen je Buch, Bilder nach Kennung, neue Fassungen übernehmen erst ganz oder gar nicht"
+    },
+    {
+     "t": "20:26",
+     "msg": "Fallentest: drückt am Handy jeden Knopf und prüft, ob Zurück genau eine Ebene schließt (37 Seiten, 675 Knöpfe, 52 Ebenen, 0 Fehler; alter Stand 11 Fehler auf 5 Seiten). Notizen für Claude ergänzt"
+    },
+    {
+     "t": "20:29",
+     "msg": "Zusammengeführt: eingang"
+    },
+    {
+     "t": "20:29",
+     "msg": "Zwölf alte Notizen: Zurück, Kugel, Zuletzt von Claude, Neu-Punkte; Versionen"
+    },
+    {
+     "t": "20:35",
+     "msg": "Website: Google bekommt nur eine gültige Adresse (canonical auf studiopof.de), Archiv-Kacheln sind echte Links"
+    },
+    {
+     "t": "21:13",
+     "msg": "Zusammengeführt: domain (gültige Adresse für Google)"
+    },
+    {
+     "t": "21:13",
+     "msg": "Ohne Netz, Teil 3: Zwei Geräte im selben Moment verlieren nichts mehr, Updates laden nur, was sich geändert hat, kleine Fotos von Website, Shop, Posten und Verlauf sind dabei, Chat, Karte, Suche, Social und Newsletter sagen ruhig, was Netz braucht"
+    },
+    {
+     "t": "21:13",
+     "msg": "Zusammengeführt: Stand 5d3a6f8 in pk/offline, Cache v198"
+    },
+    {
+     "t": "21:18",
+     "msg": "Website: alte Adresse leitet auf studiopof.de um, Vietnam-Foto aufrecht, Ort Tokio berichtigt"
+    },
+    {
+     "t": "21:19",
+     "msg": "Website: Board lädt die Bilder von der Mitte nach außen, das erste steht am langsamen Handy nach 1,5 statt 4,4 Sekunden"
+    },
+    {
+     "t": "21:19",
+     "msg": "Zusammengeführt: Fassung 2026-12-26 (b7cb97b) in start-schnell"
+    },
+    {
+     "t": "21:20",
+     "msg": "Shop: Staffage-Paket Menschen, bald erhältlich"
+    },
+    {
+     "t": "21:20",
+     "msg": "Shop: Versionstext"
+    },
+    {
+     "t": "21:27",
+     "msg": "Website: neun Fotos herausgenommen (Kind, Spiegelbild, Vasen)"
+    },
+    {
+     "t": "21:29",
+     "msg": "Zusammengeführt: start-schnell (Startseite am Handy schneller)"
+    },
+    {
+     "t": "21:38",
+     "msg": "Verlauf 2026-12-26"
+    },
+    {
+     "t": "21:41",
+     "msg": "Ohne Netz: Zeichnungen der Website und der Gutschein im Shop liegen auch auf dem Gerät"
+    },
+    {
+     "t": "21:42",
+     "msg": "Zusammengeführt: Stand e9fe821 in pk/offline"
+    },
+    {
+     "t": "21:43",
+     "msg": "Zusammengeführt: offline (App ohne Netz)"
+    },
+    {
+     "t": "21:47",
+     "msg": "Zusammengeführt: Verlauf vom 26.12."
+    },
+    {
+     "t": "21:47",
+     "msg": "Liste für „ohne Netz“ nach dem Verlauf neu geschrieben"
+    },
+    {
+     "t": "21:50",
+     "msg": "Ohne Netz: Großes lädt auch am Mac erst nach „Laden“ (Hotspot), Versionstexte"
+    },
+    {
+     "t": "21:51",
+     "msg": "Notizen für Claude: ohne Netz, Website"
+    }
+   ]
+  },
+  {
+   "tag": "2026-12-27",
+   "aenderungen": 2,
+   "zeilen": 138,
+   "mitClaudeStd": 0.4,
+   "frueherStd": 6,
+   "bild": "tage/2026-12-27.jpg",
+   "handy": "tage/2026-12-27-handy.jpg",
+   "liste": [
+    {
+     "t": "19:54",
+     "msg": "Neu: Aktivitäten. Start mit einer Zeile je Gruppe. Für unterwegs lädt auch über mobile Daten"
+    },
+    {
+     "t": "19:58",
+     "msg": "Daumentest klappt weitere Zeichen auf"
     }
    ]
   }
