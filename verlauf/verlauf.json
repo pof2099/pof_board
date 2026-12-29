@@ -1,20 +1,16 @@
 {
- "stand": "2026-12-28T21:38",
+ "stand": "2026-12-29T21:38",
  "annahme": 25,
  "tage": [
   {
    "tag": "2026-12-17",
-   "aenderungen": 18,
-   "zeilen": 25080,
+   "aenderungen": 17,
+   "zeilen": 25076,
    "mitClaudeStd": 3.4,
    "frueherStd": 1003,
    "bild": "tage/2026-12-17.jpg",
    "handy": "tage/2026-12-17-handy.jpg",
    "liste": [
-    {
-     "t": "01:45",
-     "msg": "v370 Vorschläge: Admin-Stimmen an jeder Karte, ab zwei Ja nach oben"
-    },
     {
      "t": "01:48",
      "msg": "v364 Druckdialog: Vorschau mit Zeit, Gramm, Preis aus Probe-Slice (trocken, druckt nie)"
@@ -813,9 +809,9 @@
   },
   {
    "tag": "2026-12-28",
-   "aenderungen": 1,
+   "aenderungen": 2,
    "zeilen": 0,
-   "mitClaudeStd": 0.3,
+   "mitClaudeStd": 0.7,
    "frueherStd": 0,
    "bild": "tage/2026-12-28.jpg",
    "handy": "tage/2026-12-28-handy.jpg",
@@ -823,6 +819,10 @@
     {
      "t": "07:10",
      "msg": "vorrat.json neu geschrieben (Selbsttest)"
+    },
+    {
+     "t": "21:38",
+     "msg": "Verlauf 2026-12-28"
     }
    ]
   }
