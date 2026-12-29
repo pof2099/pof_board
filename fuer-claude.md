@@ -80,6 +80,18 @@ Straße und Pappe sind eine exakte Aufteilung, keine Lücken, keine Überlappung
 - `karte/projekte` {ts, list[{id,t,y,sem,ort,lat,lng,genau,ordner,d}]}
 Nur echte, gefundene Einträge und Links eintragen. Dauer-Aufgabe "Newsletter" jede Stunde aktualisieren, Wettbewerbe wöchentlich.
 
+## Aktivitäten (Events, neu seit 29.12.2026)
+- pof will wenige, dafür wirklich gute Sachen. Oben die Stadt, dann Plakate („Extrem gut“), dann jeder Monat als Kontaktbogen mit seinen Tagen. Was nur normal ist, liegt hinter „weitere“.
+- `aktivitaeten/liste` {stand:'JJJJ-MM-TT', items[…]}. Die Felder stehen im Kopf von `aktivitaeten/index.html`. Pflicht für jeden neuen Eintrag: id, titel, was, stadt, ort, link (Seite genau dieser Sache), grp, gut und eine Zeit.
+- `grp`: bau · kunst · musik · film · machen (auch Töpfern) · raus (Sport und draußen) · leute · spd. `gut`: 3 extrem gut, 2 lohnt sich, 1 normal, 0 nie zeigen. Eine 3 ist selten: Dafür fährt er weit. Sie braucht `top` (ein kurzer Satz, warum), einen beim Veranstalter geprüften Termin und eine Zeichnung in `bild`.
+- `bild`: ein Motiv in tools/plakat.py zeichnen (höchstens zwölf Striche, 100er Raster), Pfad in den Eintrag schreiben. Ohne `bild` steht das Zeichen der Gruppe auf dem Plakat.
+- Gelb leuchtet jede extrem gute Sache nur einmal, bei ihrem nächsten Termin. Sonst wäre bei Reihen der ganze Monat gelb. Je Monat stehen erst die besten 14 (Alle) oder 18 (Stadt) da, dann alles Gute, dann die kleineren Sachen.
+- `flat:true`: normale Vorstellung im Staatstheater, für pof mit der TUcard kostenlos (nicht Premiere, Gastspiel, Burgplatz).
+- `vor:true`: steht im Monat immer unter den ersten. Persönliche Vorlieben gehören nur in die Liste (privat), nie in diese Datei oder in den Code: Beides ist öffentlich.
+- Städte: Braunschweig (dazu Umland mit `umland:true`), Berlin, Potsdam, München, Hannover. Alles andere bekommt `reise:true` und steht unter „Hinfahren“. Zeichen der Städte: tools/zeichen_akt.py.
+- `eilig` + `eilig_was`: bis dahin muss er sich entscheiden (Vorverkauf, Bewerbung). Steht dann oben unter „Bald entscheiden“.
+- Nie Kinder, Senioren, Gesundheitskurse, Schlager, Musicals, Vasen. Neue Einträge anhängen, nie die Liste ersetzen (mehrere Chats schreiben hinein). `aktivitaeten/gemerkt` gehört pof, nie überschreiben.
+
 ## Boards aufräumen (Dauer-Aufgabe "tidy", bei jedem Board-Check)
 Links "Deine Einträge" (pof), nach Zeit in Reihen. Rechts "Antworten von Claude": offene Fragen oben, dann Ergebnisse, neueste zuerst. Zeichnungen, Pfeile und Formen bleiben mit der Notiz oder dem Bild zusammen, das sie berühren (bis 40 px), lose Zeichnungen hängen an der nächsten Gruppe (bis 250 px). Neue Claude-Notizen nie auf 0,0 legen, sondern unten in die Claude-Spalte. Vorher Sicherung in `backup/boards-<Zeit>`. Skript: tools/boards_aufraeumen.py.
 

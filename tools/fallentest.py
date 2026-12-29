@@ -7,11 +7,14 @@ Ausgabe: JSON {seiten, knoepfe, ebenen, fehler, funde:[[seite, knopf, was]]}"""
 import json, os, re, sys, time
 from playwright.sync_api import sync_playwright
 BASE = os.environ.get('POF_BASE', 'http://localhost:8769/')
-SEITEN = ['store/','web/','news/','karte/','protokolle/','posten/','instagram/','finanzen/','uni/','todo/','mail/','vorschlaege/','profil/','einstellungen/','social/','drucker/','roboter/','boards/#kp','modellbau/','lernen/','lernkarten/','kalender/','verlauf/','feedback/','cockpit/','desktop/',
+SEITEN = ['aktivitaeten/','store/','web/','news/','karte/','protokolle/','posten/','instagram/','finanzen/','uni/','todo/','mail/','vorschlaege/','profil/','einstellungen/','social/','drucker/','roboter/','boards/#kp','modellbau/','lernen/','lernkarten/','kalender/','verlauf/','feedback/','cockpit/','desktop/',
           'maker/','maker/auftraege.html','maker/bibliothek.html','maker/lampenfuss.html','maker/pinnwand.html','maker/schilder.html','maker/kippt.html','maker/klemmen.html','maker/druckbahn.html','maker/desk.html','maker/ringe.html']
 N = int(time.time() * 1000); T = 864e5; TAG = time.strftime('%Y-%m-%d'); BILD = '../web/t/d/03_venedig_farbe-01.jpg'
 def D(p, d): return {'path': p, 'col': p.split('/')[0], 'doc_id': p.split('/', 1)[1], 'data': d, 'version': 1, 'deleted': False, 'updated_at': '2026-01-01T00:00:00Z'}
-DOCS = [D('tasks/demo', {'num': 1, 'title': 'Test', 'items': [{'id': 'n1', 'type': 'note', 'text': 'Hallo', 'x': 0, 'y': 0, 'by': 'pof'}], 'todos': []}),
+DOCS = [D('aktivitaeten/liste', {'stand': TAG, 'items': [{'id': 'a1', 'titel': 'Konzert', 'was': 'Test', 'stadt': 'Berlin', 'ort': 'Saal', 'grp': 'musik', 'gut': 3, 'top': 'Test', 'link': 'https://example.org/', 'termine': [{'tag': time.strftime('%Y-%m-%d', time.localtime(time.time() + 86400 * 9)), 'von': '20:00'}]},
+    {'id': 'a2', 'titel': 'Ausstellung', 'was': 'Test', 'stadt': 'Potsdam', 'ort': 'Haus', 'grp': 'kunst', 'gut': 2, 'link': 'https://example.org/', 'lauf': {'bis': time.strftime('%Y-%m-%d', time.localtime(time.time() + 86400 * 20))}},
+    {'id': 'a3', 'titel': 'Lauf', 'was': 'Test', 'stadt': 'Braunschweig', 'ort': 'Park', 'grp': 'raus', 'gut': 2, 'preis': 0, 'link': 'https://example.org/', 'woche': {'tag': 6, 'von': '09:00'}}]}),
+        D('tasks/demo', {'num': 1, 'title': 'Test', 'items': [{'id': 'n1', 'type': 'note', 'text': 'Hallo', 'x': 0, 'y': 0, 'by': 'pof'}], 'todos': []}),
         D('protokolle/liste', {'list': [{'id': f'p{i}', 'titel': f'Arbeit {i}', 'datum': TAG, 'von': '10:00', 'bis': '11:00', 'bereich': 'App', 'md': '## Kurz\n- fertig\n\n## Offen bei dir\n- ansehen'} for i in range(3)]}),
         D('karte/projekte', {'ts': N, 'list': [{'id': 'a', 't': 'Ort A', 'y': 'SoSe 24', 'ort': 'Goslar', 'lat': 51.9061, 'lng': 10.4294}, {'id': 'b', 't': 'Ort B', 'y': 'WiSe 25/26', 'ort': ''}]}),
         D('news/feed', {'ts': N, 'quellen': [], 'welt': [{'r': 'Europa', 'sum': 'Ruhig.'}], 'items': [{'t': f'Meldung {i}', 'q': 'Quelle', 'url': 'https://example.org/', 'fach': 'Architektur', 'prio': 1, 'tabs': ['heute'], 'z': 'Ein Satz.', 'warum': 'Darum.', 'datum': 'heute', 'at': N} for i in range(8)]}),

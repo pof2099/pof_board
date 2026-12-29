@@ -133,3 +133,4 @@ Die Maker-Studios laden zusätzlich `maker/kontaktbogen.css` als letztes Stylesh
 
 `theme.js` setzt für Hell nur noch Tokens (aufgeräumt 16.12.2026). `.btn`, `.badge`, `.seg` kommen aus `pof.css`. Keine neuen festen Hex-Farben in die Hell-Regeln.
 - Ohne Netz: eine Randzeile ganz oben in der Mitte (`#pofNetz`, Randschrift 9,5 px, `--edge`). Nie ein Balken, nie Rot. Sie sagt den Stand und wie viel wartet.
+- Aktivitäten: Ein Monat ist ein Kontaktbogen, ein Tag ein Bild. Helligkeit = wie viel los ist, Fettstift-Farbe = extrem gut, Schlinge = von pof gemerkt. Nur dort darf der Fettstift mehrmals vorkommen, weil pof selbst auswählt. Plakate im Wechsel Fettstift, Papier, Film, die Zeichnung im Strich des Logos.
