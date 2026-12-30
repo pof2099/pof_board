@@ -1,24 +1,16 @@
 {
- "stand": "2026-12-29T21:38",
+ "stand": "2026-12-30T21:38",
  "annahme": 25,
  "tage": [
   {
    "tag": "2026-12-17",
-   "aenderungen": 17,
-   "zeilen": 25076,
-   "mitClaudeStd": 3.4,
+   "aenderungen": 15,
+   "zeilen": 25071,
+   "mitClaudeStd": 3.3,
    "frueherStd": 1003,
    "bild": "tage/2026-12-17.jpg",
    "handy": "tage/2026-12-17-handy.jpg",
    "liste": [
-    {
-     "t": "01:48",
-     "msg": "v364 Druckdialog: Vorschau mit Zeit, Gramm, Preis aus Probe-Slice (trocken, druckt nie)"
-    },
-    {
-     "t": "01:49",
-     "msg": "v365 Vasen: Farbe aus dem AMS-Fach (drucker/status.faecher)"
-    },
     {
      "t": "01:50",
      "msg": "v382 Aufträge: Rest und Preis je Gramm pro Rolle, Vorschau nutzt den Preis (Rechnungen -> Ausgaben wartet auf pof)"
@@ -823,6 +815,25 @@
     {
      "t": "21:38",
      "msg": "Verlauf 2026-12-28"
+    }
+   ]
+  },
+  {
+   "tag": "2026-12-29",
+   "aenderungen": 2,
+   "zeilen": 437,
+   "mitClaudeStd": 0.1,
+   "frueherStd": 17,
+   "bild": "tage/2026-12-29.jpg",
+   "handy": "tage/2026-12-29-handy.jpg",
+   "liste": [
+    {
+     "t": "21:38",
+     "msg": "Verlauf 2026-12-29"
+    },
+    {
+     "t": "21:27",
+     "msg": "Aktivitäten neu: Stadt zuerst, Plakate, jeder Monat ein Kontaktbogen"
     }
    ]
   }
